@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Keles : MonoBehaviour
@@ -16,6 +17,7 @@ public class Keles : MonoBehaviour
     [Header("Ses Efekctleri")]
     public AudioSource silahSesi;
     public AudioSource sarjorSesi;
+    public AudioSource bosSesi;
 
     [Header("Particle Efekctler")]
     public ParticleSystem KanEfekct;
@@ -33,12 +35,20 @@ public class Keles : MonoBehaviour
     [Header("Animasyon")]
     public Animator Animatorum;
 
+    public GameObject Kovan_Point;
+    public GameObject[] Kovan_Prefab;
+    int kovanSırası;
+
+
 
     void Start()
     {
+        kovanSırası = 0;
         KalanMermi.text = kalanMermi.ToString();
         sarjorMermi = kalanMermi;
         ToplamMermi.text = toplamMermi.ToString();
+
+        atesEdebilirMi = true;
 
     }
 
@@ -47,37 +57,121 @@ public class Keles : MonoBehaviour
     {
         if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı)
         {
-            if(kalanMermi != 0 && sarjorMermi != 0 && toplamMermi != 0)
+            if (kalanMermi != 0 && sarjorMermi != 0)
             {
-
                 AtesEt();
 
-                KalanMermi.text = kalanMermi.ToString();
-                ToplamMermi.text = toplamMermi.ToString();
+                if (kovanSırası <= 5)
+                {
+                    Kovan_Prefab[kovanSırası].gameObject.SetActive(true);
+                    Kovan_Prefab[kovanSırası].transform.position = Kovan_Point.transform.position;
+                    Rigidbody rb = Kovan_Prefab[kovanSırası].GetComponent<Rigidbody>();
+                    rb.AddRelativeForce(new Vector3(10f, 3f, 1f) * 45f);
+                    kovanSırası++;  
+                }
+                else
+                {
+                    kovanSırası = 0;
+                }
+
+                SarjorDoldurupYazdırma("NormalYaz");
 
                 ıcerideAtesSıklıgı = Time.time + dısarıdaAtesSıklıgı;
-            }       
+            }
+            else
+            {
+                bosSesi.Play();
+            }
         }
 
-        if (Input.GetKey(KeyCode.R) && kalanMermi < sarjorMermi)
+        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi)
         {
-           StartCoroutine(bekle());
+            if (kalanMermi < sarjorMermi && toplamMermi != 0)
+            {
+                if (kalanMermi > 0)
+                {
+                    StartCoroutine(bekle());
+                    SarjorDoldurupYazdırma("MermiVar");
+
+                }
+                else
+                {
+                    StartCoroutine(bekle());
+                    SarjorDoldurupYazdırma("MermiYok");
+                }
+            }
         }
     }
 
     IEnumerator bekle()
     {
+        atesEdebilirMi = false;
         Animatorum.Play("Sarjor");
 
         yield return new WaitForSeconds(1f);
 
-        eksikMermi = sarjorMermi - kalanMermi;
+        atesEdebilirMi = true;
+    }
 
-        toplamMermi -= eksikMermi;
-        kalanMermi += eksikMermi;
+    void SarjorDoldurupYazdırma(string tur)
+    {
+        switch (tur)
+        {
+            case "MermiVar":
 
-        ToplamMermi.text = toplamMermi.ToString();
-        KalanMermi.text = kalanMermi.ToString();
+                eksikMermi = sarjorMermi - kalanMermi;
+
+                if (eksikMermi > toplamMermi)
+                {
+                    kalanMermi += toplamMermi;
+                    toplamMermi = 0;
+                }
+                else
+                {
+                    kalanMermi += eksikMermi;
+                    toplamMermi -= eksikMermi;
+                }
+
+                ToplamMermi.text = toplamMermi.ToString();
+                KalanMermi.text = kalanMermi.ToString();
+                break;
+
+            case "MermiYok":
+                if (sarjorMermi > toplamMermi)
+                {
+                    int olusanBirikim = kalanMermi + toplamMermi;
+
+                    if (olusanBirikim > sarjorMermi)
+                    {
+                        kalanMermi = sarjorMermi;
+                        int eksik = sarjorMermi - kalanMermi;
+                        toplamMermi -= eksik;
+
+                    }
+                    else
+                    {
+                        kalanMermi = olusanBirikim;
+                        toplamMermi = 0;
+
+                    }
+                }
+                else
+                {
+                    toplamMermi -= sarjorMermi;
+                    kalanMermi = sarjorMermi;
+                }
+
+                ToplamMermi.text = toplamMermi.ToString();
+                KalanMermi.text = kalanMermi.ToString();
+
+                break;
+
+            case "NormalYaz":
+                KalanMermi.text = kalanMermi.ToString();
+                ToplamMermi.text = toplamMermi.ToString();
+                break;
+
+        }
     }
 
     public void SarjorSound()
@@ -97,12 +191,12 @@ public class Keles : MonoBehaviour
 
         kalanMermi--;
 
-        RaycastHit hit; 
+        RaycastHit hit;
 
-        if (Physics.Raycast(benimCam.transform.position,benimCam.transform.forward,out hit,menzil))
+        if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, menzil))
         {
-            
-            if(hit.transform.CompareTag("Dusman"))
+
+            if (hit.transform.CompareTag("Dusman"))
             {
                 Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
             }
