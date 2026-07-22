@@ -66,7 +66,7 @@ public class Keles : MonoBehaviour
                     Kovan_Prefab[kovanSırası].gameObject.SetActive(true);
                     Kovan_Prefab[kovanSırası].transform.position = Kovan_Point.transform.position;
                     Rigidbody rb = Kovan_Prefab[kovanSırası].GetComponent<Rigidbody>();
-                    rb.AddRelativeForce(new Vector3(10f, 3f, 1f) * 45f);
+                    rb.AddRelativeForce(new Vector3(-10f, 5f, 1f) * 60f);
                     kovanSırası++;  
                 }
                 else
