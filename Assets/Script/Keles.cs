@@ -18,6 +18,7 @@ public class Keles : MonoBehaviour
     public AudioSource silahSesi;
     public AudioSource sarjorSesi;
     public AudioSource bosSesi;
+    public AudioSource MermiAlmaSesi;
 
     [Header("Particle Efekctler")]
     public ParticleSystem KanEfekct;
@@ -35,9 +36,13 @@ public class Keles : MonoBehaviour
     [Header("Animasyon")]
     public Animator Animatorum;
 
+
     public GameObject Kovan_Point;
     public GameObject[] Kovan_Prefab;
     int kovanSırası;
+
+
+    MermiPoint mermiPoint;
 
 
 
@@ -47,6 +52,8 @@ public class Keles : MonoBehaviour
         KalanMermi.text = kalanMermi.ToString();
         sarjorMermi = kalanMermi;
         ToplamMermi.text = toplamMermi.ToString();
+
+        mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
 
         atesEdebilirMi = true;
 
@@ -101,6 +108,23 @@ public class Keles : MonoBehaviour
                 }
             }
         }
+
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            RaycastHit hit;
+
+            if(Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
+            {
+                if (hit.transform.gameObject.CompareTag("MermiKutusu"))
+                {
+                    MermiAlmaSesi.Play();
+                    SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
+                    mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
+                    Destroy(hit.transform.parent.gameObject);
+                    
+                }
+            }
+        }
     }
 
     IEnumerator bekle()
@@ -113,6 +137,25 @@ public class Keles : MonoBehaviour
         atesEdebilirMi = true;
     }
 
+    void SilahTuru(string silahTuru, int mermiSayisi)
+    {
+        switch(silahTuru)
+        {
+            case "Keles":
+                toplamMermi += mermiSayisi;
+                ToplamMermi.text = toplamMermi.ToString();
+                break;
+            case "Pompali":
+                //toplamMermi = mermiSayisi;
+                break;
+            case "Magnum":
+                //toplamMermi = mermiSayisi;
+                break;
+            case "Sniper":
+                //toplamMermi = mermiSayisi;
+                break;
+        }
+    }
     void SarjorDoldurupYazdırma(string tur)
     {
         switch (tur)
