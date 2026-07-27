@@ -3,7 +3,12 @@ guid: 8c83d9cf697f6874a9c76932c8959d7f
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: dbshotty
+    second: {fileID: 2100000, guid: ccfd7522e40be3f47ac363d15e0faec2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

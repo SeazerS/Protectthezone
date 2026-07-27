@@ -26,8 +26,8 @@ public class Keles : MonoBehaviour
     public ParticleSystem AtesParticle;
 
     [Header("Şarjor")]
-    public int toplamMermi;
-    public int kalanMermi;
+    int toplamMermi;
+    int kalanMermi;
     public int sarjorMermi;
     public int eksikMermi;
     public TextMeshProUGUI ToplamMermi;
@@ -44,14 +44,16 @@ public class Keles : MonoBehaviour
 
     MermiPoint mermiPoint;
 
+    public string SilahAdı;
+
 
 
     void Start()
     {
+        toplamMermi = PlayerPrefs.GetInt(SilahAdı + "_Mermi");
         kovanSırası = 0;
-        KalanMermi.text = kalanMermi.ToString();
-        sarjorMermi = kalanMermi;
-        ToplamMermi.text = toplamMermi.ToString();
+        SilahBaşlangıc();
+        SarjorDoldurupYazdırma("NormalYaz");
 
         mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
 
@@ -68,13 +70,13 @@ public class Keles : MonoBehaviour
             {
                 AtesEt();
 
-                if (kovanSırası <= 5)
+                if (kovanSırası <= 5 && SilahAdı != "Pompali")
                 {
                     Kovan_Prefab[kovanSırası].gameObject.SetActive(true);
                     Kovan_Prefab[kovanSırası].transform.position = Kovan_Point.transform.position;
                     Rigidbody rb = Kovan_Prefab[kovanSırası].GetComponent<Rigidbody>();
                     rb.AddRelativeForce(new Vector3(-10f, 5f, 1f) * 60f);
-                    kovanSırası++;  
+                    kovanSırası++;
                 }
                 else
                 {
@@ -113,7 +115,7 @@ public class Keles : MonoBehaviour
         {
             RaycastHit hit;
 
-            if(Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
+            if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
             {
                 if (hit.transform.gameObject.CompareTag("MermiKutusu"))
                 {
@@ -121,7 +123,7 @@ public class Keles : MonoBehaviour
                     SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
                     mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
                     Destroy(hit.transform.parent.gameObject);
-                    
+
                 }
             }
         }
@@ -130,7 +132,7 @@ public class Keles : MonoBehaviour
     IEnumerator bekle()
     {
         atesEdebilirMi = false;
-        Animatorum.Play("Sarjor");
+        Animatorum.Play("MermiDegistirme");
 
         yield return new WaitForSeconds(1f);
 
@@ -139,21 +141,41 @@ public class Keles : MonoBehaviour
 
     void SilahTuru(string silahTuru, int mermiSayisi)
     {
-        switch(silahTuru)
+        switch (silahTuru)
         {
             case "Keles":
-                toplamMermi += mermiSayisi;
-                ToplamMermi.text = toplamMermi.ToString();
+                PlayerPrefs.SetInt("Taramali_Mermi", PlayerPrefs.GetInt("Taramali_Mermi") + mermiSayisi);
+                SarjorDoldurupYazdırma("NormalYaz");
                 break;
             case "Pompali":
-                //toplamMermi = mermiSayisi;
+                toplamMermi += mermiSayisi;
+                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                SarjorDoldurupYazdırma("NormalYaz");
                 break;
             case "Magnum":
-                //toplamMermi = mermiSayisi;
+                PlayerPrefs.SetInt("Magnum_Mermi", PlayerPrefs.GetInt("Magnum_Mermi") + mermiSayisi);
+                SarjorDoldurupYazdırma("NormalYaz");
                 break;
             case "Sniper":
-                //toplamMermi = mermiSayisi;
+                PlayerPrefs.SetInt("Sniper_Mermi", PlayerPrefs.GetInt("Sniper_Mermi") + mermiSayisi);
+                SarjorDoldurupYazdırma("NormalYaz");
                 break;
+        }
+    }
+
+    void SilahBaşlangıc()
+    {
+        if (toplamMermi <= sarjorMermi)
+        {
+            kalanMermi = toplamMermi;
+            toplamMermi = 0;
+            PlayerPrefs.SetInt(SilahAdı + "_Mermi", 0);
+        }
+        else
+        {
+            kalanMermi = sarjorMermi;
+            toplamMermi -= sarjorMermi;
+            PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
         }
     }
     void SarjorDoldurupYazdırma(string tur)
@@ -162,17 +184,28 @@ public class Keles : MonoBehaviour
         {
             case "MermiVar":
 
-                eksikMermi = sarjorMermi - kalanMermi;
-
-                if (eksikMermi > toplamMermi)
+                if (toplamMermi <= sarjorMermi)
                 {
-                    kalanMermi += toplamMermi;
-                    toplamMermi = 0;
+                    int olusanBirikim = kalanMermi + toplamMermi;
+                    if (olusanBirikim > sarjorMermi)
+                    {
+                        kalanMermi = sarjorMermi;
+                        toplamMermi -= olusanBirikim - sarjorMermi;
+                        PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                    }
+                    else
+                    {
+                        kalanMermi += olusanBirikim;
+                        toplamMermi = 0;
+                        PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                    }
                 }
                 else
                 {
-                    kalanMermi += eksikMermi;
-                    toplamMermi -= eksikMermi;
+                    toplamMermi -= sarjorMermi - kalanMermi;
+                    PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                    kalanMermi = sarjorMermi;
+
                 }
 
                 ToplamMermi.text = toplamMermi.ToString();
@@ -180,23 +213,12 @@ public class Keles : MonoBehaviour
                 break;
 
             case "MermiYok":
-                if (sarjorMermi > toplamMermi)
+                if (toplamMermi <= sarjorMermi)
                 {
-                    int olusanBirikim = kalanMermi + toplamMermi;
+                    kalanMermi = toplamMermi;
 
-                    if (olusanBirikim > sarjorMermi)
-                    {
-                        kalanMermi = sarjorMermi;
-                        int eksik = sarjorMermi - kalanMermi;
-                        toplamMermi -= eksik;
+                    toplamMermi = 0;
 
-                    }
-                    else
-                    {
-                        kalanMermi = olusanBirikim;
-                        toplamMermi = 0;
-
-                    }
                 }
                 else
                 {
@@ -230,7 +252,7 @@ public class Keles : MonoBehaviour
 
         AtesParticle.Play();
         silahSesi.Play();
-        Animatorum.Play("Tepme");
+        Animatorum.Play("AtesEt");
 
         kalanMermi--;
 
