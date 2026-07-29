@@ -61,13 +61,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ExtinguishableFire.cs" />
+    <Compile Include="Assets\Script\Magnum.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ParticleExamples.cs" />
+    <Compile Include="Assets\Script\Pompalı.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualTouchZone.cs" />
-    <Compile Include="Assets\Script\Keles.cs" />
     <Compile Include="Assets\Script\kovanSc.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualButton.cs" />
     <Compile Include="Assets\Script\GameManager.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualJoystick.cs" />
+    <Compile Include="Assets\Script\Sniper.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ParticleCollision.cs" />
     <Compile Include="Assets\Script\MermiKutusu.cs" />
     <Compile Include="Assets\StarterAssets\FirstPersonController\Scripts\BasicRigidBodyPush.cs" />
@@ -79,6 +81,7 @@
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ParticleMenu.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\EffectExamples\TutorialInfo\Scripts\Readme.cs" />
     <Compile Include="Assets\StarterAssets\FirstPersonController\Scripts\FirstPersonController.cs" />
+    <Compile Include="Assets\Script\Ak47.cs" />
     <Compile Include="Assets\Script\MermiPoint.cs" />
     <Compile Include="Assets\StarterAssets\InputSystem\StarterAssetsInputs.cs" />
   </ItemGroup>

@@ -10,10 +10,8 @@ public class MermiPoint : MonoBehaviour
     List<int> noktalar = new List<int>();
 
     public int gelenDeger;
-    bool oluşturmaKontrol;
     void Start()
     {
-        oluşturmaKontrol = true;
         StartCoroutine(PointTime());
     }
 

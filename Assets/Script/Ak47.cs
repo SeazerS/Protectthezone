@@ -4,7 +4,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class Keles : MonoBehaviour
+public class Ak47 : MonoBehaviour
 {
     [Header("Silah Özellikleri")]
     public bool atesEdebilirMi;
@@ -33,10 +33,10 @@ public class Keles : MonoBehaviour
     public TextMeshProUGUI ToplamMermi;
     public TextMeshProUGUI KalanMermi;
 
-    [Header("Animasyon")]
+    [Header("Diğer")]
     public Animator Animatorum;
 
-
+    [Header("Kovan")]
     public GameObject Kovan_Point;
     public GameObject[] Kovan_Prefab;
     int kovanSırası;
@@ -70,12 +70,12 @@ public class Keles : MonoBehaviour
             {
                 AtesEt();
 
-                if (kovanSırası <= 5 && SilahAdı != "Pompali")
+                if (kovanSırası <= 12 && SilahAdı != "Pompali" && SilahAdı != "Magnum" && SilahAdı != "Sniper")
                 {
                     Kovan_Prefab[kovanSırası].gameObject.SetActive(true);
                     Kovan_Prefab[kovanSırası].transform.position = Kovan_Point.transform.position;
                     Rigidbody rb = Kovan_Prefab[kovanSırası].GetComponent<Rigidbody>();
-                    rb.AddRelativeForce(new Vector3(-10f, 5f, 1f) * 60f);
+                    rb.AddRelativeForce(new Vector3(10f, 5f, 1f) * 60f);
                     kovanSırası++;
                 }
                 else
@@ -97,17 +97,7 @@ public class Keles : MonoBehaviour
         {
             if (kalanMermi < sarjorMermi && toplamMermi != 0)
             {
-                if (kalanMermi > 0)
-                {
-                    StartCoroutine(bekle());
-                    SarjorDoldurupYazdırma("MermiVar");
-
-                }
-                else
-                {
-                    StartCoroutine(bekle());
-                    SarjorDoldurupYazdırma("MermiYok");
-                }
+                Animatorum.Play("MermiDegistirme");
             }
         }
 
@@ -128,17 +118,6 @@ public class Keles : MonoBehaviour
             }
         }
     }
-
-    IEnumerator bekle()
-    {
-        atesEdebilirMi = false;
-        Animatorum.Play("MermiDegistirme");
-
-        yield return new WaitForSeconds(1f);
-
-        atesEdebilirMi = true;
-    }
-
     void SilahTuru(string silahTuru, int mermiSayisi)
     {
         switch (silahTuru)
@@ -148,8 +127,7 @@ public class Keles : MonoBehaviour
                 SarjorDoldurupYazdırma("NormalYaz");
                 break;
             case "Pompali":
-                toplamMermi += mermiSayisi;
-                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                PlayerPrefs.SetInt("Pompali_Mermi", PlayerPrefs.GetInt("Pompali_Mermi") + mermiSayisi);
                 SarjorDoldurupYazdırma("NormalYaz");
                 break;
             case "Magnum":
@@ -157,7 +135,8 @@ public class Keles : MonoBehaviour
                 SarjorDoldurupYazdırma("NormalYaz");
                 break;
             case "Sniper":
-                PlayerPrefs.SetInt("Sniper_Mermi", PlayerPrefs.GetInt("Sniper_Mermi") + mermiSayisi);
+                toplamMermi += mermiSayisi;
+                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
                 SarjorDoldurupYazdırma("NormalYaz");
                 break;
         }
@@ -244,9 +223,17 @@ public class Keles : MonoBehaviour
         if (!sarjorSesi.isPlaying)
         {
             sarjorSesi.Play();
+
+            if (kalanMermi <= sarjorMermi && toplamMermi != 0)
+            {
+                SarjorDoldurupYazdırma("MermiVar");
+            }
+            else
+            {
+                SarjorDoldurupYazdırma("MermiYok");
+            }
         }
     }
-
     public void AtesEt()
     {
 
