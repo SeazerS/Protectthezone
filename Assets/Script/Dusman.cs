@@ -54,6 +54,7 @@ public class Dusman : MonoBehaviour
         {
             Debug.Log("DOKUNDUM");
             gameManager.AttackHealtBar(dusmanPower);
+            Death();
         }
 
 
