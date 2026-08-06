@@ -1,5 +1,7 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
@@ -14,16 +16,24 @@ public class GameManager : MonoBehaviour
     public GameObject[] Enemys;
     public GameObject[] EnemySpawnPoint;
     public GameObject[] EnemyAttackPoint;
+    public int enemyNumber;
+    public TextMeshProUGUI EnemyCounter;
 
     [Header("Digerleri")]
-    public float enemyOutTime;
     public Image HealtBar;
     public GameObject[] HealBoxPoint;
     public GameObject HealBox;
     public bool healBoxtaken;
     public int HealtBoxTime;
 
+    public float enemyOutTime;
+
+    public GameObject GameOverPanel;
+    public GameObject WinPanel;
+
     float AttackHeal;
+    int remainingEnemy;
+
 
 
     // Start is called before the first frame update
@@ -31,6 +41,8 @@ public class GameManager : MonoBehaviour
     {
         healBoxtaken = false;
 
+        remainingEnemy = enemyNumber;
+        EnemyCounter.text = enemyNumber.ToString();
 
         if (!PlayerPrefs.HasKey("Oyunbasladımı"))
         {
@@ -38,7 +50,6 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt("Pompali_Mermi", 30);
             PlayerPrefs.SetInt("Magnum_Mermi", 28);
             PlayerPrefs.SetInt("Sniper_Mermi", 20);
-
 
             PlayerPrefs.SetInt("Oyunbasladımı", 1);
         }
@@ -71,17 +82,6 @@ public class GameManager : MonoBehaviour
             WeaponsChanged(3);
         }
     }
-
-    /*public void HealBoxActive()
-    {
-        if (!healBoxtaken)
-        {
-            int index = Random.Range(0, HealBoxPoint.Length);
-            Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
-            healBoxtaken = true;
-        }
-    }*/
-
     IEnumerator HealBoxActive()
     {
         while (true)
@@ -98,19 +98,37 @@ public class GameManager : MonoBehaviour
         }
     }
 
-        void WeaponsChanged(int num)
+    void WeaponsChanged(int num)
+    {
+        foreach (GameObject Silah in Weapons)
         {
-            foreach (GameObject Silah in Weapons)
-            {
-                Silah.SetActive(false);
-            }
-            Weapons[num].SetActive(true);
-            ChangeWeaponSound.Play();
+            Silah.SetActive(false);
+        }
+        Weapons[num].SetActive(true);
+        ChangeWeaponSound.Play();
+    }
+
+    public void EnemyCounterUpdate()
+    {
+        remainingEnemy--;
+        if (remainingEnemy > 0)
+        {
+            EnemyCounter.text = remainingEnemy.ToString();
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+        else
+        {
+            EnemyCounter.text = "0";
+            WinGame();
         }
 
-        IEnumerator EnemySpawnTime()
-        {
+    }
 
+    IEnumerator EnemySpawnTime()
+    {
+        if (enemyNumber > 0)
+        {
             while (true)
             {
                 yield return new WaitForSeconds(enemyOutTime);
@@ -122,9 +140,11 @@ public class GameManager : MonoBehaviour
                 GameObject obje = Instantiate(Enemys[Enemynum], EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
                 obje.GetComponent<Dusman>().DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
 
+                enemyNumber--;
             }
-
         }
+
+    }
 
     public void HealHealtBar(float healPower)
     {
@@ -149,7 +169,29 @@ public class GameManager : MonoBehaviour
 
     void GameOver()
     {
-        Debug.Log("OYUN BİTTİ");
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        GameOverPanel.SetActive(true);
+        Time.timeScale = 0;
+    }
+
+    void WinGame()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        WinPanel.SetActive(true);
+        Time.timeScale = 0;
+    }
+
+    public void RestartGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        Time.timeScale = 1;
+    }
+
+    public void ExitGame()
+    {
+        Application.Quit();
     }
 
 }

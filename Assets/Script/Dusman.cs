@@ -1,17 +1,16 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UI;
 
 public class Dusman : MonoBehaviour
 {
+    Animator animator;
     NavMeshAgent dusman;
     GameObject hedef;
     GameManager gameManager;
+    CharacterController characterController;
 
-     float heal = 100;
-     float dusmanPower;
+    float heal = 100;
+    float dusmanPower;
 
     // Start is called before the first frame update
     void Start()
@@ -19,6 +18,8 @@ public class Dusman : MonoBehaviour
         dusmanPower = 0.1f;
         dusman = gameObject.GetComponent<NavMeshAgent>();
         gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
+        animator = gameObject.GetComponent<Animator>();
+        characterController = gameObject.GetComponent<CharacterController>();
     }
 
     public void DusmanBelirtec(GameObject obj)
@@ -44,22 +45,21 @@ public class Dusman : MonoBehaviour
 
     public void Death()
     {
-        Destroy(gameObject);
+        animator.SetTrigger("Death");
+        characterController.enabled = false;
+        dusman.enabled = false;
+        gameManager.EnemyCounterUpdate();
+        Destroy(gameObject, 4f);
     }
 
     private void OnTriggerEnter(Collider other)
     {
 
-        if(other.CompareTag("Hedef"))
+        if (other.CompareTag("Hedef"))
         {
             Debug.Log("DOKUNDUM");
             gameManager.AttackHealtBar(dusmanPower);
             Death();
         }
-
-
-
-
     }
-
 }
