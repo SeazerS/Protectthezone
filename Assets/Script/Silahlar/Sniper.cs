@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class Sniper : MonoBehaviour
 {
+    GameManager gameManager;
     MermiPoint mermiPoint;
     int toplamMermi;
     int kalanMermi;
@@ -98,70 +99,73 @@ public class Sniper : MonoBehaviour
                     SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
                     mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
                     Destroy(hit.transform.parent.gameObject);
+                }
 
+                if (hit.transform.CompareTag("Saglık"))
+                {
+                    MermiAlmaSesi.Play();
+                    gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
+                    gameManager.healBoxtaken = false;
+                    gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+                    Destroy(hit.transform.gameObject);
                 }
             }
         }
 
-
-        if (Input.GetKeyDown(KeyCode.Mouse1))
+        if (Input.GetMouseButtonDown(1))
         {
-
             Nisan(true);
-
         }
-        else if (Input.GetKeyUp(KeyCode.Mouse1))
+        else if (Input.GetMouseButtonUp(1))
         {
-
             Nisan(false);
+        }
 
+        void Nisan(bool durum)
+        {
+            if (durum)
+            {
+                Scope.SetActive(durum);
+                Crosshair.SetActive(!durum);
+                Animatorum.SetBool("Zoom", durum);
+                benimCam.sensorSize = new Vector2(36f, 90f);
+                benimCam.cullingMask = ~(1 - 7);
+            }
+            else
+            {
+                Scope.SetActive(durum);
+                Crosshair.SetActive(!durum);
+                Animatorum.SetBool("Zoom", durum);
+                benimCam.sensorSize = Yakınlık;
+                benimCam.cullingMask = -1;
+            }
+        }
+        void SilahTuru(string silahTuru, int mermiSayisi)
+        {
+            switch (silahTuru)
+            {
+                case "Keles":
+                    PlayerPrefs.SetInt("Taramali_Mermi", PlayerPrefs.GetInt("Taramali_Mermi") + mermiSayisi);
+                    SarjorDoldurupYazdırma("NormalYaz");
+                    break;
+                case "Pompali":
+                    PlayerPrefs.SetInt("Pompali_Mermi", PlayerPrefs.GetInt("Pompali_Mermi") + mermiSayisi);
+                    SarjorDoldurupYazdırma("NormalYaz");
+                    break;
+                case "Magnum":
+                    PlayerPrefs.SetInt("Magnum_Mermi", PlayerPrefs.GetInt("Magnum_Mermi") + mermiSayisi);
+                    SarjorDoldurupYazdırma("NormalYaz");
+                    break;
+                case "Sniper":
+                    toplamMermi += mermiSayisi;
+                    PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                    SarjorDoldurupYazdırma("NormalYaz");
+                    break;
+            }
         }
     }
 
-    void Nisan(bool durum)
-    {
-        if (durum)
-        {
-            Scope.SetActive(durum);
-            Crosshair.SetActive(!durum);
-            Animatorum.SetBool("Zoom", durum);
-            benimCam.sensorSize = new Vector2(36f, 90f);
-            benimCam.cullingMask = ~(1 - 7);
-        }
-        else
-        {
-            Scope.SetActive(durum);
-            Crosshair.SetActive(!durum);
-            Animatorum.SetBool("Zoom", durum);
-            benimCam.sensorSize = Yakınlık;
-            benimCam.cullingMask = -1;
-        }
-    }
-    void SilahTuru(string silahTuru, int mermiSayisi)
-    {
-        switch (silahTuru)
-        {
-            case "Keles":
-                PlayerPrefs.SetInt("Taramali_Mermi", PlayerPrefs.GetInt("Taramali_Mermi") + mermiSayisi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-            case "Pompali":
-                PlayerPrefs.SetInt("Pompali_Mermi", PlayerPrefs.GetInt("Pompali_Mermi") + mermiSayisi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-            case "Magnum":
-                PlayerPrefs.SetInt("Magnum_Mermi", PlayerPrefs.GetInt("Magnum_Mermi") + mermiSayisi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-            case "Sniper":
-                toplamMermi += mermiSayisi;
-                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-        }
-    }
-
-    void SilahBaşlangıc()
+    public void SilahBaşlangıc()
     {
         if (toplamMermi <= sarjorMermi)
         {

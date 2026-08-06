@@ -1,7 +1,5 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
@@ -20,13 +18,19 @@ public class GameManager : MonoBehaviour
     [Header("Digerleri")]
     public float enemyOutTime;
     public Image HealtBar;
+    public GameObject[] HealBoxPoint;
+    public GameObject HealBox;
+    public bool healBoxtaken;
+    public int HealtBoxTime;
 
     float AttackHeal;
+
 
     // Start is called before the first frame update
     void Start()
     {
-     
+        healBoxtaken = false;
+
 
         if (!PlayerPrefs.HasKey("Oyunbasladımı"))
         {
@@ -39,6 +43,7 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt("Oyunbasladımı", 1);
         }
         StartCoroutine(EnemySpawnTime());
+        StartCoroutine(HealBoxActive());
     }
 
     // Update is called once per frame
@@ -67,32 +72,68 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    void WeaponsChanged(int num)
+    /*public void HealBoxActive()
     {
-        foreach (GameObject Silah in Weapons)
+        if (!healBoxtaken)
         {
-            Silah.SetActive(false);
+            int index = Random.Range(0, HealBoxPoint.Length);
+            Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
+            healBoxtaken = true;
         }
-        Weapons[num].SetActive(true);
-        ChangeWeaponSound.Play();
-    }
+    }*/
 
-    IEnumerator EnemySpawnTime()
+    IEnumerator HealBoxActive()
     {
-
         while (true)
         {
-            yield return new WaitForSeconds(enemyOutTime);
+            yield return new WaitForSeconds(HealtBoxTime);
 
-            int Enemynum = Random.Range(0, Enemys.Length);
-            int EnemySp = Random.Range(0, EnemySpawnPoint.Length);
-            int EnemyAt = Random.Range(0, EnemyAttackPoint.Length);
+            if (healBoxtaken == false)
+            {
+                int index = Random.Range(0, HealBoxPoint.Length);
+                Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
+                healBoxtaken = true;
+            }
 
-            GameObject obje = Instantiate(Enemys[Enemynum], EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
-            obje.GetComponent<Dusman>().DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
+        }
+    }
+
+        void WeaponsChanged(int num)
+        {
+            foreach (GameObject Silah in Weapons)
+            {
+                Silah.SetActive(false);
+            }
+            Weapons[num].SetActive(true);
+            ChangeWeaponSound.Play();
+        }
+
+        IEnumerator EnemySpawnTime()
+        {
+
+            while (true)
+            {
+                yield return new WaitForSeconds(enemyOutTime);
+
+                int Enemynum = Random.Range(0, Enemys.Length);
+                int EnemySp = Random.Range(0, EnemySpawnPoint.Length);
+                int EnemyAt = Random.Range(0, EnemyAttackPoint.Length);
+
+                GameObject obje = Instantiate(Enemys[Enemynum], EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
+                obje.GetComponent<Dusman>().DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
+
+            }
 
         }
 
+    public void HealHealtBar(float healPower)
+    {
+        HealtBar.fillAmount += healPower;
+        AttackHeal = HealtBar.fillAmount;
+        if (AttackHeal >= 1)
+        {
+            AttackHeal = 1;
+        }
     }
 
     public void AttackHealtBar(float dusmanPower)
@@ -105,7 +146,7 @@ public class GameManager : MonoBehaviour
             GameOver();
         }
     }
-    
+
     void GameOver()
     {
         Debug.Log("OYUN BİTTİ");

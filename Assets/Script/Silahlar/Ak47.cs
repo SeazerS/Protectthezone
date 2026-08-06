@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class Ak47 : MonoBehaviour
 {
+    GameManager gameManager;
     MermiPoint mermiPoint;
     int kovanSırası;
     int toplamMermi;
@@ -110,6 +111,16 @@ public class Ak47 : MonoBehaviour
                     SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
                     mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
                     Destroy(hit.transform.parent.gameObject);
+
+                }
+
+                if (hit.transform.CompareTag("Saglık"))
+                {
+                    MermiAlmaSesi.Play();
+                    gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
+                    gameManager.healBoxtaken = false;
+                    gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+                    Destroy(hit.transform.gameObject);
 
                 }
             }
