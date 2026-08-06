@@ -1835,7 +1835,7 @@ GameObject:
   - component: {fileID: 873092650346098415}
   m_Layer: 0
   m_Name: Pumpkinhulk L Shaw
-  m_TagString: Untagged
+  m_TagString: Dusman
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1850,7 +1850,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -16.38, y: 0.27776527, z: -6.109169}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.9, y: 1.9, z: 1.9}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6880973819855894893}
@@ -1867,7 +1867,7 @@ Animator:
   m_GameObject: {fileID: 7057389811268219381}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 5401aec5791da9a458f05c4b4d5278a0, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 4fe5ad76440f30b44ad39c2d285ea3aa, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 1
@@ -1913,9 +1913,9 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!143 &1369012470841449942
 CharacterController:

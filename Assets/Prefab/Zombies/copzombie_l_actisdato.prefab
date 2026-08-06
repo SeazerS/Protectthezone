@@ -366,7 +366,7 @@ GameObject:
   - component: {fileID: 3091310782901784796}
   m_Layer: 0
   m_Name: copzombie_l_actisdato
-  m_TagString: Untagged
+  m_TagString: Dusman
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -381,7 +381,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -11.950309, y: 0.27776527, z: -6.109169}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3852078465180239478}
@@ -401,7 +401,7 @@ Animator:
   m_GameObject: {fileID: 512867883538627337}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 915722954f2cb624fb9b4627e98e8176, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 512b3caca644d974ea69c20652472888, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 1
@@ -447,9 +447,9 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!143 &5324468274323237562
 CharacterController:
