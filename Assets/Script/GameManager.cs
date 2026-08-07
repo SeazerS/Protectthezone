@@ -41,9 +41,6 @@ public class GameManager : MonoBehaviour
     {
         healBoxtaken = false;
 
-        remainingEnemy = enemyNumber;
-        EnemyCounter.text = enemyNumber.ToString();
-
         if (!PlayerPrefs.HasKey("Oyunbasladımı"))
         {
             PlayerPrefs.SetInt("Taramali_Mermi", 120);
@@ -55,6 +52,9 @@ public class GameManager : MonoBehaviour
         }
         StartCoroutine(EnemySpawnTime());
         StartCoroutine(HealBoxActive());
+
+        remainingEnemy = enemyNumber;
+        EnemyCounter.text = enemyNumber.ToString();
     }
 
     // Update is called once per frame
@@ -127,12 +127,12 @@ public class GameManager : MonoBehaviour
 
     IEnumerator EnemySpawnTime()
     {
-        if (enemyNumber > 0)
+        while (true)
         {
-            while (true)
-            {
-                yield return new WaitForSeconds(enemyOutTime);
+            yield return new WaitForSeconds(enemyOutTime);
 
+            if (enemyNumber > 0)
+            {
                 int Enemynum = Random.Range(0, Enemys.Length);
                 int EnemySp = Random.Range(0, EnemySpawnPoint.Length);
                 int EnemyAt = Random.Range(0, EnemyAttackPoint.Length);

@@ -7,6 +7,7 @@ public class Dusman : MonoBehaviour
     NavMeshAgent dusman;
     GameObject hedef;
     GameManager gameManager;
+    AudioManager audioManager;
     CharacterController characterController;
 
     float heal = 100;
@@ -20,6 +21,7 @@ public class Dusman : MonoBehaviour
         gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
         animator = gameObject.GetComponent<Animator>();
         characterController = gameObject.GetComponent<CharacterController>();
+        audioManager = gameObject.GetComponent<AudioManager>();
     }
 
     public void DusmanBelirtec(GameObject obj)
@@ -39,8 +41,16 @@ public class Dusman : MonoBehaviour
 
         if (heal <= 0)
         {
+            audioManager.StopNormal();
             Death();
         }
+        else
+        {
+            audioManager.PlayNormal();
+        }
+       
+           
+        
     }
 
     public void Death()
@@ -48,6 +58,7 @@ public class Dusman : MonoBehaviour
         animator.SetTrigger("Death");
         characterController.enabled = false;
         dusman.enabled = false;
+        audioManager.PlayDeath();
         gameManager.EnemyCounterUpdate();
         Destroy(gameObject, 4f);
     }
