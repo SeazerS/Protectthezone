@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 2560
     height: 1349
   m_ShowMode: 4
-  m_Title: Scene
+  m_Title: Project
   m_RootView: {fileID: 6}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -48,7 +48,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 100}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 131
+  controlID: 132
   draggingID: 0
 --- !u!114 &3
 MonoBehaviour:
@@ -484,7 +484,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets
+    - Assets/Prefab
     m_Globs: []
     m_OriginalText: 
     m_ImportLogFlags: 0
@@ -492,16 +492,16 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets
+  - Assets/Prefab
   m_LastFoldersGridSize: -1
   m_LastProjectPath: "C:\\Users\\saban\\Yen\u0131Oyun\\Protectthezone\\Protectthezone"
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
     scrollPos: {x: 0, y: 9}
-    m_SelectedIDs: de9b0000
-    m_LastClickedID: 39902
-    m_ExpandedIDs: 00000000de9b000000ca9a3b
+    m_SelectedIDs: 4ea50000
+    m_LastClickedID: 42318
+    m_ExpandedIDs: 000000004ca5000000ca9a3b
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -556,7 +556,7 @@ MonoBehaviour:
   m_ListAreaState:
     m_SelectedInstanceIDs: 
     m_LastClickedInstanceID: 0
-    m_HadKeyboardFocusLastEvent: 1
+    m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs: c62300000c970000d6cc0000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
@@ -671,7 +671,7 @@ MonoBehaviour:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs: 
       m_LastClickedID: 0
-      m_ExpandedIDs: dafaffff
+      m_ExpandedIDs: 58f0ffff
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1064,9 +1064,9 @@ MonoBehaviour:
   m_PlayAudio: 0
   m_AudioPlay: 0
   m_Position:
-    m_Target: {x: -51.112488, y: 35.15829, z: 44.863056}
+    m_Target: {x: -38.415123, y: 28.265585, z: 69.29263}
     speed: 2
-    m_Value: {x: -51.112488, y: 35.15829, z: 44.863056}
+    m_Value: {x: 12.036148, y: 16.547958, z: 73.985596}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1112,13 +1112,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.553
   m_Rotation:
-    m_Target: {x: -0.07159474, y: -0.92323166, z: 0.30361244, w: -0.2222022}
+    m_Target: {x: -0.10152441, y: -0.893701, z: 0.26911393, w: -0.34292144}
     speed: 2
-    m_Value: {x: -0.0720848, y: -0.9233421, z: 0.30365098, w: -0.22369455}
+    m_Value: {x: -0.06906749, y: 0.92999, z: -0.28821322, w: -0.21744287}
   m_Size:
-    m_Target: 12.124355
+    m_Target: 2.480646
     speed: 2
-    m_Value: 12.124355
+    m_Value: 11.876937
   m_Ortho:
     m_Target: 0
     speed: 2

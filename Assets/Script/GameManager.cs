@@ -28,8 +28,15 @@ public class GameManager : MonoBehaviour
 
     public float enemyOutTime;
 
+    [Header("Paneller")]
     public GameObject GameOverPanel;
     public GameObject WinPanel;
+
+    [Header("Granate")]
+    public GameObject Granate;
+    public GameObject GranatePoint;
+    public Camera benimCam;
+
 
     float AttackHeal;
     int remainingEnemy;
@@ -80,6 +87,14 @@ public class GameManager : MonoBehaviour
         {
             //referans3.SarjorDoldurupYazdırma("NormalYaz");
             WeaponsChanged(3);
+        }
+
+        if (Input.GetKeyDown(KeyCode.T))
+        {
+            GameObject obje = Instantiate(Granate, GranatePoint.transform.position, GranatePoint.transform.rotation);
+            Vector3 Acı = Quaternion.AngleAxis(90f, benimCam.transform.forward) * benimCam.transform.forward;
+            Rigidbody rb = obje.GetComponent<Rigidbody>();
+            rb.AddForce(Acı * 3f, ForceMode.Impulse);
         }
     }
     IEnumerator HealBoxActive()

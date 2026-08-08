@@ -262,7 +262,9 @@ public class Magnum : MonoBehaviour
 
             if (hit.transform.CompareTag("Dusman"))
             {
-                Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
+                ParticleSystem kanEfekti = Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
+
+                Destroy(kanEfekti, 0.7f);
 
                 hit.transform.GetComponent<Dusman>().EnemyHeal(power);
             }
