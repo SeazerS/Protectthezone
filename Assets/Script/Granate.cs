@@ -4,23 +4,18 @@ using UnityEngine;
 
 public class Granate : MonoBehaviour
 {
-    public float power = 10f;
-    public float range = 5f;
-    public float upForce = 1f;
+    float power = 40f;
+    float range = 5f;
+    float upForce = 1f;
 
-    private ParticleSystem BigExplosion;
-
-    private void Start()
-    {
-        BigExplosion = GetComponent<ParticleSystem>();
-    }
+    public ParticleSystem BigExplosion;
 
     void OnCollisionEnter(Collision collision)
     {
-        if(collision != null)
+        if (collision != null)
         {
             Explosion();
-            Destroy(gameObject,5f);
+            Destroy(gameObject, .5f);
         }
 
     }
@@ -28,6 +23,9 @@ public class Granate : MonoBehaviour
     void Explosion()
     {
         Vector3 explosionPos = transform.position;
+        ParticleSystem objem = Instantiate(BigExplosion, transform.position, transform.rotation);
+        objem.Play();
+
         Collider[] colliders = Physics.OverlapSphere(explosionPos, range);
 
         foreach (Collider collider in colliders)
@@ -44,7 +42,6 @@ public class Granate : MonoBehaviour
                         enemy.Death();
                     }
                 }
-                BigExplosion.Play();
                 rb.AddExplosionForce(power, explosionPos, range, upForce, ForceMode.Impulse);
             }
         }

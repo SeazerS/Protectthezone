@@ -7,6 +7,7 @@ using UnityEngine;
 public class Magnum : MonoBehaviour
 {
     GameManager gameManager;
+    Health health;
     MermiPoint mermiPoint;
     int toplamMermi;
     int kalanMermi;
@@ -95,13 +96,14 @@ public class Magnum : MonoBehaviour
 
                 }
 
-                if (hit.transform.gameObject.CompareTag("Saglık"))
+                if (hit.transform.CompareTag("Saglık"))
                 {
                     MermiAlmaSesi.Play();
-                    gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
-                    gameManager.healBoxtaken = false;
+                    health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+                    health.healBoxtaken = false;
                     gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
                     Destroy(hit.transform.gameObject);
+
                 }
             }
         }
@@ -263,8 +265,7 @@ public class Magnum : MonoBehaviour
             if (hit.transform.CompareTag("Dusman"))
             {
                 ParticleSystem kanEfekti = Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
-
-                Destroy(kanEfekti, 0.7f);
+                Destroy(kanEfekti.gameObject, 0.7f);
 
                 hit.transform.GetComponent<Dusman>().EnemyHeal(power);
             }

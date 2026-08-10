@@ -21,11 +21,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Digerleri")]
     public Image HealtBar;
-    public GameObject[] HealBoxPoint;
-    public GameObject HealBox;
     public bool healBoxtaken;
     public int HealtBoxTime;
-
     public float enemyOutTime;
 
     [Header("Paneller")]
@@ -58,7 +55,6 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt("Oyunbasladımı", 1);
         }
         StartCoroutine(EnemySpawnTime());
-        StartCoroutine(HealBoxActive());
 
         remainingEnemy = enemyNumber;
         EnemyCounter.text = enemyNumber.ToString();
@@ -94,22 +90,7 @@ public class GameManager : MonoBehaviour
             GameObject obje = Instantiate(Granate, GranatePoint.transform.position, GranatePoint.transform.rotation);
             Vector3 Acı = Quaternion.AngleAxis(90f, benimCam.transform.forward) * benimCam.transform.forward;
             Rigidbody rb = obje.GetComponent<Rigidbody>();
-            rb.AddForce(Acı * 3f, ForceMode.Impulse);
-        }
-    }
-    IEnumerator HealBoxActive()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(HealtBoxTime);
-
-            if (healBoxtaken == false)
-            {
-                int index = Random.Range(0, HealBoxPoint.Length);
-                Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
-                healBoxtaken = true;
-            }
-
+            rb.AddForce(Acı * 5, ForceMode.Impulse);
         }
     }
 
@@ -163,11 +144,15 @@ public class GameManager : MonoBehaviour
 
     public void HealHealtBar(float healPower)
     {
-        HealtBar.fillAmount += healPower;
-        AttackHeal = HealtBar.fillAmount;
+       
         if (AttackHeal >= 1)
         {
             AttackHeal = 1;
+        }
+        else
+        {
+            HealtBar.fillAmount += healPower;
+            AttackHeal = HealtBar.fillAmount;
         }
     }
 
