@@ -36,6 +36,8 @@ public class Sniper : MonoBehaviour
     public TextMeshProUGUI KalanMermi;
 
     [Header("Diğer")]
+    public GranatePoint granatePoint;
+    public AudioManager audioManager;
     public Camera benimCam;
     public Animator Animatorum;
     public GameObject Scope;
@@ -54,6 +56,9 @@ public class Sniper : MonoBehaviour
         //SarjorDoldurupYazdırma("NormalYaz");
 
         mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
+
+        gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
+
 
         Yakınlık = benimCam.sensorSize;
 
@@ -106,13 +111,26 @@ public class Sniper : MonoBehaviour
                 {
                     MermiAlmaSesi.Play();
                     health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+                    PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
                     health.healBoxtaken = false;
-                    gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+                    gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
                     Destroy(hit.transform.gameObject);
-
                 }
             }
         }
+
+        if (Input.GetKeyDown(KeyCode.Y))
+        {
+            if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
+            {
+                gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+            }
+            else
+            {
+                audioManager.ErrorSound();
+            }
+        }
+
 
         if (Input.GetMouseButtonDown(1))
         {

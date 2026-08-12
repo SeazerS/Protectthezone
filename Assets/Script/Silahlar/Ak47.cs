@@ -34,6 +34,8 @@ public class Ak47 : MonoBehaviour
     public TextMeshProUGUI KalanMermi;
 
     [Header("Diğer")]
+    public GranatePoint granatePoint;
+    public AudioManager audioManager;
     public Camera benimCam;
     public Animator Animatorum;
     public string SilahAdı;
@@ -53,6 +55,8 @@ public class Ak47 : MonoBehaviour
         SilahBaşlangıc();
 
         mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
+
+        gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
 
         atesEdebilirMi = true;
 
@@ -118,11 +122,32 @@ public class Ak47 : MonoBehaviour
                 {
                     MermiAlmaSesi.Play();
                     health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+                    PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
                     health.healBoxtaken = false;
-                    gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+                    gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
                     Destroy(hit.transform.gameObject);
-
                 }
+
+                if (hit.transform.CompareTag("Granate"))
+                {
+                    MermiAlmaSesi.Play();
+                    PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
+                    gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
+                    granatePoint.GranateBoxtaken = false;
+                    Destroy(hit.transform.gameObject);
+                }
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.Y))
+        {
+            if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
+            {
+                gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+            }
+            else
+            {
+                audioManager.ErrorSound();
             }
         }
     }

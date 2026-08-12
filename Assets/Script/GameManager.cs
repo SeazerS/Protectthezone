@@ -21,9 +21,11 @@ public class GameManager : MonoBehaviour
 
     [Header("Digerleri")]
     public Image HealtBar;
-    public bool healBoxtaken;
     public int HealtBoxTime;
     public float enemyOutTime;
+
+    public TextMeshProUGUI HealthCounter;
+    public TextMeshProUGUI GranadeCounter;
 
     [Header("Paneller")]
     public GameObject GameOverPanel;
@@ -35,7 +37,7 @@ public class GameManager : MonoBehaviour
     public Camera benimCam;
 
 
-    float AttackHeal;
+    public float AttackHeal;
     int remainingEnemy;
 
 
@@ -43,17 +45,20 @@ public class GameManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        healBoxtaken = false;
-
+        AttackHeal = 1;
         if (!PlayerPrefs.HasKey("Oyunbasladımı"))
         {
             PlayerPrefs.SetInt("Taramali_Mermi", 120);
             PlayerPrefs.SetInt("Pompali_Mermi", 30);
             PlayerPrefs.SetInt("Magnum_Mermi", 28);
+            PlayerPrefs.SetInt("Saglık", 1);
+            PlayerPrefs.SetInt("Bomba", 5);
             PlayerPrefs.SetInt("Sniper_Mermi", 20);
 
             PlayerPrefs.SetInt("Oyunbasladımı", 1);
         }
+        HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
+        GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
         StartCoroutine(EnemySpawnTime());
 
         remainingEnemy = enemyNumber;
@@ -91,6 +96,8 @@ public class GameManager : MonoBehaviour
             Vector3 Acı = Quaternion.AngleAxis(90f, benimCam.transform.forward) * benimCam.transform.forward;
             Rigidbody rb = obje.GetComponent<Rigidbody>();
             rb.AddForce(Acı * 5, ForceMode.Impulse);
+            PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") - 1);
+            GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
         }
     }
 
@@ -118,7 +125,6 @@ public class GameManager : MonoBehaviour
             EnemyCounter.text = "0";
             WinGame();
         }
-
     }
 
     IEnumerator EnemySpawnTime()
@@ -142,19 +148,19 @@ public class GameManager : MonoBehaviour
 
     }
 
-    public void HealHealtBar(float healPower)
+   /* public void HealthUpdate()
     {
-       
-        if (AttackHeal >= 1)
-        {
-            AttackHeal = 1;
-        }
-        else
-        {
+        HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
+    }*/
+
+    public void HealHealtBar(float healPower)
+    {     
             HealtBar.fillAmount += healPower;
             AttackHeal = HealtBar.fillAmount;
-        }
+            PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") - 1);
+            HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
     }
+
 
     public void AttackHealtBar(float dusmanPower)
     {

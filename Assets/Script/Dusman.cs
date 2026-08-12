@@ -41,12 +41,12 @@ public class Dusman : MonoBehaviour
 
         if (heal <= 0)
         {
-            audioManager.StopNormal();
+            //audioManager.StopNormal();
             Death();
         }
         else
         {
-            audioManager.PlayNormal();
+            //audioManager.PlayNormal();
         }
        
            

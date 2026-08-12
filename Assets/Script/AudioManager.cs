@@ -4,28 +4,21 @@ using UnityEngine;
 
 public class AudioManager : MonoBehaviour
 {
-    AudioSource Normal;
+    public AudioSource Error;
     AudioSource Death;
 
     void Start()
-    {
-        AudioSource[] audioSources = GetComponents<AudioSource>();
-        Normal = audioSources[1];
-        Death = audioSources[0];
+    {      
+        Death = GetComponent<AudioSource>();
     }
 
-    public void PlayNormal()
+    public void ErrorSound()
     {
-        Normal.Play();
+        Error.Play();
     }
     
     public void PlayDeath()
     {
         Death.Play();
-    }
-
-    public void StopNormal()
-    {
-        Normal.Stop();
     }
 }

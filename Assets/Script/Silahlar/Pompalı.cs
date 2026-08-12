@@ -38,6 +38,8 @@ public class Pompalı : MonoBehaviour
     public TextMeshProUGUI KalanMermi;
 
     [Header("Diğer")]
+    public GranatePoint granatePoint;
+    public AudioManager audioManager;
     public Animator Animatorum;
     public string SilahAdı;
     public float power;
@@ -52,6 +54,8 @@ public class Pompalı : MonoBehaviour
         SilahBaşlangıc();
 
         mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
+
+        gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
 
         the3rd = VirtualCam.GetCinemachineComponent<Cinemachine3rdPersonFollow>();
       
@@ -107,11 +111,23 @@ public class Pompalı : MonoBehaviour
                 {
                     MermiAlmaSesi.Play();
                     health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+                    PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
                     health.healBoxtaken = false;
-                    gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+                    gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
                     Destroy(hit.transform.gameObject);
-
                 }
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.Y))
+        {
+            if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
+            {
+                gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
+            }
+            else
+            {
+                audioManager.ErrorSound();
             }
         }
     }
