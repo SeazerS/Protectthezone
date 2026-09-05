@@ -34,7 +34,7 @@ public class Ak47 : MonoBehaviour
     public TextMeshProUGUI KalanMermi;
 
     [Header("Diğer")]
-    public GranatePoint granatePoint;
+    private GranatePoint granatePoint;
     public AudioManager audioManager;
     public Camera benimCam;
     public Animator Animatorum;
@@ -44,6 +44,10 @@ public class Ak47 : MonoBehaviour
     [Header("Kovan")]
     public GameObject Kovan_Point;
     public GameObject[] Kovan_Prefab;
+
+    [Header("Olu_Kovan")]
+    public GameObject Olu_Kovan_Point;
+    public GameObject Olu_Kovan_Prefab;
 
 
 
@@ -310,12 +314,16 @@ public class Ak47 : MonoBehaviour
             {
                 Rigidbody rb = hit.transform.GetComponent<Rigidbody>();
                 rb.AddForce(-hit.normal * 2f, ForceMode.Impulse);
-                Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+                ParticleSystem mermiİzi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+                Destroy(mermiİzi.gameObject, 0.7f);
             }
             else
             {
-                Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+                ParticleSystem mermiİzi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+                Destroy(mermiİzi.gameObject, 0.7f);
             }
+
+            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Olu_Kovan_Point.transform.rotation);
 
         }
     }

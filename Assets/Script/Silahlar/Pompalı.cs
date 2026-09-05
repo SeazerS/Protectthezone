@@ -38,7 +38,7 @@ public class Pompalı : MonoBehaviour
     public TextMeshProUGUI KalanMermi;
 
     [Header("Diğer")]
-    public GranatePoint granatePoint;
+    private GranatePoint granatePoint;
     public AudioManager audioManager;
     public Animator Animatorum;
     public string SilahAdı;
