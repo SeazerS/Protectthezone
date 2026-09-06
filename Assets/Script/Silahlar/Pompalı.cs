@@ -37,6 +37,11 @@ public class Pompalı : MonoBehaviour
     public TextMeshProUGUI ToplamMermi;
     public TextMeshProUGUI KalanMermi;
 
+    [Header("Olu_Kovan")]
+    public GameObject Olu_Kovan_Point;
+    public GameObject Olu_Kovan_Point2;
+    public GameObject Olu_Kovan_Prefab;
+
     [Header("Diğer")]
     private GranatePoint granatePoint;
     public AudioManager audioManager;
@@ -58,7 +63,7 @@ public class Pompalı : MonoBehaviour
         gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
 
         the3rd = VirtualCam.GetCinemachineComponent<Cinemachine3rdPersonFollow>();
-      
+
         atesEdebilirMi = true;
 
     }
@@ -74,7 +79,7 @@ public class Pompalı : MonoBehaviour
 
                 SarjorDoldurupYazdırma("NormalYaz");
 
-                StartCoroutine(ScreenShake(.1f,.05f));
+                StartCoroutine(ScreenShake(.1f, .05f));
 
                 ıcerideAtesSıklıgı = Time.time + dısarıdaAtesSıklıgı;
             }
@@ -320,6 +325,15 @@ public class Pompalı : MonoBehaviour
             else
             {
                 Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+            }
+
+            if (kalanMermi / 2 >= 1)
+            {
+                Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Olu_Kovan_Point.transform.rotation);
+            }
+            else
+            {
+                Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point2.transform.position, Olu_Kovan_Point2.transform.rotation);
             }
 
         }
