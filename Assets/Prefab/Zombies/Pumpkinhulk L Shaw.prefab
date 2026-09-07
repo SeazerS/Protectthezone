@@ -1893,6 +1893,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90bc79fd6a8e6a24d811e90e9c4f1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  heal: 500
+  dusmanPower: 0.2
 --- !u!114 &-9206397504108905444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1905,6 +1907,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bca47a9197275f4ca2bda8d30ffe326, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  Error: {fileID: 0}
 --- !u!54 &1300390058928050933
 Rigidbody:
   m_ObjectHideFlags: 0

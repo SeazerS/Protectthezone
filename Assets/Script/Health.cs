@@ -8,29 +8,38 @@ public class Health : MonoBehaviour
     [Header("Digerleri")]
     public GameObject[] HealBoxPoint;
     public GameObject HealBox;
-    public bool healBoxtaken;
     public int HealtBoxTime;
+
+    [SerializeField] bool _healBoxtaken;
+    bool waitingToSpawn;
+
+    public bool healBoxtaken
+    {
+        get { return _healBoxtaken; }
+        set
+        {
+            _healBoxtaken = value;
+            if (value == false && waitingToSpawn == false)
+            {
+                StartCoroutine(SpawnAfterDelay());
+            }
+        }
+    }
 
     // Start is called before the first frame update
     void Start()
     {
         healBoxtaken = false;
-        StartCoroutine(HealBoxActive());
     }
 
-    IEnumerator HealBoxActive()
+    IEnumerator SpawnAfterDelay()
     {
-        while (true)
-        {
-            yield return new WaitForSeconds(HealtBoxTime);
+        waitingToSpawn = true;
+        yield return new WaitForSeconds(HealtBoxTime);
 
-            if (healBoxtaken == false)
-            {
-                int index = Random.Range(0, HealBoxPoint.Length);
-                Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
-                healBoxtaken = true;
-            }
-
-        }
+        int index = Random.Range(0, HealBoxPoint.Length);
+        Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
+        waitingToSpawn = false;
+        healBoxtaken = true;
     }
 }

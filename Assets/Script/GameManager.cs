@@ -12,17 +12,27 @@ public class GameManager : MonoBehaviour
     [Header("Ses")]
     public AudioSource ChangeWeaponSound;
 
+    [Header("Asamalar")]
+    public StageData[] Stages;
+    public TextMeshProUGUI StageCounter; // opsiyonel, atamazsan sorun olmaz
+    int currentStageIndex;
+
+    [Header("Kutular")]
+    public Health HealthBox;
+    public MermiPoint AmmoBox;
+    public GranatePoint GranateBoxSpawner;
+
     [Header("DusmanAyarları")]
-    public GameObject[] Enemys;
+    GameObject[] Enemys;               // artık StageData'dan geliyor, Inspector'dan gizlendi
     public GameObject[] EnemySpawnPoint;
     public GameObject[] EnemyAttackPoint;
-    public int enemyNumber;
+    int enemyNumber;                   // artık StageData'dan geliyor
+    float enemyOutTime;                // artık StageData'dan geliyor
+    int enemiesPerSpawn;
     public TextMeshProUGUI EnemyCounter;
 
     [Header("Digerleri")]
     public Image HealtBar;
-    public int HealtBoxTime;
-    public float enemyOutTime;
 
     public TextMeshProUGUI HealthCounter;
     public TextMeshProUGUI GranadeCounter;
@@ -33,14 +43,11 @@ public class GameManager : MonoBehaviour
 
     [Header("Granate")]
     public GameObject Granate;
-    public GameObject GranatePoint;
+    public GameObject GranateFirePoint;
     public Camera benimCam;
-
 
     public float AttackHeal;
     int remainingEnemy;
-
-
 
     // Start is called before the first frame update
     void Start()
@@ -48,51 +55,29 @@ public class GameManager : MonoBehaviour
         AttackHeal = 1;
         if (!PlayerPrefs.HasKey("Oyunbasladımı"))
         {
-            PlayerPrefs.SetInt("Taramali_Mermi", 120);
-            PlayerPrefs.SetInt("Pompali_Mermi", 30);
-            PlayerPrefs.SetInt("Magnum_Mermi", 28);
-            PlayerPrefs.SetInt("Saglık", 1);
-            PlayerPrefs.SetInt("Bomba", 5);
-            PlayerPrefs.SetInt("Sniper_Mermi", 20);
-
+            ResetPlayerResources();
             PlayerPrefs.SetInt("Oyunbasladımı", 1);
         }
         HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
         GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
-        StartCoroutine(EnemySpawnTime());
 
-        remainingEnemy = enemyNumber;
-        EnemyCounter.text = enemyNumber.ToString();
+        currentStageIndex = PlayerPrefs.GetInt("SonAsama", 0);
+        LoadStage(currentStageIndex);
+
+        StartCoroutine(EnemySpawnTime());
     }
 
     // Update is called once per frame
     void Update()
     {
-
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-        {
-            //referans.SarjorDoldurupYazdırma("NormalYaz");
-            WeaponsChanged(0);
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha2))
-        {
-            //referans1.SarjorDoldurupYazdırma("NormalYaz");
-            WeaponsChanged(1);
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha3))
-        {
-            //referans2.SarjorDoldurupYazdırma("NormalYaz");
-            WeaponsChanged(2);
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha4))
-        {
-            //referans3.SarjorDoldurupYazdırma("NormalYaz");
-            WeaponsChanged(3);
-        }
+        if (Input.GetKeyDown(KeyCode.Alpha1)) WeaponsChanged(0);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) WeaponsChanged(1);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) WeaponsChanged(2);
+        if (Input.GetKeyDown(KeyCode.Alpha4)) WeaponsChanged(3);
 
         if (Input.GetKeyDown(KeyCode.T))
         {
-            GameObject obje = Instantiate(Granate, GranatePoint.transform.position, GranatePoint.transform.rotation);
+            GameObject obje = Instantiate(Granate, GranateFirePoint.transform.position, GranateFirePoint.transform.rotation);
             Vector3 Acı = Quaternion.AngleAxis(90f, benimCam.transform.forward) * benimCam.transform.forward;
             Rigidbody rb = obje.GetComponent<Rigidbody>();
             rb.AddForce(Acı * 5, ForceMode.Impulse);
@@ -111,6 +96,33 @@ public class GameManager : MonoBehaviour
         ChangeWeaponSound.Play();
     }
 
+    void LoadStage(int index)
+    {
+        StageData stage = Stages[index];
+
+        Enemys = stage.enemyPrefabs;
+        enemyNumber = stage.totalEnemyCount;
+        enemyOutTime = stage.spawnInterval;
+        enemiesPerSpawn = Mathf.Max(1, stage.enemiesPerSpawn);
+
+        HealthBox.HealtBoxTime = stage.healBoxInterval;
+        AmmoBox.spawnInterval = stage.ammoBoxInterval;
+        GranateBoxSpawner.GranatetBoxTime = stage.granateBoxInterval;
+
+        remainingEnemy = enemyNumber;
+        EnemyCounter.text = enemyNumber.ToString();
+
+        if (StageCounter != null)
+        {
+            StageCounter.text = (index + 1) + " / " + Stages.Length;
+        }
+
+        // Yeni asama, savunma noktasini tam can ile karsiliyor.
+        // Hasarin asamalar arasi tasinmasini istersen bu iki satiri sil.
+        HealtBar.fillAmount = 1f;
+        AttackHeal = 1f;
+    }
+
     public void EnemyCounterUpdate()
     {
         remainingEnemy--;
@@ -123,7 +135,17 @@ public class GameManager : MonoBehaviour
         else
         {
             EnemyCounter.text = "0";
-            WinGame();
+
+            if (currentStageIndex < Stages.Length - 1)
+            {
+                currentStageIndex++;
+                PlayerPrefs.SetInt("SonAsama", currentStageIndex);
+                LoadStage(currentStageIndex);
+            }
+            else
+            {
+                WinGame();
+            }
         }
     }
 
@@ -133,7 +155,8 @@ public class GameManager : MonoBehaviour
         {
             yield return new WaitForSeconds(enemyOutTime);
 
-            if (enemyNumber > 0)
+            int spawnedThisTick = 0;
+            while (enemyNumber > 0 && spawnedThisTick < enemiesPerSpawn)
             {
                 int Enemynum = Random.Range(0, Enemys.Length);
                 int EnemySp = Random.Range(0, EnemySpawnPoint.Length);
@@ -143,24 +166,18 @@ public class GameManager : MonoBehaviour
                 obje.GetComponent<Dusman>().DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
 
                 enemyNumber--;
+                spawnedThisTick++;
             }
         }
-
     }
-
-   /* public void HealthUpdate()
-    {
-        HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
-    }*/
 
     public void HealHealtBar(float healPower)
-    {     
-            HealtBar.fillAmount += healPower;
-            AttackHeal = HealtBar.fillAmount;
-            PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") - 1);
-            HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
+    {
+        HealtBar.fillAmount += healPower;
+        AttackHeal = HealtBar.fillAmount;
+        PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") - 1);
+        HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
     }
-
 
     public void AttackHealtBar(float dusmanPower)
     {
@@ -189,8 +206,21 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 0;
     }
 
+    void ResetPlayerResources()
+    {
+        PlayerPrefs.SetInt("Taramali_Mermi", 120);
+        PlayerPrefs.SetInt("Pompali_Mermi", 30);
+        PlayerPrefs.SetInt("Magnum_Mermi", 28);
+        PlayerPrefs.SetInt("Saglık", 1);
+        PlayerPrefs.SetInt("Bomba", 5);
+        PlayerPrefs.SetInt("Sniper_Mermi", 20);
+    }
+
     public void RestartGame()
     {
+        // Kaynaklari her denemede sifirlar, asama ilerlemesini (checkpoint) korur.
+        // Tamamen bastan basla istiyorsan PlayerPrefs.DeleteKey("SonAsama") da ekle.
+        ResetPlayerResources();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Time.timeScale = 1;
     }

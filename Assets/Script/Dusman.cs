@@ -10,8 +10,8 @@ public class Dusman : MonoBehaviour
     AudioManager audioManager;
     CharacterController characterController;
 
-    float heal = 100;
-    float dusmanPower;
+    public float heal = 100;
+    public float dusmanPower;
 
     // Start is called before the first frame update
     void Start()
