@@ -58,6 +58,8 @@ public class Magnum : MonoBehaviour
 
         mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
 
+        granatePoint = gameManager.GranateBoxSpawner;
+
         atesEdebilirMi = true;
 
     }
@@ -65,7 +67,7 @@ public class Magnum : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı)
+        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı && !GameManager.isGamePaused)
         {
             if (kalanMermi != 0 && sarjorMermi != 0)
             {
@@ -81,7 +83,7 @@ public class Magnum : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi)
+        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi && !GameManager.isGamePaused)
         {
             if (kalanMermi < sarjorMermi && toplamMermi != 0)
             {
@@ -89,7 +91,7 @@ public class Magnum : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
         {
             RaycastHit hit;
 
@@ -113,10 +115,19 @@ public class Magnum : MonoBehaviour
                     gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
                     Destroy(hit.transform.gameObject);
                 }
+
+                if (hit.transform.CompareTag("Granate"))
+                {
+                    MermiAlmaSesi.Play();
+                    PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
+                    gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
+                    granatePoint.GranateBoxtaken = false;
+                    Destroy(hit.transform.gameObject);
+                }
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.Y))
+        if (Input.GetKeyDown(KeyCode.Y) && !GameManager.isGamePaused)
         {
             if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
             {
@@ -279,7 +290,7 @@ public class Magnum : MonoBehaviour
 
         RaycastHit hit;
 
-        if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, menzil))
+        if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, menzil) && !GameManager.isGamePaused)
         {
 
             if (hit.transform.CompareTag("Dusman"))

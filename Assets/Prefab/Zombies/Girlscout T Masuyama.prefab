@@ -2097,7 +2097,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.31
-  m_Speed: 3.5
+  m_Speed: 10
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -2118,7 +2118,7 @@ AudioSource:
   m_GameObject: {fileID: 8036038323605243934}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -2816418004054615383, guid: c912d54d79198e34a93c7be526b66697, type: 2}
   m_audioClip: {fileID: 8300000, guid: 1b2f7f52920950e46a0875897db3d83b, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
@@ -2214,7 +2214,7 @@ AudioSource:
   m_GameObject: {fileID: 8036038323605243934}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -2816418004054615383, guid: c912d54d79198e34a93c7be526b66697, type: 2}
   m_audioClip: {fileID: 8300000, guid: f7ace286a68eb1c4c88070b4be06bea3, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1

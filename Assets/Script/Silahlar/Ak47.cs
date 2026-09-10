@@ -11,10 +11,33 @@ public class Ak47 : MonoBehaviour
     int kalanMermi;
 
     [Header("Silah Özellikleri")]
-    public bool atesEdebilirMi;
-    private float ıcerideAtesSıklıgı;
-    public float dısarıdaAtesSıklıgı;
+    [SerializeField] bool atesEdebilirMi;
+    [SerializeField] float ıcerideAtesSıklıgı;
+    [SerializeField] float dısarıdaAtesSıklıgı;
     public int menzil;
+
+    [Header("Sekme (Spread)")]
+    public float minSpread = 0f;
+    public float maxSpread = 4f;
+    public float spreadPerShot = 0.6f;
+    public float spreadRecoverySpeed = 3f;
+    float currentSpread;
+
+    [Header("Prosedürel Geri Tepme")]
+    public float recoilKickDistance = 0.1f;
+    public float maxRecoilOffset = 0.4f;
+    public float recoilRecoverySpeed = 1f;
+    float currentRecoilOffset;
+    float lastAppliedRecoilOffset;
+
+    [Header("Silah (geri tepen obje)")]
+    public Transform recoilTarget;
+    public Vector3 recoilTargetAxis = new Vector3(0f, 0f, -1f);
+
+    [Header("El (kemik kökü - eksen/ölçek farklı olabilir, dene ayarla)")]
+    [SerializeField] Transform recoilHands;
+    [SerializeField] Vector3 recoilHandsAxis = new Vector3(0f, 0f, -1f);
+    [SerializeField] float recoilHandsScale = 1f;
 
     [Header("Ses Efekctleri")]
     public AudioSource silahSesi;
@@ -49,9 +72,6 @@ public class Ak47 : MonoBehaviour
     public GameObject Olu_Kovan_Point;
     public GameObject Olu_Kovan_Prefab;
 
-
-
-
     void Start()
     {
         toplamMermi = PlayerPrefs.GetInt(SilahAdı + "_Mermi");
@@ -62,6 +82,8 @@ public class Ak47 : MonoBehaviour
 
         gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
 
+        granatePoint = gameManager.GranateBoxSpawner;
+
         atesEdebilirMi = true;
 
     }
@@ -69,7 +91,9 @@ public class Ak47 : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı)
+        currentRecoilOffset = Mathf.MoveTowards(currentRecoilOffset, 0f, recoilRecoverySpeed * Time.deltaTime);
+
+        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı && !GameManager.isGamePaused)
         {
             if (kalanMermi != 0 && sarjorMermi != 0)
             {
@@ -98,6 +122,10 @@ public class Ak47 : MonoBehaviour
                 bosSesi.Play();
             }
         }
+        else if (!Input.GetKey(KeyCode.Mouse0) && !GameManager.isGamePaused)
+        {
+            currentSpread = Mathf.Max(currentSpread - spreadRecoverySpeed * Time.deltaTime, minSpread);
+        }
 
         if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi)
         {
@@ -107,7 +135,7 @@ public class Ak47 : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
         {
             RaycastHit hit;
 
@@ -143,7 +171,7 @@ public class Ak47 : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.Y))
+        if (Input.GetKeyDown(KeyCode.Y) && !GameManager.isGamePaused)
         {
             if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
             {
@@ -155,6 +183,25 @@ public class Ak47 : MonoBehaviour
             }
         }
     }
+
+    void LateUpdate()
+    {
+        float delta = currentRecoilOffset - lastAppliedRecoilOffset;
+
+        // Silah: Animator pozisyonuna dokunmuyor, o yüzden fark biriktirmek doğru çalışıyor.
+        if (recoilTarget != null)
+        {
+            recoilTarget.localPosition += recoilTargetAxis.normalized * delta;
+        }
+
+        if (recoilHands != null)
+        {
+            recoilHands.localPosition += recoilHandsAxis.normalized * currentRecoilOffset * recoilHandsScale;
+        }
+
+        lastAppliedRecoilOffset = currentRecoilOffset;
+    }
+
     void SilahTuru(string silahTuru, int mermiSayisi)
     {
         switch (silahTuru)
@@ -293,14 +340,19 @@ public class Ak47 : MonoBehaviour
     {
 
         AtesParticle.Play();
-        Animatorum.Play("AtesEt");
         silahSesi.Play();
 
         kalanMermi--;
 
+        Vector3 atesYonu = Quaternion.AngleAxis(Random.Range(-currentSpread, currentSpread), benimCam.transform.up) * benimCam.transform.forward;
+        atesYonu = Quaternion.AngleAxis(Random.Range(-currentSpread, currentSpread), benimCam.transform.right) * atesYonu;
+        currentSpread = Mathf.Min(currentSpread + spreadPerShot, maxSpread);
+
+        currentRecoilOffset = Mathf.Min(currentRecoilOffset + recoilKickDistance, maxRecoilOffset);
+
         RaycastHit hit;
 
-        if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, menzil))
+        if (Physics.Raycast(benimCam.transform.position, atesYonu, out hit, menzil) && !GameManager.isGamePaused)
         {
 
             if (hit.transform.CompareTag("Dusman"))

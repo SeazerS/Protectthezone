@@ -20,6 +20,10 @@ public class Pompalı : MonoBehaviour
     public float dısarıdaAtesSıklıgı;
     public int menzil;
 
+    [Header("Sacma (Pellet)")]
+    public int pelletCount = 6;
+    public float pelletSpreadAngle = 3f;
+
     [Header("Ses Efekctleri")]
     public AudioSource silahSesi;
     public AudioSource sarjorSesi;
@@ -64,6 +68,8 @@ public class Pompalı : MonoBehaviour
 
         the3rd = VirtualCam.GetCinemachineComponent<Cinemachine3rdPersonFollow>();
 
+        granatePoint = gameManager.GranateBoxSpawner;
+
         atesEdebilirMi = true;
 
     }
@@ -71,7 +77,7 @@ public class Pompalı : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı)
+        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı && !GameManager.isGamePaused)
         {
             if (kalanMermi != 0 && sarjorMermi != 0)
             {
@@ -89,7 +95,7 @@ public class Pompalı : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi)
+        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi && !GameManager.isGamePaused)
         {
             if (kalanMermi < sarjorMermi && toplamMermi != 0)
             {
@@ -97,7 +103,7 @@ public class Pompalı : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
         {
             RaycastHit hit;
 
@@ -121,10 +127,19 @@ public class Pompalı : MonoBehaviour
                     gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
                     Destroy(hit.transform.gameObject);
                 }
+
+                if (hit.transform.CompareTag("Granate"))
+                {
+                    MermiAlmaSesi.Play();
+                    PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
+                    gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
+                    granatePoint.GranateBoxtaken = false;
+                    Destroy(hit.transform.gameObject);
+                }
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.Y))
+        if (Input.GetKeyDown(KeyCode.Y) && !GameManager.isGamePaused)
         {
             if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
             {
@@ -258,16 +273,13 @@ public class Pompalı : MonoBehaviour
     {
         float elapsed = 0f;
 
-        // Ateş etmeden önceki Shoulder Offset değerini kaydet
         Vector3 originalOffset = the3rd.ShoulderOffset;
 
         while (elapsed < duration)
         {
-            // Rastgele titreme
             float x = Random.Range(-magnitude, magnitude);
             float y = Random.Range(-magnitude, magnitude);
 
-            // Orijinal değerin üzerine shake ekle
             the3rd.ShoulderOffset = originalOffset + new Vector3(x, y, 0f);
 
             elapsed += Time.deltaTime;
@@ -275,7 +287,6 @@ public class Pompalı : MonoBehaviour
             yield return null;
         }
 
-        // Shake bittikten sonra eski haline dön
         the3rd.ShoulderOffset = originalOffset;
     }
 
@@ -304,38 +315,45 @@ public class Pompalı : MonoBehaviour
 
         kalanMermi--;
 
-        RaycastHit hit;
-
-        if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, menzil))
+        for (int i = 0; i < pelletCount; i++)
         {
+            Vector3 sacmaYonu = Quaternion.AngleAxis(Random.Range(-pelletSpreadAngle, pelletSpreadAngle), benimCam.transform.up) * benimCam.transform.forward;
+            sacmaYonu = Quaternion.AngleAxis(Random.Range(-pelletSpreadAngle, pelletSpreadAngle), benimCam.transform.right) * sacmaYonu;
 
-            if (hit.transform.CompareTag("Dusman"))
-            {
-                ParticleSystem kanEfekti = Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
-                Destroy(kanEfekti.gameObject, 0.7f);
+            RaycastHit hit;
 
-                hit.transform.GetComponent<Dusman>().EnemyHeal(power);
-            }
-            else if (hit.transform.CompareTag("DevrilenObje"))
+            if (Physics.Raycast(benimCam.transform.position, sacmaYonu, out hit, menzil) && !GameManager.isGamePaused)
             {
-                Rigidbody rb = hit.transform.GetComponent<Rigidbody>();
-                rb.AddForce(-hit.normal * 2f, ForceMode.Impulse);
-                Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
-            }
-            else
-            {
-                Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
-            }
+                if (hit.transform.CompareTag("Dusman"))
+                {
+                    ParticleSystem kanEfekti = Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
+                    Destroy(kanEfekti.gameObject, 0.7f);
 
-            if (kalanMermi / 2 >= 1)
-            {
-                Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Olu_Kovan_Point.transform.rotation);
+                    hit.transform.GetComponent<Dusman>().EnemyHeal(power);
+                }
+                else if (hit.transform.CompareTag("DevrilenObje"))
+                {
+                    Rigidbody rb = hit.transform.GetComponent<Rigidbody>();
+                    rb.AddForce(-hit.normal * 2f, ForceMode.Impulse);
+                    ParticleSystem Mermiizi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+                    Destroy(Mermiizi.gameObject, 0.7f);
+                }
+                else
+                {
+                    ParticleSystem Mermiizi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
+                    Destroy(Mermiizi.gameObject, 0.7f);
+                }
             }
-            else
-            {
-                Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point2.transform.position, Olu_Kovan_Point2.transform.rotation);
-            }
-
         }
+
+        if (kalanMermi / 2 >= 1)
+        {
+            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Olu_Kovan_Point.transform.rotation);
+        }
+        else
+        {
+            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point2.transform.position, Olu_Kovan_Point2.transform.rotation);
+        }
+
     }
 }

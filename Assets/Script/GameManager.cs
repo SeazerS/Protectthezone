@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
     public StageData[] Stages;
     public TextMeshProUGUI StageCounter; // opsiyonel, atamazsan sorun olmaz
     int currentStageIndex;
+    static int savedStageIndex = 0; // gercek bellek: sadece bu oturum icinde yasiyor
 
     [Header("Kutular")]
     public Health HealthBox;
@@ -40,6 +41,9 @@ public class GameManager : MonoBehaviour
     [Header("Paneller")]
     public GameObject GameOverPanel;
     public GameObject WinPanel;
+    public GameObject PausePanel;
+
+    public GameObject SettingsPanel;
 
     [Header("Granate")]
     public GameObject Granate;
@@ -49,6 +53,7 @@ public class GameManager : MonoBehaviour
     public float AttackHeal;
     int remainingEnemy;
 
+    public static bool isGamePaused = false;
     // Start is called before the first frame update
     void Start()
     {
@@ -61,7 +66,7 @@ public class GameManager : MonoBehaviour
         HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
         GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
 
-        currentStageIndex = PlayerPrefs.GetInt("SonAsama", 0);
+        currentStageIndex = savedStageIndex;
         LoadStage(currentStageIndex);
 
         StartCoroutine(EnemySpawnTime());
@@ -70,12 +75,12 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1)) WeaponsChanged(0);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) WeaponsChanged(1);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) WeaponsChanged(2);
-        if (Input.GetKeyDown(KeyCode.Alpha4)) WeaponsChanged(3);
+        if (Input.GetKeyDown(KeyCode.Alpha1) && !isGamePaused) WeaponsChanged(0);
+        if (Input.GetKeyDown(KeyCode.Alpha2) && !isGamePaused) WeaponsChanged(1);
+        if (Input.GetKeyDown(KeyCode.Alpha3) && !isGamePaused) WeaponsChanged(2);
+        if (Input.GetKeyDown(KeyCode.Alpha4) && !isGamePaused) WeaponsChanged(3);
 
-        if (Input.GetKeyDown(KeyCode.T))
+        if (Input.GetKeyDown(KeyCode.T) && !isGamePaused)
         {
             GameObject obje = Instantiate(Granate, GranateFirePoint.transform.position, GranateFirePoint.transform.rotation);
             Vector3 Acı = Quaternion.AngleAxis(90f, benimCam.transform.forward) * benimCam.transform.forward;
@@ -83,6 +88,11 @@ public class GameManager : MonoBehaviour
             rb.AddForce(Acı * 5, ForceMode.Impulse);
             PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") - 1);
             GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            PauseGame();
         }
     }
 
@@ -129,8 +139,11 @@ public class GameManager : MonoBehaviour
         if (remainingEnemy > 0)
         {
             EnemyCounter.text = remainingEnemy.ToString();
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            if (Time.timeScale != 0)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
         }
         else
         {
@@ -139,7 +152,7 @@ public class GameManager : MonoBehaviour
             if (currentStageIndex < Stages.Length - 1)
             {
                 currentStageIndex++;
-                PlayerPrefs.SetInt("SonAsama", currentStageIndex);
+                savedStageIndex = currentStageIndex;
                 LoadStage(currentStageIndex);
             }
             else
@@ -196,6 +209,7 @@ public class GameManager : MonoBehaviour
         Cursor.visible = true;
         GameOverPanel.SetActive(true);
         Time.timeScale = 0;
+        isGamePaused = true;
     }
 
     void WinGame()
@@ -204,6 +218,7 @@ public class GameManager : MonoBehaviour
         Cursor.visible = true;
         WinPanel.SetActive(true);
         Time.timeScale = 0;
+        isGamePaused = true;
     }
 
     void ResetPlayerResources()
@@ -218,16 +233,47 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
-        // Kaynaklari her denemede sifirlar, asama ilerlemesini (checkpoint) korur.
-        // Tamamen bastan basla istiyorsan PlayerPrefs.DeleteKey("SonAsama") da ekle.
+        // Kaynaklari her denemede sifirlar, asama ilerlemesi (savedStageIndex) korunur.
+        // Bu, sadece bu Play/build oturumu icinde gecerli - kapatip actiginda otomatik 1. asamaya doner.
         ResetPlayerResources();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Time.timeScale = 1;
+        isGamePaused = false;
     }
 
     public void ExitGame()
     {
         Application.Quit();
+    }
+
+    public void Settings()
+    {
+        SettingsPanel.SetActive(true);
+        isGamePaused = true;
+
+    }
+
+    public void CloseSettings()
+    {
+        SettingsPanel.SetActive(false);
+    }
+
+    void PauseGame()
+    {
+        Time.timeScale = 0;
+        PausePanel.SetActive(true);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        isGamePaused = true;
+    }
+
+    public void ResumePanel()
+    {
+        Time.timeScale = 1;
+        PausePanel.SetActive(false);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        isGamePaused = false;
     }
 
 }
