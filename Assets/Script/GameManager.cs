@@ -96,13 +96,24 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Weapons dizisinin sirasi: 0=Keles(Ak47), 1=Pompali, 2=Magnum, 3=Sniper.
+    // Sira Inspector'da farkliysa buradaki GetComponent satirlarini ona gore degistir.
     void WeaponsChanged(int num)
     {
-        foreach (GameObject Silah in Weapons)
-        {
-            Silah.SetActive(false);
-        }
-        Weapons[num].SetActive(true);
+        // Artik hicbiri SetActive ile pasiflestirilmiyor - Animator'lari arka
+        // planda calisir tutmak icin gorunurluk/girdi bayragiyla yonetiliyor.
+        // Boylece reload yarida kesilse bile arka planda dogal sekilde bitip
+        // idle'a geciyor, donuk kalmiyor.
+        Ak47 keles = Weapons[0].GetComponent<Ak47>();
+        Pompalı pompali = Weapons[1].GetComponent<Pompalı>();
+        Magnum magnum = Weapons[2].GetComponent<Magnum>();
+        Sniper sniper = Weapons[3].GetComponent<Sniper>();
+
+        if (num == 0) keles.SilahaGec(); else keles.SilahiBirak();
+        if (num == 1) pompali.SilahaGec(); else pompali.SilahiBirak();
+        if (num == 2) magnum.SilahaGec(); else magnum.SilahiBirak();
+        if (num == 3) sniper.SilahaGec(); else sniper.SilahiBirak();
+
         ChangeWeaponSound.Play();
     }
 
@@ -175,7 +186,7 @@ public class GameManager : MonoBehaviour
                 int EnemySp = Random.Range(0, EnemySpawnPoint.Length);
                 int EnemyAt = Random.Range(0, EnemyAttackPoint.Length);
 
-                GameObject obje = Instantiate(Enemys[Enemynum], EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
+                GameObject obje = Instantiate(Enemys[Enemynum], EnemySpawnPoint[EnemySp].transform.position, EnemySpawnPoint[EnemySp].transform.rotation);
                 obje.GetComponent<Dusman>().DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
 
                 enemyNumber--;

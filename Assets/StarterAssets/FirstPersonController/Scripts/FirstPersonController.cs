@@ -129,6 +129,9 @@ namespace StarterAssets
             Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
         }
 
+        // Silah scriptlerinin okuyacagi: yururken/kosarken/zipliyorken true.
+        public bool IsMoving => _input.move != Vector2.zero || !Grounded;
+
         private void CameraRotation()
         {
             // if there is an input

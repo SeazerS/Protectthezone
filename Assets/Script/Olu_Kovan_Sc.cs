@@ -9,7 +9,7 @@ public class Olu_Kovan_Sc : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        rb.velocity = transform.forward * 200f;
+        rb.velocity = transform.forward * 500f;
         Destroy(gameObject, 2f);
     }
 }

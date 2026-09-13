@@ -1873,7 +1873,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 4fe5ad76440f30b44ad39c2d285ea3aa, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_WarningMessage: 
@@ -1894,7 +1894,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   heal: 500
-  dusmanPower: 0.2
+  dusmanPower: 0.001
+  minHizCarpani: 1
+  maxHizCarpani: 1.85
+  hedefRastgeleYaricap: 1
+  hedefGuncellemeAraligi: 0.3
 --- !u!114 &-9206397504108905444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1971,7 +1975,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 10
+  m_Speed: 3
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120

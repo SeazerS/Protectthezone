@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using StarterAssets;
 
 public class Magnum : MonoBehaviour
 {
@@ -11,12 +12,20 @@ public class Magnum : MonoBehaviour
     MermiPoint mermiPoint;
     int toplamMermi;
     int kalanMermi;
+    bool baslatildiMi;
+
+    [Header("Silah Secili mi (GameManager kontrol eder)")]
+    public bool silahAktif = true;
 
     [Header("Silah Özellikleri")]
     public bool atesEdebilirMi;
     private float ıcerideAtesSıklıgı;
     public float dısarıdaAtesSıklıgı;
     public int menzil;
+
+    [Header("Sekme (Spread)")]
+    public FirstPersonController playerController;
+    public float spreadAngle = 2.5f;
 
     [Header("Ses Efekctleri")]
     public AudioSource silahSesi;
@@ -61,12 +70,59 @@ public class Magnum : MonoBehaviour
         granatePoint = gameManager.GranateBoxSpawner;
 
         atesEdebilirMi = true;
+        baslatildiMi = true;
 
+        SetGorunurluk(silahAktif);
+    }
+
+    // GameManager buradan cagirir: bu silah artik ekranda ve girdiye tepki veriyor.
+    public void SilahaGec()
+    {
+        silahAktif = true;
+        SetGorunurluk(true);
+
+        // Reload devam ediyorsa, klibin sonuna atla - Animator hic durmadigi
+        // icin bu guvenli (calisan bir seyi hizlandiriyoruz, donmus bir seyi degil).
+        if (Animatorum.isInitialized)
+        {
+            var state = Animatorum.GetCurrentAnimatorStateInfo(0);
+            if (state.IsName("MermiDegistirme") && state.normalizedTime < 1f)
+            {
+                Animatorum.Play("MermiDegistirme", 0, 0.999f);
+            }
+        }
+
+        SarjorDoldurupYazdırma("NormalYaz");
+    }
+
+    // GameManager buradan cagirir: bu silah artik ekranda degil, girdiyi yok sayar.
+    public void SilahiBirak()
+    {
+        silahAktif = false;
+        SetGorunurluk(false);
+    }
+
+    void SetGorunurluk(bool gorunur)
+    {
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            r.enabled = gorunur;
+        }
+    }
+
+    void OnEnable()
+    {
+        if (baslatildiMi)
+        {
+            SarjorDoldurupYazdırma("NormalYaz");
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (!silahAktif) return;
+
         if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı && !GameManager.isGamePaused)
         {
             if (kalanMermi != 0 && sarjorMermi != 0)
@@ -225,8 +281,11 @@ public class Magnum : MonoBehaviour
 
                 }
 
-                ToplamMermi.text = toplamMermi.ToString();
-                KalanMermi.text = kalanMermi.ToString();
+                if (silahAktif)
+                {
+                    ToplamMermi.text = toplamMermi.ToString();
+                    KalanMermi.text = kalanMermi.ToString();
+                }
                 break;
 
             case "MermiYok":
@@ -243,14 +302,20 @@ public class Magnum : MonoBehaviour
                     kalanMermi = sarjorMermi;
                 }
 
-                ToplamMermi.text = toplamMermi.ToString();
-                KalanMermi.text = kalanMermi.ToString();
+                if (silahAktif)
+                {
+                    ToplamMermi.text = toplamMermi.ToString();
+                    KalanMermi.text = kalanMermi.ToString();
+                }
 
                 break;
 
             case "NormalYaz":
-                KalanMermi.text = kalanMermi.ToString();
-                ToplamMermi.text = toplamMermi.ToString();
+                if (silahAktif)
+                {
+                    KalanMermi.text = kalanMermi.ToString();
+                    ToplamMermi.text = toplamMermi.ToString();
+                }
                 break;
 
         }
@@ -258,23 +323,25 @@ public class Magnum : MonoBehaviour
 
     public void SarjorSound()
     {
-        if (!sarjorSesi.isPlaying)
+        // Ses sadece aktif silahtan calsin - mermi sayimi (SarjorDoldurupYazdirma
+        // icindeki matematik) arka planda bile dogru islemeye devam etsin.
+        if (silahAktif && !sarjorSesi.isPlaying)
         {
             sarjorSesi.Play();
+        }
 
-            if (kalanMermi < sarjorMermi && toplamMermi != 0)
-            {
-                SarjorDoldurupYazdırma("MermiVar");
-            }
-            else
-            {
-                SarjorDoldurupYazdırma("MermiYok");
-            }
+        if (kalanMermi < sarjorMermi && toplamMermi != 0)
+        {
+            SarjorDoldurupYazdırma("MermiVar");
+        }
+        else
+        {
+            SarjorDoldurupYazdırma("MermiYok");
         }
     }
     public void SarjorSoundForMagnum()
     {
-        if (!MermiKovanSesi.isPlaying)
+        if (silahAktif && !MermiKovanSesi.isPlaying)
         {
             MermiKovanSesi.Play();
         }
@@ -288,9 +355,15 @@ public class Magnum : MonoBehaviour
 
         kalanMermi--;
 
+        bool hareketli = playerController == null || playerController.IsMoving;
+        float effectiveSpread = hareketli ? spreadAngle : 0f;
+
+        Vector3 atesYonu = Quaternion.AngleAxis(Random.Range(-effectiveSpread, effectiveSpread), benimCam.transform.up) * benimCam.transform.forward;
+        atesYonu = Quaternion.AngleAxis(Random.Range(-effectiveSpread, effectiveSpread), benimCam.transform.right) * atesYonu;
+
         RaycastHit hit;
 
-        if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, menzil) && !GameManager.isGamePaused)
+        if (Physics.Raycast(benimCam.transform.position, atesYonu, out hit, menzil) && !GameManager.isGamePaused)
         {
 
             if (hit.transform.CompareTag("Dusman"))
@@ -313,7 +386,7 @@ public class Magnum : MonoBehaviour
                 Destroy(mermiİzi.gameObject, 0.7f);
             }
 
-            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Olu_Kovan_Point.transform.rotation);
+            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Quaternion.LookRotation(atesYonu));
 
         }
     }

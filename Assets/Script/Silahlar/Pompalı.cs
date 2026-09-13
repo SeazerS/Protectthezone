@@ -13,6 +13,10 @@ public class Pompalı : MonoBehaviour
     Cinemachine3rdPersonFollow the3rd;
     int toplamMermi;
     int kalanMermi;
+    bool baslatildiMi;
+
+    [Header("Silah Secili mi (GameManager kontrol eder)")]
+    public bool silahAktif = true;
 
     [Header("Silah Özellikleri")]
     public bool atesEdebilirMi;
@@ -68,15 +72,60 @@ public class Pompalı : MonoBehaviour
 
         the3rd = VirtualCam.GetCinemachineComponent<Cinemachine3rdPersonFollow>();
 
-        granatePoint = gameManager.GranateBoxSpawner;
-
         atesEdebilirMi = true;
+        baslatildiMi = true;
 
+        SetGorunurluk(silahAktif);
+    }
+
+    // GameManager buradan cagirir: bu silah artik ekranda ve girdiye tepki veriyor.
+    public void SilahaGec()
+    {
+        silahAktif = true;
+        SetGorunurluk(true);
+
+        // Reload devam ediyorsa, klibin sonuna atla - Animator hic durmadigi
+        // icin bu guvenli (calisan bir seyi hizlandiriyoruz, donmus bir seyi degil).
+        if (Animatorum.isInitialized)
+        {
+            var state = Animatorum.GetCurrentAnimatorStateInfo(0);
+            if (state.IsName("MermiDegistirme") && state.normalizedTime < 1f)
+            {
+                Animatorum.Play("MermiDegistirme", 0, 0.999f);
+            }
+        }
+
+        SarjorDoldurupYazdırma("NormalYaz");
+    }
+
+    // GameManager buradan cagirir: bu silah artik ekranda degil, girdiyi yok sayar.
+    public void SilahiBirak()
+    {
+        silahAktif = false;
+        SetGorunurluk(false);
+    }
+
+    void SetGorunurluk(bool gorunur)
+    {
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            r.enabled = gorunur;
+        }
+    }
+
+    void OnEnable()
+    {
+        if (baslatildiMi)
+        {
+            SarjorDoldurupYazdırma("NormalYaz");
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (!silahAktif) return;
+
         if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı && !GameManager.isGamePaused)
         {
             if (kalanMermi != 0 && sarjorMermi != 0)
@@ -125,15 +174,6 @@ public class Pompalı : MonoBehaviour
                     PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
                     health.healBoxtaken = false;
                     gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
-                    Destroy(hit.transform.gameObject);
-                }
-
-                if (hit.transform.CompareTag("Granate"))
-                {
-                    MermiAlmaSesi.Play();
-                    PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
-                    gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
-                    granatePoint.GranateBoxtaken = false;
                     Destroy(hit.transform.gameObject);
                 }
             }
@@ -238,8 +278,11 @@ public class Pompalı : MonoBehaviour
 
                 }
 
-                ToplamMermi.text = toplamMermi.ToString();
-                KalanMermi.text = kalanMermi.ToString();
+                if (silahAktif)
+                {
+                    ToplamMermi.text = toplamMermi.ToString();
+                    KalanMermi.text = kalanMermi.ToString();
+                }
                 break;
 
             case "MermiYok":
@@ -256,14 +299,20 @@ public class Pompalı : MonoBehaviour
                     kalanMermi = sarjorMermi;
                 }
 
-                ToplamMermi.text = toplamMermi.ToString();
-                KalanMermi.text = kalanMermi.ToString();
+                if (silahAktif)
+                {
+                    ToplamMermi.text = toplamMermi.ToString();
+                    KalanMermi.text = kalanMermi.ToString();
+                }
 
                 break;
 
             case "NormalYaz":
-                KalanMermi.text = kalanMermi.ToString();
-                ToplamMermi.text = toplamMermi.ToString();
+                if (silahAktif)
+                {
+                    KalanMermi.text = kalanMermi.ToString();
+                    ToplamMermi.text = toplamMermi.ToString();
+                }
                 break;
 
         }
@@ -292,18 +341,20 @@ public class Pompalı : MonoBehaviour
 
     public void SarjorSound()
     {
-        if (!sarjorSesi.isPlaying)
+        // Ses sadece aktif silahtan calsin - mermi sayimi (SarjorDoldurupYazdirma
+        // icindeki matematik) arka planda bile dogru islemeye devam etsin.
+        if (silahAktif && !sarjorSesi.isPlaying)
         {
             sarjorSesi.Play();
+        }
 
-            if (kalanMermi < sarjorMermi && toplamMermi != 0)
-            {
-                SarjorDoldurupYazdırma("MermiVar");
-            }
-            else
-            {
-                SarjorDoldurupYazdırma("MermiYok");
-            }
+        if (kalanMermi < sarjorMermi && toplamMermi != 0)
+        {
+            SarjorDoldurupYazdırma("MermiVar");
+        }
+        else
+        {
+            SarjorDoldurupYazdırma("MermiYok");
         }
     }
     public void AtesEt()
@@ -314,6 +365,8 @@ public class Pompalı : MonoBehaviour
         Animatorum.Play("AtesEt");
 
         kalanMermi--;
+
+        GameObject kovanNoktasi = (kalanMermi / 2 >= 1) ? Olu_Kovan_Point : Olu_Kovan_Point2;
 
         for (int i = 0; i < pelletCount; i++)
         {
@@ -335,24 +388,15 @@ public class Pompalı : MonoBehaviour
                 {
                     Rigidbody rb = hit.transform.GetComponent<Rigidbody>();
                     rb.AddForce(-hit.normal * 2f, ForceMode.Impulse);
-                    ParticleSystem Mermiizi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
-                    Destroy(Mermiizi.gameObject, 0.7f);
+                    Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
                 }
                 else
                 {
-                    ParticleSystem Mermiizi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
-                    Destroy(Mermiizi.gameObject, 0.7f);
+                    Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
                 }
             }
-        }
 
-        if (kalanMermi / 2 >= 1)
-        {
-            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Olu_Kovan_Point.transform.rotation);
-        }
-        else
-        {
-            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point2.transform.position, Olu_Kovan_Point2.transform.rotation);
+            Instantiate(Olu_Kovan_Prefab, kovanNoktasi.transform.position, Quaternion.LookRotation(sacmaYonu));
         }
 
     }
