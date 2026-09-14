@@ -11,7 +11,13 @@ public class Dusman : MonoBehaviour
     CharacterController characterController;
 
     public float heal = 100;
+    float maxHeal; // Start()'ta heal'in baslangic degeri olarak sabitlenir - yuzde hesaplari icin
     public float dusmanPower = 0.1f;
+
+    // Ozel davranisli turler (ciglik atip kosan, vs.) bu event'e abone olup
+    // can yuzdesini kendileri takip edebilir - Dusman.cs bu turleri bilmek
+    // zorunda kalmaz.
+    public event System.Action<float, float> CanDegisti; // (guncel, maksimum)
 
     [Header("Hareket")]
     [Tooltip("Zombinin hizi bu iki carpan arasinda rastgele secilir (1 = mevcut ortalama hiz). Animasyonun dogal kalmasi icin 0.8-1.2 gibi dar bir aralikta tutmak iyi olur.")]
@@ -53,6 +59,7 @@ public class Dusman : MonoBehaviour
             baseSpeed = 3.5f;
         }
         orijinalHiz = baseSpeed;
+        maxHeal = heal;
 
         // Ayni anda spawn olup ayni hedefe giden zombiler, ayni hiz + ayni nokta
         // yuzunden tek sira halinde yuruyor gibi gorunuyordu. Her zombiye kucuk
@@ -73,9 +80,9 @@ public class Dusman : MonoBehaviour
     }
 
     // dusman.speed'i dogrudan verilen hedefe ayarlar, animator.speed'i de HEP
-    // orijinalHiz'e (degismeyen referans) oranlayarak senkron tutar - boylece
-    // zorluk zamanla hizi buyutse bile animasyon bunu dogru yansitir, ama asiri
-    // hizli/yavas gorunmesin diye 0.6-1.4 araliginda sinirli tutulur.
+    // orijinalHiz'e (degismeyen referans) birebir orantili tutar - araya bir
+    // kirpma koymuyoruz, cunku ikisi ayrisirsa (biri sinirlanip digeri
+    // sinirlanmazsa) tam da "kayma" goruntusu ortaya cikiyor.
     void ApplyHiz(float hedefHiz)
     {
         hedefHiz = Mathf.Max(0.1f, hedefHiz);
@@ -83,7 +90,7 @@ public class Dusman : MonoBehaviour
 
         if (animator != null && orijinalHiz > 0.01f)
         {
-            animator.speed = Mathf.Clamp(hedefHiz / orijinalHiz, 0.6f, 1.4f);
+            animator.speed = hedefHiz / orijinalHiz;
         }
     }
 
@@ -141,6 +148,7 @@ public class Dusman : MonoBehaviour
     public void ZorlukAyarla(float canCarpani, float hizCarpani, float hasarCarpani)
     {
         heal *= canCarpani;
+        maxHeal *= canCarpani;
         baseSpeed *= hizCarpani;
         dusmanPower *= hasarCarpani;
 
@@ -150,14 +158,30 @@ public class Dusman : MonoBehaviour
         }
     }
 
+    // Ozel turlerin (ciglikli kosucu gibi) belli bir sure hasari tamamen
+    // yok saydirmak icin. true oldugu surece EnemyHeal hicbir sey yapmaz.
+    public bool zararGormezMi;
+
     public void EnemyHeal(float sılahGucu)
     {
+        if (zararGormezMi) return;
+
         heal -= sılahGucu;
+
+        CanDegisti?.Invoke(heal, maxHeal);
 
         if (heal <= 0)
         {
             Death();
         }
+    }
+
+    // Ozel turlerin (ciglikli kosucu gibi) disaridan "su hizda git" diyebilmesi
+    // icin. carpan, bu zombinin KENDI baseSpeed'ine (zaten o turun animasyonuna
+    // gore kalibre edilmis) oranlidir - orn. 1.8 = normal temposunun 1.8 kati.
+    public void DisaridanHizUygula(float carpan)
+    {
+        ApplyHiz(baseSpeed * carpan);
     }
 
     public void Death()

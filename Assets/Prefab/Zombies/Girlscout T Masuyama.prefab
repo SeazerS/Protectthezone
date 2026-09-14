@@ -257,6 +257,134 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7193892624397557527}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2047158464335163957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7220887498479114804}
+  - component: {fileID: 1818710635118255293}
+  m_Layer: 0
+  m_Name: Scream
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7220887498479114804
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2047158464335163957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6419206373592424831}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1818710635118255293
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2047158464335163957}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 686ff82d745a0a34fb5e0a2e80672364, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &2143003889854722217
 GameObject:
   m_ObjectHideFlags: 0
@@ -1956,6 +2084,7 @@ GameObject:
   - component: {fileID: 6419206373592424831}
   - component: {fileID: 8634392257713293982}
   - component: {fileID: 1860956274157950467}
+  - component: {fileID: -4274192901973230459}
   - component: {fileID: -7123389525265505438}
   - component: {fileID: 8372297675046445762}
   - component: {fileID: 623510827712917714}
@@ -1984,6 +2113,7 @@ Transform:
   m_Children:
   - {fileID: 712028405161794968}
   - {fileID: 6278338786646342930}
+  - {fileID: 7220887498479114804}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &8634392257713293982
@@ -1995,7 +2125,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8036038323605243934}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: bc1fd0f41ad4c554aaa0917ad2a2f1de, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 0afc0e3f95adacc4c8b4289ec9f5e477, type: 3}
   m_Controller: {fileID: 9100000, guid: e731740996745c844af5719b5aed9462, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -2023,8 +2153,26 @@ MonoBehaviour:
   dusmanPower: 0.001
   minHizCarpani: 1
   maxHizCarpani: 1
-  hedefRastgeleYaricap: 1
+  hedefRastgeleYaricap: 1.2
   hedefGuncellemeAraligi: 0.3
+  zararGormezMi: 0
+--- !u!114 &-4274192901973230459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8036038323605243934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a24fae2cd60c61f4db549cbf95841324, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  esikYuzde: 0.6
+  kosmaHizCarpani: 2.5
+  ciglikSesi: {fileID: 1818710635118255293}
+  ciglikTetikleyici: Ciglik
+  azamiCiglikSuresi: 4
 --- !u!114 &-7123389525265505438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2101,7 +2249,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.31
-  m_Speed: 3
+  m_Speed: 1.5
   m_Acceleration: 200
   avoidancePriority: 50
   m_AngularSpeed: 120

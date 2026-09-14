@@ -431,8 +431,9 @@ MonoBehaviour:
   dusmanPower: 0.001
   minHizCarpani: 1
   maxHizCarpani: 1
-  hedefRastgeleYaricap: 1
+  hedefRastgeleYaricap: 1.5
   hedefGuncellemeAraligi: 0.3
+  zararGormezMi: 0
 --- !u!114 &-4802358756599742554
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -509,7 +510,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.32
-  m_Speed: 3
+  m_Speed: 1.5
   m_Acceleration: 200
   avoidancePriority: 50
   m_AngularSpeed: 120

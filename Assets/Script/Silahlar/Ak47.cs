@@ -190,39 +190,15 @@ public class Ak47 : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
         {
             RaycastHit hit;
-
-            if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5) && !GameManager.isGamePaused)
+            if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
             {
-                if (hit.transform.gameObject.CompareTag("MermiKutusu"))
-                {
-                    MermiAlmaSesi.Play();
-                    SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
-                    mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
-                    Destroy(hit.transform.parent.gameObject);
-
-                }
-
-                if (hit.transform.CompareTag("Saglık"))
-                {
-                    MermiAlmaSesi.Play();
-                    health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
-                    PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
-                    health.healBoxtaken = false;
-                    gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
-                    Destroy(hit.transform.gameObject);
-                }
-
-                if (hit.transform.CompareTag("Granate"))
-                {
-                    MermiAlmaSesi.Play();
-                    PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
-                    gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
-                    granatePoint.GranateBoxtaken = false;
-                    Destroy(hit.transform.gameObject);
-                }
+                // Ayni kutu-alma mantigini (KutuTemasi) burada da kullaniyoruz -
+                // boylece E ile bakip alma ve uzerine yururek alma AYNI kodu
+                // paylasiyor, iki kere yazilmiyor.
+                KutuTemasi(hit.collider);
             }
         }
 
@@ -236,6 +212,45 @@ public class Ak47 : MonoBehaviour
             {
                 audioManager.ErrorSound();
             }
+        }
+    }
+
+    // Artik Unity'nin kendi OnTriggerEnter'i degil - Capsule'daki
+    // PickupYonlendirici bu silah AKTIFKEN buraya havale ediyor.
+    public void KutuTemasi(Collider other)
+    {
+        // GetComponentInParent kullaniyoruz - MermiKutusu scripti/tag'i
+        // Collider'in KENDI objesinde mi, ust (bos) objede mi oldugu onemli
+        // degil, ikisinde de calisir.
+        MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
+        if (kutu != null)
+        {
+            Debug.Log("Mermi Kutusu Alındı");
+            MermiAlmaSesi.Play();
+            SilahTuru(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
+            mermiPoint.NoktaSil(kutu.noktasi);
+            Destroy(kutu.gameObject);
+            return;
+        }
+
+        if (other.GetComponentInParent<Health>() != null || other.CompareTag("Saglık"))
+        {
+            MermiAlmaSesi.Play();
+            health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+            PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
+            health.healBoxtaken = false;
+            gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
+            Destroy(other.gameObject);
+            return;
+        }
+
+        if (other.CompareTag("Granate"))
+        {
+            MermiAlmaSesi.Play();
+            PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
+            gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
+            granatePoint.GranateBoxtaken = false;
+            Destroy(other.gameObject);
         }
     }
 

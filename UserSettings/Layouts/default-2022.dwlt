@@ -217,8 +217,8 @@ MonoBehaviour:
     y: 0
     width: 436
     height: 904
-  m_MinSize: {x: 200, y: 200}
-  m_MaxSize: {x: 4000, y: 4000}
+  m_MinSize: {x: 201, y: 221}
+  m_MaxSize: {x: 4001, y: 4021}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -243,8 +243,8 @@ MonoBehaviour:
     y: 0
     width: 1455
     height: 904
-  m_MinSize: {x: 202, y: 221}
-  m_MaxSize: {x: 4002, y: 4021}
+  m_MinSize: {x: 200, y: 200}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 13}
   m_Panes:
   - {fileID: 13}
@@ -678,9 +678,9 @@ MonoBehaviour:
   m_PlayAudio: 0
   m_AudioPlay: 0
   m_Position:
-    m_Target: {x: -17.736397, y: 6.62973, z: 64.03287}
+    m_Target: {x: -8.593065, y: 4.9608393, z: -10.674755}
     speed: 2
-    m_Value: {x: -17.736397, y: 6.62973, z: 64.03287}
+    m_Value: {x: -8.593065, y: 4.9608393, z: -10.674755}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -726,13 +726,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.553
   m_Rotation:
-    m_Target: {x: -0.023172252, y: -0.8556133, z: 0.038926486, w: -0.5159477}
+    m_Target: {x: 0.004085193, y: -0.9865716, z: 0.16305605, w: 0.021310145}
     speed: 2
-    m_Value: {x: -0.023168448, y: -0.85547286, z: 0.038920097, w: -0.515863}
+    m_Value: {x: 0.004084414, y: -0.9863835, z: 0.16302495, w: 0.02130608}
   m_Size:
-    m_Target: 1.4131626
+    m_Target: 0.8962291
     speed: 2
-    m_Value: 1.4131626
+    m_Value: 0.8962291
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -796,7 +796,7 @@ MonoBehaviour:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs: 
       m_LastClickedID: 0
-      m_ExpandedIDs: dafaffff9c810000
+      m_ExpandedIDs: 3ce6ffff52e6ffffdafaffff947e0000c0840000
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1014,11 +1014,11 @@ MonoBehaviour:
     - e00: 1
       e01: 0
       e02: 0
-      e03: 0
+      e03: 126.5
       e10: 0
       e11: 1
       e12: 0
-      e13: 0
+      e13: 314.25
       e20: 0
       e21: 0
       e22: 1
@@ -1027,14 +1027,14 @@ MonoBehaviour:
       e31: 0
       e32: 0
       e33: 1
-    - e00: 1
+    - e00: 0.92185456
       e01: 0
       e02: 0
-      e03: 126.5
+      e03: 17.937805
       e10: 0
-      e11: 1
+      e11: 0.92185456
       e12: 0
-      e13: 344.25
+      e13: 462.63638
       e20: 0
       e21: 0
       e22: 1
@@ -1076,9 +1076,9 @@ MonoBehaviour:
       e32: 0
       e33: 1
   m_PreviewAnimator: {fileID: 0}
-  m_AnimatorController: {fileID: 9100000, guid: e731740996745c844af5719b5aed9462, type: 2}
+  m_AnimatorController: {fileID: 9100000, guid: 3e89df8b14945de4482e15026f9cd6f9, type: 2}
   m_BreadCrumbs:
-  - m_Target: {fileID: -6185204457638796662, guid: e731740996745c844af5719b5aed9462, type: 2}
+  - m_Target: {fileID: -7930455070751786757, guid: 3e89df8b14945de4482e15026f9cd6f9, type: 2}
     m_ScrollPosition: {x: 0, y: 0}
   stateMachineGraph: {fileID: 0}
   stateMachineGraphGUI: {fileID: 0}
@@ -1136,7 +1136,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Animasyon/Enemy_Animation
+    - Assets
     m_Globs: []
     m_OriginalText: 
     m_ImportLogFlags: 0
@@ -1144,16 +1144,16 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/Animasyon/Enemy_Animation
+  - Assets
   m_LastFoldersGridSize: -1
   m_LastProjectPath: "C:\\Users\\saban\\Yen\u0131Oyun\\Protectthezone\\Protectthezone"
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
     scrollPos: {x: 0, y: 79}
-    m_SelectedIDs: cea10000
-    m_LastClickedID: 41422
-    m_ExpandedIDs: 0000000010a1000012a1000014a1000016a1000018a100001aa100001ca100001ea1000020a1000022a1000024a1000026a1000028a100002aa100002ca100002ea1000030a1000032a1000034a1000036a1000038a100003aa100003ca100003ea1000040a1000042a1000044a1000046a1000048a10000c4a1000000ca9a3b
+    m_SelectedIDs: daa10000
+    m_LastClickedID: 41434
+    m_ExpandedIDs: 0000000036a1000038a100003aa100003ca100003ea1000040a1000042a1000044a1000046a1000048a100004aa100004ca100004ea1000050a1000052a1000054a1000056a1000058a100005aa100005ca100005ea1000060a1000062a1000064a1000066a1000068a100006aa100006ca100006ea10000daa1000000ca9a3b
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1181,7 +1181,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 0000000010a1000012a1000014a1000016a1000018a100001aa100001ca100001ea1000020a1000022a1000024a1000026a1000028a100002aa100002ca100002ea1000030a1000032a1000034a1000036a1000038a100003aa100003ca100003ea1000040a1000042a1000044a1000046a1000048a10000
+    m_ExpandedIDs: 0000000036a1000038a100003aa100003ca100003ea1000040a1000042a1000044a1000046a1000048a100004aa100004ca100004ea1000050a1000052a1000054a1000056a1000058a100005aa100005ca100005ea1000060a1000062a1000064a1000066a1000068a100006aa100006ca100006ea10000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1209,7 +1209,7 @@ MonoBehaviour:
     m_SelectedInstanceIDs: 
     m_LastClickedInstanceID: 0
     m_HadKeyboardFocusLastEvent: 1
-    m_ExpandedInstanceIDs: c62300000c970000d6cc0000bcae0000ce88000000000000
+    m_ExpandedInstanceIDs: c62300000c970000d6cc0000bcae0000ce88000000000000caa2000080480100
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1273,7 +1273,7 @@ MonoBehaviour:
     m_OverlaysVisible: 1
   m_LockTracker:
     m_IsLocked: 0
-  m_LastSelectedObjectID: -155344
+  m_LastSelectedObjectID: -6610
 --- !u!114 &19
 MonoBehaviour:
   m_ObjectHideFlags: 52

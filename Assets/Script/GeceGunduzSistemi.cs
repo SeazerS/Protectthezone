@@ -22,6 +22,12 @@ public class GecGunduzSistemi : MonoBehaviour
     public float gunduzYogunluk = 0.5f;
     public float geceYogunluk = 0.04f;
 
+    [Header("Gunes Yuksekligi (golge acisi)")]
+    [Tooltip("Ogle vakti gunesin ufuktan ne kadar yukselecegi (derece). 90 = tam basucu.")]
+    public float azamiYukseklikAcisi = 80f;
+    [Tooltip("Gunesin sabit yatay (pusula) donusu.")]
+    public float gunesYatayDonus = 170f;
+
     [Header("Ambient")]
     public Color gunduzAmbient = new Color(0.45f, 0.47f, 0.55f);
     public Color geceAmbient = new Color(0.03f, 0.03f, 0.07f);
@@ -92,9 +98,7 @@ public class GecGunduzSistemi : MonoBehaviour
         {
             gunes.color = gunduzIsigiRengi;
             gunes.intensity = gunduzYogunluk;
-            float o = Mathf.Clamp01((mevcutSaat - 6f) / 14f);
-            gunes.transform.rotation =
-                Quaternion.Euler(o * 180f - 90f, 170f, 0f);
+            gunes.transform.rotation = GunesRotasyonuHesapla(mevcutSaat);
         }
 
         DynamicGI.UpdateEnvironment();
@@ -111,6 +115,17 @@ public class GecGunduzSistemi : MonoBehaviour
         AmbientFogGuncelle();
         UIGuncelle();
         BulutGuncelle();
+    }
+
+    // Onceki formul (-90 -> +90 duz cizgi) ogle vaktini ufka yakin, gundogumu/
+    // gunbatimini ise dik tepe noktasina koyuyordu - yani golgeler gunun
+    // yanlis saatinde "ogle golgesi" gibi davraniyordu. Sinus egrisi: iki
+    // ucta (6:00 ve 20:00) aci 0 (ufuk), ortada (~13:00) azami yukseklik.
+    Quaternion GunesRotasyonuHesapla(float saat)
+    {
+        float gunOrani = Mathf.Clamp01((saat - 6f) / 14f); // 0 = 06:00, 1 = 20:00
+        float yukseklik = Mathf.Sin(gunOrani * Mathf.PI) * azamiYukseklikAcisi;
+        return Quaternion.Euler(yukseklik, gunesYatayDonus, 0f);
     }
 
     void BulutGuncelle()
@@ -190,9 +205,7 @@ public class GecGunduzSistemi : MonoBehaviour
         gunes.color = Color.Lerp(gunes.color, hedefRenk, hiz);
         gunes.intensity = Mathf.Lerp(gunes.intensity, hedefYog, hiz);
 
-        float gunOrani = Mathf.Clamp01((mevcutSaat - 6f) / 14f);
-        gunes.transform.rotation =
-            Quaternion.Euler(gunOrani * 180f - 90f, 170f, 0f);
+        gunes.transform.rotation = GunesRotasyonuHesapla(mevcutSaat);
     }
 
     void AmbientFogGuncelle()
@@ -282,7 +295,11 @@ public class GecGunduzSistemi : MonoBehaviour
         RenderSettings.fogDensity = gunduzFogYog;
 
         if (gunes)
-        { gunes.color = gunduzIsigiRengi; gunes.intensity = gunduzYogunluk; }
+        {
+            gunes.color = gunduzIsigiRengi;
+            gunes.intensity = gunduzYogunluk;
+            gunes.transform.rotation = GunesRotasyonuHesapla(mevcutSaat);
+        }
         DynamicGI.UpdateEnvironment();
     }
 }

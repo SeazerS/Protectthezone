@@ -154,38 +154,12 @@ public class Sniper : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
         {
             RaycastHit hit;
-
-            if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5) && !GameManager.isGamePaused)
+            if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
             {
-                if (hit.transform.gameObject.CompareTag("MermiKutusu"))
-                {
-                    MermiAlmaSesi.Play();
-                    SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
-                    mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
-                    Destroy(hit.transform.parent.gameObject);
-                }
-
-                if (hit.transform.CompareTag("Saglık"))
-                {
-                    MermiAlmaSesi.Play();
-                    health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
-                    PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
-                    health.healBoxtaken = false;
-                    gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
-                    Destroy(hit.transform.gameObject);
-                }
-
-                if (hit.transform.CompareTag("Granate"))
-                {
-                    MermiAlmaSesi.Play();
-                    PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
-                    gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
-                    granatePoint.GranateBoxtaken = false;
-                    Destroy(hit.transform.gameObject);
-                }
+                KutuTemasi(hit.collider);
             }
         }
 
@@ -230,28 +204,64 @@ public class Sniper : MonoBehaviour
                 benimCam.cullingMask = -1;
             }
         }
-        void SilahTuru(string silahTuru, int mermiSayisi)
+    }
+
+    // Artik Unity'nin kendi OnTriggerEnter'i degil - Capsule'daki
+    // PickupYonlendirici bu silah AKTIFKEN buraya havale ediyor.
+    public void KutuTemasi(Collider other)
+    {
+        MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
+        if (kutu != null)
         {
-            switch (silahTuru)
-            {
-                case "Keles":
-                    PlayerPrefs.SetInt("Taramali_Mermi", PlayerPrefs.GetInt("Taramali_Mermi") + mermiSayisi);
-                    SarjorDoldurupYazdırma("NormalYaz");
-                    break;
-                case "Pompali":
-                    PlayerPrefs.SetInt("Pompali_Mermi", PlayerPrefs.GetInt("Pompali_Mermi") + mermiSayisi);
-                    SarjorDoldurupYazdırma("NormalYaz");
-                    break;
-                case "Magnum":
-                    PlayerPrefs.SetInt("Magnum_Mermi", PlayerPrefs.GetInt("Magnum_Mermi") + mermiSayisi);
-                    SarjorDoldurupYazdırma("NormalYaz");
-                    break;
-                case "Sniper":
-                    toplamMermi += mermiSayisi;
-                    PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-                    SarjorDoldurupYazdırma("NormalYaz");
-                    break;
-            }
+            MermiAlmaSesi.Play();
+            SilahTuru(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
+            mermiPoint.NoktaSil(kutu.noktasi);
+            Destroy(kutu.gameObject);
+            return;
+        }
+
+        if (other.GetComponentInParent<Health>() != null || other.CompareTag("Saglık"))
+        {
+            MermiAlmaSesi.Play();
+            health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+            PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
+            health.healBoxtaken = false;
+            gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
+            Destroy(other.gameObject);
+            return;
+        }
+
+        if (other.CompareTag("Granate"))
+        {
+            MermiAlmaSesi.Play();
+            PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
+            gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
+            granatePoint.GranateBoxtaken = false;
+            Destroy(other.gameObject);
+        }
+    }
+
+    void SilahTuru(string silahTuru, int mermiSayisi)
+    {
+        switch (silahTuru)
+        {
+            case "Keles":
+                PlayerPrefs.SetInt("Taramali_Mermi", PlayerPrefs.GetInt("Taramali_Mermi") + mermiSayisi);
+                SarjorDoldurupYazdırma("NormalYaz");
+                break;
+            case "Pompali":
+                PlayerPrefs.SetInt("Pompali_Mermi", PlayerPrefs.GetInt("Pompali_Mermi") + mermiSayisi);
+                SarjorDoldurupYazdırma("NormalYaz");
+                break;
+            case "Magnum":
+                PlayerPrefs.SetInt("Magnum_Mermi", PlayerPrefs.GetInt("Magnum_Mermi") + mermiSayisi);
+                SarjorDoldurupYazdırma("NormalYaz");
+                break;
+            case "Sniper":
+                toplamMermi += mermiSayisi;
+                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
+                SarjorDoldurupYazdırma("NormalYaz");
+                break;
         }
     }
 

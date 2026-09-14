@@ -1893,12 +1893,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90bc79fd6a8e6a24d811e90e9c4f1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  heal: 500
+  heal: 2000
   dusmanPower: 0.001
   minHizCarpani: 1
-  maxHizCarpani: 1.85
-  hedefRastgeleYaricap: 1
+  maxHizCarpani: 1.2
+  hedefRastgeleYaricap: 1.5
   hedefGuncellemeAraligi: 0.3
+  zararGormezMi: 0
 --- !u!114 &-9206397504108905444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1975,7 +1976,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3
+  m_Speed: 1.3
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120

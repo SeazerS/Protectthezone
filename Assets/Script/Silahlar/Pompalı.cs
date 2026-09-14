@@ -155,27 +155,9 @@ public class Pompalı : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
         {
             RaycastHit hit;
-
             if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
             {
-                if (hit.transform.gameObject.CompareTag("MermiKutusu"))
-                {
-                    MermiAlmaSesi.Play();
-                    SilahTuru(hit.transform.GetComponent<MermiKutusu>().Olusan_Silah, hit.transform.GetComponent<MermiKutusu>().Olusan_Mermisi);
-                    mermiPoint.NoktaSil(hit.transform.GetComponent<MermiKutusu>().noktasi);
-                    Destroy(hit.transform.parent.gameObject);
-
-                }
-
-                if (hit.transform.CompareTag("Saglık"))
-                {
-                    MermiAlmaSesi.Play();
-                    health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
-                    PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
-                    health.healBoxtaken = false;
-                    gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
-                    Destroy(hit.transform.gameObject);
-                }
+                KutuTemasi(hit.collider);
             }
         }
 
@@ -189,6 +171,31 @@ public class Pompalı : MonoBehaviour
             {
                 audioManager.ErrorSound();
             }
+        }
+    }
+
+    // Artik Unity'nin kendi OnTriggerEnter'i degil - Capsule'daki
+    // PickupYonlendirici bu silah AKTIFKEN buraya havale ediyor.
+    public void KutuTemasi(Collider other)
+    {
+        MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
+        if (kutu != null)
+        {
+            MermiAlmaSesi.Play();
+            SilahTuru(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
+            mermiPoint.NoktaSil(kutu.noktasi);
+            Destroy(kutu.gameObject);
+            return;
+        }
+
+        if (other.GetComponentInParent<Health>() != null || other.CompareTag("Saglık"))
+        {
+            MermiAlmaSesi.Play();
+            health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
+            PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
+            health.healBoxtaken = false;
+            gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
+            Destroy(other.gameObject);
         }
     }
 
