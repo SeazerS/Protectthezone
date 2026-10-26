@@ -112,6 +112,8 @@ namespace StarterAssets
 
         private void Update()
         {
+            if (GameManager.isGamePaused) return;
+
             JumpAndGravity();
             GroundedCheck();
             Move();
@@ -119,6 +121,8 @@ namespace StarterAssets
 
         private void LateUpdate()
         {
+            if (GameManager.isGamePaused) return;
+
             CameraRotation();
         }
 
@@ -144,7 +148,8 @@ namespace StarterAssets
                 _rotationVelocity = _input.look.x * RotationSpeed * SettingsManager.mouseSensitivity * deltaTimeMultiplier;
 
                 // clamp our pitch rotation
-                _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
+                // Tam dikey bakista (+-90) kamera/donus tekillesir; 1 derece payla onu onluyoruz.
+                _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, Mathf.Max(BottomClamp, -89f), Mathf.Min(TopClamp, 89f));
 
                 // Update Cinemachine camera target pitch
                 CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
@@ -166,7 +171,9 @@ namespace StarterAssets
             if (_input.move == Vector2.zero) targetSpeed = 0.0f;
 
             // a reference to the players current horizontal velocity
-            float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
+            // (CharacterController.velocity yerine kendi olctugumuz hiz: disaridan itilme/kayma buraya
+            // karisirsa hiz her karede kendini besleyip buyuyor, ayrintisi asagida.)
+            float currentHorizontalSpeed = _olculenYatayHiz;
 
             float speedOffset = 0.1f;
             float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
@@ -198,7 +205,59 @@ namespace StarterAssets
             }
 
             // move the player
+            Vector3 oncekiKonum = transform.position;
             _controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+
+            // Bu script yatayda en fazla (_speed * deltaTime) kadar yer degistirtir, tusa basilmiyorsa hic.
+            // Konum bundan FAZLA degistiyse bunu disaridan bir sey (ust uste binen carpistirici...) itmistir:
+            // tusa basmadan kayma, basinca da normalden hizli gitme budur. Ustelik CharacterController.velocity
+            // itmeyi de icerdiginden bir sonraki karede _speed o buyuk hizdan baslayip kendini besliyordu.
+            // Fazlayi geri alip gercekten gidilen hizi kendimiz olcuyoruz; nedeni Console'a yaziyoruz.
+            Vector3 yatayKayma = transform.position - oncekiKonum;
+            yatayKayma.y = 0f;
+
+            float istenenMesafe = _input.move == Vector2.zero ? 0f : _speed * Time.deltaTime;
+            float izinliMesafe = istenenMesafe + Mathf.Max(0.002f, istenenMesafe * 0.02f);
+            if (yatayKayma.sqrMagnitude > izinliMesafe * izinliMesafe)
+            {
+                Vector3 kalacak = yatayKayma.normalized * istenenMesafe;
+                Vector3 geriAlinacak = yatayKayma - kalacak;
+                KaymaTeshisiYaz(geriAlinacak);
+                _controller.enabled = false;           // CharacterController'da konumu geri almanin guvenli yolu
+                transform.position -= geriAlinacak;
+                _controller.enabled = true;
+                yatayKayma = kalacak;
+            }
+
+            _olculenYatayHiz = yatayKayma.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        }
+
+        // Son karede gercekten gidilen yatay hiz (m/s); disaridan itilme cikarilmis.
+        private float _olculenYatayHiz;
+        private int _kaymaLogSayisi;
+
+        // Ilk birkac kayma icin: ne kadar, hangi bakis acisinda, kapsulle ic ice hangi carpistiricilar var.
+        private void KaymaTeshisiYaz(Vector3 kayma)
+        {
+            if (_kaymaLogSayisi >= 5) return;
+            _kaymaLogSayisi++;
+
+            string ic = "";
+            float r = _controller.radius;
+            float yarim = Mathf.Max(0f, _controller.height * 0.5f - r);
+            Vector3 merkez = transform.TransformPoint(_controller.center);
+            Collider[] cevre = Physics.OverlapCapsule(merkez + Vector3.up * yarim, merkez - Vector3.up * yarim, r + 0.05f,
+                                                      ~0, QueryTriggerInteraction.Ignore);
+            foreach (Collider c in cevre)
+            {
+                if (c.transform.IsChildOf(transform) || c.transform == transform) continue;
+                ic += c.name + " (" + c.transform.root.name + "), ";
+            }
+
+            float pitch = CinemachineCameraTarget != null ? CinemachineCameraTarget.transform.localEulerAngles.x : 0f;
+            Debug.LogWarning("[Kayma engellendi] istenenden fazla yatay yer degistirme " + (kayma.magnitude * 1000f).ToString("F1") +
+                             " mm | tus basili: " + (_input.move != Vector2.zero) + " | bakis acisi (pitch) " + pitch.ToString("F0") +
+                             " | kapsulle ic ice: " + (ic.Length > 0 ? ic : "(yok)"));
         }
 
         private void JumpAndGravity()

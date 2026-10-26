@@ -1,0 +1,115 @@
+MAGNUM / SNIPER ANIMASYON DEGISIKLIKLERI - GERI ALMA REHBERI
+=============================================================
+
+Bu klasor Assets'in DISINDA oldugu icin Unity bunu ice aktarmaz. Silmek guvenlidir
+(ama once degisiklikleri begenmeye karar verin).
+
+GERI ALMA SEVIYELERI (hepsi "controller"i uzerine kopyalayarak olur; klipler yerinde kalir):
+
+ 1) ORIJINAL (hic degistirilmemis, hiz 1):
+      _Yedek_Animasyon\Magnum\Magnum.controller  ->  Assets\Animasyon\Magnum\Magnum.controller
+      _Yedek_Animasyon\Sniper\Sniper.controller  ->  Assets\Animasyon\Sniper\Sniper.controller
+
+ 2) SADECE HIZLANDIRILMIS (hiz 1.5 / 1.35, ESKI animasyon klipleriyle):
+      _Yedek_Animasyon\Hizli_Hali\Magnum\Magnum.controller  ->  Assets\Animasyon\Magnum\
+      _Yedek_Animasyon\Hizli_Hali\Sniper\Sniper.controller  ->  Assets\Animasyon\Sniper\
+
+ 3) v2 (gercekci klipler, onceki surum: buyuk tepme, kapanis sarsintisi, eski nefes):
+      _Yedek_Animasyon\Gercekci_v2\  icindeki controller + AtesEt_Gercekci.anim +
+      MermiDegistirme_Gercekci.anim dosyalarini Assets\Animasyon\<silah>\ altina kopyalayin.
+
+ 3b) v3 ATES KLIPLERI (v4'ten onceki ates: Magnum one/asagi firliyordu, Sniper'da tepme yoktu):
+      _Yedek_Animasyon\Gercekci_v3_ates\Magnum\  -> AtesEt_Gercekci.anim (+ Magnum.controller)
+      _Yedek_Animasyon\Gercekci_v3_ates\Sniper\  -> AtesEt_Gercekci.anim + Sniper.controller
+      HEPSINI birlikte Assets\Animasyon\<silah>\ altina kopyalayin. Sniper'da controller de
+      geri gelmeli: v4 klibi 1.0667 sn, controller'da AtesEt cikis zamani 0.93 (v3'te 0.85).
+      Eski betik: Gercekci_v3_ates\humanize_v3.py
+
+ 4) SU ANKI HAL = v4 ates + v3 sarjor/nefes: Assets\Animasyon\Magnum ve \Sniper icinde
+      AtesEt_Gercekci.anim (v4), MermiDegistirme_Gercekci.anim, NefesAl_Dogal.anim
+    Orijinal .anim dosyalarina (AtesEt.anim, MermiDegistirme.anim, NefesAl.anim) HIC dokunulmadi;
+    sadece controller bu yeni klipleri gosteriyor.
+
+Sadece NEFES'i eski haline almak istersen: controller'daki NefesAl state'inin klibini
+NefesAl.anim yap (Unity'de controller'a cift tikla, NefesAl state'ini sec, Motion'a eski klibi surukle).
+
+Arac\ klasoru: klipleri ureten Python betikleri. Ayarlari oradan degistirip yeniden uretmek
+mumkun - Claude'dan isteyin.
+  humanize.py <magnum_fire|magnum_reload|magnum_breath|sniper_fire|sniper_reload|sniper_breath> <orijinal.anim> <cikti.anim> <Magnum|Sniper>
+  drift.py  : ellerin silaha gore kaymasini olcer (eller silahtan kopuyor mu?)
+  verify.py : uretilen klibin yapisini orijinalle karsilastirir
+  Ayar sabitleri humanize.py basinda: MAGNUM_FIRE_K_POS/ROT, SNIPER_KICK, JOLT_SCALE
+
+TASARIM KURALI: Silaha uygulanan tum hareketler (geri tepme, sarsinti, yay-sonum, nefes) kol
+kemiklerine de AYNI sert govde farki olarak uygulanir (eller silahtan kopmaz). Kol koku
+(Game_engine) olcek 10 ve -90 derece dondurulmus oldugu icin kol ve silah degerleri dogrudan
+kiyaslanamaz; arac bunu matrislerle cozer.
+
+v3 DEGISIKLIKLERI:
+  - Magnum sarjor: kapanistaki silah sarsintisi KALDIRILDI (2.5-2.6 sn civarinda 5 mm asagi/2 mm
+    yukari sicrama yapiyordu). Acilis sarsintisi %25'e indirildi. Silah govdesi yayi daha sert.
+  - Magnum ates tepmesi: konum x2 (v2: x4), donus x0.8 (v2: x1.5). Sniper tepmesi 16 mm -> 8 mm.
+  - Sniper sarjor sarsintilari yariya indirildi.
+  - Nefes (bekleme): eskiden 1 sn / 1.3 sn periyotlu, tek eksende 11-18 mm piston gibi hareketti.
+    Simdi 8 sn (Magnum) / 9 sn (Sniper) dongu = 2 nefes, ~2 mm yukari, ~1 mm ileri-geri, ~1.5 mm
+    yan salinim; ikinci nefes ilkinden %20 kucuk; dongu kusursuz kapanir; eller silahla birlikte.
+
+v4 ATES DEGISIKLIKLERI (24.10.2026):
+  - NEDEN: v2/v3'te Magnum'un tepmesini yazarin tepme pozunu carpanla buyutup uretmistim. Yazarin
+    orijinalinde oteleme ve donme birbirini dengeliyordu; carpanlar dengeyi bozdu ve silah+eller
+    GERI/YUKARI degil ONE/ASAGI (eller ~4 cm asagi, ~3 cm ileri, 37 ms'de) firlayip geri seke seke
+    oturuyordu. v4'te tepme KAMERA UZAYINDA sifirdan tasarlandi (tum olcumler FK ile dogrulandi).
+  - Magnum ates: silah+eller tek sert govde; eller arasindaki noktadan burun yukari doner.
+    Tepe: namlu ~23 mm yukari, ~27 mm geri, eller ~17 mm geri; 0.07 sn'de tepe, ~0.3 sn'de
+    ASMASIZ oturur (kritik sonum). Sabitler humanize.py basinda: MAGNUM_BACK/UP/PITCH, MAGNUM_T_*.
+  - Sniper ates: orijinalde hic tepme yoktu. Simdi silah+kollar 24 mm geri / 6 mm yukari tepme alir
+    (klipte silah/kollarda euler kanali olmadigi icin sadece oteleme), sürgü cekisi baslamadan oturur.
+    Sag el tepme oturana kadar bekler (SNIPER_REACH_DELAY) ve sürgüye biraz hizli uzanir.
+    Orijinalde sürgü kapandiktan sonra el 50 ms'de (~2-3 kare) 9 cm dusuyordu (45 mm/kare firlama);
+    simdi 0.2 klip-sn'ye yayilan yumusak donus. Klip 0.9167 -> 1.0667 sn; Sniper.controller
+    AtesEt m_ExitTime 0.85 -> 0.93. Klip sonu artik tam dinlenme pozunda.
+  - Uretme: python humanize.py magnum_fire <orijinal AtesEt.anim> <cikti> Magnum   (sniper_fire ... Sniper)
+    Sonra cikti dosyasini Assets\...\AtesEt_Gercekci.anim uzerine kopyalayin (.meta/guid ayni kalir).
+
+
+=====================================================================================
+AK47 / POMPALI ANIMASYON DEGISIKLIKLERI (26.10.2026)  -  "guzellestir ama bozma"
+=====================================================================================
+Orijinal .anim dosyalarina (Ak-47\*.anim, Pompalı\*.anim) HIC dokunulmadi. Yeni klipler AYRI dosya;
+sadece controller'lar bunlari gosteriyor. Yeni dosyalar (+ .meta):
+  Assets\Animasyon\Ak-47\NefesAl_Dogal.anim, MermiDegistirme_Gercekci.anim
+  Assets\Animasyon\Pompalı\NefesAl_Dogal.anim, AtesEt_Gercekci.anim, MermiDegistirme_Gercekci.anim
+
+GERI ALMA (hepsi controller uzerine kopyalayarak; klipler yerinde kalabilir):
+  _Yedek_Animasyon\AkPompali_Orijinal\Ak-47\Ak-47Animator.controller -> Assets\Animasyon\Ak-47\
+  _Yedek_Animasyon\AkPompali_Orijinal\Pompali\Pompalı.controller   -> Assets\Animasyon\Pompalı\
+  Ak47 ates tepmesi (KOD): _Yedek_Kod\once_ak47_tepme\Ak47.cs -> Assets\Script\Silahlar\
+  Tek bir klibi geri almak icin: controller'da ilgili state'in Motion'unu eski klibe cevir.
+
+NE DEGISTI VE NEDEN (hepsi Unity'nin GERCEK Animator'iyle olculdu, orijinal vs yeni):
+ 1) NEFES (Ak47 + Pompali): orijinal nefes silahi+elleri Ak47'de 10 mm / 0.87 sn, Pompali'da 30 mm / 0.75 sn
+    sallıyordu. Daha da onemlisi "R" ve "ates" Animator.Play ile ANLIK gecis oldugu icin, nefes neresindeyse
+    oradan klibin ilk pozuna ziplanıyordu: Pompali her atista ~20 mm, Ak47 sarjorde ~10 mm firliyordu.
+    Yeni nefes: ~2.7 mm, 7.6 sn (Ak47) / 8.4 sn (Pompali) dongu, 2 nefes + yan salinim; silah ve eller sert
+    govde (el-silah kaymasi 0.0 mm); zıplama 2.7 mm'ye indi. Ayar: humanize_pa.py -> AK_BREATH / POMP_BREATH.
+ 2) AK47 SARJOR: klip sag on kolu prefab konumuyla (x=0.0160) yaziyordu, ama sahnede el ayari 0.01889.
+    R'ye basinca sag el ~29 mm yana ziplıyordu. Klibin sag on kol x kanali sahne degerine kaydirildi
+    (tum klip boyunca sabit kayma: yazarin goreli hareketi ayni). Parmaklara hafif yay-sonum ve sarjor
+    yuvaya oturdugunda (1.5 sn) silahta 1.5 mm asagi / 1 mm geri cok kucuk bir "tik" eklendi.
+    Animation Event (SarjorSound, 1.2 sn) ve klip uzunlugu AYNI.
+ 3) POMPALI ATES: orijinal tepme silahi 0.28 sn'de YAVASCA +7.3 derece kaldiran sinus gibi bir egriydi
+    (tepe 0.28 sn, 'tepme' hissi yok). Yeni: ayni eksende (namlu yukari), silah kokunden (sol el yakini)
+    5.5 derece (ilk surum 3.6'ydi, kullanici "az geldi" dedi - 26.10), 0.06 sn'de tepe, asmasiz oturma (~0.35 sn). Sag on kol silahla sert govde doner (orijinal
+    8 derece goreli kayma yapiyordu). Klip 0.5 sn, controller cikis zamani ayni. Ayar: POMP_PITCH, POMP_T_KICK.
+ 4) POMPALI SARJOR: silah govdesine ve el/parmaklara hafif yay-sonum (agirlik hissi); kollar silahin ekstra
+    hareketini sert govde izler. Barrel/kovan/renk egrilerine ve event'e dokunulmadi. Gozle fark cok kucuk.
+ 5) AK47 ATES TEPMESI (animasyon degil KOD): Ak47.cs LateUpdate'te silah+eller her atista BIR KAREDE ~95 mm
+    geri isinlaniyor, sonra dogrusal geri geliyordu (AtesEt.anim hic oynamiyor). Yeni: gorunen pay hedefe
+    kritik sonumle (0.025 sn) yetisiyor + her atista 6 mm'lik cok kisa "tak" darbesi. Hedef/Inspector degerleri
+    (recoilKickDistance 0.15, maxRecoilOffset 0.1, recoilRecoverySpeed 0.3) AYNI. Yeni Inspector alanlari:
+    recoilSmoothTime (0 = eski davranis), shotPulse (0 = darbe kapali), shotPulseDecay.
+
+Arac: Arac\humanize_pa.py (humanize.py'nin Ak47/Pompali surumu)
+  python humanize_pa.py <ak_breath|ak_reload|pompali_breath|pompali_fire|pompali_reload> <orijinal.anim> <cikti.anim> <Ak47|Pompali>
+  Ayarlar dosyanin basinda. Cikti dosyasini Assets'teki yeni klibin ustune kopyalayin (.meta/guid ayni kalir).
+  Kural (ayni): YENI KANAL EKLENMEZ, sadece orijinalde zaten olan kanallar yeniden yazilir.

@@ -1,0 +1,51 @@
+KOD DEGISIKLIKLERI - GERI ALMA REHBERI
+======================================
+Bu klasor Assets'in DISINDA; Unity icin aktarmaz. Her alt klasor, ilgili degisiklikten ONCEKI dosyalari tutar.
+
+1) once_kan_efekti\   (zombiye isabet eden kan efektinin govdeye yapismasi)
+     SilahTemel.cs, Pompalı.cs, EfektHavuzu.cs  -> Assets\Script\ (Silahlar alt klasorleri: Assets\Script\Silahlar\)
+   Ayrica YENI dosya eklendi: Assets\Script\DusmanYuzeyi.cs (+ .meta). Geri almak icin bunu da silin.
+
+2) once_kayma_duzeltmesi\   (asagi bakinca oyuncunun kaymasi)
+     FirstPersonController.cs -> Assets\StarterAssets\FirstPersonController\Scripts\
+
+Ne degisti:
+ - Kan: mermi artik kapsul yuzeyine degil zombinin GORUNEN govdesine (SkinnedMeshRenderer ucgenlerine) isabet
+   ettigi noktada efekt olusturuyor ve efekti en yakin kemige bagliyor (zombi yurudukce kan onunla gider).
+   Tetikleyici (trigger) hacimlere de artik mermi carpmiyor (QueryTriggerInteraction.Ignore).
+ - Kayma: tus basili degilken yatay kayma tespit edilirse geri aliniyor ve Console'a "[Kayma engellendi]"
+   uyarisi yazilir (hangi carpistirici ittigi dahil). Ayrica bakis acisi +-89 dereceye sinirlandi (tam dikey
+   bakista kamera tekillesmesin diye).
+
+3) once_bomba_hiz\   (asagi bakinca tusla hizlanma + bomba kutusunun bazen alinamamasi)
+     SilahTemel.cs          -> Assets\Script\Silahlar\
+     PickupYonlendirici.cs  -> Assets\Script\
+     FirstPersonController.cs -> Assets\StarterAssets\FirstPersonController\Scripts\
+   Bu klasordeki dosyalar, degisiklikten ONCEKI halleridir (kan + ilk kayma korumasi dahil).
+
+Ne degisti:
+ - Kayma/hizlanma NEDENI: Pompali modelindeki "Cylinder (1)" ve "Cylinder (2)" parcalari KATI CapsuleCollider
+   tasiyor ve silahlar hic pasiflesmedigi icin (sadece gorunmez oluyor) hep sahnede. Asagi bakinca bunlar
+   CharacterController'in icine giriyor, CharacterController kendini iterek cikarmaya calisiyor, silah kamerayla
+   gittigi icin itme her karede suruyor. (Unity Editor.log'daki "[Kayma engellendi]" uyarisi bunu gosterdi.)
+   Cozum: SilahTemel.Start artik silah altindaki TUM collider'lari kapatiyor (silahlar isinla ates ediyor).
+ - FirstPersonController: istenenden fazla yatay yer degistirme (tus yoksa hic, varsa hiz*dt) geri aliniyor ve
+   currentHorizontalSpeed artik CharacterController.velocity yerine kendi olctugumuz hizdan geliyor (itme hiz
+   hesabina karisip kendini besleyemesin).
+ - Bomba kutusu: PickupYonlendirici artik her karede CharacterController govdesini onceki konumdan simdikine
+   supurerek tarayip kutulari aliyor (OnTriggerEnter de duruyor). SilahTemel.KutuTemasi atilmis bombayi
+   (Granate scripti olan) kutu saymiyor ve alinan objeyi hemen pasifliyor (cift sayim olmasin).
+
+
+4) once_ak47_tepme\   (Ak47 ates tepmesinin yumusatilmasi)
+     Ak47.cs  -> Assets\Script\Silahlar\
+   Ne degisti: gorunen geri tepme payi artik hedefe kritik sonumle yetisiyor (eskiden bir karede ~95 mm
+   isinlaniyordu) ve her atista kisa bir darbe ekleniyor. Yeni Inspector alanlari: recoilSmoothTime,
+   shotPulse, shotPulseDecay (recoilSmoothTime = 0 ve shotPulse = 0 yapinca eski davranis).
+
+5) once_baslangic_yuksekligi\   (Console'daki "[Kayma engellendi] ... Road_End_B, Road_Streight_A" uyarisi)
+     SampleScene.unity  -> Assets\Scenes\
+   Neden: oyuncu baslangicta y=0.208'de dogup kapsul tabani yol (Road_*) MeshCollider yuzeyinin (y=0.439) ~30 cm ALTINDA
+   kaliyordu; ilk karede yol collider'lari kapsulu iterek 51 mm yanal kayma uretiyordu (her oyunda 1 kez, hep ayni deger).
+   Duzeltme: PlayerCapsule'in sahnedeki yerel y degeri 8.994 -> 9.386 (dunya y 0.208 -> 0.60; ~8 cm duser). Unity fizik
+   sorgusuyla dogrulandi: yeni konumda kapsulle ic ice collider yok. Sadece sahnedeki tek bir sayi degisti.

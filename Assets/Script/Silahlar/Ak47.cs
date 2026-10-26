@@ -1,25 +1,11 @@
-using TMPro;
 using UnityEngine;
 using StarterAssets;
 
-public class Ak47 : MonoBehaviour
+// Ortak davranis SilahTemel'de. Burada sadece taramaliya ozel kisimlar:
+// birikerek artan sekme, prosedurel geri tepme ve havuzlu kovanlar.
+public class Ak47 : SilahTemel
 {
-    GameManager gameManager;
-    Health health;
-    MermiPoint mermiPoint;
     int kovanSırası;
-    int toplamMermi;
-    int kalanMermi;
-    bool baslatildiMi;
-
-    [Header("Silah Secili mi (GameManager kontrol eder)")]
-    public bool silahAktif = true;
-
-    [Header("Silah Özellikleri")]
-    public bool atesEdebilirMi;
-    private float ıcerideAtesSıklıgı;
-    public float dısarıdaAtesSıklıgı;
-    public int menzil;
 
     [Header("Sekme (Spread)")]
     public FirstPersonController playerController;
@@ -37,6 +23,16 @@ public class Ak47 : MonoBehaviour
     float currentRecoilOffset;
     float lastAppliedRecoilOffset;
 
+    [Header("Geri Tepme Yumuşatma (sadece görüntü)")]
+    [Tooltip("Silah/eller hedef geri tepme payını bu sürede (sn) kritik sönümle takip eder: ani ışınlanma yok, yumuşak vuruş ve yumuşak oturma. 0 = eski davranış.")]
+    public float recoilSmoothTime = 0.025f;
+    [Tooltip("Her atışta eklenen çok kısa 'tak' darbesi (metre, geriye). Seri atışta silah canlı titrer. 0 = kapalı.")]
+    public float shotPulse = 0.006f;
+    [Tooltip("Darbenin sönme süresi (sn).")]
+    public float shotPulseDecay = 0.05f;
+    float recoilVelocity;
+    float pulse;
+
     [Header("Silah (geri tepen obje)")]
     public Transform recoilTarget;
     public Vector3 recoilTargetAxis = new Vector3(0f, 0f, -1f);
@@ -46,219 +42,49 @@ public class Ak47 : MonoBehaviour
     public Vector3 recoilHandsAxis = new Vector3(0f, 0f, -1f);
     public float recoilHandsScale = 1f;
 
-    [Header("Ses Efekctleri")]
-    public AudioSource silahSesi;
-    public AudioSource sarjorSesi;
-    public AudioSource bosSesi;
-    public AudioSource MermiAlmaSesi;
-
-    [Header("Particle Efekctler")]
-    public ParticleSystem KanEfekct;
-    public ParticleSystem Mermiİzi;
-    public ParticleSystem AtesParticle;
-
-    [Header("Şarjor")]
-    public int sarjorMermi;
-    public int eksikMermi;
-    public TextMeshProUGUI ToplamMermi;
-    public TextMeshProUGUI KalanMermi;
-
-    [Header("Diğer")]
-    private GranatePoint granatePoint;
-    public AudioManager audioManager;
-    public Camera benimCam;
-    public Animator Animatorum;
-    public string SilahAdı;
-    public float power;
-
     [Header("Kovan")]
     public GameObject Kovan_Point;
     public GameObject[] Kovan_Prefab;
 
-    [Header("Olu_Kovan")]
-    public GameObject Olu_Kovan_Point;
-    public GameObject Olu_Kovan_Prefab;
-
-
-
-
-    void Start()
+    protected override void EkGirdi(bool durdu)
     {
-        toplamMermi = PlayerPrefs.GetInt(SilahAdı + "_Mermi");
-        kovanSırası = 0;
-        SilahBaşlangıc();
-
-        mermiPoint = GameObject.Find("MermiYerleri").GetComponent<MermiPoint>();
-
-        gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
-
-        granatePoint = gameManager.GranateBoxSpawner;
-
-        atesEdebilirMi = true;
-        baslatildiMi = true;
-
-        SetGorunurluk(silahAktif);
-    }
-
-    // GameManager buradan cagirir: bu silah artik ekranda ve girdiye tepki veriyor.
-    // Animator'a KASITLI olarak dokunmuyoruz - obje hic pasiflesmedigi icin
-    // Animator arka planda calismaya devam etti, zaten dogru yerde.
-    public void SilahaGec()
-    {
-        silahAktif = true;
-        SetGorunurluk(true);
-
-        // Reload devam ediyorsa (baska silaha gecip hizlica geri donuldugunde
-        // oldugu gibi), "animasyon zaten bitmis" hissi vermek icin klibin sonuna
-        // atla. Animator hic durmadigi icin bu guvenli - calisan bir seyi
-        // hizlandiriyoruz, donmus bir seyi degil.
-        if (Animatorum.isInitialized)
-        {
-            var state = Animatorum.GetCurrentAnimatorStateInfo(0);
-            if (state.IsName("MermiDegistirme") && state.normalizedTime < 1f)
-            {
-                Animatorum.Play("MermiDegistirme", 0, 0.999f);
-            }
-        }
-
-        SarjorDoldurupYazdırma("NormalYaz");
-    }
-
-    // GameManager buradan cagirir: bu silah artik ekranda degil, girdiyi yok sayar.
-    // Animator CALISMAYA DEVAM EDER (obje pasiflesmiyor) - reload yarida
-    // kesilmis olsa bile arka planda normal sekilde bitip idle'a gecer.
-    public void SilahiBirak()
-    {
-        silahAktif = false;
-        SetGorunurluk(false);
-    }
-
-    void SetGorunurluk(bool gorunur)
-    {
-        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
-        {
-            r.enabled = gorunur;
-        }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        if (!silahAktif) return;
-
         currentRecoilOffset = Mathf.MoveTowards(currentRecoilOffset, 0f, recoilRecoverySpeed * Time.deltaTime);
 
-        if (Input.GetKey(KeyCode.Mouse0) && atesEdebilirMi && Time.time > ıcerideAtesSıklıgı && !GameManager.isGamePaused)
-        {
-            if (kalanMermi != 0 && sarjorMermi != 0)
-            {
-
-                AtesEt();
-                SarjorDoldurupYazdırma("NormalYaz");
-
-                if (kovanSırası <= 5)
-                {
-                    Kovan_Prefab[kovanSırası].gameObject.SetActive(true);
-                    Kovan_Prefab[kovanSırası].transform.position = Kovan_Point.transform.position;
-                    Rigidbody rb = Kovan_Prefab[kovanSırası].GetComponent<Rigidbody>();
-                    rb.AddRelativeForce(new Vector3(10f, 5f, 1f) * 60f);
-                    kovanSırası++;
-                }
-                else
-                {
-                    kovanSırası = 0;
-                }
-
-
-                ıcerideAtesSıklıgı = Time.time + dısarıdaAtesSıklıgı;
-            }
-            else
-            {
-                bosSesi.Play();
-            }
-        }
-        else if (!Input.GetKey(KeyCode.Mouse0) && !GameManager.isGamePaused)
+        if (!Input.GetKey(KeyCode.Mouse0) && !durdu)
         {
             currentSpread = Mathf.Max(currentSpread - spreadRecoverySpeed * Time.deltaTime, minSpread);
         }
-
-        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi)
-        {
-            if (kalanMermi < sarjorMermi && toplamMermi != 0)
-            {
-                Animatorum.Play("MermiDegistirme");
-            }
-        }
-
-        if (Input.GetKeyDown(KeyCode.E) && !GameManager.isGamePaused)
-        {
-            RaycastHit hit;
-            if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out hit, 5))
-            {
-                // Ayni kutu-alma mantigini (KutuTemasi) burada da kullaniyoruz -
-                // boylece E ile bakip alma ve uzerine yururek alma AYNI kodu
-                // paylasiyor, iki kere yazilmiyor.
-                KutuTemasi(hit.collider);
-            }
-        }
-
-        if (Input.GetKeyDown(KeyCode.Y) && !GameManager.isGamePaused)
-        {
-            if (PlayerPrefs.GetInt("Saglık") != 0 && gameManager.AttackHeal != 1)
-            {
-                gameManager.HealHealtBar(Random.Range(0.09f, 0.3f));
-            }
-            else
-            {
-                audioManager.ErrorSound();
-            }
-        }
     }
 
-    // Artik Unity'nin kendi OnTriggerEnter'i degil - Capsule'daki
-    // PickupYonlendirici bu silah AKTIFKEN buraya havale ediyor.
-    public void KutuTemasi(Collider other)
+    // Havuzdaki kovanlari sirayla kullan.
+    protected override void AtesSonrasi()
     {
-        // GetComponentInParent kullaniyoruz - MermiKutusu scripti/tag'i
-        // Collider'in KENDI objesinde mi, ust (bos) objede mi oldugu onemli
-        // degil, ikisinde de calisir.
-        MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
-        if (kutu != null)
-        {
-            Debug.Log("Mermi Kutusu Alındı");
-            MermiAlmaSesi.Play();
-            SilahTuru(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
-            mermiPoint.NoktaSil(kutu.noktasi);
-            Destroy(kutu.gameObject);
-            return;
-        }
+        if (Kovan_Prefab == null || Kovan_Prefab.Length == 0) return;
 
-        if (other.GetComponentInParent<Health>() != null || other.CompareTag("Saglık"))
-        {
-            MermiAlmaSesi.Play();
-            health = GameObject.Find("HealBoxPoint").GetComponent<Health>();
-            PlayerPrefs.SetInt("Saglık", PlayerPrefs.GetInt("Saglık") + 1);
-            health.healBoxtaken = false;
-            gameManager.HealthCounter.text = PlayerPrefs.GetInt("Saglık").ToString();
-            Destroy(other.gameObject);
-            return;
-        }
-
-        if (other.CompareTag("Granate"))
-        {
-            MermiAlmaSesi.Play();
-            PlayerPrefs.SetInt("Bomba", PlayerPrefs.GetInt("Bomba") + 1);
-            gameManager.GranadeCounter.text = PlayerPrefs.GetInt("Bomba").ToString();
-            granatePoint.GranateBoxtaken = false;
-            Destroy(other.gameObject);
-        }
+        GameObject kovan = Kovan_Prefab[kovanSırası];
+        kovan.SetActive(true);
+        kovan.transform.position = Kovan_Point.transform.position;
+        Rigidbody rb = kovan.GetComponent<Rigidbody>();
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.AddRelativeForce(new Vector3(10f, 5f, 1f) * 60f);
+        kovanSırası = (kovanSırası + 1) % Kovan_Prefab.Length;
     }
 
     void LateUpdate()
     {
         if (!silahAktif) return;
 
-        float delta = currentRecoilOffset - lastAppliedRecoilOffset;
+        // Hedef pay (currentRecoilOffset) atışta bir karede zıplıyor, sonra doğrusal iniyor. Ekranda
+        // gördüğümüz pay ise ona kritik sönümle yetişir (+ her atışın kısa darbesi): vuruş birkaç karede
+        // oturur, bitişte köşe yuvarlanır. Hedefin kendisi ve Inspector değerleri aynı.
+        float dt = Time.deltaTime;
+        pulse *= Mathf.Exp(-dt / Mathf.Max(0.001f, shotPulseDecay));
+        float hedef = currentRecoilOffset + pulse;
+        float gorunen = recoilSmoothTime > 0f
+            ? KritikYay(lastAppliedRecoilOffset, hedef, ref recoilVelocity, recoilSmoothTime, dt)
+            : hedef;
+        float delta = gorunen - lastAppliedRecoilOffset;
 
         // Silah: Animator pozisyonuna dokunmuyor, o yüzden fark biriktirmek doğru çalışıyor.
         if (recoilTarget != null)
@@ -271,204 +97,37 @@ public class Ak47 : MonoBehaviour
         // bıraktığı temiz zemine, TOPLAM geri tepme payını direkt ekliyoruz.
         if (recoilHands != null)
         {
-            recoilHands.localPosition += recoilHandsAxis.normalized * currentRecoilOffset * recoilHandsScale;
+            recoilHands.localPosition += recoilHandsAxis.normalized * gorunen * recoilHandsScale;
         }
 
-        lastAppliedRecoilOffset = currentRecoilOffset;
+        lastAppliedRecoilOffset = gorunen;
     }
 
-    void SilahTuru(string silahTuru, int mermiSayisi)
+    // Kritik sönümlü yay (tam çözüm, aşma yok). Mathf.SmoothDamp yerine: deltaTime = 0 iken (oyun duraklatılınca)
+    // SmoothDamp 0/0 = NaN üretebiliyor, burada dt <= 0 hiçbir şeyi değiştirmez.
+    static float KritikYay(float x, float hedef, ref float v, float smoothTime, float dt)
     {
-        switch (silahTuru)
-        {
-            case "Keles":
-                toplamMermi += mermiSayisi;
-                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-            case "Pompali":
-                PlayerPrefs.SetInt("Pompali_Mermi", PlayerPrefs.GetInt("Pompali_Mermi") + mermiSayisi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-            case "Magnum":
-                PlayerPrefs.SetInt("Magnum_Mermi", PlayerPrefs.GetInt("Magnum_Mermi") + mermiSayisi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-            case "Sniper":
-                PlayerPrefs.SetInt("Sniper_Mermi", PlayerPrefs.GetInt("Sniper_Mermi") + mermiSayisi);
-                SarjorDoldurupYazdırma("NormalYaz");
-                break;
-        }
+        if (dt <= 0f) return x;
+        float w = 2f / Mathf.Max(0.0001f, smoothTime);
+        float e = Mathf.Exp(-w * dt);
+        float fark = x - hedef;
+        float t = (v + w * fark) * dt;
+        v = (v - w * t) * e;
+        return hedef + (fark + t) * e;
     }
 
-    void SilahBaşlangıc()
+    public override void AtesEt()
     {
-        if (toplamMermi <= sarjorMermi)
-        {
-            int olusanBirikim = kalanMermi + toplamMermi;
-            if (olusanBirikim > sarjorMermi)
-            {
-                toplamMermi -= sarjorMermi - kalanMermi;
-                kalanMermi = sarjorMermi;
-                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-            }
-            else
-            {
-                kalanMermi = olusanBirikim;
-                toplamMermi -= olusanBirikim - kalanMermi;
-                PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-            }
-        }
-        else
-        {
-            kalanMermi = sarjorMermi;
-
-            toplamMermi -= sarjorMermi - kalanMermi;
-
-            PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-            kalanMermi = sarjorMermi;
-        }
-
-        ToplamMermi.text = toplamMermi.ToString();
-        KalanMermi.text = kalanMermi.ToString();
-
-    }
-    public void SarjorDoldurupYazdırma(string tur)
-    {
-        switch (tur)
-        {
-            case "MermiVar":
-
-                if (toplamMermi <= sarjorMermi)
-                {
-                    int olusanBirikim = kalanMermi + toplamMermi;
-                    if (olusanBirikim > sarjorMermi)
-                    {
-                        toplamMermi -= sarjorMermi - kalanMermi;
-                        kalanMermi = sarjorMermi;
-                        PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-                    }
-                    else
-                    {
-
-                        toplamMermi -= olusanBirikim - kalanMermi;
-                        kalanMermi = olusanBirikim;
-                        PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-                    }
-                }
-                else
-                {
-                    toplamMermi -= sarjorMermi - kalanMermi;
-                    PlayerPrefs.SetInt(SilahAdı + "_Mermi", toplamMermi);
-                    kalanMermi = sarjorMermi;
-
-                }
-
-                if (silahAktif)
-                {
-                    ToplamMermi.text = toplamMermi.ToString();
-                    KalanMermi.text = kalanMermi.ToString();
-                }
-                break;
-
-            case "MermiYok":
-                if (toplamMermi <= sarjorMermi)
-                {
-                    kalanMermi = toplamMermi;
-
-                    toplamMermi = 0;
-
-                }
-                else
-                {
-                    toplamMermi -= sarjorMermi;
-                    kalanMermi = sarjorMermi;
-                }
-
-                if (silahAktif)
-                {
-                    ToplamMermi.text = toplamMermi.ToString();
-                    KalanMermi.text = kalanMermi.ToString();
-                }
-
-                break;
-
-            case "NormalYaz":
-                if (silahAktif)
-                {
-                    KalanMermi.text = kalanMermi.ToString();
-                    ToplamMermi.text = toplamMermi.ToString();
-                }
-                break;
-
-        }
-    }
-
-    public void SarjorSound()
-    {
-        // Ses sadece aktif silahtan calsin - mermi sayimi (SarjorDoldurupYazdirma
-        // icindeki matematik) arka planda bile dogru islemeye devam etsin.
-        if (silahAktif && !sarjorSesi.isPlaying)
-        {
-            sarjorSesi.Play();
-        }
-
-        if (kalanMermi < sarjorMermi && toplamMermi != 0)
-        {
-            SarjorDoldurupYazdırma("MermiVar");
-        }
-        else
-        {
-            SarjorDoldurupYazdırma("MermiYok");
-        }
-    }
-
-    public void AtesEt()
-    {
-
-        AtesParticle.Play();
-        silahSesi.Play();
-
-        kalanMermi--;
+        AtesBaslat(false);
 
         bool hareketli = playerController == null || playerController.IsMoving;
-
-        float movementBonus = hareketli ? movementSpreadBonus : 0f;
-        float effectiveSpread = currentSpread + movementBonus;
-        Vector3 atesYonu = Quaternion.AngleAxis(Random.Range(-effectiveSpread, effectiveSpread), benimCam.transform.up) * benimCam.transform.forward;
-        atesYonu = Quaternion.AngleAxis(Random.Range(-effectiveSpread, effectiveSpread), benimCam.transform.right) * atesYonu;
+        float effectiveSpread = currentSpread + (hareketli ? movementSpreadBonus : 0f);
+        Vector3 atesYonu = SapmaliYon(effectiveSpread);
 
         currentSpread = Mathf.Min(currentSpread + spreadPerShot, maxSpread);
-
         currentRecoilOffset = Mathf.Min(currentRecoilOffset + recoilKickDistance, maxRecoilOffset);
+        pulse = Mathf.Min(pulse + shotPulse, shotPulse * 2f);
 
-        RaycastHit hit;
-
-        if (Physics.Raycast(benimCam.transform.position, atesYonu, out hit, menzil) && !GameManager.isGamePaused)
-        {
-
-            if (hit.transform.CompareTag("Dusman"))
-            {
-                ParticleSystem kanEfekti = Instantiate(KanEfekct, hit.point, Quaternion.LookRotation(hit.normal));
-                Destroy(kanEfekti.gameObject, 0.7f);
-
-                hit.transform.GetComponent<Dusman>().EnemyHeal(power);
-            }
-            else if (hit.transform.CompareTag("DevrilenObje"))
-            {
-                Rigidbody rb = hit.transform.GetComponent<Rigidbody>();
-                rb.AddForce(-hit.normal * 2f, ForceMode.Impulse);
-                ParticleSystem mermiİzi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
-                Destroy(mermiİzi.gameObject, 0.7f);
-            }
-            else
-            {
-                ParticleSystem mermiİzi = Instantiate(Mermiİzi, hit.point, Quaternion.LookRotation(hit.normal));
-                Destroy(mermiİzi.gameObject, 0.7f);
-            }
-
-            Instantiate(Olu_Kovan_Prefab, Olu_Kovan_Point.transform.position, Quaternion.LookRotation(atesYonu));
-
-        }
+        TekAtis(atesYonu);
     }
 }

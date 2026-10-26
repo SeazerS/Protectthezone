@@ -1,0 +1,24 @@
+UNITY GERCEK-MOTOR DOGRULAMA ARACI (26.10.2026)
+================================================
+Amac: yeni/degistirilmis silah animasyonlarini Unity'nin GERCEK Animator'iyle olcmek ve gormek
+(Unity'yi elle acmadan). FK tahmini (fk.py) yerine gercek sonuc: R/atis aninda ziplama, el-silah kaymasi, gecisler.
+
+KURULUM / KULLANIM (kisaca)
+ 1) Projeyi GECICI bir klasore kopyala (gercek projeye dokunma, Unity acik OLMAMALI):
+      robocopy <proje> <kopya> /E /XD Temp Logs _Yedek_Animasyon _Yedek_Kod .git .vs obj /MT:16
+    (Library dahil ~4.5 GB; Library kopyalaninca Unity ilk acilista yeniden ice aktarmaz, ~1 dk.)
+ 2) PaGorsel.cs dosyasini <kopya>\Assets\Editor\ altina koy (SADECE kopyaya).
+ 3) mkcfg.py ile bir is listesi (JSON) uret (silah, Animator state'leri, "R"/"ates" olaylari, hangi anlarda PNG).
+    Orijinal/yeni klip karsilastirmasi icin 'ovFrom/ovTo' (AnimatorOverrideController) kullanilir: klip adi -> asset yolu.
+ 4) Calistir (arka planda; ~1-2 dk):
+      "C:\Program Files\Unity\Hub\Editor\2022.3.59f1\Editor\Unity.exe" -batchmode -projectPath <kopya>
+        -executeMethod PaGorsel.Run -pagorselConfig <json> -logFile <log> -quit
+    Cikti: <outDir>\<is>.csv (her karede el/silah konumu, kamera uzayi mm) + istenen anlarda <is>_tNNNN.png.
+    NOT: -nographics KULLANMA (render icin grafik gerekir).
+ 5) csvcheck.py (kare-adimi/sicrama), traj.py (yorunge), vis.py (kadrajda mi), montage.py (orijinal | yeni PNG tablosu).
+
+NOTLAR
+ - Edit modunda Animator.Update(dt) calisir: nefes -> Play("MermiDegistirme") -> crossfade/exit zamanlari dahil gercek davranis.
+ - Kamera FOV 40 (MainCamera); silahlar kameranin cocugu, yani prefab koku = kamera uzayi.
+ - MonoBehaviour kodu (Ak47.LateUpdate vb.) edit modunda CALISMAZ; kod degisikligi icin sadece derleme kontrolu olur.
+ - Betikleri Python'da 'inspect.py' gibi stdlib adlariyla adlandirma (modulu golgeler).

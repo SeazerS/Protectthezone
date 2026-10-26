@@ -16,6 +16,9 @@ public class CiglikliKosucu : MonoBehaviour
     [Header("Kosma")]
     [Tooltip("Ciglik bittiginde zombinin KENDI normal hizina gore kac kat hizlanacagi.")]
     public float kosmaHizCarpani = 1.8f;
+    [Tooltip("Opsiyonel: Animator'da ayri bir kosu klibine gecen bool parametre (orn. \"Kos\"). " +
+             "Bos birakilirsa yurume animasyonu hizlandirilarak kosu yapilir.")]
+    public string kosmaBoolu = "";
 
     [Header("Ses ve Animasyon")]
     public AudioSource ciglikSesi;
@@ -80,13 +83,25 @@ public class CiglikliKosucu : MonoBehaviour
     public void CiglikBitti()
     {
         CancelInvoke(nameof(GuvenlikIcinBitir));
-        dusman.zararGormezMi = false;
-        dusman.DisaridanHizUygula(kosmaHizCarpani);
+        KosuyaGec();
     }
 
     void GuvenlikIcinBitir()
     {
+        KosuyaGec();
+    }
+
+    void KosuyaGec()
+    {
         dusman.zararGormezMi = false;
         dusman.DisaridanHizUygula(kosmaHizCarpani);
+
+        if (!string.IsNullOrEmpty(kosmaBoolu) && animator != null)
+        {
+            animator.SetBool(kosmaBoolu, true);
+            // Ayri kosu klibi zaten kosu hizina gore yapildi - yurume gibi
+            // hizlandirilirsa bacaklar yerde kayar gibi cok hizli oynar.
+            animator.speed = 1f;
+        }
     }
 }

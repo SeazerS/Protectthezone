@@ -148,7 +148,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5567443259887790730}
-  - {fileID: 4800723064796944163}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1827828145951039804
@@ -245,6 +244,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6061361476551986102, guid: 252cd75a27db8e247a6716b7104b77e6, type: 3}
       insertIndex: 0
       addedObject: {fileID: 2455792633974640335}
+    - targetCorrespondingSourceObject: {fileID: 6061361476551986102, guid: 252cd75a27db8e247a6716b7104b77e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4800723064796944163}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4005123229662611436, guid: 252cd75a27db8e247a6716b7104b77e6, type: 3}
       insertIndex: -1
@@ -308,7 +310,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 8354139364614713896}
+    m_TransformParent: {fileID: 5567443259887790730}
     m_Modifications:
     - target: {fileID: 168292, guid: 13755b5fbb6b69b4c81b942c6e32a512, type: 3}
       propertyPath: m_Name
@@ -376,11 +378,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 462424, guid: 13755b5fbb6b69b4c81b942c6e32a512, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 462424, guid: 13755b5fbb6b69b4c81b942c6e32a512, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 462424, guid: 13755b5fbb6b69b4c81b942c6e32a512, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

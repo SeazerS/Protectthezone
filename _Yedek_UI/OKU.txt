@@ -1,0 +1,42 @@
+UI YENILEME (26.10.2026) - ESKI TASARIMA DONUS REHBERI
+=======================================================
+Bu klasor Assets'in DISINDA; Unity ice aktarmaz. Iki UI surumu burada tutulur:
+
+  Eski\   orijinal UI (mockup sprite'lari, kirmizi rozet, sari/camgobegi basliklar...)
+  Yeni\   "taktik minimal" UI (duz paneller, Russo One yazi tipi, amber vurgu)
+
+Her surum 3 dosyadan olusur: SampleScene.unity, GameManager.cs, GeriBildirimHUD.cs
+
+ESKI TASARIMA DONMEK ICIN (hangisi kolayinizsa):
+  1) Unity icinde menu:  Oyun > UI > Eski tasarima don      (Play modu kapaliyken)
+     Yeniden denemek icin:  Oyun > UI > Yeni tasarima gec
+  2) Unity KAPALIYKEN:  ESKI_UI_GERI_YUKLE.bat'a cift tikla   (YENI_UI_YUKLE.bat ters yonde)
+  3) Elle: Eski\ icindeki 3 dosyayi sirasiyla
+        SampleScene.unity     -> Assets\Scenes\
+        GameManager.cs        -> Assets\Script\
+        GeriBildirimHUD.cs    -> Assets\Script\
+     uzerine kopyala.
+  NOT: Eski\SampleScene.unity oyuncunun baslangic yuksekligi duzeltmesini (kayma uyarisi) ICERIR; eski UI'a donunce
+       o duzeltme kaybolmaz. Yeni eklenen dosyalar (Assets\Images\UI_Yeni, Assets\Font\RussoOne TR SDF.asset,
+       Assets\Script\SavunmaBariRenk.cs) eski sahnede kullanilmaz, kalmalarinda sakinca yok (silmek de guvenli).
+
+NE DEGISTI
+ - Gorunum: tum HUD (sol ust savunma cubugu, sag ust dalga/kalan dusman, sol alt saglik+bomba, sag alt mermi, nisangah) ve
+   dort panel (Duraklat, Ayarlar, Kaybettin, Kazandin) ayni tasarim diliyle yeniden yapildi. Cizgi-film ikonlari,
+   parlak cubuklar, perccinli paneller, kirmizi kafatasi rozeti kaldirildi; yerine duz ikonlar (procedurel, beyaz) ve
+   ince cerceveler geldi. Nesne adlari/hiyerarsi/Button-Slider-Toggle referanslari ayni (kod etkilenmedi).
+ - Canvas olcegi: ConstantPixelSize (1920x1080'e gore piksel konumlari; baska cozunurlukte ogeler kaciyordu) ->
+   ScaleWithScreenSize 1920x1080. 1920x1080'de gorunum ayni, diger oranlarda (4:3, 21:9) ogeler kosesine yapisik kalir.
+ - Win/GameOver panelindeki "256 Dusman olduruldu" ve "3.25" SABIT SAHTE yer tutuculardi, hic guncellenmiyordu.
+   GameManager artik gercek oldurme sayisini ve oynanan sureyi yaziyor (EnemyCounterUpdate sayar, GameOver/WinGame yazar).
+ - Savunma cubugu: doluluga gore yesil -> amber -> kirmizi + yuzde yazisi (SavunmaBariRenk.cs).
+ - GeriBildirimHUD (kodla kurulan): hasar flasi duz kirmizi perde yerine kenarlardan gelen vinyet; duyuru ("DALGA 2") ve
+   boss cubugu yeni tasarimla; yazi tipi sahnedeki Russo One'dan alinir.
+ - Yazi tipi: Russo One (Assets\Font\RussoOne TR SDF.asset: Turkce harfler dahil dinamik TMP asset). Kucuk etiketlerde
+   Liberation Sans Bold.
+
+ARAC (yeniden uretmek/ince ayar icin): Arac\
+  mksprites.py + mkmeta.py : Assets\Images\UI_Yeni sprite'larini uretir (PIL gerekir)
+  UiYenile.cs              : sahneyi yeni tasarima gecirir (Unity'de kopya projede calistirildi; paletler/olculer dosyanin basinda)
+  UiGorsel.cs + mkui.py    : UI durumlarini (HUD, Pause, Settings, GameOver, Win) gercek sahne kamerasiyla PNG'ye render eder
+                             (bkz. _Yedek_Animasyon\Arac\unity_dogrulama\OKU.txt ayni yontem)

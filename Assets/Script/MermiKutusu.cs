@@ -35,6 +35,14 @@ public class MermiKutusu : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        // Icerik hemen belirlenir - eskiden 2 sn icinde alinan kutu bos cikiyordu.
+        // Mermi miktari da artik silahin KENDI miktari (eskiden rastgele baska
+        // silahin miktari geliyordu, orn. sniper'a 30 mermi).
+        gelenDeger = Random.Range(0, Silah_Cesidi.Length);
+        Olusan_Silah = Silah_Cesidi[gelenDeger];
+        Olusan_Mermisi = Silah_Mermisi[gelenDeger];
+        Olusan_Silah_Resmi = Silah_Resimleri[gelenDeger];
+
         Olusan_Silah_Image.transform.gameObject.SetActive(false);
         StartCoroutine(Silah_Resmi_Çıkışı());
     }
@@ -43,10 +51,6 @@ public class MermiKutusu : MonoBehaviour
     {
         yield return new WaitForSeconds(2f);
         Olusan_Silah_Image.transform.gameObject.SetActive(true);
-        gelenDeger = Random.Range(0, Silah_Cesidi.Length);
-        Olusan_Silah_Resmi = Silah_Resimleri[gelenDeger];
         Olusan_Silah_Image.sprite = Olusan_Silah_Resmi;
-        Olusan_Silah = Silah_Cesidi[gelenDeger];
-        Olusan_Mermisi = Silah_Mermisi[Random.Range(0, Silah_Mermisi.Length)];
     }
 }

@@ -15,6 +15,9 @@ MonoBehaviour:
   totalEnemyCount: 100
   spawnInterval: 5
   enemiesPerSpawn: 5
+  canCarpani: 1
+  hizCarpani: 1
+  hasarCarpani: 1
   enemyPrefabs:
   - {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
   - {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
@@ -22,6 +25,8 @@ MonoBehaviour:
   - {fileID: 7057389811268219381, guid: 39a5690058a05f9498470e8a7cd5aac8, type: 3}
   - {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
   - {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
+  bossPrefab: {fileID: 3378726922695332556, guid: e20a88b61dd49664799324a4c6db1d36, type: 3}
+  bossSpawnOrani: 0.5
   healBoxInterval: 24
   ammoBoxInterval: 22
   granateBoxInterval: 34

@@ -18,6 +18,23 @@ public class Dusman : MonoBehaviour
     // can yuzdesini kendileri takip edebilir - Dusman.cs bu turleri bilmek
     // zorunda kalmaz.
     public event System.Action<float, float> CanDegisti; // (guncel, maksimum)
+    // Olum aninda (vurularak ya da savunma noktasina ulasarak) bir kez.
+    public event System.Action Oldu;
+
+    [Tooltip("0 = el bombasi tek seferde oldurur. 0'dan buyukse bomba bu kadar hasar verir (boss icin).")]
+    public float bombaHasari = 0f;
+
+    [Header("Hedefte Saldiri (boss)")]
+    [Tooltip("Kapali: savunma noktasina ulasinca bir kez hasar verip olur (normal zombi). " +
+             "Acik: orada durup saldiri animasyonuyla tekrar tekrar vurur.")]
+    public bool hedefteSaldirir = false;
+    [Tooltip("Animator'daki saldiri bool parametresi.")]
+    public string saldiriBoolu = "Saldiri";
+    // Her yumruk inisinde (Saldiri klibindeki SaldiriVurusu eventi).
+    public event System.Action Vurdu;
+    bool saldiriyor;
+    Transform saldiriHedefi;
+    public bool SaldiriyorMu => saldiriyor;
 
     [Header("Hareket")]
     [Tooltip("Zombinin hizi bu iki carpan arasinda rastgele secilir (1 = mevcut ortalama hiz). Animasyonun dogal kalmasi icin 0.8-1.2 gibi dar bir aralikta tutmak iyi olur.")]
@@ -40,7 +57,9 @@ public class Dusman : MonoBehaviour
 
     void Start()
     {
-        gameManager = GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
+        gameManager = GameManager.Instance != null
+            ? GameManager.Instance
+            : GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
         animator = gameObject.GetComponent<Animator>();
         characterController = gameObject.GetComponent<CharacterController>();
         audioManager = gameObject.GetComponent<AudioManager>();
@@ -68,9 +87,20 @@ public class Dusman : MonoBehaviour
 
         Vector2 daire = Random.insideUnitCircle * hedefRastgeleYaricap;
         hedefOfset = new Vector3(daire.x, 0f, daire.y);
+
+        basladiMi = true;
+        // Spawn aninda (Start'tan once) gelen zorluk carpanlari simdi uygulanir.
+        if (bekleyenCan != 1f || bekleyenHiz != 1f || bekleyenHasar != 1f)
+        {
+            ZorlukAyarla(bekleyenCan, bekleyenHiz, bekleyenHasar);
+        }
     }
 
     bool olduMu;
+    public bool OlduMu => olduMu;
+
+    bool basladiMi;
+    float bekleyenCan = 1f, bekleyenHiz = 1f, bekleyenHasar = 1f;
 
     // baseSpeed (zorlukla buyuyebilen "su anki ortalama") etrafinda min-max
     // araliginda yeni bir hiz sececek, sonra uygulayacak.
@@ -101,6 +131,12 @@ public class Dusman : MonoBehaviour
         // artik kapali olan agent'a SetDestination gondermeye calisiyordu.
         if (olduMu) return;
         if (hedef == null) return;
+
+        if (saldiriyor)
+        {
+            HedefeDon();
+            return;
+        }
 
         // Start()'ta dogru sekilde ayarlanmis olsa bile, runtime'da Instantiate
         // edilen bazi ajanlarin hizi (tam nedenini tespit edemedigim bir NavMesh
@@ -142,11 +178,18 @@ public class Dusman : MonoBehaviour
     }
 
     // Zorluga gore can/hiz/hasar carpanlarini disaridan (GameManager, StageData'ya
-    // gore) ayarlamak icin. NOT: baseSpeed artik Start()'ta okunuyor - bu yuzden
-    // ZorlukAyarla'yi Instantiate'den hemen sonra degil, bir sonraki karede
-    // (ornegin bir coroutine ile bir frame bekleyip) cagirmak guvenli olur.
+    // gore) ayarlamak icin. Instantiate'den hemen sonra cagrilabilir: baseSpeed
+    // Start()'ta okundugu icin, Start'tan once gelen carpanlar saklanip orada uygulanir.
     public void ZorlukAyarla(float canCarpani, float hizCarpani, float hasarCarpani)
     {
+        if (!basladiMi)
+        {
+            bekleyenCan *= canCarpani;
+            bekleyenHiz *= hizCarpani;
+            bekleyenHasar *= hasarCarpani;
+            return;
+        }
+
         heal *= canCarpani;
         maxHeal *= canCarpani;
         baseSpeed *= hizCarpani;
@@ -196,16 +239,56 @@ public class Dusman : MonoBehaviour
         characterController.enabled = false;
         dusman.enabled = false;
         audioManager.PlayDeath();
+        Oldu?.Invoke();
         gameManager.EnemyCounterUpdate();
         Destroy(gameObject, 4f);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Hedef"))
+        if (!other.CompareTag("Hedef") || olduMu) return;
+
+        if (hedefteSaldirir)
         {
-            gameManager.AttackHealtBar(dusmanPower);
-            Death();
+            if (!saldiriyor) SaldiriyaBasla(other.transform);
+            return;
         }
+
+        gameManager.AttackHealtBar(dusmanPower);
+        Death();
+    }
+
+    void SaldiriyaBasla(Transform hedefNoktasi)
+    {
+        saldiriyor = true;
+        saldiriHedefi = hedefNoktasi;
+        Durdur(true);
+        if (animator != null && !string.IsNullOrEmpty(saldiriBoolu)) animator.SetBool(saldiriBoolu, true);
+    }
+
+    // Saldiri animasyonunda yumruklar yere indigi karedeki Animation Event.
+    public void SaldiriVurusu()
+    {
+        if (olduMu || !saldiriyor) return;
+        gameManager.AttackHealtBar(dusmanPower);
+        Vurdu?.Invoke();
+    }
+
+    void HedefeDon()
+    {
+        if (saldiriHedefi == null) return;
+        Vector3 yon = saldiriHedefi.position - transform.position;
+        yon.y = 0f;
+        if (yon.sqrMagnitude < 0.01f) return;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation,
+            Quaternion.LookRotation(yon), 120f * Time.deltaTime);
+    }
+
+    // Giris animasyonu, saldiri gibi durumlarda ajani yerinde tutmak icin.
+    public void Durdur(bool dur)
+    {
+        if (dusman == null || !dusman.enabled || !dusman.isOnNavMesh) return;
+        dusman.isStopped = dur;
+        if (dur) dusman.velocity = Vector3.zero;
     }
 }
