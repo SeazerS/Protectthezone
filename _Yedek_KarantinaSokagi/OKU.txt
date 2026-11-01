@@ -1,0 +1,175 @@
+KARANTINA SOKAGI - YENI TEST SAHNESI (28.10.2026)
+==================================================
+Sahne: Assets/KarantinaSokagi/KarantinaSokagi.unity  (Unity'de cift tikla, Play'e bas)
+
+1. turda SampleScene.unity'ye ve mevcut kodlara (GameManager, Dusman, silahlar...) HIC dokunulmadi.
+2. ve 3. turda ORTAK dosyalar da degisti (asama dengesi, zombi vurusu, sesler, SampleScene kutu noktalari...):
+ayrinti ve geri alma _Yedek_Kod\OKU.txt madde 8 ve 9. Bu sahneye ozel her sey tek klasorde: Assets/KarantinaSokagi/
+(bu yedek klasoru Assets disinda).
+
+BEGENMEZSEN GERI ALMA
+---------------------
+  Unity'de Project penceresinden Assets/KarantinaSokagi klasorunu sil (ya da Unity kapaliyken
+  Assets/KarantinaSokagi klasoru + Assets/KarantinaSokagi.meta dosyasini sil). Baska hicbir dosya degismedi.
+  Bu _Yedek_KarantinaSokagi klasoru de istenirse silinebilir.
+
+SAHNEDE NE VAR
+--------------
+  Tema: terk edilmis sehir caddesi + guneyde askeri kontrol noktasi (savunma hatti).
+  - Ana cadde (kuzey-guney, ~156 m), ortada dogu-bati ara sokak, dogu ucunda tel orgulu avlu.
+  - 24 bina: Poly Haven modul kitleriyle (apartman cephesi + fabrika/tugla cephesi), 3-5 kat, farkli siva tonlari,
+    yangin merdivenleri, grafitili kepenkler, klimalar, guvenlik lambalari.
+  - Sokak: catlak asfalt, kaldirim, bordur, yol cizgileri, yaya gecitleri, moloz/yaprak/leke yamalari, yabani otlar.
+  - Esyalar: ortulu arabalar, beton bariyerler, variller, cop kutulari, sandiklar, yangin muslugu, rogar kapaklari,
+    lastikler, elektrik dolaplari. Variller/cop kutulari/kutular "DevrilenObje": vurulunca ve bombayla devrilir.
+  - Isik: gece-gunduz sistemi (GeceGunduzSistemi) aynen calisir; gece sokak lambalari, kapi fenerleri,
+    kontrol noktasi projektorleri yanar, iki varilde ates yanar. Biri titrek biri olu lamba var.
+  - Atmosfer: HDRI gokyuzu (gunduz bulutlu / gece yildizli), sis, post-processing (ton esleme, renk, bloom, vinyet).
+
+OYUN NOKTALARI (GameManager'a bagli)
+-------------------------------------
+  Zombi dogma (EnemySpawnPoint, 6 adet - 3. turda degisti): zombiler binalarin ACIK kapilarinin arkasindaki karanlik
+    odalardan cikar: B01 (-12.6, 85.5), B12 (12.0, 85.5), kuzey depo B22 (0, 98.1), ara sokak bati B21 (-48, 40.5),
+    dogu B24 (66.8, 42); dev zombi (Hulk) kapilardan sigmadigi icin avlu kosesi (57.5, 52). Kapi noktalarinda
+    DogmaNoktasi.azamiBoy = kapi boyu (~2.7 m).
+  Saldiri noktalari (EnemyAttackPoint, 2 adet, tag Hedef): kontrol noktasindaki iki jenerator (x=-2.5 ve 2.5, z=-48).
+    Zombiler bariyerlerin iki gecidinden gecip jeneratorlerin onundeki tetikleyiciye girer.
+  Kutu noktalari: MermiYerleri 9, HealBoxPoint 5, GranatePoint 4 - cadde, kaldirim ve ara sokaga dagitildi.
+  Oyuncu: kontrol noktasinda (0, -53.5), kuzeye (caddeye) bakar.
+
+DOGRULAMA (proje kopyasinda, Unity batchmode, 28.10)
+-----------------------------------------------------
+  - 5 dogma noktasinin her birinden 2 hedefe NavMesh yolu tam (123-148 m).
+  - 200 oyun saniyesi: 27 zombi dogdu, 20'si hedefe ulasti, savunma cubugu 22 kez dustu, TAKILAN ZOMBI YOK,
+    dalga gecisi calisti. Yeniden basla (RestartGame) bu sahnede calisiyor.
+  - Cizim suresi (1920x1080, bu bilgisayar): cadde boyunca bakarken 5.8 ms, diger yonler ~2.2 ms
+    (eski SampleScene ~2.2 ms). Agir modeller Blender ile sadelestirildi (6.3M -> 2.7M ucgen).
+  - Unity editoru icinde elle OYNANMADI; ekran goruntuleri onizleme\ klasorunde (gunduz / aksam / gece).
+
+2. TUR DUZELTMELERI (28.10.2026 gece, kullanici geri bildirimi)
+---------------------------------------------------------------
+  - Varil atesi disari tasiyordu: alev dairesi varilin agzindan genisti -> yaricap 0.11 m, kaynak 24 cm iceride.
+  - Kutular havada: nokta yukseklikleri eski sahnenin ~0.5 m'lik zeminine goreydi. Artik her kutu prefabinin gercek
+    tabanindan hesaplaniyor (KarantinaSahne.TabanOfseti). Mermi kutusu ayrica icindeki "pickup-ammo" Animator'u yuzunden
+    0-16 cm zipliyordu -> SADECE bu sahne icin Assets/KarantinaSokagi/Prefab/Mermiler_Sabit.prefab (Mermiler 1 varyanti,
+    Animator kapali). Ortak prefablara ve SampleScene'e dokunulmadi.
+  - Bazi Poly Haven dokularinda AO kanali bostu (cop kutusu, yangin merdiveni, ates varili, klima izgarasi) -> golgede
+    kapkara gorunuyorlardi; maskelerde AO beyaza cekildi.
+  - Dalga zorluk egrisi (ortak: Assets/Data/Stage_1..5 + GameManager/StageData) - ayrinti ve geri alma:
+    _Yedek_Kod\OKU.txt madde 8.
+
+3. TUR (29.10.2026 - "eksik gordugun her seyi sirayla duzelt", 13 madde)
+------------------------------------------------------------------------
+  Ortak dosyalar (SampleScene'i de etkiler) ve geri alma: _Yedek_Kod\OKU.txt madde 9.
+  Bu sahnenin bu turdan ONCEKI dosyalari: once_3_tur\ (KarantinaSokagi.unity, iki atmosfer profili, NavMesh,
+  Editor\KarantinaCephe / KarantinaEsya / KarantinaSahne.cs, Script\SokakLambasi.cs, silinen Prefab\Mermiler_Sabit).
+  Geri donmek icin Unity kapaliyken ayni yollara kopyala ve bu turda EKLENENLERI sil: Editor\KarantinaAtmosfer.cs,
+  Editor\KarantinaSes.cs, Script\OrtamSesleri.cs, Ses\ (27 ses), Dokular\Uretilen\Atmosfer\, Materyaller\Uretilen\Atmosfer\,
+  Modeller\Uretilen\ (hepsi .meta'lariyla).
+
+  1) Boss neredeyse yenilmiyordu -> ortak (madde 9): boss can x0.7, hasar x0.9, yumruk 1.6 sn arayla.
+  2) Son dalgalarda mermi yetmiyordu -> ortak: asamaya gore mermi carpani + kutu araliklari.
+  3) Pompali'da kayip namlu efekti prefabi -> ortak: namlu efektleri prefablara alindi.
+  4) Zombiler jeneratorun 2 m onunde vurmadan oluyordu -> ortak: yuzeye kadar yurur, vurus animasyonu, sonra olur.
+     Bu sahnede iki jenerator SavunmaNoktasi ile (dizel ugultusu, vurulunca kivilcim / isik / elektrik sesi).
+  5) Dogma noktalari gorunuyordu -> zombiler 5 binanin acik kapisindan karanlik odadan cikiyor (oda zemini yurunebilir,
+     ici odada ortam sesi), dev zombi avlu kosesinden. Yukaridaki OYUN NOKTALARI.
+  6) Hareket hizi (20/50) cadde olcegine gore cok hizliydi -> bu sahnede yurume 5.5, kosma 9 m/s.
+     SampleScene'in hizlari DEGISMEDI.
+  7) Ortam sesi yoktu -> (sesler Python ile sentezlendi, lisans sorunu yok)
+     - Ortam yataklari: gunduz ruzgari, gece ruzgari, gece bocekleri (gece-gunduz agirligina gore karisir).
+     - 7 uzak olay, rastgele araliklarla: gok gurultusu, siren, kuzeyden zombi inlemeleri, metal gicirtisi,
+       uzak silah sesleri, helikopter, kontrol noktasindaki telsizden anons/parazit.
+     - Varil atesinde citirti; sokak lambalarinda vizilti (sonukken susar), titrek lamba yeniden yanarken cizirti
+       (seyrek); acik odalarda oda/garaj ugultusu. Ortak oyun sesleri (isabet, carpma, bomba, alarm, siren...) madde 9.
+  8) Sokak cok temizdi -> kum torbasi siperleri (6 duvar), 7 ceset + kan izleri, yanmis arac (kararmis govde, is izi,
+     yukselen gri duman sutunu, kor isigi, kucuk alevler), 7 dikkat seridi, Turkce tabelalar (DUR, TAHLIYE,
+     KARANTINA BOLGESI...), 6 grafiti + 7 afis, kursun delikleri, 8 dukkan tabelasi + 5 tente, gece icerden yanan
+     5 pencere, pencerelerin %18'i kirik cam.
+  9) Kavsak kosesinde cati taci kesikleri + tekduze cepheler -> 4 koseye pilastir + tac/bant; cephe cesitliligi
+     madde 8'deki ogelerle (tabela, tente, afis, kirik/yanan pencere).
+  10) Gece uzaklar fazla karanlikti -> gece ortam isigi / ay isigi rengi / sis acildi; F tusu: el feneri (ElFeneri).
+  11) 20-26 zombide performans olculmemisti -> olculdu (1920x1080, bu bilgisayar): bos sahne 9.6 ms, 26 zombi +
+      patlamalar 10.4 ms, gece 11.6 ms, el feneri acik 12.2 ms (~80 fps). En pahalisi binalar (3.3 ms), gunes
+      golgesi (1.2 ms), atmosfer ogeleri (1.3 ms).
+  12) Dalga duyurusu gorsel olarak kontrol edilmemisti -> 5 duyuru da kontrol edildi; koyu serit eklendi (ortak HUD).
+  13) SampleScene kutulari havada / mermi kutusu zipliyor -> ortak (madde 9).
+
+  DOGRULAMA (proje kopyasi, batchmode Play): 6 noktanin hepsinden iki jeneratore NavMesh yolu tam; 106/106 zombi
+  jeneratore vurdu, takilan 0; ses testi: gunduz 78 kaynak / 17 calan, gece 81 / 46, mixer'siz kaynak yok;
+  onizleme\3_tur\ (gunduz / aksam / gece). Gercek projede ice aktarma + derleme hatasiz. ELLE OYNANMADI.
+
+4. TUR (29.10.2026 - cesetler, savunulan seyler, hava, menu, CIKIS, cubuk simgesi)
+---------------------------------------------------------------------------------
+  Ortak dosyalar (ana menu, CIKIS, ekran isaretleri, simge, grafik kalitesi) ve geri alma: _Yedek_Kod\OKU.txt madde 10.
+  Bu sahnenin bu turdan ONCEKI dosyalari: once_4_tur\ (KarantinaSokagi.unity - senin 03:24'te Unity'de kaydettigin hali;
+  icinde kasitli bir degisiklik bulamadim, sadece Unity'nin isiklara ekledigi URP verisi -, atmosfer profilleri,
+  Editor\KarantinaAtmosfer.cs / KarantinaSahne.cs, gunduz gok malzemesi, ceset mesh'leri...). Geri donmek icin Unity
+  kapaliyken ayni yollara kopyala; bu turda EKLENENLER: Shader\GokyuzuGunduz.shader, Script\GokyuzuGunesi.cs,
+  Materyaller\Uretilen\Gokyuzu_Gunduz_Yansima.cubemap, Materyaller\Uretilen\Atmosfer\Kul.mat.
+
+  - Cesetler zemine batmisti: olum klibi (Mixamo) govdenin dusup yere yatmasini KOK HAREKETIYLE tasiyor; tek kare kok
+    hareketi kapali orneklendigi icin govdenin %25-62'si 24-50 cm asfaltin icindeydi. Klip artik bastan sona kok
+    hareketiyle oynatilip son karede pisiriliyor, sonra ceset zemine oturtuluyor (alti duz ve engelsiz yer: bordur /
+    kaldirim kenarina, araca, bariyere, direge, zombi gecit koridoruna denk gelirse en cok 2 m kaydirilir; +-12 derece
+    egim aramasi). Olcum: 7 cesedin hicbir noktasi zeminin altinda degil, hicbiri bir esyaya girmiyor; kan golleri
+    cesedin son yerinde.
+  - Savunulan jeneratorler: ustlerinde doner uyari lambasi, etraflarinda yerde sari-siyah tehlike seridi, ekranda simge +
+    uzaklik (ekran disinda yon oku), ilk duyuru "JENERATORLERI KORU", cubuk etiketi "JENERATORLER" (ortak, madde 10).
+  - Hava: kapali (overcast) HDRI yerine kendi gokyuzu shader'i - seyrek, dagnik bulutlar (ruzgarla kayar), puslu ufuk
+    (sis rengiyle kaynasir), gunes diski sahnedeki gunes isiginin yonunu izler (gece-gunduz dondukce gokteki gunes de
+    dogru yerde), gunes alcakken ufuk isinir. Gunduz isigi: gunes 1.0 -> 1.35 ve sicak, gri-mavi sis yerine sicak duman
+    pusu (0.0105 -> 0.0085), renk dogunlugu -20 -> -12. Havada seyrek kul / toz zerrecikleri (kameraya bagli; gece
+    lamba ve fener isiginda secilir). Gece HDRI'si aynen. Ayarlar: Materyaller\Uretilen\Gokyuzu_Gunduz.mat (bulut
+    kapsama, renkler) ve kurucu (KarantinaSahne.cs AtmosferVeKamera). Eski kapali gok dosyasi
+    Gokyuzu\kloofendal_overcast_puresky_4k.hdr duruyor (artik kullanilmiyor).
+  DOGRULAMA (kopya, batchmode): cesetler olculdu + tepeden / yandan goruntu; zombi testi 300 sn: 23 dogdu, 14'u
+  jeneratore vurdu (hepsi saldiri animasyonunda), takilan 0; performans degismedi (hepsi acik 9.7 ms, 26 zombi 10.1 ms,
+  gece 11.7 ms, fener 12.0 ms); onizleme\4_tur\. Gercek projede ice aktarma + derleme hatasiz. ELLE OYNANMADI.
+
+YENIDEN URETME
+--------------
+  Oyun > Karantina Sokagi > 2 - Sahneyi yeniden kur : KarantinaSokagi.unity'yi SampleScene'den BASTAN uretir
+     (SampleScene'deki oyuncu/UI/GameManager ayarlarin yeni sahneye gecer; yeni sahnede elle yaptigin degisiklikler gider).
+  Oyun > Karantina Sokagi > 1 - Malzemeleri kur : Poly Haven dokularindan malzemeleri yeniden olusturur.
+  Sahne kurulumu kodda: Assets/KarantinaSokagi/Editor/KarantinaSahne.cs (genel), KarantinaCephe.cs (binalar, zemin),
+     KarantinaEsya.cs (esyalar, isiklar, bitkiler), KarantinaAtmosfer.cs (siper, ceset, tabela, duman, pilastir...),
+     KarantinaSes.cs (ortam sesleri). Konumlar/sayilar bu dosyalarda, degistirip menuden yeniden kurabilirsin.
+  Isik/atmosfer ayarlari sahnede: GeceGunduz nesnesi (GeceGunduzSistemi + OrtamIsigiUyumu),
+     KarantinaSokagi_Atmosfer ve KarantinaSokagi_GeceAtmosfer (post-processing profilleri).
+
+KAYNAKLAR VE LISANS
+-------------------
+  Tum modeller, dokular ve HDRI'ler: Poly Haven (https://polyhaven.com) - CC0 (kamu mali; ticari kullanim serbest,
+  atif gerekmez). 38 model, 5 zemin dokusu, 2 HDRI. Ek dokular (yol boyasi, yamalar, siva/tugla tonlari) Python ile uretildi.
+
+BU KLASORDEKI ARACLAR
+---------------------
+  Arac_Python\  indir.py (Poly Haven'dan indirme), alfa_indir.py, malzeme_ozet.py, hazirla.py (doku paketleme:
+                ARM -> URP maskesi), uret_dokular.py, sadelestir_blender.py (Blender ile ucgen azaltma), ...
+     ses\       ses_uret.py + dsp.py: bu turdaki TUM sesler (ortak 40 + sahne 27); spektrogram.py kontrol icin.
+                Calistir: python ses_uret.py <proje_kok>  (numpy gerekir)
+     doku\      doku_uret.py: tabela, afis, grafiti, kan, kursun deligi, duman, dukkan/tente dokulari.
+                Calistir: python doku_uret.py <proje_kok> <fontlar_klasoru>  (Pillow + numpy). fontlar\: Anton,
+                Black Ops One, Caveat Brush, Oswald (SIL Open Font License), Roboto Condensed (Apache 2.0) - Google Fonts;
+                Turkce harfleri (s, g, i) olanlar secildi. Dokudaki yazilarin kullanimi serbest.
+     denge\     denge_sim.py: dalga dengesi Monte Carlo simulasyonu (python denge_sim.py <aday>), aday egriler JSON'da.
+     kontrol\   esitle.py (kopya -> proje aktarimi, once yedekler), ref_kontrol.py / ref_ayrinti.py (kopuk referans
+                kontrolu), montaj.py (onizleme izgarasi) ve kucuk kontrol betikleri; kullanici_degisiklik.py (son
+                aktarimdan sonra projede SENIN degistirdigin dosyalar - ustune yazmadan once bakilir), sahne_fark.py /
+                sahne_ozet.py (iki sahne surumunun anlamsal farki).
+     ui\        menu_varlik_uret.py: jenerator simgesi, isaret oku / rozeti, tehlike seridi dokusu, menu karartma /
+                vinyet, menu dugme sesleri.  Calistir: python menu_varlik_uret.py <proje_kok>  (Pillow + numpy + ses\dsp.py)
+  Arac_Unity\   KarantinaOnizleme.cs, KarantinaOyunOnizleme.cs (Play modunda gunduz/gece ekran goruntusu),
+                KarantinaPerf.cs (cizim suresi olcumu), KarantinaZombiTest.cs (zombi takip/vurus testi),
+                KarantinaYenidenBaslaTest.cs, KarantinaKutuTest.cs, KarantinaSeviyeDengesi.cs (Stage degerlerini yazar),
+                KarantinaYukTesti.cs (26 zombi + patlama yuk testi, HUD goruntusu, boss olcumu), KarantinaSesTesti.cs,
+                KarantinaVurusOnizleme.cs / KarantinaKasOlcum.cs / KarantinaOlcu.cs (vurus animasyonu olcum/goruntu),
+                KarantinaDumanTest.cs, KarantinaCesetTest.cs (ceset olcumu), KarantinaSavunmaTest.cs (HUD isaretleri /
+                lamba / serit goruntuleri), KarantinaMenuTest.cs (menu akisi), KarantinaUiOnizleme.cs (panel goruntuleri),
+                KarantinaMenuGorsel.cs (menu arka plani / harita resimleri), KarantinaSahneKarsilastir.cs.
+                Kullanmak icin Assets/KarantinaSokagi/Editor'a kopyala (tercihen proje
+                kopyasinda), batchmode ile -executeMethod <Sinif>.Run (bkz. _Yedek_Animasyon\Arac\unity_dogrulama\OKU.txt).
+  orijinal_fbx\ sadelestirilmeden onceki 11 Poly Haven FBX'i (bina kitleri, bariyerler, lambalar...). Geri donmek icin
+                ayni adla Assets/KarantinaSokagi/Modeller/<ad>/<ad>.fbx uzerine kopyala.
+  onizleme\     sahnenin ekran goruntuleri.

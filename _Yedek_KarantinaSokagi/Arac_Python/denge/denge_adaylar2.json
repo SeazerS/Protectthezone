@@ -1,0 +1,323 @@
+{
+ "D (C + 4-5. dalgada parazit/balkabagi agirligi 1)": {
+  "tablo": [
+   {
+    "n": 12,
+    "aralik": 4.8,
+    "kac": 1,
+    "sinir": 7,
+    "can": 1.0,
+    "hiz": 1.0,
+    "hasar": 1.0,
+    "tur": {
+     "Girlscout": 3,
+     "cop": 2,
+     "War": 1
+    },
+    "saglik": 18,
+    "mermi": 12,
+    "bomba": 26,
+    "mermiCarpani": 1.0
+   },
+   {
+    "n": 18,
+    "aralik": 4.0,
+    "kac": 1,
+    "sinir": 9,
+    "can": 1.06,
+    "hiz": 1.02,
+    "hasar": 1.06,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2
+    },
+    "saglik": 20,
+    "mermi": 12,
+    "bomba": 24,
+    "mermiCarpani": 1.1
+   },
+   {
+    "n": 24,
+    "aralik": 4.0,
+    "kac": 2,
+    "sinir": 12,
+    "can": 1.12,
+    "hiz": 1.05,
+    "hasar": 1.12,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1
+    },
+    "saglik": 20,
+    "mermi": 11,
+    "bomba": 22,
+    "mermiCarpani": 1.2
+   },
+   {
+    "n": 30,
+    "aralik": 4.0,
+    "kac": 2,
+    "sinir": 14,
+    "can": 1.2,
+    "hiz": 1.08,
+    "hasar": 1.18,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1,
+     "Pump": 1
+    },
+    "saglik": 22,
+    "mermi": 10,
+    "bomba": 18,
+    "mermiCarpani": 1.35
+   },
+   {
+    "n": 36,
+    "aralik": 3.8,
+    "kac": 2,
+    "sinir": 17,
+    "can": 1.28,
+    "hiz": 1.1,
+    "hasar": 1.25,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1,
+     "Pump": 1
+    },
+    "saglik": 22,
+    "mermi": 9,
+    "bomba": 15,
+    "mermiCarpani": 1.5,
+    "boss": true,
+    "bossCan": 0.75,
+    "bossHasar": 1.0
+   }
+  ]
+ },
+ "G (D + boss can 0.7 hasar 0.9, mermi 1-1.5)": {
+  "tablo": [
+   {
+    "n": 12,
+    "aralik": 4.8,
+    "kac": 1,
+    "sinir": 7,
+    "can": 1.0,
+    "hiz": 1.0,
+    "hasar": 1.0,
+    "tur": {
+     "Girlscout": 3,
+     "cop": 2,
+     "War": 1
+    },
+    "saglik": 18,
+    "mermi": 12,
+    "bomba": 26,
+    "mermiCarpani": 1.0
+   },
+   {
+    "n": 18,
+    "aralik": 4.0,
+    "kac": 1,
+    "sinir": 9,
+    "can": 1.06,
+    "hiz": 1.02,
+    "hasar": 1.06,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2
+    },
+    "saglik": 20,
+    "mermi": 12,
+    "bomba": 24,
+    "mermiCarpani": 1.1
+   },
+   {
+    "n": 24,
+    "aralik": 4.0,
+    "kac": 2,
+    "sinir": 12,
+    "can": 1.12,
+    "hiz": 1.05,
+    "hasar": 1.12,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1
+    },
+    "saglik": 20,
+    "mermi": 11,
+    "bomba": 22,
+    "mermiCarpani": 1.2
+   },
+   {
+    "n": 30,
+    "aralik": 4.0,
+    "kac": 2,
+    "sinir": 14,
+    "can": 1.2,
+    "hiz": 1.08,
+    "hasar": 1.18,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1,
+     "Pump": 1
+    },
+    "saglik": 22,
+    "mermi": 10,
+    "bomba": 18,
+    "mermiCarpani": 1.35
+   },
+   {
+    "n": 36,
+    "aralik": 3.8,
+    "kac": 2,
+    "sinir": 17,
+    "can": 1.28,
+    "hiz": 1.1,
+    "hasar": 1.25,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1,
+     "Pump": 1
+    },
+    "saglik": 22,
+    "mermi": 9,
+    "bomba": 15,
+    "mermiCarpani": 1.5,
+    "boss": true,
+    "bossCan": 0.7,
+    "bossHasar": 0.9
+   }
+  ]
+ },
+ "G + yeni saldiri (2.5 m ek yol)": {
+  "tablo": [
+   {
+    "n": 12,
+    "aralik": 4.8,
+    "kac": 1,
+    "sinir": 7,
+    "can": 1.0,
+    "hiz": 1.0,
+    "hasar": 1.0,
+    "tur": {
+     "Girlscout": 3,
+     "cop": 2,
+     "War": 1
+    },
+    "saglik": 18,
+    "mermi": 12,
+    "bomba": 26,
+    "mermiCarpani": 1.0
+   },
+   {
+    "n": 18,
+    "aralik": 4.0,
+    "kac": 1,
+    "sinir": 9,
+    "can": 1.06,
+    "hiz": 1.02,
+    "hasar": 1.06,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2
+    },
+    "saglik": 20,
+    "mermi": 12,
+    "bomba": 24,
+    "mermiCarpani": 1.1
+   },
+   {
+    "n": 24,
+    "aralik": 4.0,
+    "kac": 2,
+    "sinir": 12,
+    "can": 1.12,
+    "hiz": 1.05,
+    "hasar": 1.12,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1
+    },
+    "saglik": 20,
+    "mermi": 11,
+    "bomba": 22,
+    "mermiCarpani": 1.2
+   },
+   {
+    "n": 30,
+    "aralik": 4.0,
+    "kac": 2,
+    "sinir": 14,
+    "can": 1.2,
+    "hiz": 1.08,
+    "hasar": 1.18,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1,
+     "Pump": 1
+    },
+    "saglik": 22,
+    "mermi": 10,
+    "bomba": 18,
+    "mermiCarpani": 1.35
+   },
+   {
+    "n": 36,
+    "aralik": 3.8,
+    "kac": 2,
+    "sinir": 17,
+    "can": 1.28,
+    "hiz": 1.1,
+    "hasar": 1.25,
+    "tur": {
+     "Girlscout": 2,
+     "cop": 2,
+     "War": 2,
+     "Zgirl": 2,
+     "Parasite": 1,
+     "Pump": 1
+    },
+    "saglik": 22,
+    "mermi": 9,
+    "bomba": 15,
+    "mermiCarpani": 1.5,
+    "boss": true,
+    "bossCan": 0.7,
+    "bossHasar": 0.9
+   }
+  ],
+  "oyuncu": {
+   "ekYol": 2.5
+  }
+ }
+}

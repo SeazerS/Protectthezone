@@ -3,11 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// UI tasarimi iki surum arasinda tek tikla gecilebilir:
-//   Oyun > UI > Eski tasarima don   (_Yedek_UI\Eski : orijinal UI, kod ve sahne)
-//   Oyun > UI > Yeni tasarima gec   (_Yedek_UI\Yeni : "taktik minimal" UI)
-// Her surum 3 dosyadan olusur: SampleScene.unity, GameManager.cs, GeriBildirimHUD.cs (proje kokundeki _Yedek_UI altinda).
-// Gecis bu uc dosyayi Assets altina kopyalar. Oyunun baslangic yuksekligi duzeltmesi iki surumde de vardir.
+// eski ve yeni UI arasında geçiş
 public static class UiSurumGecisi
 {
     static readonly string[,] Dosyalar =
@@ -23,7 +19,6 @@ public static class UiSurumGecisi
     [MenuItem("Oyun/UI/Yeni tasarima gec")]
     static void YeniMenu() { Gec("Yeni", true); }
 
-    // Komut satirindan (-executeMethod) sormadan gecis: dogrulama/test icin.
     public static void EskiSormadan() { Gec("Eski", false); }
     public static void YeniSormadan() { Gec("Yeni", false); }
 
@@ -46,7 +41,29 @@ public static class UiSurumGecisi
             return;
         }
 
-        // Acik sahneyi birak (dosya ustune yazilacak), dosyalari kopyala, sahneyi yeniden ac.
+        string yedekKod = File.ReadAllText(Path.Combine(kaynak, "GameManager.cs"));
+        string simdikiKod = File.ReadAllText(Path.Combine(proje, "Assets", "Script", "GameManager.cs"));
+        bool derlenmez = simdikiKod.Contains("YeniOyunHazirla") && !yedekKod.Contains("YeniOyunHazirla");
+        // yedek projedekinden eskiyse sonradan yapılan her şey silinir
+        var eskiler = new System.Collections.Generic.List<string>();
+        for (int i = 0; i < Dosyalar.GetLength(0); i++)
+        {
+            string src = Path.Combine(kaynak, Dosyalar[i, 0]);
+            string dst = Path.Combine(proje, Dosyalar[i, 1].Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(src) && File.Exists(dst) && File.GetLastWriteTimeUtc(dst) > File.GetLastWriteTimeUtc(src)
+                && !System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(src), File.ReadAllBytes(dst))) eskiler.Add(Dosyalar[i, 0]);
+        }
+        if (derlenmez || eskiler.Count > 0)
+        {
+            string uyari = "Bu yedekteki " + (eskiler.Count > 0 ? string.Join(", ", eskiler) : "GameManager.cs") + " projedekinden ESKI. " +
+                           "Gecersen sonraki turlardaki degisiklikler (dalga dengesi, zombi vurusu, sesler, savunma isaretleri, ana menu, " +
+                           "yanki, isabet isareti, SampleScene duzeltmeleri) silinir" +
+                           (derlenmez ? " ve proje DERLENMEZ (AnaMenu.cs yeni GameManager'a bagli)" : "") + ". Onerilmez.";
+            if (!sor) { Debug.LogError("UiSurumGecisi: " + uyari); return; }
+            bool vazgec = EditorUtility.DisplayDialog("UYARI: eski yedek", uyari, "Vazgec", "Yine de gec");
+            if (vazgec) return;
+        }
+
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         for (int i = 0; i < Dosyalar.GetLength(0); i++)
         {

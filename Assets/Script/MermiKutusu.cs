@@ -15,8 +15,8 @@ public class MermiKutusu : MonoBehaviour
 
     int[] Silah_Mermisi =
     {
-        30,
-        10,
+        60,
+        6,
         15,
         5
     };
@@ -32,15 +32,24 @@ public class MermiKutusu : MonoBehaviour
 
     int gelenDeger;
 
-    // Start is called before the first frame update
+    // ekrandaki kutu işaretleri bu listeden okuyor
+    public static readonly List<MermiKutusu> Hepsi = new List<MermiKutusu>();
+
+    void OnEnable() { Hepsi.Add(this); }
+    void OnDisable() { Hepsi.Remove(this); }
+
     void Start()
     {
-        // Icerik hemen belirlenir - eskiden 2 sn icinde alinan kutu bos cikiyordu.
-        // Mermi miktari da artik silahin KENDI miktari (eskiden rastgele baska
-        // silahin miktari geliyordu, orn. sniper'a 30 mermi).
-        gelenDeger = Random.Range(0, Silah_Cesidi.Length);
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.MermiKutusuIcerigi(out gelenDeger, out Olusan_Mermisi);
+        }
+        else
+        {
+            gelenDeger = Random.Range(0, Silah_Cesidi.Length);
+            Olusan_Mermisi = Silah_Mermisi[gelenDeger];
+        }
         Olusan_Silah = Silah_Cesidi[gelenDeger];
-        Olusan_Mermisi = Silah_Mermisi[gelenDeger];
         Olusan_Silah_Resmi = Silah_Resimleri[gelenDeger];
 
         Olusan_Silah_Image.transform.gameObject.SetActive(false);

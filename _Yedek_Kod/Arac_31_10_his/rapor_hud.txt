@@ -1,0 +1,174 @@
+﻿SETTINGS + HUD + LOOK REPORT (read-only; no files changed)
+Root: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone
+
+== 1) SETTINGS ==
+
+SettingsManager.cs (C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\SettingsManager.cs)
+- Value: `public static float mouseSensitivity = 1f` (L28). `DEFAULT_SENSITIVITY = 1f` (L23).
+- Storage: PlayerPrefs key "FareHassasiyeti" (read L40, written L111). Other keys: GenelSes, MuzikSesi, EfektSesi, TamEkran, GrafikKalitesi.
+- Start (L34-52): loads the saved values, calls UpdateUIFromValues (SetValueWithoutNotify), calls ApplyAll, then adds RUNTIME listeners (L47-51). ApplySensitivity (L79) writes the static value straight away, so it is live while dragging.
+  - SaveSettings (L99-115) saves to PlayerPrefs.
+  - RevertToSaved (L126-130) restores the saved values. It runs from the Close button, from GameManager.AyarlariKapat (GameManager.cs L220-224, ESC) and from AnaMenu.Update (AnaMenu.cs L62-70).
+  - ResetToDefaults (L117-123) sets 1 and saves.
+- Range: the code does not clamp it. The slider sets it: m_MinValue 0, m_MaxValue 1, m_Value 1, WholeNumbers 0. Same in SampleScene.unity L392698-392701, KarantinaSokagi.unity L283006-283009 and AnaMenu.unity L8026-8029.
+  - The default (1) is the slider maximum, so the player can only lower sensitivity.
+  - 0 means no look at all.
+- Only consumer: FirstPersonController.cs L161 and L163. There is no scope/ADS multiplier anywhere.
+- Where the component lives:
+  - SampleScene and KarantinaSokagi: GO "GameManager" &252490512, component &252490515 (SampleScene L57689-57707, Karantina L43412-43430).
+  - AnaMenu: GO "AnaMenu" &1403953004, component &1403953005 (L9719-9737).
+- How the sliders are wired:
+  - The sliders are serialized scene objects referenced by the SettingsManager fields.
+  - Slider m_OnValueChanged persistent calls are EMPTY (`m_Calls: []`); all slider listeners are added at runtime.
+  - Buttons use persistent calls: Save→SaveSettings, Default→ResetToDefaults, Close→RevertToSaved plus CloseSettings (game scenes) or AnaMenu.Geri (AnaMenu), GrafikKalitesi/Onceki and Sonraki→KaliteOnceki and KaliteSonraki.
+- Editor builders (edit-time only; they save scenes):
+  - Assets\Editor\OyunMenuKurulumu.cs:
+    - KaliteSatiri (L308-335) built the GrafikKalitesi row by Instantiate of the FullScreen row: rename, set label, destroy the Toggle, add < > buttons and a "Deger" TMP, add persistent listeners with UnityEventTools.
+    - MenuSahnesiKur (L455-475) copied the SampleScene "Settings" panel into AnaMenu as "AyarlarPanel" and bound it with Find("MouseSensitive/Slider") etc.
+    - AnaMenuDugmesi (L274-283) is the existing way to grow a fixed-anchor panel: sizeDelta.y += pay; anchoredPosition.y -= pay/2; each fixed-anchor child += pay/2.
+  - Assets\Editor\KaydiriciOnarim.cs: editor-only (uses EditorUtility.SetDirty). Onar (L83-114):
+    - adds a transparent Image (alpha 0) to the slider root if missing;
+    - turns raycastTarget ON for root, Handle and Background, and OFF for Fill;
+    - sets targetGraphic if it is null.
+
+Panel and row hierarchy (identical values in all 3 scenes)
+- Canvas, same in all 3 scenes:
+  - SampleScene/Karantina GO &2104972684, AnaMenu GO &1638263574.
+  - ScreenSpaceOverlay, sortingOrder 0.
+  - CanvasScaler ScaleWithScreenSize 1920x1080, match 0.5. GraphicRaycaster present.
+- Panel:
+  - SampleScene/Karantina: "Settings" GO &1668254846, inactive (SampleScene L365170-365250, Karantina L263009-263058).
+  - AnaMenu: "AyarlarPanel" GO &1369146661, inactive (L9044-9093).
+  - RectTransform: centre anchors, pos (0,0), size 760x640.
+  - Components: RectTransform, CanvasRenderer, Image (color 0,0,0,0, raycast off).
+  - There is no LayoutGroup or ContentSizeFitter. Everything is placed by absolute position.
+- Children (row pitch 66):
+
+| Child | Position (x,y) | Size | Notes |
+|---|---|---|---|
+| Karartma | stretch | sizeDelta 5200x5200 | |
+| Govde | stretch, 0 offsets | fills panel | panel background |
+| General_Audio | (0,152) | 680x56 | row |
+| Music | (0,86) | 680x56 | row |
+| EffecktAudio | (0,20) | 680x56 | row |
+| MouseSensitive | (0,-46) | 680x56 | row |
+| FullScreen | (0,-112) | 680x56 | row |
+| GrafikKalitesi | (0,-178) | 680x56 | row |
+| Save | (0,-260) | 236x54 | button |
+| Default | (-250,-260) | 236x54 | button |
+| Close | (250,-260) | 236x54 | button |
+| Baslik "AYARLAR" | (0,258) | 500x64 | |
+| Ayirac | (0,208) | 680x1 | |
+
+- Free space: the last row ends at y -206 and the buttons start at -233. The 27 px gap is too small for a new 56 px row.
+- Row "MouseSensitive" (SampleScene/Karantina GO &1025816049, SampleScene L228230-228266, Karantina L167750-167786; AnaMenu GO &2031400933, L15634-15670): only a RectTransform, centre anchors, (0,-46), 680x56.
+  - Child "Slider":
+    - IDs: SampleScene/Karantina GO &1790353751, Slider &1790353753; AnaMenu GO &1192136864, Slider &1192136866.
+    - Position (150,0), size 340x30.
+    - ColorTint (highlight 1,0.93,0.75; pressed 1,0.85,0.5), Navigation Automatic.
+    - Root Image alpha 0 with raycast ON (the KaydiriciOnarim fix is saved in the scene).
+    - Background: stretch-x, height 8, ui_pill.png sliced, white alpha 0.14, raycast on.
+    - Fill Area (height 8) → Fill: ui_pill sliced, colour 1,0.69,0.125, raycast off.
+    - Handle Slide Area (sizeDelta -28,28) → Handle: width 28, ui_circle.png, colour 0.918,0.941,0.961, raycast on.
+  - Child "Text (TMP)" (GO &1100842560; AnaMenu RT &1841474228):
+    - Text "Fare Hassasiyeti" (SampleScene L244165, Karantina L180785, AnaMenu L14476).
+    - Font LiberationSans SDF, 24pt Bold, colour 0.918,0.941,0.961, raycast off.
+    - Pivot (0,0.5), pos (-330,0), size 260x40.
+  - Not found: no value or number readout text in any row.
+
+Can a "Dürbün Hassasiyeti" row be cloned at runtime? Yes, from code only. SettingsManager exists in all 3 scenes and the panels are identical. Steps:
+- (a) `Instantiate(sensitivitySlider.transform.parent, sameParent)`, rename it (drop "(Clone)"), then SetSiblingIndex(index of the original row + 1).
+- (b) Instantiate copies only serialized persistent calls, which are empty here. The runtime AddListener on the original is not copied, so call AddListener on the clone's Slider explicitly. This works whether the clone is made before or after Start.
+- (c) Set the clone's min, max and value with SetValueWithoutNotify. Set the label text. The same font already renders "Müzik" (SampleScene L225272 "M\xFCzik"), so 'ü' is available.
+- (d) Fix the layout by hand, because there is no LayoutGroup:
+  - Option A (same pattern as AnaMenuDugmesi):
+    - Panel sizeDelta.y 640→706, panel anchoredPosition.y -33, every centre-anchored child +33.
+    - Then move FullScreen, GrafikKalitesi, Save, Default and Close down by 66, and put the clone at y -112.
+    - Govde and Karartma stretch, so they follow on their own.
+    - The panel then spans +320..-386 around screen centre, which fits in 1080.
+  - Option B: re-space the 7 rows at a pitch of 59 or less between y 208 and -233.
+- (e) Raycast: the clone inherits the saved KaydiriciOnarim fix. KaydiriciOnarim itself cannot run at runtime because it is in the Editor folder.
+- (f) SettingsManager must also include the new value in ApplyAll, Save, Revert and Reset, use a new PlayerPrefs key, and expose a static value for FirstPersonController to read.
+- (g) The panels are inactive at Start. Instantiate and RectTransform edits still work on inactive objects.
+- (h) A number readout would be a new TMP. In row coordinates the label covers x -330..-70 and the slider -20..320, leaving a 50 px gap between them and 20 px to the right of the slider.
+- Caveat: Assets\Editor\UiSurumGecisi.cs (L9-14, L56-63) copies _Yedek_UI\<Eski|Yeni>\{SampleScene.unity, GameManager.cs, GeriBildirimHUD.cs} over the current files. Those backup copies already differ from the current files (MD5 differs, and the backups are older).
+
+== 2) HUD ==
+
+GeriBildirimHUD.cs (C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\GeriBildirimHUD.cs)
+- Created at runtime by GameManager.cs L163: `hud = GeriBildirimHUD.Olustur(EnemyCounter)`.
+- Olustur (L27-44):
+  - Uses EnemyCounter.canvas.rootCanvas, i.e. the scene "Canvas".
+  - Creates "GeriBildirimHUD", full screen, SetAsFirstSibling, so it is drawn BEHIND everything, including the Crosshair and the scope overlay.
+  - Creates "GeriBildirimDuyuru", full screen, SetAsLastSibling, so it is drawn on top.
+  - Font: EnemyCounter's font, RussoOne TR SDF (SampleScene L162114).
+- Kur (L46-89):
+  - HasarFlasi: full-screen Image with a procedural 128x128 vignette (L164-186).
+  - SavunmaIsaretleri.Kur and KutuIsaretleri.Kur.
+  - IsabetIsareti: TMP "X", 36pt Bold, centre anchors at (0,0), 80x80 box, raycast off, starts as Color.clear (L59-62).
+  - Announcement banner L64-86; boss bar L92-139.
+- How the hitmarker works:
+  - OnEnable (L209-212) subscribes to SilahTemel.DusmanaIsabet (static `Action<bool kafa, bool oldu>`, SilahTemel.cs L7).
+  - The event fires at SilahTemel.cs L460, only for tag "Dusman" and only if the zombie was alive before the hit. Headshot test: `kafa = hit.point.y >= bounds.max.y - kafaBolgesi` (L458).
+  - Isabet (L219-225) picks the colour: kill (1,0.35,0.30), then headshot (1,0.69,0.13), otherwise white. Scale is 1.4 on a kill and 1.0 otherwise; it does not animate. Alpha is set to 1.
+  - Update (L248-254): alpha -= unscaledDeltaTime×5, so a linear 0.2 s fade.
+  - It does not scale, rotate, play a sound or vary per weapon.
+  - Shotgun: Pompalı.cs L69-78 calls IsabetIsle once per pellet, so several events fire in one frame and the last one sets the colour and scale.
+- Damage flash: HasarAl sets alpha 1; it fades at 2/s; colour (0.9,0.1,0.08,0.6).
+- Sound: GeriBildirimHUD plays none.
+  - The enemy hit sound is YuzeySesi.MermiIsabeti (Assets\Script\Ses\YuzeySesi.cs L48-64): a 3D clip k.isabetEt at the hit point, volume 0.8, pitch 0.9-1.1, 1.5-35 m.
+  - At most 2 impact sounds play per frame across all surfaces (L50-55).
+  - SesKutuphanesi (L9-50; loaded from Resources/SesKutuphanesi) has no hit-confirm, headshot or kill clip.
+  - A 2D one-shot helper exists: SesCalar.Cal2B (SesCalar.cs L30-36), on the effects mixer group.
+
+Crosshair (SampleScene L362252-362326; Karantina L262281-262340; same IDs; not present in AnaMenu)
+- GO "Crosshair" &1658393469, first child of Canvas in the saved scene. At runtime GeriBildirimHUD is inserted before it.
+- RectTransform: centre anchors, (0,0), 60x60.
+- Image: Assets\Images\UI_Yeni\ui_crosshair.png (256x256): grey (160,160,160, alpha ≈0.8) double-line arms on 4 sides and a white centre dot with a dark outline. Colour white, Simple, raycast off.
+- Only Sniper.cs L56 changes it (`Crosshair.SetActive(!durum)`). It never changes size with spread.
+- Not found: any other centre reticle object (name search finds only "Crosshair" and "Scope").
+
+Scope overlay (Sniper.Scope; set in SampleScene L469574-469576 and Karantina L337219-337221)
+- Sniper.Scope points to GO "Kontrol" &306501762 (SampleScene L69487-69522; Karantina L51649-51684), Canvas child index 1. It is INACTIVE by default, a full-screen stretch RectTransform with no graphic.
+- Its child "Scope" GO &282203559 (SampleScene L64180-64254; Karantina L47381-47447) holds the Image:
+  - Sprite Assets\Images\Sprite\scope.png, 1600x900, no mips, bilinear.
+  - Colour (1,0,0,1). The texture is black and transparent (highest R value in visible pixels is 43), so the red tint is effectively invisible.
+  - Simple, preserveAspect off, raycast ON.
+  - Centre anchors, pos (0,-16), fixed size 1920x1111 in reference pixels.
+- Texture: opaque black with a transparent round lens about 726 px across (x 440..1165, y 82..807) and a black mil-dot reticle crossing at about (797.8, 437.1) px.
+- Derived on screen:
+  - The lens is about 871x896 reference px, roughly 3% taller than wide.
+  - The reticle crossing sits about (-2.7, -0.1) reference px from screen centre; the -16 offset compensates for the off-centre reticle in the sprite.
+  - 16:9 is fully covered.
+  - On 16:10 about a 30 px strip at the top is uncovered.
+  - On 21:9 about 148 px strips are uncovered on each side.
+- While scoped (Sniper.cs L53-69):
+  - Kontrol is turned on and the Crosshair off; Animator "Zoom" is true; sensorSize becomes (36,90).
+  - cullingMask becomes `~(1-7)` = 5, i.e. only Default and Ignore Raycast; ZoomLayer is layer 6.
+  - All zombie prefab objects are on layer 0, so zombies stay visible.
+- Zoom size (worked out from saved values and the Cinemachine 2.10.3 source):
+  - Camera: GateFit Horizontal, sensor 36x24 (MainCamera.prefab L49-71). The scenes make it physical with FOV 40 and focal 32.96973 (SampleScene L386165-386200, Karantina L277991-278024).
+  - A CinemachineBrain sits on the MainCamera (MainCamera.prefab L97-130).
+  - The vcam lens is FOV 40 with no ModeOverride, so each frame Cinemachine copies the camera's sensor size and sets FOV 40 and focalLength = FieldOfViewToFocalLength(40, sensor.y) (LensSettings.cs L242-251; CinemachineBrain.cs L984 and L993-995).
+  - Result: focal 32.97 → 123.64 mm; horizontal FOV 57.27° → 16.57°; vertical FOV at 16:9 34.15° → 9.36°.
+  - That is a 3.75× zoom. At 1080p it is about 30.7 → 115.1 screen px per degree.
+
+== 3) LOOK INPUT ==
+- StarterAssets.inputactions (L17-23, L152-173):
+  - Look is a Value/Vector2 action.
+  - Mouse: `<Pointer>/delta` with processors "InvertVector2(invertX=false),ScaleVector2(x=0.05,y=0.05)".
+  - Gamepad: "InvertVector2(invertX=false),StickDeadzone,ScaleVector2(x=300,y=300)".
+  - No smoothing or acceleration.
+- PlayerInput (PlayerCapsule.prefab L282-283): uses these actions, behaviour SendMessages. InputSystem 1.11.2 PlayerInput.cs L1330-1334 also sends "canceled" for Value actions, so look returns to 0 when the mouse stops.
+- StarterAssetsInputs.cs L29-35 and L54-57: `look = value`. It is the raw value, overwritten each time, with no smoothing or accumulation.
+- FirstPersonController.cs:
+  - CameraRotation runs in LateUpdate (L135-140) and is skipped while GameManager.isGamePaused.
+  - L156: `if (_input.look.sqrMagnitude >= _threshold)` with `_threshold = 0.01f` (L75). The raw mouse delta must be at least 2.0 px per frame; smaller frame movements are DROPPED, not accumulated.
+  - deltaTimeMultiplier is 1 for the KeyboardMouse scheme (L159).
+  - Pitch and yaw in degrees = look × RotationSpeed × SettingsManager.mouseSensitivity (L161, L163). RotationSpeed is 1 (PlayerCapsule.prefab L219) and no scene overrides it. That gives 0.05° per mouse pixel at default.
+  - L164 OyuncuBakti only reduces the recoil-recovery debt (KameraTepmesi.cs L41-46); it does not smooth.
+  - Recoil kick is added at L168-175; the camera shake (darbe) goes only to the camera target (L182-183); pitch is clamped at ±89° (L179).
+  - Derived: the smallest step that is not dropped is 0.1° × sensitivity. At 1080p and default sensitivity that is about 3.1 px unscoped and about 11.5 px scoped.
+- activeInputHandler is 2 (Both) (ProjectSettings.asset L872). Sniper uses the legacy Input.GetMouseButton(1) (Sniper.cs L49).
+- Not found: a com.unity.input.settings entry in ProjectSettings. So it is not confirmed that StarterAssets.inputsettings.asset (m_UpdateMode 1) is the active input settings.
+- Related (Sniper.cs L8-15): scopedSpread 0.15°, plus 0.9° while moving. SapmaliYon (SilahTemel.cs L409-414) adds an independent random offset of up to ±angle on each axis. Derived: standing and scoped, a shot can land up to about 17 screen px per axis from the reticle at 1080p.

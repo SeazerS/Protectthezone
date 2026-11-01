@@ -1,0 +1,16 @@
+﻿GIRIS SAHNESI ARACLARI (01.11.2026) - SADECE KOPYA projede kullan; Editor betiklerini gercek projeye KOYMA.
+Kopya: robocopy /MIR Assets, ProjectSettings, Packages (Library haric); kopyada ProjectSettings\AudioManager.asset m_DisableAudio: 1 olsun (testler SESSIZ).
+
+editor\GirisTest.cs      Play modunda sahneyi 30 fps sabit adimla oynatir (giris dahil), her aralikta kare alir (arayuz dahil), devirden sonra
+                         durumu sonuc.txt'ye yazar.  Unity.exe -batchmode -projectPath <kopya> -executeMethod GirisTest.Run
+                           -gtSahne Assets/Scenes/KarantinaSokagi.unity -gtOut <klasor> [-gtAralik 0.5] [-gtBas sn] [-gtSon sn]
+                           [-gtAtla sn (o saniyede atla)] [-gtYeniden 1 (devirden sonra TEKRAR OYNA'yi dener)] [-gtG 1280 -gtY 720 (kare boyutu = ekran orani)]
+editor\GirisKare.cs      kamera acisi tarama (Karantina / Sehir icin sabit kalabalik): -executeMethod GirisKare.Run -gkSahne <yol> -gkOut <klasor>
+                           -gkListe <txt: ad ; px py pz ; lx ly lz ; fov ; saat ; kalabalik 0/1> -gkYol "x,y,z" (zombi yolunun basi) -gkHedef 0
+editor\GirisKesif.cs     harita kesfi: dogma / saldiri noktalari, NavMesh yollari, kamera / oyuncu / isik / zombi prefabi (kayit\harita_kesfi_*.txt)
+editor\GirisSesBilgi.cs  zombi prefablarinin ses kaynaklari (3B, mesafe, klip)
+python\giris_muzik.py    giris muzigini uretir: python giris_muzik.py <cikti.wav> (numpy-only, ~15 sn). Bu makinede scipy YOK; eski dsp.py / menu_muzik.py calismaz.
+                         Zamanlar (T_*) GirisPlani.cs ile ayni olmali: cekim gecisleri 4.4 / 8.0 / 12.0 / 15.4, cigliik 12.3, kosma 13.6, kesme 19.2.
+python\spektrum_giris.py spektrum + RMS grafigi;  python\montaj_giris.py, oran_sayfa.py  kare sayfalari
+goruntu\                 son haliyle iki haritanin kare sayfalari, 4 ekran orani, basliktayken atlama, muzik spektrumu
+kayit\                   son kosularin sonuc.txt'leri (0 hata / 0 uyari) ve harita kesfi

@@ -22,3 +22,8 @@ NOTLAR
  - Kamera FOV 40 (MainCamera); silahlar kameranin cocugu, yani prefab koku = kamera uzayi.
  - MonoBehaviour kodu (Ak47.LateUpdate vb.) edit modunda CALISMAZ; kod degisikligi icin sadece derleme kontrolu olur.
  - Betikleri Python'da 'inspect.py' gibi stdlib adlariyla adlandirma (modulu golgeler).
+PLAY MODU TESTLERI (26.10.2026) - ayni kurulum (kopyanin Assets\Editor'una koy), -quit VERME:
+  ZombiTest.Run    -ztOut <dir> -ztSure 240 -ztFps 50   : zombileri izler (dogdu/oldu/takildi + teshis), cubuk degisimleri
+  ZombiHarita.Run  -ztOut <dir>                          : Play'de (carve sonrasi) hedef cevresi NavMesh ASCII haritasi
+  PompaliTest.Run  -ptOut <dir> -ptEtiket ad [-ptIkinci 2.6] : pompaliya gecer, 2.0 sn'de ates; kamera uzayi CSV + PNG
+  Not: batchmode'da kamera her kare cizmez; Animator CullUpdateTransforms ise testte AlwaysAnimate yapilmali.

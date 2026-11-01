@@ -489,7 +489,7 @@ public static class UiYenile
         Merkez(kaydirici, new Vector2(150f, 0f), new Vector2(340f, 30f));
         var zemin = kaydirici.Find("Background");
         Yerlestir(zemin, new Vector2(0, 0.5f), new Vector2(1, 0.5f), Orta, Vector2.zero, new Vector2(0f, 8f));
-        ResimStil(ResimAl(zemin), sPill, new Color(1f, 1f, 1f, 0.14f));
+        ResimStil(ResimAl(zemin), sPill, new Color(1f, 1f, 1f, 0.14f), Image.Type.Sliced, true);   // raycast: yoksa slider tiklanmaz (30.10)
         // Dolgu alani izle tam genislikte (iç boşluk yok): sol uçta gri iz kalmaz; tutamac (28 px) uç kısmı örter.
         var alan = kaydirici.Find("Fill Area");
         Yerlestir(alan, new Vector2(0, 0.5f), new Vector2(1, 0.5f), Orta, new Vector2(0f, 0f), new Vector2(0f, 8f));
@@ -500,7 +500,7 @@ public static class UiYenile
         Yerlestir(tutAlan, new Vector2(0, 0.5f), new Vector2(1, 0.5f), Orta, Vector2.zero, new Vector2(-28f, 28f));
         var tutamac = tutAlan.Find("Handle");
         Yerlestir(tutamac, new Vector2(1, 0), new Vector2(1, 1), Orta, Vector2.zero, new Vector2(28f, 0f));
-        ResimStil(ResimAl(tutamac), sCircle, Metin, Image.Type.Simple);
+        ResimStil(ResimAl(tutamac), sCircle, Metin, Image.Type.Simple, true);
         var s = kaydirici.GetComponent<Slider>();
         s.targetGraphic = tutamac.GetComponent<Image>();
         var cb = s.colors;

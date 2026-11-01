@@ -1,4 +1,4 @@
-KOD DEGISIKLIKLERI - GERI ALMA REHBERI
+﻿KOD DEGISIKLIKLERI - GERI ALMA REHBERI
 ======================================
 Bu klasor Assets'in DISINDA; Unity icin aktarmaz. Her alt klasor, ilgili degisiklikten ONCEKI dosyalari tutar.
 
@@ -49,3 +49,687 @@ Ne degisti:
    kaliyordu; ilk karede yol collider'lari kapsulu iterek 51 mm yanal kayma uretiyordu (her oyunda 1 kez, hep ayni deger).
    Duzeltme: PlayerCapsule'in sahnedeki yerel y degeri 8.994 -> 9.386 (dunya y 0.208 -> 0.60; ~8 cm duser). Unity fizik
    sorgusuyla dogrulandi: yeni konumda kapsulle ic ice collider yok. Sadece sahnedeki tek bir sayi degisti.
+
+6) once_hasar_takilma\   (savunma cubugu dusmuyordu + zombiler hedefin onunde takiliyordu) - 26.10.2026
+     Dusman.cs  -> Assets\Script\
+     copzombie_l_actisdato.prefab, Girlscout T Masuyama.prefab, Parasite L Starkie.prefab, Pumpkinhulk L Shaw.prefab,
+     Warzombie F Pedroso.prefab, Zombiegirl W Kurniawan.prefab  -> Assets\Prefab\Zombies\
+   Neden (cubuk): oyunda dogan zombiler PREFAB'lardan geliyor (StageData) ve prefablarda dusmanPower = 0.001 idi (%0.1/zombi;
+   cubuk 0.4 piksel kisaliyor, yuzde yukari yuvarlandigi icin 10 zombiye kadar %100). Sahnedeki pasif zombi kopyalarinda
+   tasarlanan degerler duruyordu; prefablara tasindi: Girlscout 0.05, copzombie 0.09, Zombiegirl 0.1, Warzombie 0.1,
+   Parasite 0.15, Pumpkinhulk 0.2. (enes_baba degismedi: 0.06/yumruk.)
+   Neden (takilma): prefablarda hedefRastgeleYaricap 1.5 m (Girlscout 1.2), ama "Hedef" tetikleyici kutusu hedef noktasinin
+   sadece 0.49 m onune uzaniyor. Sapmasi one dusen zombi (~%17) kutunun onundeki noktaya varip duruyor, tetikleyiciye
+   girmeden yerinde yurume animasyonu oynatiyordu. Duzeltme: Dusman.VarisNoktasi() sapmali noktayi hedefin BoxCollider'inin
+   icine kirpiyor (yanlara dagilma korunur; yeni alan kutuKenarPayi = 0.25 m).
+   Dogrulama: Unity Play (proje kopyasi, headless) - once 20 zombiden 4'u takildi; sonra 360 sn'de 56 zombi, 0 takilma.
+
+
+7) once_pompali_tepme\   (Pompali atis sonrasi "havaya tepme") - 26.10.2026
+     Pompalı.cs            -> Assets\Script\Silahlar\
+     AtesEt_Gercekci.anim  -> Assets\Animasyon\Pompalı\      (.meta'ya dokunma; guid ayni)
+     humanize_pa.py        -> _Yedek_Animasyon\Arac\          (POMP_PITCH 5.5 olan surum)
+   Neden: tepme AtesEt klibindeydi; namlu ON eldeki silah kokunden 5.2 derece kalkiyor (namlu ucu 52 mm yukari, sadece
+   25 mm geri), arka kisim asagi iniyordu; arka el hic oynamadigi icin silah elin icinden ~5 mm kayiyordu.
+   Yeni: tepme KODDA (Pompalı.cs LateUpdate). Silah + iki kol tek parca (Animator koku tasiniyor): once omuza dogru geri
+   vurus, arka kabzadaki el cevresinde 2.5 derece namlu kalkisi, her atista hafif rastgele yan sapma/yatma, ~0.45 sn'de
+   asmasiz oturma. Namlu ucu tepede 58 mm geri / 39 mm yukari; el-silah mesafesi sabit. Klip artik dinlenme pozunda
+   (POMP_PITCH = 0; PPtr egrileri ayni). Inspector (Pompalı): tepmeGeri, tepmeYukari, tepmeAci, tepmeYanAci, tepmeYatma,
+   tepmeVurusSuresi, tepmeOturmaSuresi, tepmeMerkezi. Play'de canli ayarlanabilir.
+   Dogrulama: Unity Play (kopya, headless): kare kare namlu/el konumu + oyuncu gozunden goruntu, 0.6 sn arayla 2 atis.
+
+8) once_seviye_dengesi\   (dalga/asama zorluk egrisi) - 28.10.2026
+     GameManager.cs, StageData.cs  -> Assets\Script\
+     Data\Stage_1..5.asset         -> Assets\Data\        (.meta'ya dokunma; guid ayni)
+   Neden: asamalarin can/hiz/hasar carpanlari hic ayarlanmamisti (hepsi 1), 1. asamada en guclu turler (Pumpkinhulk, Parasite)
+   bile vardi, dogum hizi duzensizdi (3. asama: 40 zombi 13 sn'de). Yeni: 5 asamada sayi 14 -> 52 (+boss), can x1.00 -> x1.55,
+   hiz x1.00 -> x1.16, hasar x1.00 -> x1.40; turler sirayla eklenir (3: Parazit, 4: Balkabagi dev, 5: enes_baba), listede
+   tekrarlanarak sıklasir. Kod: StageData'ya azamiCanli (ayni anda en cok zombi, 0 = sinirsiz), bossCanCarpani, duyuru
+   ("DALGA X" altinda uyari satiri) eklendi; GameManager bunlari uyguluyor. Iki sahne (SampleScene + KarantinaSokagi) ayni
+   asamalari kullandigi icin ikisini de etkiler. Geri almak icin dosyalari geri kopyala (Unity kapaliyken).
+   (29.10'da 9. maddeyle bu egri tekrar degisti; 8'deki sayilar artik gecerli degil.)
+
+9) once_13_madde\   (13 maddelik bakim turu: zombi vurusu, sesler, denge, silah/kutu duzeltmeleri) - 29.10.2026
+   Ortak dosyalar: SampleScene'i de, KarantinaSokagi'ni da etkiler. Klasordeki dosyalar degisiklikten ONCEKI hallerdir
+   (MD5_liste.txt = o anki ozetleri). Bazilari sadece tedbir icin yedeklendi ve DEGISMEDI: Medbox\Mebox.controller,
+   MermiKutu\MermiKutusu.controller, medbox1 / Mermiler 1 / pickup-ammo 1 / SpawnGranate / ThrowGranate prefablari,
+   copzombie / enes_baba / Parasite / Pumpkinhulk / Warzombie / Zombiegirl prefablari, MermiPoint.cs.
+
+   DEGISEN ortak dosyalar (geri almak icin bu klasordekini ayni yola kopyala, Unity kapaliyken):
+     Assets\Script\     Dusman.cs, GameManager.cs, StageData.cs, Granate.cs, BossZombi.cs, GeriBildirimHUD.cs,
+                        Silahlar\SilahTemel.cs
+     Assets\Data\       Stage_1..5.asset
+     Assets\Animasyon\  Cop\Cop.controller, Soldier\Soldier.controller, Woman\Woman.controller, LilGirl\Girl.controller,
+                        Ghost\Ghost.controller, Hulk\Hulk.controller, MermiKutu\Mermi_Kutusu_Anim.anim
+     Assets\Prefab\     Other\AttackPoint.prefab, Weapons\Pompalı.prefab, Weapons\Magnum.prefab,
+                        Zombies\Girlscout T Masuyama.prefab
+     Assets\Scenes\     SampleScene.unity
+   YENI ortak dosyalar (tamamen geri alirken .meta'lariyla sil):
+     Assets\Script\SavunmaNoktasi.cs, DogmaNoktasi.cs, ElFeneri.cs ve Assets\Script\Ses\ klasoru (SesKutuphanesi,
+     SesCalar, YuzeySesi, OyuncuAdimSesi); Assets\Resources\ (SesKutuphanesi.asset); Assets\Audio\Uretilen\ (40 ses);
+     Assets\Animasyon\Ortak\ (Zombi_Vurus.anim); Assets\Prefab\Other\JeneratorKivilcimi.prefab;
+     Assets\Editor\OyunBakimKurulumu.cs
+   Dikkat: yeni scriptleri silmeden ONCE eski Dusman / GameManager / SilahTemel / Granate / BossZombi / AttackPoint'i
+   geri koy (yenileri bunlara bagli). Sadece SampleScene'i geri alacaksan Pompalı.prefab ve Magnum.prefab'i de geri al
+   (namlu efekti sahneden prefaba tasindi; yoksa iki kez bulunur). KarantinaSokagi bu yeni scriptleri kullanir - onu da
+   tutacaksan yeni scriptleri silme.
+
+   Ne degisti:
+    - Zombi vurusu (eskiden zombi tetikleyiciye girince ~2 m onde VURMADAN oluyordu): zombi artik jeneratorun yuzeyine
+      kadar yurur (SavunmaNoktasi.YuzeyNoktasi; govdesi ~0.45 m kalinca durur), yeni ortak "Zombi_Vurus" animasyonunu
+      oynatir (6 Animator'a "Vur" tetikleyicisi + "Saldiri" durumu eklendi), savunma cubugu VURUS ANINDA duser
+      (animasyon olayi; gelmezse 0.9 sn) ve zombi o zaman olur. 3 sn icinde yaklasamayan zombi yine de vurur (takilmaz).
+      Jeneratorde kivilcim + isik cakmasi + elektrik sesi; cubuk %35'in altindayken ugultu takilir, ara ara kivilcim cikar.
+      Boss (enes_baba) yuzeyden ~1.1 m'de durup 1.6 sn arayla yumruk atar (animasyon hizi artik 1; once ~1.15 sn idi).
+      Animasyon kodla uretildi (insansi kas egrileri, ayaklar yerde): Assets\Editor\OyunBakimKurulumu.cs.
+    - Denge (Stage_1..5): yeni alanlar StageData.mermiCarpani (kutudan gelen mermi, 1. asama x1.0 -> 5. asama x1.5) ve
+      bossHasarCarpani (boss hasari icin ayri carpan). Eski egri simulasyonda kazanilamiyordu (son asamada mermi
+      bitiyor, boss ~12 yumrukta jeneratoru yikiyordu). Yeni: zombi sayisi 12 -> 36 (+5. asamada boss), ayni anda en cok
+      7 -> 17, can x1.00 -> x1.28, hiz x1.00 -> x1.10, hasar x1.00 -> x1.25; boss can x0.7, hasar x0.9 (tam cubuk ~19
+      yumruk); mermi kutusu araligi 12 -> 9 sn, bomba 26 -> 15 sn. Ortalama oyuncu varsayimiyla Monte Carlo simulasyonu:
+      ~%63 kazanma, mermi sona kadar yetiyor (_Yedek_KarantinaSokagi\Arac_Python\denge\denge_sim.py).
+      ELLE OYNANARAK DOGRULANMADI - zor/kolay gelirse Stage_*.asset'teki sayilari oynat.
+    - Dogma noktasi secimi (GameManager): noktada DogmaNoktasi bileseni ve azamiBoy varsa ondan uzun zombi (Hulk) orada
+      dogmaz. SampleScene noktalarinda bu bilesen yok -> orada davranis eskisi gibi.
+    - Sesler (sesi olmayan her sey; Python ile sentezlendi, Assets\Audio\Uretilen): yuzeye gore mermi isabeti (beton /
+      metal / ahsap / et + sekme), devrilen esya carpmalari (metal/ahsap/plastik/karton), bomba patlamasi, jenerator
+      ugultusu / darbe / elektrik carpmasi, savunma cubugu %30 altinda alarm, dalga basinda siren, dalga temizlenince
+      bitis sesi, boss gelis sesi, el feneri tiki. Ayak/inis sesi Standard Assets'in kendi adim sesleriyle (OyuncuAdimSesi).
+      Hepsi MainMixer > SFX'te. SampleScene'de "Atmospheric" muzigi Music'e, zombi sesleri SFX'e baglandi (oyundaki ses
+      ayarlari artik bunlari da kontrol eder).
+    - Silahlar: Pompalı.prefab ve Magnum.prefab kayip bir ic ice "namlu efekti" prefabina baglaniyordu; SampleScene'deki
+      namlu efekti nesneleri prefablara alindi, kayip baglanti temizlendi (KarantinaSokagi'nda da namlu efekti var).
+    - Mermi kutusu: Mermi_Kutusu_Anim'dan yukari-asagi ziplama (kok konum egrisi) silindi; ustteki simge donmeye devam eder.
+    - SampleScene: mermi/can/bomba kutu noktalari altlarindaki zemin collider'ina indirildi (orn. MermiYerleri y 1.0 ->
+      0.44), PlayerCapsule'a OyuncuAdimSesi eklendi, ses kaynaklari mixer'a baglandi. Baska nesneye dokunulmadi
+      (oyuncu hizlari 20/50 aynen duruyor).
+    - Dalga duyurusu (GeriBildirimHUD): yazinin arkasinda yumusak koyu serit (aydinlik gokyuzunde okunmuyordu); duyuru
+      alani 120 -> 160 piksel (iki satirli duyuru 1 piksel tasiyordu).
+
+   Dogrulama (proje kopyasinda, Unity batchmode Play): SampleScene'de 12/12 zombi jeneratore vurdu, takilan yok;
+   KarantinaSokagi'nda 106/106. Boss olcumu yukarida. Gercek projede batchmode ice aktarma + derleme hatasiz.
+   Unity editoru icinde ELLE OYNANMADI.
+   Yeniden uretme: Oyun > Bakim (29.10) > Hepsini kur. Tekrar calistirmak icerigi degistirmez (kopyada denendi:
+   animator gecisleri yeni kimlikle yeniden yazilir, bir kutu noktasinda 8. basamakta yuvarlama farki).
+
+10) once_menu_savunma\   (ana menu, CIKIS dugmesi, savunulan seylerin belirginlestirilmesi, savunma cubugu simgesi) - 29.10.2026
+   Ortak: SampleScene'i de etkiler. Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt).
+   ProjectSettings\EditorBuildSettings.asset de burada: senin 03:46'da kaydettigin hali (sadece KarantinaSokagi ekliydi).
+
+   DEGISEN ortak dosyalar (geri almak icin bu klasordekini ayni yola kopyala, Unity kapaliyken):
+     Assets\Script\     GameManager.cs, GeriBildirimHUD.cs, SavunmaNoktasi.cs, SavunmaBariRenk.cs, SettingsManager.cs
+     Assets\Prefab\     Other\AttackPoint.prefab
+     Assets\Scenes\     SampleScene.unity
+     ProjectSettings\   EditorBuildSettings.asset
+   YENI ortak dosyalar (tamamen geri alirken .meta'lariyla sil):
+     Assets\Script\AnaMenu.cs, MenuDugmeSesi.cs, SavunmaGorselleri.cs, SavunmaIsaretleri.cs
+     Assets\Scenes\AnaMenu.unity
+     Assets\Resources\SavunmaGorselleri.asset
+     Assets\Images\Menu\ (menu arka plani, harita kartlari, karartma / vinyet), Assets\Images\Savunma\ (tehlike seridi
+     dokusu + 3 malzeme), Assets\Images\UI_Yeni\icon_jenerator / isaret_ok / isaret_uc / ui_circle_stroke
+     Assets\Audio\Uretilen\ui_uzerine.wav, ui_onay.wav
+     Assets\Editor\OyunMenuKurulumu.cs
+   Dikkat: AnaMenu.cs / SavunmaIsaretleri.cs'i silmeden ONCE eski GameManager / GeriBildirimHUD / SavunmaNoktasi'ni geri
+   koy (yeniler bunlara bagli).
+
+   Ne degisti:
+    - CIKIS dugmesi (ESC paneli ve oyun sonu): GameManager.ExitGame sadece Application.Quit cagiriyordu - Unity editorunde
+      bu hicbir sey yapmaz, dugme calismiyor gibi gorunuyordu. Artik editorde Play modundan cikar, derlenmis oyunda kapatir.
+    - Ana menu (Assets/Scenes/AnaMenu.unity, Build Settings'te ilk sahne): OYNA -> harita secimi (Karantina Sokagi /
+      Sehir Merkezi = SampleScene) -> yukleme ekrani (ilerleme cubugu); AYARLAR (oyundaki panelin aynisi); NASIL OYNANIR
+      (tuslar + gorev); CIKIS. Arka plan Karantina Sokagi'nin aksam goruntusu (yavasca yakinlasir), menu muzigi (Music) +
+      ruzgar (SFX), dugme sesleri. Menuden haritaya girince oturum sifirlanir (1. dalga, kaynaklar bastan).
+    - ESC paneline ve oyun sonu panellerine ANA MENU dugmesi (paneller bir dugme boyu uzadi).
+    - Ayarlara "Grafik Kalitesi  < ... >" satiri (Cok Dusuk ... Ultra; Kaydet ile kalici, her sahnede uygulanir).
+    - Build Settings: AnaMenu (0), KarantinaSokagi, SampleScene. (Liste bosken "Tekrar Oyna" sahneyi adiyla
+      yukleyemezdi - Unity, Build Settings'te olmayan sahneyi LoadScene ile acmaz; sen sonradan KarantinaSokagi'ni eklemistin.)
+    - Savunulan seyler belirgin (calisma aninda kurulur, sahne dosyasina dokunmadan iki sahnede de):
+        * ekran isareti: jenerator / elektrik kutusunun ustunde simge + uzaklik; ekran disindaysa kenarda yon oku; rengi
+          savunma cubugunu izler, vurulunca kirmizi cakar, kritikte yanip soner; yakindayken soluk.
+        * govdenin ustunde doner uyari lambasi (amber; vurulunca / kritikte kirmizi, hizli), etrafinda yerde sari-siyah
+          tehlike seridi.
+        * oyunun ilk duyurusu gorevi soyler ("JENERATORLERI KORU" / SampleScene'de "ELEKTRIK KUTULARINI KORU"); savunma
+          cubugunun etiketi neyi savundugumuzu yazar. Bunlar GameManager'daki gorevMetni / savunmaEtiketi alanlari;
+          AttackPoint.prefab'da ad = "ELEKTRIK KUTUSU". SavunmaNoktasi'nda hudIsareti / donerLamba / zeminIsareti ile
+          kapatilabilir.
+    - Savunma cubugunun yanindaki simge: genel kalkan yerine jenerator + simsek simgesi; cubukla ayni renge boyanir,
+      darbede irkilir, kritikte yanip soner.
+    - Duyuru yazisi uzun metinde satir kirmiyor, sigmazsa kuculur (iki satira kirilip alttaki satirla cakisiyordu).
+   Dogrulama (kopya, batchmode Play): menu -> Karantina -> ESC -> ANA MENU -> Sehir -> TEKRAR OYNA -> CIKIS akisi
+   0 hata; iki sahnede de 2 savunma noktasi, lamba + serit kuruldu, HUD isaretleri ve duyuru goruntuden kontrol edildi.
+   Gercek projede ice aktarma + derleme hatasiz. Unity editorunde ELLE OYNANMADI.
+   Yeniden uretme: Oyun > Menu ve Savunma > Hepsini kur (her adim tekrar calistirilabilir).
+
+11) once_eksikler_29_10_aksam\   ("eksik gordugun seyleri hallet" turu) - 29.10.2026 aksam
+   Ortak: iki haritayi da etkiler. Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt).
+   Unity kapaliyken klasordekini ayni yola kopyalayarak geri alinir.
+
+   DEGISEN dosyalar:
+     Assets\Script\     GameManager.cs, AnaMenu.cs, SettingsManager.cs, Silahlar\Sniper.cs
+     Assets\Scenes\     SampleScene.unity, AnaMenu.unity        Assets\KarantinaSokagi\KarantinaSokagi.unity
+     Assets\Editor\     OyunMenuKurulumu.cs (sadece NASIL OYNANIR metinleri)
+     ProjectSettings\   ProjectSettings.asset (sadece urun adi + simge)
+     (PickupYonlendirici.cs ve UiSurumGecisi.cs de yedekte ama DEGISMEDI.)
+   YENI dosyalar (tamamen geri alirken .meta'lariyla sil):
+     Assets\Audio\Uretilen\silah_degistir.wav      Assets\Images\Simge\ (oyun_simgesi.png)
+
+   Ne degisti:
+    - Silah degistirme sesi CALMIYORDU: iki sahnede de Sound/Silah_Degistirme AudioSource'unun klibi kayip bir dosyaya
+      bagliydi (1-4 tusunda sessizlik). Yeni sentez ses (hisirti + metal klak, ses_uret.py silah_degistir) baglandi.
+    - Imlec: ana menuden haritaya girince ve TEKRAR OYNA'dan sonra imlec kilitlenmiyor, ilk zombi olene kadar ekranda
+      geziyordu (StarterAssetsInputs sadece pencere odak kazaninca kilitliyor). GameManager.Start artik kilitliyor.
+    - KAZANDIN -> TEKRAR OYNA 5. dalgadan (boss) basliyordu; artik 1. dalgadan. (Kaybedince ayni dalgadan devam
+      etmesi eskisi gibi - tasarim.)
+    - ESC ayarlar paneli acikken hicbir sey yapmiyordu; artik ayarlari kapatir (kaydedilmemis degisiklikler geri
+      alinir, KAPAT gibi). Oyun sonu panelinden acilan ayarlarda da calisir.
+    - Duraklatinca (ESC) zombi iniltileri, ortam sesleri, muzik calmaya devam ediyordu; artik hepsi duraklar
+      (AudioListener.pause), DEVAM / ANA MENU / TEKRAR OYNA'da geri acilir.
+    - Sniper durbunu: duraklatma menusu acikken sag tus birakilirsa durbun oyuna donunce takili kaliyordu; artik
+      sag tus basili oldugu surece acik.
+    - Fare tekerlegiyle silah degistirme (asagi = siradaki). NASIL OYNANIR metni guncellendi.
+    - El feneri (F) Sehir haritasinda (SampleScene) da var: sahnede yoksa GameManager kurar (gece orada da oluyor).
+    - Ayarlar KAYDET'te PlayerPrefs.Save (oyun cokerse ayarlar kaybolmasin).
+    - Build: urun adi "My project" -> "Protect The Zone" (pencere basligi), varsayilan simge (amber kalkan + simsek).
+      Editordeki kayitli ayarlar (ses, hassasiyet, en iyi dalga) urun adina bagli kayit defteri anahtarinda durur:
+      HKCU\Software\Unity\UnityEditor\DefaultCompany\My project -> ...\Protect The Zone'a KOPYALANDI (eskisi duruyor).
+   Bulunup DEGISTIRILMEYEN: SampleScene'de Cevre_Elemanlari altindaki 3 FireHydrant, 4 Tree, Manhole,
+      Building_LevelModularShell_Mid ve 3 'y_board (Missing Prefab)' nesnesinin modeli / malzemesi projede yok
+      (gorunmuyorlar, binanin carpistiricisi da yok). Yerlerine benzer model konabilir - istenirse.
+   Dogrulama (kopya): Play modunda menu -> Karantina (5 dalga + boss oynatildi, KAZANDIN, TEKRAR OYNA = 1. dalga)
+      -> ANA MENU -> Sehir (2 dalga, GAME OVER) -> CIKIS: 0 hata, 0 uyari logu. Windows build basarili (0 hata,
+      1058 MB), build edilmis oyun iki haritayi hatasiz acti, goruntuler normal. Imlec kilidi baslıksiz testte
+      olculemez (pencere yok). Gercek projede ice aktarma + derleme hatasiz. Unity editorunde ELLE OYNANMADI.
+   Araclar + test sonuclari: _Yedek_Kod\Arac_29_10_aksam\
+
+12) once_bomba_atma\   (bomba atma kodu + animasyon, NASIL OYNANIR gorev yazisi, ana menu muzigi) - 30.10.2026 gece
+   Ortak: iki haritayi da etkiler. Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt).
+   Unity kapaliyken klasordekini ayni yola kopyalayarak geri alinir.
+
+   DEGISEN dosyalar:
+     Assets\Script\     GameManager.cs, Granate.cs, Ses\SesKutuphanesi.cs, Silahlar\SilahTemel.cs, Silahlar\Sniper.cs
+     Assets\Editor\     OyunMenuKurulumu.cs        Assets\Resources\ SesKutuphanesi.asset
+     Assets\Scenes\     AnaMenu.unity (OyunMenuKurulumu ile yeniden uretildi)
+     _Yedek_UI\Yeni\GameManager.cs da yeni hale getirildi (UI gecis araci eski GameManager'i geri yazmasin).
+   YENI dosyalar (tamamen geri alirken .meta'lariyla sil):
+     Assets\Script\BombaAtici.cs   Assets\Script\Silahlar\BombaKollari.cs   Assets\Editor\BombaKurulum.cs
+     Assets\Resources\BombaKollari.prefab   Assets\Resources\BombaYorunge.mat
+     Assets\Audio\Uretilen\ bomba_pim.wav, bomba_firlat.wav, bomba_sekme_1..3.wav, menu_muzik.wav
+   (Sadece kodu geri almak yetmez: BombaAtici.cs silinirse GameManager/SilahTemel/Sniper/Granate'in eski halleri de
+    geri konmali, cunku onlar BombaAtici'yi kullaniyor.)
+
+   Ne degisti:
+    - ESKI: T'ye basinca bomba aninda oyuncunun basinin ~0.5 m ustundeki noktadan dogup kutle 0.1 / itme 6 ile ~60 m/s
+      (mermi gibi) cikiyordu; kol/animasyon yoktu, nisan yoktu, havada drag 1.5 yuzunden yay degil duz cizgi gidiyordu.
+    - YENI (BombaAtici, GameManager calisma aninda ekler): T'ye bas -> silah asagi iner, kollar (oyundaki ayni kol
+      modeli, silahsiz) bombayla gelir, sol el pimi ceker, sag kol omuz ustune kurulur. T BASILI tutulursa kurulu
+      bekler, sol kol hedefi gosterir; ekranda bombanin gidecegi yay + dusecegi nokta + 5 m patlama alani halkasi
+      cizilir. T birakilinca savurur, bomba ELDEN cikar (17 m/s, bakis + 10 derece, kosarken hizin bir kismi eklenir).
+      Kisa basista ~0.6 sn'de atar, ~1.1 sn'de silah geri gelir. Atarken ates / sarjor / durbun / silah degistirme
+      kapali (kutu alma, Y ile onarma surer).
+    - Bomba (Granate): eldekiyle ayni gercek boyda (~11 cm; prefab 23 cm'lik bomba gibi gorunuyordu), havada direnc
+      yok denecek kadar az (gosterilen yayi izler, olculen sapma 0.07-0.15 m), surekli carpisma (ince duvardan
+      gecmez), ilk carpmada hizin %40'i kalir (asfaltta 6 m kayiyordu, artik ~1.7 m), yere/duvara carpinca sekme
+      sesi, patlayinca hemen kaybolur, oyuncu yakinsa kamera sarsilir. Hasar mantigi AYNI (5 m, boss bombaHasari).
+    - Animasyon: BombaKollari (Animator yok, anahtar pozlardan iki kemikli IK). Pozlar/zamanlar BombaKollari.cs'de;
+      kol prefab'i Oyun > Bomba > Kollari kur ile yeniden uretilir (Pompali'nin kol modeli + sahnedeki kavrama pozu +
+      bomba modeli + yorunge malzemesi + seslerin SesKutuphanesi'ne baglanmasi). Ayarlar: BombaAtici bileseni
+      (GameManager objesine elle eklenirse Inspector'dan kalici ayarlanir: atisHizi, yukariAci, animasyonHizi...).
+    - Sesler (sentez, Arac_30_10\bomba_ses.py): pim cekme, savurma + kasik, 3 sekme.
+    - NASIL OYNANIR: GOREV tek satirlik ortali paragraftan basligi olan 4 maddelik listeye; T aciklamasi "Bomba
+      (basili tut: nisan)"; sag sutun panel kenarina tasmasin diye 30 px sola.
+    - Ana menu muzigi: eskiden oyundaki 5.6 sn'lik "Atmosphreic.mp3" donguydu. Yeni: menu_muzik.wav (64 sn dikissiz
+      dongu, Re minor karanlik ambiyans: pad + alt bas + uzak gumburtu + ikinci yarida piyano motifi;
+      Arac_30_10\menu_muzik.py). Projede kullanilmayan Assets\Audio\Other\Menu.mp3 (36 sn) da var: istenirse
+      AnaMenu sahnesindeki AnaMenu/Muzik kaynagina o surukulenebilir (OyunMenuKurulumu.MenuMuzikYolu).
+   Dogrulama (kopya, Play modu, iki harita): nisan goruntusu, bomba elde dogdu (tahmin edilen noktada), yol tahmine
+      0.07 / 0.15 m, 3.0 sn'de patladi, yanina konan zombi oldu, kisa basis 0.63 sn'de atti, 1.12 sn'de bitti, sayac
+      5->4->3, 0 hata / 0 uyari. Gercek projede ice aktarma + derleme hatasiz. Unity editorunde ELLE OYNANMADI.
+   Araclar + test goruntuleri: _Yedek_Kod\Arac_30_10\
+
+13) once_zemin_oturtma\   (zombiler yere batmis) - 30.10.2026 gece
+   Ortak: iki haritadaki tum zombiler (boss dahil). Geri alma: Dusman.cs'i yedekten geri koy,
+   Assets\Script\ZeminOturtma.cs (+ .meta) sil.
+   Sorun (olculdu, kopyada Play modu, her zombi turu yan yana yurutulup olduruldu): Mixamo animasyonlari farkli
+      boy / oranlardaki modellere aktarilirken govde yuksekligi kaynak karakterinkinden geliyor (klip ayari Root
+      Transform Position Y "Original"). Yururken en alttaki ayak kemigi zeminin altinda: Pumpkinhulk -48 cm (ortalama
+      -18), Parasite -21, Zombiegirl -18, copzombie -17, Girlscout -10 (koku bile zeminin altinda), Warzombie -9.
+      Olunce Girlscout'un kalcasi / basi, Warzombie'nin basi, Pumpkinhulk'un kabak kafasi zeminin icinde kaliyordu.
+      Boss (enes_baba) SampleScene'de tersine ~26 cm havadaydi (orada yurume agi zeminden yuksek).
+   Cozum: ZeminOturtma.cs (Dusman.Start ekler). Animator'dan sonra iskelet (kalca kemigi) dikey kaydirilir; zemin
+      her ayagin / kemigin altindan isinla olculur (carpistiricisi olmayan yerde yurume agi yuzeyi):
+      - canliyken son 1.4 sn'deki en alttaki ayak tabani zemine gelir (adim salinimi korunur; batma hemen, havada
+        kalma yavas duzeltilir),
+      - olurken / olunce govde (kalca, omurga, gogus, bas) zemine girmez, kol / bacaklar da govdeyi 6 cm'den fazla
+        kaldirmadan ustte tutulur; havada kalan beden en alttaki yeri degene kadar indirilir.
+      Yalnizca goruntu: NavMeshAgent, CharacterController (vurus alani), oyun mantigi degismedi.
+   Sonuc (iki harita): yururken en alttaki ayak kemigi her turde zemin seviyesinde (en kotu -0.7 cm), olu
+      bedenlerde kalca ve bas her turde zeminin ustunde. Kalan: olurken dusme aninda bazi eller kisa sure zemine
+      girebiliyor; Pumpkinhulk ve boss'un olum pozunda bir el govdenin altinda zemine giriyor (animasyonun kendisi).
+   Test araci ve once / sonra olcumleri + goruntuler: _Yedek_Kod\Arac_30_10\ZombiYerTesti.cs, test_sonuclari\zemin\
+
+14) once_silah_mekanik\   (silah tepmesi, namlu / isabet efektleri, bomba pimi, menu yazisi) - 30.10.2026 gece
+   Ortak: iki harita. Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt). Unity kapaliyken geri koy.
+   DEGISEN: Assets\Script\Silahlar\ SilahTemel.cs, Ak47.cs, Pompali.cs, Magnum.cs, Sniper.cs, BombaKollari.cs
+            Assets\Script\BombaAtici.cs   Assets\StarterAssets\FirstPersonController\Scripts\FirstPersonController.cs
+            Assets\Editor\ BombaKurulum.cs, OyunMenuKurulumu.cs   Assets\Resources\BombaKollari.prefab   Assets\Scenes\AnaMenu.unity
+   YENI (geri alirken .meta'lariyla sil): Assets\Script\Silahlar\ KameraTepmesi.cs, GeriTepme.cs, NamluEfekti.cs,
+            SilahEfektleri.cs   Assets\Editor\SilahEfektKurulum.cs   Assets\Resources\Efektler\ (klasor)
+            Assets\Resources\BombaParcalari.asset   Assets\Images\Efekt\ (namlu_yildiz.png)
+   (Silahlar KameraTepmesi / GeriTepme / SilahEfektleri'ni kullaniyor: kodu geri alirken hepsini birlikte geri al.)
+
+   Ne degisti:
+    - KAMERA TEPMESI (yeni, KameraTepmesi; FirstPersonController ekler): her atista nisan gercekten kalkar (fareyle
+      asagi cekerek telafi edilir), atis bitince bir kismi kendiliginden iner (oyuncunun telafi ettigi kisim inmez),
+      ustune nisani kaydirmayan kisa darbe. Eskiden hicbir silahta kamera oynamiyordu.
+    - TARAMALI (keles): eskiden tepme silahi / elleri birkac cm geri itmekten ibaretti, isabeti bozan tek sey her
+      atista buyuyen rastgele dagilmaydi (+-4 derece). Simdi seri desen: ilk mermiler hafif, sonra mermi basina
+      ~0.95 derece tirmanis, ~10. mermiden sonra tirmanis azalip namlu bir yone gezinir (her seride farkli, yumusak).
+      15'lik seri ~11 derece tirmaniyor, birakinca ~2/3'u geri iniyor. Rastgele dagilma eskisinin %45'i
+      (Ak47.dagilmaCarpani). Silah + kollar her atista titrer, seri boyunca biraz geri / yukari kayip oturur.
+    - POMPALI: tepme silaha ozel koddan ortak koda (SilahTemel) tasindi ve sertlesti: 7.5 cm geri, 8 derece namlu
+      kalkisi + yatma, nisan ~4 derece kalkip %80'i iner, kamera darbesi; eski ekran sarsintisi duruyor.
+    - MAGNUM / SNIPER: ates klipleri (kol / surgu animasyonu) aynen; ustune kamera tepmesi + hafif kodla vurus.
+    - Her silahin ayarlari Inspector'da "Geri Tepme" (GeriTepme sinifi): dikey, yatay, toparlanma, darbe, geri, aci...
+    - NAMLU EFEKTI: eski kucuk "ParticleFirecloud" bulutu yerine alev (kendi dokumuz, toplamali) + kivilcim + duman +
+      kisa isik parlamasi; silaha gore boy. IZ MERMISI (tracer): taramalida 2 mermide bir, pompalida 3 sacmada bir,
+      magnum / sniper her atis. ISABET: yuzeye gore (YuzeySesi): beton = toz + tas parcalari + kursun izi, metal =
+      kivilcim + toz + iz, ahsap = kiymik + toz + iz (eskiden her silah tek efekt; taramalida her yuzeye "metal").
+      Kaynak Particle Pack efektleri; malzemelerinin onceden-carpilmis alfasi beyaz kare, moloz duz Lit kare cikiyordu:
+      Oyun > Silah > Efektleri kur duzeltilmis kopyalarla (Resources\Efektler\Malzeme) uretir.
+    - BOMBA PIMI: bomba modeli 4 parcadan (govde, tapa + kasik, halka, pim). Halka + pim ayri mesh: cekildigi an sol
+      elin isaret parmagi ile basparmagi arasina gecip onunla uzaklasir; ayni anda bomba avucta one-yukari yatar
+      (tapa yukari, kasik avucta: tutus degisir). Elde ve atilan bombada pim yok. (180 derece eksen donusu kasigi
+      disari cikariyordu; denemeler test_sonuclari\silah\bomba_tutus_secenekleri.png.)
+    - ANA MENU: sag alttaki "Modeller ve dokular: Poly Haven (CC0)" yazisi kaldirildi.
+   Dogrulama (kopya, Play): 4 silahta gercek atis akisi, kamera egrisi olculdu (test_sonuclari\silah\tepme_egrileri.png),
+      namlu / isabet kareleri; bomba testi pimli kollarla tekrar gecti (yol tahmine 7 cm, zombi oldu, 0 hata).
+      Gercek projede ice aktarma + derleme hatasiz. Unity editorunde ELLE OYNANMADI.
+   Araclar: _Yedek_Kod\Arac_30_10\ (SilahTest.cs, SilahDokum.cs, namlu_doku.py, egri_ciz.py ...)
+
+15) once_denge\   (oyun dengesi: silah gucleri / mermi, zombi canlari ve dalga bilesimi, kutu zamanlamasi) - 30.10.2026 sabah
+   Ortak: iki harita. Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt). Unity kapaliyken geri koy.
+   DEGISEN: Assets\Script\ StageData.cs, GameManager.cs, MermiKutusu.cs, Silahlar\SilahTemel.cs
+            Assets\Data\Stage_1..5.asset   Assets\Prefab\Zombies\ 7 prefab (heal / dusmanPower / bombaHasari)
+            Assets\Prefab\Weapons\ FPS-AK47, Pompali, Magnum, Sniper (power / sarjorMermi; AK dagilma)
+            Assets\Scenes\SampleScene.unity, Assets\KarantinaSokagi\KarantinaSokagi.unity (silah ornekleri + GameManager alanlari)
+            _Yedek_UI\Yeni\GameManager.cs (UI gecis araci eski GameManager'i geri yazmasin)
+   YENI (geri alirken .meta'lariyla sil): Assets\Editor\DengeKurulum.cs, Assets\Data\Denge_Tablosu.txt
+   (StageData'nin yeni alanlari (turler, kutuMermi, saglikKitiOrani) GameManager tarafindan kullaniliyor: kodu ve asset'leri
+    birlikte geri al.)
+
+   Ne degisti - TEK KAYNAK: Assets\Editor\DengeKurulum.cs (Oyun > Denge > Uygula). Butun sayilar oradaki tablolardan
+   Stage_1..5, zombi / silah prefablari ve iki sahneye yazilir; okunur ozet Assets\Data\Denge_Tablosu.txt.
+   Zorluk sabiti (DengeKurulum.Zorluk, 1.0): zombi can + hasar carpanlariyla carpilir (0.85 kolay, 1.15 zor).
+    - Silahlar (dalgadan bagimsiz; "standart zombi" 100 can, keles mermisi 20): Keles 20 hasar / sarjor 30 (eski 15/20),
+      Pompali 6 sacma x 25 / sarjor 6 (eski 50 x 6 / 4), Magnum 60 / 6 (eski 20 / 9), Sniper 160 / 5 (eski 100). Kafa x2.
+      Baslangic yedek 150/18/18/10 (eski 120/30/28/20), ust sinir 300/36/48/25. Keles dagilmasi: en fazla 3 derece,
+      atis basina 0.45, toparlanma 4/sn (eski 4 / 0.6 / 3; botta 30 m'de govdeye isabet %30'dan ~%40'a cikti).
+    - Zombiler (prefab): izci 80 can / %6 hasar, kadin 100 / %8, polis 120 / %8, asker 160 / %10, parazit 300 / %12,
+      balkabagi dev 1500 / %25, boss 3000 / %5 yumruk, bomba bossa 1000 (eski 90/110/120/130/350/2000/6000 x0.7, 600).
+    - Dalga bilesimi KESIN SAYI (StageData.turler; eskiden agirlikli rastgele listeydi - bir oyunda 1 dev, digerinde 4 cikiyordu):
+      1: 6 izci 4 polis 2 asker (12); 2: 5/5/5/3 (18); 3: +2 parazit (22); 4: +4 parazit 2 dev (28); 5: 29 + boss.
+      Parazit dalganin ilk %20'sinde, dev ilk %40'inda gelmez (enErkenOran); boss 5. dalganin SONUNDA (son zombiyle).
+      Carpanlar: can x1.00 -> 1.30, hasar x1.00 -> 1.30, hiz x1.00 -> 1.12; dogum 5.0 -> 4.2 sn (3. dalgadan 2'ser);
+      ayni anda 10 -> 18. Gece: can x1.15, hiz x1.10 (eski 1.25 / 1.15), bossa uygulanmaz.
+    - Kutular: mermi kutusu miktari dalgayla artar (keles 60 -> 96 ...), hangi silahin kutusu cikacagi oyuncunun yedegine
+      gore (agirlik 0.15 + eksik^2; eskiden tamamen rastgele, biten silahin kutusu gelmeyebiliyordu); aralik 12 -> 8 sn.
+      Saglik kiti: aralik 22 -> 14 sn, iyilestirme %25 -> %35 SABIT (eskiden rastgele %9-30); elde en fazla 3.
+      Bomba: baslangic 3 (eski 5), elde en fazla 5, kutu 24 -> 12 sn. Doluyken kutu yerde kalir.
+    - Harita carpani: GameManager.dogumAralikCarpani (iki haritada 1.0; yollar ~140-150 m, esit). Bir harita kolay / zor
+      gelirse DengeKurulum.SahneDogumCarpani ile degistirilir.
+    - Magnum sarjor hatasi: klipte atesin kilidini acan event dolum event'inden once; ates tusu basiliyken otomatik sarjor
+      animasyonu bastan baslatiyor, dolum hic gelmiyordu (sonsuz sarjor). SilahTemel.SarjorDegisiyor ile animasyon bitmeden
+      yeniden baslatilmiyor (tum silahlar).
+   Dogrulama: Monte Carlo simulasyonu (Arac_30_10_denge\sim\denge_sim2.py, 0.25 sn adim, ortalama/zayif/iyi oyuncu, iki
+      harita): orta oyuncu 5. dalgayi ilk denemede ~%65-75, dalga basina 3 denemeyle oyunu ~%97 bitiriyor; zayif ~%45-55,
+      iyi ~%100. Kopyada Play modunda gercek silahlarla oynayan bot (Arac_30_10_denge\DengeTest.cs, isabet modeli + gorus
+      icin yer degistirme): Karantina'da 1-2. dalga temiz, 3. dalga 7 sizinti, 4. dalga 13 sizinti (gecti, cubuk en dusuk
+      0.38), 5. dalgada (boss) kaybetti - bot kutu kosusunda cok vakit harciyor; zombi yuruyus suresi 80-90 sn (parazit 35).
+      Gercek projede ice aktarma + derleme hatasiz. Unity editorunde ELLE OYNANMADI - zor / kolay gelirse DengeKurulum.Zorluk
+      ya da ilgili tablo satirini degistirip Oyun > Denge > Uygula.
+   Araclar + sonuclar: _Yedek_Kod\Arac_30_10_denge\
+16) once_sehir_harita\   (Sehir haritasi duzenlemesi + kurşun izleri + ekran sarsintisi) - 30.10.2026 ogleden sonra
+   Ortak: kursun izi + sarsinti iki haritayi, cephe carpistiricisi Karantina'yi da etkiler. Klasordeki dosyalar degisiklikten ONCEKI
+   hallerdir (MD5_liste.txt: sahneler / NavMesh / isabet prefablari / eski decal malzemeleri). Kod dosyalarinin ve silah prefablarinin
+   ESKI degerleri de oradaki kopyalarda (bu turda ilk yapilan sarsinti duzeltmesi yedeklenmeden once yapildigi icin eski degerler
+   geri hesaplanip yazildi). Unity kapaliyken ayni yollara kopyalayarak geri alinir.
+   DEGISEN: Assets\Scenes\SampleScene.unity + SampleScene\NavMesh.asset   Assets\KarantinaSokagi\KarantinaSokagi.unity
+            Assets\Resources\Efektler\Isabet_Beton/Metal/Ahsap.prefab (parcacik "Decal" cikarildi), NamluAlevi.prefab (isik 6 -> 3.5)
+            Assets\Script\Silahlar\ Ak47, Pompali, Magnum, Sniper, KameraTepmesi, NamluEfekti, SilahTemel, SilahEfektleri, GeriTepme .cs
+            Assets\Prefab\Weapons\ FPS-AK47, Pompali, Magnum, Sniper .prefab (tepme degerleri)   Assets\Editor\SilahEfektKurulum.cs
+   SILINEN: Resources\Efektler\Malzeme\BulletDecalMetal_D / Stone_D / Wood_D .mat (kullanilmiyordu; yedekte)
+   YENI (geri alirken .meta'lariyla sil): Assets\Script\Silahlar\KursunIzi.cs   Assets\Images\Efekt\iz_beton/metal/ahsap.png
+            Resources\Efektler\Malzeme\KursunIzi_Beton/Metal/Ahsap.mat   Assets\SehirHaritasi\ (profiller, eskitilmis malzemeler, tente mesh'leri)
+            Assets\KarantinaSokagi\Editor\SehirSahne.cs   Assets\KarantinaSokagi\Modeller\Uretilen\Sehir_Siper_*.asset
+   Sehir sahnesinin eski halini ISTEMEZSEN ama yeni kodu tutacaksan: SampleScene.unity + NavMesh.asset'i yedekten geri koy.
+
+   Ne degisti:
+    - EKRAN SARSINTISI (tum silahlar): kamera "darbe" yayi (9 Hz, nisani kaydirmayan sarsma) cok guclu ve rastgele yana yatiriyordu.
+      Hesapla zirve (derece, tepe-yukari / yana yatma): keles 0.4 / 0.36 -> 0.09 / 0.06, pompali 1.9 / 1.4 -> 0.5 / 0.2,
+      magnum 1.3 / 0.8 -> 0.4 / 0.1, sniper 1.2 / 0.1 -> 0.3 / 0.01. Eski -> yeni degerler (GeriTepme): dikey keles 0.95 -> 0.8,
+      pompali 4.2 -> 3, magnum 3.4 -> 2.5, sniper 2.6 -> 2; darbe 0.55/2.6/1.8/1.6 -> 0.12/0.7/0.5/0.45; darbeYatma
+      0.5/2/1.2/1 -> 0.08/0.3/0.2/0.15; silah rastgele yan sapma / yatma da dustu. Kamera kalkisi 45 ms yerine 70 ms'de (yumusak
+      itme: KameraTepmesi.vurusSuresi). Pompali'nin her atista omuz kamerasini +-5 cm sallayan ekran sarsintisi 0.01 m'ye
+      indi (Pompali.ekranSarsintisi, 0 = kapali). Namlu isigi 6 -> 3.5 (10 atis/sn'de ortam yanip sonmesin).
+    - KURSUN IZI: eski iz, isabet efektindeki paket parcacigi "Decal"di (3-5 sn, donusu yuzeye gore ayarsiz) - cogu zaman
+      gorunmuyordu. Yeni: KursunIzi.cs - yuzeye yapisik, rastgele donuk kalici iz karosu (beton / metal / ahsap dokusu, 4 varyant,
+      Python ile uretildi: Arac_30_10_sehir\iz_doku.py), 45 sn kalir son 6 sn'de solar, en fazla 140 (dolunca en eskisi yeniden
+      kullanilir), hareketli esyada esyayla gider. Boyut GeriTepme.izBoyu (keles 0.38, pompali 0.3, magnum 0.46, sniper 0.55 m).
+      KARANTINA'DA NEDEN YOKTU: cephe modulleri (Poly Haven bina cepheleri) carpistiricisiz; mermi 0.6 m arkadaki bina kutlesine
+      carpiyor, iz / kivilcim duvarin ICINDE kaliyordu. Cephe duzleminin hemen arkasina ince bir kutu (Cephe_YuzeyKolayi) eklendi
+      (19 bina; zombi cikisi olan 5 acik odali bina ATLANDI - kapi acikligini kapatmasin). Oyun > Karantina Sokagi > 3 - Cephe
+      yuzey carpistiricilari. Sehir haritasi cepheleri de ayni sekilde kuruldu.
+    - SEHIR HARITASI (SampleScene, oyunun ilk haritasi): Assets\KarantinaSokagi\Editor\SehirSahne.cs (Oyun > Sehir Haritasi >
+      Duzenle; tekrar calistirilabilir, once onceki ciktiyi siler, kapatilan binalari geri acar). Karantina'nin bina kitleri /
+      esyalari / atmosferi kullanildi:
+        * Hava + isik: Karantina gokyuzu shader'i, sis, ortam / yansima isigi, post-processing (gunduz + gece katmani; profiller
+          Assets\SehirHaritasi\Sehir_*.asset, Karantina'nin dosyalarina dokunulmadi), havada kul, ortam sesleri.
+        * Cepheler: cevre duvarlarinin onune kuzey (6), dogu (5), bati (5) sira cephe + 3 ic blok (4-5 kat apartman / fabrika,
+          yangin merdivenleri, kepenkli dukkanlar, tabela / tente, grafiti / afis, gece icerden yanan 9 pencere) + jenerator
+          cukurlarinin ve ortadaki cimligin duz tugla duvarlari + benzinligin duz yesil dukkani; toplam 35 cephe, ~260 modul.
+          ESKI low-poly dukkan / apartmanlar SILINMEDI, kapatildi: Building_C1 / D1 / Q, Shop_A / B, Supermaket (_prefab).
+        * Esyalar: ~250 nesne (varil, cop kutusu, sandik, lastik, bariyer, terk edilmis arac...; 170'i vurulunca / bombayla devrilir),
+          309 bitki (cephe dibi, asfalt catlagi, cimlik), 138 zemin yamasi (moloz, yaprak, leke), yanmis arac + duman sutunu,
+          4 varil atesi, 17 arac / benzinlik malzemesi mat + kirli (renkler soluklastirildi), arac altlarina yag lekesi.
+        * Oyuncu baslangici: (8, -60) guney plazasi, kuzeye bakar (eski: otoparkin ortasi (-8, -14.3)): on kum torbasi siperi (3.4 m
+          gecit), yan kanatlar, askeri sandik + cephane kutulari, varil atesi, 2 sokak lambasi, barikatlar, tabela; iki jeneratore
+          ~50 m. Jenerator cukurlarina: kum torbasi kanatlari, esya, arka duvara gece yanan projektor.
+        * Aydinlatma: haritanin 7 park lambasi artik gece yanan guclu isik (hep yanik ve cok zayiftilar), 12 yeni sokak lambasi.
+        * Oyuncu hizlari 20 / 50 -> 5.5 / 9 m/s (Karantina ile ayni; cadde olcegine gore cok hizliydi). Eski deger istenirse
+          FirstPersonController MoveSpeed / SprintSpeed (sahnedeki PlayerCapsule) tekrar 20 / 50 yapilir.
+        * Kutu noktalari: yeni nesnelerin icine dusen olursa en yakin bos yere tasinir (HealBoxPoint/Point5 14.4 -> 15.6).
+        * NavMesh yeniden pisirildi (353 nesne): 4 dogma -> saldiri noktasi yolu tam (146-163 m).
+   Dogrulama (kopya, Play + gercek proje aynalandiktan sonra tekrar): zombi testi 150-260 sn: 21 dogdu / 12 jeneratore vurdu,
+      takilan 0; kursun izi testi iki haritada (tarama + pompali) duvara nisan alip atar, izler gorunuyor; cizim suresi
+      (1920x1080, bu PC) Sehir 6.8 / 4.3 / 3.4 ms (eski ~2.2), Karantina 9.5 / 2.7 / 2.6; Karantina'nin ortak varliklarinin
+      (Duman_Koyu, Karantina_Duzlem, Tente_n, KumTorbasi, kup haritasi, profiller) GUID'leri degismedi (karsilastirildi).
+      Unity editorunde ELLE OYNANMADI. Araclar + goruntuler: _Yedek_Kod\Arac_30_10_sehir\
+17) once_kaydirici_bosluk\   (ayarlar kaydiricilari + Sehir haritasi bosluklari / beyaz zemin + dusme korumasi) - 30.10.2026 aksam
+   Ortak: kaydirici duzeltmesi UCU sahneyi de, DusmeKorumasi iki haritayi etkiler. Klasordeki dosyalar degisiklikten ONCEKI hallerdir
+   (MD5_liste.txt). Unity kapaliyken ayni yollara kopyalayarak geri alinir.
+   SORUN 1 - KAYDIRICILAR SURUKLENMIYORDU (ayarlar paneli, ESC menusunden de): UI yenilemesi (UiYenile.ResimStil varsayilani raycast=false)
+      slider'in Background / Handle gorsellerinin "Raycast Target" kutusunu kapatmisti, kok nesnede Graphic yoktu -> imlecin altinda panel
+      govdesinden baska UI nesnesi yok, slider hic olay almiyordu (Kaydet / Kapat calisiyordu, onlar Button). Duzeltme: Handle + Background
+      raycast acik, Slider koku gorunmez (alpha 0) tam boy tiklama alani, Fill kapali. Oyun > Menu ve Savunma > Kaydiricilari onar
+      (Assets\Editor\KaydiriciOnarim.cs, tekrar calistirilabilir); OyunMenuKurulumu AnaMenu'ye kopyalanan paneli de onarir.
+      SampleScene / AnaMenu / KarantinaSokagi: 4'er slider, 12'ser degisiklik (sahne ~4 KB buyudu). _Yedek_UI\Arac\UiYenile.cs de duzeltildi.
+   SORUN 2 - SEHIR HARITASINDA BOSLUK + DUSME: (a) bati cevre duvari z=55.8'de, bati cephe sirasi z=56'da bitiyordu; zemin (Plane) x=-55'te
+      biter -> kuzeybati kosede (x=-55.3, z 56..75) oyuncu yuruyerek harita disina dusuyordu (CharacterController kurallariyla tarama:
+      baska acik yok; Karantina'da yok). Duzeltme (SehirSahne.cs SehirKoseDolgusu): Blok_KuzeyBati + S_Bati_6 (5 kat apartman, yangin
+      merdiveni) + cephe dibi bitki / esya. (b) "Yollar/Plane" dokusuz DUZ BEYAZ malzemeliydi (Assets\Material\Zemin.mat): karolarin
+      ortmedigi yerler (kuzeybati seridi 64 m2, guneydogu kose 72 m2) bos beyaz yuzey gibi gorunuyordu. Duzeltme (SehirBosZemin): Plane'e
+      Assets\SehirHaritasi\Materyal\Sehir_Zemin.mat (Karantina betonu, eskimis, 3 m'de bir tekrar) + o alanlara moloz / yaprak / leke
+      yamalari. ESKI GORUNUM: Plane malzemesini Zemin.mat yap. Ikisi de kendi rastgele ureteciyle kuruldugu icin haritanin geri kalani
+      (esya / bitki yerlesimi) ayni kaldi; Sehir builder'i yeniden calistirmak guvenli (Oyun > Sehir Haritasi > Duzenle).
+   EK - DUSME KORUMASI: Assets\Script\DusmeKorumasi.cs (GameManager.Start oyuncuya ekler, 3 satir): oyuncu y < -10 olursa 3 sn onceki
+      saglam zemine geri konur (kayit 0.5 sn'de bir, yerdeyken). Istenmezse GameManager'daki 3 satir + dosya silinir.
+   DEGISEN: Assets\Scenes\SampleScene.unity (+ NavMesh), AnaMenu.unity, KarantinaSokagi\KarantinaSokagi.unity
+            Assets\KarantinaSokagi\Editor\SehirSahne.cs   Assets\Editor\OyunMenuKurulumu.cs   Assets\Script\GameManager.cs   _Yedek_UI\Arac\UiYenile.cs
+   YENI:    Assets\Editor\KaydiriciOnarim.cs, Assets\Script\DusmeKorumasi.cs, Assets\SehirHaritasi\Materyal\Sehir_Zemin.mat (geri almada silinir)
+   Dogrulama (kopya, gercek projeyle ayni sahne dosyasi - MD5 esit): kaydirici testi (tikla-surukle olaylari; ONCE: ustte panel govdesi, 4/4
+      calismiyor; SONRA: 3 sahnede 4/4 calisiyor; ESC yolu dahil), yurunebilir alan taramasi 0.5 m hucre (yuruyus + 1.25 m ziplama: bosluk 0,
+      once 36-38 hucre; Karantina 0), gercek oyuncu ile kuzeybati koseye 6 sn sprint (duvarda durur) + harita disinda havaya isinlanma (geri
+      konur), zombi testi 200 sn: 12 dogdu / 10 hedefe ulasip oldu / takilan 0, yollar 146-163 m tam. ELLE OYNANMADI.
+      Araclar + goruntuler: _Yedek_Kod\Arac_30_10_bosluk\ (KaydiriciTest, BoslukTarama, DusmeTest, PlaneGorunur, macenta_kume.py).
+18) once_oklusyon\   (SampleScene occlusion culling verisi: binalar / sokaklar bazen cizilmiyordu) - 30.10.2026 aksam
+   Ortak: sadece SampleScene (Karantina / AnaMenu'de occlusion verisi yok). Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt).
+   Unity kapaliyken ayni yollara kopyalayarak geri alinir.
+   SORUN: Assets\Scenes\SampleScene\OcclusionCullingData.asset 4 Eylul'de bake edilmisti; sahne sonra cok degisti (eski binalar kapatildi, cepheler / bloklar /
+      esyalar eklendi). Eski veri bazi bakislarda statik nesnelerin cogunu "gorunmez" sayip CIZMIYOR: ekranin %97'sine kadar bos, direkler gibi dinamik
+      nesneler kaliyor; baska hucreye (yaklasinca) girince duzeliyor = "bazen geciken / bos gorunen binalar". LOD bias / kalite ayari suclu DEGIL (fark %0.00).
+      Olcum (Play modu, oyuncunun yurunebildigi 580 nokta x 8 yon = 4640 bakis, occlusion acik / kapali goruntu karsilastirmasi): ESKI veri 112 bozuk bakis;
+      yeni bake 0 bozuk. Daha sik, kaydirilmis 1683 nokta x 8 yon = 13464 bakis: 1 (%0.7). Occlusion'in kazanci kucuk (render ~%10: 4.5 -> 4.1 ms).
+   DUZELTME: Assets\Editor\OklusyonYenile.cs - Sehir_Dolgu altindaki static nesnelere OccludeeStatic (3825), Binalar grubuna OccluderStatic (2975) ekler (cephe /
+      blok / esya bayraklari sadece Batching + ReflectionProbe idi) ve StaticOcclusionCulling.Compute() ile veriyi yeniden uretir (~5 sn, ayar ayni: 5 / 0.25 / 100).
+      Menu: Oyun > Sehir Haritasi > Oklusyon verisini yeniden hesapla. SehirSahne.cs (Sehir builder) sonunda bunu kendisi cagirir.
+      !! Sahneyi elle degistirirsen (static nesne tasi / ekle / sil) veri yine eskir: menuden bir kez yeniden hesapla.
+   DEGISEN: Assets\Scenes\SampleScene.unity (static bayraklar), Assets\Scenes\SampleScene\OcclusionCullingData.asset (yeni bake), Assets\KarantinaSokagi\Editor\SehirSahne.cs
+   YENI:    Assets\Editor\OklusyonYenile.cs (geri almada silinir)
+   Not: Edit modunda Camera.Render occlusion verisini KULLANMIYOR (veri 0 KB, fark hep 0) - olcum Play modunda yapilmali. Ilk olcumde bina ici gibi
+      oyuncunun giremeyecegi noktalar yaniltici "bozuk" verdi: noktalar BoslukTarama -btDump ile yurunebilir hucrelerden alindi.
+      ELLE OYNANMADI. Araclar + goruntuler: _Yedek_Kod\Arac_30_10_bosluk\ (OklusyonTest, OklusyonBake, BoslukTarama -btDump, goruntu\oklusyon_ESKI_veri_*).
+19) once_dosya_duzeni\   (dalga adlari + boss adi, dalga gecisi kismi can, can kiti orani, kutu noktalari, DOSYA DUZENI, performans) - 30.10.2026 gece
+   Ortak: iki harita + AnaMenu yapisi. Klasordeki dosyalar degisiklikten ONCEKI hallerdir (MD5_liste.txt), ESKI YOLLARINDA durur
+   (ornek: Assets\KarantinaSokagi\Editor\SehirSahne.cs). tasima_gunlugu.txt = yapilan klasor tasimalari.
+   NE DEGISTI:
+    - Dalga adlari (StageData.asamaAdi): 1 ILK TEMAS, 2 KARANTINA IHLALI, 3 PARAZIT SALGINI, 4 KIZIL ALARM, 5 SON SAVUNMA.
+      Ekranda "DALGA 2 - KARANTINA IHLALI" + alt yazi. Boss'un oyunda gorunen adi ENES_BABA -> CELLAT (prefab dosya adi enes_baba kaldi).
+    - Dalga gecisinde savunma cubugu artik TAM DOLMUYOR (GameManager.LoadStage): cubuk %50 altindaysa +%20, degilse +%10;
+      ekranda "SAVUNMA ONARILDI +%N". Oyun basinda ve kaybedip ayni dalgayi tekrar oynarken cubuk dolu baslar.
+    - Can kiti (Y) %25-35 -> %15 / 15 / 18 / 18 / 20 (dalga 1-5).
+    - Kutu noktalari: Assets\Editor\Harita\KutuNoktalari.cs (Oyun > Harita > Kutu noktalarini dagit) NavMesh'ten iki haritaya esit dagitti:
+      Sehir 9+5+4 -> 14 mermi + 8 kit + 7 bomba noktasi (en buyuk bosluk 68 -> 23 m, en yakin iki nokta 3.3 -> 23 m),
+      Karantina 9+5+4 -> 10+6+5 (en buyuk bosluk 30 -> 10 m). Calisma aninda nokta secimi Assets\Script\KutuNoktaSecici.cs (rastgele yerine:
+      diger kutulara uzak, oyuncudan en az 8 m, uzun suredir bos olan; Health / GranatePoint / MermiPoint kullanir). SehirSahne (Sehir
+      duzenleyicisi) NavMesh'i yeniledikten sonra noktalari kendisi yeniden dagitir.
+    - DOSYA DUZENI (.meta ile tasindi, GUID degismedi): KarantinaSokagi\ ve SehirHaritasi\ klasorleri kullanicinin klasorlerine dagitildi
+      (tablo: proje kokunde PROJE_DUZENI.txt). Editor araclarindaki yollar + Editor\Harita\kurulum.json + EditorBuildSettings guncellendi.
+      Kullanilmayan Assets\AllSkyFree (319 MB) -> proje kokunde _Yedek_Kullanilmayan\AllSkyFree.
+    - Performans: Houses_Pack House_1/3/4.psd Standalone sikistirmasiz -> CompressedHQ; StarterAssets\Mobile\UI 6 doku 2048 sikistirmasiz ->
+      256 sikistirilmis (eski degerler _Yedek_Kod\doku_ayar_yedek.json); SavunmaIsaretleri kare basi lambda copu, MermiPoint gecici liste
+      kaldirildi. EnesBabaKurulum ciglik sesi yolu duzeltildi (Assets\Audio\Enemy\Scream.mp3).
+   GERI ALMA (Unity KAPALIYKEN, proje kokunde):
+    1) python _Yedek_Kod\Arac_30_10_duzen\reorg.py . --geri          (klasorleri eski yerine tasir)
+    2) once_dosya_duzeni\ altindaki her seyi ayni yollara kopyala (Assets\..., ProjectSettings\EditorBuildSettings.asset)
+    3) python _Yedek_Kod\Arac_30_10_duzen\doku_ayar.py . --geri
+    4) _Yedek_Kullanilmayan\AllSkyFree (+ .meta) -> Assets\
+    5) yeni dosyalari .meta'lariyla sil: Assets\Script\KutuNoktaSecici.cs, Assets\KarantinaSokagi\Editor\KutuNoktalari.cs, PROJE_DUZENI.txt
+   DOGRULAMA (kopyada + gercek projede): tasima oncesi / sonrasi eksik-guid taramasi 76 -> 46 (fark yalniz AllSkyFree), sahne istatistikleri
+      ayni, koddaki 111 yol metni + kurulum.json'daki 83 yol diskte var, Sehir duzenleyicisi yeni yollarla bastan sona calisti, gercek projede
+      derleme hatasi 0. Play modu testi (iki harita): dalga gecisi 0.05->0.25, 0.30->0.50, 0.50->0.60; kit %15-20; fontta eksik harf yok;
+      1500 sn kutu simulasyonu: oyuncuya 8 m'den yakin dogum 0, arka arkaya ayni nokta 0 (Karantina bombada 5/82). Windows build 1088 MB,
+      0 hata; menu -> Karantina -> menu -> Sehir otomatik testi HATA 0. Bot (zayif oyuncu): Karantina 4. dalgada kaybetti (eski kuralla 5.).
+      ELLE OYNANMADI. Araclar + sonuclar + haritalar: _Yedek_Kod\Arac_30_10_duzen\ (goruntu\kutu_noktalari_*_once/sonra.png).
+20) once_yorum_kutu\   (kod yorumlari, mermi kutusu yerleri / isaretleri, dev zombinin bombasi) - 31.10.2026
+   Klasorde degisiklikten ONCEKI haller: Assets\Script + Assets\Editor altindaki tum .cs, gokyuzu shader'i, iki sahne, Pumpkinhulk prefabi,
+   Denge_Tablosu.txt. Geri almak icin Unity kapaliyken ayni yollara kopyala, Assets\Script\KutuIsaretleri.cs (+ .meta) sil.
+   NE DEGISTI:
+    - Kod yorumlari: eski uzun aciklamalar kaldirildi (~1300 satir), yerine onemli yerlerde tek cumlelik kisa notlar (131 satir).
+      Kod / metinler degismedi (ayristirici metin literallerini karsilastirdi, derleme hatasi 0). Inspector Tooltip'leri aynen duruyor.
+    - Karantina mermi noktalari baslangica en az 20 m (en yakin 7 -> 22 m, ortalama 68 -> 78 m).
+    - Sehir mermi noktalari baslangica en fazla 95 m (ortalama 78 -> 63 m, en uzak 145 -> 93 m) + ekranda mavi mermi isareti
+      (silah simgesi + mesafe, ekran disindaysa kenarda ok): MermiPoint.isaretGoster (Sehir acik, Karantina kapali), KutuIsaretleri.cs.
+      Ayar: Assets\Editor\Harita\KutuNoktalari.cs Haritalar (mermiEnAz / mermiEnFazla / mermiIsareti) -> Oyun > Harita > Kutu noktalarini dagit.
+    - Balkabagi dev (Pumpkinhulk) artik tek bombada olmuyor: bomba 800 hasar (DengeKurulum Zombiler). 5. dalgada 1950 can:
+      2 bomba + biraz ates (4. dalgada da ayni dev, ayni kural).
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata; Play modu: Sehir'de 3 kutu -> 3 isaret, Karantina'da 0; dev 1950 -> 1150 -> 350
+      (2 bomba sonra hayatta). ELLE OYNANMADI. Test araci: _Yedek_Kod\Arac_30_10_duzen\IsaretTest.cs, yorum.py, notlar.py.
+21) once_isaret_hata\   (kit / bomba / mermi isaretleri iki haritada + bomba tusu hata sesi) - 31.10.2026
+   Klasorde 8 kod dosyasinin ONCEKI hali. Geri almak icin ayni yollara kopyala (Unity acikken de olur, yeniden derler).
+   NE DEGISTI:
+    - Ekran isaretleri artik iki haritada ve uc kutu turunde: mermi (mavi, kutudaki silahin resmi), can kiti (yesil, medkit simgesi),
+      bomba (turuncu, bomba simgesi); altinda mesafe, ekran disindaysa kenarda ok. Kenara yigilan isaretler kenar boyunca kayar
+      (birbirinin ve savunma isaretlerinin ustune binmez). MermiPoint.isaretGoster ayari kaldirildi (hep acik).
+      Health / GranatePoint.AktifKutu: yerdeki kutu (isaret buna bakar). Simgeler HUD'daki icon_medkit / icon_grenade'dan alinir.
+    - HATA: T'ye bomba yokken basinca "ArgumentNullException ... AudioManager.ErrorSound". Sebep: BombaAtici FindObjectOfType ile
+      AudioManager ariyordu; 7 zombi prefabinda da AudioManager var ve Error sesleri bos -> zombi denk gelince hata. Simdi
+      AudioManager.Ana (Error'u dolu olan, sahnedeki) kullaniliyor; ErrorSound / PlayDeath bos sese karsi korumali.
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata; iki haritada 45 sn: 3 mermi -> 3 isaret, 1 kit -> 1, 1 bomba -> 1;
+      butun AudioManager'larda ErrorSound hatasiz. Sahne dosyalarina dokunulmadi. ELLE OYNANMADI.
+22) once_yanki\   (YANKI PROTOKOLU - yeni mekanik) - 31.10.2026
+   Klasorde GameManager.cs, Dusman.cs, SilahTemel.cs'in ONCEKI hali. Geri almak: bu ucunu geri kopyala ve su yeni dosyalari .meta'lariyla sil:
+   Assets\Script\Yanki\ (Yanki.cs, YankiProtokolu.cs), Assets\Material\Shader\YankiHologram.shader, Assets\Resources\Efektler\Malzeme\YankiHologram.mat.
+   Kapatmak icin silmeye gerek yok: sahnedeki GameManager > Yanki Protokolu kutucugunu kaldir.
+   NE YAPIYOR: her dalgada oyuncu kaydedilir (saniyede 15 kare yer + bakis, her tetik cekisi). Sonraki dalgada o kayit mavi hologram
+      asker ("YANKI - DALGA N") olarak ayni yolu yurur ve kayittaki atis anlarinda o yone yakin, gorusu acik zombiye ates eder (oyuncunun
+      hasarinin %35'i). Yankilar birikir (5. dalgada 4 yanki). Kaybedilen deneme, ayni dalga tekrar oynaninca kirmizi "KAYIP YANKI" olur.
+      Yanki gucu jenerator canina bagli (cubuk dustukce titrer ve zayiflar). Dalga duyurusunda "YANKI PROTOKOLU" satiri, sag ustte
+      KAYIT isigi ve YANKI xN. Ana menuden yeni oyun / harita degisince kayitlar silinir.
+   AYAR: YankiProtokolu.HasarCarpani (0.35), EnFazlaYanki (4); Yanki.Kur() gorunum; shader renk / tarama / titreme.
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata; iki haritada: 2. dalga basinda yanki cikiyor, kayittaki yonde zombileri vurup
+      olduruyor (Karantina: 54 isabet, 3/3 olum), kaybedince kayip yanki saklaniyor. Bot (zayif oyuncu) Karantina: yankisiz 4. dalgada
+      kaybediyordu; yankili (%45 hasar) 1-4 temiz, 5. dalgada (boss) kaybetti, yankilar 58 olum -> hasar %35'e indirildi. ELLE OYNANMADI.
+23) once_yanki2\   (YANKI PROTOKOLU 2. surum + menude Sehir resmi) - 31.10.2026
+   Klasorde Yanki.cs, YankiProtokolu.cs, YankiHologram.shader, BombaAtici.cs, SilahTemel.cs ve harita_sehir.png'nin ONCEKI hali (22. maddenin
+   sonu). Geri almak: ayni yollara kopyala (Unity acikken de olur). Sahne dosyalarina dokunulmadi.
+   NE DEGISTI:
+    - Beden: kapsul yerine gercek insan: Warzombie asker modelinin iskeleti hologram olarak (zombi davranislari silinmis). Kemikler her
+      karede kodla poz aliyor: bacaklar yurume adimi (yana yururken yana adim), govde nisan durusu, kafa bakis yonunde, eller silahta (IK).
+    - Silah: oyundaki 4 silahin kendi modeli hologram kopya (kayitta hangi silah eldeyse o), tufek omuzda, magnum iki elle.
+    - Kayit artik sarjor degistirme ve bomba atisini da tutuyor: yanki ayni anda sarjor degistirir (silah asagi), ayni yerden ayni hizla
+      hologram bomba atar (2 sn sonra patlar: sok dalgasi + yerde 5 m halka + parcacik, gercek bombanin yarisi kadar hasar).
+    - Ates: namlu isigi, mermi izi, tepme, silahin kendi sesi (pes ve kisik). Pompali sacma + mesafeyle dusus.
+    - REZONANS: yankinin 7 m yakininda savasirsan aranizda bag cizgisi cikar, yanki 1.5 kat vurur. Uzaklasirsan biter.
+    - Jenerator (en yakin savunma noktasi) yankiya isin yansitiyor; jenerator caninin dusmesi = isin kesik kesik, yanki soluk / bozuk.
+    - Shader: asagidan yukari belirme, ust kenarda tarama cizgisi, sinyal bozulmasi (yatay dilim kaymasi), kenar parlamasi.
+      Sure bitince bedeni parcaciklara dagilip soner.
+    - Sag ustte panel: KAYIT isigi, REZONANS yazisi, her yanki icin satir (DALGA N / KAYIP) + zaman cizgisi + kalan sure.
+    - Menu: Harita Sec > SEHIR MERKEZI karti eski low-poly resim yerine oyun ici kare (yanan araba, ust gecit, otobus). Ayni dosya
+      ayni GUID, sahne degismedi.
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata; Karantina: 285 kare / 60 atis / 1 bomba / 1 sarjor kaydi, 2. dalgada asker bedeni + 4
+      silah modeli, 56 isabet, bomba patlamasi goruntude, rezonans aciliyor, kaybedince kayip yanki saklaniyor. Sehir: ayni kayit, 32 isabet,
+      hata yok. Menu paneli render edildi.
+      ELLE OYNANMADI. Test araci: _Yedek_Kod\Arac_30_10_duzen\YankiTest.cs, MenuKareCek.cs.
+24) once_yanki3\   (yanki: tek hologram, yeni beden, silah tutusu) - 31.10.2026
+   Klasorde Yanki.cs, YankiProtokolu.cs, GameManager.cs'in ONCEKI hali (23. maddenin sonu). Geri almak: ayni yollara kopyala.
+   NE DEGISTI:
+    - Yankilar artik birikmiyor: N. dalgada sadece N-1. dalganin yankisi var (3. dalgada 1. dalganinki gider, 2.'ninki oynar).
+      1. dalgayi kaybedip tekrar oynarsan onceki dalga olmadigi icin kaybedilen deneme (kirmizi) gelir; yine tek.
+      Duyuru: "YANKI PROTOKOLU: onceki halin seninle savasiyor".
+    - Beden: asker zombi modeli tamamen kalkti. Yerine basit yuzsuz manken: kure kafa + vizor bandi, kapsul govde / kol / bacak,
+      eklemlerde kure (23 parca). Eklem yerleri her karede hesaplaniyor (kemik yok), yurume / sarjor / bomba hareketleri ayni.
+    - Silah tutusu: eskiden eller silahin altinda kaliyor, kollar gogse katlaniyordu. Sebep: silah modelinin merkezi sarjor
+      yuzunden namlunun 7-10 cm altinda; her sey o merkeze gore konuyordu. Simdi namlu hatti hesaplaniyor (namluY): dipcik sag omuz
+      cebinde, namlu yanak / goz hizasinda, sag el kabzada, sol el kundakta, sag dirsek yana acik. Tabanca iki elle omuz hizasinda.
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata; Karantina + Sehir: 2. dalgada 1 yanki (23 parca manken + 4 silah), 3. dalgada
+      aktif yanki 1 (2. dalganin kaydi), eski yanki silindi; yandan cekilen karelerde eller silahta. ELLE OYNANMADI.
+      Goruntuler: _Yedek_Kod\Arac_30_10_duzen\goruntu\yanki3\.
+25) once_silah_hissi\   (Magnum / Pompali / Sniper hissi, vurus hissi, durbun hassasiyeti) - 31.10.2026
+   Klasorde 12 kod dosyasinin, 3 silah prefabinin (Assets\Prefab\Weapons) ve Assets\Resources\SesKutuphanesi.asset'in ONCEKI hali.
+   Geri almak (Unity kapaliyken): klasordeki her seyi ayni yollara kopyala, yeni_eklenen_dosyalar.txt'deki 20 dosyayi sil
+   (NisanYardimi, VurusHissi, ZamanDurdurma, VurusTepkisi kodlari + Audio\Uretilen'deki 6 ses, hepsi .meta'lariyla).
+   Keles bilerek AYNI birakildi (tepme ve ses); sadece zombiye vurus tepkisi ve isabet isareti onda da var.
+   NE DEGISTI:
+    - Ortak (Magnum / Pompali / Sniper): kamera tepmesi keles gibi "vur ve yumusak geri don" egrisi (kisa gecikmeyle toparlanir),
+      atista kisa FOV vurusu + kamera geri itilmesi, silah modeli yayla sekip oturuyor. Agir silah sesi sonraki atista kesilmiyor,
+      her atista hafif perde farki, yakin duvardan kisa yanki. Atis tamponu: hazir olmadan 0.15-0.2 sn once basilan tik kaybolmuyor
+      (duraklatma menusundeki tik sayilmaz). Sapmayi tusa basmak degil gercek yurume hizi buyutuyor.
+    - Magnum: bilekten kalkan agir atis, 6 atislik ogrenilebilir desen (once saga-yukari, sonra geri). Horoz atista duser, 0.3-0.42 sn
+      arasi kurulur ve tambur bir yuva doner (kodla, animasyonda yok) + kurulma tiki.
+    - Pompali: iki namlu sirayla (tepme yonu, ses perdesi, yatma degisir), sacmalar duzgun desende, yakinda sert itme + sendeleme,
+      uzakta zayif. Eski ekran sarsintisi kodu kaldirildi, yerine kamera vurusu.
+    - Sniper: surgu ritmi (acilir - ses - geri - kapanir - ses - kilit, kamerada kucuk tiklar). Durbunde atis golgesi ve cerceve tepmesi.
+      Mermi bir zombiyi delip arkasindakine %75 hasarla gider (duvarda durur). Sniperla oldurmede kisa zaman yavaslamasi (0.05-0.07 sn)
+      ve ekranda "21 m  KAFA  CIFTE".
+    - Durbun hassasiyeti: fare durbunde zoom oraninda yavasliyor (3.75x'te ekranda normal gorusle ayni his), cok yavas ince harekette
+      biraz daha inceliyor, nisangah zombinin ustundeyken biraz agirlasiyor (kendi kendine donmez, hizli savurusa ve yuruyen zombiyi
+      takibe karismaz). Ayarlar paneline "Durbun Hassasiyeti" satiri (varsayilan 0.85, 0.3-1.7; calisma aninda eklenir, sahne degismedi).
+      Durbun sallantisi girince biraz, 0.4 sn oturunca az, yururken fazla; SHIFT ile nefes tut (4 sn, bitince ceza, alt cubuk, ilk 3
+      giriste ipucu). Cinemachine el sallantisi durbunde 3.75 kat buyuyordu, artik zoom'a gore kucultuluyor.
+      StarterAssets fare olu bolgesi kaldirildi (cok yavas fare hareketi atiliyordu) - butun silahlarda.
+    - Vurus hissi (butun silahlar): zombi kursun yonune egilir / savrulur, kafadan vurulunca kafa geri atar, agir silahta itilip sendeler,
+      bir an donar; olurken savrulma + itme. Boss ve balkabagi dev agir (az etkilenir). Isabet isareti 4 cizgi (kafa: altin + elmas,
+      oldurme: kirmizi, dokunulmaz: gri) + ses (tik / kafa cini / oldurme toku); keleste seyrek ve kisik.
+    - HATA: kafa vurusu kapsulun ust 0.35 m'siydi; asker zombinin gercek kafasi bu dilimin altinda (2.04 / 2.20 m) -> kafaya nisan
+      govde sayiliyordu. Simdi vurulan kemik karar veriyor (kafa / goz / tepe), kemik bulunamazsa eski kural.
+   AYAR: PROJE_DUZENI.txt "SILAH HISSI". Tepme sayilari silah PREFABINDA (kod degerleri degil). Ses uretici: Arac_31_10_his\ses_uret_vurus.py,
+      prefab tepme blogu yazici: Arac_31_10_his\tepme_yaz.py.
+   DIKKAT: Oyun > UI > Yeni/Eski tasarima gec, GeriBildirimHUD.cs'i (ve GameManager.cs + SampleScene'i) _Yedek_UI'daki ESKI kopyayla
+      degistirir: yeni isabet isareti ve sesleri (ve madde 20-24) gider. Kullanma; gerekirse paneli bugunku koda tasimak gerekir.
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata (gercek projede de, ice aktarma baska dosyaya dokunmadi). Play modu iki harita:
+      keles 12 atis tirmanisi ayni (~8 derece); Magnum tepe 2.7 derece (50 ms), 0.45 sn'de oturuyor (atis araligi 0.5); Pompali 3.6;
+      Sniper 2.4. Kafa nisaninda kemik karari dogru (eski kural her seferinde govde diyordu). Durbun 9 karede 3.75x, fare carpani
+      0.186 (zombi ustunde 0.121). Delme: 160/160/160 -> 0 / 40 / 160. Zaman yavaslamasi sadece sniper oldurmede. Kod iki tur incelendi;
+      son turda 7 farkli sorun dogrulandi ve duzeltildi (duraklatma menusundeki tikin silahi ateslemesi, sarjor degisirken surgu / horoz
+      sesi, dokunulmaz zombiye kafa isareti, keleste her mermide tik, durbunden cikista gecikme, bitirici sacmada donma, hiz tahmini).
+      ELLE OYNANMADI. Denge: simulasyon oyunu belgelenenden zor gosteriyor (orta oyuncu tamamlama ~%16); bu degisiklik bunu en fazla
+      ~5 puan oynatiyor, ama oyuncu keles yerine magnumu secerse tamamlama yariya iniyor. Araclar + sonuclar: _Yedek_Kod\Arac_31_10_his\.
+26) once_arayuz_puruz\   (ayarlarda Grafik Kalitesi dugmeleri + arayuz puruzleri) - 31.10.2026
+   Klasorde 8 dosyanin ONCEKI hali (5 kod, 2 editor araci, AnaMenu.unity) + _Yedek_UI'daki iki .bat'in eski hali.
+   Geri almak (Unity kapaliyken): ayni yollara kopyala.
+   NE DEGISTI:
+    - Ayarlar > Grafik Kalitesi: "COK YUKSEK" 130 px'lik kutuya sigmiyordu, < > dugmeleri yazinin ustune biniyordu (3 sahnede, her
+      ekran oraninda). Simdi < ve > ustteki kaydiricilarin iki ucuna hizali, ad aralarinda ortada (SettingsManager.KaliteSatiriDuzenle,
+      calisma aninda; sahne degismedi). Sigmayan ad olursa kendiliginden kuculur.
+    - Savunma noktasi isaretleri (JENERATOR / ELEKTRIK KUTUSU): rozet ekran kenarina sikisinca yazi ekrandan 25-90 px tasiyordu
+      (Karantina basinda "NERATOR 5 m"). Yazi artik ekran icine kayiyor (SavunmaIsaretleri).
+    - Dalga duyurusu duraklatma / ayarlar / oyun sonu panelinin USTUNDE ciziliyordu (Karantina'da ayarlar basliginin ustunde
+      "Suru yaklasiyor ..."). Panel acikken duyuru gizli, kapaninca kalan suresi kadar devam ediyor (GeriBildirimHUD).
+    - Kaybedince ustte dev "EN IYI: DALGA 5" duyurusu cikiyordu: harfler noktasizdi ve genis ekranda (21:9) panelin ustune biniyordu.
+      Artik panelde ucuncu satir "EN IYI DALGA  5" (panel bir satir uzuyor, ust kenar yerinde).
+    - Turkce harf: boss duyurulari "CELLAT GELDI / YENILDI / SAVUNMAYI EZDI" -> GELDİ / YENİLDİ / EZDİ.
+    - Nasil Oynanir: "Kutu al (ustune yurumek de olur)" kutusundan 28 px tasiyordu -> "Kutu al (ya da ustune yuru)";
+      SHIFT satiri "Kos (durbunde: nefes tut)" (yeni nefes tutma ozelligi menude yazmiyordu). AnaMenu.unity'de iki yazi + OyunMenuKurulumu.
+    - Oyun > UI > Eski/Yeni tasarim gecisi ve _Yedek_UI\*.bat: yedekler projeden eski oldugu icin sonraki her seyi sessizce siliyordu.
+      Arac artik projedeki dosya yedekten yeniyse uyarir (varsayilan Vazgec); .bat'lar "E" yazmadan kopyalamaz.
+   DOGRULAMA (kopyada, ses kapali): yeni arac UiTarama.cs (kopyada) 3 sahnede butun panelleri (HUD, duraklatma, ayarlar, kaybettin,
+      kazandin, menu: ana / harita / ayarlar / nasil / yukleme) 4 ekran oraninda (1920x1080, 1920x1200, 1280x1024, 2560x1080) cizip
+      yazi-dugme / yazi-yazi / dugme-dugme cakismasi, kutudan ve ekrandan tasma olcuyor: once 56 bulgu, sonra 0. Derleme 0 hata.
+      ELLE OYNANMADI. Goruntuler + arac: _Yedek_Kod\Arac_31_10_his\arayuz\.
+27) once_denge_dev\   (4-5. dalga duvari: dev sizintisi + son dalga) - 31.10.2026
+   Klasorde DengeKurulum.cs, Stage_5.asset, Pumpkinhulk prefabi, Denge_Tablosu.txt'in ONCEKI hali. Geri almak: Unity kapaliyken ayni
+   yollara kopyala (ya da DengeKurulum.cs'i geri koyup Oyun > Denge > Uygula).
+   NEDEN: madde 19-20'den sonra (kit %15-20, kismi onarim, dev tek bombada olmez) hic olcum yapilmamisti. Simulasyon (yanki dahil,
+   oyun basina 300 deneme) orta oyuncunun oyunu bitirme oranini %31, 5. dalgayi ilk denemede gecmeyi %0 buldu (iyi oyuncu %6);
+   hedef "orta-zor, bitirilebilir ama kolay degil" idi. En buyuk sebep: savunmaya ulasan dev cubugun %30-33'unu goturuyordu.
+   NE DEGISTI (sadece iki sayi, senin isteklerin aynen duruyor: dev yine tek bombada olmez, kit %15-20, kismi onarim, mermi uzakta):
+    - Balkabagi dev savunmaya ulasirsa %25 yerine %15 (dalga carpaniyla 4. dalgada %18, 5.'de %19.5).
+    - 5. dalgada (boss dalgasi) 3 yerine 2 dev (28 zombi + CELLAT).
+   SONUC (simulasyon, Karantina, dalga basina en fazla 3 deneme): oyunu bitirme zayif %1 -> %30, orta %31 -> %89, iyi %81 -> %100;
+      5. dalga ilk denemede orta %0 -> %11, iyi %6 -> %50. Digerleri de denendi: sadece dev %15 -> orta %72; Zorluk 0.9 -> orta %58.
+   AYAR: daha zor istersen DengeKurulum.cs > Zombiler (Pumpkinhulk hasar 0.15) ya da Asamalar 5. satir adet (son sayi = dev) -> Oyun > Denge
+      > Uygula. Genel zorluk: DengeKurulum.Zorluk (1.0).
+   DOGRULAMA: Denge > Uygula kopyada calistirildi; Stage_5 / dev prefabi / tablo degisti. Silah prefablari ve iki sahne de yeniden
+      kaydedildi ama sadece kodda zaten olan alanlar ayni degerle yazildi -> AKTARILMADI (oyunu degistirmiyor). Gercek projede derleme
+      0 hata. Oyun ici bot (DengeTest, orta, 3+3 kosu) degisiklikten once de sonra da 4-5. dalgada kaybetti; ama ayni tohumla iki kosu bile
+      farkli sonuc veriyor (1. dalga 174 / 144 sn) ve bot her dalgada keles mermisini bitiriyor -> bu farki olcmeye yetmiyor, karar
+      simulasyondan. ELLE OYNANMADI. Simulator (31.10 kurallari + yanki modeli) ve sonuclar: _Yedek_Kod\Arac_31_10_his\denge\.
+28) once_giris_sahnesi\   (oyun basinda kisa sinematik: zombiler guc kaynagina yuruyor) - 01.11.2026
+   Klasorde 2 dosyanin ONCEKI hali: GameManager.cs, GeceGunduzSistemi.cs (-> Assets\Script\). Ayrica YENI dosyalar eklendi, geri almak
+   icin sil (liste: yeni_eklenen_dosyalar.txt):
+      Assets\Script\Giris\  GirisSahnesi.cs, GirisAktor.cs, GirisArayuzu.cs, GirisPlani.cs (+ .meta, + Script\Giris.meta)
+      Assets\Resources\Giris\giris_muzik.wav (+ .meta, + Resources\Giris.meta)
+   Sahne dosyalarina DOKUNULMADI: her sey calisma aninda kuruluyor (SampleScene / KarantinaSokagi'ni elle degistirsen de bozulmaz).
+   NE VAR (kisa video, ~22 sn, iki haritada da; Karantina'da jeneratorler, Sehir'de elektrik kutusu):
+    - Oyun menuden baslayinca kamera sinema moduna geciyor: HUD ve silah gizli, ust/alt sinema seritleri, oyuncu hareket edemez,
+      gece-gunduz saati durur, mermi / kit / bomba kutulari bekler. Cekimler: 1) savunma noktasi + arkasindan gelen sokak (odak kayiyor;
+      "SAVUNMA NOKTASI / JENERATOR") 2) bir polis zombiyi yandan takip (sol altta yer + saat) 3) telefoto kalabalik, dev de var
+      ("ONLAR GELIYOR.") 4) ciglik atan kiz zombi (oyunun kendi Scream animasyonu + sesi), kalabalik kosmaya basliyor 5) savunma
+      noktasina vuruslar: gercek SavunmaNoktasi.Vuruldu (kivilcim, kirmizi lamba, ses) + titrek turuncu isik + kamera titremesi ->
+      sicak beyaz patlama, siyaha sert kesme, "PROTECT THE ZONE" basligi (menudeki yazi / renk) -> siyahtan oyuncu kamerasina gecis
+      (oyuncunun gozu, silah geri geliyor, seritler cekiliyor), sonra her zamanki "SAVUNMA NOKTALARINI KORU / DALGA 1" duyurusu.
+    - Gorunum: kod ile gecici renk / tane / vinyet / alan derinligi (Volume) + kameranin arkasindan yumusak dolgu isigi; bitince hepsi siliniyor.
+    - Zombiler gercek prefablar ama Dusman / ajan / carpistirici sokulmus (sadece animasyon, ZeminOturtma ve kendi sesleri); yol NavMesh'ten
+      (GirisSahnesi.Yol), kendi kodumuzla takip ediliyor, zombi yapay zekasi ve dalga sayaclari etkilenmiyor. Ilk dalga girisin BITISINDEN
+      2 sn sonra basliyor; kaybedince panelde gorunen SURE girisi saymiyor.
+    - ATLAMAK: bosluk / enter / esc / fare tiki (1. saniyeden sonra); siyaha kisa gecip oyun basliyor. TEKRAR OYNA'da giris oynamaz;
+      menuden (ANA MENU -> harita) her yeni oyunda bir kez oynar (GameManager.YeniOyunHazirla -> GirisSahnesi.Sifirla).
+    - Kapatmak icin: sahnedeki GameManager > "Giris Sahnesi" isaretini kaldir.
+   NEREDEN DEGISIR: cekimler, yazilar, zombi dizilimi, zamanlar: Assets\Script\Giris\GirisPlani.cs (harita basina bir plan; kamera konumu
+      dunya koordinati, her cekimin bas / son saniyesi; 'takip' = bir zombinin basina bak). Gorunum: GirisSahnesi.EfektKur. Yazilar /
+      seritler / baslik: GirisArayuzu.cs. Muzik zamanlari plana bagli (cekim gecisleri 4.4 / 8.0 / 12.0 / 15.4, cigliik 12.3, kosma 13.6,
+      siyaha kesme 19.2): zamani degistirirsen _Yedek_Kod\Arac_01_11_giris\python\giris_muzik.py'deki T_* sabitlerini de ayni yap ve yeniden
+      uret (numpy, ~15 sn). Yeni harita eklersen GirisPlani.Var / Al'a bir plan ekle; plani olmayan haritada giris oynamaz.
+   TUZAKLAR (ogrenildi): (1) HUD tuvalini enabled=false yapmak, tuvale .canvas ile bakan kodlari bozuyor (Graphic.canvas bos doner; NRE yagdi)
+      -> CanvasGroup alfa 0. (2) CiglikliKosucu / BossZombi [RequireComponent(Dusman)]: once onlar silinmeli. (3) Zombi klip eventleri
+      (SaldiriVurusu, CiglikBitti) alicisiz uyari veriyor -> GirisAktor'da bos alici. (4) Bakis noktasini iki uzak nokta arasinda dogrusal
+      karistirmak kamera yakin noktadan gecerken savuruyor -> yon (Slerp) karistiriliyor. (5) Kutu dogurucularin Start'i giris bitene kadar
+      GameManager.Awake'te enabled=false ile erteleniyor (silahlar GameObject.Find ile buldugu icin objeyi kapatma). (6) Silah gorselleri
+      SilahTemel.Start'ta tekrar aciliyor -> her karede kapatiliyor, devirde SilahaGec ile geri. (7) Skip siyah kartta basilirsa kararma
+      sifirdan baslayip sahneyi bir an gosteriyordu -> 'kartta' bayragi. (8) Bu makinede scipy yok: ses betikleri numpy-only olmali.
+   DOGRULAMA (kopyada, ses kapali): iki haritada tum akis Play modunda 30 fps sabit adimla kare kare alindi (GirisTest.cs / GirisKare.cs):
+      0 hata / 0 uyari; devirden sonra kamera = oyuncu kamerasi (konum / odak / sensor ayni), silah, HUD, saat, kutu dogurucular geri;
+      ilk dalga devirden 2 sn sonra basliyor; atlama (3. sn ve siyah kartta) ve TEKRAR OYNA (giris tekrar oynamiyor) denendi; 4 ekran
+      orani (16:9, 16:10, 5:4, 21:9) arayuz kontrolu (5:4'te baslik tasiyordu -> sigdiriliyor). Muzik: spektrum + seviye olculdu
+      (yatak tepesi -14..-3 dB, ortalama -28..-15 dB; darbe tepesi -1 dB, ortalama -12 dB); ses CALINMADI. Gercek projede derleme 0 hata.
+      ELLE OYNANMADI / DINLENMEDI. Araclar + goruntuler: _Yedek_Kod\Arac_01_11_giris\.
+29) once_yanki_anlatimi\   (yanki protokolu / klon oyuncuya anlatiliyor) - 01.11.2026
+   Klasorde 4 dosyanin ONCEKI hali: GameManager.cs, AnaMenu.cs (-> Assets\Script\), YankiProtokolu.cs, Yanki.cs (-> Assets\Script\Yanki\).
+   YENI (sil): Assets\Script\Yanki\YankiAnlatimi.cs, YankiMenuSayfasi.cs (+ .meta). Sahne degismedi, hepsi calisma aninda kuruluyor.
+   NE VAR:
+    - Oyun icinde kisa kartlar: sag ustte, KAYIT panelinin altinda. Oyunu durdurmaz, dalga duyurusu bitince cikar, 10-14 sn kalir,
+      duraklatinca gizlenir. 1. dalga basinda "BU DALGA KAYDEDILIYOR"; ilk mavi klon cikinca "KLONUN SAHADA" (gucu %35, 7 m'de REZONANS
+      %50, savunma dusunce zayiflar, kalan sure sag ustte); ilk dalgada kaybedip tekrar oynayinca "KAYIP YANKI" (kirmizi). Her kart oyun
+      basina bir kez (TEKRAR OYNA'da tekrar cikmaz) ve sadece ilk 3 oyunda (PlayerPrefs "YankiAnlatimi" sayaci; anahtari silersen
+      yeniden 3 oyun cikar; sayi YankiAnlatimi.AzamiOyun).
+    - Ana menu > NASIL OYNANIR: GERI'nin yaninda "YANKI PROTOKOLU" dugmesi; ikinci sayfada mekanigin tamami (7 madde, ipucu, renkler),
+      "KONTROLLER" ile geri. Menu her acildiginda ilk sayfadan.
+    - Yukleme ekranindaki ipucu her seferinde iki ipucundan biri (biri klon).
+    - Duzeltme: yanki oyuncunun durdugu yerde dogunca "REZONANS / YANKI - DALGA n" yazisi kameranin icinde dev harflerle gorunuyordu;
+      yazi 2-4 m'de soluyor (Yanki.cs).
+   METINLER: kartlar YankiAnlatimi.cs, menu sayfasi YankiMenuSayfasi.cs, yukleme ipuclari AnaMenu.Ipuclari. Sayilar (%35 / 7 m / %50)
+      koddan geliyor: YankiProtokolu.HasarCarpani / RezonansMesafesi / RezonansCarpani. Bunlari degistirirsen metinleri de duzelt.
+   DOGRULAMA (kopyada, ses kapali): iki haritada; giris atlandi -> 1. dalga KAYIT karti (duyurudan sonra, 12 sn) -> 1. dalgada kaybetme ->
+      TEKRAR OYNA -> kirmizi yanki + KAYIP karti -> 2. dalgaya gecis -> mavi klon + KLON karti. Oyun sonu panelinde kart gizli, tasan yazi
+      yok. Menu sayfasi 16:9 / 21:9 / 5:4 cizildi, tasma yok. Gercek projede derleme 0 hata. ELLE OYNANMADI.
+      Test araci: _Yedek_Kod\Arac_01_11_giris\editor\YankiAnlatimTest.cs (testin PlayerPrefs sayacini sonunda siler).

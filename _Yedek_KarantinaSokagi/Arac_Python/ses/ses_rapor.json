@@ -1,0 +1,538 @@
+{
+ "ruzgar_gunduz": {
+  "klasor": "Ses",
+  "sure": 42.0,
+  "kanal": 2,
+  "tepe_db": -11.5,
+  "rms_db": -26.2,
+  "aciklama": "Gunduz ruzgari (stereo dongu, esinti + yaprak hisirtisi)"
+ },
+ "ruzgar_gece": {
+  "klasor": "Ses",
+  "sure": 42.0,
+  "kanal": 2,
+  "tepe_db": -13.4,
+  "rms_db": -28.6,
+  "aciklama": "Gece ruzgari (daha koyu, ugultulu, kablo isligi)"
+ },
+ "gece_bocekleri": {
+  "klasor": "Ses",
+  "sure": 30.0,
+  "kanal": 2,
+  "tepe_db": -4.7,
+  "rms_db": -27.0,
+  "aciklama": "Gece cirkir bocekleri (stereo dongu)"
+ },
+ "ates_citirti": {
+  "klasor": "Ses",
+  "sure": 12.0,
+  "kanal": 1,
+  "tepe_db": -4.9,
+  "rms_db": -25.1,
+  "aciklama": "Varil atesi citirtisi (3B dongu)"
+ },
+ "lamba_vizilti": {
+  "klasor": "Ses",
+  "sure": 3.0,
+  "kanal": 1,
+  "tepe_db": -13.8,
+  "rms_db": -24.0,
+  "aciklama": "Sokak lambasi elektrik vizirtisi (3B dongu)"
+ },
+ "garaj_ortam": {
+  "klasor": "Ses",
+  "sure": 16.0,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -28.3,
+  "aciklama": "Garaj ici damlama + beton yanki + oda ugultusu (3B dongu)"
+ },
+ "lamba_cizirti_1": {
+  "klasor": "Ses",
+  "sure": 0.32,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -25.7,
+  "aciklama": "Titrek lamba cizirtisi"
+ },
+ "lamba_cizirti_2": {
+  "klasor": "Ses",
+  "sure": 0.32,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -23.6,
+  "aciklama": "Titrek lamba cizirtisi"
+ },
+ "uzak_gok_gurultusu_1": {
+  "klasor": "Ses",
+  "sure": 12.2,
+  "kanal": 1,
+  "tepe_db": -7.9,
+  "rms_db": -23.2,
+  "aciklama": "Uzak gok gurultusu"
+ },
+ "uzak_gok_gurultusu_2": {
+  "klasor": "Ses",
+  "sure": 11.2,
+  "kanal": 1,
+  "tepe_db": -8.0,
+  "rms_db": -24.7,
+  "aciklama": "Uzak gok gurultusu"
+ },
+ "uzak_gok_gurultusu_3": {
+  "klasor": "Ses",
+  "sure": 13.2,
+  "kanal": 1,
+  "tepe_db": -6.2,
+  "rms_db": -23.1,
+  "aciklama": "Uzak gok gurultusu"
+ },
+ "uzak_siren_1": {
+  "klasor": "Ses",
+  "sure": 14.2,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -21.4,
+  "aciklama": "Uzak ambulans/polis sireni (uzun)"
+ },
+ "uzak_siren_2": {
+  "klasor": "Ses",
+  "sure": 14.2,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -21.1,
+  "aciklama": "Uzak polis sireni (kisa yelp)"
+ },
+ "uzak_inleme_1": {
+  "klasor": "Ses",
+  "sure": 5.6,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -23.3,
+  "aciklama": "Uzak zombi inlemesi (formant sentezi)"
+ },
+ "uzak_inleme_2": {
+  "klasor": "Ses",
+  "sure": 5.2,
+  "kanal": 1,
+  "tepe_db": -4.1,
+  "rms_db": -22.8,
+  "aciklama": "Uzak zombi inlemesi (formant sentezi)"
+ },
+ "uzak_inleme_3": {
+  "klasor": "Ses",
+  "sure": 6.0,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -22.4,
+  "aciklama": "Uzak zombi inlemesi (formant sentezi)"
+ },
+ "uzak_inleme_4": {
+  "klasor": "Ses",
+  "sure": 4.8,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -23.3,
+  "aciklama": "Uzak zombi inlemesi (formant sentezi)"
+ },
+ "metal_gicirti_1": {
+  "klasor": "Ses",
+  "sure": 3.8,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -24.0,
+  "aciklama": "Ruzgarda gicirdayan metal (tabela/kapi)"
+ },
+ "metal_gicirti_2": {
+  "klasor": "Ses",
+  "sure": 3.8,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -24.6,
+  "aciklama": "Ruzgarda gicirdayan metal (tabela/kapi)"
+ },
+ "uzak_silah_1": {
+  "klasor": "Ses",
+  "sure": 8.2,
+  "kanal": 1,
+  "tepe_db": -6.5,
+  "rms_db": -23.9,
+  "aciklama": "Uzak otomatik silah sesi"
+ },
+ "uzak_silah_2": {
+  "klasor": "Ses",
+  "sure": 8.2,
+  "kanal": 1,
+  "tepe_db": -6.2,
+  "rms_db": -25.1,
+  "aciklama": "Uzak otomatik silah sesi"
+ },
+ "uzak_silah_3": {
+  "klasor": "Ses",
+  "sure": 8.2,
+  "kanal": 1,
+  "tepe_db": -6.2,
+  "rms_db": -26.5,
+  "aciklama": "Uzak tek atislar"
+ },
+ "telsiz_1": {
+  "klasor": "Ses",
+  "sure": 2.57,
+  "kanal": 1,
+  "tepe_db": -5.0,
+  "rms_db": -17.5,
+  "aciklama": "Kontrol noktasi telsizi (anlasilmaz konusma + squelch)"
+ },
+ "telsiz_2": {
+  "klasor": "Ses",
+  "sure": 2.65,
+  "kanal": 1,
+  "tepe_db": -5.0,
+  "rms_db": -16.4,
+  "aciklama": "Kontrol noktasi telsizi (anlasilmaz konusma + squelch)"
+ },
+ "telsiz_3": {
+  "klasor": "Ses",
+  "sure": 2.42,
+  "kanal": 1,
+  "tepe_db": -5.0,
+  "rms_db": -16.6,
+  "aciklama": "Kontrol noktasi telsizi (anlasilmaz konusma + squelch)"
+ },
+ "telsiz_4": {
+  "klasor": "Ses",
+  "sure": 1.73,
+  "kanal": 1,
+  "tepe_db": -5.0,
+  "rms_db": -17.0,
+  "aciklama": "Kontrol noktasi telsizi (anlasilmaz konusma + squelch)"
+ },
+ "uzak_helikopter": {
+  "klasor": "Ses",
+  "sure": 19.2,
+  "kanal": 1,
+  "tepe_db": -8.0,
+  "rms_db": -23.6,
+  "aciklama": "Uzaktan gecen helikopter"
+ },
+ "bomba_patlama_1": {
+  "klasor": "Uretilen",
+  "sure": 5.8,
+  "kanal": 1,
+  "tepe_db": -1.0,
+  "rms_db": -18.1,
+  "aciklama": "El bombasi patlamasi"
+ },
+ "bomba_patlama_2": {
+  "klasor": "Uretilen",
+  "sure": 5.8,
+  "kanal": 1,
+  "tepe_db": -1.0,
+  "rms_db": -18.5,
+  "aciklama": "El bombasi patlamasi"
+ },
+ "isabet_beton_1": {
+  "klasor": "Uretilen",
+  "sure": 0.75,
+  "kanal": 1,
+  "tepe_db": -2.4,
+  "rms_db": -28.5,
+  "aciklama": "Mermi beton/asfalt isabeti"
+ },
+ "isabet_beton_2": {
+  "klasor": "Uretilen",
+  "sure": 0.75,
+  "kanal": 1,
+  "tepe_db": -2.1,
+  "rms_db": -29.7,
+  "aciklama": "Mermi beton/asfalt isabeti"
+ },
+ "isabet_beton_3": {
+  "klasor": "Uretilen",
+  "sure": 0.75,
+  "kanal": 1,
+  "tepe_db": -2.0,
+  "rms_db": -30.8,
+  "aciklama": "Mermi beton/asfalt isabeti"
+ },
+ "isabet_beton_4": {
+  "klasor": "Uretilen",
+  "sure": 0.75,
+  "kanal": 1,
+  "tepe_db": -2.1,
+  "rms_db": -29.0,
+  "aciklama": "Mermi beton/asfalt isabeti"
+ },
+ "isabet_metal_1": {
+  "klasor": "Uretilen",
+  "sure": 1.35,
+  "kanal": 1,
+  "tepe_db": -3.0,
+  "rms_db": -23.2,
+  "aciklama": "Mermi metal isabeti"
+ },
+ "isabet_metal_2": {
+  "klasor": "Uretilen",
+  "sure": 1.35,
+  "kanal": 1,
+  "tepe_db": -3.1,
+  "rms_db": -23.9,
+  "aciklama": "Mermi metal isabeti"
+ },
+ "isabet_metal_3": {
+  "klasor": "Uretilen",
+  "sure": 1.35,
+  "kanal": 1,
+  "tepe_db": -3.0,
+  "rms_db": -25.2,
+  "aciklama": "Mermi metal isabeti"
+ },
+ "isabet_ahsap_1": {
+  "klasor": "Uretilen",
+  "sure": 0.35,
+  "kanal": 1,
+  "tepe_db": -2.5,
+  "rms_db": -21.8,
+  "aciklama": "Mermi ahsap isabeti"
+ },
+ "isabet_ahsap_2": {
+  "klasor": "Uretilen",
+  "sure": 0.35,
+  "kanal": 1,
+  "tepe_db": -2.5,
+  "rms_db": -21.8,
+  "aciklama": "Mermi ahsap isabeti"
+ },
+ "isabet_et_1": {
+  "klasor": "Uretilen",
+  "sure": 0.3,
+  "kanal": 1,
+  "tepe_db": -3.1,
+  "rms_db": -18.7,
+  "aciklama": "Mermi zombi isabeti"
+ },
+ "isabet_et_2": {
+  "klasor": "Uretilen",
+  "sure": 0.3,
+  "kanal": 1,
+  "tepe_db": -2.0,
+  "rms_db": -20.7,
+  "aciklama": "Mermi zombi isabeti"
+ },
+ "isabet_et_3": {
+  "klasor": "Uretilen",
+  "sure": 0.3,
+  "kanal": 1,
+  "tepe_db": -3.6,
+  "rms_db": -21.0,
+  "aciklama": "Mermi zombi isabeti"
+ },
+ "sekme_1": {
+  "klasor": "Uretilen",
+  "sure": 2.15,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -24.2,
+  "aciklama": "Mermi sekmesi"
+ },
+ "sekme_2": {
+  "klasor": "Uretilen",
+  "sure": 2.15,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -23.5,
+  "aciklama": "Mermi sekmesi"
+ },
+ "sekme_3": {
+  "klasor": "Uretilen",
+  "sure": 2.15,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -23.2,
+  "aciklama": "Mermi sekmesi"
+ },
+ "jenerator_vurus_1": {
+  "klasor": "Uretilen",
+  "sure": 3.8,
+  "kanal": 1,
+  "tepe_db": -1.6,
+  "rms_db": -19.7,
+  "aciklama": "Zombi jeneratore vuruyor (metal govde)"
+ },
+ "jenerator_vurus_2": {
+  "klasor": "Uretilen",
+  "sure": 3.8,
+  "kanal": 1,
+  "tepe_db": -1.5,
+  "rms_db": -18.4,
+  "aciklama": "Zombi jeneratore vuruyor (metal govde)"
+ },
+ "jenerator_vurus_3": {
+  "klasor": "Uretilen",
+  "sure": 3.8,
+  "kanal": 1,
+  "tepe_db": -1.5,
+  "rms_db": -18.9,
+  "aciklama": "Zombi jeneratore vuruyor (metal govde)"
+ },
+ "elektrik_carpma_1": {
+  "klasor": "Uretilen",
+  "sure": 0.56,
+  "kanal": 1,
+  "tepe_db": -1.5,
+  "rms_db": -28.3,
+  "aciklama": "Elektrik ark/carpma"
+ },
+ "elektrik_carpma_2": {
+  "klasor": "Uretilen",
+  "sure": 0.61,
+  "kanal": 1,
+  "tepe_db": -1.5,
+  "rms_db": -28.4,
+  "aciklama": "Elektrik ark/carpma"
+ },
+ "elektrik_carpma_3": {
+  "klasor": "Uretilen",
+  "sure": 0.78,
+  "kanal": 1,
+  "tepe_db": -1.5,
+  "rms_db": -30.4,
+  "aciklama": "Elektrik ark/carpma"
+ },
+ "savunma_alarmi": {
+  "klasor": "Uretilen",
+  "sure": 1.0,
+  "kanal": 1,
+  "tepe_db": -4.0,
+  "rms_db": -13.3,
+  "aciklama": "Savunma kritik alarmi (1 sn dongu)"
+ },
+ "dalga_sireni": {
+  "klasor": "Uretilen",
+  "sure": 9.0,
+  "kanal": 1,
+  "tepe_db": -3.0,
+  "rms_db": -16.4,
+  "aciklama": "Dalga basi hava saldirisi sireni (uzak, iki siren)"
+ },
+ "boss_geliyor": {
+  "klasor": "Uretilen",
+  "sure": 8.2,
+  "kanal": 1,
+  "tepe_db": -1.0,
+  "rms_db": -15.1,
+  "aciklama": "Boss giris vurgusu"
+ },
+ "dalga_temizlendi": {
+  "klasor": "Uretilen",
+  "sure": 4.8,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -19.2,
+  "aciklama": "Dalga temizlendi (sakin ton)"
+ },
+ "carpma_metal_1": {
+  "klasor": "Uretilen",
+  "sure": 4.2,
+  "kanal": 1,
+  "tepe_db": -2.5,
+  "rms_db": -23.0,
+  "aciklama": "Varil/cop kutusu carpmasi"
+ },
+ "carpma_metal_2": {
+  "klasor": "Uretilen",
+  "sure": 4.2,
+  "kanal": 1,
+  "tepe_db": -2.4,
+  "rms_db": -22.8,
+  "aciklama": "Varil/cop kutusu carpmasi"
+ },
+ "carpma_metal_3": {
+  "klasor": "Uretilen",
+  "sure": 4.2,
+  "kanal": 1,
+  "tepe_db": -2.0,
+  "rms_db": -21.2,
+  "aciklama": "Varil/cop kutusu carpmasi"
+ },
+ "carpma_plastik_1": {
+  "klasor": "Uretilen",
+  "sure": 0.8,
+  "kanal": 1,
+  "tepe_db": -2.4,
+  "rms_db": -23.2,
+  "aciklama": "Plastik kutu carpmasi"
+ },
+ "carpma_plastik_2": {
+  "klasor": "Uretilen",
+  "sure": 0.8,
+  "kanal": 1,
+  "tepe_db": -3.2,
+  "rms_db": -23.6,
+  "aciklama": "Plastik kutu carpmasi"
+ },
+ "carpma_ahsap_1": {
+  "klasor": "Uretilen",
+  "sure": 0.9,
+  "kanal": 1,
+  "tepe_db": -2.1,
+  "rms_db": -26.5,
+  "aciklama": "Ahsap sandik carpmasi"
+ },
+ "carpma_ahsap_2": {
+  "klasor": "Uretilen",
+  "sure": 0.9,
+  "kanal": 1,
+  "tepe_db": -2.3,
+  "rms_db": -24.7,
+  "aciklama": "Ahsap sandik carpmasi"
+ },
+ "carpma_karton_1": {
+  "klasor": "Uretilen",
+  "sure": 0.4,
+  "kanal": 1,
+  "tepe_db": -2.3,
+  "rms_db": -20.7,
+  "aciklama": "Karton kutu carpmasi"
+ },
+ "carpma_karton_2": {
+  "klasor": "Uretilen",
+  "sure": 0.4,
+  "kanal": 1,
+  "tepe_db": -2.0,
+  "rms_db": -20.9,
+  "aciklama": "Karton kutu carpmasi"
+ },
+ "fener_ac": {
+  "klasor": "Uretilen",
+  "sure": 0.09,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -28.0,
+  "aciklama": "El feneri acma tiki"
+ },
+ "fener_kapa": {
+  "klasor": "Uretilen",
+  "sure": 0.09,
+  "kanal": 1,
+  "tepe_db": -6.0,
+  "rms_db": -32.3,
+  "aciklama": "El feneri kapama tiki"
+ },
+ "jenerator_ugultu": {
+  "klasor": "Uretilen",
+  "sure": 4.0,
+  "kanal": 1,
+  "tepe_db": -7.3,
+  "rms_db": -18.4,
+  "aciklama": "Dizel jenerator rolanti (3B dongu, 4 sn)"
+ },
+ "elektrik_kutusu_ugultu": {
+  "klasor": "Uretilen",
+  "sure": 3.0,
+  "kanal": 1,
+  "tepe_db": -15.4,
+  "rms_db": -24.2,
+  "aciklama": "Elektrik kutusu ugultusu (3B dongu)"
+ }
+}

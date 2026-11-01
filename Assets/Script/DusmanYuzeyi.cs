@@ -1,15 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Mermi zombinin GORUNEN govdesinde hangi noktaya isabet etti, onu bulur.
-//
-// Zombilerin tek carpistiricisi kapsul seklindeki CharacterController. Physics.Raycast bu
-// yuzden kapsulun yuzeyini veriyor; govde kapsulden birkac on cm iceride kaldigi icin kan
-// efekti havada, zombinin disinda olusuyordu (ve zombi yururken yerinde kaliyordu).
-// Burada ayni isabeti SkinnedMeshRenderer'in ucgenleri uzerinde yapiyoruz ve efektin
-// baglanacagi en yakin KEMIGI de donduruyoruz, boylece kan govdeyle birlikte hareket eder.
-//
-// Bu bilesen, ilk isabette zombiye kendiliginden eklenir (prefab'a elle eklemek gerekmez).
+// mermi zombinin kapsülüne değil görünen gövdesine gelsin diye
 public class DusmanYuzeyi : MonoBehaviour
 {
     class Parca
@@ -18,10 +10,10 @@ public class DusmanYuzeyi : MonoBehaviour
         public Mesh bake;
         public int[] ucgenler;
         public readonly List<Vector3> noktalar = new List<Vector3>();
-        public bool olcekliMi;          // BakeMesh ciktisi transform olcegini iceriyor mu (bir kere olculur)
+        public bool olcekliMi;
         public bool olculdu;
         public int sonKare = -1;
-        public Matrix4x4 dunyaYerel;    // dunya -> bake uzayi (kare basina bir kere)
+        public Matrix4x4 dunyaYerel;
         public Matrix4x4 yerelDunya;
     }
 
@@ -50,8 +42,6 @@ public class DusmanYuzeyi : MonoBehaviour
         }
     }
 
-    // baslangic/yon: merminin kameradan cikis noktasi ve yonu. enAz/enCok: kapsul isabetine gore
-    // aranacak mesafe araligi (metre). Basarisizsa false doner; cagiran kapsul isabetine duser.
     public static bool Bul(GameObject zombi, Vector3 baslangic, Vector3 yon, float enAz, float enCok,
                            out Vector3 nokta, out Vector3 normal, out Transform kemik)
     {
@@ -116,14 +106,14 @@ public class DusmanYuzeyi : MonoBehaviour
 
         nokta = baslangic + yon * enIyi;
         normal = enIyiParca.yerelDunya.MultiplyVector(enIyiNormalYerel).normalized;
-        if (Vector3.Dot(normal, yon) > 0f) normal = -normal;   // isik yonune (disari) bak
+        if (Vector3.Dot(normal, yon) > 0f) normal = -normal;
         if (normal.sqrMagnitude < 0.5f) normal = -yon;
 
         kemik = EnYakinKemik(enIyiParca.renderer, nokta);
         return true;
     }
 
-    // Zombi kare basina bir kere "pisirilir"; pompali gibi ayni karede coklu isabette tekrar etmez.
+    // karede bir kez hesapla, pompalıda 6 kere yapmasın
     static void Guncelle(Parca p)
     {
         Transform tr = p.renderer.transform;
@@ -136,8 +126,6 @@ public class DusmanYuzeyi : MonoBehaviour
             if (p.ucgenler == null) p.ucgenler = p.bake.triangles;
             if (!p.olculdu)
             {
-                // BakeMesh ciktisinin transform olcegini icerip icermedigi surume gore degisebiliyor.
-                // Iki olasiligi de dunya sinirlariyla kiyaslayip dogrusunu bir kere seciyoruz.
                 p.bake.RecalculateBounds();
                 Matrix4x4 olcekli = tr.localToWorldMatrix;
                 Matrix4x4 olceksiz = Matrix4x4.TRS(tr.position, tr.rotation, Vector3.one);
@@ -189,7 +177,6 @@ public class DusmanYuzeyi : MonoBehaviour
         return en;
     }
 
-    // Moller-Trumbore. Ucgenin iki yuzunu da sayar (zombi govdesi icten de vurulabilir).
     static bool UcgenKesisimi(Vector3 o, Vector3 d, Vector3 a, Vector3 b, Vector3 c, out float t)
     {
         t = 0f;

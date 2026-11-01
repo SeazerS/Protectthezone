@@ -1,0 +1,1567 @@
+{
+ "modeller": [
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/modular_urban_apartments_facade",
+   "malzemeler": [
+    {
+     "base": "modular_urban_apartments_facade_objects_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "modular_urban_apartments_facade_objects_nor_gl_2k.jpg",
+     "mask": "modular_urban_apartments_facade_objects_ms_m100_r100.png",
+     "ad": "modular_urban_apartments_facade_objects",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_urban_apartments_facade_objects"
+    },
+    {
+     "base": "modular_urban_apartments_facade_objects_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "modular_urban_apartments_facade_objects_nor_gl_2k.jpg",
+     "mask": "modular_urban_apartments_facade_objects_ms_m100_r100.png",
+     "ad": "modular_urban_apartments_facade_glass",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_urban_apartments_facade_objects"
+    },
+    {
+     "base": "modular_urban_apartments_facade_trim_01_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "modular_urban_apartments_facade_trim_01_nor_gl_2k.jpg",
+     "mask": "modular_urban_apartments_facade_trim_01_ms_m0_r100.png",
+     "ad": "modular_urban_apartments_facade_trim_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_urban_apartments_facade_trim_01"
+    },
+    {
+     "base": "modular_urban_apartments_facade_trim_02_diff_2k.jpg",
+     "normal": "modular_urban_apartments_facade_trim_02_nor_gl_2k.jpg",
+     "mask": "modular_urban_apartments_facade_trim_02_ms_m0_r100.png",
+     "ad": "modular_urban_apartments_facade_trim_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_urban_apartments_facade_trim_02"
+    },
+    {
+     "base": "modular_urban_apartments_facade_plaster_diff_2k.jpg",
+     "normal": "modular_urban_apartments_facade_plaster_nor_gl_2k.jpg",
+     "mask": "modular_urban_apartments_facade_plaster_ms_m0_r100.png",
+     "ad": "modular_urban_apartments_facade_plaster",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_urban_apartments_facade_plaster"
+    }
+   ],
+   "ucgen": 270045,
+   "ad": "modular_urban_apartments_facade"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/modular_factory_facade/modular_factory_facade.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/modular_factory_facade",
+   "malzemeler": [
+    {
+     "base": "modular_factory_facade_trim_01_diff_2k.jpg",
+     "normal": "modular_factory_facade_trim_01_nor_gl_2k.jpg",
+     "mask": "modular_factory_facade_trim_01_ms_m0_r100.png",
+     "ad": "modular_factory_facade_trim_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_factory_facade_trim_01"
+    },
+    {
+     "base": "modular_factory_facade_windows_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "modular_factory_facade_windows_nor_gl_2k.jpg",
+     "mask": "modular_factory_facade_windows_ms_m0_r100.png",
+     "ad": "modular_factory_facade_windows",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_factory_facade_windows"
+    },
+    {
+     "base": "modular_factory_facade_windows_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "modular_factory_facade_windows_nor_gl_2k.jpg",
+     "mask": "modular_factory_facade_windows_ms_m0_r100.png",
+     "ad": "modular_factory_facade_windows_glass",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_factory_facade_windows"
+    },
+    {
+     "base": "modular_factory_facade_garage_diff_2k.jpg",
+     "normal": "modular_factory_facade_garage_nor_gl_2k.jpg",
+     "mask": "modular_factory_facade_garage_ms_m100_r100.png",
+     "ad": "modular_factory_facade_garage",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_factory_facade_garage"
+    },
+    {
+     "base": "modular_factory_facade_brick_diff_2k.jpg",
+     "normal": "modular_factory_facade_brick_nor_gl_2k.jpg",
+     "mask": "modular_factory_facade_brick_ms_m0_r100.png",
+     "ad": "modular_factory_facade_brick",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "modular_factory_facade_brick"
+    },
+    {
+     "base": "modular_factory_facade_doors_diff_2k.jpg",
+     "normal": "modular_factory_facade_doors_nor_gl_2k.jpg",
+     "mask": "modular_factory_facade_doors_ms_m100_r100.png",
+     "ad": "modular_factory_facade_brick_doors",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_factory_facade_doors"
+    }
+   ],
+   "ucgen": 175014,
+   "ad": "modular_factory_facade"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/modular_fire_escape/modular_fire_escape.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/modular_fire_escape",
+   "malzemeler": [
+    {
+     "base": "modular_fire_escape_01_diff_2k.jpg",
+     "normal": "modular_fire_escape_01_nor_gl_2k.jpg",
+     "mask": "modular_fire_escape_01_ms_m100_r100.png",
+     "ad": "modular_fire_escape_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_fire_escape_01"
+    },
+    {
+     "base": "modular_fire_escape_02_diff_2k.jpg",
+     "normal": "modular_fire_escape_02_nor_gl_2k.jpg",
+     "mask": "modular_fire_escape_02_ms_m100_r100.png",
+     "ad": "modular_fire_escape_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_fire_escape_02"
+    },
+    {
+     "base": "modular_fire_escape_01_diff_2k.jpg",
+     "normal": "modular_fire_escape_01_nor_gl_2k.jpg",
+     "mask": "modular_fire_escape_01_ms_m100_r100.png",
+     "ad": "modular_fire_escape_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_fire_escape_01"
+    }
+   ],
+   "ucgen": 11322,
+   "ad": "modular_fire_escape"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/covered_car/covered_car.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/covered_car",
+   "malzemeler": [
+    {
+     "base": "covered_car_diff_2k.jpg",
+     "normal": "covered_car_nor_gl_2k.jpg",
+     "mask": "covered_car_ms_m100_r100.png",
+     "ad": "covered_car",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "covered_car"
+    },
+    {
+     "base": "covered_car_diff_2k.jpg",
+     "normal": "covered_car_nor_gl_2k.jpg",
+     "mask": "covered_car_ms_m100_r100.png",
+     "ad": "covered_car",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "covered_car"
+    }
+   ],
+   "ucgen": 12592,
+   "ad": "covered_car"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/concrete_road_barrier/concrete_road_barrier.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/concrete_road_barrier",
+   "malzemeler": [
+    {
+     "base": "concrete_road_barrier_diff_2k.jpg",
+     "normal": "concrete_road_barrier_nor_gl_2k.jpg",
+     "mask": "concrete_road_barrier_ms_m0_r100.png",
+     "ad": "concrete_road_barrier",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "concrete_road_barrier"
+    }
+   ],
+   "ucgen": 60928,
+   "ad": "concrete_road_barrier"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/concrete_road_barrier_02/concrete_road_barrier_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/concrete_road_barrier_02",
+   "malzemeler": [
+    {
+     "base": "concrete_road_barrier_02_diff_2k.jpg",
+     "normal": "concrete_road_barrier_02_nor_gl_2k.jpg",
+     "mask": "concrete_road_barrier_02_ms_m0_r100.png",
+     "ad": "concrete_road_barrier_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "concrete_road_barrier_02"
+    }
+   ],
+   "ucgen": 23822,
+   "ad": "concrete_road_barrier_02"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/modular_chainlink_fence/modular_chainlink_fence.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/modular_chainlink_fence",
+   "malzemeler": [
+    {
+     "base": "modular_chainlink_fence_posts_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "modular_chainlink_fence_posts_nor_gl_2k.jpg",
+     "mask": "modular_chainlink_fence_posts_ms_m100_r100.png",
+     "ad": "modular_chainlink_fence_posts",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_chainlink_fence_posts"
+    },
+    {
+     "base": "modular_chainlink_fence_wire_rgba.png",
+     "alfaOran": 0.8196721076965332,
+     "normal": "modular_chainlink_fence_wire_nor_gl_2k.jpg",
+     "mask": "modular_chainlink_fence_wire_ms_m100_r100.png",
+     "ad": "modular_chainlink_fence_wire",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "modular_chainlink_fence_wire"
+    }
+   ],
+   "ucgen": 89232,
+   "ad": "modular_chainlink_fence"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/portable_generator/portable_generator.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/portable_generator",
+   "malzemeler": [
+    {
+     "base": "portable_generator_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "portable_generator_nor_gl_2k.jpg",
+     "mask": "portable_generator_ms_m100_r100.png",
+     "ad": "portable_generator",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "portable_generator"
+    },
+    {
+     "base": "portable_generator_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "portable_generator_nor_gl_2k.jpg",
+     "mask": "portable_generator_ms_m100_r100.png",
+     "ad": "portable_generator_glass",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "portable_generator"
+    }
+   ],
+   "ucgen": 26419,
+   "ad": "portable_generator"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/street_lamp_01/street_lamp_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/street_lamp_01",
+   "malzemeler": [
+    {
+     "base": "street_lamp_01_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "street_lamp_01_nor_gl_2k.jpg",
+     "mask": "street_lamp_01_ms_m100_r100.png",
+     "ad": "street_lamp_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "street_lamp_01"
+    },
+    {
+     "base": "street_lamp_01_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "street_lamp_01_nor_gl_2k.jpg",
+     "mask": "street_lamp_01_ms_m100_r100.png",
+     "ad": "street_lamp_01_glass",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "street_lamp_01"
+    },
+    {
+     "base": "street_lamp_01_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "street_lamp_01_nor_gl_2k.jpg",
+     "mask": "street_lamp_01_ms_m100_r100.png",
+     "ad": "street_lamp_01_bulb",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "street_lamp_01"
+    }
+   ],
+   "ucgen": 30610,
+   "ad": "street_lamp_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/street_lamp_02/street_lamp_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/street_lamp_02",
+   "malzemeler": [
+    {
+     "base": "street_lamp_02_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "street_lamp_02_nor_gl_1k.jpg",
+     "mask": "street_lamp_02_ms_m100_r100.png",
+     "ad": "street_lamp_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "street_lamp_02"
+    },
+    {
+     "base": "street_lamp_02_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "street_lamp_02_nor_gl_1k.jpg",
+     "mask": "street_lamp_02_ms_m100_r100.png",
+     "ad": "street_lamp_02_glass",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "street_lamp_02"
+    },
+    {
+     "base": "street_lamp_02_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "street_lamp_02_nor_gl_1k.jpg",
+     "mask": "street_lamp_02_ms_m100_r100.png",
+     "ad": "street_lamp_02_bulb",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "street_lamp_02"
+    }
+   ],
+   "ucgen": 20338,
+   "ad": "street_lamp_02"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/rollershutter_door/rollershutter_door.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/rollershutter_door",
+   "malzemeler": [
+    {
+     "base": "rollershutter_door_diff_1k.jpg",
+     "normal": "rollershutter_door_nor_gl_1k.jpg",
+     "mask": "rollershutter_door_ms_m100_r100.png",
+     "ad": "rollershutter_door",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "rollershutter_door"
+    },
+    {
+     "base": "rollershutter_door_graffiti_diff_1k.jpg",
+     "normal": "rollershutter_door_nor_gl_1k.jpg",
+     "mask": "rollershutter_door_graffiti_ms_m100_r100.png",
+     "ad": "rollershutter_door_graffiti",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "rollershutter_door_graffiti"
+    }
+   ],
+   "ucgen": 1104,
+   "ad": "rollershutter_door"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/rollershutter_window_01/rollershutter_window_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/rollershutter_window_01",
+   "malzemeler": [
+    {
+     "base": "rollershutter_window_01_diff_1k.jpg",
+     "normal": "rollershutter_window_01_nor_gl_1k.jpg",
+     "mask": "rollershutter_window_01_ms_m100_r100.png",
+     "ad": "rollershutter_window_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "rollershutter_window_01"
+    },
+    {
+     "base": "rollershutter_window_01_graffiti_diff_1k.jpg",
+     "normal": "rollershutter_window_01_nor_gl_1k.jpg",
+     "mask": "rollershutter_window_01_graffiti_ms_m100_r100.png",
+     "ad": "rollershutter_window_01_graffiti",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "rollershutter_window_01_graffiti"
+    }
+   ],
+   "ucgen": 1104,
+   "ad": "rollershutter_window_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/utility_box_01/utility_box_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/utility_box_01",
+   "malzemeler": [
+    {
+     "base": "utility_box_01_diff_1k.jpg",
+     "normal": "utility_box_01_nor_gl_1k.jpg",
+     "mask": "utility_box_01_ms_m100_r100.png",
+     "ad": "utility_box_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "utility_box_01"
+    }
+   ],
+   "ucgen": 4404,
+   "ad": "utility_box_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/utility_box_02/utility_box_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/utility_box_02",
+   "malzemeler": [
+    {
+     "base": "utility_box_02_diff_1k.jpg",
+     "normal": "utility_box_02_nor_gl_1k.jpg",
+     "mask": "utility_box_02_ms_m100_r100.png",
+     "ad": "utility_box_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "utility_box_02"
+    }
+   ],
+   "ucgen": 6268,
+   "ad": "utility_box_02"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/power_box_01/power_box_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/power_box_01",
+   "malzemeler": [
+    {
+     "base": "power_box_01_diff_1k.jpg",
+     "normal": "power_box_01_nor_gl_1k.jpg",
+     "mask": "power_box_01_ms_m100_r100.png",
+     "ad": "power_box_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "power_box_01"
+    }
+   ],
+   "ucgen": 21272,
+   "ad": "power_box_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/fire_hydrant/fire_hydrant.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/fire_hydrant",
+   "malzemeler": [
+    {
+     "base": "fire_hydrant_diff_1k.jpg",
+     "normal": "fire_hydrant_nor_gl_1k.jpg",
+     "mask": "fire_hydrant_ms_m100_r100.png",
+     "ad": "fire_hydrant",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "fire_hydrant"
+    },
+    {
+     "base": "fire_hydrant_aged_diff_1k.jpg",
+     "normal": "fire_hydrant_aged_nor_gl_1k.jpg",
+     "mask": "fire_hydrant_aged_ms_m100_r100.png",
+     "ad": "fire_hydrant_aged",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "fire_hydrant_aged"
+    }
+   ],
+   "ucgen": 86316,
+   "ad": "fire_hydrant"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/metal_trash_can/metal_trash_can.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/metal_trash_can",
+   "malzemeler": [
+    {
+     "base": "metal_trash_can_diff_1k.jpg",
+     "normal": "metal_trash_can_nor_gl_1k.jpg",
+     "mask": "metal_trash_can_ms_m100_r100.png",
+     "ad": "metal_trash_can",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "metal_trash_can"
+    },
+    {
+     "base": "metal_trash_can_rust_diff_1k.jpg",
+     "normal": "metal_trash_can_rust_nor_gl_1k.jpg",
+     "mask": "metal_trash_can_rust_ms_m100_r100.png",
+     "ad": "metal_trash_can_rust",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "metal_trash_can_rust"
+    },
+    {
+     "base": "metal_trash_can_rust_diff_1k.jpg",
+     "normal": "metal_trash_can_rust_nor_gl_1k.jpg",
+     "mask": "metal_trash_can_rust_ms_m100_r100.png",
+     "ad": "metal_trash_can_rust",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "metal_trash_can_rust"
+    }
+   ],
+   "ucgen": 13960,
+   "ad": "metal_trash_can"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/barrel_stove/barrel_stove.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/barrel_stove",
+   "malzemeler": [
+    {
+     "base": "barrel_stove_rgba.png",
+     "alfaOran": 0.0015840530395507812,
+     "normal": "barrel_stove_nor_gl_1k.jpg",
+     "mask": "barrel_stove_ms_m100_r100.png",
+     "ad": "barrel_stove",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "barrel_stove"
+    }
+   ],
+   "ucgen": 9216,
+   "ad": "barrel_stove"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/Barrel_01/Barrel_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/Barrel_01",
+   "malzemeler": [
+    {
+     "base": "Barrel_01_explosive_diff_1k.jpg",
+     "normal": "Barrel_01_explosive_nor_gl_1k.jpg",
+     "mask": "Barrel_01_explosive_ms_m100_r100.png",
+     "ad": "Barrel_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "Barrel_01_explosive"
+    }
+   ],
+   "ucgen": 2682,
+   "ad": "Barrel_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/barrel_03/barrel_03.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/barrel_03",
+   "malzemeler": [
+    {
+     "base": "barrel_03_diff_1k.jpg",
+     "normal": "barrel_03_nor_gl_1k.jpg",
+     "mask": "barrel_03_ms_m100_r100.png",
+     "ad": "barrel_03",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "barrel_03"
+    }
+   ],
+   "ucgen": 1473,
+   "ad": "barrel_03"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/Barrel_02/Barrel_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/Barrel_02",
+   "malzemeler": [
+    {
+     "base": "Barrel_02_diff_1k.jpg",
+     "normal": "Barrel_02_nor_gl_1k.jpg",
+     "mask": "Barrel_02_ms_m100_r100.png",
+     "ad": "Barrel_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "Barrel_02"
+    }
+   ],
+   "ucgen": 2688,
+   "ad": "Barrel_02"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/old_military_crate/old_military_crate.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/old_military_crate",
+   "malzemeler": [
+    {
+     "base": "old_military_crate_diff_1k.jpg",
+     "normal": "old_military_crate_nor_gl_1k.jpg",
+     "mask": "old_military_crate_ms_m100_r100.png",
+     "ad": "military_crate_m_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "old_military_crate"
+    }
+   ],
+   "ucgen": 10476,
+   "ad": "old_military_crate"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/wooden_military_crate/wooden_military_crate.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/wooden_military_crate",
+   "malzemeler": [
+    {
+     "base": "wooden_military_crate_diff_1k.jpg",
+     "normal": "wooden_military_crate_nor_gl_1k.jpg",
+     "mask": "wooden_military_crate_ms_m100_r100.png",
+     "ad": "wooden_military_crate",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "wooden_military_crate"
+    }
+   ],
+   "ucgen": 22986,
+   "ad": "wooden_military_crate"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/ammo_box/ammo_box.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/ammo_box",
+   "malzemeler": [
+    {
+     "base": "ammo_box_diff_1k.jpg",
+     "normal": "ammo_box_nor_gl_1k.jpg",
+     "mask": "ammo_box_ms_m100_r100.png",
+     "ad": "ammo_box",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "ammo_box"
+    }
+   ],
+   "ucgen": 4382,
+   "ad": "ammo_box"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/wooden_crate_01/wooden_crate_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/wooden_crate_01",
+   "malzemeler": [
+    {
+     "base": "wooden_crate_01_diff_1k.jpg",
+     "normal": "wooden_crate_01_nor_gl_1k.jpg",
+     "mask": "wooden_crate_01_ms_m100_r100.png",
+     "ad": "wooden_crate_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "wooden_crate_01"
+    }
+   ],
+   "ucgen": 6576,
+   "ad": "wooden_crate_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/wooden_crate_02/wooden_crate_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/wooden_crate_02",
+   "malzemeler": [
+    {
+     "base": "wooden_crate_02_diff_1k.jpg",
+     "normal": "wooden_crate_02_nor_gl_1k.jpg",
+     "mask": "wooden_crate_02_ms_m100_r100.png",
+     "ad": "wooden_crate_02",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "wooden_crate_02"
+    }
+   ],
+   "ucgen": 5176,
+   "ad": "wooden_crate_02"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/cardboard_box_01/cardboard_box_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/cardboard_box_01",
+   "malzemeler": [
+    {
+     "base": "cardboard_box_01_diff_1k.jpg",
+     "normal": "cardboard_box_01_nor_gl_1k.jpg",
+     "mask": "cardboard_box_01_ms_m0_r100.png",
+     "ad": "cardboard_box_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "cardboard_box_01"
+    }
+   ],
+   "ucgen": 16952,
+   "ad": "cardboard_box_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/old_tyre/old_tyre.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/old_tyre",
+   "malzemeler": [
+    {
+     "base": "old_tyre_diff_1k.jpg",
+     "normal": "old_tyre_nor_gl_1k.jpg",
+     "mask": "old_tyre_ms_m0_r100.png",
+     "ad": "old_tyre",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "old_tyre"
+    }
+   ],
+   "ucgen": 2880,
+   "ad": "old_tyre"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/rusted_wheel_rim_01/rusted_wheel_rim_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/rusted_wheel_rim_01",
+   "malzemeler": [
+    {
+     "base": "rusted_wheel_rim_01_diff_1k.jpg",
+     "normal": "rusted_wheel_rim_01_nor_gl_1k.jpg",
+     "mask": "rusted_wheel_rim_01_ms_m0_r100.png",
+     "ad": "rusted_wheel_rim_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "rusted_wheel_rim_01"
+    }
+   ],
+   "ucgen": 16440,
+   "ad": "rusted_wheel_rim_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/exterior_aircon_unit/exterior_aircon_unit.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/exterior_aircon_unit",
+   "malzemeler": [
+    {
+     "base": "exterior_aircon_unit_01_rgba.png",
+     "alfaOran": 0.26453495025634766,
+     "normal": "exterior_aircon_unit_01_nor_gl_1k.jpg",
+     "mask": "exterior_aircon_unit_01_ms_m100_r100.png",
+     "ad": "exterior_aircon_unit_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "exterior_aircon_unit_01"
+    },
+    {
+     "base": "exterior_aircon_unit_01_opacity_1k.jpg",
+     "normal": "exterior_aircon_unit_02_nor_gl_1k.jpg",
+     "mask": "exterior_aircon_unit_01_opacity_1k_ms_m100_r100.png",
+     "ad": "exterior_aircon_unit_02",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "exterior_aircon_unit_01_opacity_1k"
+    },
+    {
+     "base": "exterior_aircon_unit_rusted_01_diff_1k.jpg",
+     "normal": "exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
+     "mask": "exterior_aircon_unit_rusted_01_ms_m100_r100.png",
+     "ad": "exterior_aircon_unit_rusted_01",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "exterior_aircon_unit_rusted_01"
+    },
+    {
+     "base": "exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+     "normal": "exterior_aircon_unit_rusted_02_nor_gl_1k.jpg",
+     "mask": "exterior_aircon_unit_rusted_02_opacity_1k_ms_m100_r100.png",
+     "ad": "exterior_aircon_unit_rusted_02",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "exterior_aircon_unit_rusted_02_opacity_1k"
+    }
+   ],
+   "ucgen": 18986,
+   "ad": "exterior_aircon_unit"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/security_light/security_light.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/security_light",
+   "malzemeler": [
+    {
+     "base": "security_light_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "security_light_nor_gl_1k.jpg",
+     "mask": "security_light_ms_m100_r100.png",
+     "ad": "security_light",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "security_light"
+    },
+    {
+     "base": "security_light_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "security_light_nor_gl_1k.jpg",
+     "mask": "security_light_ms_m100_r100.png",
+     "ad": "security_light_bulb",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "security_light"
+    },
+    {
+     "base": "security_light_rgba.png",
+     "alfaOran": 0.0,
+     "normal": "security_light_nor_gl_1k.jpg",
+     "mask": "security_light_ms_m100_r100.png",
+     "ad": "security_light_glass",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "security_light"
+    }
+   ],
+   "ucgen": 4668,
+   "ad": "security_light"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/water_manhole_cover/water_manhole_cover.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/water_manhole_cover",
+   "malzemeler": [
+    {
+     "base": "water_manhole_cover_diff_1k.jpg",
+     "normal": "water_manhole_cover_nor_gl_1k.jpg",
+     "mask": "water_manhole_cover_ms_m100_r100.png",
+     "ad": "water_manhole_cover",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "water_manhole_cover"
+    }
+   ],
+   "ucgen": 6301,
+   "ad": "water_manhole_cover"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/metal_jerrycan/metal_jerrycan.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/metal_jerrycan",
+   "malzemeler": [
+    {
+     "base": "metal_jerrycan_diff_1k.jpg",
+     "normal": "metal_jerrycan_nor_gl_1k.jpg",
+     "mask": "metal_jerrycan_ms_m100_r100.png",
+     "ad": "metal_jerrycan",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "metal_jerrycan"
+    }
+   ],
+   "ucgen": 20022,
+   "ad": "metal_jerrycan"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/propane_tank/propane_tank.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/propane_tank",
+   "malzemeler": [
+    {
+     "base": "propane_tank_diff_1k.jpg",
+     "normal": "propane_tank_nor_gl_1k.jpg",
+     "mask": "propane_tank_ms_m100_r100.png",
+     "ad": "propane_tank",
+     "alpha": "OPAQUE",
+     "cutoff": 0.5,
+     "cift": false,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 1.0,
+     "rough": 1.0,
+     "set": "propane_tank"
+    }
+   ],
+   "ucgen": 5238,
+   "ad": "propane_tank"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/weed_plant_02/weed_plant_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/weed_plant_02",
+   "malzemeler": [
+    {
+     "base": "weed_plant_02_rgba.png",
+     "alfaOran": 0.40223121643066406,
+     "normal": "weed_plant_02_nor_gl_1k.jpg",
+     "mask": "weed_plant_02_ms_m0_r100.png",
+     "ad": "weed_plant_02",
+     "alpha": "MASK",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "weed_plant_02"
+    }
+   ],
+   "ucgen": 11116,
+   "ad": "weed_plant_02"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/grass_medium_01/grass_medium_01.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/grass_medium_01",
+   "malzemeler": [
+    {
+     "base": "grass_medium_01_rgba.png",
+     "alfaOran": 0.5483169555664062,
+     "normal": "grass_medium_01_nor_gl_1k.jpg",
+     "mask": "grass_medium_01_ms_m0_r100.png",
+     "ad": "grass_medium_01",
+     "alpha": "BLEND",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "grass_medium_01"
+    }
+   ],
+   "ucgen": 24730,
+   "ad": "grass_medium_01"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/nettle_plant/nettle_plant.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/nettle_plant",
+   "malzemeler": [
+    {
+     "base": "nettle_plant_rgba.png",
+     "alfaOran": 0.555790901184082,
+     "normal": "nettle_plant_nor_gl_1k.jpg",
+     "mask": "nettle_plant_ms_m0_r100.png",
+     "ad": "nettle_plant",
+     "alpha": "MASK",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "nettle_plant"
+    }
+   ],
+   "ucgen": 31304,
+   "ad": "nettle_plant"
+  },
+  {
+   "fbx": "Assets/Prefab/Harita/Karantina/shrub_02/shrub_02.fbx",
+   "dokuKlasoru": "Assets/Material/Texture/Karantina/shrub_02",
+   "malzemeler": [
+    {
+     "base": "shrub_02_rgba.png",
+     "alfaOran": 0.6219139099121094,
+     "normal": "shrub_02_nor_gl_1k.jpg",
+     "mask": "shrub_02_ms_m0_r100.png",
+     "ad": "shrub_02",
+     "alpha": "MASK",
+     "cutoff": 0.5,
+     "cift": true,
+     "baseFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metal": 0,
+     "rough": 1.0,
+     "set": "shrub_02"
+    }
+   ],
+   "ucgen": 27254,
+   "ad": "shrub_02"
+  }
+ ],
+ "zemin": [
+  {
+   "base": "asphalt_02_diff_2k.jpg",
+   "normal": "asphalt_02_nor_gl_2k.jpg",
+   "mask": "asphalt_02_ms.png",
+   "klasor": "Assets/Material/Texture/Karantina/Zemin/asphalt_02",
+   "ad": "asphalt_02"
+  },
+  {
+   "base": "concrete_pavement_diff_2k.jpg",
+   "normal": "concrete_pavement_nor_gl_2k.jpg",
+   "mask": "concrete_pavement_ms.png",
+   "klasor": "Assets/Material/Texture/Karantina/Zemin/concrete_pavement",
+   "ad": "concrete_pavement"
+  },
+  {
+   "base": "concrete_floor_worn_001_diff_2k.jpg",
+   "normal": "concrete_floor_worn_001_nor_gl_2k.jpg",
+   "mask": "concrete_floor_worn_001_ms.png",
+   "klasor": "Assets/Material/Texture/Karantina/Zemin/concrete_floor_worn_001",
+   "ad": "concrete_floor_worn_001"
+  },
+  {
+   "base": "concrete_debris_diff_2k.jpg",
+   "normal": "concrete_debris_nor_gl_2k.jpg",
+   "mask": "concrete_debris_ms.png",
+   "klasor": "Assets/Material/Texture/Karantina/Zemin/concrete_debris",
+   "ad": "concrete_debris"
+  },
+  {
+   "base": "brown_mud_leaves_01_diff_2k.jpg",
+   "normal": "brown_mud_leaves_01_nor_gl_2k.jpg",
+   "mask": "brown_mud_leaves_01_ms.png",
+   "klasor": "Assets/Material/Texture/Karantina/Zemin/brown_mud_leaves_01",
+   "ad": "brown_mud_leaves_01"
+  }
+ ],
+ "hdri": [
+  {
+   "ad": "kloofendal_overcast_puresky",
+   "yol": "Assets/Material/Texture/Karantina/Gokyuzu/kloofendal_overcast_puresky_4k.hdr"
+  },
+  {
+   "ad": "kloppenheim_07_puresky",
+   "yol": "Assets/Material/Texture/Karantina/Gokyuzu/kloppenheim_07_puresky_4k.hdr"
+  }
+ ]
+}

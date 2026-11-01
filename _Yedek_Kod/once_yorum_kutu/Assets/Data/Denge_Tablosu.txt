@@ -1,0 +1,68 @@
+PROTECT THE ZONE - DENGE TABLOSU (DengeKurulum.cs ile uretildi, 30.10.2026 21:42)
+Zorluk sabiti: 1  (zombi can ve hasar carpanlariyla carpilir)
+
+SILAHLAR (dalgadan bagimsiz)
+  silah     hasar   sarjor  baslangic  kutu  azami yedek   not
+  Keles        20     30      150       60     300         10 atis/sn, kafa x2
+  Pompali      25      6       18        6      36         6 sacma x 25 = 150 (yakinda)
+  Magnum       60      6       18       15      48         2 atis / kafadan 1
+  Sniper      160      5       10        5      25         siradan zombi tek atis
+  Bomba: baslangic 3, elde en fazla 5; 5 m icindeki normal zombileri oldurur, bossa 1000.
+  Saglik kiti: baslangic 1, elde en fazla 3; iyilestirme orani dalgaya gore (%15 -> %20).
+  Dalga gecisi: savunma cubugu TAM dolmaz; cubuk %50'in altindaysa +%20, degilse +%10 eklenir (ilk dalgada ve kaybedince tekrar oynarken dolu baslar).
+  Gece dogan zombi: can x1.15, hiz x1.1 (boss haric).
+
+ZOMBILER (prefab taban degerleri; dalgada can x canCarpani, hasar x hasarCarpani)
+  zombi                         can   savunma hasari   keles mermisi (govde/kafa)   en erken
+  Izci kiz (ciglik + kosu)        80      %   6             4 / 2                -
+  Kadin (hizli yurur)            100      %   8             5 / 3                -
+  Polis                          120      %   8             6 / 3                -
+  Asker (dayanikli)              160      %  10             8 / 4                -
+  Parazit (kosucu)               300      %  12            15 / 8                dalganin %20'inden sonra
+  Balkabagi dev                 1500      %  25            75 / 38               dalganin %40'inden sonra
+  CELLAT (boss, 1.6 sn'de bir yumruk)  3000      %   5           150 / 75               -
+
+DALGALAR
+  DALGA 1 - İLK TEMAS: 12 zombi; her 5 sn 1 zombi, ayni anda en fazla 10; can x1 hiz x1 hasar x1
+       6 x Izci kiz (ciglik + kosu)     can     80  hasar % 6,0  (keles 4 mermi)
+       4 x Polis                        can    120  hasar % 8,0  (keles 6 mermi)
+       2 x Asker (dayanikli)            can    160  hasar %10,0  (keles 8 mermi)
+      toplam can 1280 (~64 keles mermisi isabet); hepsi gecerse savunma %88 dusurur -> 14 siradan zombi gecerse kayip (kit yoksa)
+      dogum suresi ~60 sn; mermi kutusu 12 sn, miktar x1 [Keles 60, Pompali 6, Magnum 15, Sniper 5]; saglik kiti 22 sn / %15; bomba kutusu 24 sn
+  DALGA 2 - KARANTİNA İHLALİ: 18 zombi; her 4.4 sn 1 zombi, ayni anda en fazla 12; can x1.08 hiz x1.03 hasar x1.08
+       5 x Izci kiz (ciglik + kosu)     can     86  hasar % 6,5  (keles 5 mermi)
+       5 x Kadin (hizli yurur)          can    108  hasar % 8,6  (keles 6 mermi)
+       5 x Polis                        can    130  hasar % 8,6  (keles 7 mermi)
+       3 x Asker (dayanikli)            can    173  hasar %10,8  (keles 9 mermi)
+      toplam can 2138 (~107 keles mermisi isabet); hepsi gecerse savunma %151 dusurur -> 12 siradan zombi gecerse kayip (kit yoksa)
+      dogum suresi ~79 sn; mermi kutusu 11 sn, miktar x1.15 [Keles 69, Pompali 7, Magnum 17, Sniper 6]; saglik kiti 22 sn / %15; bomba kutusu 22 sn
+  DALGA 3 - PARAZİT SALGINI: 22 zombi; her 6 sn 2 zombi, ayni anda en fazla 14; can x1.15 hiz x1.06 hasar x1.15
+       5 x Izci kiz (ciglik + kosu)     can     92  hasar % 6,9  (keles 5 mermi)
+       6 x Kadin (hizli yurur)          can    115  hasar % 9,2  (keles 6 mermi)
+       5 x Polis                        can    138  hasar % 9,2  (keles 7 mermi)
+       4 x Asker (dayanikli)            can    184  hasar %11,5  (keles 10 mermi)
+       2 x Parazit (kosucu)             can    345  hasar %13,8  (keles 18 mermi)
+      toplam can 3266 (~163 keles mermisi isabet); hepsi gecerse savunma %209 dusurur -> 11 siradan zombi gecerse kayip (kit yoksa)
+      dogum suresi ~66 sn; mermi kutusu 10 sn, miktar x1.3 [Keles 78, Pompali 8, Magnum 20, Sniper 6]; saglik kiti 20 sn / %18; bomba kutusu 20 sn
+  DALGA 4 - KIZIL ALARM: 28 zombi; her 4.8 sn 2 zombi, ayni anda en fazla 16; can x1.22 hiz x1.09 hasar x1.22
+       5 x Izci kiz (ciglik + kosu)     can     98  hasar % 7,3  (keles 5 mermi)
+       6 x Kadin (hizli yurur)          can    122  hasar % 9,8  (keles 7 mermi)
+       6 x Polis                        can    146  hasar % 9,8  (keles 8 mermi)
+       5 x Asker (dayanikli)            can    195  hasar %12,2  (keles 10 mermi)
+       4 x Parazit (kosucu)             can    366  hasar %14,6  (keles 19 mermi)
+       2 x Balkabagi dev                can   1830  hasar %30,5  (keles 92 mermi)
+      toplam can 8198 (~410 keles mermisi isabet); hepsi gecerse savunma %334 dusurur -> 9 siradan zombi gecerse kayip (kit yoksa)
+      dogum suresi ~67 sn; mermi kutusu 9 sn, miktar x1.45 [Keles 87, Pompali 9, Magnum 22, Sniper 7]; saglik kiti 18 sn / %18; bomba kutusu 16 sn
+  DALGA 5 - SON SAVUNMA: 29 zombi + BOSS CELLAT (son zombiyle birlikte); her 4.2 sn 2 zombi, ayni anda en fazla 18; can x1.3 hiz x1.12 hasar x1.3
+       4 x Izci kiz (ciglik + kosu)     can    104  hasar % 7,8  (keles 6 mermi)
+       6 x Kadin (hizli yurur)          can    130  hasar %10,4  (keles 7 mermi)
+       6 x Polis                        can    156  hasar %10,4  (keles 8 mermi)
+       6 x Asker (dayanikli)            can    208  hasar %13,0  (keles 11 mermi)
+       4 x Parazit (kosucu)             can    390  hasar %15,6  (keles 20 mermi)
+       3 x Balkabagi dev                can   1950  hasar %32,5  (keles 98 mermi)
+       1 x CELLAT (boss, 1.6 sn'de bir yumruk) can   3000  hasar % 5,0 / yumruk (1.6 sn)  bomba 1000
+      toplam can 13790 (~690 keles mermisi isabet); hepsi gecerse savunma %394 dusurur -> 8 siradan zombi gecerse kayip (kit yoksa)
+      dogum suresi ~63 sn; mermi kutusu 8 sn, miktar x1.6 [Keles 96, Pompali 10, Magnum 24, Sniper 8]; saglik kiti 14 sn / %20; bomba kutusu 12 sn
+
+HARITA: dogum araligi carpani Sehir (SampleScene) x1, Karantina Sokagi x1 (GameManager.dogumAralikCarpani).
+Oyun kaybedilince ayni dalga, kaynaklar bastan (baslangic degerleri) ile tekrar oynanir.

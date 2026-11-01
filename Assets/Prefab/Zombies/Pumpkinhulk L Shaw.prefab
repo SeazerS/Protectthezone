@@ -1893,11 +1893,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90bc79fd6a8e6a24d811e90e9c4f1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  heal: 2000
-  dusmanPower: 0.001
+  heal: 1500
+  dusmanPower: 0.15
+  bombaHasari: 800
+  hedefteSaldirir: 0
+  saldiriBoolu: Saldiri
+  vurusTetikleyici: Vur
+  vurusMesafesi: 0.45
+  azamiYaklasmaSuresi: 3
+  vurusAni: 0.6
   minHizCarpani: 1
   maxHizCarpani: 1.2
   hedefRastgeleYaricap: 1.5
+  kutuKenarPayi: 0.25
   hedefGuncellemeAraligi: 0.3
   zararGormezMi: 0
 --- !u!114 &-9206397504108905444

@@ -1,0 +1,12 @@
+﻿Bu klasorde sadece DEGISEN dosyalarin eski hali var. Geri almak icin asagidaki YENI dosyalari sil ve iki dosyayi geri koy.
+YENI eklenen dosyalar (Assets\ altinda; her biri .meta ile):
+  Script\Giris.meta
+  Script\Giris\GirisSahnesi.cs
+  Script\Giris\GirisAktor.cs
+  Script\Giris\GirisArayuzu.cs
+  Script\Giris\GirisPlani.cs
+  Resources\Giris.meta
+  Resources\Giris\giris_muzik.wav
+Geri konacak dosyalar:
+  GameManager.cs            -> Assets\Script\
+  GeceGunduzSistemi.cs      -> Assets\Script\

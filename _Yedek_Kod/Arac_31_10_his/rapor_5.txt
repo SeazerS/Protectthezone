@@ -1,0 +1,317 @@
+﻿No files were changed and Unity was not run. Prefab, controller and meta files were parsed with stdin-only Python, so nothing was written to disk. Most findings are facts read from files. Bind-pose heights are calculated from the prefab transforms. Items marked NOT FOUND or "not measured" are stated as such.
+
+ROOT = C:\Users\saban\YenıOyun\Protectthezone\Protectthezone
+
+Key files:
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Dusman.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\ZeminOturtma.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\SarkacKemikler.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\DusmanYuzeyi.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\BossZombi.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\CiglikliKosucu.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Granate.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Yanki\Yanki.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Silahlar\SilahTemel.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Silahlar\Pompalı.cs
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Prefab\Zombies\ (7 prefabs)
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Animasyon\{Cop\Cop, Woman\Woman, Soldier\Soldier, LilGirl\Girl, Hulk\Hulk, Ghost\Ghost, EnesBaba\EnesBaba}.controller
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\OKU.txt
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\Arac_30_10\test_sonuclari\zemin\SONRA_SampleScene.txt
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\Arac_30_10\test_sonuclari\zemin\SONRA_Karantina.txt
+
+=== 1) ZOMBIE PREFABS ===
+
+**Spawning**
+- Zombies are created from the prefab assets in GameManager.cs:519-535: `Instantiate(prefab, spawnPos, Quaternion.identity)`, with the prefab list coming from StageData in Assets/Data/Stage_1..5.asset.
+- The only boss is enes_baba (Stage_5.asset:48 bossPrefab).
+- Pumpkinhulk is NOT a boss: it has no BossZombi component.
+- SampleScene and KarantinaSokagi each hold 6 zombie prefab instances. All have m_IsActive 0 (e.g. SampleScene.unity:468792) and are unused.
+
+**Common to all 7 prefabs (all components on the root)**
+- Tag and layer:
+  - The root is tagged "Dusman" on layer 0. All children are Untagged.
+  - Root tag lines: copzombie 372, Girlscout 2096, Parasite 1837, Pumpkinhulk 1841, Warzombie 2131, Zombiegirl 706, enes_baba 346.
+- Animator:
+  - m_CullingMode 1 (CullUpdateTransforms), m_UpdateMode 0 (Normal), m_ApplyRootMotion 0, m_HasTransformHierarchy 1.
+  - The FBX metas have optimizeGameObjects 0, so bone transforms exist.
+- Rigidbody: isKinematic 1, mass 1, gravity on, constraints 112 (rotation frozen on X/Y/Z), no interpolation.
+- Bullet collider: the CharacterController (enabled, not a trigger) is the ONLY collider.
+- Header lines (Animator/Rigidbody/CC/Agent):
+  - copzombie 398/459/486/512
+  - Girlscout 2120/2199/2226/2252
+  - Parasite 1860/1921/1948/1974
+  - Pumpkinhulk 1864/1925/1952/1978
+  - Warzombie 2154/2215/2242/2268
+  - Zombiegirl 731/792/819/845
+  - enes_baba 370/431/458/484
+- NavMeshAgent: stoppingDistance 0, autoBraking 1, autoRepath 1, avoidance type 4.
+- SkinnedMeshRenderer: updateWhenOffscreen 0.
+- NOT FOUND in any zombie prefab: other colliders (Capsule/Box/Sphere/Mesh), child Rigidbodies, CharacterJoint/ConfigurableJoint. There is no ragdoll.
+- ZeminOturtma is not on any prefab. Dusman.Start adds it (Dusman.cs:89).
+- DusmanYuzeyi is added on the first bullet hit (DusmanYuzeyi.cs:54).
+
+**Per prefab**
+CC world values are local × root scale, measured from the root, assuming Unity scales height by scale.y and radius by max(scale.x, scale.z). Skin width 0.08 is ignored.
+
+- **copzombie_l_actisdato**
+  - Root scale 1.2.
+  - Avatar: Humanoid, its own FBX (CharacterFBX/copzombie_l_actisdato.fbx, animationType 3).
+  - Controller: Cop.controller.
+  - CC: local h 2.18, r 0.31, center (0, 1.05, 0.08). World top 2.568, bottom −0.048, radius 0.372.
+  - Agent: speed 1.5, accel 200, angular 120, radius 0.32, height 2, baseOffset −0.03.
+  - Dusman: heal 120, power 0.08, bombaHasari 0, speed multiplier 1–1.
+- **Girlscout T Masuyama**
+  - Root scale 1.0.
+  - Avatar: Humanoid, taken from Assets/Animasyon/Enemy_Animation/Zombie Scream.fbx. That meta has `human: []` (auto-mapped), so the bone mapping cannot be checked offline.
+  - Controller: Girl.controller.
+  - CC: local h 2.18, r 0.32, center (0, 1.05, 0). World top 2.140, bottom −0.040, radius 0.32.
+  - Agent: speed 1.5, accel 200, angular 120, radius 0.31, height 2, baseOffset −0.10.
+  - Dusman: heal 80, power 0.06.
+  - CiglikliKosucu: threshold 0.6, run multiplier 2.5, kosmaBoolu "" (empty), safety timer 4 s.
+- **Parasite L Starkie**
+  - Root scale 1.3.
+  - Avatar: Humanoid, own FBX.
+  - Controller: Ghost.controller.
+  - CC: local h 2.1, r 0.38, center (0, 0.99, 0). World top 2.652, bottom −0.078, radius 0.494.
+  - Agent: speed 1.5, accel 8, angular 120, radius 0.38, height 2, baseOffset −0.04.
+  - Dusman: heal 300, power 0.12, speed multiplier 2–3. Because of this, animator.speed is 2–3× the stage multiplier.
+- **Pumpkinhulk L Shaw**
+  - Root scale 1.9.
+  - Avatar: Humanoid, own FBX.
+  - Controller: Hulk.controller (Walk state speed 0.8).
+  - CC: local h 2.07, r 0.5, center (0, 0.99, 0). World top 3.847, bottom −0.085, radius 0.95.
+  - Agent: speed 1.3, accel 8, angular 120, radius 0.5, height 2, baseOffset −0.03.
+  - Dusman: heal 1500, power 0.25, bombaHasari 800, speed multiplier 1–1.2.
+- **Warzombie F Pedroso**
+  - Root scale 1.2.
+  - Avatar: Humanoid, own FBX.
+  - Controller: Soldier.controller.
+  - CC: local h 2.11, r 0.37, center (0, 1.03, 0). World top 2.502, bottom −0.030, radius 0.444.
+  - Agent: speed 1.5, accel 200, angular 120, radius 0.38, height 2, baseOffset −0.03.
+  - Dusman: heal 160, power 0.1.
+- **Zombiegirl W Kurniawan**
+  - Root scale 1.2.
+  - Avatar: Humanoid, own FBX.
+  - Controller: Woman.controller.
+  - CC: local h 2.1, r 0.25, center (0, 1.0, 0). World top 2.460, bottom −0.060, radius 0.30.
+  - Agent: speed 2.0, accel 200, angular 120, radius 0.25, height 2, baseOffset −0.03.
+  - Dusman: heal 100, power 0.08.
+- **enes_baba (boss)**
+  - Root scale 1.0.
+  - Avatar: GENERIC (Assets/Character/EnesBaba/enes_baba.fbx, animationType 2).
+  - Controller: EnesBaba.controller.
+  - CC: local h 2.6, r 0.6, center (0, 1.3, 0). World top 2.600, bottom 0, radius 0.6.
+  - Agent: speed 1.3, accel 8, angular 90, radius 0.7, height 2.7, baseOffset 0, avoidancePriority 30.
+  - Dusman: heal 3000, power 0.05, bombaHasari 1000, hedefteSaldirir 1, speed multiplier 0.95–1.05.
+  - CiglikliKosucu: threshold 0.5, run multiplier 2, kosmaBoolu "Kos", safety timer 3 s.
+  - BossZombi: darbeEsigi 350.
+  - SarkacKemikler: 4 chains, rooted at Pestamal.On.1, Pestamal.Arka.1, Zincir.1 (on Forearm.L) and Kafatasi.
+
+**Bones**
+- **The 6 humanoid prefabs**
+  - All use the "mixamorig:" prefix, and Hips is a DIRECT child of the prefab root (there is no Armature node).
+  - Spine chain: Root/mixamorig:Hips/Spine/Spine1/Spine2/Neck/Head/HeadTop_End.
+  - Arms branch from Spine2: Shoulder/Arm/ForeArm/Hand.
+  - Legs: UpLeg/Leg/Foot/ToeBase/Toe_End.
+  - Avatar mapping in the 5 own-FBX metas: Spine = mixamorig:Spine, Chest = Spine1, UpperChest = Spine2 (e.g. Parasite L Starkie.fbx.meta:200-209 and 576-577).
+- **enes_baba**
+  - Spine chain: enes_baba/Iskelet/Root/Hips/Spine/Chest/Neck/Head/Jaw.
+  - Arms: Chest/Shoulder.L|R/UpperArm/Forearm/Hand.
+  - Legs: Hips/Thigh.L|R/Shin/Foot.
+  - Extra bones: Hips/Kafatasi/Kafatasi.2, Hips/Pestamal.On.1/2, Hips/Pestamal.Arka.1/2, Forearm.L/Zincir.1/2/3.
+  - Because the rig is Generic, GetBoneTransform returns null. Existing code finds bones by name (ZeminOturtma.cs:43 and 82-87, BossZombi.cs:58-67).
+
+**Animator controllers**
+- **Cop, Woman, Soldier, Hulk, Ghost**
+  - Layers: one Base layer, no mask, IK pass off.
+  - Parameters: Death (Trigger), Vur (Trigger).
+  - States: Walk (Run in Ghost), Death, Saldiri (Zombi_Vurus.anim). All states have Write Defaults on.
+  - Transitions:
+    - AnyState→Saldiri on Vur, 0.12 s.
+    - Walk/Run→Death and Saldiri→Death on Death, with no exit time, 0.1–0.31 s.
+- **Girl**
+  - Adds a Ciglik trigger, and Walk→Scream (speed 1.14)→Run on exit time.
+  - AnyState→Death, 0.25 s, canTransitionToSelf 1.
+- **EnesBaba**
+  - Parameters: Death, Ciglik, Kos (Bool), Saldiri (Bool), Giris, Darbe.
+  - Base layer states: Walk, Run, Roar, Intro, Attack, Death.
+  - Second layer "UstGovde": Override, weight 1.
+    - Mask (EnesBaba.controller:383): EnesBaba_UstGovde.mask covers Spine and everything above, including arms and the Zincir chain. Hips, legs, Pestamal and Kafatasi have weight 0.
+    - States: Bos (no motion, WD off) → Darbe ("Flinch" clip in enes_baba.fbx, WD off) on the Darbe trigger, 0.06 s; back to Bos at exit time 0.8, over 0.2 s.
+- NOT FOUND: any hit, flinch, stagger, knockback or impact clip for normal zombies. Searched *Hit*/*React*/*Flinch*/*Stagger*/*Impact*/*Knock* .fbx and .anim under Assets. The only one is the boss's Flinch.
+
+=== 2) SCRIPTS ===
+
+**Per-frame order** (standard Unity player loop plus project attributes)
+1. Update: Dusman.Update; weapons fire and call IsabetIsle here.
+2. The NavMeshAgent moves the root.
+3. The Animator evaluates and writes bones (Normal update mode).
+4. LateUpdate: ZeminOturtma ([DefaultExecutionOrder(-50)]), then SarkacKemikler (no attribute, so order 0; boss only).
+
+No executionOrder overrides exist in any Assets .cs.meta. No other script writes zombie bones.
+
+**Dusman.cs**
+- `ApplyHiz` (132-141, private):
+  - Clamps speed to at least 0.1 and sets agent.speed.
+  - Sets animator.speed = speed / orijinalHiz, where orijinalHiz is the prefab agent speed (93-98).
+- `YeniHizSec` (127-130):
+  - Calls ApplyHiz(baseSpeed × Random(min, max)).
+  - Called from Start, from ZorlukAyarla (220), and from Update whenever agent.speed < 0.1 (155-158).
+- `DisaridanHizUygula(c)` (240-243, public):
+  - Calls ApplyHiz(baseSpeed × c) with NO random factor. Calling it with 1 would drop Parasite from 2–3× to 1×.
+  - Only caller: CiglikliKosucu.cs:84.
+- `ZorlukAyarla` (203-222):
+  - Multiplies heal, maxHeal, baseSpeed and power.
+  - If called before Start, the values are buffered and applied at 115-118.
+- `Durdur(bool)` (363-368): sets isStopped and zeroes velocity. Does nothing if the agent is disabled or off the NavMesh.
+- `Update` (143-177):
+  - Calls SetDestination every 0.3 s.
+  - Warps the agent back if it is off the NavMesh (search radius 5 m).
+  - Only rotates (HedefeDon) while saldiriyor or vuruyor.
+- Stuck rule (298-310): while approaching the defense point, if velocity stays below 0.2 m/s for more than 0.6 s, the zombie attacks from where it is. The approach time limit (azamiYaklasmaSuresi) is 3 s.
+- `Hedefte` (271-296):
+  - Sets vuruyor and calls Durdur(true).
+  - Sets animator.speed = 1 (289) and fires the Vur trigger.
+  - TekVurus deals damage, then calls Death (312-318).
+- Boss `SaldiriyaBasla` (326-335): sets animator.speed = 1 (332).
+- `EnemyHeal` (226-238):
+  - Returns early if zararGormezMi.
+  - On the killing hit, CanDegisti(heal, maxHeal) fires BEFORE Death().
+  - There is no hit point or direction parameter.
+- `Death()` (245-257):
+  - Calls SetTrigger("Death").
+  - Disables the CharacterController, so the corpse can no longer be hit.
+  - Disables the NavMeshAgent.
+  - Calls PlayDeath, raises Oldu, and calls EnemyCounterUpdate.
+  - Calls Destroy(gameObject, 4f).
+  - It does NOT reset animator.speed and does NOT disable the Animator.
+- Public state: OlduMu, SaldiriyorMu, heal, zararGormezMi, events CanDegisti/Oldu/Vurdu, and the static list Hepsi (68).
+- NOT FOUND: public accessors for vuruyor, hedefeGidiyor, tekVurusBekliyor or maxHeal.
+
+**What already reacts to damage**
+- BossZombi:
+  - Every 350 accumulated damage it fires SetTrigger("Darbe"), which plays the upper-body Flinch layer (113-127).
+  - Giris (92-99) calls Durdur(true) for 2.8 s, then Durdur(false) if the boss is not dead and not attacking.
+- CiglikliKosucu (47-91):
+  - When HP drops below the threshold: sets zararGormezMi = true, fires the Ciglik trigger and plays the scream sound.
+  - When the scream ends: calls DisaridanHizUygula(multiplier). It only sets the bool and animator.speed = 1 (89) if kosmaBoolu is set.
+  - Result: Girlscout keeps animator.speed at 2.5× (× stage multiplier) after screaming.
+- SilahTemel.IsabetIsle:
+  - Plays blood through EfektHavuzu, parented to the nearest bone.
+  - Plays the flesh hit sound (YuzeySesi isabetEt).
+  - Raises the hitmarker event DusmanaIsabet(kafa, oldu) (GeriBildirimHUD.cs:211-225).
+  - All of these fire even while the zombie is immune (zararGormezMi).
+- Granate.Patla (126-165):
+  - Zombies with bombaHasari > 0 take EnemyHeal(bombaHasari); others get Death() directly, so their heal stays above 0.
+  - AddExplosionForce is applied only to non-kinematic bodies, so zombies receive no force.
+- Yanki (hologram):
+  - Ates calls EnemyHeal with no hit point (Yanki.cs:571), aiming at root + 1.1 m (554).
+  - Its bomb is at Yanki.cs:732-740.
+- NOT FOUND: any flinch, stagger, knockback, hit-slow or death impulse for normal zombies.
+
+**ZeminOturtma.cs**
+- Writes ONLY Hips.localPosition, vertically in parent space.
+- Clamp: −0.3 to +0.8 m (lines 9-10 and 101).
+- Smoothing time constants (109-110): alive, rising 0.05 s and falling 0.3 s; dead, 0.06 s.
+- Returns early when dt ≤ 0 (92). Pause sets Time.timeScale = 0 (GameManager.cs:583/620/698).
+- Culling guard (95, 116-118): if Hips.localPosition equals the value it wrote last frame, it assumes the Animator did not write (culled) and reuses its stored base pose.
+- Alive target (121-149): the lowest foot or toe sole over the last 1.4 s is placed on the ground.
+- Dead target (153-168): 16 bones are checked. Hips, spine, chest and head must stay above ground; limbs may lift the torso by at most 6 cm.
+- Ground probe (170-186):
+  - Raycasts on ALL layers (~0), ignoring triggers.
+  - Skips only CharacterController colliders (177).
+  - Falls back to NavMesh.SamplePosition within 2 m.
+
+**SarkacKemikler.cs**
+- LateUpdate at 70-73.
+- `rotation = FromToRotation(...) * rotation` at line 100 is a multiplicative world rotation. It relies on the Animator rewriting those bones each frame.
+
+**DusmanYuzeyi.cs**
+- Writes no bones.
+- Bakes each mesh once per frame at shot time (Update phase), so it sees last frame's final pose including any LateUpdate offsets.
+- Returns the mesh point, normal and nearest bone (`kemik`) (158-178).
+
+**Pitfalls for a LateUpdate bone offset**
+- (a) Writing Hips.localPosition breaks ZeminOturtma's equality check at line 95, causing drift or accumulation.
+  - Spine, Spine1, Spine2, Neck and Head rotations are written by no project script (the Animator still writes them).
+- (b) Execution order:
+  - Before −50: ZeminOturtma sees the reacted pose. This is needed if hips or legs move, and dead-mode grounding then includes spine/chest/head.
+  - Between −49 and −1: alive grounding is unaffected, but a death-pose spine rotation would not be grounded and could put the head into the floor. Boss chains still react.
+  - Above 0: the reaction runs after SarkacKemikler.
+- (c) Culling: CullUpdateTransforms means bones are not rewritten when off-screen, so `localRotation *= q` accumulates unless the base pose is cached the way ZeminOturtma does it.
+- (d) animator.speed is not 1:
+  - It is forced to 1 only at Dusman.cs:289/332 and CiglikliKosucu.cs:89, and is kept through Death.
+  - Any slow or stagger must save and restore the exact agent.speed and animator.speed.
+  - The 0.1 m/s speed floor drives animator.speed down to about 0.05–0.08.
+- (e) Moving transform.position directly fights the agent.
+  - accel 200 (copzombie, Girlscout, Warzombie, Zombiegirl) changes velocity by about 3.3 m/s per frame at 60 fps, which cancels a velocity impulse almost immediately.
+  - Stopping near the defense point counts toward the 0.6 s stuck rule.
+  - Do not call Durdur(false) while SaldiriyorMu, during the private `vuruyor` state, or during the boss intro.
+- (f) After Death:
+  - The root is free to move with no collision (CC and agent are off), and the corpse cannot be hit.
+  - Death clips do not bake XZ into the pose and root motion is off, so bodies fall in place. Source: SONRA_SampleScene.txt lines 4, 15, 22, 26; e.g. Zombie Death average speed (0.06, 0, −0.31).
+- (g) New colliders:
+  1. ZeminOturtma would treat them as ground.
+  2. The head test uses hit.collider.bounds, so the top 0.35 m of any child collider would count as "head".
+  3. A child with its own Rigidbody makes hit.transform that child (Untagged, no Dusman), because IsabetIsle uses CompareTag/GetComponent without InParent (438-440). The shot is then treated as a world hit.
+  - Children without their own Rigidbody resolve to the root.
+- (h) Pompalı resolves 6 pellets in one frame (Pompalı.cs:69-78; prefab pelletCount 6, spread 3°).
+- (i) A hook on CanDegisti misses immune zombies and grenade Death() kills. A hook on IsabetIsle misses Yanki and Granate.
+- (j) The boss already has the Darbe flinch layer and SarkacKemikler, and needs name-based bone lookup.
+
+=== 3) HEAD VS BODY ===
+
+- SilahTemel.cs:458: `kafa = hit.point.y >= hit.collider.bounds.max.y - kafaBolgesi`, and damage is multiplied by kafaCarpani (459).
+- All 4 weapon prefabs use kafaBolgesi 0.35 and kafaCarpani 2 (FPS-AK47:5950, Magnum:6658, Pompalı:1436, Sniper:1838). No scene overrides.
+- Power: AK 20, Pompalı 25 per pellet × 6, Magnum 60, Sniper 160.
+- hit.collider is always the root CharacterController capsule, and hit.point lies on the capsule.
+  - The mesh point from DusmanYuzeyi is used only for blood.
+  - Shots that hit the capsule but miss the visible body still do damage, and count as headshots if high enough.
+  - Visible parts outside the capsule cannot be hit.
+- The head zone is a fixed 0.35 m slice for every zombie.
+  - Capsule half-width at the bottom of the slice: copzombie 0.37, Girlscout 0.32, Parasite 0.47, Pumpkinhulk 0.74, Warzombie 0.43, Zombiegirl 0.30, boss 0.55 m.
+  - Shots that hit the top cap from above always count as head.
+
+**Bind-pose comparison**
+These are calculated from the pose stored in the prefab (FBX T-pose), in metres above the root.
+Order: CC top | head zone | Neck joint | Head joint | HeadTop_End | mesh bounds top.
+
+- copzombie: 2.568 | 2.218–2.568 | 2.057 | 2.174 | 2.393 | 2.480
+- Girlscout: 2.140 | 1.790–2.140 | 1.588 | 1.726 | 1.991 | 2.006
+- Parasite: 2.652 | 2.302–2.652 | 2.275 | 2.396 | 2.592 | 2.615
+- Pumpkinhulk: 3.847 | 3.497–3.847 | 3.183 | 3.484 | 3.805 | 3.877
+- Warzombie: 2.502 | 2.152–2.502 | 2.032 | 2.223 | 2.448 | 2.483
+- Zombiegirl: 2.460 | 2.110–2.460 | 2.015 | 2.184 | 2.419 | 2.446
+- enes_baba: 2.600 | 2.250–2.600 | 1.904 | 2.043 (0.445 m in front of the capsule axis) | no head-top bone (Jaw at 2.111) | 2.558
+
+What this shows:
+- For Parasite, Pumpkinhulk, Warzombie and Zombiegirl, the zone roughly covers the head.
+- Girlscout and copzombie: the zone starts 6.4 and 4.4 cm above the Head joint, and includes 15 and 17.5 cm of empty capsule above HeadTop_End.
+- Pumpkinhulk's mesh sticks out 3 cm above its capsule.
+- Boss: the zone starts 0.21 m above the Head joint, and where the top of the head is is unknown.
+
+**Runtime was NOT measured** (no head-height data was found)
+- Animated walk poses lower the head and push it forward.
+- ZeminOturtma moves only the skeleton; the capsule stays with the root.
+- Documented earlier, before the ZeminOturtma fix (OKU.txt:292-297): walking feet were sunk by Pumpkinhulk −48 cm (average −18), Parasite −21, Zombiegirl −18, copzombie −17, Girlscout −10, Warzombie −9. The boss was about 26 cm in the air in SampleScene.
+- After the fix, median root height above ground while walking, SampleScene (SONRA_SampleScene.txt:39-45): copzombie 0.077, boss 0.261, Girlscout −0.027, Parasite 0.021, Pumpkinhulk 0.075, Warzombie 0.093, Zombiegirl 0.093.
+- Same in Karantina (SONRA_Karantina.txt:39-45): copzombie 0.047, boss −0.020, Girlscout −0.110, Parasite −0.035, Pumpkinhulk −0.040, Warzombie −0.019, Zombiegirl not available.
+- Because the feet are placed on the ground and the capsule follows the root, the visible body sits lower than its capsule by the root height (higher when the root height is negative). Example: the boss in SampleScene sits about 0.26 m lower.
+
+=== SAFE APPROACH (recommendations based on the facts above) ===
+
+- **Hook point:** SilahTemel.IsabetIsle 456-461.
+  - It already has: direction `yon`, hit.point, mesh point and normal, nearest bone `kemik`, `kafa`, `power`, and OlduMu after the damage.
+  - Optionally also hook Granate.Patla (explosionPos) and Yanki.Ates (goz→hedefNokta).
+- **Flinch:**
+  - Add a new component on the root with DefaultExecutionOrder below −50 (e.g. −60).
+  - Rotate only Spine/Chest/UpperChest/Neck/Head, using a spring driven by Time.deltaTime.
+  - Cache the animated base pose to survive culling.
+  - For the boss, find bones by name and use a smaller amount.
+- **Stagger:**
+  - Call Durdur(true) and restore it only if the zombie is not dead, not attacking and not in the intro. Or save and restore the exact speeds.
+  - Keep it shorter than 0.6 s near the defense point.
+- **Knockback:** use NavMeshAgent.Move instead of moving the transform or setting velocity.
+- **Death impulse:**
+  - After Death() the root is free to move. Do a short scripted slide or tilt with your own wall raycast; dead-mode ZeminOturtma keeps the torso above the ground.
+  - A ragdoll would need new colliders, with pitfall (g) handled.

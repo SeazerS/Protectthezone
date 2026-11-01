@@ -1,0 +1,82 @@
+using UnityEngine;
+using StarterAssets;
+
+// Ortak davranis SilahTemel'de. Burada sadece sniper'a ozel kisimlar: durbun
+// ve durbune/harekete gore degisen sapma.
+public class Sniper : SilahTemel
+{
+    [Header("Sekme (Spread)")]
+    public float unscopedSpread = 1.2f;
+    public float scopedSpread = 0.15f;
+
+    [Header("Hareket Cezasi")]
+    [Tooltip("Baslangic degerleri - Play modunda dene, scope'lu haldeki ceza kapali haline gore ORANTILI olarak daha agir olmali")]
+    public FirstPersonController playerController;
+    public float unscopedHareketCezasi = 1.8f;
+    public float scopedHareketCezasi = 0.9f;
+
+    [Header("Durbun")]
+    public GameObject Scope;
+    public GameObject Crosshair;
+    public Vector2 Yakınlık;
+
+    protected override void Start()
+    {
+        base.Start();
+        Yakınlık = benimCam.sensorSize;
+    }
+
+    public override void SilahiBirak()
+    {
+        // Durbunle bakarken silah degistirilirse durbun/zoom ekranda takili kaliyordu.
+        if (Scope != null && Scope.activeSelf)
+        {
+            Nisan(false);
+        }
+
+        base.SilahiBirak();
+    }
+
+    // Durbun sag tus BASILI oldugu surece acik. Eskiden sadece basma/birakma ani dinleniyordu: duraklatma menusu
+    // acikken tus birakilinca "birakma" kaciyor, oyuna donunce durbun ekranda takili kaliyordu.
+    // Bomba atilirken silah inik: durbun kapanir.
+    protected override void EkGirdi(bool durdu)
+    {
+        bool istenen = !durdu && !BombaAtici.Mesgul && Input.GetMouseButton(1);
+        if (Scope.activeSelf != istenen) Nisan(istenen);
+    }
+
+    void Nisan(bool durum)
+    {
+        Scope.SetActive(durum);
+        Crosshair.SetActive(!durum);
+        Animatorum.SetBool("Zoom", durum);
+
+        if (durum)
+        {
+            benimCam.sensorSize = new Vector2(36f, 90f);
+            benimCam.cullingMask = ~(1 - 7);
+        }
+        else
+        {
+            benimCam.sensorSize = Yakınlık;
+            benimCam.cullingMask = -1;
+        }
+    }
+
+    public override void AtesEt()
+    {
+        AtesBaslat(true);
+
+        bool hareketli = playerController == null || playerController.IsMoving;
+        bool scopeAcik = Scope.activeSelf;
+
+        float currentSpread = scopeAcik ? scopedSpread : unscopedSpread;
+        if (hareketli)
+        {
+            currentSpread += scopeAcik ? scopedHareketCezasi : unscopedHareketCezasi;
+        }
+
+        TekAtis(SapmaliYon(currentSpread));
+    }
+}

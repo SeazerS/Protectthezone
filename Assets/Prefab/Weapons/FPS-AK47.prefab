@@ -5942,10 +5942,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 229750e5b7cb13641b82826dd40aa21a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  silahAktif: 1
   atesEdebilirMi: 1
   "d\u0131sar\u0131daAtesS\u0131kl\u0131g\u0131": 0.1
   menzil: 150
-  benimCam: {fileID: 0}
+  otomatikSarjor: 1
+  kafaBolgesi: 0.35
+  kafaCarpani: 2
   silahSesi: {fileID: 0}
   sarjorSesi: {fileID: 0}
   bosSesi: {fileID: 0}
@@ -5953,11 +5956,45 @@ MonoBehaviour:
   KanEfekct: {fileID: 4826331845018425068, guid: 6a244322184b9274ba358f7fd19ccddc, type: 3}
   "Mermi\u0130zi": {fileID: 1088546878578059482, guid: e9216783460d15f4aad7823997868c63, type: 3}
   AtesParticle: {fileID: 8052569013888003773}
-  sarjorMermi: 20
+  sarjorMermi: 30
   eksikMermi: 0
   ToplamMermi: {fileID: 0}
   KalanMermi: {fileID: 0}
+  Olu_Kovan_Point: {fileID: 0}
+  Olu_Kovan_Prefab: {fileID: 0}
+  audioManager: {fileID: 0}
+  benimCam: {fileID: 0}
   Animatorum: {fileID: 2610821291337120443}
+  "SilahAd\u0131": Taramali
+  power: 20
+  playerController: {fileID: 0}
+  minSpread: 0
+  maxSpread: 3
+  spreadPerShot: 0.45
+  spreadRecoverySpeed: 4
+  movementSpreadBonus: 2.5
+  dagilmaCarpani: 0.45
+  tepme:
+    dikey: 0.8
+    dikeyRastgele: 0.12
+    yatay: 0.45
+    toparlanma: 0.65
+    darbe: 0.12
+    darbeYatma: 0.08
+    geri: 0.018
+    yukari: 0.003
+    aci: 1.2
+    yanAci: 0.2
+    yatma: 0.4
+    vurusSuresi: 0.035
+    oturmaSuresi: 0.11
+    merkez: {x: 0.247, y: -0.413, z: 0.296}
+    birikimArtisi: 0.12
+    birikimGeri: 0.02
+    birikimAci: 1.6
+    namluBoyu: 1
+    izAraligi: 2
+    izBoyu: 0.38
   Kovan_Point: {fileID: 5993833714242573727}
   Kovan_Prefab:
   - {fileID: 0}
@@ -5966,7 +6003,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  "SilahAd\u0131": Taramali
 --- !u!1 &4948565872826159690
 GameObject:
   m_ObjectHideFlags: 0

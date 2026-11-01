@@ -1,7 +1,5 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class GranatePoint : MonoBehaviour
 {
@@ -12,6 +10,10 @@ public class GranatePoint : MonoBehaviour
 
     [SerializeField] bool _granateBoxtaken;
     bool waitingToSpawn;
+    readonly KutuNoktaSecici secici = new KutuNoktaSecici();
+
+    // yerdeki bomba kutusu (ekran işareti buna bakıyor), alınınca null
+    public GameObject AktifKutu { get; private set; }
 
     public bool GranateBoxtaken
     {
@@ -19,27 +21,32 @@ public class GranatePoint : MonoBehaviour
         set
         {
             _granateBoxtaken = value;
-            if (value == false && waitingToSpawn == false)
+            if (value == false)
             {
-                StartCoroutine(SpawnAfterDelay());
+                AktifKutu = null;
+                KutuNoktaSecici.Kaldir(this, 0);
+                if (waitingToSpawn == false) StartCoroutine(SpawnAfterDelay());
             }
         }
     }
 
-    // Start is called before the first frame update
     void Start()
     {
         GranateBoxtaken = false;
     }
 
+    // yeni bomba kutusu diğer kutulardan ve oyuncudan uzak bir yere
     IEnumerator SpawnAfterDelay()
     {
         waitingToSpawn = true;
         yield return new WaitForSeconds(GranatetBoxTime);
 
-        int index = Random.Range(0, GranateBoxPoint.Length);
-        Instantiate(GranateBox, GranateBoxPoint[index].transform.position, Quaternion.identity);
+        int index = secici.Sec(GranateBoxPoint, null);
+        if (index < 0) index = Random.Range(0, GranateBoxPoint.Length);
+        Vector3 konum = GranateBoxPoint[index].transform.position;
+        AktifKutu = Instantiate(GranateBox, konum, Quaternion.identity);
+        KutuNoktaSecici.Isaretle(this, 0, konum);
         waitingToSpawn = false;
-        GranateBoxtaken = true;
+        _granateBoxtaken = true;
     }
 }

@@ -1,0 +1,178 @@
+﻿FILES (absolute paths)
+- Scenes: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Scenes\KarantinaSokagi.unity ("K") and C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Scenes\SampleScene.unity ("S").
+- Weapon prefabs: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Prefab\Weapons\FPS-AK47.prefab, Magnum.prefab, Pompalı.prefab and Sniper.prefab (all in that folder).
+- Player rig prefabs:
+  - C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\StarterAssets\FirstPersonController\Prefabs\NestedParent_Unpack.prefab
+  - MainCamera.prefab, PlayerFollowCamera.prefab and PlayerCapsule.prefab (all in that folder).
+- Cinemachine 2.10.3 source: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.cinemachine@2.10.3\Runtime\ (Core\LensSettings.cs, Behaviours\CinemachineBrain.cs).
+
+KEY FACT: the 4 weapon MonoBehaviours are NOT serialized in the scenes. Grepping the script GUIDs gives 0 hits in Assets\Scenes. They live in the weapon prefabs. Each scene holds one PrefabInstance per weapon that only overrides some fields.
+
+Script GUIDs:
+- Ak47 229750e5b7cb13641b82826dd40aa21a
+- Magnum 6c427184c1e6f594eb7c4860469ad2be
+- Pompalı 785c101d642974248916e166dafe87cc
+- Sniper 6da5b4ef47497924a95271acdf61c531
+
+Prefab GUIDs:
+- FPS-AK47 7e35e39afbff5ce48bcd7c8dc793dc6e
+- Magnum 61e674976f2f02b439c97619c4c24565
+- Pompalı 029051040e7d67f48b00adfab249c149
+- Sniper c5fe740a6cd3e1f4889369ab6b84844b
+
+PrefabInstance blocks:
+
+| Weapon | K lines | S lines |
+|---|---|---|
+| Magnum | 336705-336842 | 468931-469068 |
+| Pompalı | 336997-337132 | 469279-469414 |
+| Sniper | 337210-337369 | 469565-469724 |
+| AK47 | 337447-337706 | 469802-470061 |
+
+A line-by-line diff shows these 4 blocks are identical in K and S.
+
+1) WEAPONS
+
+Effective values (prefab plus scene override; the same in both scenes):
+
+| Field | AK47 | Magnum | Pompalı | Sniper |
+|---|---|---|---|---|
+| dısarıdaAtesSıklıgı | 0.1 | 0.5 (scene override, K 336831 / S 469057; prefab 0.7) | 0.6 | 1.5 |
+| menzil | 150 | 150 | 100 | 250 |
+| sarjorMermi | 30 | 6 | 6 | 5 (scene also sets 5) |
+| power | 20 | 60 | 25 | 160 |
+| silahAktif | 1 (prefab, not overridden) | 0 (scene) | 0 (scene) | 0 (scene) |
+
+- The scene also sets power on every weapon, always to the prefab value.
+- All four: kafaBolgesi 0.35, kafaCarpani 2, otomatikSarjor 1. None are overridden in the scenes.
+- AK47 (prefab lines 5970-5976):
+  - minSpread 0, maxSpread 3, spreadPerShot 0.45, spreadRecoverySpeed 4, movementSpreadBonus 2.5, dagilmaCarpani 0.45.
+  - The code initializers differ (maxSpread 4, spreadPerShot 0.6, spreadRecoverySpeed 3). The prefab values win; DengeKurulum.cs:243-247 writes them.
+- Magnum: spreadAngle 2.5. The code applies it only while IsMoving, otherwise spread is 0 (Magnum.cs:39).
+- Pompalı:
+  - pelletCount 6, pelletSpreadAngle 3, ekranSarsintisi 0.01.
+  - ekranSarsintisi only jitters 3rdPersonFollow.ShoulderOffset by ±0.01 m for 0.06 s, position only (Pompalı.cs:42-60).
+  - VirtualCam points to scene fileID 18161517, which is the PlayerFollowCamera vcam (K 337037-337040 / S 469319-469322).
+- Sniper:
+  - unscopedSpread 1.2, scopedSpread 0.15, unscopedHareketCezasi 1.8, scopedHareketCezasi 0.9.
+  - Yakınlık is serialized as (0,0) and replaced in Start with benimCam.sensorSize = (36,24).
+- Fields not on a given class (pelletCount etc.) are absent, as expected.
+
+Stale scene modifications whose fields no longer exist in the scripts (ignored at runtime):
+- AK47: recoilHands, granatePoint, recoilTarget, idleStateName "NefesAl", maxRecoilOffset 0.1, recoilKickDistance 0.15, recoilRecoverySpeed 0.3.
+- Pompalı: CameraRoot.
+
+tepme (GeriTepme):
+- No `tepme.*` modification exists in either scene.
+- Each prefab does serialize a full `tepme:` block, and those values currently equal the C# initializers:
+  - AK47: FPS-AK47.prefab 5977-5997
+  - Magnum: Magnum.prefab 6681-6701
+  - Pompalı: Pompalı.prefab 1460-1480
+  - Sniper: Sniper.prefab 1866-1886
+- Consequence: changing a C# initializer alone will not affect these instances. The prefab's serialized values win.
+- merkez is (0.247, -0.413, 0.296) for all four.
+
+GameObjects, layers and parents (prefab root names are not overridden; layer 6 = "ZoomLayer", ProjectSettings\TagManager.asset:24):
+
+| Weapon | GameObject | Layer | Scene localPosition (camera space) | Rotation |
+|---|---|---|---|---|
+| AK47 | "FPS-AK47" | 0 (all 60 GOs) | (0.077, -1.614, 0.325) | identity |
+| Magnum | "Magnum" | 0 (all 74) | (0.086, -1.625, 0.263) | identity |
+| Pompalı | "Pompalı" | 0 (all 61) | (0.127, -1.608, 0.097) | y = -1.842° |
+| Sniper | "Sniper" | 6 (all 60, plus 5 GOs of the nested springfield instance forced to 6) | (0.058, -1.656, 0.2679) | identity |
+
+- Sniper.prefab 2217-2240 forces the springfield layers, including the AtesParticle GO 2372632877159906064.
+- Parent chain for all four (m_TransformParent 1587897266): weapon root → "MainCamera" (scene stripped Transform &1587897266, K 251828 / S 347810) → "NestedParent_Unpack" (scene root, PrefabInstance &1764118274).
+- MainCamera is a sibling of PlayerCapsule and PlayerFollowCamera, not their child.
+- MainCamera's children in both scenes: FPS-AK47, Pompalı, Magnum, Sniper, Kul_Zerrecikleri (layer 0; K &740782539 / S &700767191).
+
+2) CAMERA (benimCam = scene stripped Camera &1587897269, K 251833 / S 347815; it is the only Camera in each scene)
+
+Source: MainCamera.prefab Camera, lines 38-88. GameObject "MainCamera", tag MainCamera, layer 0. Scene overrides are at K 277990-278025 / S 386165-386200 and are identical in both scenes.
+
+| Property | Value | Origin |
+|---|---|---|
+| m_projectionMatrixMode | 2 (physical) | scene override; prefab 1 |
+| field of view | 40 | scene override |
+| m_FocalLength | 32.96973 | scene override; prefab 50 |
+| m_SensorSize | (36, 24) | prefab, not overridden |
+| m_GateFitMode | 2 (Horizontal) | prefab |
+| m_LensShift | (0, 0) | prefab |
+| m_FOVAxisMode | 0 | prefab |
+| orthographic | 0 (ortho size 10, scene) | |
+| near | 0.2 | |
+| far | 500 | prefab 5000; NestedParent_Unpack.prefab:287-290 sets 500 |
+| culling mask | 4294967295 (all) | scene |
+
+CinemachineBrain: YES, on MainCamera (MainCamera.prefab 97-130). m_UpdateMethod 2 (SmartUpdate), m_BlendUpdateMethod 1 (LateUpdate), default blend EaseInOut 2 s.
+
+URP camera data appears twice:
+- The prefab's copy (MainCamera.prefab 131-174) has m_RenderPostProcessing 0.
+- The scene adds a second copy, &1587897260 (K 251784 / S 347766), with m_RenderPostProcessing 1.
+- I did not verify which one URP uses at runtime.
+
+Virtual camera: there is only one vcam per scene, "PlayerFollowCamera" (scene stripped &18161517, K 3625 / S 4439).
+- Its Follow target is PlayerCameraRoot (NestedParent_Unpack.prefab 361-364).
+- Lens (PlayerFollowCamera.prefab 55-61): FieldOfView 40, OrthographicSize 10, Near 0.2, Far 500, Dutch 0, LensShift (0,0). Priority 10, StandbyUpdate 2.
+- ModeOverride, GateFit and FocusDistance are not serialized anywhere, so the code defaults apply: None, Horizontal, 10.
+- The scene overrides m_Lens.m_SensorSize to (36, 24) (K 277938-277945 / S 386113-386120). At runtime this is overwritten each frame (see the math below).
+- Body: Cinemachine3rdPersonFollow (prefab 132-153). Damping (0,0,0), ShoulderOffset (0,0,0), VerticalArmLength 0, CameraSide 0.6, CameraDistance 0, collision filter Default, IgnoreTag Player, CameraRadius 0.15.
+- Aim: NONE.
+- Noise: CinemachineBasicMultiChannelPerlin (prefab 115-131).
+  - Profile Handheld_normal_mild, AmplitudeGain 0.5, FrequencyGain 0.3, PivotOffset (0,0,1).
+  - The profile has orientation noise only. Pitch amplitudes 7/4/1 at frequencies 0.15/0.8/1.2; yaw amplitudes 5/2/0.8 at 0.1/0.75/1.5.
+  - The formula is Σ(Perlin−0.5)·Amp·0.5 (NoiseSettings.cs:50, CinemachineBasicMultiChannelPerlin.cs:77-81). That bounds the sway at ±3.0° pitch and ±1.95° yaw, at effective frequencies of 0.045-0.45.
+  - No script changes the noise. It is always on, including while scoped.
+
+What Sniper.Nisan() does to the view (Sniper.cs:53-69):
+- How Cinemachine 2.10.3 handles the lens each frame:
+  - With ModeOverride None, SnapshotCameraReadOnlyProperties (LensSettings.cs:242-252, called from CinemachineVirtualCameraBase.cs:787) copies the camera's own usePhysicalProperties (true), sensorSize and gateFit into the lens.
+  - PushStateToUnityCamera (CinemachineBrain.cs:981-995) then sets fieldOfView 40, near 0.2, far 500, and focalLength = FieldOfViewToFocalLength(40, sensor.y) = sensor.y / 2 / tan(20°).
+- With Horizontal gate fit, the image is set by sensor width and focal length. Horizontal FOV = 2·atan(18/f), and vertical FOV = 2·atan(tan(hFOV/2) / screen aspect).
+
+| | Sensor | Focal length | Horizontal FOV | Vertical FOV |
+|---|---|---|---|---|
+| Normal | (36, 24) | 32.970 mm (matches the serialized value) | 57.27° | 34.14° @16:9, 37.68° @16:10, 40.00° @3:2, 25.94° @2560x1080 |
+| Scoped | (36, 90) | 123.636 mm | 16.57° | 9.36° @16:9, 10.40° @16:10, 11.09° @3:2, 7.03° @21:9 |
+
+- Yes, both horizontal and vertical FOV get narrower. The zoom factor is 90/24 = 3.75× (the ratio of the half-FOV tangents, which equals the focal-length ratio). The switch is instant, with no interpolation.
+- Caveats:
+  - With Horizontal gate fit, sensor Y alone does not change the image. The zoom exists only because Cinemachine re-derives focal length from FOV 40 every frame.
+  - cam.fieldOfView reads 40 in both states. To detect the real zoom, use focalLength, sensorSize or GetGateFittedFieldOfView().
+  - The same zoom through the vcam would be m_Lens.FieldOfView = 2·atan(tan20°/3.75) = 11.09° with sensor (36, 24).
+- Culling mask: `~(1 - 7)` = ~(-6) = 5, so only layers 0 (Default) and 2 (Ignore Raycast) render while scoped. Unscoping restores -1.
+  - The Sniper model and arms (layer 6) and the sniper muzzle flash are hidden while scoped. The flash inherits AtesParticle's layer 6 (SilahTemel.cs:261).
+  - All 7 zombie prefabs in Assets\Prefab\Zombies are layer 0, so they stay visible.
+- Look sensitivity: degrees per mouse count are the same scoped and unscoped.
+  - Look = Pointer delta × ScaleVector2 0.05 (StarterAssets.inputactions:155-157) × RotationSpeed 1 × SettingsManager.mouseSensitivity (PlayerPrefs "FareHassasiyeti", default 1). That is 0.05° per count (FirstPersonController.cs:161,163).
+  - I found no FOV or zoom scaling of look anywhere in Assets code.
+  - At screen center on a 1920 px wide screen: 30.7 px/° normal vs 115.1 px/° scoped, i.e. 1.53 vs 5.75 px per mouse count.
+  - Scoped spread: 0.15° still = ±17 px; 1.05° moving = ±121 px.
+
+Scope and Crosshair (identical in K and S):
+- The `Scope` field points to GameObject "Kontrol" (&306501762, K 51649 / S 69487).
+  - Layer 5, inactive by default, RectTransform stretched to full screen.
+  - Parent is "Canvas" (&2104972684): Screen Space Overlay, CanvasScaler 1920x1080, match 0.5.
+  - Its child "Scope" (&282203559, K 47381 / S 64180) is an Image using Assets\Images\Sprite\scope.png (1600x900, transparent circle, black reticle).
+  - Image color (1,0,0,1), size 1920x1111, anchoredPosition (0, -16).
+  - I measured the reticle center at sprite pixel (797.5, 436.5). After scaling and the -16 offset it sits at (-2.4, +0.05) reference px from screen center, so it lines up with the shot ray.
+  - The transparent circle spans x 439-1165 in the sprite (≈872 px on a 1920 screen), which is ≈7.6° of the scoped view.
+- The `Crosshair` field points to GameObject "Crosshair" (&1658393469, K 262281 / S 362252).
+  - Layer 5, active, same Canvas.
+  - Image using Assets\Images\UI_Yeni\ui_crosshair.png, white, 60x60, centered.
+
+3) FIRSTPERSONCONTROLLER
+- The component is in PlayerCapsule.prefab 205-233.
+- Scene overrides (target 453084650579209848, K 277918-277929 / S 386093-386104): MoveSpeed 5.5, SprintSpeed 9, GroundLayers 1.
+- RotationSpeed, TopClamp, BottomClamp and CinemachineCameraTarget are not overridden in either scene or in NestedParent_Unpack. The prefab values therefore apply:
+  - RotationSpeed 1 (line 219)
+  - TopClamp 89 (line 232)
+  - BottomClamp -89 (line 233)
+  - The code initializers are 90/-90, but the serialized 89/-89 win. The code also clamps to ±89 (line 179).
+- CinemachineCameraTarget = "PlayerCameraRoot" (tag CinemachineTarget, layer 0, child of PlayerCapsule). Its prefab localPosition is (0, 1.375, 0); the scene overrides y to 2.18 (K 278026-278029 / S 386201-386204). Effective: (0, 2.18, 0).
+- KameraTepmesi is not serialized in any scene or prefab. FirstPersonController.Awake adds it at runtime (lines 98-99), so its code defaults apply (KameraTepmesi.cs:9-16).
+
+DIFFERENCES BETWEEN THE SCENES (only these two):
+- NestedParent_Unpack root position: K (20.57, -9.236, -29.551214) vs S (28.57, -8.90893, -36.051212). That puts PlayerCapsule at about K (0, 0.15, -53.5) and S (8, 0.477, -60).
+- The Kul_Zerrecikleri object has a different fileID.
+- Weapons, camera, vcam and FirstPersonController are otherwise identical.

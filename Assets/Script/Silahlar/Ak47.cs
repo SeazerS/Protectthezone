@@ -1,8 +1,7 @@
 using UnityEngine;
 using StarterAssets;
 
-// Ortak davranis SilahTemel'de. Burada sadece taramaliya ozel kisimlar:
-// birikerek artan sekme, prosedurel geri tepme ve havuzlu kovanlar.
+// keleşe özel: seri atış deseni, sekme, kovanlar
 public class Ak47 : SilahTemel
 {
     int kovanSırası;
@@ -14,33 +13,28 @@ public class Ak47 : SilahTemel
     public float spreadPerShot = 0.6f;
     public float spreadRecoverySpeed = 3f;
     public float movementSpreadBonus = 2.5f;
+    [Tooltip("Rastgele dagilmanin carpani. Seri atisin asil zorlugu artik kamera kalkisi (namlu tirmanir, fareyle " +
+             "asagi cekerek telafi edilir); rastgele dagilma eskisinin bu kadari.")]
+    [Range(0f, 1f)] public float dagilmaCarpani = 0.45f;
     float currentSpread;
 
-    [Header("Prosedürel Geri Tepme")]
-    public float recoilKickDistance = 0.1f;
-    public float maxRecoilOffset = 0.4f;
-    public float recoilRecoverySpeed = 1f;
-    float currentRecoilOffset;
-    float lastAppliedRecoilOffset;
+    [Header("Geri Tepme")]
+    public GeriTepme tepme = new GeriTepme
+    {
+        dikey = 0.8f, dikeyRastgele = 0.12f, yatay = 0.45f, toparlanma = 0.65f, darbe = 0.12f, darbeYatma = 0.08f,
+        geri = 0.018f, yukari = 0.003f, aci = 1.2f, yanAci = 0.2f, yatma = 0.4f, vurusSuresi = 0.035f, oturmaSuresi = 0.11f,
+        birikimArtisi = 0.12f, birikimGeri = 0.02f, birikimAci = 1.6f,
+        namluBoyu = 1f, izAraligi = 2, izBoyu = 0.38f,
+    };
+    protected override GeriTepme Tepme => tepme;
+    float desenTohumu;
 
-    [Header("Geri Tepme Yumuşatma (sadece görüntü)")]
-    [Tooltip("Silah/eller hedef geri tepme payını bu sürede (sn) kritik sönümle takip eder: ani ışınlanma yok, yumuşak vuruş ve yumuşak oturma. 0 = eski davranış.")]
-    public float recoilSmoothTime = 0.025f;
-    [Tooltip("Her atışta eklenen çok kısa 'tak' darbesi (metre, geriye). Seri atışta silah canlı titrer. 0 = kapalı.")]
-    public float shotPulse = 0.006f;
-    [Tooltip("Darbenin sönme süresi (sn).")]
-    public float shotPulseDecay = 0.05f;
-    float recoilVelocity;
-    float pulse;
-
-    [Header("Silah (geri tepen obje)")]
-    public Transform recoilTarget;
-    public Vector3 recoilTargetAxis = new Vector3(0f, 0f, -1f);
-
-    [Header("El (kemik kökü - eksen/ölçek farklı olabilir, dene ayarla)")]
-    public Transform recoilHands;
-    public Vector3 recoilHandsAxis = new Vector3(0f, 0f, -1f);
-    public float recoilHandsScale = 1f;
+    [Header("Vurus Hissi")]
+    public VurusHissi vurus = new VurusHissi
+    {
+        savrulma = 4f, kafaSavrulma = 9f, olumItmesi = 0.3f, olumSavrulma = 12f, isaretAgirligi = 0.25f,
+    };
+    public override VurusHissi Vurus => vurus;
 
     [Header("Kovan")]
     public GameObject Kovan_Point;
@@ -48,15 +42,12 @@ public class Ak47 : SilahTemel
 
     protected override void EkGirdi(bool durdu)
     {
-        currentRecoilOffset = Mathf.MoveTowards(currentRecoilOffset, 0f, recoilRecoverySpeed * Time.deltaTime);
-
         if (!Input.GetKey(KeyCode.Mouse0) && !durdu)
         {
             currentSpread = Mathf.Max(currentSpread - spreadRecoverySpeed * Time.deltaTime, minSpread);
         }
     }
 
-    // Havuzdaki kovanlari sirayla kullan.
     protected override void AtesSonrasi()
     {
         if (Kovan_Prefab == null || Kovan_Prefab.Length == 0) return;
@@ -71,49 +62,14 @@ public class Ak47 : SilahTemel
         kovanSırası = (kovanSırası + 1) % Kovan_Prefab.Length;
     }
 
-    void LateUpdate()
+    // uzun seride namlu bir yöne kaçıyor
+    protected override Vector2 TepmeYonu(int seri, GeriTepme t)
     {
-        if (!silahAktif) return;
-
-        // Hedef pay (currentRecoilOffset) atışta bir karede zıplıyor, sonra doğrusal iniyor. Ekranda
-        // gördüğümüz pay ise ona kritik sönümle yetişir (+ her atışın kısa darbesi): vuruş birkaç karede
-        // oturur, bitişte köşe yuvarlanır. Hedefin kendisi ve Inspector değerleri aynı.
-        float dt = Time.deltaTime;
-        pulse *= Mathf.Exp(-dt / Mathf.Max(0.001f, shotPulseDecay));
-        float hedef = currentRecoilOffset + pulse;
-        float gorunen = recoilSmoothTime > 0f
-            ? KritikYay(lastAppliedRecoilOffset, hedef, ref recoilVelocity, recoilSmoothTime, dt)
-            : hedef;
-        float delta = gorunen - lastAppliedRecoilOffset;
-
-        // Silah: Animator pozisyonuna dokunmuyor, o yüzden fark biriktirmek doğru çalışıyor.
-        if (recoilTarget != null)
-        {
-            recoilTarget.localPosition += recoilTargetAxis.normalized * delta;
-        }
-
-        // Eller: NefesAI bu objenin pozisyonunu her karede kendi mutlak değerine sıfırlıyor
-        // (nefes sallanması buradan geliyor). Fark eklemek yerine, o karede Animator'ın
-        // bıraktığı temiz zemine, TOPLAM geri tepme payını direkt ekliyoruz.
-        if (recoilHands != null)
-        {
-            recoilHands.localPosition += recoilHandsAxis.normalized * gorunen * recoilHandsScale;
-        }
-
-        lastAppliedRecoilOffset = gorunen;
-    }
-
-    // Kritik sönümlü yay (tam çözüm, aşma yok). Mathf.SmoothDamp yerine: deltaTime = 0 iken (oyun duraklatılınca)
-    // SmoothDamp 0/0 = NaN üretebiliyor, burada dt <= 0 hiçbir şeyi değiştirmez.
-    static float KritikYay(float x, float hedef, ref float v, float smoothTime, float dt)
-    {
-        if (dt <= 0f) return x;
-        float w = 2f / Mathf.Max(0.0001f, smoothTime);
-        float e = Mathf.Exp(-w * dt);
-        float fark = x - hedef;
-        float t = (v + w * fark) * dt;
-        v = (v - w * t) * e;
-        return hedef + (fark + t) * e;
+        if (seri == 0) desenTohumu = Random.value * 100f;
+        float dikeyCarpan = seri == 0 ? 0.55f : seri == 1 ? 0.8f : seri < 10 ? 1f : 0.65f;
+        float desen = (Mathf.PerlinNoise(desenTohumu, seri * 0.33f) * 2f - 1f) * 1.6f * Mathf.Clamp01(seri / 5f);
+        return new Vector2(t.dikey * dikeyCarpan + Random.Range(-t.dikeyRastgele, t.dikeyRastgele),
+                           t.yatay * (desen + Random.Range(-0.15f, 0.15f)));
     }
 
     public override void AtesEt()
@@ -121,12 +77,10 @@ public class Ak47 : SilahTemel
         AtesBaslat(false);
 
         bool hareketli = playerController == null || playerController.IsMoving;
-        float effectiveSpread = currentSpread + (hareketli ? movementSpreadBonus : 0f);
+        float effectiveSpread = (currentSpread + (hareketli ? movementSpreadBonus : 0f)) * dagilmaCarpani;
         Vector3 atesYonu = SapmaliYon(effectiveSpread);
 
         currentSpread = Mathf.Min(currentSpread + spreadPerShot, maxSpread);
-        currentRecoilOffset = Mathf.Min(currentRecoilOffset + recoilKickDistance, maxRecoilOffset);
-        pulse = Mathf.Min(pulse + shotPulse, shotPulse * 2f);
 
         TekAtis(atesYonu);
     }

@@ -399,14 +399,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90bc79fd6a8e6a24d811e90e9c4f1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  heal: 6000
-  dusmanPower: 0.06
-  bombaHasari: 600
+  heal: 3000
+  dusmanPower: 0.05
+  bombaHasari: 1000
   hedefteSaldirir: 1
   saldiriBoolu: Saldiri
+  vurusTetikleyici: Vur
+  vurusMesafesi: 0.45
+  azamiYaklasmaSuresi: 3
+  vurusAni: 0.6
   minHizCarpani: 0.95
   maxHizCarpani: 1.05
   hedefRastgeleYaricap: 0.3
+  kutuKenarPayi: 0.25
   hedefGuncellemeAraligi: 0.3
   zararGormezMi: 0
 --- !u!114 &3032935209131875570
@@ -719,7 +724,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d103bdc49fcfb449beea97d46baf98d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bossAdi: ENES_BABA
+  bossAdi: CELLAT
   girisTetikleyici: Giris
   girisSuresi: 2.8
   darbeEsigi: 350

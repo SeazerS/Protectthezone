@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5497242abcdcf214c9bec480a060b629, type: 3}
+  m_Name: SesKutuphanesi
+  m_EditorClassIdentifier: 
+  efektGrubu: {fileID: -2816418004054615383, guid: c912d54d79198e34a93c7be526b66697, type: 2}
+  muzikGrubu: {fileID: 6150305791415462602, guid: c912d54d79198e34a93c7be526b66697, type: 2}
+  isabetBeton:
+  - {fileID: 8300000, guid: b3420b6baaafde2429f8c74d01f4c17f, type: 3}
+  - {fileID: 8300000, guid: e32d80f354250d049a0501d7b27b3157, type: 3}
+  - {fileID: 8300000, guid: 90b2b28157365df4bb568d789ad5f188, type: 3}
+  - {fileID: 8300000, guid: 2acba27ed51e2494b84bd702e9fea7c2, type: 3}
+  isabetMetal:
+  - {fileID: 8300000, guid: 1b7708ceefd42c340b4953d107bc7797, type: 3}
+  - {fileID: 8300000, guid: f912a161ee3cbc64da840f4db971e5a8, type: 3}
+  - {fileID: 8300000, guid: 8ec87404e46fafc4995b66d11b89b450, type: 3}
+  isabetAhsap:
+  - {fileID: 8300000, guid: 44314840ff9c89e44a98193800b6a993, type: 3}
+  - {fileID: 8300000, guid: 5f7ac8dc92f96084abb24cc79645f764, type: 3}
+  isabetEt:
+  - {fileID: 8300000, guid: 610917269d8f0b44eb97808a01e12b59, type: 3}
+  - {fileID: 8300000, guid: 190e833165c1b8c48a6f480657ac72db, type: 3}
+  - {fileID: 8300000, guid: 632894af541998a4fb7ee4921174d645, type: 3}
+  sekme:
+  - {fileID: 8300000, guid: e758edfdf7087e549a00889719b287f9, type: 3}
+  - {fileID: 8300000, guid: 0d47bf1197f40d948aedbdda3258fa29, type: 3}
+  - {fileID: 8300000, guid: fbb68e9c3ce9d764dbef1281db7a1b5c, type: 3}
+  bombaPatlamasi:
+  - {fileID: 8300000, guid: 002d8660732c8b04b8d06d54e2a1e96c, type: 3}
+  - {fileID: 8300000, guid: f7eb67ffd028ae14fb5a797c94bafe1a, type: 3}
+  bombaPim: {fileID: 8300000, guid: ed579dbe4956e6541848a4a883389081, type: 3}
+  bombaFirlatma: {fileID: 8300000, guid: 90ddd74cefe5c054bb01ae1c00fabd5a, type: 3}
+  bombaSekme:
+  - {fileID: 8300000, guid: 78b95adf290ea5143adcbbe70d962234, type: 3}
+  - {fileID: 8300000, guid: 06362fbeeb677b64aa5244c995dfb7ea, type: 3}
+  - {fileID: 8300000, guid: 77edf6e1fb957d84098e916724b9c676, type: 3}
+  jeneratorVurus:
+  - {fileID: 8300000, guid: ac62d284c7091eb4da0f28f6bdfeddf7, type: 3}
+  - {fileID: 8300000, guid: 6330a9438e90dd348a047c35f79007aa, type: 3}
+  - {fileID: 8300000, guid: c654dc86efcc442479f1e23d63b8fc2e, type: 3}
+  elektrikCarpmasi:
+  - {fileID: 8300000, guid: 1825d8854a147fc40aa948e21030e12d, type: 3}
+  - {fileID: 8300000, guid: 9d3efa1a7481eda409852c5c9f64a5fa, type: 3}
+  - {fileID: 8300000, guid: bc8700bdbf1de014a8639b336f3359c4, type: 3}
+  savunmaAlarmi: {fileID: 8300000, guid: 84d249a53d5e17048bcd0e5339c90fe7, type: 3}
+  dalgaSireni: {fileID: 8300000, guid: fb988d82769e3154e80b7b3a586f679a, type: 3}
+  bossGeliyor: {fileID: 8300000, guid: 65d005f1516275045b60b1b28a4c0e76, type: 3}
+  dalgaTemizlendi: {fileID: 8300000, guid: 9318bad2fbcdf084aae2e2a9b8579058, type: 3}
+  carpmaMetal:
+  - {fileID: 8300000, guid: a4375bd583911dc4e81730809092d939, type: 3}
+  - {fileID: 8300000, guid: 8d79cde8d63766f428d36f67baed23c1, type: 3}
+  - {fileID: 8300000, guid: d6599925dad1a774bbcb7acdf81d6c75, type: 3}
+  carpmaPlastik:
+  - {fileID: 8300000, guid: 783343c18c7ca3c45861b648e1c3add1, type: 3}
+  - {fileID: 8300000, guid: 939eb899c8acfe8448f6387fd6a6ee92, type: 3}
+  carpmaAhsap:
+  - {fileID: 8300000, guid: 173fff89fa3aec24e89d84b836a61ae1, type: 3}
+  - {fileID: 8300000, guid: ea260a30219b4f3409beaefab7f5a7aa, type: 3}
+  carpmaKarton:
+  - {fileID: 8300000, guid: 1a551b2e4ddd1c446be0a2b73a62dcda, type: 3}
+  - {fileID: 8300000, guid: a2a577607aa47b54b945d773fc5e094e, type: 3}
+  adimlar:
+  - {fileID: 8300000, guid: 42e65e088b3f4374e851b8dbd38f3df9, type: 3}
+  - {fileID: 8300000, guid: 8bc94ec6ed537e743b481638bdcd503d, type: 3}
+  - {fileID: 8300000, guid: 5a9383dda6cabc047b7a297602e93eb4, type: 3}
+  - {fileID: 8300000, guid: e9714160ce34f2b4ab63ff8c27bd68e1, type: 3}
+  inis: {fileID: 8300000, guid: 3b09d59f4499d45428baa7a21e954296, type: 3}
+  fenerAc: {fileID: 8300000, guid: 6738ddfe80a7ef0409101dd62d484592, type: 3}
+  fenerKapa: {fileID: 8300000, guid: 14879bca8bf9ad641a14816907999a5e, type: 3}
+  vurusTik: {fileID: 8300000, guid: afbcb9c94bba2834b9b2846757839499, type: 3}
+  vurusKafa: {fileID: 8300000, guid: 0c4fa6735c06c9244a4c3746fd650ea0, type: 3}
+  vurusOldurme: {fileID: 8300000, guid: f04554e37eeecbf4abd636a4d33bf434, type: 3}
+  magnumHoroz: {fileID: 8300000, guid: a2b0a3c1540e959479a1137648c79c29, type: 3}
+  surguAc: {fileID: 8300000, guid: c12cf79f4f454174e955c644c6a77507, type: 3}
+  surguKapa: {fileID: 8300000, guid: 8e90140ff6affb24ab6d3dba35683e88, type: 3}

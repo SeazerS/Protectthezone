@@ -1,11 +1,6 @@
 using UnityEngine;
 
-// Dusman.cs'in YANINA, sadece bu davranisi istedigin zombi prefablarina
-// EKLENECEK ayri bir component. Normal zombilerde bu script hic olmaz.
-//
-// Akis: can, esigin ALTINA dusunce -> ciglik sesi + ciglik animasyonu oynar
-// -> animasyon BITTIGINDE (Animation Event ile, asagidaki CiglikBitti()
-// cagrilarak) zombi hedefe dogru kosmaya baslar.
+// canı düşünce çığlık atıp koşmaya başlayan zombi
 [RequireComponent(typeof(Dusman))]
 public class CiglikliKosucu : MonoBehaviour
 {
@@ -63,23 +58,15 @@ public class CiglikliKosucu : MonoBehaviour
 
     void CiglikBaslat()
     {
-        // Ciglik sirasinda oldurulup kosma anina hic gecememesi tutarsiz
-        // duruyordu - bu sure boyunca hasar tamamen yok sayilir.
         dusman.zararGormezMi = true;
 
         if (ciglikSesi != null) ciglikSesi.Play();
         if (animator != null) animator.SetTrigger(ciglikTetikleyici);
 
-        // Kosma, ciglik animasyonu BITTIGINDE baslamali - o yuzden burada
-        // hemen baslatmiyoruz. Ciglik klibinin SONUNA, CiglikBitti()'yi
-        // cagiran bir Animation Event eklemen gerekiyor (SarjorSound() icin
-        // silahlara eklediğin event gibi).
-
-        // Event bir sebeple calismazsa zombi kalici olarak olumsuz kalmasin diye.
         Invoke(nameof(GuvenlikIcinBitir), azamiCiglikSuresi);
     }
 
-    // Ciglik animasyon klibinin EN SONUNA Animation Event olarak ekle.
+    // çığlık animasyonunun sonundaki event
     public void CiglikBitti()
     {
         CancelInvoke(nameof(GuvenlikIcinBitir));
@@ -99,8 +86,6 @@ public class CiglikliKosucu : MonoBehaviour
         if (!string.IsNullOrEmpty(kosmaBoolu) && animator != null)
         {
             animator.SetBool(kosmaBoolu, true);
-            // Ayri kosu klibi zaten kosu hizina gore yapildi - yurume gibi
-            // hizlandirilirsa bacaklar yerde kayar gibi cok hizli oynar.
             animator.speed = 1f;
         }
     }

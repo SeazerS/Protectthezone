@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// Oyuncu kaynaklarinin (mermi, saglik, bomba) PlayerPrefs anahtarlari tek
-// yerde. Eskiden her scriptte elle yaziliyordu - bir harf hatasi sessizce
-// ayri bir kayit acardi.
+// mermi / kit / bomba kayıt anahtarları tek yerde
 public static class Kaynaklar
 {
     public const string Saglik = "Saglık";

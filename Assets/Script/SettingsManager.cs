@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Audio;
@@ -12,91 +13,208 @@ public class SettingsManager : MonoBehaviour
     public Slider musicSlider;
     public Slider sfxSlider;
     public Slider sensitivitySlider;
+    [Tooltip("Bos birakilirsa fare hassasiyeti satiri kopyalanip altina eklenir.")]
+    public Slider durbunSlider;
     public Toggle fullscreenToggle;
+
+    [Header("Grafik kalitesi (istege bagli)")]
+    [Tooltip("Secili kalite seviyesinin adi; < > dugmeleri KaliteOnceki / KaliteSonraki'ye baglanir.")]
+    public TextMeshProUGUI kaliteYazi;
 
     const float DEFAULT_VOLUME = 1f;
     const float DEFAULT_SENSITIVITY = 1f;
+    // 1 = ekranda normal görüşle aynı hız; biraz altı daha ince
+    const float DEFAULT_DURBUN = 0.85f;
     const bool DEFAULT_FULLSCREEN = true;
+    static readonly string[] KaliteAdlari = { "ÇOK DÜŞÜK", "DÜŞÜK", "ORTA", "YÜKSEK", "ÇOK YÜKSEK", "ULTRA" };
+    static int varsayilanKalite = -1;
 
-    // Baska scriptler (ornegin mouselook) buradan okuyabilir: SettingsManager.mouseSensitivity
     public static float mouseSensitivity = 1f;
+    // dürbündeki ek çarpan (zoom oranının üstüne)
+    public static float durbunHassasiyeti = 0.85f;
 
-    // En son KAYDEDILMIS degerler - Kapat (kaydetmeden) buraya doner
-    float savedMaster, savedMusic, savedSfx, savedSensitivity;
+    float savedMaster, savedMusic, savedSfx, savedSensitivity, savedDurbun;
     bool savedFullscreen;
+    int savedKalite, kalite;
 
     void Start()
     {
+        if (varsayilanKalite < 0) varsayilanKalite = QualitySettings.GetQualityLevel();
         savedMaster = PlayerPrefs.GetFloat("GenelSes", DEFAULT_VOLUME);
         savedMusic = PlayerPrefs.GetFloat("MuzikSesi", DEFAULT_VOLUME);
         savedSfx = PlayerPrefs.GetFloat("EfektSesi", DEFAULT_VOLUME);
         savedSensitivity = PlayerPrefs.GetFloat("FareHassasiyeti", DEFAULT_SENSITIVITY);
+        savedDurbun = PlayerPrefs.GetFloat("DurbunHassasiyeti", DEFAULT_DURBUN);
         savedFullscreen = PlayerPrefs.GetInt("TamEkran", DEFAULT_FULLSCREEN ? 1 : 0) == 1;
+        savedKalite = Mathf.Clamp(PlayerPrefs.GetInt("GrafikKalitesi", varsayilanKalite), 0, QualitySettings.names.Length - 1);
 
-        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen);
-        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen);
+        DurbunSatiriKur();
+        KaliteSatiriDuzenle();
+        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
+        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
+        DurbunUygula(savedDurbun, true);
 
-        masterSlider.onValueChanged.AddListener(ApplyMaster);
-        musicSlider.onValueChanged.AddListener(ApplyMusic);
-        sfxSlider.onValueChanged.AddListener(ApplySfx);
-        sensitivitySlider.onValueChanged.AddListener(ApplySensitivity);
-        fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
+        if (masterSlider != null) masterSlider.onValueChanged.AddListener(ApplyMaster);
+        if (musicSlider != null) musicSlider.onValueChanged.AddListener(ApplyMusic);
+        if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(ApplySfx);
+        if (sensitivitySlider != null) sensitivitySlider.onValueChanged.AddListener(ApplySensitivity);
+        if (durbunSlider != null) durbunSlider.onValueChanged.AddListener(v => DurbunUygula(v, false));
+        if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
     }
 
-    void ApplyAll(float master, float music, float sfx, float sens, bool fullscreen)
+    // sahnede ayrı satır yok: fare hassasiyeti satırı kopyalanıp altına ekleniyor, panel bir satır uzuyor
+    void DurbunSatiriKur()
+    {
+        if (durbunSlider != null || sensitivitySlider == null) return;
+        RectTransform satir = sensitivitySlider.transform.parent as RectTransform;
+        RectTransform panel = satir != null ? satir.parent as RectTransform : null;
+        if (panel == null) return;
+        const float aralik = 66f;
+        float satirY = satir.anchoredPosition.y;
+        // üst kenar yerinde kalsın: panel yarım satır iner, içindekiler yarım satır çıkar, alttakiler bir satır iner
+        panel.sizeDelta += new Vector2(0f, aralik);
+        panel.anchoredPosition -= new Vector2(0f, aralik * 0.5f);
+        foreach (Transform t in panel)
+        {
+            RectTransform c = t as RectTransform;
+            if (c == null || c.anchorMin != c.anchorMax) continue;
+            float y = c.anchoredPosition.y + aralik * 0.5f;
+            if (c.anchoredPosition.y < satirY - 1f) y -= aralik;
+            c.anchoredPosition = new Vector2(c.anchoredPosition.x, y);
+        }
+        RectTransform yeni = Instantiate(satir, panel);
+        yeni.name = "DurbunHassasiyeti";
+        yeni.SetSiblingIndex(satir.GetSiblingIndex() + 1);
+        yeni.anchoredPosition = new Vector2(satir.anchoredPosition.x, satir.anchoredPosition.y - aralik);
+        durbunSlider = yeni.GetComponentInChildren<Slider>(true);
+        TextMeshProUGUI yazi = yeni.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (yazi != null) yazi.text = "Dürbün Hassasiyeti";
+        if (durbunSlider != null)
+        {
+            durbunSlider.minValue = 0.3f;
+            durbunSlider.maxValue = 1.7f;
+        }
+    }
+
+    // < > kaydırıcıların iki ucuna, kalite adı aralarına: "ÇOK YÜKSEK" düğmelerin altına girmesin
+    void KaliteSatiriDuzenle()
+    {
+        if (kaliteYazi == null || sensitivitySlider == null) return;
+        RectTransform satir = kaliteYazi.rectTransform.parent as RectTransform;
+        RectTransform sol = satir != null ? satir.Find("Onceki") as RectTransform : null;
+        RectTransform sag = satir != null ? satir.Find("Sonraki") as RectTransform : null;
+        if (sol == null || sag == null) return;
+        var k = new Vector3[4];
+        ((RectTransform)sensitivitySlider.transform).GetWorldCorners(k);
+        float bas = satir.InverseTransformPoint(k[0]).x, son = satir.InverseTransformPoint(k[2]).x;
+        float dugme = sag.rect.width;
+        Ortala(sol, bas + dugme * 0.5f);
+        Ortala(sag, son - dugme * 0.5f);
+        RectTransform y = kaliteYazi.rectTransform;
+        y.sizeDelta = new Vector2(son - bas - 2f * dugme - 12f, y.sizeDelta.y);
+        Ortala(y, (bas + son) * 0.5f);
+        kaliteYazi.enableWordWrapping = false;
+        kaliteYazi.overflowMode = TextOverflowModes.Overflow;
+        // dil / yazı tipi değişirse sığmayan ad küçülsün
+        kaliteYazi.fontSizeMax = kaliteYazi.fontSize;
+        kaliteYazi.fontSizeMin = kaliteYazi.fontSize * 0.7f;
+        kaliteYazi.enableAutoSizing = true;
+    }
+
+    static void Ortala(RectTransform r, float x)
+    {
+        Vector3 p = r.localPosition;
+        p.x = x + (r.pivot.x - 0.5f) * r.rect.width;
+        r.localPosition = p;
+    }
+
+    // 1 = dürbünde zoom oranında düşmüş hassasiyet (ekranda normal görüşle aynı his)
+    void DurbunUygula(float deger, bool arayuz)
+    {
+        durbunHassasiyeti = Mathf.Clamp(deger, 0.3f, 1.7f);
+        if (arayuz && durbunSlider != null) durbunSlider.SetValueWithoutNotify(durbunHassasiyeti);
+    }
+
+    void ApplyAll(float master, float music, float sfx, float sens, bool fullscreen, int kaliteSeviyesi)
     {
         ApplyMaster(master);
         ApplyMusic(music);
         ApplySfx(sfx);
         ApplySensitivity(sens);
         Screen.fullScreen = fullscreen;
+        KaliteUygula(kaliteSeviyesi);
     }
 
-    void UpdateUIFromValues(float master, float music, float sfx, float sens, bool fullscreen)
+    void UpdateUIFromValues(float master, float music, float sfx, float sens, bool fullscreen, int kaliteSeviyesi)
     {
-        masterSlider.SetValueWithoutNotify(master);
-        musicSlider.SetValueWithoutNotify(music);
-        sfxSlider.SetValueWithoutNotify(sfx);
-        sensitivitySlider.SetValueWithoutNotify(sens);
-        fullscreenToggle.SetIsOnWithoutNotify(fullscreen);
+        if (masterSlider != null) masterSlider.SetValueWithoutNotify(master);
+        if (musicSlider != null) musicSlider.SetValueWithoutNotify(music);
+        if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(sfx);
+        if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(sens);
+        if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(fullscreen);
+        kalite = kaliteSeviyesi;
+        KaliteYazisi();
     }
 
-    // --- Canli onizleme: her surukleyiste hemen uygulanir, PlayerPrefs'e YAZILMAZ ---
-    void ApplyMaster(float value) => audioMixer.SetFloat("MasterVolume", LinearToDecibel(value));
-    void ApplyMusic(float value) => audioMixer.SetFloat("MusicVolume", LinearToDecibel(value));
-    void ApplySfx(float value) => audioMixer.SetFloat("SFXVolume", LinearToDecibel(value));
+    // sürüklerken hemen uygula, Kaydet'e basınca kalıcı olsun
+    void ApplyMaster(float value) { if (audioMixer != null) audioMixer.SetFloat("MasterVolume", LinearToDecibel(value)); }
+    void ApplyMusic(float value) { if (audioMixer != null) audioMixer.SetFloat("MusicVolume", LinearToDecibel(value)); }
+    void ApplySfx(float value) { if (audioMixer != null) audioMixer.SetFloat("SFXVolume", LinearToDecibel(value)); }
     void ApplySensitivity(float value) => mouseSensitivity = value;
     void ApplyFullscreen(bool value) => Screen.fullScreen = value;
 
-    // --- "Kaydet" butonuna bagla ---
+    public void KaliteOnceki() => KaliteUygula(kalite - 1);
+    public void KaliteSonraki() => KaliteUygula(kalite + 1);
+
+    void KaliteUygula(int seviye)
+    {
+        kalite = Mathf.Clamp(seviye, 0, QualitySettings.names.Length - 1);
+        if (QualitySettings.GetQualityLevel() != kalite) QualitySettings.SetQualityLevel(kalite, true);
+        KaliteYazisi();
+    }
+
+    void KaliteYazisi()
+    {
+        if (kaliteYazi == null) return;
+        kaliteYazi.text = kalite < KaliteAdlari.Length && QualitySettings.names.Length == KaliteAdlari.Length
+            ? KaliteAdlari[kalite] : QualitySettings.names[Mathf.Clamp(kalite, 0, QualitySettings.names.Length - 1)].ToUpperInvariant();
+    }
+
     public void SaveSettings()
     {
-        savedMaster = masterSlider.value;
-        savedMusic = musicSlider.value;
-        savedSfx = sfxSlider.value;
-        savedSensitivity = sensitivitySlider.value;
-        savedFullscreen = fullscreenToggle.isOn;
+        if (masterSlider != null) savedMaster = masterSlider.value;
+        if (musicSlider != null) savedMusic = musicSlider.value;
+        if (sfxSlider != null) savedSfx = sfxSlider.value;
+        if (sensitivitySlider != null) savedSensitivity = sensitivitySlider.value;
+        if (durbunSlider != null) savedDurbun = durbunSlider.value;
+        if (fullscreenToggle != null) savedFullscreen = fullscreenToggle.isOn;
+        savedKalite = kalite;
 
         PlayerPrefs.SetFloat("GenelSes", savedMaster);
         PlayerPrefs.SetFloat("MuzikSesi", savedMusic);
         PlayerPrefs.SetFloat("EfektSesi", savedSfx);
         PlayerPrefs.SetFloat("FareHassasiyeti", savedSensitivity);
+        PlayerPrefs.SetFloat("DurbunHassasiyeti", savedDurbun);
         PlayerPrefs.SetInt("TamEkran", savedFullscreen ? 1 : 0);
+        PlayerPrefs.SetInt("GrafikKalitesi", savedKalite);
+        PlayerPrefs.Save();
     }
 
-    // --- "Varsayilana Don" butonuna bagla ---
     public void ResetToDefaults()
     {
-        UpdateUIFromValues(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN);
-        ApplyAll(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN);
+        int k = varsayilanKalite >= 0 ? varsayilanKalite : QualitySettings.GetQualityLevel();
+        UpdateUIFromValues(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN, k);
+        ApplyAll(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN, k);
+        DurbunUygula(DEFAULT_DURBUN, true);
         SaveSettings();
     }
 
-    // --- "Kapat" butonuna EK bir OnClick olarak bagla ---
+    // Kapat'a basınca kaydedilmemiş ayarları geri al
     public void RevertToSaved()
     {
-        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen);
-        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen);
+        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
+        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
+        DurbunUygula(savedDurbun, true);
     }
 
     float LinearToDecibel(float linear)

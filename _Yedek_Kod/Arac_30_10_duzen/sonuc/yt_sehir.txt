@@ -1,0 +1,25 @@
+SAHNE Assets/Scenes/SampleScene.unity
+GLIF: duyuru fontu 'RussoOne TR SDF'; eksik harf: YOK
+Dalga adlari: 1:İLK TEMAS | 2:KARANTİNA İHLALİ | 3:PARAZİT SALGINI | 4:KIZIL ALARM | 5:SON SAVUNMA
+Boss adi: CELLAT; son dalga duyurusu: SON DALGA: CELLAT geliyor!
+BASLANGIC: cubuk 1,00  (oyun basinda dolu olmali)  ayar normal/dusuk/esik 0,1/0,2/0,5
+DALGA GECISI 1->2: cubuk 0,05 -> 0,25  (AttackHeal 0,25)  yazi: "DALGA 2 - KARANTİNA İHLALİ / <size=40%>Daha kalabalıklar ve daha hızlılar</size> / <size=40%><color=#7FD99A>SAVUNMA ONARILDI +%20</color></size>"
+DALGA GECISI 2->3: cubuk 0,30 -> 0,50  (AttackHeal 0,50)  yazi: "DALGA 3 - PARAZİT SALGINI / <size=40%>Yeni tehdit: Parazitler - çok hızlı koşarlar</size> / <size=40%><color=#7FD99A>SAVUNMA ONARILDI +%20</color></size>"
+DALGA GECISI 3->4: cubuk 0,49 -> 0,69  (AttackHeal 0,69)  yazi: "DALGA 4 - KIZIL ALARM / <size=40%>Yeni tehdit: Balkabağı dev - el bombası kullan</size> / <size=40%><color=#7FD99A>SAVUNMA ONARILDI +%20</color></size>"
+DALGA GECISI 4->5: cubuk 0,50 -> 0,60  (AttackHeal 0,60)  yazi: "DALGA 5 - SON SAVUNMA / <size=40%>SON DALGA: CELLAT geliyor!</size> / <size=40%><color=#7FD99A>SAVUNMA ONARILDI +%10</color></size>"
+SAGLIK KITI dalga 1: ayar %15 -> cubuk 0.40 -> 0,55 (kullanildi True)
+SAGLIK KITI dalga 2: ayar %15 -> cubuk 0.40 -> 0,55 (kullanildi True)
+SAGLIK KITI dalga 3: ayar %18 -> cubuk 0.40 -> 0,58 (kullanildi True)
+SAGLIK KITI dalga 4: ayar %18 -> cubuk 0.40 -> 0,58 (kullanildi True)
+SAGLIK KITI dalga 5: ayar %20 -> cubuk 0.40 -> 0,60 (kullanildi True)
+
+KUTU SIMULASYONU: 1500 sn (zaman x10), oyuncu her 25 sn'de rastgele yuruyebilir noktaya tasindi, her 9 sn'de her turun en eski kutusu alindi
+  mermi: 167 dogum, 14 nokta; nokta basina min 11 / ort 11,9 / maks 13; oyuncuya en yakin dogum 10,7 m (<8 m: 0); baska kutuya en yakin dogum 35,8 m
+     dagilim: 12 13 12 12 12 12 12 13 12 12 11 12 11 11
+  saglik: 83 dogum, 8 nokta; nokta basina min 8 / ort 10,4 / maks 13; oyuncuya en yakin dogum 11,9 m (<8 m: 0); baska kutuya en yakin dogum 30,2 m
+     dagilim: 12 11 13 8 9 11 9 10
+  bomba: 83 dogum, 7 nokta; nokta basina min 10 / ort 11,9 / maks 13; oyuncuya en yakin dogum 11,4 m (<8 m: 0); baska kutuya en yakin dogum 27,6 m
+     dagilim: 12 13 12 12 12 12 10
+  mermi: arka arkaya ayni noktaya dogan: 0 / 166
+  saglik: arka arkaya ayni noktaya dogan: 0 / 82
+  bomba: arka arkaya ayni noktaya dogan: 0 / 82

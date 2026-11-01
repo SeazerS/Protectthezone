@@ -1,15 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
-// enes_baba gibi boss zombilerin prefabina, Dusman.cs'in YANINA eklenir.
-// Ekranin ustunde isimli can bari, giris sahnesi (yere vurup kukreme),
-// agir isabetlerde ust govde sarsilmasi ve giris/olum duyurulari.
-// Ofke (can yariya inince kukreyip kosma) icin ayni prefabda
-// CiglikliKosucu kullaniliyor - burada tekrar yazilmadi.
+// boss: can barı, giriş animasyonu, duyurular
 [RequireComponent(typeof(Dusman))]
 public class BossZombi : MonoBehaviour
 {
-    public string bossAdi = "ENES_BABA";
+    public string bossAdi = "CELLAT";
 
     [Header("Giris")]
     [Tooltip("Animator'daki giris trigger'i. Bos = giris animasyonu yok.")]
@@ -70,7 +66,6 @@ public class BossZombi : MonoBehaviour
             }
         }
 
-        // Pompalinin ekran sarsintisiyla ayni kamera bileseni.
         var sanalKamera = FindObjectOfType<Cinemachine.CinemachineVirtualCamera>();
         if (sanalKamera != null)
         {
@@ -82,8 +77,10 @@ public class BossZombi : MonoBehaviour
         if (hud != null)
         {
             hud.BossBariGoster(bossAdi);
-            hud.Duyur(bossAdi + " GELDI!", 3f);
+            hud.Duyur(bossAdi + " GELDİ!", 3f);
         }
+        SesKutuphanesi kutuphane = SesKutuphanesi.Al();
+        if (kutuphane != null) SesCalar.Cal2B(kutuphane.bossGeliyor, 0.9f);
 
         if (!string.IsNullOrEmpty(girisTetikleyici) && animator != null)
         {
@@ -91,10 +88,10 @@ public class BossZombi : MonoBehaviour
         }
     }
 
+    // giriş animasyonu bitene kadar yerinde bekliyor
     IEnumerator Giris()
     {
         animator.SetTrigger(girisTetikleyici);
-        // NavMeshAgent ilk karede henuz NavMesh'e oturmamis olabiliyor.
         yield return null;
         dusman.Durdur(true);
         yield return new WaitForSeconds(girisSuresi);
@@ -103,7 +100,6 @@ public class BossZombi : MonoBehaviour
 
     void OnDestroy()
     {
-        // Sarsinti yarida kesilirse kamera kaymis kalmasin.
         if (sarsinti != null && kameraTakip != null) kameraTakip.ShoulderOffset = kameraDinlenme;
 
         if (dusman != null)
@@ -129,11 +125,6 @@ public class BossZombi : MonoBehaviour
         }
         sonCan = guncel;
     }
-
-    // ------------------------------------------------------------ agirlik hissi
-    // Animation Event'ler (Unity kurulumu kliplere ekliyor):
-    //   Walk/Run -> AdimAt (her ayak basisi), Intro -> YereVur,
-    //   Attack -> SaldiriVurusu (Dusman) -> Vurunca, Death -> Dusus.
 
     void Vurunca()
     {
@@ -171,7 +162,7 @@ public class BossZombi : MonoBehaviour
     void Toz(Vector3 konum, int adet)
     {
         if (toz == null) return;
-        konum.y = transform.position.y + 0.05f; // yerden kalksin
+        konum.y = transform.position.y + 0.05f;
         var p = new ParticleSystem.EmitParams { position = konum, applyShapeToPosition = true };
         toz.Emit(p, adet);
     }
@@ -183,7 +174,7 @@ public class BossZombi : MonoBehaviour
         efektSesi.PlayOneShot(klip, ses);
     }
 
-    // Oyuncu ne kadar yakinsa kamera o kadar sarsilir.
+    // oyuncu ne kadar yakınsa o kadar sarsılır
     void Sars(float azamiGuc, float sure)
     {
         if (kameraTakip == null) return;
@@ -214,6 +205,6 @@ public class BossZombi : MonoBehaviour
     {
         if (hud == null) return;
         hud.BossBariGizle();
-        hud.Duyur(dusman.heal <= 0f ? bossAdi + " YENILDI!" : bossAdi + " SAVUNMAYI EZDI!", 3f);
+        hud.Duyur(dusman.heal <= 0f ? bossAdi + " YENİLDİ!" : bossAdi + " SAVUNMAYI EZDİ!", 3f);
     }
 }

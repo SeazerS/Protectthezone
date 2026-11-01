@@ -124,6 +124,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5678088843326619905}
   - component: {fileID: 3028662100349574275}
+  - component: {fileID: 4743476496598228227}
+  - component: {fileID: 3662638063390209123}
   m_Layer: 0
   m_Name: AttackPoint
   m_TagString: Hedef
@@ -169,3 +171,123 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5.73, y: 5.37, z: 1.72}
   m_Center: {x: -0.16, y: 1.51, z: -0.37}
+--- !u!114 &4743476496598228227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9135901268137549511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db31152f2a27ae64da79139da785e6d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  govdeCarpistirici: {fileID: 0}
+  govde: {fileID: 1935211544967824890}
+  kivilcimEfekti: {fileID: 4161206775358291947, guid: be2806d7908a9be4cbf39dafdcfabed8, type: 3}
+  cakmaIsigi: {fileID: 0}
+  ugultu: {fileID: 3662638063390209123}
+  arizaEsigi: 0.35
+  ad: "ELEKTR\u0130K KUTUSU"
+  hudIsareti: 1
+  donerLamba: 1
+  lambaGucu: 30
+  zeminIsareti: 1
+  zeminPayi: 0.9
+--- !u!82 &3662638063390209123
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9135901268137549511}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -2816418004054615383, guid: c912d54d79198e34a93c7be526b66697, type: 2}
+  m_audioClip: {fileID: 8300000, guid: 605c668ac622ba041bdae03578fd614d, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.35
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1.5
+  MaxDistance: 16
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

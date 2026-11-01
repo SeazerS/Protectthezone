@@ -1,7 +1,5 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class Health : MonoBehaviour
 {
@@ -12,6 +10,10 @@ public class Health : MonoBehaviour
 
     [SerializeField] bool _healBoxtaken;
     bool waitingToSpawn;
+    readonly KutuNoktaSecici secici = new KutuNoktaSecici();
+
+    // yerdeki kit kutusu (ekran işareti buna bakıyor), alınınca null
+    public GameObject AktifKutu { get; private set; }
 
     public bool healBoxtaken
     {
@@ -19,27 +21,32 @@ public class Health : MonoBehaviour
         set
         {
             _healBoxtaken = value;
-            if (value == false && waitingToSpawn == false)
+            if (value == false)
             {
-                StartCoroutine(SpawnAfterDelay());
+                AktifKutu = null;
+                KutuNoktaSecici.Kaldir(this, 0);
+                if (waitingToSpawn == false) StartCoroutine(SpawnAfterDelay());
             }
         }
     }
 
-    // Start is called before the first frame update
     void Start()
     {
         healBoxtaken = false;
     }
 
+    // yeni kit kutusu diğer kutulardan ve oyuncudan uzak bir yere
     IEnumerator SpawnAfterDelay()
     {
         waitingToSpawn = true;
         yield return new WaitForSeconds(HealtBoxTime);
 
-        int index = Random.Range(0, HealBoxPoint.Length);
-        Instantiate(HealBox, HealBoxPoint[index].transform.position, Quaternion.identity);
+        int index = secici.Sec(HealBoxPoint, null);
+        if (index < 0) index = Random.Range(0, HealBoxPoint.Length);
+        Vector3 konum = HealBoxPoint[index].transform.position;
+        AktifKutu = Instantiate(HealBox, konum, Quaternion.identity);
+        KutuNoktaSecici.Isaretle(this, 0, konum);
         waitingToSpawn = false;
-        healBoxtaken = true;
+        _healBoxtaken = true;
     }
 }

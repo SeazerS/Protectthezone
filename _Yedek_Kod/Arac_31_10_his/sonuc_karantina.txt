@@ -1,0 +1,67 @@
+[k40 t0,65] kur: zombi Warzombie F Pedroso, vcam fov 40, gurultu 0,5, ses kutuphanesi tik True
+[k40 t0,65]   FPS-AK47: dikey 0,8 aci 1,2 merkez (0.25, -0.41, 0.30) | yeni alanlar: sekme 0 fov 0 konum 0 sars 0 kVurus 0 kDonus 0 | vurus 4/0/0,25
+[k40 t0,65]   Pompalı: dikey 3,6 aci 8,5 merkez (0.25, -0.21, 0.30) | yeni alanlar: sekme 0,15 fov 2,4 konum 0,045 sars 0,12 kVurus 0,025 kDonus 0,075 | vurus 20/0,4/1
+[k40 t0,65]   Magnum: dikey 3 aci 9 merkez (0.25, -0.20, 0.62) | yeni alanlar: sekme 0,3 fov 1,3 konum 0,012 sars 0 kVurus 0,025 kDonus 0,06 | vurus 12/0/0,75
+[k40 t0,65]   Sniper: dikey 2,4 aci 4 merkez (0.28, -0.29, 0.22) | yeni alanlar: sekme 0,18 fov 1,6 konum 0,03 sars 0 kVurus 0,03 kDonus 0,08 | vurus 16/0,2/1
+[k92 t1,52] FPS-AK47 seri atis 1 egim -8,00
+[k98 t1,62] FPS-AK47 seri atis 2 egim -8,32
+[k104 t1,72] FPS-AK47 seri atis 3 egim -8,84
+[k110 t1,82] FPS-AK47 seri atis 4 egim -9,57
+[k116 t1,92] FPS-AK47 seri atis 5 egim -10,42
+[k122 t2,02] FPS-AK47 seri atis 6 egim -11,22
+[k128 t2,12] FPS-AK47 seri atis 7 egim -12,00
+[k134 t2,22] FPS-AK47 seri atis 8 egim -12,77
+[k140 t2,32] FPS-AK47 seri atis 9 egim -13,66
+[k146 t2,42] FPS-AK47 seri atis 10 egim -14,48
+[k152 t2,52] FPS-AK47 seri atis 11 egim -15,28
+[k158 t2,62] FPS-AK47 seri atis 12 egim -15,88
+[k248 t4,12] FPS-AK47 seri sonrasi egim -11,02
+[k276 t4,58] zombi Warzombie F Pedroso(Clone) 14,5 m can 160
+[k282 t4,68] FPS-AK47 zombiye atis 1 (govde): can 160 -> 140, oldu False, egilme hizi 128, timeScale 1,00
+[k312 t5,18]    kafa nisani: govde True, kemik mixamorig:LeftEye, nokta y 2,04, kemik karari True, eski kapsul kurali False, kapsul ust 2,55
+[k312 t5,18] FPS-AK47 zombiye atis 2 (kafa): can 140 -> 140, oldu False, egilme hizi 0, timeScale 1,00
+[k342 t5,68] FPS-AK47 zombiye atis 3 (govde): can 140 -> 120, oldu False, egilme hizi 128, timeScale 1,00
+[k372 t6,18] FPS-AK47 zombiye atis 4 (govde): can 120 -> 100, oldu False, egilme hizi 127, timeScale 1,00
+[k402 t6,68] FPS-AK47 zombiye atis 5 (govde): can 100 -> 80, oldu False, egilme hizi 127, timeScale 1,00
+[k432 t7,18] FPS-AK47 zombiye atis 6 (govde): can 80 -> 60, oldu False, egilme hizi 127, timeScale 1,00
+[k462 t7,68] FPS-AK47 zombiye atis 7 (govde): can 60 -> 40, oldu False, egilme hizi 127, timeScale 1,00
+[k492 t8,18] FPS-AK47 zombiye atis 8 (govde): can 40 -> 20, oldu False, egilme hizi 127, timeScale 1,00
+[k532 t8,85] zombi son: oldu False, konum (-0.45, 0.05, -39.17)
+[k594 t9,88] Pompalı seri atis 1 egim -8,00
+[k630 t10,48] Pompalı seri atis 2 egim -8,73
+[k666 t11,08] Pompalı seri atis 3 egim -9,33
+[k756 t12,58] Pompalı seri sonrasi egim -10,02
+[k784 t13,05] zombi Warzombie F Pedroso(Clone) 6,5 m can 160
+[k790 t13,15] Pompalı zombiye atis 1 (govde): can 160 -> 10, oldu False, egilme hizi 564, timeScale 1,00
+[k826 t13,75]    kafa nisani: govde True, kemik mixamorig:Head, nokta y 2,04, kemik karari True, eski kapsul kurali False, kapsul ust 2,55
+[k826 t13,75] Pompalı zombiye atis 2 (kafa): can 10 -> -15, oldu True, egilme hizi 753, timeScale 1,00
+[k1144 t19,05] Magnum seri atis 1 egim -8,00
+[k1174 t19,55] Magnum seri atis 2 egim -8,37
+[k1204 t20,05] Magnum seri atis 3 egim -8,79
+[k1234 t20,55] Magnum seri atis 4 egim -9,17
+[k1324 t22,05] Magnum seri sonrasi egim -9,55
+[k1352 t22,52] zombi Warzombie F Pedroso(Clone) 10,8 m can 160
+[k1358 t22,62] Magnum zombiye atis 1 (govde): can 160 -> 100, oldu False, egilme hizi 384, timeScale 1,00
+[k1388 t23,12]    kafa nisani: govde True, kemik mixamorig:HeadTop_End, nokta y 2,04, kemik karari True, eski kapsul kurali False, kapsul ust 2,55
+[k1388 t23,12] Magnum zombiye atis 2 (kafa): can 100 -> -20, oldu True, egilme hizi 958, timeScale 1,00
+[k1608 t26,78] zombi son: oldu True, konum (-0.15, 0.05, -42.45)
+[k1670 t27,82] Sniper seri atis 1 egim -8,00
+[k1760 t29,32] Sniper seri atis 2 egim -8,25
+[k1850 t30,82] Sniper seri sonrasi egim -8,47
+[k1878 t31,28] zombi Warzombie F Pedroso(Clone) 27,6 m can 160
+[k1884 t31,38] Sniper zombiye atis 1 (govde): can 160 -> 160, oldu False, egilme hizi 0, timeScale 1,00
+[k1974 t32,88]    kafa nisani: govde True, kemik mixamorig:Head, nokta y 2,04, kemik karari True, eski kapsul kurali False, kapsul ust 2,55
+[k1974 t32,88] Sniper zombiye atis 2 (kafa): can 160 -> 160, oldu False, egilme hizi 0, timeScale 1,00
+[k2064 t34,38] Sniper zombiye atis 3 (govde): can 160 -> 0, oldu True, egilme hizi 959, timeScale 0,10
+[k2721 t45,27] durbun ac
+[k2723 t45,31] durbun +2: zoom 2,71, carpan 0,257 (surtunme 0,00), sallanti 0,271, odak 89,5
+[k2726 t45,36] durbun +5: zoom 3,67, carpan 0,123 (surtunme 1,00), sallanti 0,144, odak 121,1
+[k2730 t45,42] durbun +9: zoom 3,75, carpan 0,121 (surtunme 1,00), sallanti 0,133, odak 123,6
+[k2751 t45,77] durbun +30: zoom 3,75, carpan 0,121 (surtunme 1,00), sallanti 0,133, odak 123,6
+[k2755 t45,84] nisan zombide: carpan 0,121, surtunme 1,00
+[k2758 t45,89] nisan 1.6 m yanda: carpan 0,186, surtunme 0,00
+[k2761 t45,94] nisan 0.45 m yanda: carpan 0,121, surtunme 1,00
+[k2783 t46,31]    isin: Warzombie F Pedroso(Clone) 21,3m | AnaYol 61,1m
+[k2783 t46,31] durbun atis (3 zombi sirada): canlar 160, 160, 160 -> 0 OLDU, 160, 160, timeScale 0,10
+[k2868 t47,69] durbun kapandi: zoom 1,00, sallanti 0,500
+[k2883 t47,94] bitti

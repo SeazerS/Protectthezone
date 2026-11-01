@@ -1,0 +1,220 @@
+﻿WEAPON ANIMATOR MAP. This was read-only: no project file was changed and Unity was not run. Parsing scripts are in the scratchpad: C:\Users\saban\AppData\Local\Temp\claude\c--Users-saban-Yen-Oyun-Protectthezone-Protectthezone\f28d9b7a-03aa-4d42-9d6e-42387737441c\scratchpad\animparse.py and C:\Users\saban\AppData\Local\Temp\claude\c--Users-saban-Yen-Oyun-Protectthezone-Protectthezone\f28d9b7a-03aa-4d42-9d6e-42387737441c\scratchpad\dir.py.
+
+ROOT = C:\Users\saban\YenıOyun\Protectthezone\Protectthezone. Short names used below map to these absolute paths:
+- Magnum.controller = ROOT\Assets\Animasyon\Magnum\Magnum.controller
+- Sniper.controller = ROOT\Assets\Animasyon\Sniper\Sniper.controller
+- Pompalı.controller = ROOT\Assets\Animasyon\Pompalı\Pompalı.controller
+- Ak-47Animator.controller = ROOT\Assets\Animasyon\Ak-47\Ak-47Animator.controller
+- Clips: ROOT\Assets\Animasyon\<Magnum|Sniper|Pompalı|Ak-47>\*.anim
+- Prefabs: ROOT\Assets\Prefab\Weapons\{Magnum,Sniper,Pompalı,FPS-AK47}.prefab
+- Code: ROOT\Assets\Script\Silahlar\{SilahTemel,Magnum,Sniper,Pompalı,Ak47,GeriTepme}.cs and ROOT\Assets\Script\GameManager.cs
+- Scenes: ROOT\Assets\Scenes\SampleScene.unity and ROOT\Assets\Scenes\KarantinaSokagi.unity
+
+0. WIRING AND ANIMATOR COMPONENTS
+- Only the weapon prefabs reference the controllers. Both scenes use prefab instances and do not override m_Controller, m_CullingMode or m_UpdateMode.
+  - Magnum.prefab:6620-6640 → Magnum.controller (guid 374f3140837b88e41b020484e56bae56)
+  - Sniper.prefab:1800-1820 → Sniper.controller (guid d58afa21c21768b47b1e3d6454433ea7)
+  - Pompalı.prefab:1398-1418 → Pompalı.controller (guid 47574ad7c172d2e4d8015106f222eefc)
+  - FPS-AK47.prefab:5912-5932 → Ak-47Animator.controller (guid 3e89df8b14945de4482e15026f9cd6f9)
+- Settings on all 4 Animators:
+  - m_CullingMode 1 (CullUpdateTransforms)
+  - m_UpdateMode 0 (Normal)
+  - m_ApplyRootMotion 0, no Avatar (Generic)
+  - KeepAnimatorStateOnDisable 0, WriteDefaultValuesOnDisable 0
+  - No script changes cullingMode, updateMode or fireEvents at runtime. The only matches are zombie editor tools.
+- The Animator sits on the weapon root, on the same GameObject as the SilahTemel subclass, so that component receives the events. GameObject ids (Animator line / MonoBehaviour line):
+  - Magnum 5089686410712392714 (6627 / 6647)
+  - Sniper 8303893268871690674 (1807 / 1827)
+  - Pompalı 6232233141459395335 (1405 / 1425)
+  - AK 4795071061201958778 (5919 / 5939)
+- The Sniper prefab has Animatorum = null (Sniper.prefab:1855). Both scenes set it to the stripped Animator 135349088652869174 (SampleScene.unity:469606-469608, KarantinaSokagi.unity:337251-337253).
+- Scene instances are children of the MainCamera transform (fileID 1587897266; MainCamera.prefab scale 1).
+  - SampleScene.unity: Magnum 468931-469068, Pompalı 469279-469414, Sniper 469565-469724, AK 469802-470061.
+  - KarantinaSokagi.unity m_SourcePrefab lines: 336842 / 337132 / 337369 / 337706.
+- Switching weapons only hides renderers; the GameObjects stay active (GameManager.cs:226-234, SilahTemel.cs:138-144). The Animators of holstered weapons keep running.
+- Common to all 4 controllers:
+  - One "Base Layer" with no mask.
+  - No AnyState or Entry transitions: Exit goes back through Entry to the default state NefesAl.
+  - No StateMachineBehaviours. Every state has WriteDefaults = 1.
+  - Every transition: HasFixedDuration 1, duration 0.25 s, offset 0, InterruptionSource None.
+  - Every clip: 60 fps, m_Compressed 0.
+
+1. MAGNUM (Magnum.controller; no parameters, line 66)
+- **NefesAl** (default, line 57; state lines 129-154): speed 1, NefesAl_Dogal.anim (StopTime 8, line 519; loop 1; SampleRate line 461; m_Events [] line 1933). No transitions.
+- **AtesEt** (lines 80-106): speed 1 (line 88), AtesEt_Gercekci.anim (StopTime 0.5, line 914; no loop; m_Events [] line 3633).
+  - → Exit at exit time 0.72727275 (line 171) = 0.364 s, then a 0.25 s blend. Back in NefesAl at about 0.614 s.
+- **MermiDegistirme** (lines 3-29): speed 1.5 (line 11), MermiDegistirme_Gercekci.anim (StopTime 2.75, line 8002 = 1.833 s real).
+  - → Exit at 0.93589747 (line 123) = 2.574 clip s = 1.716 s real.
+- **Events** (MermiDegistirme_Gercekci.anim:30749-30763):
+  - t=1.3666667: SarjorSoundForMagnum (0.911 s real) → Magnum.cs:25-32. Sets atesEdebilirMi = true and plays MermiKovanSesi.
+  - t=2.75: SarjorSound. This is the clip end, after the exit time, so it can only fire inside the exit blend, about 0.118 s into it. → SilahTemel.cs:385-395. Magnum overrides SarjorSonundaKilidiAc = false (Magnum.cs:23), so this event only plays sarjorSesi and refills the cylinder.
+- **Hammer, trigger and cylinder indexing:** NOT FOUND in any Magnum clip (Gercekci or original). No curve exists on Silah/gun_complete_v2/hammer, trigger, group5/chamber, popper, barel, flute, nuts, handle or mainbody, and no script references these parts. Rest transforms (mesh pivots not checked):
+  - hammer: local pos (0, 0.08275, 0.05386), rotation identity (Magnum.prefab:469-470)
+  - trigger: (0, 0.07173, 0.08675) (lines 386-387)
+  - chamber: (0.00268, 0.02380, -0.01063) under group5 (lines 6329-6331)
+- **Cylinder swing-out:** Silah/gun_complete_v2/group5 (contains chamber, slide_open, popper), local Euler z (MermiDegistirme_Gercekci.anim, curve ends line 410). Clip times:
+  - 0 until 0.3583
+  - opens to 89.66° at 0.7917
+  - bounce: 84.55° at 0.800, 90.59° at 0.9167
+  - holds about 90° (89.3–90.0) until 2.025
+  - closes: 88.09° at 2.05, 56.0° at 2.2167, 22.3° at 2.4083, 0 at 2.5
+  - latch wobble: +0.856° at 2.5167, -0.230° at 2.575, 0 at 2.75
+  - Real time (÷1.5): open 0.239–0.528 s, close 1.350–1.667 s.
+- **Ejection:** popper/Magnum_Bos_Kovan … Kovan9, local z -0.0356 → about -0.28.
+  - Moves between 0.70 (some at 0.8667) and 1.20, passing 1.05.
+  - m_IsActive goes to 0 at 1.40. At 1.6333 the casings are back in the chambers with m_IsActive 1 (new rounds).
+  - Real time: 0.467–0.800 s, hidden at 0.933 s, rounds in at 1.089 s.
+- **Gun body during reload:** gun_complete_v2 Euler x -12.14 → -45.54 at 0.825 → -1.22 at 1.6667 → -12.135 at 2.75.
+- **Fire clip recoil: YES** (AtesEt_Gercekci.anim, gun_complete_v2):
+  - Euler x: -12.135 → -16.117 at 0.0667 (Δ -3.98°), then -15.87 at 0.0958, -14.95 at 0.1375, -13.18 at 0.2333, -12.34 at 0.3625, -12.166 at 0.5.
+  - Position z: 0.01480 → 0.01586 at 0.05 → 0.01480 at 0.5.
+  - Arm bones (clavicle_l/r, lowerarm_l/r.001, Euler and position) follow, peaking at 0.05–0.075 s.
+  - In camera space this is about 4° of muzzle rise, about 10.5 mm toward the camera and 1.4 mm up. Derived from the transform chain: Silah scale 10, rotation (0, 0.99565, 0.09316, 0) at Magnum.prefab:7665-7667; gun_complete_v2 scale 0.2, Euler (-12.135, 180, 0) at lines 6031-6033.
+
+2. SNIPER (Sniper.controller; parameter Zoom, Bool, default false, lines 118-123)
+- **NefesAl** (default, line 238; lines 3-29): speed 1, NefesAl_Dogal.anim (StopTime 9, line 591; loop; m_Events [] line 2221).
+  - → NisanAl (lines 30-54): condition If Zoom (mode 1), HasExitTime 0 (the stored 0.8076923 is ignored), 0.25 s.
+- **NisanAl** (lines 55-81): speed 1, NisanAl.anim (StopTime 0.6333333, line 68; no loop; m_Events [] line 177).
+  - Its only curve is on the root (path ""): m_LocalPosition (0.071, -1.656, 0.2679) → (-0.1648, -1.567, -0.031). Both keys have zero tangents.
+  - → NefesAl (lines 239-263): IfNot Zoom (mode 2), HasExitTime 0 (0.6052631 ignored), 0.25 s.
+- **AtesEt** (lines 159-185): speed 1.35 (line 167), AtesEt_Gercekci.anim (StopTime 1.0666667, line 1135 = 0.790 s real; m_Events [] line 4298).
+  - → Exit at 0.93 (line 202) = 0.992 clip s = 0.735 s real.
+- **MermiDegistirme** (lines 82-108): speed 1.35 (line 90), MermiDegistirme_Gercekci.anim (StopTime 4.65, line 9005 = 3.444 s real).
+  - → Exit at 0.94623655 (line 153) = 4.40 clip s = 3.259 s real.
+- **Event:** MermiDegistirme_Gercekci.anim:35913-35920, t=3.0833333, SarjorSound (2.284 s real). Unlocks firing (default SarjorSonundaKilidiAc = true), plays sarjorSesi and refills.
+- **Bolt in the fire clip** (AtesEt_Gercekci.anim:399-441, Silah/springfield/bolt localPosition.z only, all tangents 0):
+  - 0 from 0 to 0.2667, 0.1180954 at 0.7000, 0 at 0.8667.
+  - Real time: opens 0.198–0.519 s, closes 0.519–0.642 s.
+  - There is no bolt-lift rotation channel. The bolt is a single mesh (springfield.prefab:4865).
+  - In camera space it travels 118 mm straight back (Silah is rotated 180° on Y, Sniper.prefab:300; springfield and bolt have identity transforms and scale 1).
+- **Other fire-clip channels:**
+  - Spent case Sniper_Bos_Kovan: static until 0.4000, moves 0.4333–0.7000 (x to -0.097, y to -0.1053; spins at 0.5 with Euler y 177.5 / z -165.5), back at 0.8667. m_IsActive goes 1 → 0 at 0.75 (0.556 s real).
+  - Next round Mermi: y 0.0618 → 0.0735 between 0.70 and 0.75.
+  - Right arm (clavicle_r and lowerarm_r.001 positions) reaches for the bolt: y -0.00825 → -0.0001 at 0.6875–0.7042, back by 1.0667.
+- **Fire clip recoil: YES.** Silah/springfield localPosition (no Euler channel):
+  - Peak z +0.02394, y +0.00598 at 0.0792 (0.059 s real). In camera space: 23.9 mm back, 6.0 mm up.
+  - Decays to z 0.0047 by 0.3125.
+  - A second push during the bolt cycle: z +0.0360 at 0.6375, back to 0 at 0.9292.
+- **Bolt in the reload:**
+  - Position curve ends at line 7578. A bolt Euler curve exists (ends line 5030) but all its values are 0.
+  - z: 0 at 0.4 → 0.0797 at 0.6, held until 3.6333 → -0.0038 at 4.05 → 0 at 4.65.
+  - Real time: opens 0.296–0.444 s, closes 2.691–3.000 s.
+  - springfield roll (Euler z): 0 → -33.677° between 0.5875 and 1.1167, held, back between 4.05 and 4.65.
+  - Mermi m_IsActive: 0 at 0.4, 1 at 4.0833.
+  - Sniper_Bos_Kovan: reaches x 0.348 at 1.7333; m_IsActive 0 at 2.1, 1 at 3.6333, 0 at 4.0833.
+- **Zoom code:**
+  - Sniper.cs:47-51 (EkGirdi): right mouse button; not when paused or when BombaAtici.Mesgul; acts only when the scope state changes.
+  - Nisan() at Sniper.cs:53-69 does four things:
+    - sets Scope and Crosshair active state;
+    - calls SetBool("Zoom") at line 57;
+    - sets sensorSize to (36, 90) at line 61 and restores it at line 66;
+    - sets cullingMask = ~(1-7) = 5 at line 62 (Default + Ignore Raycast) and back to -1 on exit. The weapon objects are on layer 6 "ZoomLayer", so the weapon is not rendered while scoped.
+  - SilahiBirak calls Nisan(false) (lines 37-45).
+- **How fire and reload interact with Zoom:**
+  - Play("AtesEt") and Play("MermiDegistirme") switch state instantly and skip the Zoom logic.
+  - After they exit, the path is NefesAl → NisanAl again (if Zoom is still true), and NisanAl restarts from t=0.
+  - No transition out of AtesEt or MermiDegistirme checks Zoom.
+- **Root-position conflict:**
+  - NisanAl is the only weapon clip with a root-path curve (confirmed by grep).
+  - The scene root position is (0.058, -1.656, 0.2679) (SampleScene.unity:469669-469680, KarantinaSokagi.unity:337314-337324). NisanAl's first key has x = 0.071 instead.
+  - In Unity, states with WriteDefaults write the bound default, i.e. the scene value.
+  - SilahTemel.LateUpdate (221-248) writes the same root localPosition and localRotation at lines 246-247, using kokKonum cached in Start (82-84). For the whole code-recoil window it overrides the root position the Animator wrote.
+
+3. POMPALI (Pompalı.controller; no parameters, line 60)
+- **NefesAl** (default, line 176; lines 96-121): NefesAl_Dogal.anim (StopTime 8.4, line 390; loop; m_Events [] line 1453). No transitions.
+- **AtesEt** (lines 25-51): speed 1, AtesEt_Gercekci.anim (internal m_Name "AtesEt_Gercekci_yeni"; StopTime 0.5; m_Events [] line 497).
+  - → Exit at 0.57142854 (line 90) = 0.286 s.
+- **MermiDegistirme** (lines 122-148): speed 1, MermiDegistirme_Gercekci.anim (StopTime 2.8333333, line 8528).
+  - → Exit at 0.9117647 (line 19) = 2.583 s.
+- **Event:** MermiDegistirme_Gercekci.anim:32853-32860, t=1.5, SarjorSound (unlock, sound, refill).
+- **Break-open:** path "Pompalı/model/barrel_low", Euler x, all tangents 0 (curve ends line 3786).
+  - 0 until 0.6667, 46.503° at 1.05 (opens 0.667–1.050 s).
+  - Held until 2.35, back to 0 at 2.6667 (closes 2.350–2.667 s).
+  - barrel_low position stays 0.
+  - The model is ROOT\Assets\Silahlar_yeni\Silahlar\Pompali\model.prefab (handle_low, barrel_low), nested at Pompalı.prefab:7037-7126.
+- **Shells** (barrel_low/Cylinder (1) and (2)): NO transform motion. Only material._BaseColor changes:
+  - r/g/b 0.519/0.492/0.492 at 0 → 0.047/0.044/0.044 at 0.6667, held to 1.6667
+  - 0 at 1.8333 → 0.5/0.101/0.101 at 1.8667 (new shells)
+- **Gun body ("Pompalı" path):**
+  - Euler x -10.688 → +8.13 over 0–0.6042, held.
+  - Back from 8.11 at 2.3292 to -10.691 at 2.8333.
+  - Position y 1.2304 → 1.1438 and z 0.4686 → 0.5521 on the same timing.
+- **Fire clip recoil: NO.** Every channel has 2 identical keys (0 and 0.5), i.e. a static pose:
+  - "Pompalı" Euler (-10.691, 180, 0)
+  - Game_engine/lowerarm_r.001 Euler (-13.914, 159.801, 74.681)
+  - lowerarm_r.001 position (0.01386, -0.0468, 0.1458)
+
+4. AK47 (Ak-47Animator.controller; parameters atesEttimi and AtesEdiyor, Bool, lines 113-125, used by no transition and no script)
+- **NefesAl** (default, line 30; lines 31-56): NefesAl_Dogal.anim (StopTime 7.6, line 309; loop; m_Events [] line 1129). No transitions.
+- **AtesEt** (lines 79-104): AtesEt.anim, the ORIGINAL clip (StopTime 0.16666667, line 102; m_Events [] line 301). No outgoing transitions (line 89).
+  - It is never played: Ak47.cs:70 calls AtesBaslat(false), so the Play("AtesEt") at SilahTemel.cs:404 is skipped.
+- **MermiDegistirme** (lines 139-165): MermiDegistirme_Gercekci.anim (StopTime 1.9333333, line 1467).
+  - → NefesAl directly (not via Exit) at exit time 0.87068963 (line 73) = 1.683 s, 0.25 s blend.
+- **Event:** MermiDegistirme_Gercekci.anim:5725-5732, t=1.2, SarjorSound.
+- **Reload motion:**
+  - pCube30 and pCube31 Euler z: 0 → 27.33° over 0–0.3833, held, back over 1.5333–1.9333.
+  - pCube31 position y: 0.01233 → -0.00534 over 0.6333–1.0167, back to 0.01233 at 1.5333. This is the magazine out/in motion.
+  - Silah/AK-47 small settle over 1.50–1.6708.
+- **Fire clip:** AtesEt.anim has a linear 2-key ramp with no return key (Game_engine z 0 → -0.052; AK-47 y → -0.001, z → +0.0051). It is never played, so AK recoil comes from code only.
+- Idle clips (all 4 weapons): position-only breathing of at most about 2.5 mm local, no events.
+
+5. EVENT RECEIVERS (grep of all .cs files)
+- **SarjorSound**, SilahTemel.cs:385-395:
+  - unlocks firing if SarjorSonundaKilidiAc (line 397; true by default, false for Magnum);
+  - plays sarjorSesi if silahAktif and it is not already playing;
+  - calls SarjorDoldurupYazdırma("MermiVar") to refill.
+- **SarjorSoundForMagnum**, Magnum.cs:25-32.
+- No other event functions exist; the original clips use the same events. All events have messageOptions 0 and empty parameters.
+
+6. CODE ↔ ANIMATOR FACTS RELEVANT TO SYNC
+- **How states are entered:**
+  - AtesBaslat (SilahTemel.cs:399-407) calls Play("AtesEt") instantly with no crossfade. It restarts at 0 even if AtesEt is already playing.
+  - SarjorDegistirBaslat (277-285) calls Play("MermiDegistirme"); the SarjorDegisiyor guard is at 288-297.
+  - SilahaGec (115-130) jumps an unfinished reload to Play("MermiDegistirme", 0, 0.999f) at line 125.
+- **Order within a frame:**
+  - Update fire block (152-161): AtesEt → AtesSonrasi → GeriTep (camera kick at line 206) → cooldown.
+  - The Animator (Normal mode) evaluates after Update and fires its events there.
+  - LateUpdate then adds the code recoil to the root. Magnum and Sniper therefore get clip recoil plus code recoil.
+- **Code recoil envelope** (GeriTepme.cs:55-69; ends at vurusSuresi + 9.5 × oturmaSuresi/6). Prefab values equal the code defaults (Magnum.prefab:6681-6699, Sniper.prefab:1866-1884, Pompalı.prefab:1460-1478, FPS-AK47.prefab:5977-5995).
+
+  | Weapon | Peak | Ends |
+  |---|---|---|
+  | Magnum | 0.045 s | 0.599 s |
+  | Sniper | 0.05 s | 0.683 s |
+  | Pompalı | 0.05 s | 0.763 s |
+  | AK | 0.035 s | 0.209 s |
+
+- **Fire intervals (dısarıdaAtesSıklıgı)** compared with the fire animation:
+
+  | Weapon | Interval | Source | Fire animation timing |
+  |---|---|---|---|
+  | Magnum | 0.5 | scene override at SampleScene.unity:469056 and KarantinaSokagi.unity:336830; prefab value 0.7 at Magnum.prefab:6655 | back in NefesAl at 0.614 s, so a shot at 0.5 s re-plays AtesEt inside the exit blend |
+  | Pompalı | 0.6 | Pompalı.prefab:1433 | exits at 0.286 s |
+  | Sniper | 1.5 | Sniper.prefab:1835 | bolt shut at 0.642 s, exits at 0.735 s |
+  | AK | 0.1 | FPS-AK47.prefab:5947 | AtesEt never played |
+
+- **Reload: firing unlocks before the mechanism has visually finished:**
+  - Magnum: unlocks at 0.911 s, but the refill happens only at 1.833 s; the cylinder closes at 1.35–1.667 s. A shot in between cancels the reload before the refill event.
+  - Pompalı: unlock and refill at 1.5 s; the barrels stay open until 2.35–2.667 s.
+  - Sniper: unlock and refill at 2.284 s; the bolt closes at 2.691–3.0 s.
+  - AK: unlock and refill at 1.2 s; the magazine is seated at 1.533 s.
+- **Possible bug (not tested in Unity):** the 0.999 jump in SilahaGec skips earlier events. For Magnum this would skip its only unlock event (SarjorSoundForMagnum) if the weapon is reselected less than 0.911 s into a reload.
+- **Culling:** with CullUpdateTransforms, transforms are not written while no renderer is visible (hidden weapons, and the scoped Sniper on ZoomLayer). Per Unity documentation the state machine and events keep running; not tested here.
+
+7. CLIP FILES
+- **Wired (13):**
+  - Magnum: NefesAl_Dogal, AtesEt_Gercekci, MermiDegistirme_Gercekci
+  - Sniper: NefesAl_Dogal, NisanAl, AtesEt_Gercekci, MermiDegistirme_Gercekci
+  - Pompalı: NefesAl_Dogal, AtesEt_Gercekci, MermiDegistirme_Gercekci
+  - Ak-47: NefesAl_Dogal, AtesEt, MermiDegistirme_Gercekci
+- **Unwired** (referenced by no controller, prefab, scene or asset): the original AtesEt, MermiDegistirme and NefesAl clips in Magnum, Sniper and Pompalı, plus Ak-47 MermiDegistirme and NefesAl.
+- No .overrideController files exist.
+- The scripts that generated the _Gercekci / _Dogal clips are in ROOT\_Yedek_Animasyon\Arac\: humanize.py, humanize_pa.py, animlib.py, fk.py, drift.py, verify.py.
+
+NOT FOUND:
+- Magnum hammer, trigger or cylinder-indexing animation
+- Sniper bolt-handle rotation
+- Pompalı shell extraction or insertion motion (only a color swap)
+- Any AnimationEvent in the fire, idle or zoom clips
+- Any use of the AK controller parameters
+- Any runtime change to Animator culling or update mode

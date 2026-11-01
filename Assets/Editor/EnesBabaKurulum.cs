@@ -5,12 +5,7 @@ using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.AI;
 
-// enes_baba boss zombisini sifirdan kurar: FBX import ayarlari, URP
-// malzemeleri + uretilmis dokular, Animator Controller, prefab ve Stage_5'e
-// boss olarak atama. Model degisirse (BlenderKaynak/enes_baba.py yeniden
-// calistirilirsa) menuden tekrar calistirmak yeter: Oyun > enes_baba > Kur
-//
-// Komut satirindan: Unity -batchmode -projectPath . -executeMethod EnesBabaKurulum.BatchKur
+// boss'u (Cellat) sıfırdan kuruyor: model, malzeme, animator, prefab
 public static class EnesBabaKurulum
 {
     const string Klasor = "Assets/Character/EnesBaba";
@@ -20,7 +15,7 @@ public static class EnesBabaKurulum
     const string ControllerYolu = "Assets/Animasyon/EnesBaba/EnesBaba.controller";
     const string PrefabYolu = "Assets/Prefab/Zombies/enes_baba.prefab";
     const string ReferansZombi = "Assets/Prefab/Zombies/Pumpkinhulk L Shaw.prefab";
-    const string CiglikSesi = "Assets/Audio/Scream.mp3";
+    const string CiglikSesi = "Assets/Audio/Enemy/Scream.mp3";
     const string BossAsamasi = "Assets/Data/Stage_5.asset";
 
     [MenuItem("Oyun/enes_baba/Kur")]
@@ -55,16 +50,9 @@ public static class EnesBabaKurulum
         }
     }
 
-    // ------------------------------------------------------------ malzemeler
-    // Blender tum karakter icin TEK bir UV'ye uc doku pisiriyor (Renk / Normal /
-    // AO: damarlar, morluklar, pas, cizikler, kenar asinmasi, girinti kirleri).
-    // Her malzeme ayni dokulari kullanir; farki metaliklik/puruzsuzluk/isima.
-
     const string RenkDokusu = DokuKlasoru + "/enes_baba_Renk.png";
     const string NormalDokusu = DokuKlasoru + "/enes_baba_Normal.png";
     const string AODokusu = DokuKlasoru + "/enes_baba_AO.png";
-    // R = metaliklik, A = puruzsuzluk (Blender'da piksel piksel pisirildi:
-    // pasli yerler mat, cizikler parlak, yara islak...)
     const string MetalDokusu = DokuKlasoru + "/enes_baba_MetalPuruz.png";
 
     static System.Collections.Generic.Dictionary<string, Material> MalzemeleriOlustur()
@@ -76,7 +64,6 @@ public static class EnesBabaKurulum
         Texture2D metal = DokuAyarla(MetalDokusu, TextureImporterType.Default, false);
 
         var sonuc = new System.Collections.Generic.Dictionary<string, Material>();
-        // Metaliklik ve puruzsuzluk artik dokudan; burada sadece isima ve iki tarafli cizim farkli.
         foreach (string ad in new[] { "EB_Deri", "EB_Kemer", "EB_Metal", "EB_Pas", "EB_Dis", "EB_Zincir", "EB_Yara", "EB_Iplik" })
         {
             sonuc[ad] = Malzeme(lit, ad, null, false, renk, normal, ao, metal);
@@ -84,7 +71,6 @@ public static class EnesBabaKurulum
         sonuc["EB_Kumas"] = Malzeme(lit, "EB_Kumas", null, true, renk, normal, ao, metal);
         sonuc["EB_Goz"] = Malzeme(lit, "EB_Goz", new Color(4f, 1.5f, 0.1f), false, renk, normal, ao, metal);
 
-        // Onceki surumun gurultu dokulari artik kullanilmiyor.
         foreach (string eski in new[] { "EB_Deri", "EB_Kemer", "EB_Metal", "EB_Pas", "EB_Kumas" })
         {
             string yol = DokuKlasoru + "/" + eski + ".png";
@@ -125,10 +111,9 @@ public static class EnesBabaKurulum
         m.SetColor("_Color", Color.white);
         m.SetTexture("_BaseMap", renk);
         m.SetTexture("_MainTex", renk);
-        // URP: metallic haritasi varken _Smoothness dokunun alfasini olcekler (1 = aynen).
         m.SetTexture("_MetallicGlossMap", metalPuruz);
         m.EnableKeyword("_METALLICSPECGLOSSMAP");
-        m.SetFloat("_SmoothnessTextureChannel", 0f); // 0 = metallic haritasinin alfasi
+        m.SetFloat("_SmoothnessTextureChannel", 0f);
         m.SetFloat("_Metallic", 1f);
         m.SetFloat("_Smoothness", 1f);
         m.SetFloat("_Glossiness", 1f);
@@ -141,7 +126,6 @@ public static class EnesBabaKurulum
         m.SetFloat("_OcclusionStrength", 1f);
         m.EnableKeyword("_OCCLUSIONMAP");
 
-        // Yirtik pestamal tek kat - arkadan da gorunsun.
         m.SetFloat("_Cull", ikiTarafli ? 0f : 2f);
         m.doubleSidedGI = ikiTarafli;
 
@@ -161,23 +145,14 @@ public static class EnesBabaKurulum
         return m;
     }
 
-
-    // ------------------------------------------------------------ model
-
-    // Klip adi -> (dongu mu, Animation Event'ler: fonksiyon @ normalize zaman)
     static readonly (string ad, bool dongu, (string fn, float zaman)[] olaylar)[] KlipTanimlari =
     {
-        // Ayak basislari: dongunun basi (sol) ve ortasi (sag) - BossZombi.AdimAt.
         ("Walk", true, new[] { ("AdimAt", 0.02f), ("AdimAt", 0.52f) }),
         ("Run", true, new[] { ("AdimAt", 0.02f), ("AdimAt", 0.52f) }),
-        // Kukreme bitince CiglikliKosucu kosuya gecirir.
         ("Roar", false, new[] { ("CiglikBitti", 0.97f) }),
-        // Blender'da kare 22 / 84: yumruklar yere carpiyor.
         ("Intro", false, new[] { ("YereVur", 21f / 83f) }),
-        // Blender'da kare 22 / 49: yumruklarin yere indigi an.
         ("Attack", true, new[] { ("SaldiriVurusu", 21f / 48f) }),
         ("Flinch", false, new (string, float)[0]),
-        // Blender'da kare 40 / 66: govde yere carpiyor.
         ("Death", false, new[] { ("Dusus", 39f / 65f) }),
     };
 
@@ -187,8 +162,6 @@ public static class EnesBabaKurulum
         if (imp == null) throw new System.Exception("FBX bulunamadi: " + FbxYolu + " (once BlenderKaynak/enes_baba.py calistirilmali)");
 
         imp.globalScale = 1f;
-        // Eksen donusumu Blender'da (bake_space_transform) veriye isleniyor;
-        // burada ikinci kez cevrilmesin.
         imp.bakeAxisConversion = false;
         imp.animationType = ModelImporterAnimationType.Generic;
         imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -198,7 +171,6 @@ public static class EnesBabaKurulum
         {
             imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), cift.Key), cift.Value);
         }
-        // Eksen ayari degisince take listesi yeniden okunmali.
         imp.SaveAndReimport();
 
         var klipler = imp.defaultClipAnimations.ToList();
@@ -227,7 +199,6 @@ public static class EnesBabaKurulum
 
     static string KlipTuru(string takeAdi)
     {
-        // Take adi "Iskelet|Walk" gibi geliyor.
         string son = takeAdi.Contains("|") ? takeAdi.Substring(takeAdi.LastIndexOf('|') + 1) : takeAdi;
         return KlipTanimlari.Any(t => t.ad == son) ? son : null;
     }
@@ -237,8 +208,6 @@ public static class EnesBabaKurulum
         return AssetDatabase.LoadAllAssetsAtPath(FbxYolu).OfType<AnimationClip>()
             .FirstOrDefault(c => c.name == ad);
     }
-
-    // ------------------------------------------------------------ animator
 
     const string MaskeYolu = "Assets/Animasyon/EnesBaba/EnesBaba_UstGovde.mask";
 
@@ -250,14 +219,13 @@ public static class EnesBabaKurulum
             AssetDatabase.DeleteAsset(MaskeYolu);
 
         var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ControllerYolu);
-        ctrl.AddParameter("Death", AnimatorControllerParameterType.Trigger);  // Dusman.Death()
-        ctrl.AddParameter("Ciglik", AnimatorControllerParameterType.Trigger); // CiglikliKosucu (ofke)
-        ctrl.AddParameter("Kos", AnimatorControllerParameterType.Bool);       // CiglikliKosucu.kosmaBoolu
-        ctrl.AddParameter("Saldiri", AnimatorControllerParameterType.Bool);   // Dusman.saldiriBoolu
-        ctrl.AddParameter("Giris", AnimatorControllerParameterType.Trigger);  // BossZombi
-        ctrl.AddParameter("Darbe", AnimatorControllerParameterType.Trigger);  // BossZombi
+        ctrl.AddParameter("Death", AnimatorControllerParameterType.Trigger);
+        ctrl.AddParameter("Ciglik", AnimatorControllerParameterType.Trigger);
+        ctrl.AddParameter("Kos", AnimatorControllerParameterType.Bool);
+        ctrl.AddParameter("Saldiri", AnimatorControllerParameterType.Bool);
+        ctrl.AddParameter("Giris", AnimatorControllerParameterType.Trigger);
+        ctrl.AddParameter("Darbe", AnimatorControllerParameterType.Trigger);
 
-        // --- Taban katman: tum vucut
         var sm = ctrl.layers[0].stateMachine;
         var yurume = Durum(sm, "Walk", 300, 0);
         var kosu = Durum(sm, "Run", 300, 140);
@@ -273,7 +241,7 @@ public static class EnesBabaKurulum
         Gecis(yurume, kukreme, 0.15f).AddCondition(AnimatorConditionMode.If, 0, "Ciglik");
         Gecis(kosu, kukreme, 0.15f).AddCondition(AnimatorConditionMode.If, 0, "Ciglik");
         Gecis(saldiri, kukreme, 0.15f).AddCondition(AnimatorConditionMode.If, 0, "Ciglik");
-        Gecis(kukreme, yurume, 0.2f, 0.95f); // Kos acildiysa Walk -> Run hemen gecer
+        Gecis(kukreme, yurume, 0.2f, 0.95f);
 
         Gecis(yurume, saldiri, 0.25f).AddCondition(AnimatorConditionMode.If, 0, "Saldiri");
         Gecis(kosu, saldiri, 0.2f).AddCondition(AnimatorConditionMode.If, 0, "Saldiri");
@@ -291,7 +259,6 @@ public static class EnesBabaKurulum
         o.duration = 0.1f;
         o.canTransitionToSelf = false;
 
-        // --- Ust govde katmani: darbe tepkisi bacaklar yururken oynasin
         var maske = new AvatarMask();
         maske.AddTransformPath(AssetDatabase.LoadAssetAtPath<GameObject>(FbxYolu).transform, true);
         for (int i = 0; i < maske.transformCount; i++)
@@ -302,7 +269,6 @@ public static class EnesBabaKurulum
 
         var ustSm = new AnimatorStateMachine { name = "UstGovde", hideFlags = HideFlags.HideInHierarchy };
         AssetDatabase.AddObjectToAsset(ustSm, ctrl);
-        // Write Defaults KAPALI: bos durumdayken katman taban animasyona dokunmasin.
         var bos = ustSm.AddState("Bos", new Vector3(300, 0));
         bos.writeDefaultValues = false;
         var darbe = ustSm.AddState("Darbe", new Vector3(300, 120));
@@ -332,7 +298,6 @@ public static class EnesBabaKurulum
         return d;
     }
 
-    // cikisZamani < 0: kosula bagli, aninda gecis. Aksi halde klibin o noktasinda kendiliginden.
     static AnimatorStateTransition Gecis(AnimatorState a, AnimatorState b, float sure, float cikisZamani = -1f)
     {
         var t = a.AddTransition(b);
@@ -341,8 +306,6 @@ public static class EnesBabaKurulum
         if (t.hasExitTime) t.exitTime = cikisZamani;
         return t;
     }
-
-    // ------------------------------------------------------------ prefab
 
     static GameObject PrefabOlustur(AnimatorController controller)
     {
@@ -369,18 +332,15 @@ public static class EnesBabaKurulum
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
 
-        // Diger zombilerle ayni bilesen dizilimi (ses mikser grubu vb. referanstan).
         Dusman dusman = Kopyala<Dusman>(referans, boss);
-        dusman.heal = 6000f;          // Hulk 2000; AK47 ~300, sniper ~60 isabet
-        // Savunmaya ulasinca olmuyor, orada durup yumrukluyor: her vurus %6
-        // (1.6 sn'de bir, ofkeliyken daha sik) - durdurulmazsa ~25 sn'de savunma duser.
+        dusman.heal = 6000f;
         dusman.hedefteSaldirir = true;
         dusman.saldiriBoolu = "Saldiri";
         dusman.dusmanPower = 0.06f;
         dusman.minHizCarpani = 0.95f;
         dusman.maxHizCarpani = 1.05f;
         dusman.hedefRastgeleYaricap = 0.3f;
-        dusman.bombaHasari = 600f;    // bomba tek seferde oldurmez
+        dusman.bombaHasari = 600f;
 
         Kopyala<AudioManager>(referans, boss);
 
@@ -394,18 +354,17 @@ public static class EnesBabaKurulum
         cc.stepOffset = 0.4f;
 
         NavMeshAgent ajan = Kopyala<NavMeshAgent>(referans, boss);
-        ajan.speed = 1.3f;            // yurume dongusunun adim uzunluguna gore (kayma olmasin)
+        ajan.speed = 1.3f;
         ajan.radius = 0.7f;
         ajan.height = 2.7f;
         ajan.baseOffset = 0f;
         ajan.angularSpeed = 90f;
-        ajan.avoidancePriority = 30;  // diger zombiler ondan kacsin
+        ajan.avoidancePriority = 30;
 
-        // 1. AudioSource: olum sesi (AudioManager GetComponent ile ilkini alir).
         AudioSource referansSes = referans.GetComponent<AudioSource>();
         AudioSource olumSesi = boss.AddComponent<AudioSource>();
         if (referansSes != null) EditorUtility.CopySerialized(referansSes, olumSesi);
-        olumSesi.pitch = 0.7f;        // daha kalin, dev sesi
+        olumSesi.pitch = 0.7f;
         olumSesi.maxDistance = 35f;
 
         AudioSource kukremeSesi = boss.AddComponent<AudioSource>();
@@ -416,8 +375,6 @@ public static class EnesBabaKurulum
         kukremeSesi.maxDistance = 45f;
         kukremeSesi.playOnAwake = false;
 
-        // Can yariya inince: kukreme (zarar gormez) -> ayri kosu klibiyle 2x hiz.
-        // (Kosu klibinin adim uzunlugu ~2.6 m/sn'ye gore yapildi: 1.3 x 2.)
         CiglikliKosucu ofke = boss.AddComponent<CiglikliKosucu>();
         ofke.esikYuzde = 0.5f;
         ofke.kosmaHizCarpani = 2f;
@@ -427,13 +384,12 @@ public static class EnesBabaKurulum
         ofke.azamiCiglikSuresi = 3f;
 
         BossZombi bossBileseni = boss.AddComponent<BossZombi>();
-        bossBileseni.bossAdi = "ENES_BABA";
+        bossBileseni.bossAdi = "CELLAT";
         bossBileseni.girisTetikleyici = "Giris";
-        bossBileseni.girisSuresi = 2.8f;   // Intro klibi 84 kare / 30 fps
+        bossBileseni.girisSuresi = 2.8f;
         bossBileseni.darbeTetikleyici = "Darbe";
         bossBileseni.darbeEsigi = 350f;
 
-        // Agirlik hissi: 3B efekt sesi + koddan uretilmis kalin ayak/darbe sesleri + toz
         AudioSource efekt = boss.AddComponent<AudioSource>();
         if (referansSes != null) EditorUtility.CopySerialized(referansSes, efekt);
         efekt.clip = null;
@@ -448,7 +404,6 @@ public static class EnesBabaKurulum
         bossBileseni.darbeKlibi = SesUret("enes_baba_darbe", 1.2f, 40f, 0.9f, 4.5f, 0.18f);
         bossBileseni.toz = TozOlustur(boss.transform);
 
-        // Pestamal, zincir ve kafatasi sallansin.
         SarkacKemikler sarkac = boss.AddComponent<SarkacKemikler>();
         Transform Bul(string ad) => boss.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == ad);
         sarkac.zincirler = new[]
@@ -465,12 +420,8 @@ public static class EnesBabaKurulum
         return prefab;
     }
 
-    // ------------------------------------------------------------ ses + toz
-
     const string SesKlasoru = Klasor + "/Sesler";
 
-    // Kalin, yere yayilan bir "gumm": perdesi dusen alcak sinus + kisa gurultu
-    // patlamasi (+ istege bagli metal cinlamasi). 16-bit mono WAV olarak kaydedilir.
     static AudioClip SesUret(string ad, float sure, float frekans, float gurultu, float sonme, float metal)
     {
         KlasorHazirla(SesKlasoru);
@@ -482,10 +433,10 @@ public static class EnesBabaKurulum
         for (int i = 0; i < n; i++)
         {
             float t = i / (float)ornekHizi;
-            float f = frekans * (1.6f - 0.8f * Mathf.Clamp01(t / 0.25f));   // perde iner
+            float f = frekans * (1.6f - 0.8f * Mathf.Clamp01(t / 0.25f));
             faz += 2f * Mathf.PI * f / ornekHizi;
             float govde = Mathf.Sin(faz) * Mathf.Exp(-t * sonme);
-            alcakGecis += ((float)rnd.NextDouble() * 2f - 1f - alcakGecis) * 0.08f; // bogulmus gurultu
+            alcakGecis += ((float)rnd.NextDouble() * 2f - 1f - alcakGecis) * 0.08f;
             float carpma = alcakGecis * gurultu * Mathf.Exp(-t * 22f) * 3f;
             float cinlama = metal * Mathf.Sin(2f * Mathf.PI * 760f * t) * Mathf.Sin(2f * Mathf.PI * 1130f * t) * Mathf.Exp(-t * 9f);
             float s = Mathf.Clamp(govde * 0.9f + carpma + cinlama, -1f, 1f) * Mathf.Clamp01(t / 0.003f);
@@ -509,7 +460,6 @@ public static class EnesBabaKurulum
         return AssetDatabase.LoadAssetAtPath<AudioClip>(yol);
     }
 
-    // Ayak basisi / yumruk / dusus aninda BossZombi'nin Emit ettigi toz bulutu.
     static ParticleSystem TozOlustur(Transform ebeveyn)
     {
         var obj = new GameObject("Toz");
@@ -562,7 +512,6 @@ public static class EnesBabaKurulum
         return ps;
     }
 
-    // Blender'dan gelen modelin Unity'de +Z'ye baktigini ve boyunu dogrular.
     static void YonVeBoyutKontrol(GameObject boss)
     {
         Transform kafa = boss.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
@@ -589,8 +538,6 @@ public static class EnesBabaKurulum
         return yeni;
     }
 
-    // ------------------------------------------------------------ asama
-
     static void AsamayaAta(GameObject prefab)
     {
         StageData asama = AssetDatabase.LoadAssetAtPath<StageData>(BossAsamasi);
@@ -604,8 +551,6 @@ public static class EnesBabaKurulum
         EditorUtility.SetDirty(asama);
     }
 
-    // Komut satiri: -executeMethod EnesBabaKurulum.BatchOnizleme -onizleme <klasor>
-    // Prefabi bos bir sahnede URP ile render edip PNG kaydeder (malzeme kontrolu icin).
     public static void BatchOnizleme()
     {
         try
@@ -627,8 +572,6 @@ public static class EnesBabaKurulum
             isik.intensity = 1.3f;
             isik.shadows = LightShadows.Soft;
             isik.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
-            // Oyundaki gibi gokyuzu + yansima probu: metal yansitacak bir sey
-            // bulamazsa siyah gorunur (oyun sahnesinde gokyuzu var).
             Material gok = AssetDatabase.LoadAssetAtPath<Material>("Assets/AllSkyFree/Cold Sunset/Cold Sunset Equirect.mat");
             if (gok != null) RenderSettings.skybox = gok;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
@@ -647,8 +590,6 @@ public static class EnesBabaKurulum
 
             void Cek(string ad, string klipAdi, float zaman, Vector3 konum, Vector3 hedef)
             {
-                // Oyundaki gibi Animator Controller uzerinden: durum adi = klip adi.
-                // (Ayni zamanda controller'daki durumlarin varligini da dogrular.)
                 Animator an = boss.GetComponent<Animator>();
                 an.Rebind();
                 an.Play(klipAdi, 0, 0f);

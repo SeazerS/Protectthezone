@@ -1,0 +1,486 @@
+{
+ "modeller": {
+  "modular_urban_apartments_facade": {
+   "res": "2k",
+   "fbx": "modular_urban_apartments_facade.fbx",
+   "gltf": "modular_urban_apartments_facade.gltf",
+   "dokular": [
+    "textures/modular_urban_apartments_facade_trim_01_arm_2k.jpg",
+    "textures/modular_urban_apartments_facade_trim_02_diff_2k.jpg",
+    "textures/modular_urban_apartments_facade_plaster_diff_2k.jpg",
+    "textures/modular_urban_apartments_facade_trim_02_nor_gl_2k.jpg",
+    "textures/modular_urban_apartments_facade_trim_01_diff_2k.jpg",
+    "textures/modular_urban_apartments_facade_plaster_nor_gl_2k.jpg",
+    "textures/modular_urban_apartments_facade_plaster_arm_2k.jpg",
+    "textures/modular_urban_apartments_facade_trim_02_arm_2k.jpg",
+    "textures/modular_urban_apartments_facade_objects_diff_2k.jpg",
+    "textures/modular_urban_apartments_facade_trim_01_nor_gl_2k.jpg",
+    "textures/modular_urban_apartments_facade_objects_nor_gl_2k.jpg",
+    "textures/modular_urban_apartments_facade_objects_arm_2k.jpg"
+   ]
+  },
+  "modular_factory_facade": {
+   "res": "2k",
+   "fbx": "modular_factory_facade.fbx",
+   "gltf": "modular_factory_facade.gltf",
+   "dokular": [
+    "textures/modular_factory_facade_trim_01_diff_2k.jpg",
+    "textures/modular_factory_facade_brick_nor_gl_2k.jpg",
+    "textures/modular_factory_facade_doors_nor_gl_2k.jpg",
+    "textures/modular_factory_facade_garage_nor_gl_2k.jpg",
+    "textures/modular_factory_facade_trim_01_arm_2k.jpg",
+    "textures/modular_factory_facade_garage_diff_2k.jpg",
+    "textures/modular_factory_facade_trim_01_nor_gl_2k.jpg",
+    "textures/modular_factory_facade_brick_arm_2k.jpg",
+    "textures/modular_factory_facade_windows_nor_gl_2k.jpg",
+    "textures/modular_factory_facade_garage_arm_2k.jpg",
+    "textures/modular_factory_facade_windows_diff_2k.jpg",
+    "textures/modular_factory_facade_doors_arm_2k.jpg",
+    "textures/modular_factory_facade_windows_arm_2k.jpg",
+    "textures/modular_factory_facade_doors_diff_2k.jpg",
+    "textures/modular_factory_facade_brick_diff_2k.jpg"
+   ]
+  },
+  "modular_fire_escape": {
+   "res": "2k",
+   "fbx": "modular_fire_escape.fbx",
+   "gltf": "modular_fire_escape.gltf",
+   "dokular": [
+    "textures/modular_fire_escape_01_diff_2k.jpg",
+    "textures/modular_fire_escape_01_nor_gl_2k.jpg",
+    "textures/modular_fire_escape_02_nor_gl_2k.jpg",
+    "textures/modular_fire_escape_01_arm_2k.jpg",
+    "textures/modular_fire_escape_02_diff_2k.jpg",
+    "textures/modular_fire_escape_02_arm_2k.jpg"
+   ]
+  },
+  "covered_car": {
+   "res": "2k",
+   "fbx": "covered_car.fbx",
+   "gltf": "covered_car.gltf",
+   "dokular": [
+    "textures/covered_car_nor_gl_2k.jpg",
+    "textures/covered_car_diff_2k.jpg",
+    "textures/covered_car_arm_2k.jpg"
+   ]
+  },
+  "concrete_road_barrier": {
+   "res": "2k",
+   "fbx": "concrete_road_barrier.fbx",
+   "gltf": "concrete_road_barrier.gltf",
+   "dokular": [
+    "textures/concrete_road_barrier_arm_2k.jpg",
+    "textures/concrete_road_barrier_diff_2k.jpg",
+    "textures/concrete_road_barrier_nor_gl_2k.jpg"
+   ]
+  },
+  "concrete_road_barrier_02": {
+   "res": "2k",
+   "fbx": "concrete_road_barrier_02.fbx",
+   "gltf": "concrete_road_barrier_02.gltf",
+   "dokular": [
+    "textures/concrete_road_barrier_02_diff_2k.jpg",
+    "textures/concrete_road_barrier_02_arm_2k.jpg",
+    "textures/concrete_road_barrier_02_nor_gl_2k.jpg"
+   ]
+  },
+  "modular_chainlink_fence": {
+   "res": "2k",
+   "fbx": "modular_chainlink_fence.fbx",
+   "gltf": "modular_chainlink_fence.gltf",
+   "dokular": [
+    "textures/modular_chainlink_fence_wire_nor_gl_2k.jpg",
+    "textures/modular_chainlink_fence_wire_arm_2k.jpg",
+    "textures/modular_chainlink_fence_posts_arm_2k.jpg",
+    "textures/modular_chainlink_fence_wire_diff_2k.jpg",
+    "textures/modular_chainlink_fence_posts_diff_2k.jpg",
+    "textures/modular_chainlink_fence_posts_nor_gl_2k.jpg"
+   ]
+  },
+  "portable_generator": {
+   "res": "2k",
+   "fbx": "portable_generator.fbx",
+   "gltf": "portable_generator.gltf",
+   "dokular": [
+    "textures/portable_generator_spec_2k.jpg",
+    "textures/portable_generator_nor_gl_2k.jpg",
+    "textures/portable_generator_diff_2k.jpg",
+    "textures/portable_generator_arm_2k.jpg"
+   ]
+  },
+  "tree_small_02": {
+   "res": "2k",
+   "fbx": "tree_small_02.fbx",
+   "gltf": "tree_small_02.gltf",
+   "dokular": [
+    "textures/tree_small_02_branch_nor_gl_2k.jpg",
+    "textures/tree_small_02_branch_diff_2k.jpg",
+    "textures/tree_small_02_branch_arm_2k.jpg",
+    "textures/tree_small_02_leaves_nor_gl_2k.jpg",
+    "textures/tree_small_02_leaves_diff_2k.jpg",
+    "textures/tree_small_02_leaves_arm_2k.jpg",
+    "textures/tree_small_02_nor_gl_2k.jpg",
+    "textures/tree_small_02_diff_2k.jpg",
+    "textures/tree_small_02_arm_2k.jpg"
+   ]
+  },
+  "street_lamp_01": {
+   "res": "2k",
+   "fbx": "street_lamp_01.fbx",
+   "gltf": "street_lamp_01.gltf",
+   "dokular": [
+    "textures/street_lamp_01_nor_gl_2k.jpg",
+    "textures/street_lamp_01_diff_2k.jpg",
+    "textures/street_lamp_01_arm_2k.jpg"
+   ]
+  },
+  "street_lamp_02": {
+   "res": "1k",
+   "fbx": "street_lamp_02.fbx",
+   "gltf": "street_lamp_02.gltf",
+   "dokular": [
+    "textures/street_lamp_02_diff_1k.jpg",
+    "textures/street_lamp_02_arm_1k.jpg",
+    "textures/street_lamp_02_nor_gl_1k.jpg"
+   ]
+  },
+  "rollershutter_door": {
+   "res": "1k",
+   "fbx": "rollershutter_door.fbx",
+   "gltf": "rollershutter_door.gltf",
+   "dokular": [
+    "textures/rollershutter_door_arm_1k.jpg",
+    "textures/rollershutter_door_diff_1k.jpg",
+    "textures/rollershutter_door_nor_gl_1k.jpg",
+    "textures/rollershutter_door_graffiti_diff_1k.jpg"
+   ]
+  },
+  "rollershutter_window_01": {
+   "res": "1k",
+   "fbx": "rollershutter_window_01.fbx",
+   "gltf": "rollershutter_window_01.gltf",
+   "dokular": [
+    "textures/rollershutter_window_01_arm_1k.jpg",
+    "textures/rollershutter_window_01_graffiti_diff_1k.jpg",
+    "textures/rollershutter_window_01_nor_gl_1k.jpg",
+    "textures/rollershutter_window_01_diff_1k.jpg"
+   ]
+  },
+  "utility_box_01": {
+   "res": "1k",
+   "fbx": "utility_box_01.fbx",
+   "gltf": "utility_box_01.gltf",
+   "dokular": [
+    "textures/utility_box_01_diff_1k.jpg",
+    "textures/utility_box_01_nor_gl_1k.jpg",
+    "textures/utility_box_01_arm_1k.jpg"
+   ]
+  },
+  "utility_box_02": {
+   "res": "1k",
+   "fbx": "utility_box_02.fbx",
+   "gltf": "utility_box_02.gltf",
+   "dokular": [
+    "textures/utility_box_02_diff_1k.jpg",
+    "textures/utility_box_02_arm_1k.jpg",
+    "textures/utility_box_02_nor_gl_1k.jpg"
+   ]
+  },
+  "power_box_01": {
+   "res": "1k",
+   "fbx": "power_box_01.fbx",
+   "gltf": "power_box_01.gltf",
+   "dokular": [
+    "textures/power_box_01_arm_1k.jpg",
+    "textures/power_box_01_nor_gl_1k.jpg",
+    "textures/power_box_01_diff_1k.jpg"
+   ]
+  },
+  "fire_hydrant": {
+   "res": "1k",
+   "fbx": "fire_hydrant.fbx",
+   "gltf": "fire_hydrant.gltf",
+   "dokular": [
+    "textures/fire_hydrant_nor_gl_1k.jpg",
+    "textures/fire_hydrant_aged_diff_1k.jpg",
+    "textures/fire_hydrant_aged_arm_1k.jpg",
+    "textures/fire_hydrant_aged_nor_gl_1k.jpg",
+    "textures/fire_hydrant_diff_1k.jpg",
+    "textures/fire_hydrant_arm_1k.jpg"
+   ]
+  },
+  "metal_trash_can": {
+   "res": "1k",
+   "fbx": "metal_trash_can.fbx",
+   "gltf": "metal_trash_can.gltf",
+   "dokular": [
+    "textures/metal_trash_can_diff_1k.jpg",
+    "textures/metal_trash_can_rust_diff_1k.jpg",
+    "textures/metal_trash_can_arm_1k.jpg",
+    "textures/metal_trash_can_rust_nor_gl_1k.jpg",
+    "textures/metal_trash_can_nor_gl_1k.jpg",
+    "textures/metal_trash_can_rust_arm_1k.jpg"
+   ]
+  },
+  "barrel_stove": {
+   "res": "1k",
+   "fbx": "barrel_stove.fbx",
+   "gltf": "barrel_stove.gltf",
+   "dokular": [
+    "textures/barrel_stove_diff_1k.jpg",
+    "textures/barrel_stove_nor_gl_1k.jpg",
+    "textures/barrel_stove_arm_1k.jpg"
+   ]
+  },
+  "Barrel_01": {
+   "res": "1k",
+   "fbx": "Barrel_01.fbx",
+   "gltf": "Barrel_01.gltf",
+   "dokular": [
+    "textures/Barrel_01_explosive_diff_1k.jpg",
+    "textures/Barrel_01_explosive_nor_gl_1k.jpg",
+    "textures/Barrel_01_explosive_arm_1k.jpg"
+   ]
+  },
+  "barrel_03": {
+   "res": "1k",
+   "fbx": "barrel_03.fbx",
+   "gltf": "barrel_03.gltf",
+   "dokular": [
+    "textures/barrel_03_diff_1k.jpg",
+    "textures/barrel_03_nor_gl_1k.jpg",
+    "textures/barrel_03_arm_1k.jpg"
+   ]
+  },
+  "Barrel_02": {
+   "res": "1k",
+   "fbx": "Barrel_02.fbx",
+   "gltf": "Barrel_02.gltf",
+   "dokular": [
+    "textures/Barrel_02_arm_1k.jpg",
+    "textures/Barrel_02_diff_1k.jpg",
+    "textures/Barrel_02_nor_gl_1k.jpg"
+   ]
+  },
+  "old_military_crate": {
+   "res": "1k",
+   "fbx": "old_military_crate.fbx",
+   "gltf": "old_military_crate.gltf",
+   "dokular": [
+    "textures/old_military_crate_nor_gl_1k.jpg",
+    "textures/old_military_crate_diff_1k.jpg",
+    "textures/old_military_crate_arm_1k.jpg"
+   ]
+  },
+  "wooden_military_crate": {
+   "res": "1k",
+   "fbx": "wooden_military_crate.fbx",
+   "gltf": "wooden_military_crate.gltf",
+   "dokular": [
+    "textures/wooden_military_crate_nor_gl_1k.jpg",
+    "textures/wooden_military_crate_diff_1k.jpg",
+    "textures/wooden_military_crate_arm_1k.jpg"
+   ]
+  },
+  "ammo_box": {
+   "res": "1k",
+   "fbx": "ammo_box.fbx",
+   "gltf": "ammo_box.gltf",
+   "dokular": [
+    "textures/ammo_box_nor_gl_1k.jpg",
+    "textures/ammo_box_diff_1k.jpg",
+    "textures/ammo_box_arm_1k.jpg"
+   ]
+  },
+  "wooden_crate_01": {
+   "res": "1k",
+   "fbx": "wooden_crate_01.fbx",
+   "gltf": "wooden_crate_01.gltf",
+   "dokular": [
+    "textures/wooden_crate_01_diff_1k.jpg",
+    "textures/wooden_crate_01_nor_gl_1k.jpg",
+    "textures/wooden_crate_01_arm_1k.jpg"
+   ]
+  },
+  "wooden_crate_02": {
+   "res": "1k",
+   "fbx": "wooden_crate_02.fbx",
+   "gltf": "wooden_crate_02.gltf",
+   "dokular": [
+    "textures/wooden_crate_02_diff_1k.jpg",
+    "textures/wooden_crate_02_arm_1k.jpg",
+    "textures/wooden_crate_02_nor_gl_1k.jpg"
+   ]
+  },
+  "cardboard_box_01": {
+   "res": "1k",
+   "fbx": "cardboard_box_01.fbx",
+   "gltf": "cardboard_box_01.gltf",
+   "dokular": [
+    "textures/cardboard_box_01_arm_1k.jpg",
+    "textures/cardboard_box_01_diff_1k.jpg",
+    "textures/cardboard_box_01_nor_gl_1k.jpg"
+   ]
+  },
+  "old_tyre": {
+   "res": "1k",
+   "fbx": "old_tyre.fbx",
+   "gltf": "old_tyre.gltf",
+   "dokular": [
+    "textures/old_tyre_diff_1k.jpg",
+    "textures/old_tyre_arm_1k.jpg",
+    "textures/old_tyre_nor_gl_1k.jpg"
+   ]
+  },
+  "rusted_wheel_rim_01": {
+   "res": "1k",
+   "fbx": "rusted_wheel_rim_01.fbx",
+   "gltf": "rusted_wheel_rim_01.gltf",
+   "dokular": [
+    "textures/rusted_wheel_rim_01_arm_1k.jpg",
+    "textures/rusted_wheel_rim_01_nor_gl_1k.jpg",
+    "textures/rusted_wheel_rim_01_diff_1k.jpg"
+   ]
+  },
+  "exterior_aircon_unit": {
+   "res": "1k",
+   "fbx": "exterior_aircon_unit.fbx",
+   "gltf": "exterior_aircon_unit.gltf",
+   "dokular": [
+    "textures/exterior_aircon_unit_01_nor_gl_1k.jpg",
+    "textures/exterior_aircon_unit_01_opacity_1k.jpg",
+    "textures/exterior_aircon_unit_rusted_01_arm_1k.jpg",
+    "textures/exterior_aircon_unit_01_arm_1k.jpg",
+    "textures/exterior_aircon_unit_02_arm_1k.jpg",
+    "textures/exterior_aircon_unit_rusted_02_arm_1k.jpg",
+    "textures/exterior_aircon_unit_02_nor_gl_1k.jpg",
+    "textures/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
+    "textures/exterior_aircon_unit_rusted_01_diff_1k.jpg",
+    "textures/exterior_aircon_unit_01_diff_1k.jpg",
+    "textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+    "textures/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg"
+   ]
+  },
+  "security_light": {
+   "res": "1k",
+   "fbx": "security_light.fbx",
+   "gltf": "security_light.gltf",
+   "dokular": [
+    "textures/security_light_nor_gl_1k.jpg",
+    "textures/security_light_diff_1k.jpg",
+    "textures/security_light_arm_1k.jpg"
+   ]
+  },
+  "water_manhole_cover": {
+   "res": "1k",
+   "fbx": "water_manhole_cover.fbx",
+   "gltf": "water_manhole_cover.gltf",
+   "dokular": [
+    "textures/water_manhole_cover_arm_1k.jpg",
+    "textures/water_manhole_cover_nor_gl_1k.jpg",
+    "textures/water_manhole_cover_diff_1k.jpg"
+   ]
+  },
+  "metal_jerrycan": {
+   "res": "1k",
+   "fbx": "metal_jerrycan.fbx",
+   "gltf": "metal_jerrycan.gltf",
+   "dokular": [
+    "textures/metal_jerrycan_nor_gl_1k.jpg",
+    "textures/metal_jerrycan_diff_1k.jpg",
+    "textures/metal_jerrycan_arm_1k.jpg"
+   ]
+  },
+  "propane_tank": {
+   "res": "1k",
+   "fbx": "propane_tank.fbx",
+   "gltf": "propane_tank.gltf",
+   "dokular": [
+    "textures/propane_tank_nor_gl_1k.jpg",
+    "textures/propane_tank_diff_1k.jpg",
+    "textures/propane_tank_arm_1k.jpg"
+   ]
+  },
+  "weed_plant_02": {
+   "res": "1k",
+   "fbx": "weed_plant_02.fbx",
+   "gltf": "weed_plant_02.gltf",
+   "dokular": [
+    "textures/weed_plant_02_nor_gl_1k.jpg",
+    "textures/weed_plant_02_diff_1k.jpg",
+    "textures/weed_plant_02_arm_1k.jpg"
+   ]
+  },
+  "grass_medium_01": {
+   "res": "1k",
+   "fbx": "grass_medium_01.fbx",
+   "gltf": "grass_medium_01.gltf",
+   "dokular": [
+    "textures/grass_medium_01_nor_gl_1k.jpg",
+    "textures/grass_medium_01_diff_1k.jpg",
+    "textures/grass_medium_01_arm_1k.jpg"
+   ]
+  },
+  "nettle_plant": {
+   "res": "1k",
+   "fbx": "nettle_plant.fbx",
+   "gltf": "nettle_plant.gltf",
+   "dokular": [
+    "textures/nettle_plant_arm_1k.jpg",
+    "textures/nettle_plant_nor_gl_1k.jpg",
+    "textures/nettle_plant_diff_1k.jpg"
+   ]
+  },
+  "shrub_02": {
+   "res": "1k",
+   "fbx": "shrub_02.fbx",
+   "gltf": "shrub_02.gltf",
+   "dokular": [
+    "textures/shrub_02_arm_1k.jpg",
+    "textures/shrub_02_nor_gl_1k.jpg",
+    "textures/shrub_02_diff_1k.jpg"
+   ]
+  }
+ },
+ "dokular": {
+  "asphalt_02": {
+   "diff": "asphalt_02_diff_2k.jpg",
+   "nor_gl": "asphalt_02_nor_gl_2k.jpg",
+   "arm": "asphalt_02_arm_2k.jpg",
+   "ao": "asphalt_02_ao_2k.jpg",
+   "rough": "asphalt_02_rough_2k.jpg"
+  },
+  "concrete_pavement": {
+   "diff": "concrete_pavement_diff_2k.jpg",
+   "nor_gl": "concrete_pavement_nor_gl_2k.jpg",
+   "arm": "concrete_pavement_arm_2k.jpg",
+   "ao": "concrete_pavement_ao_2k.jpg",
+   "rough": "concrete_pavement_rough_2k.jpg"
+  },
+  "concrete_floor_worn_001": {
+   "diff": "concrete_floor_worn_001_diff_2k.jpg",
+   "nor_gl": "concrete_floor_worn_001_nor_gl_2k.jpg",
+   "arm": "concrete_floor_worn_001_arm_2k.jpg",
+   "ao": "concrete_floor_worn_001_ao_2k.jpg",
+   "rough": "concrete_floor_worn_001_rough_2k.jpg"
+  },
+  "concrete_debris": {
+   "diff": "concrete_debris_diff_2k.jpg",
+   "nor_gl": "concrete_debris_nor_gl_2k.jpg",
+   "arm": "concrete_debris_arm_2k.jpg",
+   "ao": "concrete_debris_ao_2k.jpg",
+   "rough": "concrete_debris_rough_2k.jpg"
+  },
+  "brown_mud_leaves_01": {
+   "diff": "brown_mud_leaves_01_diff_2k.jpg",
+   "nor_gl": "brown_mud_leaves_01_nor_gl_2k.jpg",
+   "arm": "brown_mud_leaves_01_arm_2k.jpg",
+   "ao": "brown_mud_leaves_01_ao_2k.jpg",
+   "rough": "brown_mud_leaves_01_rough_2k.jpg"
+  }
+ },
+ "hdri": {
+  "kloofendal_overcast_puresky": "kloofendal_overcast_puresky_4k.hdr",
+  "kloppenheim_07_puresky": "kloppenheim_07_puresky_4k.hdr"
+ }
+}

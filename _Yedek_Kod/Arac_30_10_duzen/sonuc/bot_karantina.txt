@@ -1,0 +1,42 @@
+﻿SAHNE Assets/Scenes/KarantinaSokagi.unity  isabet x1 verim 0,72 tohum 1
+yol -> SaldiriNoktasi_Sol: 140 137 129 148 146 139 m (ort 140)
+yol -> SaldiriNoktasi_Sag: 139 136 128 147 145 138 m (ort 139)
+oyuncu (0.0, 0.1, -53.5) yurume 5,5 kosu 9
+[    0,6] basladi: baslangic mermi 120/12/12/5 kit 1 bomba 3 kosu(etkin) 6,8; durma yerleri 8: (0, 2, -54) (-2, 0, -42) (3, 0, -43) (-7, 0, -41) (-1, 0, -37) (8, 0, -42) (3, 0, -37) (1, 0, -42)
+[    0,6] ===== DALGA 1: 12 zombi, aralik 5x1 grup 1 sinir 10 can x1 hasar x1 boss False kutu [60,6,15,5] kit %15
+[   62,9] mermi kutusu alindi: yedek 149 -> 209 (180/12/12/5)
+[  100,5] mermi kutusu alindi: yedek 209 -> 269 (240/12/12/5)
+[  172,3] ----- DALGA 1 bitti: 2,9 dk, dogan 12, oldurulen 8, duvara ulasan 4, savunma darbesi 4, cubuk en dusuk 0,70 son 0,80; atis K/P/M/S 67/18/0/10; bomba 0; kutu mermi 2 kit 0 bomba 0; kit kullanim 0; kalan yedek 180/0/12/0 kit 1 bomba 4
+[  172,3] ===== DALGA 2: 18 zombi, aralik 4,4x1 grup 1 sinir 12 can x1,08 hasar x1,08 boss False kutu [69,7,17,6] kit %15
+[  178,5] mermi kutusu alindi: yedek 192 -> 207 (180/0/27/0)
+[  197,6] mermi kutusu alindi: yedek 207 -> 222 (180/0/42/0)
+[  297,2] mermi kutusu alindi: yedek 72 -> 141 (99/0/42/0)
+[  334,5] mermi kutusu alindi: yedek 51 -> 120 (78/0/42/0)
+[  342,0] ----- DALGA 2 bitti: 2,8 dk, dogan 18, oldurulen 18, duvara ulasan 0, savunma darbesi 0, cubuk en dusuk 0,80 son 0,90; atis K/P/M/S 284/0/0/0; bomba 0; kutu mermi 4 kit 0 bomba 0; kit kullanim 0; kalan yedek 48/0/42/0 kit 1 bomba 4
+[  342,0] ===== DALGA 3: 22 zombi, aralik 6x1 grup 2 sinir 14 can x1,15 hasar x1,15 boss False kutu [78,8,20,6] kit %18
+[  357,7] mermi kutusu alindi: yedek 90 -> 96 (48/0/42/6)
+[  383,4] mermi kutusu alindi: yedek 96 -> 104 (48/8/42/6)
+[  409,5] mermi kutusu alindi: yedek 69 -> 147 (96/8/42/1)
+[  474,3] kit kullanildi: cubuk 0,49 -> 0,67
+[  476,4] mermi kutusu alindi: yedek 31 -> 109 (78/0/30/1)
+[  527,3] saglik kiti kutusu: 0 -> 1
+[  527,3] kit kullanildi: cubuk 0,11 -> 0,29
+[  528,8] ----- DALGA 3 bitti: 3,1 dk, dogan 22, oldurulen 11, duvara ulasan 11, savunma darbesi 10, cubuk en dusuk 0,11 son 0,43; atis K/P/M/S 185/8/12/4; bomba 0; kutu mermi 4 kit 1 bomba 0; kit kullanim 2; kalan yedek 18/0/30/1 kit 0 bomba 4
+[  528,8] ===== DALGA 4: 28 zombi, aralik 4,8x1 grup 2 sinir 16 can x1,22 hasar x1,22 boss False kutu [87,9,22,7] kit %18
+[  535,5] mermi kutusu alindi: yedek 49 -> 57 (18/8/30/1)
+[  566,5] mermi kutusu alindi: yedek 57 -> 74 (18/8/47/1)
+[  584,1] saglik kiti kutusu: 0 -> 1
+[  584,2] kit kullanildi: cubuk 0,43 -> 0,61
+[  600,8] mermi kutusu alindi: yedek 50 -> 59 (0/11/47/1)
+[  603,3] ----- DALGA 4 bitti: 1,2 dk, dogan 20, oldurulen 0, duvara ulasan 5, savunma darbesi 4, cubuk en dusuk 0,07 son 0,00; atis K/P/M/S 11/2/0/0; bomba 0; kutu mermi 3 kit 1 bomba 0; kit kullanim 1; kalan yedek 0/11/47/1 kit 0 bomba 4
+[  603,3] SONUC: KAYBETTI (dalga 4, toplam 10,1 dk, yer degisimi 78)
+yuruyus Asker: 3 adet, ort 90 sn (min 88 max 93)
+yuruyus Izci: 5 adet, ort 82 sn (min 75 max 91)
+yuruyus Polis: 4 adet, ort 91 sn (min 85 max 96)
+yuruyus Parazit: 4 adet, ort 37 sn (min 31 max 44)
+yuruyus Kadin: 4 adet, ort 60 sn (min 54 max 63)
+OZET dalga	sure(dk)	dogan	oldurulen	duvar	darbe	enDusukBar	atisK/P/M/S	bomba	kutu	kit	kitKullanim
+OZET 1	10,0	12	8	4	4	0,70	67/18/0/10	0	2	0	0
+OZET 2	7,2	18	18	0	0	0,80	284/0/0/0	0	4	0	0
+OZET 3	4,4	22	11	11	10	0,11	185/8/12/4	0	4	1	2
+OZET 4	1,2	20	0	5	4	0,07	11/2/0/0	0	3	1	1

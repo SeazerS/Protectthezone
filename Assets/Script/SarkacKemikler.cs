@@ -1,11 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Pestamal, zincir, kemerden sarkan kafatasi gibi gevsek parcalara ikincil
-// hareket: her kemigin ucu yay + yercekimi + sonumle (Verlet) simule edilir,
-// kemik o uca dondurulur. Animator'un o kare verdigi poz "dinlenme" kabul
-// edilir - yani animasyon bozulmaz, sadece ustune sallanma eklenir.
-// Animator'dan SONRA calismasi icin LateUpdate.
+// zincir, peştamal gibi sallanan parçalar
 public class SarkacKemikler : MonoBehaviour
 {
     [System.Serializable]
@@ -27,9 +23,9 @@ public class SarkacKemikler : MonoBehaviour
     class Parca
     {
         public Transform kemik;
-        public Vector3 yerelUc;   // kemik uzayinda ucun dinlenme konumu
+        public Vector3 yerelUc;
         public float uzunluk;
-        public Vector3 konum;     // simule edilen uc (dunya)
+        public Vector3 konum;
         public Vector3 onceki;
     }
 
@@ -58,7 +54,6 @@ public class SarkacKemikler : MonoBehaviour
                 }
                 else
                 {
-                    // son kemik: ebeveynden gelen yonu ayni uzunlukta devam ettir
                     Vector3 yon = k.parent != null ? (k.position - k.parent.position).normalized : Vector3.down;
                     uc = k.position + yon * sonUzunluk;
                 }
@@ -79,7 +74,7 @@ public class SarkacKemikler : MonoBehaviour
 
     public void Simule(float dt)
     {
-        if (dt <= 0f) return; // oyun durduruldugunda donsun
+        if (dt <= 0f) return;
 
         for (int z = 0; z < durum.Count; z++)
         {
@@ -87,13 +82,12 @@ public class SarkacKemikler : MonoBehaviour
             foreach (Parca p in durum[z])
             {
                 Vector3 kokKonum = p.kemik.position;
-                Vector3 hedef = p.kemik.TransformPoint(p.yerelUc); // animasyonun istedigi uc
+                Vector3 hedef = p.kemik.TransformPoint(p.yerelUc);
 
                 Vector3 hiz = (p.konum - p.onceki) * (1f - ayar.sonum);
                 p.onceki = p.konum;
                 p.konum += hiz + Vector3.down * ayar.yercekimi * dt * dt + (hedef - p.konum) * ayar.sertlik;
 
-                // uzunluk sabit + azami sapma
                 Vector3 hedefYon = (hedef - kokKonum).normalized;
                 Vector3 yeniYon = (p.konum - kokKonum).normalized;
                 float aci = Vector3.Angle(hedefYon, yeniYon);

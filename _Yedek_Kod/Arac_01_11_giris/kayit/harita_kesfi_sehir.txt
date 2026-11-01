@@ -1,0 +1,92 @@
+== GameManager == GameManager
+-- EnemySpawnPoint (2)
+  ÖnemliNoktalar/Dusman_ÇıkacagıNokta1 (-12,65, 0,55, 65,83) azamiBoy=-
+  ÖnemliNoktalar/Dusman_ÇıkacagıNokta2 (34,41, 0,55, 65,83) azamiBoy=-
+-- EnemyAttackPoint (2)
+  ÖnemliNoktalar/AttackPoint (-45,81, 1,10, -70,16) tag=Hedef box=(5,73, 5,37, 1,72) lossy=(1,00, 1,00, 1,00) savunma=ÖnemliNoktalar/AttackPoint
+  ÖnemliNoktalar/AttackPoint2 (54,06, 1,10, -70,16) tag=Hedef box=(5,73, 5,37, 1,72) lossy=(1,00, 1,00, 1,00) savunma=ÖnemliNoktalar/AttackPoint2
+-- SavunmaNoktasi
+  ÖnemliNoktalar/AttackPoint2 pos=(54,06, 1,10, -70,16) govde=ÖnemliNoktalar/AttackPoint2/g ElectricalBox carp=- sinir merkez=(54,06, 2,73, -70,47) boyut=(6,00, 4,88, 1,52) ad=ELEKTRİK KUTUSU
+  ÖnemliNoktalar/AttackPoint pos=(-45,81, 1,10, -70,16) govde=ÖnemliNoktalar/AttackPoint/g ElectricalBox carp=- sinir merkez=(-45,81, 2,73, -70,47) boyut=(6,00, 4,88, 1,52) ad=ELEKTRİK KUTUSU
+-- Stages
+  [0] Stage_1 adi='İLK TEMAS' aralik=5 boss=- | Girlscout T Masuyamax6, copzombie_l_actisdatox4, Warzombie F Pedrosox2
+  [1] Stage_2 adi='KARANTİNA İHLALİ' aralik=4,4 boss=- | Girlscout T Masuyamax5, Zombiegirl W Kurniawanx5, copzombie_l_actisdatox5, Warzombie F Pedrosox3
+  [2] Stage_3 adi='PARAZİT SALGINI' aralik=6 boss=- | Girlscout T Masuyamax5, Zombiegirl W Kurniawanx6, copzombie_l_actisdatox5, Warzombie F Pedrosox4, Parasite L Starkiex2
+  [3] Stage_4 adi='KIZIL ALARM' aralik=4,8 boss=- | Girlscout T Masuyamax5, Zombiegirl W Kurniawanx6, copzombie_l_actisdatox6, Warzombie F Pedrosox5, Parasite L Starkiex4, Pumpkinhulk L Shawx2
+  [4] Stage_5 adi='SON SAVUNMA' aralik=4,2 boss=enes_baba | Girlscout T Masuyamax4, Zombiegirl W Kurniawanx6, copzombie_l_actisdatox6, Warzombie F Pedrosox6, Parasite L Starkiex4, Pumpkinhulk L Shawx2
+
+== Kamera / oyuncu ==
+MainCamera: NestedParent_Unpack/MainCamera pos=(8,00, 2,27, -60,00) euler=(0,00, 0,00, 0,00) fov=40,0 physical=True focal=33,0 sensor=(36,0,24,0) near=0,2 far=500 mask=-1 depth=-1
+   bilesen: Transform
+   bilesen: Camera
+   bilesen: AudioListener
+   bilesen: CinemachineBrain
+   bilesen: UniversalAdditionalCameraData
+   brain: enabled=True blend=EaseInOut/2 update=SmartUpdate
+   cocuk renderer: 42  (katmanlar: 0,6)
+   cocuk: FPS-AK47 active=True pos=(0,08, -1,61, 0,33) renderer=4
+   cocuk: Pompalı active=True pos=(0,13, -1,61, 0,10) renderer=6
+   cocuk: Magnum active=True pos=(0,09, -1,63, 0,26) renderer=24
+   cocuk: Sniper active=True pos=(0,06, -1,66, 0,27) renderer=7
+   cocuk: Kul_Zerrecikleri active=True pos=(0,00, 0,00, 0,00) renderer=1
+VCam: NestedParent_Unpack/PlayerFollowCamera pos=(8,00, 2,27, -60,00) fov=40 sensor=(36.00, 24.00) physical=None follow=NestedParent_Unpack/PlayerCapsule/PlayerCameraRoot priority=10
+   gurultu: genlik=0,5 frekans=0,3
+Oyuncu: NestedParent_Unpack/PlayerCapsule pos=(8,00, 0,48, -60,00) euler=(0,00, 0,00, 0,00) cc h=2 r=0,5 center=(0,00, 0,93, 0,00)
+   kamera hedefi: NestedParent_Unpack/PlayerCapsule/PlayerCameraRoot pos=(8,00, 2,66, -60,00) euler=(0,00, 0,00, 0,00)
+   oyuncu cocuk renderer: 1 Capsule
+   oyuncu kok renderer: yok
+
+== Canvas ==
+  Canvas mod=ScreenSpaceOverlay sira=0 aktif=True altIcerik=11
+
+== Isik / atmosfer ==
+  directional Directional Light euler=(52,00, 160,00, 0,00) renk=RGBA(1.000, 0.920, 0.800, 1.000) guc=1,35 golge=Soft
+  diger isik sayisi: 60
+  fog=True mod=ExponentialSquared yog=0,0085 renk=RGBA(0.660, 0.640, 0.600, 1.000) ambient=Trilight/RGBA(0.690, 0.725, 0.805, 1.150) skybox=Gokyuzu_Gunduz
+  GeceGunduz: baslangicSaati=8 gununSuresi=2 gunDogumu=6 gunBatimi=19
+  Volume Sehir_Dolgu/Sehir_GeceAtmosfer global=True oncelik=2 agirlik=0 profil=Sehir_GeceAtmosfer
+      ColorAdjustments aktif=True
+      WhiteBalance aktif=True
+      Bloom aktif=True
+      Vignette aktif=True
+  Volume Sehir_Dolgu/Sehir_Atmosfer global=True oncelik=1 agirlik=1 profil=Sehir_Atmosfer
+      Tonemapping aktif=True
+      ColorAdjustments aktif=True
+      WhiteBalance aktif=True
+      Bloom aktif=True
+      Vignette aktif=True
+      FilmGrain aktif=True
+
+== NavMesh yollari (her dogma noktasi -> ilk saldiri noktasi) ==
+  Dusman_ÇıkacagıNokta1: ok=True durum=PathComplete uzunluk=144,3 dogrudan=140,0 kose=6  (-13,66) > (-14,36) > (-30,-25) > (-33,-60) > (-34,-60) > (-46,-70)
+  Dusman_ÇıkacagıNokta2: ok=True durum=PathComplete uzunluk=160,8 dogrudan=157,9 kose=10  (34,66) > (28,62) > (25,59) > (24,59) > (21,55) > (12,39) > (-18,-21) > (-33,-60) > (-34,-60) > (-46,-70)
+
+== Zombi prefablari ==
+  Girlscout T Masuyama: olcek=(1,00, 1,00, 1,00) ajan hiz=1,50 r=0,31 h=2,00 cc h=2,18 insansi=True denetleyici=Girl
+      bilesenler: Transform, Animator, Dusman, CiglikliKosucu, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource
+      parametreler: 
+      durumlar: Death[mixamo.com], Run[mixamo.com], Walk*[mixamo.com], Scream[Screamm], Saldiri[Zombi_Vurus]
+  copzombie_l_actisdato: olcek=(1,20, 1,20, 1,20) ajan hiz=1,50 r=0,32 h=2,00 cc h=2,18 insansi=True denetleyici=Cop
+      bilesenler: Transform, Animator, Dusman, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource
+      parametreler: 
+      durumlar: Walk*[mixamo.com], Death[mixamo.com], Saldiri[Zombi_Vurus]
+  Warzombie F Pedroso: olcek=(1,20, 1,20, 1,20) ajan hiz=1,50 r=0,38 h=2,00 cc h=2,11 insansi=True denetleyici=Soldier
+      bilesenler: Transform, Animator, Dusman, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource
+      parametreler: 
+      durumlar: Walk*[mixamo.com], Death[mixamo.com], Saldiri[Zombi_Vurus]
+  Zombiegirl W Kurniawan: olcek=(1,20, 1,20, 1,20) ajan hiz=2,00 r=0,25 h=2,00 cc h=2,10 insansi=True denetleyici=Woman
+      bilesenler: Transform, Animator, Dusman, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource
+      parametreler: 
+      durumlar: Walk*[mixamo.com], Death[mixamo.com], Saldiri[Zombi_Vurus]
+  Parasite L Starkie: olcek=(1,30, 1,30, 1,30) ajan hiz=1,50 r=0,38 h=2,00 cc h=2,10 insansi=True denetleyici=Ghost
+      bilesenler: Transform, Animator, Dusman, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource
+      parametreler: 
+      durumlar: Run*[mixamo.com], Death[mixamo.com], Saldiri[Zombi_Vurus]
+  Pumpkinhulk L Shaw: olcek=(1,90, 1,90, 1,90) ajan hiz=1,30 r=0,50 h=2,00 cc h=2,07 insansi=True denetleyici=Hulk
+      bilesenler: Transform, Animator, Dusman, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource
+      parametreler: 
+      durumlar: Walk*[mixamo.com], Death[mixamo.com], Saldiri[Zombi_Vurus]
+  enes_baba: olcek=(1,00, 1,00, 1,00) ajan hiz=1,30 r=0,70 h=2,70 cc h=2,60 insansi=False denetleyici=EnesBaba
+      bilesenler: Transform, Animator, Dusman, AudioManager, Rigidbody, CharacterController, NavMeshAgent, AudioSource, AudioSource, CiglikliKosucu, BossZombi, AudioSource, SarkacKemikler
+      parametreler: 
+      durumlar: Walk*[Walk], Run[Run], Roar[Roar], Intro[Intro], Attack[Attack], Death[Death]

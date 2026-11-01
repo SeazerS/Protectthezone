@@ -1,0 +1,283 @@
+﻿AUDIO INVENTORY for weapon feel and hit feedback. This was read-only: no file was changed and Unity was not run.
+
+Project root: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone
+
+1) CODE APIs
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Ses\SesCalar.cs (public static class, a pool of one-shot sources)
+
+Pool setup:
+- Size is `const Adet = 24` (l.6).
+- `Kur()` (l.65-83) runs lazily and creates a GameObject "SesHavuzu" with children "Ses0".."Ses23". It is rebuilt if the root has been destroyed, for example after a scene change. It is not DontDestroyOnLoad.
+- Each pooled source is set once: playOnAwake false, rolloffMode Logarithmic, dopplerLevel 0, spread 30, outputAudioMixerGroup = SesKutuphanesi.efektGrubu (SFX).
+- Priority stays at the default 128. ignoreListenerPause is not set, so these sounds pause with AudioListener.pause.
+
+Public methods:
+- `public static AudioSource Cal(AudioClip[] klipler, Vector3 konum, float ses = 1f, float minPerde = 0.95f, float maxPerde = 1.05f, float minMesafe = 2f, float maxMesafe = 60f)` (l.12-16)
+  - Picks a clip with SesKutuphanesi.Rastgele (uniform; the same clip can repeat), then calls the single-clip overload.
+- `public static AudioSource Cal(AudioClip klip, Vector3 konum, float ses = 1f, float minPerde = 0.95f, float maxPerde = 1.05f, float minMesafe = 2f, float maxMesafe = 60f)` (l.18-28)
+  - Returns null if the clip is null.
+  - Moves the source to konum. It is not parented, so it does not follow anything.
+  - spatialBlend = 1 (full 3D), sets minDistance/maxDistance, volume = ses, pitch = Random.Range(minPerde, maxPerde), then Play().
+- `public static AudioSource Cal2B(AudioClip klip, float ses = 1f)` (l.30-36)
+  - spatialBlend = 0, pitch fixed at 1 (there is no pitch parameter), volume = ses, then Play().
+- `public static AudioSource DonguKaynagi(GameObject sahip, AudioClip klip, float ses, bool ucBoyutlu)` (l.85-99)
+  - Adds an AudioSource to sahip: loop true, playOnAwake false, volume ses, spatialBlend 1 or 0, Logarithmic, doppler 0, SFX group.
+  - It does not call Play; the caller must.
+
+Private internals:
+- `Baslat` (l.38-46) sets clip, volume and pitch, calls Play(), and marks the slot busy until Time.unscaledTime + clip.length / max(0.1, pitch).
+- `BosKaynak` (l.48-63) is round-robin. A slot is free if its busy time has passed or it is not playing. If all 24 are busy, it steals slot[sira] and cuts that sound.
+
+Not present in SesCalar:
+- choosing a mixer group per call (always SFX)
+- priority
+- delay or PlayScheduled
+- any low-pass, high-pass or reverb filter
+- partial spatial blend
+- pitch on Cal2B
+- avoiding repeats of the same clip
+The returned AudioSource can be changed by the caller after the call.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Ses\SesKutuphanesi.cs (ScriptableObject, CreateAssetMenu "Oyun/Ses Kutuphanesi")
+- `public static SesKutuphanesi Al()` (l.54-58): Resources.Load<SesKutuphanesi>("SesKutuphanesi"), cached in static `ornek`.
+- `public static AudioClip Rastgele(AudioClip[] klipler)` (l.60-64): null if the array is null or empty, otherwise a uniform random pick.
+- The asset is C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Resources\SesKutuphanesi.asset (script guid 5497242abcdcf214c9bec480a060b629).
+- It is filled by two editor tools:
+  - C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Editor\OyunBakimKurulumu.cs l.391-419. Its `Klipler(prefix)` loads Assets/Audio/Uretilen/<prefix>*.wav.
+  - C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Editor\BombaKurulum.cs l.152-158 (bomb clips).
+
+Field -> guid -> file (asset l.15-78; every field is assigned, none empty):
+- efektGrubu -> MainMixer.mixer (guid c912d54d79198e34a93c7be526b66697) group "SFX", fileID -2816418004054615383
+- muzikGrubu -> group "Music", fileID 6150305791415462602
+- isabetBeton -> b3420b6b / e32d80f3 / 90b2b281 / 2acba27e = Audio/Uretilen/isabet_beton_1..4.wav
+- isabetMetal -> 1b7708ce / f912a161 / 8ec87404 = isabet_metal_1..3
+- isabetAhsap -> 44314840 / 5f7ac8dc = isabet_ahsap_1..2
+- isabetEt -> 61091726 / 190e8331 / 632894af = isabet_et_1..3
+- sekme -> e758edfd / 0d47bf11 / fbb68e9c = sekme_1..3
+- bombaPatlamasi -> 002d8660 / f7eb67ff = bomba_patlama_1..2
+- bombaPim -> ed579dbe = bomba_pim
+- bombaFirlatma -> 90ddd74c = bomba_firlat
+- bombaSekme -> 78b95adf / 06362fbe / 77edf6e1 = bomba_sekme_1..3
+- jeneratorVurus -> ac62d284 / 6330a943 / c654dc86 = jenerator_vurus_1..3
+- elektrikCarpmasi -> 1825d885 / 9d3efa1a / bc8700bd = elektrik_carpma_1..3
+- savunmaAlarmi -> 84d249a5 = savunma_alarmi
+- dalgaSireni -> fb988d82 = dalga_sireni
+- bossGeliyor -> 65d005f1 = boss_geliyor
+- dalgaTemizlendi -> 9318bad2 = dalga_temizlendi
+- carpmaMetal -> a4375bd5 / 8d79cde8 / d6599925 = carpma_metal_1..3
+- carpmaPlastik -> 783343c1 / 939eb899 = carpma_plastik_1..2
+- carpmaAhsap -> 173fff89 / ea260a30 = carpma_ahsap_1..2
+- carpmaKarton -> 1a551b2e / a2a57760 = carpma_karton_1..2
+- adimlar -> 42e65e08 / 8bc94ec6 / 5a9383dd / e9714160 = Standard Assets/Characters/FirstPersonCharacter/Audio/Footstep01..04.wav
+- inis -> 3b09d59f = Land.wav
+- fenerAc -> 6738ddfe = fener_ac
+- fenerKapa -> 14879bca = fener_kapa
+
+NOT FOUND: there is no field for hitmarker, kill, headshot, bullet whiz/crack, weapon mechanics, shot tail, or UI.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Ses\YuzeySesi.cs
+- `public enum Tur {Beton, Metal, Ahsap, Plastik, Karton}`; default is Metal; esikHiz = 1.2.
+- OnCollisionEnter (l.22-34):
+  - needs a non-kinematic Rigidbody and has a 0.12 s cooldown
+  - volume = 0.25 + 0.75 * clamp01((v - esik) / 6)
+  - SesCalar.Cal with pitch 0.9-1.1, min distance 1.5, max distance 40
+- `public static void MermiIsabeti(RaycastHit hit, bool dusmanMi)` (l.48-84):
+  - Plays at most 2 impact sounds per frame through a static frame counter (l.50-55). A third or later call in the same frame is dropped.
+  - Enemy hit: isabetEt, 3D at hit.point, volume 0.8, pitch 0.9-1.1, min 1.5, max 35.
+  - World hit: surface comes from GetComponentInParent<YuzeySesi>, otherwise Beton. Ahsap, Karton and Plastik all use isabetAhsap; Plastik pitch is multiplied by 1.3. Volume 0.75, pitch 0.9-1.1, min 1.5, max 45.
+  - Beton or Metal: 14% chance of an extra sekme at volume 0.45, pitch 0.85-1.15, min 2, max 50.
+  - Called from SilahTemel.cs l.454 (enemy) and l.472 (world).
+  - Headshots and kills sound the same as normal hits.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Ses\OyuncuAdimSesi.cs
+- Adds its own 2D AudioSource in Start (SFX group).
+- `Cal()` sets pitch to 0.92-1.08, then PlayOneShot with volume = ses (0.5) * carpan * rand(0.85-1). carpan is 0.8 walking, 1.0 running, 0.8 for landing.
+- Landing sound plays after more than 0.3 s in the air.
+- Step distance is 1.9 m walking and 2.7 m running; run speed is above 7 m/s; minimum gap is 0.24 s; the same clip never plays twice in a row.
+- This "PlayOneShot plus pitch variation on a dedicated 2D source" pattern lets sounds overlap.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\AudioManager.cs
+- Fields: `public AudioSource Error` (l.7); `Death` is private and set to GetComponent<AudioSource>() in Start (l.25).
+- Static `Ana` is set in Awake only if Error is not null.
+- `ErrorSound()` (l.28-31) and `PlayDeath()` (l.33-36) each call Play() on their source.
+- Who calls them:
+  - SilahTemel.cs:189 calls ErrorSound when a health kit can't be used.
+  - Dusman.cs:253 Death() calls PlayDeath on the zombie's own source. Example from Assets\Prefab\Zombies\Zombiegirl W Kurniawan.prefab l.866-922: Death.mp3, SFX group, volume 1, spatialBlend 1, min 1, max 15.
+- In SampleScene, Error is the "ErrorSound" object (fileID 1616915409), clip miraclei-sample_error_input02...mp3.
+
+Mixer and project audio settings:
+- Assets\Audio\Mix\MainMixer.mixer: Master has two children, Music and SFX. Each group has only an Attenuation effect. There is one snapshot. No compressor, ducking, send or low-pass.
+- Exposed parameters MasterVolume, MusicVolume and SFXVolume are set in SettingsManager.cs l.76-78 (LinearToDecibel).
+- No AudioLowPassFilter, HighPass, Reverb, Echo, Distortion, Chorus or AudioReverbZone component exists in any .unity or .prefab; only AudioListeners.
+- ProjectSettings\AudioManager.asset: m_DSPBufferSize 1024 (requested 1024), which is about 23.2 ms per buffer at 44.1 kHz. m_RealVoiceCount 32, m_VirtualVoiceCount 512, m_SampleRate 0, m_DisableAudio 0.
+
+Other code that matters:
+- Yanki.cs:609 replays silah.silahSesi.clip through SesCalar.Cal (volume 0.3, pitch 0.8-0.86, min 3, max 45) for the hologram echo. Changing a weapon's shot clip changes the echo too.
+- Hit event: `SilahTemel.DusmanaIsabet` is `Action<bool kafa, bool oldu>`, raised at SilahTemel.cs:460 after EnemyHeal.
+  - Its only subscriber is GeriBildirimHUD.cs:211. `Isabet` (l.219-225) only changes the hitmarker color and scale; it plays no sound.
+  - For Pompalı it fires once per pellet (Pompalı.cs l.69-77).
+
+2) AUDIO FILES
+
+There are 107 files: 91 .wav and 16 .mp3. No .ogg, .aif, .flac, .xm or .mod.
+- Durations come from the WAV data-chunk size, or from walking every MP3 frame (the Info frame is not counted).
+- "UNUSED" means the guid is referenced by no .unity, .prefab, .asset, .controller, .anim or .mat, and the path appears in no .cs. I only checked this for the files marked.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Audio\Weapons\
+- Taramalises.wav: 0.602 s, 48k/2ch/24-bit (AK shot)
+- MagnumSes.wav: 0.813 s, 48k/2ch/24-bit (Magnum shot)
+- "Hand Gun 3.wav": 1.375 s, 48k/2ch/24-bit (used as the SNIPER shot)
+- pompali.mp3: 1.776 s, 44.1k, 128 kbps (Pompalı shot)
+- ElevenLabs_Single_rifle_shot_echoing_in_an_indoor_shooting_range.mp3: 3.056 s, 128 kbps. UNUSED.
+- Sarjordoldurma.wav: 0.292 s, 44.1k/2ch/24-bit (AK reload)
+- freesounds-4u-gun-reload-2-395177.mp3: 1.488 s, 48k, 256 kbps (Magnum reload)
+- dragon-studio-gun-reload-2-511308.mp3: 1.512 s, 48k, 256 kbps (Pompalı reload)
+- dragon-studio-gun-reload-504026.mp3: 1.512 s, 256 kbps. UNUSED. Its MD5 differs from the -2 file, so it is a different sound of the same size.
+- u_azd0z4ksl5-kar98_rechamber-506178.mp3: 1.750 s, 44.1k, 256 kbps (Sniper reload)
+- "BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank.com.mp3": 0.960 s, 48k, 320 kbps (Magnum casing drop)
+- KovanDusmeSesi.wav: 1.846 s, 44.1k/2ch/16-bit. It is only on the AudioSource of Assets\LowpolyStreetPack\HariciModeller\BosKovan\source\Bullet 9x19.prefab:109 (no mixer group).
+  - In SampleScene, every instance of that prefab is inactive (m_IsActive 0) with PlayOnAwake overridden to 0, and there are no stripped AudioSource references. In practice it never plays.
+  - The weapons' Olu_Kovan_Prefab is Assets\Prefab\Olu_Mermi.prefab, which has no AudioSource. It is a 500 m/s projectile destroyed after 2 s (Olu_Kovan_Sc.cs), not a casing.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Audio\Other\
+- MermiAlma.wav: 0.574 s (pickup)
+- MermiBitis.wav: 0.940 s (dry fire)
+- miraclei-sample_error_input02_kofi_by_miraclei-363642.mp3: 2.116 s
+- Menu.mp3: 36.024 s
+- Atmosphreic.mp3: 5.592 s (SampleScene "Atmospheric": Music group, loop, playOnAwake)
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Audio\Enemy\
+- Death.mp3 0.444 s; Scream.mp3 2.544 s; Normal.mp3 8.098 s; Ghost_Run.mp3 8.098 s (different MD5 from Normal); Steps.mp3 5.112 s; michael_t_p_l-zombie-uttering-1-408078.mp3 1.411 s.
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Audio\Uretilen\ (synthesized; 44.1k mono 16-bit except menu_muzik)
+- Hits: isabet_et_1..3 0.300 s; isabet_beton_1..4 0.750 s; isabet_metal_1..3 1.350 s; isabet_ahsap_1..2 0.350 s; sekme_1..3 2.150 s.
+- Bomb: bomba_patlama_1..2 5.800 s; bomba_pim 0.467 s; bomba_firlat 0.334 s; bomba_sekme_1/2/3 0.720 / 0.686 / 0.773 s.
+- Object impacts: carpma_metal_1..3 4.200 s; carpma_plastik_1..2 0.800 s; carpma_ahsap_1..2 0.900 s; carpma_karton_1..2 0.400 s.
+- Defense point: jenerator_vurus_1..3 3.800 s; elektrik_carpma_1/2/3 0.559 / 0.608 / 0.783 s; jenerator_ugultu 4.0 s; elektrik_kutusu_ugultu 3.0 s.
+- Waves: savunma_alarmi 1.0 s; dalga_sireni 9.0 s; boss_geliyor 8.2 s; dalga_temizlendi 4.8 s.
+- Small clicks and UI: fener_ac 0.090 s; fener_kapa 0.090 s; ui_uzerine 0.045 s; ui_onay 0.220 s.
+- silah_degistir 0.770 s; menu_muzik 64.0 s (stereo).
+
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Audio\Karantina\ (ambient)
+- Beds: ruzgar_gunduz / ruzgar_gece 42.0 s (stereo); gece_bocekleri 30.0 s (stereo); ates_citirti 12.0 s; garaj_ortam 16.0 s; lamba_vizilti 3.0 s.
+- One-shots:
+  - lamba_cizirti_1/2 0.320 s
+  - uzak_gok_gurultusu_1/2/3 12.2 / 11.2 / 13.2 s
+  - uzak_siren_1/2 14.2 s
+  - uzak_inleme_1..4 5.6 / 5.2 / 6.0 / 4.8 s
+  - metal_gicirti_1/2 3.8 s
+  - uzak_silah_1..3 8.2 s ("uzak otomatik silah sesi")
+  - telsiz_1..4 2.568 / 2.651 / 2.420 / 1.730 s
+  - uzak_helikopter 19.2 s
+
+Other folders:
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Character\EnesBaba\Sesler\: enes_baba_adim 0.500 s; enes_baba_darbe 1.200 s (enes_baba.prefab:737 darbeKlibi).
+- C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Standard Assets\Characters\FirstPersonCharacter\Audio\: Footstep01..04 0.544 / 0.563 / 0.599 / 0.434 s; Land 0.515 s; Jump 0.253 s (UNUSED).
+
+Envelope measurements (numpy on mono-summed WAVs, dB relative to the clip's own peak). The MP3s could not be measured: the only Python is 3.12 with numpy, and there is no MP3 decoder.
+- Taramalises.wav: starts at 0 ms with peaks at 0-10 ms and about 40 ms. Down 20 dB by about 240 ms and 40 dB by about 390 ms. Centroid about 2.2 kHz; 53% of energy below 200 Hz.
+- MagnumSes.wav: starts within 10 ms, peaks about 40 ms, holds -8 to -15 dB until about 300 ms. -20 dB at about 410 ms, -40 dB at about 630 ms. 60% below 200 Hz.
+- Hand Gun 3.wav: the first 0-30 ms is digital silence (-92 dB), audible from about 35-40 ms, peak about 90 ms. It rises again to -7/-8 dB at about 270 ms and 380 ms. -20 dB at about 580 ms, -40 dB at about 920 ms. Centroid about 3.7 kHz.
+- Sarjordoldurma.wav: two clicks, at about 110-120 ms and about 200 ms, ending around 290 ms. Centroid about 8 kHz.
+- KovanDusmeSesi.wav: 30 ms of silence, impact at about 40 ms, bounces at about 190, 270, 310 and 450 ms. Silent after about 0.7 s.
+- MermiBitis.wav: about 210 ms of noise floor (-52 dB) before the first click at about 220 ms, then clicks at about 330-380 ms and about 610-640 ms.
+- MermiAlma.wav: transients at about 92, 137 and 284 ms.
+- silah_degistir.wav: metal hits at about 152 and 266 ms, peak -8.2 dBFS.
+- isabet_et_*: 2-4 ms attack, -20 dB by about 100 ms, 85-89% of energy below 200 Hz.
+
+Candidates by need. This is from file names, generator code and the measurements above; nothing was listened to.
+- Hitmarker tick: NOT FOUND as a dedicated sound.
+  - Closest is ui_uzerine.wav (45 ms, band-passed noise 1.8-6.5 kHz plus a 2.4 kHz sine; _Yedek_KarantinaSokagi\Arac_Python\ui\menu_varlik_uret.py l.101-105).
+  - Also fener_ac / fener_kapa (90 ms, two clicks at 0 and 11 ms; ses_uret.py l.685-695).
+- Kill confirm: NOT FOUND.
+  - The existing kill sound is only the zombie's 3D Death.mp3 (max distance 15 m).
+  - ui_onay.wav (220 ms; modal 180/410/980 Hz; 83% below 200 Hz) is the nearest "confirm" thump.
+- Headshot ding or crack: NOT FOUND. isabet_metal_* rings at 1.7-8.2 kHz but lasts 1.35 s.
+- Flesh impact: isabet_et_1..3, already in use (3D, volume 0.8, max distance 35).
+- Bullet whiz or crack: NOT FOUND. sekme_* is a ricochet whine sweeping from 3.2-4.2 kHz down to 0.9-1.5 kHz.
+- Bolt cycle: kar98_rechamber.mp3, by name. It plays only at the reload animation event, not after each shot.
+- Hammer cock, revolver cylinder, shotgun pump/break, shell insert or eject: NOT FOUND by name. The only related files are the generic reload MP3s (freesounds, dragon-studio x2), whose content I couldn't verify.
+- Casing drop: the BLLTShel mp3 (in use) and KovanDusmeSesi.wav (effectively unused).
+- Generic metal clacks: silah_degistir.wav, Sarjordoldurma.wav, MermiBitis.wav and bomba_pim.wav.
+- Low boom, tail or echo:
+  - ElevenLabs rifle shot with echo (UNUSED, 3.056 s).
+  - uzak_silah_1..3 (97% below 200 Hz, -20 dB at about 2.9 s).
+  - uzak_gok_gurultusu_* (99% below 200 Hz).
+  - bomba_patlama_* (95% below 200 Hz).
+  - enes_baba_darbe (95% below 200 Hz).
+  - Land.wav (92% below 200 Hz).
+- UI clicks: ui_uzerine and ui_onay, used through AnaMenu.cs:125 `SesCalar.Cal2B(..., onay ? 0.55f : 0.3f)` with fields at AnaMenu.unity:9761-9762.
+
+Synthesis tools:
+- _Yedek_KarantinaSokagi\Arac_Python\ses\dsp.py: SR 44100; provides modal, ir_olustur, yansit, uzaklastir, bant/alcak/yuksek, zarf_ust, adsr, sinus_tarama, normalle_*, kenar_yumusat, kaydet.
+- ses_uret.py: generators at l.480-716; impulse responses IR_SOKAK 1.6 s, IR_UZAK 3.2 s, IR_GARAJ 2.6 s, IR_KUCUK 0.35 s (l.44-49).
+- _Yedek_Kod\Arac_30_10\bomba_ses.py and _Yedek_Kod\Arac_29_10_aksam\tek_ses.py.
+- Blocker: dsp.py l.3 imports scipy.signal, but the installed Python (C:\Users\saban\AppData\Local\Programs\Python\Python312) has numpy only. X:\venv\Scripts\python.exe, which ses_uret.py l.2 refers to, does not exist.
+
+Import settings:
+- All weapon clips: loadType 0 (Decompress On Load), compressionFormat 1 (Vorbis), quality 1, normalize 1, forceToMono 0.
+- preloadAudioData is 1 for Taramalises, MagnumSes, Hand Gun 3, pompali and Sarjordoldurma (meta version 6).
+- preloadAudioData is 0 for kar98, freesounds, both dragon-studio files, BLLTShel, ElevenLabs, KovanDusmeSesi, MermiBitis and MermiAlma (meta version 7). These load on first Play().
+- Uretilen: preloadAudioData 0 except silah_degistir (1). loadType 1 for boss_geliyor, dalga_sireni and menu_muzik.
+
+3) WEAPON AUDIO IN C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Scenes\SampleScene.unity
+
+Where the references live:
+- In the weapon prefabs (Assets\Prefab\Weapons\*.prefab) all audio fields are {fileID: 0}.
+- The scene's prefab-instance overrides point them at scene AudioSources under the root GameObject "Sound" (fileID 1933070860, l.422268; Transform l.422284-422316).
+- All 11 of these sources share identical settings:
+  - SFX group, PlayOnAwake 0, Volume 1, Pitch 1, Loop 0
+  - Priority 128, Doppler 1, Min 1 / Max 500, rolloffMode 0
+  - spatialBlend 0 (2D; panLevelCustomCurve single key = 0)
+
+Magnum (Magnum.prefab guid 61e674976f2f02b439c97619c4c24565, MonoBehaviour &6275912105163517251)
+- silahSesi (override l.469012) -> AudioSource 166013516 (l.39067, GO "Magnum_AteşEtme") -> 17d1ead0b02b36d46b6479d1ea862a0b = Weapons\MagnumSes.wav
+- sarjorSesi (l.469020) -> 58747013 (l.14421, "Magnum_MermiDoldurma") -> 6d65a5373d54a654488859de5d1d288c = freesounds-4u-gun-reload-2-395177.mp3
+- bosSesi (l.468996) -> 1601530076 (l.350447, "Silah_Bos") -> add84516b821568439380a70badd976d = Other\MermiBitis.wav
+- MermiAlmaSesi (l.469036) -> 501002082 (l.111922, "Silah_MermiAlma") -> 36a70e00b0ec3f243809c6301f87ffa2 = Other\MermiAlma.wav
+- MermiKovanSesi (l.469040) -> 1806649510 (l.396130, "Magnum_KovanDusme") -> f484caac7c0b5ae4790046c9b82661f8 = BLLTShel_Bullet case 9 mm...mp3
+
+Pompalı (Pompalı.prefab guid 029051040e7d67f48b00adfab249c149, &6182722899523379995)
+- silahSesi (l.469308) -> 233729161 (l.53327, "Pompalı_AteşEtme") -> 07ad931b4bea84e4090bc6b4d28ab7fb = Weapons\pompali.mp3
+- sarjorSesi (l.469324) -> 1312258854 (l.292222, "Pompalı_MermiDoldurma") -> 268dde3dbd6d5a04aa39d7a19c9a73d3 = dragon-studio-gun-reload-2-511308.mp3
+- bosSesi (l.469292) and MermiAlmaSesi (l.469340) -> the shared Silah_Bos and Silah_MermiAlma sources
+
+Sniper (Sniper.prefab guid c5fe740a6cd3e1f4889369ab6b84844b, &2114617848818237077)
+- silahSesi (l.469602) -> 540820474 (l.119821, "Sniper_AteşEtme") -> 0352fc92ca3ef474cbb3089894cfb80b = Weapons\Hand Gun 3.wav
+- sarjorSesi (l.469614) -> 1617208438 (l.353404, "Sniper_MermiDoldurma") -> 02ed5a4ddc6dbc8409234da666fb75c2 = u_azd0z4ksl5-kar98_rechamber-506178.mp3
+- bosSesi (l.469582) and MermiAlmaSesi (l.469638) -> shared
+
+Ak47 (FPS-AK47.prefab guid 7e35e39afbff5ce48bcd7c8dc793dc6e, &7166224477929607864)
+- silahSesi (l.469915) -> 1275765212 (l.283355, "Ak_Taramalı") -> 04c3488c8b966c24094e44f1e79bb50b = Weapons\Taramalises.wav
+- sarjorSesi (l.469923) -> 1042768746 (l.231992, "Ak_MermiDoldurma") -> 4fbcd6c9aaf1f2e4db83ac4757ad5012 = Weapons\Sarjordoldurma.wav
+- bosSesi (l.469899) and MermiAlmaSesi (l.469951) -> shared
+
+Other children of "Sound":
+- "Silah_Degistirme" (AudioSource 144929141, l.34319): silah_degistir.wav. This is GameManager.ChangeWeaponSound, played at GameManager.cs:236 and BombaAtici.cs:214.
+- ErrorSound, Zombie_Steps, Zombie_Run, Zombie_Death, Zombie_Normal, Atmospheric.
+
+KarantinaSokagi.unity is identical: same override fileIDs (l.336769-337598) and the same clip guids on the AudioSources at l.9551, 27857, 39473, 80499, 86293, 170685, 207851, 212784, 254776, 256693 and 285985.
+
+How these sources are played (SilahTemel.cs):
+- Shot: AtesBaslat (l.399-407) calls silahSesi.Play() on one 2D source, so every shot restarts the clip and cuts the previous tail. Volume and pitch never vary.
+- Fire intervals (dısarıdaAtesSıklıgı), and how much of the shot clip you hear at full fire rate:
+
+  | Weapon | Interval | Where set | Heard per shot |
+  |---|---|---|---|
+  | Ak47 | 0.1 s | FPS-AK47.prefab:5947 | 100 of 602 ms |
+  | Pompalı | 0.6 s | Pompalı.prefab:1433 | 600 of 1776 ms |
+  | Sniper | 1.5 s | Sniper.prefab:1835 | the full 1375 ms |
+  | Magnum | 0.5 s | prefab 0.7, overridden in SampleScene l.469056-469057 | 500 of 813 ms |
+
+- Dry fire: bosSesi.Play() only on key-down when there is no ammo and the gun cannot auto-reload (l.166-169).
+- Reload: SarjorSound() (l.385-395) plays sarjorSesi only if it isn't already playing. It is triggered by animation events in the controllers' MermiDegistirme_Gercekci.anim:
+
+  | Weapon | Event time (clip time) | Clip length | State speed |
+  |---|---|---|---|
+  | Ak47 | 1.2 | 1.9333 | 1 |
+  | Pompalı | 1.5 | 2.8333 | 1 |
+  | Sniper | 3.0833 | 4.65 | 1.35 |
+
+  Magnum has two events: SarjorSoundForMagnum at 1.3667 (Magnum.cs l.25-32 plays MermiKovanSesi and allows firing again) and SarjorSound at 2.75 of 2.75, with state speed 1.5.
+- There is no per-shot mechanical sound anywhere in code: no bolt after a sniper shot, no pump after a shotgun shot, no casing sound for AK, Pompalı or Sniper. Anything baked into the shot clips could not be checked for the MP3s.

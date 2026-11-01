@@ -298,7 +298,7 @@ AudioSource:
   m_GameObject: {fileID: 2047158464335163957}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -2816418004054615383, guid: c912d54d79198e34a93c7be526b66697, type: 2}
   m_audioClip: {fileID: 8300000, guid: 686ff82d745a0a34fb5e0a2e80672364, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
@@ -2149,11 +2149,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90bc79fd6a8e6a24d811e90e9c4f1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  heal: 90
-  dusmanPower: 0.001
+  heal: 80
+  dusmanPower: 0.06
+  bombaHasari: 0
+  hedefteSaldirir: 0
+  saldiriBoolu: Saldiri
+  vurusTetikleyici: Vur
+  vurusMesafesi: 0.45
+  azamiYaklasmaSuresi: 3
+  vurusAni: 0.6
   minHizCarpani: 1
   maxHizCarpani: 1
   hedefRastgeleYaricap: 1.2
+  kutuKenarPayi: 0.25
   hedefGuncellemeAraligi: 0.3
   zararGormezMi: 0
 --- !u!114 &-4274192901973230459
@@ -2170,6 +2178,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   esikYuzde: 0.6
   kosmaHizCarpani: 2.5
+  kosmaBoolu: 
   ciglikSesi: {fileID: 1818710635118255293}
   ciglikTetikleyici: Ciglik
   azamiCiglikSuresi: 4

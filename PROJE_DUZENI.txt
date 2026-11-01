@@ -1,0 +1,89 @@
+PROTECT THE ZONE - PROJE DUZENI (30.10.2026)
+================================================
+
+Bu dosya projenin nerede ne durdugunu ve oyunun hangi sayisini nereden degistirecegini anlatir.
+(Eski klasor adlari asagida "ESKI -> YENI" tablosunda; geri alma: _Yedek_Kod\OKU.txt madde 19.)
+
+KLASORLER (Assets altinda, senin kendi klasorlerin)
+---------------------------------------------------
+Animasyon\          silah, zombi ve boss animasyonlari + controller'lar
+Audio\              Enemy, Weapons, Other, Mix (mixer), Uretilen (kodla uretilen sesler), Karantina (harita sesleri)
+Character\          zombi / boss modelleri ve dokulari (EnesBaba = Cellat boss'unun dosyalari)
+CharacterFBX\       karakter FBX'leri
+Data\               Stage_1..5.asset (dalgalar), Denge_Tablosu.txt (butun sayilarin okunur ozeti)
+Editor\             oyun araclari (menu: Oyun > ...). Editor\Harita\ = Karantina + Sehir harita araclari + kutu noktalari
+Images\             arayuz, menu, efekt, silah simgeleri
+Material\           malzemeler ve dokular
+   Material\Karantina\          Karantina Sokagi malzemeleri
+   Material\Sehir\              Sehir haritasi malzemeleri (eskitilmis arac / benzinlik, beton zemin)
+   Material\Shader\             gokyuzu shader'i
+   Material\Texture\            dokular; Texture\Karantina\ (+ Zemin, Gokyuzu)
+Prefab\             Other, Weapons, Zombies; Prefab\Harita\Karantina\ = Karantina modelleri (FBX) + uretilen meshler
+Resources\          calisma aninda yuklenen seyler (efektler, ses kutuphanesi, bomba kollari) - TASIMA, kod yoluyla yukluyor
+Scenes\             AnaMenu, SampleScene (= SEHIR, ilk harita), KarantinaSokagi; her sahnenin yanindaki klasorde NavMesh,
+                    atmosfer profilleri, occlusion verisi
+Script\             oyun kodu; Script\Ses\, Script\Silahlar\, Script\Harita\ (Karantina gece / isik / ortam sesi)
+Silahlar_yeni\      silah modelleri
+Diger klasorler (TextMesh Pro, StarterAssets, Standard Assets, Settings, POLYGON, LowpolyStreetPack ...) ucuncu taraf paketlerdir;
+Unity ozel klasorleri oldugu icin yerinde birakildi.
+
+ESKI -> YENI (taşinan klasorler; GUID'ler degismedi, sahneler / prefablar bozulmadi)
+---------------------------------------------------------------------------------
+KarantinaSokagi\KarantinaSokagi.unity          -> Scenes\KarantinaSokagi.unity
+KarantinaSokagi\KarantinaSokagi_*.asset        -> Scenes\KarantinaSokagi\
+KarantinaSokagi\Modeller                       -> Prefab\Harita\Karantina
+KarantinaSokagi\Materyaller                    -> Material\Karantina
+KarantinaSokagi\Dokular / Zemin / Gokyuzu      -> Material\Texture\Karantina (\Zemin, \Gokyuzu)
+KarantinaSokagi\Shader                         -> Material\Shader
+KarantinaSokagi\Ses                            -> Audio\Karantina
+KarantinaSokagi\Script                         -> Script\Harita
+KarantinaSokagi\Editor                         -> Editor\Harita
+SehirHaritasi\Sehir_*Atmosfer.asset, \Mesh     -> Scenes\SampleScene\
+SehirHaritasi\Materyal                         -> Material\Sehir
+Assets\AllSkyFree (hicbir sahnede kullanilmiyor, 319 MB) -> proje kokundeki _Yedek_Kullanilmayan\AllSkyFree (istersen Assets'e geri tasi)
+
+OYUN SAYILARI NEREDEN DEGISIR
+-----------------------------
+Dalga adlari, zombi sayilari, can kiti orani, dalga arasi can artisi: Assets\Editor\DengeKurulum.cs (tek kaynak)
+   -> degistir, Unity'de  Oyun > Denge > Uygula.  Sonuc Data\Denge_Tablosu.txt'te okunur.
+   Dalga gecisi can artisi: GameManager (her iki sahnede) asamaIyilesmeNormal %10 / asamaIyilesmeDusukCan %20 / dusukCanEsigi %50
+   Can kiti: Stage_N.asset > saglikKitiOrani (%15 -> %20)
+Boss adi (CELLAT): DengeKurulum.BossAdi  (prefab dosya adi enes_baba.prefab kaldi)
+Kutu noktalari (mermi / can kiti / bomba): Oyun > Harita > Kutu noktalarini dagit.  Haritayi degistirirsen (bina, NavMesh) tekrar calistir.
+   Mermi uzakligi ve ekran isareti: Editor\Harita\KutuNoktalari.cs > Haritalar  (Sehir: en fazla 95 m + isaret acik; Karantina: en az 20 m)
+Balkabagi dev bombasi: DengeKurulum.cs > Zombiler (800 hasar, tek bombada olmez); savunmaya ulasirsa %15 (hasar 0.15);
+   5. dalgada 2 dev (Asamalar 5. satir adet son sayi). Olcum: _Yedek_Kod\Arac_31_10_his\denge\calistir.py (simulasyon, OKU madde 27)
+YANKI PROTOKOLU (her dalga kaydedilir, bir sonraki dalgada tek hologram olarak savasir): Script\Yanki\
+   Ac / kapat: sahnedeki GameManager > Yanki Protokolu.  Guc: YankiProtokolu.HasarCarpani (0.35).  Hangi kayit: YankiProtokolu.DalgaBasladi.
+   Manken olculeri / silah tutusu: Yanki.cs LateUpdate (namlu hatti namluY, eller kabza / kundak).
+   Rezonans: YankiProtokolu.RezonansMesafesi (7 m) / RezonansCarpani (1.5).  Gorunum: Material\Shader\YankiHologram.shader
+   Oyuncuya anlatim (madde 29): oyun ici kartlar Script\Yanki\YankiAnlatimi.cs (ilk 3 oyun, PlayerPrefs YankiAnlatimi),
+      Ana menu > Nasil Oynanir ikinci sayfasi YankiMenuSayfasi.cs. Sayilari degistirirsen bu metinleri de duzelt.
+SILAH HISSI (31.10, geri alma: _Yedek_Kod\OKU.txt madde 25):
+   Tepme (kamera kalkisi, FOV vurusu, silah modelinin sekmesi): silah PREFABI  Prefab\Weapons\<silah>.prefab > Geri Tepme.
+      Koddaki baslangic degerleri degil, prefabdaki sayilar gecerli.  Magnum'un 6 atislik deseni: Magnum > Seri.
+   Zombiye vurus tepkisi (savrulma, itme, sendeleme, donma, sniper zaman yavaslamasi): silahin "Vurus Hissi" bolumu.
+   Durbun: Sniper bileseni (zoom suresi, sallanti, SHIFT nefes, surgu ritmi, delme) + oyuncudaki NisanYardimi
+      (zoomEtkisi, hassasEgri, surtunme = zombi ustunde yavaslama).  Oyuncunun ayari: Ayarlar > Durbun Hassasiyeti (vars. 0.85).
+   Butun kamera efektlerini kismak: oyuncudaki KameraTepmesi > efektCarpani (1 = tam).
+   Isabet isareti ve sesleri: GeriBildirimHUD.  Sesler Audio\Uretilen (vurus_*, magnum_horoz, surgu_*), Resources\SesKutuphanesi.
+Menu harita resimleri: Images\Menu\harita_karantina.png / harita_sehir.png (1016x524). Ayni adla degistir, sahneye dokunmaya gerek yok.
+Occlusion: static nesne ekleyip tasidiysan  Oyun > Sehir Haritasi > Oklusyon verisini yeniden hesapla.
+Sehir haritasini bastan uretmek: Oyun > Sehir Haritasi > Duzenle (kutu noktalarini ve occlusion'u kendisi yeniler).
+GIRIS SAHNESI (01.11, geri alma: _Yedek_Kod\OKU.txt madde 28):
+   Menuden her yeni oyunda bir kez kisa sinematik (~22 sn: zombiler jeneratore / elektrik kutusuna yuruyor, PROTECT THE ZONE, oyuncu kamerasi).
+   Kod: Script\Giris\.  Cekimler, yazilar, zombi dizilimi, zamanlar: GirisPlani.cs (harita basina bir plan; kamera konumlari dunya koordinati).
+   Gorunum (renk, tane, alan derinligi, dolgu isigi): GirisSahnesi.EfektKur.  Yazilar, seritler, baslik: GirisArayuzu.cs.
+   Muzik: Resources\Giris\giris_muzik.wav (zamanlari plana bagli; yeniden uretme: _Yedek_Kod\Arac_01_11_giris\python\giris_muzik.py).
+   Atlama: bosluk / enter / esc / tik.  Kapatma: sahnedeki GameManager > Giris Sahnesi.  TEKRAR OYNA'da oynamaz.
+
+PERFORMANS NOTLARI
+------------------
+- Olcum (1080p, GPU senkron, bu bilgisayar): Sehir ortalama 4.1 ms / kare (Ultra), Karantina ortalama 4.9 ms, en agir bakis
+  (baslangictan uzun sokaga dogru) 10.6 ms (~95 FPS). High kaliteye inmek sadece %8-10 kazandiriyor: kare hizi sorun degil,
+  bu yuzden grafik kalitesi varsayilani (Ultra) degistirilmedi; zayif bilgisayarda Ayarlar'dan dusurulebilir.
+- Derleme (Windows 64): 1088 MB, 0 hata / 0 uyari; menu -> Karantina -> menu -> Sehir otomatik testi hatasiz.
+- Bellek / yukleme: Houses_Pack dokulari (3 x 2048) sikistirmasizdi -> BC7 (VRAM ~48 MB azaldi);
+  mobil ekran kontrolu simgeleri (StarterAssets\Mobile\UI, 2048 sikistirmasiz) -> 256 sikistirilmis (~36 MB azaldi).
+- Proje boyutu: kullanilmayan AllSkyFree (319 MB, 133 dosya) projeden cikarildi -> Unity daha az varlik tarar / ice aktarir.
+- Kodda: kare basina cop uretimi (SavunmaIsaretleri lambda), kutu secimindeki gecici liste uretimi (MermiPoint) kaldirildi.

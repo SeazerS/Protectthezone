@@ -1,0 +1,21 @@
+﻿SAHNE Assets/Scenes/SampleScene.unity  isabet x1 verim 0,72 tohum 1
+yol -> AttackPoint: 144 161 m (ort 153)
+yol -> AttackPoint2: 154 146 m (ort 150)
+oyuncu (8.0, 0.5, -60.0) yurume 5,5 kosu 9
+[    0,6] basladi: baslangic mermi 120/12/12/5 kit 1 bomba 3 kosu(etkin) 6,8; durma yerleri 10: (8, 2, -60) (-44, 0, -65) (-39, 0, -67) (-48, 1, -63) (-42, 0, -60) (52, 0, -64) (57, 1, -63) (48, 0, -66) (51, 0, -60) (4, 0, -64)
+[    0,6] ===== DALGA 1: 12 zombi, aralik 5x1 grup 1 sinir 10 can x1 hasar x1 boss False kutu [60,6,15,5] kit %15
+[   39,7] mermi kutusu alindi: yedek 149 -> 164 (120/12/27/5)
+[  108,0] mermi kutusu alindi: yedek 159 -> 165 (120/18/27/0)
+[  155,1] ----- DALGA 1 bitti: 2,6 dk, dogan 12, oldurulen 5, duvara ulasan 7, savunma darbesi 7, cubuk en dusuk 0,52 son 0,62; atis K/P/M/S 1/7/0/10; bomba 0; kutu mermi 2 kit 0 bomba 0; kit kullanim 0; kalan yedek 120/12/27/0 kit 1 bomba 3
+[  155,1] ===== DALGA 2: 18 zombi, aralik 4,4x1 grup 1 sinir 12 can x1,08 hasar x1,08 boss False kutu [69,7,17,6] kit %15
+[  189,0] mermi kutusu alindi: yedek 159 -> 164 (120/12/27/5)
+[  233,1] mermi kutusu alindi: yedek 164 -> 224 (180/12/27/5)
+[  241,0] kit kullanildi: cubuk 0,45 -> 0,60
+[  288,1] ----- DALGA 2 bitti: 2,2 dk, dogan 18, oldurulen 0, duvara ulasan 10, savunma darbesi 9, cubuk en dusuk 0,01 son 0,00; atis K/P/M/S 0/0/0/0; bomba 0; kutu mermi 2 kit 0 bomba 0; kit kullanim 1; kalan yedek 180/12/27/5 kit 0 bomba 3
+[  288,1] SONUC: KAYBETTI (dalga 2, toplam 4,8 dk, yer degisimi 10)
+yuruyus Izci: 6 adet, ort 96 sn (min 87 max 103)
+yuruyus Polis: 6 adet, ort 93 sn (min 84 max 103)
+yuruyus Kadin: 5 adet, ort 68 sn (min 63 max 75)
+OZET dalga	sure(dk)	dogan	oldurulen	duvar	darbe	enDusukBar	atisK/P/M/S	bomba	kutu	kit	kitKullanim
+OZET 1	4,8	12	5	7	7	0,52	1/7/0/10	0	2	0	0
+OZET 2	2,2	18	0	10	9	0,01	0/0/0/0	0	2	0	1

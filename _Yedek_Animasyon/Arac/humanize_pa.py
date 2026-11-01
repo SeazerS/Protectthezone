@@ -36,8 +36,9 @@ AK_SEAT_T = 1.50            # klip sn: sarjor yuvaya oturur (pCube31 1.0167 -> 1
 AK_SEAT_DOWN = 0.0015       # m, oturma darbesinde silah asagi
 AK_SEAT_BACK = 0.0010       # m, oturma darbesinde silah geri
 AK_SEAT_ENV = dict(ta=0.030, tau=0.050)
-POMP_PITCH = 5.5            # derece, namlu yukari (orijinal: 7.3 ama 0.28 sn'de YAVAS yukselen sinus). 3.6 verilmisti,
-                            # kullanici "az geldi" dedi (26.10.2026) -> 5.5
+POMP_PITCH = 0.0            # derece, namlu yukari (orijinal: 7.3 ama 0.28 sn'de YAVAS yukselen sinus). 3.6 -> 5.5 verilmisti;
+                            # kullanici on eldeki pivottan "havaya tepmeyi" begenmedi (26.10.2026): tepme artik KODDA
+                            # (Pompalı.cs LateUpdate, silah + kollar tek parca). Klip dinlenme pozunda kalir.
 POMP_T_KICK = dict(ta=0.060, tau=0.060)    # tepeye cikis / kritik sonumle oturma (asmasiz)
 POMP_T_END = 0.40           # bundan sonra 0.10 sn'de zarf tam sifira kapanir (klip 0.5 sn)
 POMP_RELOAD_GUN = dict(lead=0.04, omega=18.0, zeta=0.85)

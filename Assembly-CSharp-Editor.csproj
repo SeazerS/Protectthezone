@@ -62,12 +62,28 @@
   <ItemGroup>
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\EffectControllerInspector.cs" />
     <Compile Include="Assets\Editor\UiSurumGecisi.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaAtmosfer.cs" />
+    <Compile Include="Assets\Editor\OklusyonYenile.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\ShaderCustomEditor\ShaderMaterialsEditor.cs" />
+    <Compile Include="Assets\Editor\Harita\SehirSahne.cs" />
+    <Compile Include="Assets\Editor\DengeKurulum.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\XUIUtils.cs" />
+    <Compile Include="Assets\Editor\SilahEfektKurulum.cs" />
+    <Compile Include="Assets\Editor\KaydiriciOnarim.cs" />
     <Compile Include="Assets\Editor\EnesBabaKurulum.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaCephe.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaSes.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaIceAktarma.cs" />
+    <Compile Include="Assets\Editor\OyunMenuKurulumu.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaEsya.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Ramps\Editor\RampAssetEditor.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\RenderEffectInspector.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaSahne.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\EffectToolBar.cs" />
+    <Compile Include="Assets\Editor\Harita\KarantinaKurulum.cs" />
+    <Compile Include="Assets\Editor\Harita\KutuNoktalari.cs" />
+    <Compile Include="Assets\Editor\BombaKurulum.cs" />
+    <Compile Include="Assets\Editor\OyunBakimKurulumu.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">

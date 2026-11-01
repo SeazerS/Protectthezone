@@ -1,19 +1,6 @@
 using UnityEngine;
 
-// PlayerCapsule > Capsule objesine ekle (CapsuleCollider'in oldugu obje).
-// Gercek govde temasi burada olusuyor - silahin kendi objesinde collider
-// OLMAMALI, cunku OnTriggerEnter sadece collider'in bulundugu objenin
-// KENDI scriptlerinde tetiklenir. Bu script temasi yakalayip, o an
-// AKTIF olan silahin zaten yazili olan kutu-alma koduna havale ediyor.
-//
-// Sadece OnTriggerEnter'a guvenmek bomba kutusunu "bazen" kacirtiyordu:
-//  - Oyuncu hizli kosuyor (sahnede MoveSpeed 20, SprintSpeed 50). Fizik 50 Hz'de adim atiyor,
-//    yani adim basina 0.4 - 1 metre; kutunun tetikleyicisi ise sadece ~0.4 m genis. Oyuncu
-//    tetikleyicinin ustunden iki fizik adimi arasinda atliyor ve "Enter" hic gelmiyor.
-//  - "Capsule" collider'i yerden 0.5 m yukarida basliyor; yere yakin kucuk kutulara ancak
-//    tam ustlerinden gecince degiyor.
-// Bu yuzden her karede oyuncunun CharacterController govdesini (yerden basa kadar) bir onceki
-// konumdan simdikine SUPUREREK tarayip oradaki kutulari da alıyoruz. OnTriggerEnter aynen duruyor.
+// hızlı koşunca kutuyu kaçırıyordu, gövdeyi tarayarak alıyoruz
 public class PickupYonlendirici : MonoBehaviour
 {
     public GameManager gameManager;
@@ -27,8 +14,6 @@ public class PickupYonlendirici : MonoBehaviour
     readonly Collider[] tampon = new Collider[24];
     readonly RaycastHit[] vurusTamponu = new RaycastHit[24];
 
-    // Bir karede bu mesafeden fazla yer degistiren oyuncu isinlanmistir (yeniden dogus vb.);
-    // aradaki yolu taramayiz, yoksa isinlanma yolundaki her kutu alinirdi.
     const float EnFazlaSupurmeMesafesi = 4f;
 
     private void OnTriggerEnter(Collider other)
@@ -59,13 +44,11 @@ public class PickupYonlendirici : MonoBehaviour
         float yarimGovde = Mathf.Max(0f, govde.height * 0.5f - govde.radius);
         Vector3 yukari = govde.transform.up;
 
-        // Su an govdenin icinde kalan kutular (kutu oyuncunun uzerine dogdu, oyuncu durdu...).
         Vector3 merkezSimdi = govde.transform.TransformPoint(govde.center);
         int n = Physics.OverlapCapsuleNonAlloc(merkezSimdi + yukari * yarimGovde, merkezSimdi - yukari * yarimGovde,
                                                yaricap, tampon, ~0, QueryTriggerInteraction.Collide);
         for (int i = 0; i < n; i++) EsyayiAl(tampon[i]);
 
-        // Bir onceki konumdan simdikine kadar govdenin sildigi hacim (fizik adimlari arasinda atlananlar).
         if (yolBoyu > 0.001f && yolBoyu < EnFazlaSupurmeMesafesi)
         {
             Vector3 merkezOnce = merkezSimdi - yol;
@@ -78,14 +61,13 @@ public class PickupYonlendirici : MonoBehaviour
         oncekiKonum = simdi;
     }
 
-    // Sadece bilinen alinabilir esyalar (tetikleyici kutular); duvar, zombi tetikleyicisi vb. degil.
     private void EsyayiAl(Collider c)
     {
         if (c == null || !c.isTrigger || !c.gameObject.activeInHierarchy) return;
         if (c.transform.IsChildOf(govde.transform)) return;
 
         bool esya;
-        if (c.CompareTag("Granate")) esya = c.GetComponentInParent<Granate>() == null;   // atilmis bomba degil
+        if (c.CompareTag("Granate")) esya = c.GetComponentInParent<Granate>() == null;
         else esya = c.CompareTag("Saglık") || c.GetComponentInParent<MermiKutusu>() != null;
 
         if (esya) Ilet(c);

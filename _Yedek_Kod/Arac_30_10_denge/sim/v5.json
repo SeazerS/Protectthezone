@@ -1,0 +1,11 @@
+{"ad": "v5: v4 + boss 2500, 5. dalga bomba kutusu 10 sn, Sehir dogum araligi x0.85",
+ "ZOMBI": {"Boss": {"can": 2500}},
+ "sabit": {"BOMBA_BOSS": 1000.0, "HARITA": {"Sehir": {"yol": 175.0, "yolSapma": 15.0, "kutuMesafe": 60.0, "kosu": 25.0, "gorus": 70.0, "kutuSayisi": 3, "dogumCarpani": 0.85}}},
+ "dalga": {
+   "1": {"tur": {"Girlscout": 6, "cop": 4, "War": 2}, "aralik": 5.0, "grup": 1, "sinir": 10, "can": 1.00, "hiz": 1.00, "hasar": 1.00, "mermi": 12, "mermiCarpani": 1.0, "saglik": 22, "iyilesme": 0.25, "bomba": 24},
+   "2": {"tur": {"Girlscout": 5, "Zgirl": 5, "cop": 5, "War": 3}, "aralik": 4.4, "grup": 1, "sinir": 12, "can": 1.08, "hiz": 1.03, "hasar": 1.08, "mermi": 11, "mermiCarpani": 1.15, "saglik": 22, "iyilesme": 0.25, "bomba": 22},
+   "3": {"tur": {"Girlscout": 5, "Zgirl": 6, "cop": 5, "War": 4, "Parasite": 2}, "aralik": 6.0, "grup": 2, "sinir": 14, "can": 1.15, "hiz": 1.06, "hasar": 1.15, "mermi": 10, "mermiCarpani": 1.3, "saglik": 20, "iyilesme": 0.30, "bomba": 20},
+   "4": {"tur": {"Girlscout": 5, "Zgirl": 6, "cop": 6, "War": 5, "Parasite": 4, "Pump": 2}, "aralik": 4.8, "grup": 2, "sinir": 16, "can": 1.22, "hiz": 1.09, "hasar": 1.22, "mermi": 9, "mermiCarpani": 1.45, "saglik": 20, "iyilesme": 0.30, "bomba": 16},
+   "5": {"tur": {"Girlscout": 4, "Zgirl": 6, "cop": 6, "War": 6, "Parasite": 5, "Pump": 3}, "aralik": 4.2, "grup": 2, "sinir": 18, "can": 1.30, "hiz": 1.12, "hasar": 1.30, "mermi": 8, "mermiCarpani": 1.6, "saglik": 18, "iyilesme": 0.35, "bomba": 10, "boss": true, "bossOran": 1.0}
+ },
+ "haritalar": ["Karantina", "Sehir"], "oyuncular": ["zayif", "orta", "iyi"]}

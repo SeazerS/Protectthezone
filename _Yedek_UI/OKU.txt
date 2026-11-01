@@ -40,3 +40,18 @@ ARAC (yeniden uretmek/ince ayar icin): Arac\
   UiYenile.cs              : sahneyi yeni tasarima gecirir (Unity'de kopya projede calistirildi; paletler/olculer dosyanin basinda)
   UiGorsel.cs + mkui.py    : UI durumlarini (HUD, Pause, Settings, GameOver, Win) gercek sahne kamerasiyla PNG'ye render eder
                              (bkz. _Yedek_Animasyon\Arac\unity_dogrulama\OKU.txt ayni yontem)
+
+GUNCELLEME 29.10.2026
+---------------------
+  Eski\ ve Yeni_26_10\ yedekleri 26.10 tarihli. O tarihten sonra GameManager.cs / GeriBildirimHUD.cs / SampleScene cok
+  degisti (dalga dengesi, zombi vurusu, sesler, savunma isaretleri, ana menu: _Yedek_Kod\OKU.txt madde 8-10).
+  Bu yuzden:
+   - Yeni\ artik 29.10'daki GUNCEL hal: "Oyun > UI > Yeni tasarima gec" guvenli geri donus noktasi.
+   - "Oyun > UI > Eski tasarima don" eski yedege donerken artik UYARIR (varsayilan Vazgec): gecilirse sonraki tum
+     degisiklikler silinir ve proje derlenmez (AnaMenu.cs yeni GameManager'a bagli). Eski UI gorunumu istenirse eski
+     panelin bugunku koda tasinmasi gerekir - bana soyle.
+
+GUNCELLEME 29.10.2026 aksam
+---------------------------
+  Yeni\ tekrar guncellendi (GameManager.cs + SampleScene.unity: _Yedek_Kod\OKU.txt madde 11 - imlec kilidi, silah
+  degistirme sesi, ESC-ayarlar, duraklatmada ses, fare tekerlegi, el feneri). Onceki hali: Yeni_29_10_gece\.

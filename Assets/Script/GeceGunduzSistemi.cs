@@ -1,10 +1,6 @@
 using UnityEngine;
 
-// Tek bir Directional Light hem gunes hem ay olarak kullanilir. Butun
-// degerler (isik, golge, ambient, sis, skybox) her karede TEK bir kaynaktan,
-// gunesin ufka gore yuksekliginden hesaplanir - boylece birbirinden kopuk
-// saat araliklari yuzunden olusan uyumsuzluklar (gece gunes ufukta duz isik
-// vurmasi, sabah aniden aydinlanma, skybox'un kararip geri acilmamasi) olmaz.
+// gece-gündüz: tek ışık hem güneş hem ay, her şey güneşin yüksekliğinden
 public class GeceGunduzSistemi : MonoBehaviour
 {
     [Header("Skybox (2 materyal yeter)")]
@@ -75,7 +71,6 @@ public class GeceGunduzSistemi : MonoBehaviour
     [Header("Bulut Hareketi")]
     public float bulutHizi = 0.5f;
 
-    // --- private ---
     private float mevcutSaat;
     private float gunSuresiSaniye;
 
@@ -87,8 +82,7 @@ public class GeceGunduzSistemi : MonoBehaviour
     private float bulutRotasyonu;
     private float sonGIAgirligi = -1f;
 
-    // 0 = tam gunduz, 1 = tam gece (alacakaranlikta arada). GameManager gece
-    // zorlugu icin okur.
+    // 0 gündüz, 1 gece
     public float GeceAgirligi { get; private set; }
     public bool GeceMi => GeceAgirligi > 0.5f;
 
@@ -97,7 +91,6 @@ public class GeceGunduzSistemi : MonoBehaviour
         mevcutSaat = Mathf.Repeat(baslangicSaati, 24f);
         gunSuresiSaniye = Mathf.Max(1f, gununSuresi * 60f);
 
-        // Asset'in kendisine dokunmamak icin kopyalar uzerinde calisiyoruz.
         if (gunduzSkybox != null) gunduzInst = new Material(gunduzSkybox);
         if (aksamSkybox != null) aksamInst = new Material(aksamSkybox);
         TabanDegerleriOku(gunduzInst, ref gunduzTabanExposure, ref gunduzTabanTint);
@@ -115,7 +108,8 @@ public class GeceGunduzSistemi : MonoBehaviour
 
     void Update()
     {
-        mevcutSaat += (24f / gunSuresiSaniye) * Time.deltaTime;
+        // giriş sahnesi sürerken saat ilerlemesin
+        if (!GirisSahnesi.Oynuyor) mevcutSaat += (24f / gunSuresiSaniye) * Time.deltaTime;
         if (mevcutSaat >= 24f) mevcutSaat -= 24f;
 
         bulutRotasyonu = Mathf.Repeat(bulutRotasyonu + bulutHizi * Time.deltaTime, 360f);
@@ -127,7 +121,6 @@ public class GeceGunduzSistemi : MonoBehaviour
     {
         GokHesapla(mevcutSaat, out float yukseklik, out float yatayOran);
 
-        // 0 = tam gece, 1 = tam gunduz. Ambient, sis ve skybox bunu kullanir.
         float gunduzAgirligi = Mathf.SmoothStep(0f, 1f,
             Mathf.InverseLerp(-alacakaranlikAcisi, alacakaranlikAcisi, yukseklik));
         GeceAgirligi = 1f - gunduzAgirligi;
@@ -138,8 +131,6 @@ public class GeceGunduzSistemi : MonoBehaviour
         UIGuncelle();
     }
 
-    // yukseklik > 0: gunes ufkun uzerinde (derece). yukseklik < 0: gece,
-    // degeri ayin yuksekligi (eksi isaretli). yatayOran 0..1, dogudan batiya.
     void GokHesapla(float saat, out float yukseklik, out float yatayOran)
     {
         float gunUzunlugu = Mathf.Clamp(gunBatimi - gunDogumu, 1f, 23f);
@@ -166,12 +157,9 @@ public class GeceGunduzSistemi : MonoBehaviour
         bool gunduzMu = yukseklik >= 0f;
         float isikAcisi = Mathf.Abs(yukseklik);
 
-        // Ufka yaklastikca isik ve golge yumusakca sifira iner. Gunesten aya
-        // gecis tam ufukta (ikisi de sifirken) oldugu icin isik zipla(ma)z.
         float sonum = Mathf.SmoothStep(0f, 1f, isikAcisi / Mathf.Max(0.01f, ufukSonumAcisi));
 
         float yatay = gunesYatayDonus + Mathf.Lerp(-yatayYay * 0.5f, yatayYay * 0.5f, yatayOran);
-        // Cok yatay acilarda golgeler sonsuz uzayip titresmesin diye en az 2 derece.
         gunes.transform.rotation = Quaternion.Euler(Mathf.Max(2f, isikAcisi), yatay, 0f);
 
         float yogunluk;
@@ -192,7 +180,6 @@ public class GeceGunduzSistemi : MonoBehaviour
 
         gunes.intensity = yogunluk;
         gunes.shadowStrength = golgeGucu;
-        // Isik neredeyse sifirken golge haritasi cizmeye gerek yok.
         gunes.shadows = (yogunluk > 0.002f && golgeGucu > 0.01f) ? golgeTipi : LightShadows.None;
     }
 
@@ -210,8 +197,6 @@ public class GeceGunduzSistemi : MonoBehaviour
         if (hedef == null) hedef = gunduzGok ? aksamInst : gunduzInst;
         if (hedef == null) return;
 
-        // Alacakaranligin ortasinda (0.5) iki gok de en karanlik halinde,
-        // tam o an yer degistiriyorlar.
         float k = gunduzGok
             ? Mathf.InverseLerp(0.5f, 1f, gunduzAgirligi)
             : Mathf.InverseLerp(0.5f, 0f, gunduzAgirligi);
@@ -225,7 +210,6 @@ public class GeceGunduzSistemi : MonoBehaviour
         bool degisti = RenderSettings.skybox != hedef;
         if (degisti) RenderSettings.skybox = hedef;
 
-        // Ortam yansimalarini tazele - her karede degil, gercekten degisince.
         if (degisti || Mathf.Abs(gunduzAgirligi - sonGIAgirligi) > 0.05f)
         {
             sonGIAgirligi = gunduzAgirligi;
@@ -240,7 +224,6 @@ public class GeceGunduzSistemi : MonoBehaviour
         if (mat.HasProperty("_Tint")) tint = mat.GetColor("_Tint");
     }
 
-    // deger, materyalin KENDI orijinal parlakligina gore carpandir (1 = orijinal).
     public void BrightnessAyarla(Material mat, float deger)
     {
         if (mat == null) return;

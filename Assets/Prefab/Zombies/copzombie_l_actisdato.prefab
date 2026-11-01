@@ -428,10 +428,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   heal: 120
-  dusmanPower: 0.001
+  dusmanPower: 0.08
+  bombaHasari: 0
+  hedefteSaldirir: 0
+  saldiriBoolu: Saldiri
+  vurusTetikleyici: Vur
+  vurusMesafesi: 0.45
+  azamiYaklasmaSuresi: 3
+  vurusAni: 0.6
   minHizCarpani: 1
   maxHizCarpani: 1
   hedefRastgeleYaricap: 1.5
+  kutuKenarPayi: 0.25
   hedefGuncellemeAraligi: 0.3
   zararGormezMi: 0
 --- !u!114 &-4802358756599742554

@@ -1,0 +1,53 @@
+﻿sahne Assets/KarantinaSokagi/KarantinaSokagi.unity  dogma (-12.6, 0.3, 85.5) hedef (-2.5, 0.0, -48.0)
+== copzombie_l_actisdato: olcek 1,20 ajan baseOffset -0,030 boy 2,00 yaricap 0,32 CC merkez (0.000, 1.050, 0.080) boy 2,18 yaricap 0,31 skin 0,080 animator rootMotion False insansi True avatar copzombie_l_actisdatoAvatar kontrolcu Cop anim-obje 
+   durum Walk           klip mixamo.com             Walking.fbx                Y-bake True Y-orijinal True ayaktan False Y-ofset 0,070 XZ-bake False don-bake False dongu True apparentSpeed 0,54 averageSpeed (0.27, 0.00, 0.47)
+   durum Death          klip mixamo.com             Zombie Death.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,040 XZ-bake False don-bake False dongu False apparentSpeed 0,32 averageSpeed (0.06, 0.00, -0.31)
+   durum Saldiri        klip Zombi_Vurus            Zombi_Vurus.anim           (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+== enes_baba: olcek 1,00 ajan baseOffset 0,000 boy 2,70 yaricap 0,70 CC merkez (0.000, 1.300, 0.000) boy 2,60 yaricap 0,60 skin 0,080 animator rootMotion False insansi False avatar enes_babaAvatar kontrolcu EnesBaba anim-obje 
+   durum Walk           klip Walk                   enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu True apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+   durum Run            klip Run                    enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu True apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+   durum Roar           klip Roar                   enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu False apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+   durum Intro          klip Intro                  enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu False apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+   durum Attack         klip Attack                 enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu True apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+   durum Death          klip Death                  enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu False apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+   durum Darbe          klip Flinch                 enes_baba.fbx              Y-bake False Y-orijinal True ayaktan False Y-ofset 0,000 XZ-bake False don-bake True dongu False apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+== Girlscout T Masuyama: olcek 1,00 ajan baseOffset -0,100 boy 2,00 yaricap 0,31 CC merkez (0.000, 1.050, 0.000) boy 2,18 yaricap 0,32 skin 0,080 animator rootMotion False insansi True avatar Zombie ScreamAvatar kontrolcu Girl anim-obje 
+   durum Death          klip mixamo.com             Zombie Dying.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,120 XZ-bake False don-bake False dongu False apparentSpeed 0,30 averageSpeed (0.08, 0.00, 0.28)
+   durum Run            klip mixamo.com             Zombie Run.fbx             Y-bake True Y-orijinal True ayaktan False Y-ofset 0,050 XZ-bake False don-bake False dongu True apparentSpeed 3,06 averageSpeed (0.02, 0.00, 3.06)
+   durum Walk           klip mixamo.com             Walking.fbx                Y-bake True Y-orijinal True ayaktan False Y-ofset 0,070 XZ-bake False don-bake False dongu True apparentSpeed 0,54 averageSpeed (0.27, 0.00, 0.47)
+   durum Scream         klip Screamm                Screamm.anim               (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,01 averageSpeed (0.00, 0.00, -0.01)
+   durum Saldiri        klip Zombi_Vurus            Zombi_Vurus.anim           (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+== Parasite L Starkie: olcek 1,30 ajan baseOffset -0,040 boy 2,00 yaricap 0,38 CC merkez (0.000, 0.990, 0.000) boy 2,10 yaricap 0,38 skin 0,080 animator rootMotion False insansi True avatar Parasite L StarkieAvatar kontrolcu Ghost anim-obje 
+   durum Run            klip mixamo.com             Zombie Run.fbx             Y-bake True Y-orijinal True ayaktan False Y-ofset 0,050 XZ-bake False don-bake False dongu True apparentSpeed 3,06 averageSpeed (0.02, 0.00, 3.06)
+   durum Death          klip mixamo.com             Zombie Death.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,040 XZ-bake False don-bake False dongu False apparentSpeed 0,32 averageSpeed (0.06, 0.00, -0.31)
+   durum Saldiri        klip Zombi_Vurus            Zombi_Vurus.anim           (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+== Pumpkinhulk L Shaw: olcek 1,90 ajan baseOffset -0,030 boy 2,00 yaricap 0,50 CC merkez (0.000, 0.990, 0.000) boy 2,07 yaricap 0,50 skin 0,080 animator rootMotion False insansi True avatar Pumpkinhulk L ShawAvatar kontrolcu Hulk anim-obje 
+   durum Walk           klip mixamo.com             Mutant Walking.fbx         Y-bake True Y-orijinal True ayaktan False Y-ofset 0,080 XZ-bake False don-bake False dongu True apparentSpeed 1,24 averageSpeed (-0.19, 0.00, 1.23)
+   durum Death          klip mixamo.com             Mutant Dying.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,070 XZ-bake False don-bake False dongu False apparentSpeed 0,24 averageSpeed (-0.06, 0.00, -0.23)
+   durum Saldiri        klip Zombi_Vurus            Zombi_Vurus.anim           (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+== Warzombie F Pedroso: olcek 1,20 ajan baseOffset -0,030 boy 2,00 yaricap 0,38 CC merkez (0.000, 1.030, 0.000) boy 2,11 yaricap 0,37 skin 0,080 animator rootMotion False insansi True avatar Warzombie F PedrosoAvatar kontrolcu Soldier anim-obje 
+   durum Walk           klip mixamo.com             Walking.fbx                Y-bake True Y-orijinal True ayaktan False Y-ofset 0,070 XZ-bake False don-bake False dongu True apparentSpeed 0,54 averageSpeed (0.27, 0.00, 0.47)
+   durum Death          klip mixamo.com             Zombie Death.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,040 XZ-bake False don-bake False dongu False apparentSpeed 0,32 averageSpeed (0.06, 0.00, -0.31)
+   durum Saldiri        klip Zombi_Vurus            Zombi_Vurus.anim           (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+== Zombiegirl W Kurniawan: olcek 1,20 ajan baseOffset -0,030 boy 2,00 yaricap 0,25 CC merkez (0.000, 1.000, 0.000) boy 2,10 yaricap 0,25 skin 0,080 animator rootMotion False insansi True avatar Zombiegirl W KurniawanAvatar kontrolcu Woman anim-obje 
+   durum Walk           klip mixamo.com             Injured Walk.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,050 XZ-bake False don-bake False dongu True apparentSpeed 0,75 averageSpeed (-0.27, 0.00, 0.70)
+   durum Death          klip mixamo.com             Zombie Dying.fbx           Y-bake True Y-orijinal True ayaktan False Y-ofset 0,120 XZ-bake False don-bake False dongu False apparentSpeed 0,30 averageSpeed (0.08, 0.00, 0.28)
+   durum Saldiri        klip Zombi_Vurus            Zombi_Vurus.anim           (anim dosyasi, hasRootCurves True hasMotionCurves False) apparentSpeed 0,00 averageSpeed (0.00, 0.00, 0.00)
+
+carpistiricisiz zemin (NavMesh yedegi) olcum sayisi: 1638
+YURURKEN (metre, zemine gore): kok = obje konumu, kokNav = NavMesh yuzeyi, ayak = en alttaki ayak/parmak kemigi
+  copzombie_l_actisdato          kok med 0,047  kokNav med 0,083  ayak min 0,017 %10 0,031 med 0,054  (n 119)
+  enes_baba                      kok med -0,020  kokNav med -0,020  ayak min 0,106 %10 0,117 med 0,145  (n 119)
+  Girlscout T Masuyama           kok med -0,110  kokNav med -0,010  ayak min 0,016 %10 0,021 med 0,025  (n 119)
+  Parasite L Starkie             kok med -0,035  kokNav med 0,017  ayak min 0,013 %10 0,047 med 0,176  (n 119)
+  Pumpkinhulk L Shaw             kok med -0,040  kokNav med 0,017  ayak min 0,004 %10 0,024 med 0,259  (n 119)
+  Warzombie F Pedroso            kok med -0,019  kokNav med 0,017  ayak min 0,018 %10 0,031 med 0,054  (n 119)
+  Zombiegirl W Kurniawan         kok med -  kokNav med -  ayak min - %10 - med -  (n 0)
+OLURKEN / OLU (metre, her kemigin kendi altindaki zemine gore; eklem merkezi - govde yuzeyi ~0.1 m disarida)
+  copzombie_l_actisdato          en dusuk kemik -0,048 (mixamorig:RightHand)  kalca min 0,160  SON: kalca 0,274 bas 0,167 en dusuk -0,011 (mixamorig:RightHand)
+  enes_baba                      en dusuk kemik -0,642 (Hand.L)  kalca min 0,598  SON: kalca 0,625 bas 0,275 en dusuk -0,631 (Hand.L)
+  Girlscout T Masuyama           en dusuk kemik -0,244 (mixamorig:RightLeg)  kalca min 0,043  SON: kalca 0,168 bas 0,347 en dusuk 0,053 (mixamorig:RightLeg)
+  Parasite L Starkie             en dusuk kemik -0,139 (mixamorig:RightArm)  kalca min 0,277  SON: kalca 0,390 bas 0,196 en dusuk -0,018 (mixamorig:RightHand)
+  Pumpkinhulk L Shaw             en dusuk kemik -0,559 (mixamorig:LeftHand)  kalca min 0,150  SON: kalca 0,603 bas 0,217 en dusuk -0,229 (mixamorig:LeftHand)
+  Warzombie F Pedroso            en dusuk kemik -0,087 (mixamorig:RightArm)  kalca min 0,177  SON: kalca 0,424 bas 0,109 en dusuk 0,063 (mixamorig:RightHand)
+  Zombiegirl W Kurniawan         en dusuk kemik 99,000 ()  kalca min NaN  SON: kalca NaN bas NaN en dusuk 99,000 ()

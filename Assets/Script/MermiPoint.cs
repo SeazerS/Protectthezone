@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class MermiPoint : MonoBehaviour
@@ -13,6 +12,7 @@ public class MermiPoint : MonoBehaviour
     public float spawnInterval = 2f;
     public int maxBoxCount = 3;
     int activeBoxCount;
+    readonly KutuNoktaSecici secici = new KutuNoktaSecici();
 
     void Start()
     {
@@ -34,26 +34,20 @@ public class MermiPoint : MonoBehaviour
         SpawnOneBox();
     }
 
+    // boş noktalardan en uygununu seç
     void SpawnOneBox()
     {
         if (activeBoxCount >= maxBoxCount) return;
 
-        List<int> uygunNoktalar = new List<int>();
-        for (int i = 0; i < Point.Count; i++)
-        {
-            if (!noktalar.Contains(i))
-            {
-                uygunNoktalar.Add(i);
-            }
-        }
-        if (uygunNoktalar.Count == 0) return;
-
-        int index = uygunNoktalar[Random.Range(0, uygunNoktalar.Count)];
+        int index = secici.Sec(Point, noktalar);
+        if (index < 0) return;
         noktalar.Add(index);
         activeBoxCount++;
 
-        GameObject objem = Instantiate(OlusanObje, Point[index].gameObject.transform.position, Point[index].gameObject.transform.rotation);
+        Transform nokta = Point[index].transform;
+        GameObject objem = Instantiate(OlusanObje, nokta.position, nokta.rotation);
         objem.transform.GetComponentInChildren<MermiKutusu>().noktasi = index;
+        KutuNoktaSecici.Isaretle(this, index, nokta.position);
     }
 
     public void NoktaSil(int silinecekNokta)
@@ -62,6 +56,7 @@ public class MermiPoint : MonoBehaviour
         {
             noktalar.Remove(silinecekNokta);
             activeBoxCount--;
+            KutuNoktaSecici.Kaldir(this, silinecekNokta);
             StartCoroutine(RespawnAfterDelay());
         }
     }

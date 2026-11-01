@@ -1,16 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Kan ve mermi izi gibi cok sik olusan kisa efektler icin havuz. Eskiden her
-// isabette Instantiate + Destroy yapiliyordu - taramali ve pompali (6 sacma)
-// ile saniyede onlarca obje olusup siliniyor, cop toplayiciyi yoruyordu.
+// kan ve iz efektleri havuzdan, sürekli Instantiate/Destroy olmasın
 public static class EfektHavuzu
 {
     static readonly Dictionary<ParticleSystem, Queue<ParticleSystem>> havuzlar =
         new Dictionary<ParticleSystem, Queue<ParticleSystem>>();
 
-    // ebeveyn verilirse (zombi kemigi gibi) efekt ona baglanir ve onunla birlikte hareket eder;
-    // verilmezse sahnede serbest kalir (duvar/zemin izi gibi).
     public static void Oynat(ParticleSystem prefab, Vector3 konum, Quaternion donus, float sure, Transform ebeveyn = null)
     {
         if (prefab == null) return;
@@ -22,8 +18,6 @@ public static class EfektHavuzu
         }
 
         ParticleSystem efekt = null;
-        // Sahne yeniden yuklendiginde (ya da prefab kendini yok ettiyse, orn. baglandigi zombi
-        // yok olunca) kuyruktaki objeler silinmis olabilir - onlari atla.
         while (kuyruk.Count > 0 && efekt == null)
         {
             efekt = kuyruk.Dequeue();
@@ -39,9 +33,7 @@ public static class EfektHavuzu
 
         if (ebeveyn != null)
         {
-            // Baglandigi zombi hareket ederken parcaciklar da onunla gitsin (dunyada asili kalmasin).
             if (yeni) YerelUzayaAl(efekt);
-            // worldPositionStays: efektin dunya olcegi 1 kalir (ebeveynin olcegi parcaciklari bozmaz).
             efekt.transform.SetParent(ebeveyn, true);
         }
         else if (efekt.transform.parent != null)

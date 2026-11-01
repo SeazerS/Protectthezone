@@ -113,3 +113,6 @@ Arac: Arac\humanize_pa.py (humanize.py'nin Ak47/Pompali surumu)
   python humanize_pa.py <ak_breath|ak_reload|pompali_breath|pompali_fire|pompali_reload> <orijinal.anim> <cikti.anim> <Ak47|Pompali>
   Ayarlar dosyanin basinda. Cikti dosyasini Assets'teki yeni klibin ustune kopyalayin (.meta/guid ayni kalir).
   Kural (ayni): YENI KANAL EKLENMEZ, sadece orijinalde zaten olan kanallar yeniden yazilir.
+ 6) POMPALI ATES v2 (26.10.2026 gece): kullanici on eldeki pivottan "havaya tepmeyi" begenmedi. Tepme KODA tasindi
+    (Pompalı.cs LateUpdate, silah + kollar tek parca; ayrintilar _Yedek_Kod\OKU.txt madde 7). AtesEt_Gercekci.anim
+    POMP_PITCH = 0 ile yeniden uretildi (dinlenme pozu). Eski klip: _Yedek_Kod\once_pompali_tepme\AtesEt_Gercekci.anim

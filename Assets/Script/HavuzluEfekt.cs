@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Havuzdan cikan efektin suresi dolunca kendini havuza geri birakir.
+// süresi dolunca havuza geri dön
 public class HavuzluEfekt : MonoBehaviour
 {
     ParticleSystem prefab;

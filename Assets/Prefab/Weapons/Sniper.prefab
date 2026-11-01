@@ -1830,10 +1830,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6da5b4ef47497924a95271acdf61c531, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  silahAktif: 1
   atesEdebilirMi: 1
   "d\u0131sar\u0131daAtesS\u0131kl\u0131g\u0131": 1.5
   menzil: 250
-  benimCam: {fileID: 0}
+  otomatikSarjor: 1
+  kafaBolgesi: 0.35
+  kafaCarpani: 2
   silahSesi: {fileID: 0}
   sarjorSesi: {fileID: 0}
   bosSesi: {fileID: 0}
@@ -1841,15 +1844,53 @@ MonoBehaviour:
   KanEfekct: {fileID: 4826331845018425068, guid: 6a244322184b9274ba358f7fd19ccddc, type: 3}
   "Mermi\u0130zi": {fileID: 4884948483988357081, guid: 3d327630a0dc2fc4daebf2e4caf0e74b, type: 3}
   AtesParticle: {fileID: 5218724801090757217}
-  sarjorMermi: 0
+  sarjorMermi: 5
   eksikMermi: 0
   ToplamMermi: {fileID: 0}
   KalanMermi: {fileID: 0}
+  Olu_Kovan_Point: {fileID: 0}
+  Olu_Kovan_Prefab: {fileID: 0}
+  audioManager: {fileID: 0}
+  benimCam: {fileID: 0}
   Animatorum: {fileID: 0}
+  "SilahAd\u0131": Sniper
+  power: 160
+  unscopedSpread: 1.2
+  scopedSpread: 0.15
+  playerController: {fileID: 0}
+  unscopedHareketCezasi: 1.8
+  scopedHareketCezasi: 0.9
   Scope: {fileID: 0}
   Crosshair: {fileID: 0}
   "Yak\u0131nl\u0131k": {x: 0, y: 0}
-  "SilahAd\u0131": Sniper
+  tepme:
+    dikey: 2.4
+    dikeyRastgele: 0.3
+    yatay: 0.25
+    toparlanma: 0.9
+    darbe: 0.7
+    darbeYatma: 0.9
+    kameraVurusSuresi: 0.03
+    kameraToparlanmaSuresi: 0.08
+    kameraGecikme: 0.08
+    fovVurus: 1.6
+    konumVurus: 0.03
+    sarsinti: 0
+    geri: 0.04
+    yukari: 0.008
+    aci: 4
+    yanAci: 0.3
+    yatma: 1.2
+    vurusSuresi: 0.035
+    oturmaSuresi: 0.42
+    sekme: 0.18
+    merkez: {x: 0.275, y: -0.293, z: 0.215}
+    birikimArtisi: 0
+    birikimGeri: 0.015
+    birikimAci: 1.5
+    namluBoyu: 1.25
+    izAraligi: 1
+    izBoyu: 0.55
 --- !u!1 &8316210507510674339
 GameObject:
   m_ObjectHideFlags: 0

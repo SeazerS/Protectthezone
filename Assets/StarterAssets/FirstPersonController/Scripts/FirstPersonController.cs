@@ -93,7 +93,19 @@ namespace StarterAssets
             {
                 _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
             }
+
+            // Silahlarin kamera geri tepmesi (nisan kalkisi + darbe), CameraRotation bakisa ekler.
+            _tepme = GetComponent<KameraTepmesi>();
+            if (_tepme == null) _tepme = gameObject.AddComponent<KameraTepmesi>();
+            // dürbünde hassasiyet
+            _nisan = GetComponent<NisanYardimi>();
+            if (_nisan == null) _nisan = gameObject.AddComponent<NisanYardimi>();
         }
+
+        private KameraTepmesi _tepme;
+        private NisanYardimi _nisan;
+        private Vector3 _hedefKonumu;
+        private bool _konumYazildi;
 
         private void Start()
         {
@@ -108,6 +120,14 @@ namespace StarterAssets
             // reset our timeouts on start
             _jumpTimeoutDelta = JumpTimeout;
             _fallTimeoutDelta = FallTimeout;
+
+            // Kamera hedefi artik her karede yaziliyor: sahnedeki baslangic egimi korunsun (ilk karede sicramasin).
+            if (CinemachineCameraTarget != null)
+            {
+                float x = CinemachineCameraTarget.transform.localEulerAngles.x;
+                _cinemachineTargetPitch = x > 180f ? x - 360f : x;
+                _hedefKonumu = CinemachineCameraTarget.transform.localPosition;
+            }
         }
 
         private void Update()
@@ -138,25 +158,52 @@ namespace StarterAssets
 
         private void CameraRotation()
         {
+            _rotationVelocity = 0f;
             // if there is an input
-            if (_input.look.sqrMagnitude >= _threshold)
+            // farede eşik yok: yavaş ince hareketler (dürbünde düzeltme) atılmasın; eşik sadece çubuk kayması için
+            if (_input.look.sqrMagnitude >= (IsCurrentDeviceMouse ? 1e-8f : _threshold))
             {
                 //Don't multiply mouse input by Time.deltaTime
                 float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
 
-                _cinemachineTargetPitch += _input.look.y * RotationSpeed * SettingsManager.mouseSensitivity * deltaTimeMultiplier;
-                _rotationVelocity = _input.look.x * RotationSpeed * SettingsManager.mouseSensitivity * deltaTimeMultiplier;
-
-                // clamp our pitch rotation
-                // Tam dikey bakista (+-90) kamera/donus tekillesir; 1 derece payla onu onluyoruz.
-                _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, Mathf.Max(BottomClamp, -89f), Mathf.Min(TopClamp, 89f));
-
-                // Update Cinemachine camera target pitch
-                CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
-
-                // rotate the player left and right
-                transform.Rotate(Vector3.up * _rotationVelocity);
+                float temel = RotationSpeed * SettingsManager.mouseSensitivity;
+                float hassasiyet = temel * (_nisan != null ? _nisan.Carpan(_input.look * temel * deltaTimeMultiplier) : 1f);
+                float egim = _input.look.y * hassasiyet * deltaTimeMultiplier;
+                _cinemachineTargetPitch += egim;
+                _rotationVelocity = _input.look.x * hassasiyet * deltaTimeMultiplier;
+                if (_tepme != null) _tepme.OyuncuBakti(egim, _rotationVelocity);
             }
+
+            // Silah geri tepmesi: nisan kalkisi bakisa eklenir (yukari = egim azalir), darbe sadece kameraya.
+            Vector3 darbe = Vector3.zero;
+            if (_tepme != null)
+            {
+                Vector2 kalkis = _tepme.Tuket(Time.deltaTime);
+                _cinemachineTargetPitch -= kalkis.x;
+                _rotationVelocity += kalkis.y;
+                darbe = _tepme.Darbe;
+            }
+
+            // clamp our pitch rotation
+            // Tam dikey bakista (+-90) kamera/donus tekillesir; 1 derece payla onu onluyoruz.
+            _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, Mathf.Max(BottomClamp, -89f), Mathf.Min(TopClamp, 89f));
+
+            // Update Cinemachine camera target pitch
+            float gorunenEgim = Mathf.Clamp(_cinemachineTargetPitch - darbe.x, -89f, 89f);
+            CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(gorunenEgim, darbe.y, darbe.z);
+
+            // ağır silahta kamera omuza itiliyor; bitince eski yerine bir kez yazıp bırakıyoruz
+            if (_tepme != null)
+            {
+                Vector3 ofset = _tepme.KonumOfseti;
+                bool itik = ofset.sqrMagnitude > 1e-8f;
+                if (itik || _konumYazildi)
+                    CinemachineCameraTarget.transform.localPosition = _hedefKonumu + (itik ? CinemachineCameraTarget.transform.localRotation * ofset : Vector3.zero);
+                _konumYazildi = itik;
+            }
+
+            // rotate the player left and right
+            if (_rotationVelocity != 0f) transform.Rotate(Vector3.up * _rotationVelocity);
         }
 
         private void Move()

@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -43,10 +45,44 @@ public class GameManager : MonoBehaviour
     [Header("Gece Zorlugu")]
     [Tooltip("Bos birakilirsa sahnede otomatik bulunur.")]
     public GeceGunduzSistemi gunSistemi;
-    [Tooltip("Tam gece spawn olan zombinin hiz carpani (gunduz 1).")]
-    public float geceHizCarpani = 1.15f;
-    [Tooltip("Tam gece spawn olan zombinin can carpani (gunduz 1).")]
-    public float geceCanCarpani = 1.25f;
+    [Tooltip("Tam gece spawn olan zombinin hiz carpani (gunduz 1). Bossa uygulanmaz.")]
+    public float geceHizCarpani = 1.10f;
+    [Tooltip("Tam gece spawn olan zombinin can carpani (gunduz 1). Bossa uygulanmaz.")]
+    public float geceCanCarpani = 1.15f;
+    [Tooltip("Bu haritada dogum araliklarinin carpani (1 = asamanin kendi degeri). Yolu uzun / oyuncusu hizli haritada " +
+             "zombiler daha sik dogsun diye (orn. Sehir 0.85).")]
+    public float dogumAralikCarpani = 1f;
+
+    [Header("Baslangic kaynaklari (yeni oyun ve TEKRAR OYNA)")]
+    [Tooltip("Silah sirasiyla (Keles, Pompali, Magnum, Sniper) baslangictaki yedek mermi.")]
+    public int[] baslangicMermi = { 150, 18, 18, 10 };
+    public int baslangicSaglikKiti = 1;
+    public int baslangicBomba = 3;
+
+    [Header("Tasima sinirlari")]
+    [Tooltip("Silah sirasiyla yedek mermi ust siniri. Yedegi dolan silahin kutusu daha seyrek cikar, fazlasi alinmaz.")]
+    public int[] azamiMermi = { 300, 36, 48, 25 };
+    [Tooltip("Elde en fazla bu kadar saglik kiti; doluyken kutu yerde kalir.")]
+    public int azamiSaglikKiti = 3;
+    [Tooltip("Elde en fazla bu kadar bomba; doluyken kutu yerde kalir.")]
+    public int azamiBomba = 5;
+    // Kaynaklar PlayerPrefs'te silah adiyla (SilahAdı + "_Mermi") durur; sahnede silah atanmamissa bu adlar kullanilir.
+    static readonly string[] VarsayilanSilahAdlari = { "Taramali", "Pompali", "Magnum", "Sniper" };
+
+    [Header("Uyari Sesleri (klipler: Resources/SesKutuphanesi)")]
+    [Tooltip("Savunma cubugu bu oranin altina inince alarm calar; iyilestirince ya da yeni dalgada susar.")]
+    [Range(0f, 1f)] public float alarmEsigi = 0.3f;
+    AudioSource alarmKaynagi;
+    bool sirenBekliyor;
+
+    [Header("Gorev")]
+    [Tooltip("Oyunun ilk duyurusunda buyuk yazilir: neyi savundugumuz (dalga ve uyari altinda).")]
+    public string gorevMetni = "SAVUNMA NOKTALARINI KORU";
+    [Tooltip("Savunma cubugunun etiketi. Bos = sahnedeki yazi aynen kalir.")]
+    public string savunmaEtiketi = "";
+    [Tooltip("Duraklatma / oyun sonu panelindeki ANA MENU dugmesinin actigi sahne (Build Settings'te olmali).")]
+    public string anaMenuSahnesi = "AnaMenu";
+    bool ilkDuyuru = true;
 
     [Header("Digerleri")]
     public Image HealtBar;
@@ -62,12 +98,9 @@ public class GameManager : MonoBehaviour
     public GameObject SettingsPanel;
 
     [Header("Granate")]
+    [Tooltip("Firlatilan bomba prefab'i. Atma (T), nisan ve animasyon: BombaAtici (calisma aninda eklenir).")]
     public GameObject Granate;
     public GameObject GranateFirePoint;
-    [Tooltip("Firlatma yonunun yukari yatirilma acisi (derece) - gercek bomba atisi gibi yay cizmesi icin.")]
-    public float granateYukariAcisi = 25f;
-    [Tooltip("Firlatma kuvveti - eski deger (5) cok zayifti, bombayi hemen ayaklarinin dibine dusuruyordu.")]
-    public float granateFirlatmaKuvveti = 12f;
     public Camera benimCam;
 
     public float AttackHeal;
@@ -76,6 +109,7 @@ public class GameManager : MonoBehaviour
     bool oyunBittiMi;
     bool bossBekliyor;
     int dalgadaSpawnlanan;
+    int canliZombi;      // dogmus ama henuz olmemis zombi sayisi - asamanin azamiCanli siniri icin
     int toplamOldurme;   // oyun sonu panelinde gosterilir (eskiden panelde sabit sahte sayi vardi)
 
     public GeriBildirimHUD Hud => hud;
@@ -85,6 +119,8 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        // Duraklatmadan (sesler durdurulmusken) cikilip gelindiyse sesler acik baslasin.
+        AudioListener.pause = false;
 
         // Asama ilerlemesi gibi kaynaklar da oturum basinda sifirlanir.
         // Awake'te yapiliyor ki silahlar Start'ta mermilerini okumadan once hazir olsun.
@@ -106,8 +142,24 @@ public class GameManager : MonoBehaviour
         HealthCounter.text = Kaynaklar.Al(Kaynaklar.Saglik).ToString();
         GranadeCounter.text = Kaynaklar.Al(Kaynaklar.Bomba).ToString();
 
+        // Ana menuden ya da TEKRAR OYNA ile gelince imlec serbest ve gorunur kaliyordu (StarterAssetsInputs imleci
+        // sadece pencere odak kazaninca kilitliyor, sahne degisiminde degil): ilk zombi olene kadar ekranda geziyordu.
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        // El feneri (F) her haritada olsun: sahnede yoksa varsayilan ayarlarla kurulur (gece SampleScene'de de var).
+        if (FindObjectOfType<ElFeneri>() == null) gameObject.AddComponent<ElFeneri>();
+        // Bomba (T): kollarla atma animasyonu, basili tutunca nisan. Ayar icin bilesen elle de eklenebilir.
+        if (GetComponent<BombaAtici>() == null) gameObject.AddComponent<BombaAtici>();
+
         if (gunSistemi == null) gunSistemi = FindObjectOfType<GeceGunduzSistemi>();
         hud = GeriBildirimHUD.Olustur(EnemyCounter);
+
+        if (!string.IsNullOrEmpty(savunmaEtiketi) && HealtBar != null && HealtBar.transform.parent != null)
+        {
+            Transform etiket = HealtBar.transform.parent.Find("Etiket");
+            if (etiket != null && etiket.TryGetComponent(out TextMeshProUGUI etiketYazi)) etiketYazi.text = savunmaEtiketi;
+        }
 
         currentStageIndex = savedStageIndex;
         LoadStage(currentStageIndex, 2f);
@@ -118,42 +170,54 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (!isGamePaused)
+        // Bomba atilirken silah inik: degistirilemez.
+        if (!isGamePaused && !BombaAtici.Mesgul)
         {
             for (int i = 0; i < Weapons.Length && i < 9; i++)
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1 + i)) WeaponsChanged(i);
             }
+
+            // Fare tekerlegi: asagi = siradaki, yukari = onceki silah (1-4 sirasiyla, basa doner).
+            // Dokunmatik yuzeyde bir kaydirma onlarca olay uretir; kisa bekleme her silahi tek tek gecmesin.
+            float teker = Input.mouseScrollDelta.y;
+            if (teker != 0f && Weapons.Length > 1 && Time.unscaledTime >= tekerBekleme)
+            {
+                tekerBekleme = Time.unscaledTime + 0.12f;
+                WeaponsChanged((SeciliSilah() + (teker < 0f ? 1 : -1) + Weapons.Length) % Weapons.Length);
+            }
         }
 
-        if (Input.GetKeyDown(KeyCode.T) && !isGamePaused && Kaynaklar.Al(Kaynaklar.Bomba) > 0)
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
-            BombaAt();
-        }
-
-        // Oyun bittiyse ESC duraklatma panelini acmasin; duraklatilmissa
-        // ESC tekrar basinca oyuna donsun.
-        if (Input.GetKeyDown(KeyCode.Escape) && !oyunBittiMi)
-        {
-            if (PausePanel.activeSelf && !SettingsPanel.activeSelf) ResumePanel();
-            else if (!PausePanel.activeSelf) PauseGame();
+            // Ayarlar acikken ESC onu kapatir (kaydedilmemis degisiklikler geri alinir, KAPAT dugmesi gibi) -
+            // eskiden ESC ayarlarda hicbir sey yapmiyordu. Oyun bittiyse ESC duraklatma panelini acmaz;
+            // duraklatilmissa tekrar basinca oyuna doner.
+            if (SettingsPanel.activeSelf) AyarlariKapat();
+            else if (!oyunBittiMi)
+            {
+                if (PausePanel.activeSelf) ResumePanel();
+                else PauseGame();
+            }
         }
     }
 
-    void BombaAt()
+    float tekerBekleme;
+
+    int SeciliSilah()
     {
-        GameObject obje = Instantiate(Granate, GranateFirePoint.transform.position, GranateFirePoint.transform.rotation);
+        for (int i = 0; i < Weapons.Length; i++)
+        {
+            SilahTemel silah = Weapons[i].GetComponent<SilahTemel>();
+            if (silah != null && silah.silahAktif) return i;
+        }
+        return 0;
+    }
 
-        // Kamera yonune, yukari dogru bir aci ekliyoruz (vektor toplama).
-        Vector3 Acı = (benimCam.transform.forward + Vector3.up * Mathf.Tan(granateYukariAcisi * Mathf.Deg2Rad)).normalized;
-
-        Rigidbody rb = obje.GetComponent<Rigidbody>();
-
-        // Prefab'ta Is Kinematic acik kalmis olsa bile firlatilan bomba fizige tepki versin.
-        rb.isKinematic = false;
-        rb.AddForce(Acı * granateFirlatmaKuvveti, ForceMode.Impulse);
-
-        GranadeCounter.text = Kaynaklar.Ekle(Kaynaklar.Bomba, -1).ToString();
+    void AyarlariKapat()
+    {
+        if (TryGetComponent(out SettingsManager ayar)) ayar.RevertToSaved();
+        CloseSettings();
     }
 
     // Weapons dizisinin sirasi: 0=Keles(Ak47), 1=Pompali, 2=Magnum, 3=Sniper.
@@ -173,7 +237,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Kutudan cikan mermiyi, o an hangi silah elde olursa olsun DOGRU silahin
-    // kendi sayacina ekler.
+    // kendi sayacina ekler (yedek ust sinirina kadar).
     public void MermiEkle(string silahTuru, int mermiSayisi)
     {
         int index;
@@ -188,7 +252,49 @@ public class GameManager : MonoBehaviour
         if (index >= Weapons.Length) return;
 
         SilahTemel silah = Weapons[index].GetComponent<SilahTemel>();
-        if (silah != null) silah.MermiEkle(mermiSayisi);
+        if (silah != null) silah.MermiEkle(mermiSayisi, AzamiMermi(index));
+    }
+
+    int AzamiMermi(int index)
+    {
+        return azamiMermi != null && index < azamiMermi.Length && azamiMermi[index] > 0 ? azamiMermi[index] : int.MaxValue;
+    }
+
+    // Dogan mermi kutusunun icerigi: hangi silah (0 Keles, 1 Pompali, 2 Magnum, 3 Sniper) ve kac mermi.
+    // Miktar asamadan (StageData.kutuMermi). Silah, oyuncunun yedegine gore agirlikli secilir: agirlik = 0.15 + eksik^2
+    // (eksik = 1 - yedek / azami): yedegi bos silah, yarisi dolu silahtan ~3 kat, dolu silahtan ~8 kat olasi.
+    // Eskiden tamamen rastgeleydi, mermisi biten silahin kutusu gelmeyebiliyordu.
+    public void MermiKutusuIcerigi(out int silahIndeksi, out int adet)
+    {
+        int[] varsayilan = { 60, 6, 15, 5 };
+        float[] agirlik = new float[4];
+        float toplam = 0f;
+        for (int i = 0; i < 4; i++)
+        {
+            float eksik = 0f;
+            SilahTemel silah = i < Weapons.Length && Weapons[i] != null ? Weapons[i].GetComponent<SilahTemel>() : null;
+            int azami = AzamiMermi(i);
+            if (silah != null && azami < int.MaxValue) eksik = Mathf.Clamp01(1f - (float)silah.YedekMermi / azami);
+            agirlik[i] = 0.15f + eksik * eksik;
+            toplam += agirlik[i];
+        }
+        silahIndeksi = 3;
+        float r = Random.value * toplam;
+        for (int i = 0; i < 4; i++)
+        {
+            r -= agirlik[i];
+            if (r <= 0f) { silahIndeksi = i; break; }
+        }
+        int[] tablo = currentStage != null && currentStage.kutuMermi != null && currentStage.kutuMermi.Length == 4 ? currentStage.kutuMermi : varsayilan;
+        adet = Mathf.Max(1, tablo[silahIndeksi]);
+    }
+
+    // Y: saglik kiti. Asamanin iyilestirme orani kadar doldurur (eskiden rastgele %9-30). Kit yoksa ya da cubuk doluysa false.
+    public bool SaglikKitiKullan()
+    {
+        if (Kaynaklar.Al(Kaynaklar.Saglik) <= 0 || AttackHeal >= 1f) return false;
+        HealHealtBar(currentStage != null ? currentStage.saglikKitiOrani : 0.25f);
+        return true;
     }
 
     void LoadStage(int index, float bekleme)
@@ -197,8 +303,10 @@ public class GameManager : MonoBehaviour
         currentStage = stage;
 
         Enemys = stage.enemyPrefabs;
-        enemyNumber = stage.totalEnemyCount;
-        enemyOutTime = stage.spawnInterval;
+        DogumSirasiniKur(stage);
+        enemyNumber = dogumSirasi.Count > 0 ? dogumSirasi.Count : stage.totalEnemyCount;
+        dalgaToplam = enemyNumber;
+        enemyOutTime = stage.spawnInterval * Mathf.Max(0.1f, dogumAralikCarpani);
         enemiesPerSpawn = Mathf.Max(1, stage.enemiesPerSpawn);
 
         HealthBox.HealtBoxTime = stage.healBoxInterval;
@@ -221,10 +329,72 @@ public class GameManager : MonoBehaviour
         // Hasarin asamalar arasi tasinmasini istersen bu iki satiri sil.
         HealtBar.fillAmount = 1f;
         AttackHeal = 1f;
+        AlarmGuncelle();
 
         dalgaBaslangic = Time.time + bekleme;
+        sirenBekliyor = true; // zombiler gelmeye baslarken (EnemySpawnTime) calar
         RekoruGuncelle(index + 1);
-        if (hud != null) hud.Duyur("DALGA " + (index + 1), Mathf.Max(2f, bekleme));
+        if (hud != null)
+        {
+            // Asamanin kisa uyarisi (yeni zombi turu vb.) "DALGA X"in altinda kucuk yaziyla. Oyunun ilk duyurusu
+            // gorevi soyler: neyi savundugumuz buyuk, dalga ve uyari altinda.
+            bool uyariVar = !string.IsNullOrEmpty(stage.duyuru);
+            bool gorev = ilkDuyuru && !string.IsNullOrEmpty(gorevMetni);
+            string metin = gorev
+                ? gorevMetni + "\n<size=40%>DALGA " + (index + 1) + (uyariVar ? ": " + stage.duyuru : "") + "</size>"
+                : "DALGA " + (index + 1) + (uyariVar ? "\n<size=40%>" + stage.duyuru + "</size>" : "");
+            hud.Duyur(metin, Mathf.Max(uyariVar ? 3.5f : 2f, bekleme) + (gorev ? 1.5f : 0f));
+            ilkDuyuru = false;
+        }
+    }
+
+    // Dalganin kesin bilesimi (StageData.turler) karistirilmis sirayla; her dogumda bastan alinir. Bos = eski rastgele liste.
+    readonly List<GameObject> dogumSirasi = new List<GameObject>();
+    int siradakiDogum;
+    int dalgaToplam;
+
+    void DogumSirasiniKur(StageData stage)
+    {
+        dogumSirasi.Clear();
+        siradakiDogum = 0;
+        if (stage.turler == null) return;
+
+        var liste = new List<StageData.TurSayisi>();
+        foreach (StageData.TurSayisi t in stage.turler)
+        {
+            if (t == null || t.prefab == null) continue;
+            for (int i = 0; i < t.adet; i++) liste.Add(t);
+        }
+        int n = liste.Count;
+        if (n == 0) return;
+
+        // Fisher-Yates karistirma.
+        for (int i = n - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (liste[i], liste[j]) = (liste[j], liste[i]);
+        }
+        // enErkenOran kisiti: dalganin basina dusen guclu tur, sonlardaki uygun bir zombiyle yer degistirir
+        // (o zombi de kendi kisitina uymali).
+        for (int i = 0; i < n; i++)
+        {
+            if (i >= liste[i].enErkenOran * n) continue;
+            for (int j = n - 1; j > i; j--)
+            {
+                if (liste[j].enErkenOran * n <= i && liste[i].enErkenOran * n <= j)
+                {
+                    (liste[i], liste[j]) = (liste[j], liste[i]);
+                    break;
+                }
+            }
+        }
+        foreach (StageData.TurSayisi t in liste) dogumSirasi.Add(t.prefab);
+    }
+
+    GameObject SiradakiZombi()
+    {
+        if (siradakiDogum < dogumSirasi.Count) return dogumSirasi[siradakiDogum++];
+        return Enemys[Random.Range(0, Enemys.Length)];
     }
 
     void RekoruGuncelle(int dalga)
@@ -239,6 +409,7 @@ public class GameManager : MonoBehaviour
     {
         toplamOldurme++;
         remainingEnemy--;
+        if (canliZombi > 0) canliZombi--;
         if (remainingEnemy > 0)
         {
             EnemyCounter.text = remainingEnemy.ToString();
@@ -251,6 +422,8 @@ public class GameManager : MonoBehaviour
         else
         {
             EnemyCounter.text = "0";
+            SesKutuphanesi kutuphane = SesKutuphanesi.Al();
+            if (kutuphane != null) SesCalar.Cal2B(kutuphane.dalgaTemizlendi, 0.7f);
 
             if (currentStageIndex < Stages.Length - 1)
             {
@@ -272,20 +445,27 @@ public class GameManager : MonoBehaviour
             // Dalga arasi molada spawn yok.
             while (Time.time < dalgaBaslangic) yield return null;
 
+            if (sirenBekliyor)
+            {
+                sirenBekliyor = false;
+                SesKutuphanesi kutuphane = SesKutuphanesi.Al();
+                if (kutuphane != null) SesCalar.Cal2B(kutuphane.dalgaSireni, 0.55f);
+            }
+
             yield return new WaitForSeconds(enemyOutTime);
             if (Time.time < dalgaBaslangic) continue; // beklerken yeni dalga basladiysa
 
             int spawnedThisTick = 0;
-            while (enemyNumber > 0 && spawnedThisTick < enemiesPerSpawn)
+            while (enemyNumber > 0 && spawnedThisTick < enemiesPerSpawn && CanliSiniriUygun())
             {
-                DusmanOlustur(Enemys[Random.Range(0, Enemys.Length)]);
+                DusmanOlustur(SiradakiZombi());
                 enemyNumber--;
                 spawnedThisTick++;
                 dalgadaSpawnlanan++;
             }
 
-            // Normal zombilerin belirli orani ciktiktan sonra boss bir kez gelir.
-            if (bossBekliyor && dalgadaSpawnlanan >= currentStage.totalEnemyCount * currentStage.bossSpawnOrani)
+            // Normal zombilerin belirli orani ciktiktan sonra boss bir kez gelir (oran 1 = son zombiyle birlikte).
+            if (bossBekliyor && dalgadaSpawnlanan >= dalgaToplam * currentStage.bossSpawnOrani)
             {
                 bossBekliyor = false;
                 DusmanOlustur(currentStage.bossPrefab);
@@ -293,21 +473,65 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Asamanin azamiCanli siniri (0 = sinirsiz) doluysa bu turdaki dogum atlanir; sonraki turda tekrar denenir.
+    bool CanliSiniriUygun()
+    {
+        int sinir = currentStage.azamiCanli;
+        if (sinir <= 0) return true;
+        // Sayac bir sebeple kaydiysa (Death cagrilmadan yok olan zombi) dogumlar kalici durmasin: gercek sayiyla dogrula.
+        if (canliZombi >= sinir)
+        {
+            canliZombi = 0;
+            foreach (Dusman d in FindObjectsOfType<Dusman>()) if (!d.OlduMu) canliZombi++;
+        }
+        return canliZombi < sinir;
+    }
+
+    // Kapidan cikan dogma noktalarinda (DogmaNoktasi.azamiBoy) zombinin boyu kontrol edilir: dev zombi kapi
+    // lentosunun icinden gecmesin. Sinirsiz noktalar herkese uygun; hicbiri uymazsa herhangi biri.
+    int UygunDogmaNoktasi(GameObject prefab)
+    {
+        float boy = ZombiBoyu(prefab);
+        uygunNoktalar.Clear();
+        for (int i = 0; i < EnemySpawnPoint.Length; i++)
+        {
+            DogmaNoktasi dn = EnemySpawnPoint[i].GetComponent<DogmaNoktasi>();
+            if (dn == null || dn.azamiBoy <= 0f || boy <= dn.azamiBoy) uygunNoktalar.Add(i);
+        }
+        return uygunNoktalar.Count > 0 ? uygunNoktalar[Random.Range(0, uygunNoktalar.Count)] : Random.Range(0, EnemySpawnPoint.Length);
+    }
+
+    readonly List<int> uygunNoktalar = new List<int>();
+    static readonly Dictionary<GameObject, float> zombiBoylari = new Dictionary<GameObject, float>();
+
+    static float ZombiBoyu(GameObject prefab)
+    {
+        if (zombiBoylari.TryGetValue(prefab, out float boy)) return boy;
+        NavMeshAgent ajan = prefab.GetComponent<NavMeshAgent>();
+        boy = ajan != null ? ajan.height * prefab.transform.localScale.y : 2f;
+        zombiBoylari[prefab] = boy;
+        return boy;
+    }
+
     void DusmanOlustur(GameObject prefab)
     {
-        int EnemySp = Random.Range(0, EnemySpawnPoint.Length);
+        int EnemySp = UygunDogmaNoktasi(prefab);
         int EnemyAt = Random.Range(0, EnemyAttackPoint.Length);
 
         GameObject obje = Instantiate(prefab, EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
         Dusman dusman = obje.GetComponent<Dusman>();
         dusman.DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
+        canliZombi++;
 
         // Asamanin kendi zorlugu x gece bonusu (gece agirligina gore yumusak gecis).
+        // Boss'un cani ve yumruk hasari ayri carpanla ve gece bonusu olmadan: boss dalganin sonunda gelir,
+        // o anki saat yuzunden %15 daha dayanikli olmasin (denge tablosundaki can kesin olsun).
         float gece = gunSistemi != null ? gunSistemi.GeceAgirligi : 0f;
-        dusman.ZorlukAyarla(
-            currentStage.canCarpani * Mathf.Lerp(1f, geceCanCarpani, gece),
-            currentStage.hizCarpani * Mathf.Lerp(1f, geceHizCarpani, gece),
-            currentStage.hasarCarpani);
+        bool boss = prefab == currentStage.bossPrefab;
+        float can = boss ? currentStage.bossCanCarpani : currentStage.canCarpani * Mathf.Lerp(1f, geceCanCarpani, gece);
+        float hiz = boss ? currentStage.hizCarpani : currentStage.hizCarpani * Mathf.Lerp(1f, geceHizCarpani, gece);
+        float hasar = boss ? currentStage.bossHasarCarpani : currentStage.hasarCarpani;
+        dusman.ZorlukAyarla(can, hiz, hasar);
     }
 
     public void HealHealtBar(float healPower)
@@ -315,6 +539,7 @@ public class GameManager : MonoBehaviour
         HealtBar.fillAmount = Mathf.Clamp01(HealtBar.fillAmount + healPower);
         AttackHeal = HealtBar.fillAmount;
         HealthCounter.text = Kaynaklar.Ekle(Kaynaklar.Saglik, -1).ToString();
+        AlarmGuncelle();
     }
 
     public void AttackHealtBar(float dusmanPower)
@@ -327,6 +552,22 @@ public class GameManager : MonoBehaviour
         {
             GameOver();
         }
+        AlarmGuncelle();
+    }
+
+    // Savunma kritik seviyedeyken donguyle calan alarm.
+    void AlarmGuncelle()
+    {
+        bool calsin = !oyunBittiMi && AttackHeal > 0f && AttackHeal < alarmEsigi;
+        if (alarmKaynagi == null)
+        {
+            if (!calsin) return;
+            SesKutuphanesi kutuphane = SesKutuphanesi.Al();
+            alarmKaynagi = SesCalar.DonguKaynagi(gameObject, kutuphane != null ? kutuphane.savunmaAlarmi : null, 0.4f, false);
+            if (alarmKaynagi == null) return;
+        }
+        if (calsin && !alarmKaynagi.isPlaying) alarmKaynagi.Play();
+        else if (!calsin && alarmKaynagi.isPlaying) alarmKaynagi.Stop();
     }
 
     void GameOver()
@@ -368,9 +609,12 @@ public class GameManager : MonoBehaviour
     {
         if (oyunBittiMi) return;
         oyunBittiMi = true;
+        // Oyun kazanildi: TEKRAR OYNA bastan (1. dalga) baslasin - eskiden son dalgadan (boss) devam ediyordu.
+        savedStageIndex = 0;
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        AlarmGuncelle();
         BitisIstatistiginiYaz(WinPanel);
         WinPanel.SetActive(true);
         Time.timeScale = 0;
@@ -379,12 +623,20 @@ public class GameManager : MonoBehaviour
 
     void ResetPlayerResources()
     {
-        PlayerPrefs.SetInt("Taramali_Mermi", 120);
-        PlayerPrefs.SetInt("Pompali_Mermi", 30);
-        PlayerPrefs.SetInt("Magnum_Mermi", 28);
-        PlayerPrefs.SetInt("Sniper_Mermi", 20);
-        Kaynaklar.Ayarla(Kaynaklar.Saglik, 1);
-        Kaynaklar.Ayarla(Kaynaklar.Bomba, 5);
+        // Baslangic mermileri Inspector'dan (baslangicMermi); anahtar silahin SilahAdı'ndan (Start calismadan once de okunur).
+        for (int i = 0; i < 4; i++)
+        {
+            string ad = VarsayilanSilahAdlari[i];
+            if (Weapons != null && i < Weapons.Length && Weapons[i] != null)
+            {
+                SilahTemel silah = Weapons[i].GetComponent<SilahTemel>();
+                if (silah != null && !string.IsNullOrEmpty(silah.SilahAdı)) ad = silah.SilahAdı;
+            }
+            int mermi = baslangicMermi != null && i < baslangicMermi.Length ? baslangicMermi[i] : 0;
+            PlayerPrefs.SetInt(Kaynaklar.MermiAnahtari(ad), Mathf.Max(0, mermi));
+        }
+        Kaynaklar.Ayarla(Kaynaklar.Saglik, Mathf.Max(0, baslangicSaglikKiti));
+        Kaynaklar.Ayarla(Kaynaklar.Bomba, Mathf.Max(0, baslangicBomba));
     }
 
     public void RestartGame()
@@ -395,11 +647,40 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Time.timeScale = 1;
         isGamePaused = false;
+        AudioListener.pause = false;
     }
 
     public void ExitGame()
     {
+#if UNITY_EDITOR
+        // Editorde Application.Quit hicbir sey yapmaz (dugme calismiyor gibi gorunuyordu): Play modundan cikar.
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
         Application.Quit();
+#endif
+    }
+
+    // Duraklatma / oyun sonu panelindeki ANA MENU: oturum ilerlemesi ve kaynaklar sifirlanir, menuden yeni oyun baslar.
+    public void AnaMenuyeDon()
+    {
+        if (!Application.CanStreamedLevelBeLoaded(anaMenuSahnesi))
+        {
+            Debug.LogWarning("Ana menu sahnesi '" + anaMenuSahnesi + "' Build Settings'te yok (Oyun > Menu ve Savunma > Hepsini kur).");
+            return;
+        }
+        if (alarmKaynagi != null) alarmKaynagi.Stop();
+        YeniOyunHazirla();
+        SceneManager.LoadScene(anaMenuSahnesi);
+    }
+
+    // Menuden yeni oyun: 1. asamadan baslar; mermi / can kiti / bomba bir sonraki sahne acilisinda sifirlanir.
+    public static void YeniOyunHazirla()
+    {
+        savedStageIndex = 0;
+        kaynaklarHazirMi = false;
+        isGamePaused = false;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
     }
 
     public void Settings()
@@ -416,6 +697,9 @@ public class GameManager : MonoBehaviour
     void PauseGame()
     {
         Time.timeScale = 0;
+        // Zaman durunca zombi iniltileri, ortam sesleri, muzik calmaya devam ediyordu: hepsi birlikte duraklar.
+        AudioListener.pause = true;
+        if (alarmKaynagi != null) alarmKaynagi.Pause();
         PausePanel.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -425,6 +709,8 @@ public class GameManager : MonoBehaviour
     public void ResumePanel()
     {
         Time.timeScale = 1;
+        AudioListener.pause = false;
+        if (alarmKaynagi != null) alarmKaynagi.UnPause();
         PausePanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;

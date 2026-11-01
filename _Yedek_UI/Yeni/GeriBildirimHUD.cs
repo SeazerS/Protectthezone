@@ -58,18 +58,38 @@ public class GeriBildirimHUD : MonoBehaviour
         hasarFlasi.raycastTarget = false;
         hasarFlasi.color = Color.clear;
 
+        // Savunma noktalarinin ekran isaretleri (simge + uzaklik / ekran disinda yon oku): neyi savundugumuz gorunsun.
+        SavunmaIsaretleri.Kur(kok, font);
+
         isabetIsareti = YeniYazi("IsabetIsareti", kok, font, 36f, Vector2.zero, new Vector2(80f, 80f));
         isabetIsareti.text = "X";
         isabetIsareti.fontStyle = FontStyles.Bold;
         isabetIsareti.color = Color.clear;
 
-        // Ekranin ust ortasina - orta kisim nisangah ve panellerle dolu.
-        duyuru = YeniYazi("Duyuru", ustKatman, font, 72f, Vector2.zero, new Vector2(1200f, 120f));
+        // Beyaz duyuru yazisi gunduz acik gokyuzunun onunde okunmuyordu: arkasinda kenarlari yumusak koyu bir serit,
+        // yaziyla birlikte belirip soner (yazidan once olusturuldu ki arkada cizilsin).
+        RectTransform zrt = YeniObje("DuyuruZemin", ustKatman);
+        zrt.anchorMin = zrt.anchorMax = new Vector2(0.5f, 1f);
+        zrt.pivot = new Vector2(0.5f, 1f);
+        zrt.anchoredPosition = new Vector2(0f, -112f);
+        zrt.sizeDelta = new Vector2(1500f, 196f);
+        duyuruZemin = zrt.gameObject.AddComponent<Image>();
+        duyuruZemin.sprite = SeritSprite();
+        duyuruZemin.raycastTarget = false;
+        duyuruZemin.color = Color.clear;
+
+        // Ekranin ust ortasina - orta kisim nisangah ve panellerle dolu. Iki satir (DALGA X + duyuru) sigsin diye 160 px.
+        duyuru = YeniYazi("Duyuru", ustKatman, font, 72f, Vector2.zero, new Vector2(1400f, 160f));
         RectTransform drt = duyuru.rectTransform;
         drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 1f);
         drt.pivot = new Vector2(0.5f, 1f);
         drt.anchoredPosition = new Vector2(0f, -130f);
         duyuru.characterSpacing = 12f;
+        // uzun gorev metni ("ELEKTRIK KUTULARINI KORU") satir kirip alttaki dalga satiriyla cakisiyordu: kirma yok, sigmazsa kuculur
+        duyuru.enableWordWrapping = false;
+        duyuru.enableAutoSizing = true;
+        duyuru.fontSizeMin = 40f;
+        duyuru.fontSizeMax = 72f;
         duyuru.outlineWidth = 0.18f;
         duyuru.outlineColor = new Color32(0, 0, 0, 190);
         duyuru.color = Color.clear;
@@ -127,6 +147,30 @@ public class GeriBildirimHUD : MonoBehaviour
         dolguResim.raycastTarget = false;
 
         bossKok.SetActive(false);
+    }
+
+    // Ortasi koyu, dort kenari yumusakca seffaflasan serit (duyurunun arka plani).
+    static Sprite serit;
+    static Sprite SeritSprite()
+    {
+        if (serit != null) return serit;
+        const int g = 128, y = 32;
+        Texture2D tex = new Texture2D(g, y, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        for (int j = 0; j < y; j++)
+        {
+            for (int i = 0; i < g; i++)
+            {
+                float ux = Mathf.Abs((i + 0.5f) / g * 2f - 1f);
+                float uy = Mathf.Abs((j + 0.5f) / y * 2f - 1f);
+                float a = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.55f, 1f, ux)) * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.45f, 1f, uy));
+                tex.SetPixel(i, j, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+        serit = Sprite.Create(tex, new Rect(0, 0, g, y), new Vector2(0.5f, 0.5f), 100f);
+        serit.name = "DuyuruSeridi";
+        return serit;
     }
 
     // Kenarlari opak, merkezi seffaf yuvarlak degrade: ekran kenarlari kizarir, ortasi (nisangah) temiz kalir.
@@ -203,7 +247,13 @@ public class GeriBildirimHUD : MonoBehaviour
         duyuru.text = metin;
         duyuruBitis = Time.unscaledTime + sure;
         duyuru.color = Color.white;
+        // tek satirlik duyuruda (boss, en iyi dalga) serit daha ince
+        duyuruZemin.rectTransform.sizeDelta = new Vector2(1500f, metin.Contains("\n") ? 196f : 120f);
+        duyuruZemin.color = new Color(0f, 0f, 0f, ZeminAlfa);
     }
+
+    const float ZeminAlfa = 0.55f;
+    Image duyuruZemin;
 
     void Update()
     {
@@ -232,6 +282,7 @@ public class GeriBildirimHUD : MonoBehaviour
             Color c = duyuru.color;
             c.a = Mathf.Clamp01(kalan / 0.5f); // son yarim saniyede soner
             duyuru.color = c;
+            duyuruZemin.color = new Color(0f, 0f, 0f, ZeminAlfa * c.a);
         }
     }
 

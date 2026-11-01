@@ -1,0 +1,306 @@
+﻿DengeKurulum.cs never writes fire rate, spread, reload, head multiplier, recoil or anything about zombie movement. The current balance is also likely much harder than OKU madde 15 says: madde 15's sim and bot numbers come from before madde 19 and 20. Re-running the sim under the current rules gives a middle player a 16% chance to finish the game, against the 97-98% documented. On their own, the four feel changes move results by about 5 points at most in the sim. The bigger risk is players switching from Keles to Magnum.
+
+Read-only: no files were modified or created. Unity was not run. The sim re-runs were done in memory (`python -I -B`, program fed through stdin).
+
+**Files** (cited below by tag and line)
+- [DK] C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Editor\DengeKurulum.cs
+- [TAB] C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Data\Denge_Tablosu.txt (generated 31.10.2026 03:55)
+- [OKU] C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\OKU.txt (madde 15 is lines 349-390)
+- [SIM] C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\Arac_30_10_denge\sim\denge_sim2.py, plus v6.json, v6b.json, v6_sonuc.txt and v6c_sonuc.txt in the same folder
+- [BOT] C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\Arac_30_10_denge\DengeTest.cs, plus bot_sonuclari\karantina_orta5.txt, sehir_orta1.txt and sehir_orta2.txt
+- Weapon prefabs: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Prefab\Weapons\ (FPS-AK47.prefab, Pompalı.prefab, Magnum.prefab, Sniper.prefab)
+- Scenes: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Scenes\SampleScene.unity [SS] and C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Scenes\KarantinaSokagi.unity [KS]
+- Stage assets: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Data\Stage_1.asset to Stage_5.asset
+- Zombie prefabs: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Prefab\Zombies\
+- Code: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\Silahlar\ (SilahTemel.cs, Pompalı.cs, Magnum.cs, Sniper.cs, Ak47.cs, KameraTepmesi.cs, GeriTepme.cs) and C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Assets\Script\ (Dusman.cs, CiglikliKosucu.cs, BossZombi.cs, GameManager.cs, Yanki\Yanki.cs, Yanki\YankiProtokolu.cs)
+
+**1) Zorluk and how DengeKurulum applies values**
+- **Zorluk:** DK:15 `public const float Zorluk = 1.0f;`. It multiplies only the per-wave canCarpani and hasarCarpani (DK:189 and 191), rounded to 0.01 by Yuvarla (DK:209). It does not touch speed, zombie counts or ammo. OKU:362 gives 0.85 as easy and 1.15 as hard.
+- **Entry points:** the menu "Oyun/Denge/Uygula (asamalar + zombiler + silahlar + sahneler)" (DK:82-91) shows a dialog warning that unsaved changes in the open scene are lost. There is also a batch entry (DK:100-117) and "Sadece tabloyu yaz" (DK:93-98).
+- **Order of work (Uygula, DK:119-129):** ZombiPrefablari, then Asamalari, SilahPrefablari, Sahneleri, TabloyuYaz, then SaveAssets.
+- **Zombie prefabs (DK:138-163):** writes Dusman.heal, dusmanPower and bombaHasari through SerializedObject. For the boss it also writes BossZombi.bossAdi = "CELLAT".
+- **Stage_1..5.asset (DK:165-207):** writes these fields:
+  - turler (prefab, adet, enErkenOran), enemyPrefabs, totalEnemyCount
+  - spawnInterval, enemiesPerSpawn, azamiCanli
+  - canCarpani, hizCarpani, hasarCarpani
+  - bossPrefab, bossSpawnOrani, bossCanCarpani = 1, bossHasarCarpani = 1
+  - asamaAdi, duyuru
+  - healBoxInterval, ammoBoxInterval, granateBoxInterval
+  - kutuMermi[4] = max(1, round(kutu × kutuCarpani)), saglikKitiOrani
+- **Weapon prefabs (DK:211-226, writer SilahYaz DK:237-250):** applies to every SilahTemel prefab under Assets/Prefab/Weapons.
+  - Writes `power` and `sarjorMermi`.
+  - Pompalı `pelletCount` = 6 is hard-coded (DK:242).
+  - Ak47 maxSpread 3, spreadPerShot 0.45 and spreadRecoverySpeed 4 are hard-coded (DK:245-247).
+- **Scenes (DK:252-293):** opens both scenes with OpenSceneMode.Single.
+  - GameManager fields: geceCanCarpani 1.15, geceHizCarpani 1.10, dogumAralikCarpani 1 and 1.
+  - Starting / max ammo: baslangicMermi [150,18,18,10], azamiMermi [300,36,48,25].
+  - Kits and bombs: kit start 1 / max 3, bomb start 3 / max 5.
+  - Wave-transition repair: asamaIyilesmeNormal 0.10, asamaIyilesmeDusukCan 0.20, dusukCanEsigi 0.5.
+  - It then runs SilahYaz on each gm.Weapons[i]. The weapons are prefab instances, so the values land as scene overrides. Finally it calls SaveScene.
+- **Checked as applied:**
+  - The Stage assets match the DK tables.
+  - GameManager values: SS:57662-57673 and KS:43385-43396.
+  - Weapon power overrides:
+    - SS: 468992 (Magnum), 469288 (Pompalı), 469578 (Sniper), 469895 (AK).
+    - KS: 336766, 337006, 337223, 337540 in the same weapon order.
+  - Sniper sarjorMermi 5: SS:469626 and KS:337271.
+- **Not written by DK:** fire interval (dısarıdaAtesSıklıgı), menzil, kafaBolgesi, kafaCarpani, pelletSpreadAngle, Magnum.spreadAngle, Sniper spreads and movement penalties, Ak47 movementSpreadBonus / dagilmaCarpani / minSpread, GeriTepme recoil, reload animations, zombie speeds and hitboxes, CiglikliKosucu and BossZombi parameters, Yankı constants.
+
+**2) Live weapon values** (prefab line numbers; "scene" means a scene override)
+- **Keles (FPS-AK47.prefab)**
+  - Damage: power 20 (5969; scene SS:469895 and KS:337540). Head ×2 in the top 0.35 m (5950-5951).
+  - Rate and magazine: interval 0.10 s (5947), magazine 30 (5959).
+  - Spread (5971-5976): min 0, max 3, +0.45 per shot, recovery 4/s, +2.5 while moving, all × dagilmaCarpani 0.45.
+  - Range: menzil 150.
+  - Ammo: start 150, max 300, box 60 / 69 / 78 / 87 / 96 (waves 1-5).
+- **Pompalı (Pompalı.prefab)**
+  - Damage: 25 per pellet × pelletCount 6 (1455-1456; scene SS:469288 and KS:337006). Head ×2 per pellet.
+  - Rate and magazine: interval 0.60 s (1433), magazine 6 (1445).
+  - Spread: pelletSpreadAngle 3 (1457), drawn by SilahTemel.SapmaliYon (409-414). Yaw and pitch are independent uniform ±3°, so the pattern is a square with corners at 4.24°, mean radial offset 2.296° and RMS 2.449°.
+  - Range: menzil 100.
+  - Ammo: start 18, max 36, box 6 / 7 / 8 / 9 / 10.
+- **Magnum (Magnum.prefab)**
+  - Damage: power 60 (6677; scene SS:468992 and KS:336766). Head ×2.
+  - Rate: interval 0.50 s. This value exists only as a scene override (SS:469056-469057 and KS:336830-336831); the prefab says 0.7 (6655), so editing the prefab has no effect in either map.
+  - Magazine: 6 (6667).
+  - Spread: 2.5° only while moving (6679; Magnum.cs:38-39), 0° when standing still.
+  - Range: menzil 150.
+  - Ammo: start 18, max 48, box 15 / 17 / 20 / 22 / 24.
+- **Sniper (Sniper.prefab)**
+  - Damage: power 160 (1857; scene SS:469578 and KS:337223). Head ×2.
+  - Rate and magazine: interval 1.50 s (1835), magazine 5 (1847; scene SS:469626 and KS:337271).
+  - Spread (1858-1862): unscoped 1.2°, scoped 0.15°, moving +1.8° unscoped and +0.9° scoped.
+  - Range: menzil 250.
+  - Ammo: start 10, max 25, box 5 / 6 / 6 / 7 / 8.
+- **Reload times:** not stored in any data file. The sim uses constants of 1.93, 2.83, 2.75 and 4.65 s ([SIM]:11-14). Where these were measured is not documented.
+- **Ammo boxes:**
+  - Box interval is 12 / 11 / 10 / 9 / 8 s by wave.
+  - Which weapon a box refills is chosen by weight 0.15 + (1 − reserve/max)² (GameManager.cs:262-285).
+  - Damage per box in wave 1: Keles 1200, Pompalı 900 (all 6 pellets on target), Magnum 900, Sniper 800. In wave 5: 1920, 1500, 1440 and 1280.
+- **Sustained DPS** (perfect hits, sim reload times):
+
+| Weapon | Burst DPS | Sustained DPS |
+|---|---|---|
+| Keles | 200 | 121.7 |
+| Pompalı (6/6 pellets) | 250 | 140 |
+| Magnum | 120 | 62.6 |
+| Sniper | 106.7 | 65.8 |
+
+- **Recoil (GeriTepme):** the prefabs hold the code defaults and the scenes do not override them. Vertical kick / auto-recovery share: Keles 0.8 / 0.65, Pompalı 3 / 0.8, Magnum 2.5 / 0.85, Sniper 2 / 0.85.
+  - KameraTepmesi is not in either scene. It is added at runtime with defaults: kick applied over 0.07 s, recovery starting 0.11 s after the shot with a 0.16 s time constant.
+  - The kick moves the real aim (FirstPersonController.cs:171-172).
+  - Computed aim offset at the next allowed shot if the player does not pull down: Magnum 0.56° (0.29 m at 30 m), Pompalı 0.71°, Sniper 0.30°.
+
+**3) Zombies (prefab values = DK:25-34)**
+- **Health and damage to the defence bar:**
+
+| Zombie | HP | Bar damage per hit | Notes |
+|---|---|---|---|
+| Izci | 80 | 6% | |
+| Kadin | 100 | 8% | |
+| Polis | 120 | 8% | |
+| Asker | 160 | 10% | |
+| Parazit | 300 | 12% | not in the first 20% of a wave |
+| Dev | 1500 | 25% | bomb deals 800; not in the first 40% of a wave |
+| Boss (CELLAT) | 3000 | 5% per punch, every 1.6 s | bomb deals 1000 |
+
+- **Leak rule:** a normal zombie hits the bar once when it arrives, then dies (Dusman.cs:312-318). The boss keeps punching.
+- **Hitbox:** a single CharacterController capsule per zombie. World radius / height:
+  - Izci 0.32 / 2.18
+  - Kadin 0.30 / 2.52
+  - Polis 0.372 / 2.62
+  - Asker 0.444 / 2.53
+  - Parazit 0.494 / 2.73
+  - Dev 0.95 / 3.93
+  - Boss 0.60 / 2.60
+
+  The head zone is the top 0.35 m.
+- **Speed** = NavMeshAgent speed × random factor × wave multiplier × 1.10 at night:
+  - Izci 1.5, runs at ×2.5 after HP drops below 60%; invulnerable during the scream, up to 4 s.
+  - Kadin 2.0. Polis 1.5. Asker 1.5.
+  - Parazit 1.5 × random 2-3.
+  - Dev 1.3 × random 1-1.2.
+  - Boss 1.3 × random 0.95-1.05; ×2 after its scream at <50% HP; stands still for 2.8 s on entry.
+- **Bot walk times (Karantina, paths 128-148 m):** Izci, Polis and Asker 80-84 s, Kadin 63-65 s, Parazit 35-37 s, Dev about 90 s.
+
+**4) Waves (DK:57-74, TAB:26-65)**
+
+| Wave | Zombies | Spawn | Max alive | HP / speed / damage ×| Total HP | Kit | Bomb box | Bar lost after N leaks |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 12: 6 Izci, 4 Polis, 2 Asker | 1 per 5.0 s | 10 | 1.00 / 1.00 / 1.00 | 1280 | every 22 s, 15% | 24 s | 14 |
+| 2 | 18: 5 / 5 / 5 / 3 | 1 per 4.4 s | 12 | 1.08 / 1.03 / 1.08 | 2138 | 22 s, 15% | 22 s | 12 |
+| 3 | 22: + 2 Parazit | 2 per 6.0 s | 14 | 1.15 / 1.06 / 1.15 | 3266 | 20 s, 18% | 20 s | 11 |
+| 4 | 28: + 4 Parazit, 2 Dev | 2 per 4.8 s | 16 | 1.22 / 1.09 / 1.22 | 8198 | 18 s, 18% | 16 s | 9 |
+| 5 | 29 + Boss with the last zombie | 2 per 4.2 s | 18 | 1.30 / 1.12 / 1.30 | 13790 | 14 s, 20% | 12 s | 8 |
+
+- Between waves the bar gets +10%, or +20% if it is below 50%. On a retry the bar starts full and resources reset to the starting values.
+- My estimate: firing Keles continuously with perfect hits, each wave's total HP takes 10.5 / 17.6 / 26.8 / 67.4 / 113.3 s. In wave 5 that is about 63 s of spawning plus about 80 s of walking.
+
+**5) Intended kill design**
+- **Stated intent:**
+  - "Standard zombie" is 100 HP against Keles damage 20 (OKU:363).
+  - The DK:315 notes say:
+    - Keles: "10 atis/sn, kafa x2".
+    - Pompalı: "6 sacma x 25 = 150 (yakinda)".
+    - Magnum: "2 atis / kafadan 1".
+    - Sniper: "siradan zombi tek atis".
+  - Dev: "tek bombada ölmesin… iki bomba + biraz ateş" (DK:30).
+  - TAB:17-62 lists Keles bullets per zombie.
+  - No explicit time-to-kill targets in seconds exist in DK, TAB or OKU.
+- **Computed shots to kill (body / head), day HP; night is ×1.15 HP:**
+  - **Izci (80-104):** Magnum 2 / 1 in all waves, day and night. Sniper 1. Pompalı one-shot needs 4 pellets in waves 1-4, 5 pellets in wave 5 or at night from wave 3.
+  - **Kadin (108-130):** Magnum 2 / 1 only in waves 2-3 by day, otherwise 3 / 2. Sniper 1. Pompalı needs 5 pellets, 6 in wave 5.
+  - **Polis (120-156):** Magnum 2 / 1 only in wave 1 by day, otherwise 3 / 2. Sniper 1, but 2 at night in waves 4-5. Pompalı needs 5-6 pellets; in wave 5 it needs a head pellet or 2 shots.
+  - **Asker (160-208):** Magnum 3-4 / 2. Sniper 1 only in wave 1 by day, otherwise 2 / 1. Pompalı needs 2 shots, or a head pellet: at least 1 in wave 1, at least 3 in wave 5.
+  - **Parazit (345-390):** Keles 18-20, Magnum 6-7 / 3-4, Sniper 3 / 2, Pompalı 3 shots.
+  - **Dev (1830 / 1950):** Keles 92 / 98, Magnum 31 / 33, Sniper 12 / 13, Pompalı 13 shots. After two bombs it has 230 / 350 HP left.
+  - **Boss (3000):** Keles 150, Magnum 50, Sniper 19, Pompalı 20 shots.
+- **Where the design notes break with wave scaling:**
+  - Magnum "2 shots" holds only up to 120 HP.
+  - Sniper "one shot" fails for Asker from wave 2.
+  - Pompalı's 150 one-shot never kills an Asker and fails on Polis in wave 5.
+- **Shotgun one-shot chance with the current random pattern** (aim centred, geometry only):
+
+| Target (pellets needed) | 5 m | 8 m | 10 m | 12 m | 15 m | 20 m |
+|---|---|---|---|---|---|---|
+| Izci waves 1-4 (4) | 100% | 85% | 57% | 36% | 19% | 7% |
+| Polis wave 1 (5) | 100% | 86% | 44% | 22% | – | – |
+| Kadin wave 2 (5) | 100% | 45% | 19% | – | – | – |
+
+- **Range at which all 6 pellets fit inside the capsule width:** Izci 6.1 m, Kadin 5.7, Polis 7.1, Asker 8.5, Parazit 9.4, Boss 11.4, Dev 18.1 m.
+
+**6) Verification method (OKU madde 15) and its numbers**
+- **The sim ([SIM]):**
+  - **Engine:** one-dimensional Monte Carlo in 0.25 s steps.
+  - **Hit model:** chance to hit within 15 m is 0.50 (Keles), 0.62 (Magnum), 0.80 (Sniper). Head chance is 0.12 / 0.10 / 0.20 / 0.35. Effective range is 70 / 22 / 50 / 150 m.
+  - **Shotgun:** pellets hit independently with p = max(0.08, min(1, 1.15 − d/22)).
+  - **Player types** (zayıf / orta / iyi): accuracy 0.8 / 1.0 / 1.2, efficiency 0.60 / 0.72 / 0.85.
+  - **AI weapon choice:** Pompalı under 12 m; Sniper if the target has over 250 HP and is over 25 m away; otherwise Keles, then Magnum, then Sniper.
+  - **Retries:** at most 3 attempts per wave.
+  - **Results (v6 / v6b, Karantina):** middle player passes wave 5 first try 75% / 63% and finishes the game 97% / 98%. Weak player finishes 49% / 44%, good player 100%.
+- **The bot ([BOT]):**
+  - **What it uses:** the real weapons in Play mode.
+  - **Aim:** comes from the same hit model and is forced before every shot by Bak() (lines 319-328 and 462-472), so camera recoil does not affect it.
+  - **Fire rate:** it respects the real fire interval and fires Keles in bursts of 6.
+  - **Karantina, middle player (karantina_orta5.txt):**
+
+| Wave | Leaks | Lowest bar | Result |
+|---|---|---|---|
+| 1 | 0 | 1.00 | passed |
+| 2 | 1 | 0.89 | passed |
+| 3 | 7 | 0.45 | passed |
+| 4 | 13 | 0.38 | passed |
+| 5 | 13 | 0.10, then 0 | lost (boss arrived 107 s into the wave) |
+
+  - **Şehir:** both runs lost in wave 4, but they used the old Şehir layout and a spawn multiplier of 0.85.
+- **These numbers are stale.** They assumed kits healing 25-35%, a full bar every wave, and the Dev dying to one bomb. Later changes:
+  - OKU madde 19: kits 15-20% and partial bar refill.
+  - Madde 20: Dev bomb damage 800.
+  - Madde 16: Şehir rebuilt.
+  - Madde 22-24: the echo deals 35%, one echo at a time.
+  - Later bot notes: the weak bot lost wave 4 (OKU:521). With the echo at 45% it cleared waves 1-4 and lost wave 5, after which the echo was cut to 35% (OKU:560-561).
+  - I found no sim run after these changes.
+- **My in-memory re-run** (Karantina only, echo not modelled):
+  - **Check:** it first reproduced v6b exactly (44 / 98 / 100%).
+  - **Rules patched to current:** kits 15-20%, bar carry-over of +10/+20%, full bar on retry, Dev bomb 800.
+  - **Completion** (n=300): weak 0%, middle 16%, good 58%.
+  - **First-try pass:**
+
+| Wave | Weak | Middle | Good |
+|---|---|---|---|
+| 4 | 2% | 68% | 98% |
+| 5 | 0% | 0% | 1% |
+
+  - **Which change drives it** (middle player, n=200; starting from 98% under the v6b rules):
+
+| Changed alone | Completion |
+|---|---|
+| Kits only | 86% |
+| Bar carry-over only | 98% |
+| Dev 800 bomb only | 56% |
+| All three together | 16% |
+
+**7) Fields a feel change must not alter**
+- **Managed by DK.** These are overwritten every time Oyun > Denge > Uygula runs, so change them only in DK's tables:
+  - power 20 / 25 / 60 / 160
+  - sarjorMermi 30 / 6 / 6 / 5
+  - pelletCount 6 (hard-coded at DK:242)
+  - Ak47 spread values at DK:245-247
+  - Dusman heal, dusmanPower, bombaHasari
+  - all StageData fields
+  - GameManager ammo, kit, bomb, night and repair fields
+- **Assumed by the balance but not managed by DK.** Uygula will not restore these if they change:
+  - fire intervals 0.10 / 0.60 / 0.50 / 1.50
+  - reload animation durations and the `atesEdebilirMi` gating
+  - kafaCarpani 2 and kafaBolgesi 0.35
+  - menzil
+  - pelletSpreadAngle 3 and its square shape
+  - Magnum spreadAngle 2.5
+  - Sniper spreads 1.2 / 0.15 / 1.8 / 0.9
+  - Ak47 movementSpreadBonus 2.5 and dagilmaCarpani 0.45
+  - GeriTepme kick / recovery and KameraTepmesi recovery (neither the sim nor the bot measures these)
+  - zombie capsules, speeds and random factors, kosmaHizCarpani 2.5 / 2, scream thresholds 0.6 / 0.5
+- **Code traps:**
+  - **Shared spread function.** SapmaliYon (SilahTemel.cs:409-414) is used by all four weapons. A fixed shotgun pattern must live in Pompalı.AtesEt (62-81), or every weapon's spread changes.
+  - **Damage path.** Extra damage must go through Dusman.EnemyHeal (226-238) so it respects scream invulnerability (`zararGormezMi`) and fires CanDegisti. That event drives the Izci scream, the boss health bar and rage, and the boss flinch at 350 accumulated damage.
+  - **Speed restore — functions that break it:**
+    - ApplyHiz (132-141) also sets the animator speed.
+    - Update re-rolls the speed if it drops below 0.1 (155-158). That cancels the Izci and boss run multipliers and re-randomises the Parazit.
+    - DisaridanHizUygula (240-243) sets base speed × factor, which throws away the per-zombie random factor.
+    - ZorlukAyarla (203-222) permanently scales speed and HP.
+  - **Speed restore — what a stagger must do instead:** save and restore NavMeshAgent.speed, or use isStopped.
+  - **Stopped states.** A stagger must not un-stop zombies that are hitting the bar or the boss during its 2.8 s entry (BossZombi.cs:92-99).
+  - **The echo.** It replays each trigger pull at 35% (×1.5 within 7 m) using the recorded power, pelletCount and menzil (YankiProtokolu.cs:31, 33, 162-170). It has its own pellet falloff (Yanki.cs:570-571) and will not copy stagger, knockback, penetration or a new pattern unless that is added.
+
+**8) Impact estimates**
+Sim results are relative to the current-rules baseline (middle 16%, good 58%, weak 0% in every variant). The standard error of a difference is about ±3 points for the middle player and ±4 for the good player. In the sim Keles fires about 80% of shots (middle player, per game: Keles 938, Pompalı 101, Magnum 84, Sniper 13), so changes to the other three weapons are diluted.
+
+| Variant | Middle completion | Good completion |
+|---|---|---|
+| Baseline | 16% | 58% |
+| (a) fixed pellet pattern | 16% | 58% |
+| (b) stagger, full stop | 21% | 61% |
+| (b) stagger, half speed | 16% | 62% |
+| (c) penetration, always lined up | 16% | 61% |
+| (c) penetration, lined up 35% of the time | 14% | 65% |
+| (d) knockback, all zombies | 22% | 55% |
+| (d) knockback, not Dev or boss | 20% | 57% |
+| All four at full strength | 27% | 59% |
+| Magnum preferred over Keles | 8% | 44% |
+| Magnum preferred + stagger | 10% | 43% |
+
+- **(a) Fixed shotgun pattern, same average spread.**
+  - **Average:** pellets on target stay the same as long as the horizontal spread stays uniform within ±3°. What disappears is the luck, so the kill chance becomes a step in range.
+  - **Example, perfect aim, horizontal offsets ±0.5 / ±1.5 / ±2.5°:** an Izci in waves 1-4 is one-shot 100% out to 12.2 m. Today that is 57% at 10 m and 36% at 12 m. Beyond 12.2 m it gets 2 pellets, so no kill.
+  - **A ring at the same 2.296° mean radius** keeps 4 pellets on an Izci out to about 16 m.
+  - **Result:** "same average spread" can still stretch reliable one-shot range by 4-8 m.
+  - **Sim:** no change, because it uses the same mean.
+- **(b) 0.25 s stagger on Pompalı / Magnum / Sniper hits.**
+  - **Time lost per zombie:**
+    - Normal zombies: 0-0.75 s out of a 63-90 s walk, under 1.2%.
+    - Parazit in wave 5: up to 1.5 s (Magnum) out of about 35 s.
+    - Dev in wave 5: about 1.25 s after two bombs, about 8 s if killed with the Magnum alone.
+    - Boss: about 12 s with the Magnum, about 5 s with the shotgun or sniper.
+  - **Maximum slow under continuous fire:** Magnum 50%, Pompalı 42%, Sniper 17%.
+  - **No effect on zombies already hitting the bar.**
+  - **Sim:** at most +5 points. The real risk is the speed-restore bugs listed in section 7.
+- **(c) Sniper penetrating 2 extra zombies at 60%** (96 body, 192 head).
+  - **Body kills:** one-shots Izci only in waves 1-3 by day (92 HP or less) and at night in wave 1.
+  - **Scream trap:** in waves 4-5 an Izci survives with 1.6 or 8 HP and triggers its scream: invulnerable, then ×2.5 run. That can make things worse.
+  - **Head kills:** the 192 head damage kills Kadin and Polis in every wave, and Asker in waves 1-3.
+  - **Ceiling:** up to 2.2× damage per round. A full reserve of 25 rounds could add up to 4800 damage, about 17% of the 28,672 total HP across waves 1-5.
+  - **Sim:** about 1.4 extra hits and 0.49 extra kills per game. That is small only because the sim AI fires about 5-18 sniper rounds per game.
+- **(d) 0.5 m knockback per shotgun hit.**
+  - **Time lost per hit:** about 0.27-0.33 s for walkers, 0.09-0.17 s for Parazit, 0.26-0.35 s for the Dev.
+  - **Approach cut under continuous fire:** 45-56% for walkers, 34-42% for Kadin, 48-60% for Dev and boss, 15-28% for Parazit.
+  - **Total push before death:** normal zombies 0.5 m or less, Parazit about 1.5 m, Dev in wave 5 about 6 m (about 4 s), boss about 9.5 m (about 6.5 s, about 3.3 s when enraged).
+  - **Limits:**
+    - It cannot stop a hit inside the generator trigger: Hedefte (Dusman.cs:271-296) hits after 3 s from wherever the zombie stands.
+    - A pushed boss keeps punching from a distance, because SaldiriVurusu has no range check.
+- **Behaviour shift is the real risk.** If the new feel makes players reach for the Magnum before the Keles, the sim's completion halves. The Magnum's sustained DPS (62.6) and 48-round cap cannot replace the Keles (121.7 DPS, 300 rounds).
+
+**9) Not found / caveats**
+- No time-to-kill targets in seconds and no documented source for the reload times.
+- No sim or bot run after madde 19-24 exists in the project. My re-run is model-only: echo not modelled, Karantina only, and the sim's Şehir parameters predate madde 16.
+- Sniper zoom: Sniper.cs:61 sets the camera sensorSize to (36,90). FirstPersonController.cs:161-163 applies RotationSpeed × mouse sensitivity with no zoom scaling. Neither the sim nor the bot models this.
+- DK values can only be applied through the menu while Unity is open, and that dialog discards unsaved changes in the open scene.
