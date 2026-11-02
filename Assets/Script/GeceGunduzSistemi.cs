@@ -42,6 +42,8 @@ public class GeceGunduzSistemi : MonoBehaviour
     public LightShadows golgeTipi = LightShadows.Soft;
     [Range(0f, 1f)] public float gunduzGolgeGucu = 1f;
     [Range(0f, 1f)] public float geceGolgeGucu = 0.35f;
+    [Tooltip("Ay isigi golge atsin mi. Kapali: gece golge haritasi hic cizilmez (olculdu: fark gorunmuyor, bazi acilarda kare 4-5 ms kisaliyor).")]
+    public bool geceGolgesi = false;
     [Tooltip("Gunes/ay ufka bu aciya (derece) kadar yaklasinca isik ve golge yumusakca sifira iner.")]
     public float ufukSonumAcisi = 10f;
 
@@ -81,6 +83,17 @@ public class GeceGunduzSistemi : MonoBehaviour
 
     private float bulutRotasyonu;
     private float sonGIAgirligi = -1f;
+
+    // giriş sahnesi gece oynuyor, bitince eski saate dönülüyor
+    public float Saat
+    {
+        get => mevcutSaat;
+        set
+        {
+            mevcutSaat = Mathf.Repeat(value, 24f);
+            HerSeyiGuncelle();
+        }
+    }
 
     // 0 gündüz, 1 gece
     public float GeceAgirligi { get; private set; }
@@ -180,7 +193,9 @@ public class GeceGunduzSistemi : MonoBehaviour
 
         gunes.intensity = yogunluk;
         gunes.shadowStrength = golgeGucu;
-        gunes.shadows = (yogunluk > 0.002f && golgeGucu > 0.01f) ? golgeTipi : LightShadows.None;
+        // gece ay gölgesi görünmüyor ama 4 katmanlı gölge haritası her karede çiziliyordu
+        bool golge = yogunluk > 0.002f && golgeGucu > 0.01f && (gunduzMu || geceGolgesi);
+        gunes.shadows = golge ? golgeTipi : LightShadows.None;
     }
 
     void AmbientFogGuncelle(float gunduzAgirligi)

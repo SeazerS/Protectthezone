@@ -106,6 +106,8 @@ public class Magnum : SilahTemel
 
     public void SarjorSoundForMagnum()
     {
+        // kilit burada açılıyor: mermiler de burada dolsun, yoksa erken ateş şarjörü yutuyordu
+        SarjorDoldurupYazdırma("MermiVar");
         atesEdebilirMi = true;
         if (silahAktif && !MermiKovanSesi.isPlaying)
         {

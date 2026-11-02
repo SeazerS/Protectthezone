@@ -48,6 +48,12 @@ public class SettingsManager : MonoBehaviour
         savedFullscreen = PlayerPrefs.GetInt("TamEkran", DEFAULT_FULLSCREEN ? 1 : 0) == 1;
         savedKalite = Mathf.Clamp(PlayerPrefs.GetInt("GrafikKalitesi", varsayilanKalite), 0, QualitySettings.names.Length - 1);
 
+        // sahnedeki kaydırıcı 0-1'di: varsayılan 1 en uçtaydı, artırılamıyordu; 0'da kamera dönmüyordu
+        if (sensitivitySlider != null)
+        {
+            sensitivitySlider.minValue = 0.2f;
+            sensitivitySlider.maxValue = 2.5f;
+        }
         DurbunSatiriKur();
         KaliteSatiriDuzenle();
         UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
@@ -160,7 +166,7 @@ public class SettingsManager : MonoBehaviour
     void ApplyMaster(float value) { if (audioMixer != null) audioMixer.SetFloat("MasterVolume", LinearToDecibel(value)); }
     void ApplyMusic(float value) { if (audioMixer != null) audioMixer.SetFloat("MusicVolume", LinearToDecibel(value)); }
     void ApplySfx(float value) { if (audioMixer != null) audioMixer.SetFloat("SFXVolume", LinearToDecibel(value)); }
-    void ApplySensitivity(float value) => mouseSensitivity = value;
+    void ApplySensitivity(float value) => mouseSensitivity = Mathf.Max(0.2f, value);
     void ApplyFullscreen(bool value) => Screen.fullScreen = value;
 
     public void KaliteOnceki() => KaliteUygula(kalite - 1);

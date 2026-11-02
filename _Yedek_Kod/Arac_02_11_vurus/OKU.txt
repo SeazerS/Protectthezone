@@ -1,0 +1,8 @@
+Ikinci zombi vurusu + yanki renk aciklamalari (02.11.2026, _Yedek_Kod\OKU.txt madde 33). Hepsi sadece proje KOPYASINDA, ses kapali.
+
+editor\VurusKesif.cs     saldiri kliplerini zombilere uygular, el / kalca / ayak olcer (csv), yandan kare kare ceker.
+   -executeMethod VurusKesif.Run -vkOut <klasor> [-vkKlip "yol;yol"] [-vkAralik 0.15]
+editor\VurusOyunTest.cs  gercek dalgada hangi zombi hangi vurusla vurdu, darbe ani, olay mi yedek sure mi. PlayerPrefs'i saklar / geri yazar.
+   -executeMethod VurusOyunTest.Run -voOut <klasor> -voSahne <sahne> [-voSure 170] [-voKamera x,y,z -voBak x,y,z]
+editor\RekorTest.cs      (madde 32 araci) + YankiSayfasi: Nasil Oynanir > Yanki Protokolu sayfasini ceker.
+goruntu\pence_*         pence saldirisi (0.15 sn aralik); oyun_k_m = oyun ici; gv_s = Sehir girisinin sonu; yanki_sayfasi = yeni menu sayfasi.

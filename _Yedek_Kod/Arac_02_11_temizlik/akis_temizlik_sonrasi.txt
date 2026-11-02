@@ -1,0 +1,367 @@
+[k0 t0,0 baslangic] PlayerPrefs (once): Toplam_Oldurme=-, Toplam_Zafer=-, Rekor_KarantinaSokagi_Dalga=1, Rekor_KarantinaSokagi_Sure=-, Rekor_KarantinaSokagi_Zafer=-, Rekor_SampleScene_Dalga=1, Rekor_SampleScene_Sure=-, Rekor_SampleScene_Zafer=-, YankiAnlatimi=-
+[k5 t0,1 baslangic] menu: timeScale 1 paused False AudioListener.pause False Dusman.Hepsi 0 DontDestroy 1 yazi ''
+[k100 t3,3 baslangic] kart dugmesi: Kart_Karantina
+[k120 t4,0 baslangic] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k180 t6,0 baslangic] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k240 t8,0 baslangic] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k300 t10,0 baslangic] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k360 t12,0 baslangic] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k400 t13,3 baslangic] async yukleme 300 karede bitmedi -> SceneManager.LoadScene
+[k401 t13,3 K-giris] >>> ADIM K-giris
+[k641 t21,3 K-giris] giris atlandi z=8,0
+[k652 t21,7 K-giris] devir: giris suresi 8,4
+[k697 t23,2 K-giris] devir+1.5sn: timeScale 1 paused False Oynuyor False dalga 1
+[k697 t23,2 K-giris]   giristen kalan kok nesneler: GirisArayuzu, GirisSahnesi
+[k697 t23,2 K-giris]   saat 8,30 (girisin sakladigi 8,00)
+[k697 t23,2 K-giris]   gorunur silah 1, secili 0
+[k697 t23,2 K-dalga12] >>> ADIM K-dalga12
+[k698 t23,2 K-dalga12] oyun hazir: sahne KarantinaSokagi dalga 1 mermi 120/12/12/5 kit 1 bomba 3 bar 1,00 Dusman.Hepsi 0 yanki 0 DontDestroy 1 [[Debug Updater]]
+[k698 t23,2 K-dalga12] == DALGA 1 basladi: toplam 12 boss False bar 1,00 yanki 
+[k862 t28,7 K-dalga12] bomba atildi (3 -> 3)
+[k1060 t35,3 K-dalga12] mermi kutusu alindi
+[k1423 t47,4 K-dalga12] mermi kutusu alindi
+[k1463 t48,7 K-dalga12] bomba atildi (2 -> 2)
+[k1544 t51,4 K-dalga12] mermi kutusu alindi
+[k1665 t55,5 K-dalga12] bomba kutusu: 1 -> 2 (SpawnGranate(Clone))
+[k1786 t59,5 K-dalga12] mermi kutusu alindi
+[k1907 t63,5 K-dalga12] mermi kutusu alindi
+[k2027 t67,5 K-dalga12] mermi kutusu alindi
+[k2064 t68,8 K-dalga12] bomba atildi (2 -> 2)
+[k2148 t71,6 K-dalga12] mermi kutusu alindi
+[k2269 t75,6 K-dalga12] mermi kutusu alindi
+[k2390 t79,6 K-dalga12] mermi kutusu alindi
+[k2511 t83,7 K-dalga12] mermi kutusu alindi
+[k2632 t87,7 K-dalga12] mermi kutusu alindi
+[k2665 t88,8 K-dalga12] bomba atildi (1 -> 1)
+[k2753 t91,7 K-dalga12] mermi kutusu alindi
+[k2874 t95,8 K-dalga12] mermi kutusu alindi
+[k2995 t99,8 K-dalga12] mermi kutusu alindi
+[k3116 t103,8 K-dalga12] mermi kutusu alindi
+[k3237 t107,9 K-dalga12] mermi kutusu alindi
+[k3358 t111,9 K-dalga12] mermi kutusu alindi
+[k3479 t115,9 K-dalga12] mermi kutusu alindi
+[k3600 t120,0 K-dalga12] mermi kutusu alindi
+[k3721 t124,0 K-dalga12] mermi kutusu alindi
+[k3842 t128,0 K-dalga12] mermi kutusu alindi
+[k3963 t132,1 K-dalga12] mermi kutusu alindi
+[k4084 t136,1 K-dalga12] mermi kutusu alindi
+[k4205 t140,1 K-dalga12] mermi kutusu alindi
+[k4326 t144,2 K-dalga12] mermi kutusu alindi
+[k4447 t148,2 K-dalga12] mermi kutusu alindi
+[k4568 t152,2 K-dalga12] mermi kutusu alindi
+[k4689 t156,3 K-dalga12] mermi kutusu alindi
+[k4810 t160,3 K-dalga12] mermi kutusu alindi
+[k4931 t164,3 K-dalga12] mermi kutusu alindi
+[k5052 t168,4 K-dalga12] mermi kutusu alindi
+[k5173 t172,4 K-dalga12] mermi kutusu alindi
+[k5181 t172,7 K-dalga12] -- ozet: dalga 2 kayitli zombi 12 oldurulen 9 duvara 3 kalan(sayac) 18 canli 0 bar 0,92 mermi 300+20/36+4/48+2/25+5 kit 1 bomba 0 toplamOldurme 9 Toplam_Oldurme 9 yanki 1
+[k5181 t172,7 K-dalga12] == DALGA 2 basladi: toplam 18 boss False bar 0,92 yanki Yanki_Dalga1
+[k5294 t176,4 K-dalga12] mermi kutusu alindi
+[k5415 t180,5 K-dalga12] mermi kutusu alindi
+[k5536 t184,5 K-dalga12] mermi kutusu alindi
+[k5657 t188,5 K-dalga12] mermi kutusu alindi
+[k5778 t192,6 K-dalga12] mermi kutusu alindi
+[k5899 t196,6 K-dalga12] mermi kutusu alindi
+[k6020 t200,6 K-dalga12] mermi kutusu alindi
+[k6141 t204,7 K-dalga12] mermi kutusu alindi
+[k6262 t208,7 K-dalga12] mermi kutusu alindi
+[k6383 t212,7 K-dalga12] mermi kutusu alindi
+[k6504 t216,8 K-dalga12] mermi kutusu alindi
+[k6625 t220,8 K-dalga12] mermi kutusu alindi
+[k6746 t224,8 K-dalga12] mermi kutusu alindi
+[k6867 t228,9 K-dalga12] mermi kutusu alindi
+[k6988 t232,9 K-dalga12] mermi kutusu alindi
+[k7109 t236,9 K-dalga12] mermi kutusu alindi
+[k7230 t241,0 K-dalga12] mermi kutusu alindi
+[k7351 t245,0 K-dalga12] mermi kutusu alindi
+[k7472 t249,0 K-dalga12] mermi kutusu alindi
+[k7593 t253,1 K-dalga12] mermi kutusu alindi
+[k7714 t257,1 K-dalga12] mermi kutusu alindi
+[k7835 t261,1 K-dalga12] mermi kutusu alindi
+[k7956 t265,2 K-dalga12] mermi kutusu alindi
+[k8077 t269,2 K-dalga12] mermi kutusu alindi
+[k8198 t273,2 K-dalga12] mermi kutusu alindi
+[k8319 t277,3 K-dalga12] mermi kutusu alindi
+[k8440 t281,3 K-dalga12] mermi kutusu alindi
+[k8561 t285,3 K-dalga12] mermi kutusu alindi
+[k8682 t289,4 K-dalga12] mermi kutusu alindi
+[k8803 t293,4 K-dalga12] mermi kutusu alindi
+[k8924 t297,4 K-dalga12] mermi kutusu alindi
+[k9045 t301,5 K-dalga12] mermi kutusu alindi
+[k9166 t305,5 K-dalga12] mermi kutusu alindi
+[k9287 t309,5 K-dalga12] mermi kutusu alindi
+[k9408 t313,6 K-dalga12] mermi kutusu alindi
+[k9439 t314,6 K-dalga12] -- ozet: dalga 3 kayitli zombi 30 oldurulen 23 duvara 7 kalan(sayac) 22 canli 0 bar 0,65 mermi 300+3/36+6/48+3/25+5 kit 1 bomba 0 toplamOldurme 23 Toplam_Oldurme 23 yanki 2
+[k9439 t314,6 K-kaybet] >>> ADIM K-kaybet
+[k9440 t314,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 0
+[k9740 t324,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 0
+[k10040 t334,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 4
+[k10340 t344,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 8
+[k10640 t354,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 10
+[k10940 t364,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 14
+[k11240 t374,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 14
+[k11540 t384,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 13
+[k11840 t394,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 14
+[k12140 t404,6 K-kaybet] kaybetmeyi bekliyor: bar 0,65 canli 14
+[k12440 t414,6 K-kaybet] kaybetmeyi bekliyor: bar 0,56 canli 13
+[k12740 t424,6 K-kaybet] kaybetmeyi bekliyor: bar 0,01 canli 10
+[k12789 t426,3 K-kaybet] OYUN SONU: timeScale 0 paused True dugmeler [Tekrar->RestartGame, AnaMenu->AnaMenuyeDon, Cıkıs->ExitGame, Settings->Settings] savedStageIndex 2
+[k12789 t426,3 K-kaybet]   panel yazi: Lose = KAYBETTİN
+[k12789 t426,3 K-kaybet]   panel yazi: Time = <color=#8E9BA9>SÜRE</color><pos=330><color=#EAF0F5><b>06:44</b></color>
+[k12789 t426,3 K-kaybet]   panel yazi: EnIyi = <color=#8E9BA9>EN İYİ DALGA</color><pos=330><color=#EAF0F5><b>3</b></color>
+[k12789 t426,3 K-kaybet]   panel yazi: EnemyDeathCounter = <color=#8E9BA9>ÖLDÜRÜLEN DÜŞMAN</color><pos=330><color=#EAF0F5><b>27</b></color>
+[k12789 t426,3 K-kaybet]   panel yazi: Text (TMP) = TEKRAR OYNA
+[k12789 t426,3 K-kaybet]   panel yazi: Text (TMP) = ANA MENÜ
+[k12789 t426,3 K-kaybet]   panel yazi: Text (TMP) = ÇIKIŞ
+[k12829 t426,3 K-kaybet] dugme: Canvas/GameOver/Tekrar -> RestartGame (etkilesim True, aktif True)
+[k12829 t426,3 K-tekrar] >>> ADIM K-tekrar
+[k12889 t428,3 K-tekrar] tekrar sonrasi: dalga 3 giris False timeScale 1 paused False mermi 120/12/12/5 kit 1 bomba 3 bar 1,00
+[k12889 t428,3 K-dalga345] >>> ADIM K-dalga345
+[k12890 t428,3 K-dalga345] oyun hazir: sahne KarantinaSokagi dalga 3 mermi 120/12/12/5 kit 1 bomba 3 bar 1,00 Dusman.Hepsi 0 yanki 1 DontDestroy 1 [[Debug Updater]]
+[k12890 t428,3 K-dalga345] == DALGA 3 basladi: toplam 22 boss False bar 1,00 yanki Yanki_Dalga2
+[k13070 t434,3 K-dalga345] bomba atildi (3 -> 3)
+[k13132 t436,4 K-dalga345] mermi kutusu alindi
+[k13251 t440,3 K-dalga345] duraklatildi
+[k13271 t440,3 K-dalga345] dugme: Canvas/Pause/Settings -> Settings (etkilesim True, aktif True)
+[k13311 t440,3 K-dalga345] ayarlar kapandi: pause panel True paused True timeScale 0
+[k13311 t440,3 K-dalga345] dugme: Canvas/Pause/Continue -> ResumePanel (etkilesim True, aktif True)
+[k13321 t440,7 K-dalga345] devam: timeScale 1 paused False AudioListener.pause False
+[k13564 t448,8 K-dalga345] mermi kutusu alindi
+[k13685 t452,8 K-dalga345] mermi kutusu alindi
+[k13731 t454,3 K-dalga345] bomba atildi (2 -> 2)
+[k13806 t456,8 K-dalga345] mermi kutusu alindi
+[k13927 t460,9 K-dalga345] mermi kutusu alindi
+[k14048 t464,9 K-dalga345] mermi kutusu alindi
+[k14169 t468,9 K-dalga345] mermi kutusu alindi
+[k14290 t473,0 K-dalga345] mermi kutusu alindi
+[k14332 t474,4 K-dalga345] bomba atildi (1 -> 1)
+[k14411 t477,0 K-dalga345] mermi kutusu alindi
+[k14532 t481,0 K-dalga345] mermi kutusu alindi
+[k14653 t485,1 K-dalga345] mermi kutusu alindi
+[k14774 t489,1 K-dalga345] mermi kutusu alindi
+[k14895 t493,1 K-dalga345] mermi kutusu alindi
+[k15016 t497,2 K-dalga345] mermi kutusu alindi
+[k15137 t501,2 K-dalga345] mermi kutusu alindi
+[k15202 t503,4 K-dalga345] -- ozet: dalga 4 kayitli zombi 22 oldurulen 22 duvara 0 kalan(sayac) 28 canli 0 bar 1,00 mermi 264+26/20+6/42+5/25+5 kit 1 bomba 0 toplamOldurme 22 Toplam_Oldurme 49 yanki 2
+[k15202 t503,4 K-dalga345] == DALGA 4 basladi: toplam 28 boss False bar 1,00 yanki Yanki_Dalga3,Yanki_Dalga2
+[k15258 t505,2 K-dalga345] mermi kutusu alindi
+[k15379 t509,3 K-dalga345] mermi kutusu alindi
+[k15499 t513,3 K-dalga345] mermi kutusu alindi
+[k15620 t517,3 K-dalga345] mermi kutusu alindi
+[k15741 t521,3 K-dalga345] mermi kutusu alindi
+[k15862 t525,4 K-dalga345] mermi kutusu alindi
+[k15983 t529,4 K-dalga345] mermi kutusu alindi
+[k16104 t533,4 K-dalga345] mermi kutusu alindi
+[k16225 t537,5 K-dalga345] mermi kutusu alindi
+[k16346 t541,5 K-dalga345] mermi kutusu alindi
+[k16467 t545,5 K-dalga345] mermi kutusu alindi
+[k16588 t549,6 K-dalga345] mermi kutusu alindi
+[k16709 t553,6 K-dalga345] mermi kutusu alindi
+[k16830 t557,6 K-dalga345] mermi kutusu alindi
+[k16951 t561,7 K-dalga345] mermi kutusu alindi
+[k17072 t565,7 K-dalga345] mermi kutusu alindi
+[k17193 t569,7 K-dalga345] mermi kutusu alindi
+[k17314 t573,8 K-dalga345] mermi kutusu alindi
+[k17435 t577,8 K-dalga345] mermi kutusu alindi
+[k17556 t581,8 K-dalga345] mermi kutusu alindi
+[k17669 t585,6 K-dalga345] -- ozet: dalga 5 kayitli zombi 50 oldurulen 50 duvara 0 kalan(sayac) 29 canli 0 bar 1,00 mermi 270+30/36+6/48+1/25+3 kit 1 bomba 0 toplamOldurme 50 Toplam_Oldurme 77 yanki 1
+[k17669 t585,6 K-dalga345] == DALGA 5 basladi: toplam 28 boss True bar 1,00 yanki Yanki_Dalga4
+[k17677 t585,9 K-dalga345] mermi kutusu alindi
+[k17798 t589,9 K-dalga345] mermi kutusu alindi
+[k17919 t593,9 K-dalga345] mermi kutusu alindi
+[k18040 t598,0 K-dalga345] mermi kutusu alindi
+[k18161 t602,0 K-dalga345] mermi kutusu alindi
+[k18282 t606,0 K-dalga345] mermi kutusu alindi
+[k18403 t610,1 K-dalga345] mermi kutusu alindi
+[k18524 t614,1 K-dalga345] mermi kutusu alindi
+[k18645 t618,1 K-dalga345] mermi kutusu alindi
+[k18766 t622,2 K-dalga345] mermi kutusu alindi
+[k18887 t626,2 K-dalga345] mermi kutusu alindi
+[k19008 t630,2 K-dalga345] mermi kutusu alindi
+[k19129 t634,3 K-dalga345] mermi kutusu alindi
+[k19250 t638,3 K-dalga345] mermi kutusu alindi
+[k19371 t642,3 K-dalga345] mermi kutusu alindi
+[k19492 t646,4 K-dalga345] mermi kutusu alindi
+[k19612 t650,4 K-dalga345] duraklatildi
+[k19632 t650,4 K-dalga345] boss duraklatmasi: BossBari False
+[k19632 t650,4 K-dalga345] dugme: Canvas/Pause/Settings -> Settings (etkilesim True, aktif True)
+[k19672 t650,4 K-dalga345] ayarlar kapandi: pause panel True paused True timeScale 0
+[k19672 t650,4 K-dalga345] dugme: Canvas/Pause/Continue -> ResumePanel (etkilesim True, aktif True)
+[k19682 t650,7 K-dalga345] devam: timeScale 1 paused False AudioListener.pause False
+[k19682 t650,7 K-dalga345] devamda BossBari True
+[k19683 t650,7 K-dalga345] mermi kutusu alindi
+[k19804 t654,8 K-dalga345] mermi kutusu alindi
+[k19925 t658,8 K-dalga345] mermi kutusu alindi
+[k20046 t662,8 K-dalga345] mermi kutusu alindi
+[k20167 t666,9 K-dalga345] mermi kutusu alindi
+[k20288 t670,9 K-dalga345] mermi kutusu alindi
+[k20409 t674,9 K-dalga345] mermi kutusu alindi
+[k20530 t679,0 K-dalga345] mermi kutusu alindi
+[k20651 t683,0 K-dalga345] mermi kutusu alindi
+[k20772 t687,0 K-dalga345] mermi kutusu alindi
+[k20893 t691,1 K-dalga345] mermi kutusu alindi
+[k21014 t695,1 K-dalga345] mermi kutusu alindi
+[k21135 t699,1 K-dalga345] mermi kutusu alindi
+[k21256 t703,2 K-dalga345] mermi kutusu alindi
+[k21377 t707,2 K-dalga345] mermi kutusu alindi
+[k21498 t711,2 K-dalga345] mermi kutusu alindi
+[k21619 t715,3 K-dalga345] mermi kutusu alindi
+[k21740 t719,3 K-dalga345] mermi kutusu alindi
+[k21861 t723,3 K-dalga345] mermi kutusu alindi
+[k21897 t724,5 K-dalga345] -- ozet: dalga 5 kayitli zombi 79 oldurulen 79 duvara 0 kalan(sayac) 0 canli 0 bar 1,00 mermi 300+30/30+1/48+2/20+3 kit 1 bomba 0 toplamOldurme 79 Toplam_Oldurme 106 yanki 0
+[k21897 t724,5 K-zafer] >>> ADIM K-zafer
+[k21898 t724,5 K-zafer] ZAFER: timeScale 0 paused True dugmeler [Tekrar->RestartGame, AnaMenu->AnaMenuyeDon, Cıkıs->ExitGame, Settings->Settings] savedStageIndex 0 yanki 0
+[k21898 t724,5 K-zafer]   panel yazi: Win = KAZANDIN
+[k21898 t724,5 K-zafer]   panel yazi: Time = <color=#8E9BA9>SÜRE</color><pos=330><color=#EAF0F5><b>11:42</b></color>
+[k21898 t724,5 K-zafer]   panel yazi: EnIyi = <color=#8E9BA9><color=#FFAF1F>YENİ REKOR</color></color><pos=330><color=#EAF0F5><b>11:42</b></color>
+[k21898 t724,5 K-zafer]   panel yazi: EnemyDeathCounter = <color=#8E9BA9>ÖLDÜRÜLEN DÜŞMAN</color><pos=330><color=#EAF0F5><b>106</b></color>
+[k21898 t724,5 K-zafer]   panel yazi: Text (TMP) = TEKRAR OYNA
+[k21898 t724,5 K-zafer]   panel yazi: Text (TMP) = ANA MENÜ
+[k21898 t724,5 K-zafer]   panel yazi: Text (TMP) = ÇIKIŞ
+[k21937 t724,5 K-zafer] dugme: Canvas/Win/AnaMenu -> AnaMenuyeDon (etkilesim True, aktif True)
+[k21937 t724,5 menu2] >>> ADIM menu2
+[k21942 t724,7 menu2] menu: timeScale 1 paused False AudioListener.pause False Dusman.Hepsi 0 DontDestroy 1 yazi '<color=#8E9BA9>İNDİRİLEN ZOMBİ</color>  <color=#EAF0F5><b>106</b></color>        <color=#8E9BA9>ZAFER</color>  <color=#EAF0F5><b>1</b></color>'
+[k22037 t727,8 menu2] kart dugmesi: Kart_Sehir
+[k22057 t728,5 menu2] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k22117 t730,5 menu2] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k22177 t732,5 menu2] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k22237 t734,5 menu2] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k22297 t736,5 menu2] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k22337 t737,8 menu2] async yukleme 300 karede bitmedi -> SceneManager.LoadScene
+[k22338 t737,9 S-giris] >>> ADIM S-giris
+[k22991 t759,6 S-giris] devir: giris suresi 21,8
+[k23036 t761,1 S-giris] devir+1.5sn: timeScale 1 paused False Oynuyor False dalga 1
+[k23036 t761,1 S-giris]   giristen kalan kok nesneler: GirisMuzigi, GirisArayuzu, GirisSahnesi
+[k23036 t761,1 S-giris]   saat 8,30 (girisin sakladigi 8,00)
+[k23036 t761,1 S-giris]   gorunur silah 1, secili 0
+[k23036 t761,1 S-dalga12] >>> ADIM S-dalga12
+[k23037 t761,2 S-dalga12] oyun hazir: sahne SampleScene dalga 1 mermi 120/12/12/5 kit 1 bomba 3 bar 1,00 Dusman.Hepsi 0 yanki 0 DontDestroy 1 [[Debug Updater]]
+[k23037 t761,2 S-dalga12] == DALGA 1 basladi: toplam 12 boss False bar 1,00 yanki 
+[k23201 t766,6 S-dalga12] bomba atildi (3 -> 3)
+[k23400 t773,3 S-dalga12] mermi kutusu alindi
+[k23763 t785,4 S-dalga12] mermi kutusu alindi
+[k23802 t786,7 S-dalga12] bomba atildi (2 -> 2)
+[k23884 t789,4 S-dalga12] mermi kutusu alindi
+[k24005 t793,4 S-dalga12] bomba kutusu: 1 -> 2 (SpawnGranate(Clone))
+[k24126 t797,5 S-dalga12] mermi kutusu alindi
+[k24247 t801,5 S-dalga12] mermi kutusu alindi
+[k24368 t805,5 S-dalga12] mermi kutusu alindi
+[k24403 t806,7 S-dalga12] bomba atildi (2 -> 2)
+[k24489 t809,6 S-dalga12] mermi kutusu alindi
+[k24610 t813,6 S-dalga12] mermi kutusu alindi
+[k24731 t817,6 S-dalga12] mermi kutusu alindi
+[k24852 t821,7 S-dalga12] mermi kutusu alindi
+[k24973 t825,7 S-dalga12] mermi kutusu alindi
+[k25003 t826,7 S-dalga12] bomba atildi (1 -> 1)
+[k25094 t829,7 S-dalga12] mermi kutusu alindi
+[k25215 t833,8 S-dalga12] mermi kutusu alindi
+[k25336 t837,8 S-dalga12] mermi kutusu alindi
+[k25457 t841,8 S-dalga12] mermi kutusu alindi
+[k25578 t845,9 S-dalga12] mermi kutusu alindi
+[k25699 t849,9 S-dalga12] mermi kutusu alindi
+[k25820 t853,9 S-dalga12] mermi kutusu alindi
+[k25941 t858,0 S-dalga12] mermi kutusu alindi
+[k26062 t862,0 S-dalga12] mermi kutusu alindi
+[k26183 t866,0 S-dalga12] mermi kutusu alindi
+[k26304 t870,1 S-dalga12] mermi kutusu alindi
+[k26425 t874,1 S-dalga12] mermi kutusu alindi
+[k26546 t878,1 S-dalga12] mermi kutusu alindi
+[k26667 t882,2 S-dalga12] mermi kutusu alindi
+[k26788 t886,2 S-dalga12] mermi kutusu alindi
+[k26909 t890,2 S-dalga12] mermi kutusu alindi
+[k27030 t894,3 S-dalga12] mermi kutusu alindi
+[k27151 t898,3 S-dalga12] mermi kutusu alindi
+[k27272 t902,3 S-dalga12] mermi kutusu alindi
+[k27393 t906,4 S-dalga12] mermi kutusu alindi
+[k27509 t910,2 S-dalga12] -- ozet: dalga 2 kayitli zombi 12 oldurulen 9 duvara 3 kalan(sayac) 18 canli 0 bar 0,86 mermi 300+15/36+3/48+2/25+5 kit 1 bomba 0 toplamOldurme 9 Toplam_Oldurme 115 yanki 1
+[k27509 t910,2 S-dalga12] == DALGA 2 basladi: toplam 18 boss False bar 0,86 yanki Yanki_Dalga1
+[k27514 t910,4 S-dalga12] mermi kutusu alindi
+[k27635 t914,4 S-dalga12] mermi kutusu alindi
+[k27756 t918,5 S-dalga12] mermi kutusu alindi
+[k27877 t922,5 S-dalga12] mermi kutusu alindi
+[k27998 t926,5 S-dalga12] mermi kutusu alindi
+[k28119 t930,6 S-dalga12] mermi kutusu alindi
+[k28240 t934,6 S-dalga12] mermi kutusu alindi
+[k28361 t938,6 S-dalga12] mermi kutusu alindi
+[k28482 t942,7 S-dalga12] mermi kutusu alindi
+[k28603 t946,7 S-dalga12] mermi kutusu alindi
+[k28724 t950,7 S-dalga12] mermi kutusu alindi
+[k28845 t954,8 S-dalga12] mermi kutusu alindi
+[k28966 t958,8 S-dalga12] mermi kutusu alindi
+[k29087 t962,8 S-dalga12] mermi kutusu alindi
+[k29208 t966,9 S-dalga12] mermi kutusu alindi
+[k29329 t970,9 S-dalga12] mermi kutusu alindi
+[k29450 t974,9 S-dalga12] mermi kutusu alindi
+[k29571 t978,9 S-dalga12] mermi kutusu alindi
+[k29692 t983,0 S-dalga12] mermi kutusu alindi
+[k29813 t987,0 S-dalga12] mermi kutusu alindi
+[k29934 t991,0 S-dalga12] mermi kutusu alindi
+[k30055 t995,1 S-dalga12] mermi kutusu alindi
+[k30176 t999,1 S-dalga12] mermi kutusu alindi
+[k30297 t1003,1 S-dalga12] mermi kutusu alindi
+[k30418 t1007,2 S-dalga12] mermi kutusu alindi
+[k30539 t1011,2 S-dalga12] mermi kutusu alindi
+[k30660 t1015,2 S-dalga12] mermi kutusu alindi
+[k30781 t1019,3 S-dalga12] mermi kutusu alindi
+[k30902 t1023,3 S-dalga12] mermi kutusu alindi
+[k31023 t1027,3 S-dalga12] mermi kutusu alindi
+[k31144 t1031,4 S-dalga12] mermi kutusu alindi
+[k31265 t1035,4 S-dalga12] mermi kutusu alindi
+[k31386 t1039,4 S-dalga12] mermi kutusu alindi
+[k31507 t1043,5 S-dalga12] mermi kutusu alindi
+[k31628 t1047,5 S-dalga12] mermi kutusu alindi
+[k31749 t1051,5 S-dalga12] mermi kutusu alindi
+[k31870 t1055,6 S-dalga12] mermi kutusu alindi
+[k31991 t1059,6 S-dalga12] mermi kutusu alindi
+[k32112 t1063,6 S-dalga12] mermi kutusu alindi
+[k32233 t1067,7 S-dalga12] mermi kutusu alindi
+[k32354 t1071,7 S-dalga12] mermi kutusu alindi
+[k32475 t1075,7 S-dalga12] mermi kutusu alindi
+[k32596 t1079,8 S-dalga12] mermi kutusu alindi
+[k32717 t1083,8 S-dalga12] mermi kutusu alindi
+[k32776 t1085,8 S-dalga12] -- ozet: dalga 3 kayitli zombi 30 oldurulen 24 duvara 6 kalan(sayac) 22 canli 0 bar 0,68 mermi 300+9/36+6/48+4/25+3 kit 1 bomba 0 toplamOldurme 24 Toplam_Oldurme 130 yanki 1
+[k32776 t1085,8 S-menuye] >>> ADIM S-menuye
+[k32777 t1085,8 S-menuye] duraklatma dugmeleri [Continue->ResumePanel, AnaMenu->AnaMenuyeDon, Cıkıs->ExitGame, Settings->Settings]
+[k32796 t1085,8 S-menuye] dugme: Canvas/Pause/AnaMenu -> AnaMenuyeDon (etkilesim True, aktif True)
+[k32796 t1085,8 menu3] >>> ADIM menu3
+[k32801 t1086,0 menu3] menu: timeScale 1 paused False AudioListener.pause False Dusman.Hepsi 0 DontDestroy 1 yazi '<color=#8E9BA9>İNDİRİLEN ZOMBİ</color>  <color=#EAF0F5><b>130</b></color>        <color=#8E9BA9>ZAFER</color>  <color=#EAF0F5><b>1</b></color>'
+[k32896 t1089,1 menu3] kart dugmesi: Kart_Sehir
+[k32916 t1089,8 menu3] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k32976 t1091,8 menu3] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k33036 t1093,8 menu3] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k33096 t1095,8 menu3] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k33156 t1097,8 menu3] yukleniyor: True panel True yazi 'YÜKLENİYOR  0%' dolgu 0,00
+[k33196 t1099,1 menu3] async yukleme 300 karede bitmedi -> SceneManager.LoadScene
+[k33197 t1099,2 S2-giris] >>> ADIM S2-giris
+[k33232 t1100,3 S2-giris] giris atlandi z=1,2
+[k33243 t1100,7 S2-giris] devir: giris suresi 1,5
+[k33288 t1102,2 S2-giris] devir+1.5sn: timeScale 1 paused False Oynuyor False dalga 1
+[k33288 t1102,2 S2-giris]   giristen kalan kok nesneler: GirisArayuzu, GirisSahnesi
+[k33288 t1102,2 S2-giris]   saat 8,30 (girisin sakladigi 8,00)
+[k33288 t1102,2 S2-giris]   gorunur silah 1, secili 0
+[k33288 t1102,2 S2-dalga1] >>> ADIM S2-dalga1
+[k33289 t1102,2 S2-dalga1] oyun hazir: sahne SampleScene dalga 1 mermi 120/12/12/5 kit 1 bomba 3 bar 1,00 Dusman.Hepsi 0 yanki 0 DontDestroy 1 [[Debug Updater]]
+[k33289 t1102,2 S2-dalga1] == DALGA 1 basladi: toplam 12 boss False bar 1,00 yanki 
+[k33453 t1107,7 S2-dalga1] bomba atildi (3 -> 3)
+[k33652 t1114,3 S2-dalga1] mermi kutusu alindi
+[k34015 t1126,4 S2-dalga1] mermi kutusu alindi
+[k34054 t1127,7 S2-dalga1] bomba atildi (2 -> 2)
+[k34136 t1130,5 S2-dalga1] mermi kutusu alindi
+[k34257 t1134,5 S2-dalga1] bomba kutusu: 1 -> 2 (SpawnGranate(Clone))
+[k34378 t1138,5 S2-dalga1] mermi kutusu alindi
+[k34499 t1142,6 S2-dalga1] mermi kutusu alindi
+[k34620 t1146,6 S2-dalga1] mermi kutusu alindi
+[k34655 t1147,8 S2-dalga1] bomba atildi (2 -> 2)
+[k34741 t1150,6 S2-dalga1] mermi kutusu alindi
+[k34862 t1154,7 S2-dalga1] mermi kutusu alindi
+[k34983 t1158,7 S2-dalga1] mermi kutusu alindi
+[k35104 t1162,7 S2-dalga1] mermi kutusu alindi
+[k35225 t1166,8 S2-dalga1] mermi kutusu alindi
+[k35256 t1167,8 S2-dalga1] bomba atildi (1 -> 1)
+[k35346 t1170,8 S2-dalga1] mermi kutusu alindi
+[k35375 t1171,8 S2-dalga1] -- ozet: dalga 2 kayitli zombi 12 oldurulen 12 duvara 0 kalan(sayac) 18 canli 0 bar 1,00 mermi 210+6/6+4/48+5/10+5 kit 1 bomba 0 toplamOldurme 12 Toplam_Oldurme 142 yanki 1
+[k35375 t1171,8 son] >>> ADIM son
+[k35376 t1171,8 son] BITTI: tamam
+[k35376 t1171,8 son] PlayerPrefs (sonra): Toplam_Oldurme=142, Toplam_Zafer=1, Rekor_KarantinaSokagi_Dalga=5, Rekor_KarantinaSokagi_Sure=702, Rekor_KarantinaSokagi_Zafer=1, Rekor_SampleScene_Dalga=3, Rekor_SampleScene_Sure=-, Rekor_SampleScene_Zafer=-, YankiAnlatimi=3
+
+===== LOG MESAJLARI (duz log 1) =====

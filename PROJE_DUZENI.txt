@@ -18,7 +18,9 @@ Material\           malzemeler ve dokular
    Material\Sehir\              Sehir haritasi malzemeleri (eskitilmis arac / benzinlik, beton zemin)
    Material\Shader\             gokyuzu shader'i
    Material\Texture\            dokular; Texture\Karantina\ (+ Zemin, Gokyuzu)
-Prefab\             Other, Weapons, Zombies; Prefab\Harita\Karantina\ = Karantina modelleri (FBX) + uretilen meshler
+   Material\Ates\               ates malzemeleri (alev, taban alevi, kor, duman, kivilcim, yanik izi)
+Prefab\             Other, Weapons, Zombies; Prefab\Harita\Karantina\ = Karantina modelleri (FBX) + uretilen meshler;
+                    Prefab\Ates\ = varil / kucuk (yanmis araba) / zemin / araba atesi
 Resources\          calisma aninda yuklenen seyler (efektler, ses kutuphanesi, bomba kollari) - TASIMA, kod yoluyla yukluyor
 Scenes\             AnaMenu, SampleScene (= SEHIR, ilk harita), KarantinaSokagi; her sahnenin yanindaki klasorde NavMesh,
                     atmosfer profilleri, occlusion verisi
@@ -51,6 +53,9 @@ Dalga adlari, zombi sayilari, can kiti orani, dalga arasi can artisi: Assets\Edi
 Boss adi (CELLAT): DengeKurulum.BossAdi  (prefab dosya adi enes_baba.prefab kaldi)
 Kutu noktalari (mermi / can kiti / bomba): Oyun > Harita > Kutu noktalarini dagit.  Haritayi degistirirsen (bina, NavMesh) tekrar calistir.
    Mermi uzakligi ve ekran isareti: Editor\Harita\KutuNoktalari.cs > Haritalar  (Sehir: en fazla 95 m + isaret acik; Karantina: en az 20 m)
+Zombi vuruslari (02.11, madde 33): iki animasyon - Saldiri (Animasyon\Ortak\Zombi_Vurus.anim, iki elle onden) ve Saldiri2
+   (Animasyon\Enemy_Animation\Zombie Attack.fbx > Zombi_Pence, pence + one atilma). Hangisi: animatorde VurusTuru; oran zombi prefabinda
+   Dusman > Ikinci Vurus Orani (0.5). Animatorleri yeniden kurmak: Oyun > Bakim (29.10) > Zombi vurus durumlari (iki vurus).
 Balkabagi dev bombasi: DengeKurulum.cs > Zombiler (800 hasar, tek bombada olmez); savunmaya ulasirsa %15 (hasar 0.15);
    5. dalgada 2 dev (Asamalar 5. satir adet son sayi). Olcum: _Yedek_Kod\Arac_31_10_his\denge\calistir.py (simulasyon, OKU madde 27)
 YANKI PROTOKOLU (her dalga kaydedilir, bir sonraki dalgada tek hologram olarak savasir): Script\Yanki\
@@ -59,6 +64,8 @@ YANKI PROTOKOLU (her dalga kaydedilir, bir sonraki dalgada tek hologram olarak s
    Rezonans: YankiProtokolu.RezonansMesafesi (7 m) / RezonansCarpani (1.5).  Gorunum: Material\Shader\YankiHologram.shader
    Oyuncuya anlatim (madde 29): oyun ici kartlar Script\Yanki\YankiAnlatimi.cs (ilk 3 oyun, PlayerPrefs YankiAnlatimi),
       Ana menu > Nasil Oynanir ikinci sayfasi YankiMenuSayfasi.cs. Sayilari degistirirsen bu metinleri de duzelt.
+      Renkler (madde 33): MAVI onceki dalga, KIRMIZI yalniz 1. dalgada kaybedilen deneme, BEYAZ PARILTI rezonans (7 m icinde).
+      Kartlarin "ilk 3 oyun" sayaci: PlayerPrefs YankiAnlatimi (silersen kartlar yeniden cikar).
 SILAH HISSI (31.10, geri alma: _Yedek_Kod\OKU.txt madde 25):
    Tepme (kamera kalkisi, FOV vurusu, silah modelinin sekmesi): silah PREFABI  Prefab\Weapons\<silah>.prefab > Geri Tepme.
       Koddaki baslangic degerleri degil, prefabdaki sayilar gecerli.  Magnum'un 6 atislik deseni: Magnum > Seri.
@@ -70,12 +77,63 @@ SILAH HISSI (31.10, geri alma: _Yedek_Kod\OKU.txt madde 25):
 Menu harita resimleri: Images\Menu\harita_karantina.png / harita_sehir.png (1016x524). Ayni adla degistir, sahneye dokunmaya gerek yok.
 Occlusion: static nesne ekleyip tasidiysan  Oyun > Sehir Haritasi > Oklusyon verisini yeniden hesapla.
 Sehir haritasini bastan uretmek: Oyun > Sehir Haritasi > Duzenle (kutu noktalarini ve occlusion'u kendisi yeniler).
-GIRIS SAHNESI (01.11, geri alma: _Yedek_Kod\OKU.txt madde 28):
-   Menuden her yeni oyunda bir kez kisa sinematik (~22 sn: zombiler jeneratore / elektrik kutusuna yuruyor, PROTECT THE ZONE, oyuncu kamerasi).
-   Kod: Script\Giris\.  Cekimler, yazilar, zombi dizilimi, zamanlar: GirisPlani.cs (harita basina bir plan; kamera konumlari dunya koordinati).
-   Gorunum (renk, tane, alan derinligi, dolgu isigi): GirisSahnesi.EfektKur.  Yazilar, seritler, baslik: GirisArayuzu.cs.
-   Muzik: Resources\Giris\giris_muzik.wav (zamanlari plana bagli; yeniden uretme: _Yedek_Kod\Arac_01_11_giris\python\giris_muzik.py).
+GIRIS SAHNESI (01.11, geri alma: _Yedek_Kod\OKU.txt madde 28, gece hali madde 30):
+   Menuden her yeni oyunda bir kez kisa sinematik (~22 sn, GECE: zombiler jeneratore / elektrik kutusuna yuruyor, PROTECT THE ZONE, oyuncu kamerasi).
+   Iki harita ayri: Karantina = isaret fisegi, yanan araba, projektor, patlama, ciglik + kosucular; Sehir = yagmur, simsek, lambalar soner, kutu patlar.
+   Kod: Script\Giris\.  Her sey GirisPlani.cs'te (harita basina bir plan): cekimler, yazilar, zombilerin baslangic yeri, isiklar, olaylar, renk, gece saati.
+   Efektlerin calismasi: GirisEfektleri.cs (prefablar Resources\Giris\GirisVarliklari.asset).  Zombi yurume: GirisAktor.cs (kok hareketi, kendi yolu).
+   Yazilar, seritler, baslik: GirisArayuzu.cs.
+   Muzik: Resources\Giris\giris_muzik.wav (Karantina) ve giris_muzik_sehir.wav (zamanlari plana bagli;
+      yeniden uretme: _Yedek_Kod\Arac_01_11_giris\gece\python\giris_muzik.py cikti.wav karantina|sehir).
    Atlama: bosluk / enter / esc / tik.  Kapatma: sahnedeki GameManager > Giris Sahnesi.  TEKRAR OYNA'da oynamaz.
+   Giristeki alevler (yanan araba, patlamanin biraktigi ates, fisek) Prefab\Ates'teki atesleri kullanir; zemine / araba tavanina oturur.
+   Son cekim (15.4-19.2 sn, madde 32): Karantina "vinc" (jeneratorlerin arkasindan yukselip geri cekilir), Sehir "kutuya" (meydandan
+      kutunun karsisindan yaklasir). Kamera noktalari GirisPlani.cs > cekimler; zombilerin yolunun dibine koyma (bacak kadraji olur).
+REKORLAR / ISTATISTIK (02.11, geri alma: _Yedek_Kod\OKU.txt madde 32):
+   Script\Rekorlar.cs (PlayerPrefs): toplam indirilen zombi + zafer (ana menu sol alt), harita basina en ileri dalga / zafer / en iyi sure
+      (harita kartinin resminde rozet, oyun sonu panelinde EN IYI DALGA / EN IYI SURE / YENI REKOR).  Anahtar = sahne adi.
+   SURE ve OLDURULEN DUSMAN = kosunun butun denemeleri (TEKRAR OYNA kaldigin dalgadan devam ettiriyor): GameManager.oncekiDenemeler.
+   Rekorlari sifirlamak: PlayerPrefs'te Toplam_* ve Rekor_* anahtarlarini sil (editorde Edit > Clear All PlayerPrefs HEPSINI siler).
+ATESLER (02.11, geri alma: _Yedek_Kod\OKU.txt madde 31):
+   Iki haritadaki yanan variller (4 + 4) ve yanmis arabalar (1 + 1) Prefab\Ates prefablari: Ates_Varil (icte kor yatagi, alev oradan
+      yukselir), Ates_Kucuk (arabanin yuzeyine oturan kucuk alev), Ates_Zemin, Ates_Arac (giris).  Isigi sahnedeki Ates_Isik (AtesIsigi).
+   Boy / siklik / kivilcim / duman / kor derinligi: Editor\AtesKurulum.cs basindaki Ayarlar -> Oyun > Ates > Ates prefablarini kur
+      (sahnedeki atesler prefab, kendiliginden guncellenir).  Yeni yanan varil: Ates_Varil'i varilin agzinin ortasina birak,
+      isik icin baska bir varilin yanindaki Ates_Isik'i kopyala.  Oyun > Ates > Bu sahnedeki atesleri yenile = eski paket alevlerini
+      (MediumFlames / TinyFlames) bulup yenisiyle degistirir.
+   Dokular Images\Efekt\ates_*.png (yeniden uretme: _Yedek_Kod\Arac_02_11_ates\python\ates_doku.py).
+
+SON ROTUS (02.11 gece, gozden gecirme turu; geri alma: _Yedek_Kod\OKU.txt madde 34):
+   Silah: sarjor degisirken silah tusuna basmak artik kilitlemez (SilahTemel.SilahaGec sona atlamiyor); Magnum mermileri kilit acilirken
+      dolar (SarjorSoundForMagnum). Dürbun maskesi sadece ZoomLayer'i gizler (Sniper.Nisan). Keles kovanlari Ignore Raycast katmaninda.
+   Oyun dongusu: oyun bitince dalga ilerlemez (EnemyCounterUpdate); savunmaya vuran zombi oldurme sayilmaz (Dusman.Death(false));
+      pencere odagi gidince duraklar (GameManager.OnApplicationFocus), imlec panel acikken serbest (StarterAssetsInputs.OnApplicationFocus).
+   Ayarlar: fare hassasiyeti kaydiricisi 0.2-2.5 (SettingsManager.Start, sahne degismedi).
+   Zombi: bilesenler Awake'te; olunce dongu sesleri durur. Ciglikci (CiglikliKosucu): ciglik kare sonunda (LateUpdate), ciglikta
+      Durdur(true), kendi kosu klibi olan zombi icin "Kosu Klibi Anim Hizi" (izci prefabinda 1.25; Dusman.sabitAnimHizi).
+   HUD: boss bari ve dalga duyurusu duraklatmada gizli/donuk; savunma isareti "dikkat" vurgusu oyun basinda (SavunmaIsaretleri.basladi).
+   Giris: devirde jump/move/look temizlenir, devir sonrasi kararma unscaled zamanla, isinma ilk cekimden sonra, muzik 1. karede.
+   Yanki: ilkel mesh nesneleri Destroy (orijinde kalmiyor); rezonansta beden rengi beyaza calar.
+
+TEMIZLIK (02.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 35):
+   Kullanilmayan 1790 dosya (252 MB) Assets'ten cikarildi -> C:\Users\saban\YenıOyun\Protectthezone\_Cikarilan_Varliklar_02_11\
+      (silinmedi; geri koymak icin Assets'in ustune kopyala). Liste: _Yedek_Kod\once_temizlik\cikarilan_liste.txt.
+   Paketler: Visual Scripting / Post Processing v2 / Timeline / Code Coverage / Profile Analyzer / feature paketleri yok.
+   Sahnelerde kapali duran zombi kopyalari ve eski ses nesneleri silindi. Karantina'ya occlusion verisi eklendi, Sehir'inki yenilendi
+      (sahne degisirse yeniden hesapla, yoksa bina/sokak bazen cizilmez - bkz madde 18).
+   Yeni varlik eklerken: Resources altina koymak ya da sahnede referans vermek yeter; sadece kod yoluyla kullanilan dosyalari
+      "Assets/..." tam yoluyla yaz (tarama onu kullanilan sayar).
+
+OPTIMIZASYON (02.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 36):
+   Oyun > Optimizasyon > Uygula: cevre yardimci dokulari 1024, buyuk atlas 2048 + mipmap, statik paket mesh'lerinde Read/Write kapali,
+      Ultra / Very High ek isik golge atlasi 2048 (Editor\OptimUygula.cs; yeni paket eklenince tekrar calistir).
+   Olcum: _Yedek_Kod\Arac_02_11_temizlik\OptimAnaliz.cs (doku bellegi, agir mesh'ler) ve PerfAB.cs (neyi kapatinca ne kazaniliyor).
+
+LOD / ISIK (02.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 37):
+   Oyun > Optimizasyon > LOD kur (iki harita): agir modellere LOD1/LOD2 (Prefab\Harita\LOD), bitki / kucuk esya uzakta gizli,
+      sus isiklarina UzakIsik; occlusion'i da yeniden hesaplar. Sadelestirici: Editor\MeshSadelestir.cs (bozulan LOD'u kendi reddeder).
+   Lamba isigi 45 m'de soner: SokakLambasi > Isik Mesafesi (0 = hep yanar). Sus isigi: UzakIsik > Mesafe.
+   Gece ay golgesi kapali: GeceGunduzSistemi > Gece Golgesi.
 
 PERFORMANS NOTLARI
 ------------------

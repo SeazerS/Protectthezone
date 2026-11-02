@@ -1,0 +1,7 @@
+== Assets/Scenes/KarantinaSokagi.unity  1080p  GECE 23:30  FOV 40  LODGroup 526  UzakIsik 0  MeshRenderer 3112
+   (gorunen = kameranin cizdigi MeshRenderer, alt mesh ~ draw call, golge = gorunen golge atan)
+  SIMDIKI                            9,11 ms (en kotu  19,7)  gorunen   945  alt mesh  1241  ucgen   880 K  golge   481  acik isik 26
+  SIMDIKI tekrar                     6,59 ms (en kotu  21,4)  gorunen   982  alt mesh  1285  ucgen   923 K  golge   515  acik isik 26
+  LOD yok sayilir (lodBias 1000)     7,09 ms (en kotu  19,8)  gorunen  1012  alt mesh  1318  ucgen  1059 K  golge   534  acik isik 26
+  lamba/sus isigi kirpma KAPALI      7,22 ms (en kotu  22,4)  gorunen   990  alt mesh  1296  ucgen   930 K  golge   523  acik isik 34
+  kalite High                        6,31 ms (en kotu  15,8)  gorunen   951  alt mesh  1257  ucgen   830 K  golge   503  acik isik 26

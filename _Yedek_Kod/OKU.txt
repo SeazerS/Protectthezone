@@ -733,3 +733,269 @@ Ne degisti:
       TEKRAR OYNA -> kirmizi yanki + KAYIP karti -> 2. dalgaya gecis -> mavi klon + KLON karti. Oyun sonu panelinde kart gizli, tasan yazi
       yok. Menu sayfasi 16:9 / 21:9 / 5:4 cizildi, tasma yok. Gercek projede derleme 0 hata. ELLE OYNANMADI.
       Test araci: _Yedek_Kod\Arac_01_11_giris\editor\YankiAnlatimTest.cs (testin PlayerPrefs sayacini sonunda siler).
+30) once_giris_gece\   (giris sahnesi: gece, iki haritaya ayri gerilim / efekt, zombi isinlanma + kayma duzeltmesi) - 01.11.2026
+   Klasorde ONCEKI hali: Assets\Script\Giris\ GirisSahnesi / GirisAktor / GirisPlani / GirisArayuzu.cs, Assets\Script\ZeminOturtma.cs,
+      Assets\Script\Harita\SokakLambasi.cs, Assets\Script\GeceGunduzSistemi.cs, Assets\Resources\Giris\giris_muzik.wav (+ .meta).
+   YENI (sil): Assets\Script\Giris\GirisEfektleri.cs, GirisVarliklari.cs, Assets\Resources\Giris\GirisVarliklari.asset,
+      Assets\Resources\Giris\giris_muzik_sehir.wav (+ hepsinin .meta'si). Sahne dosyasi degismedi.
+   KULLANICININ SIKAYETI VE NEDENI:
+    - "Donma, zombiler isinlanip geri geliyor": tum zombiler TEK yolun yanina kaydirilip her karede navmesh kenarina kirpiliyordu; kirpma
+      bir acilip bir kapandikca zombi tek karede 0.5-2.8 m sicrayip geri donuyordu (olculdu: harita basina ~100 sicrama). Simdi her zombinin
+      kendi navmesh yolu var (baslangic -> hedefin onundeki kendi yeri), yana kaydirma yok: olcumde 0 sicrama.
+    - "Yerde kayiyor": yurume klibinin kendi hizi ~0.55-0.9 m/sn iken zombiler 1.2 m/sn (kosarken 3-4 m/sn) itiliyordu. Simdi ilerlemeyi
+      klibin kok hareketi veriyor (GirisAktor.OnAnimatorMove), animasyon normal hizda (1.0 +-%5): yere basan ayagin hizi 0.96 -> 0.28 m/sn.
+      Yan yan yuruyen kliplerde govde o kadar cevriliyor ki hareket yola otursun.
+    - "Cok bitisikler": baslangiclar en az ~2 m arayla sokaga / meydana yayildi; hedefte yan yana yerler (1.15 m), arkada 2. ve 3. sira;
+      onundekine cok yaklasan yavaslar (GirisSahnesi.Sikisma).
+    - Donmaya karsi ayrica: ekran siyahken ilk 3 karede efektler / alan derinligi / renk sapmasi bir kez ciziliyor (shader derlemesi oyunda
+      takilmasin), patlama / elektrik sesleri onceden yukleniyor, muzik Streaming.
+   GECE: giris boyunca saat planda (Karantina 23:47, Sehir 02:13; GeceGunduzSistemi.Saat), sokak lambalari kendiliginden yaniyor; devirde
+      (siyah ekranda) eski saate donuluyor, oyun yine sabah basliyor.
+   IKI HARITA AYRI (GirisPlani.cs):
+    - KARANTINA "ates hatti": barikatin onunde kirmizi isaret fisegi, sokakta yanan araba (alev + duman), kontrol noktasindan tarayan
+      projektor; 9.6 sn'de kalabaligin ortasinda patlama (3 zombi savrulup duser, yerinde ates kalir) + "ONLAR DURMUYOR."; ciglikci kiz
+      fisegin isiginda bagirir, kaldirimdan 2 parazit kosucu gelir; 17.2'de yanan araba patlar; kesmede sicak beyaz flas. Muzik:
+      eski parca + patlamalardan once nefes, patlamada alt darbe.
+    - SEHIR "karartma": yagmur, simsekler (gok + ay isigi + ortam parliyor), 4.8'de uzaktaki lambalar titreyip sonuyor, 10.4'te
+      zombilerin ustundeki lamba kivilcimla patliyor ("ISIKLAR SONUYOR."), simsekte alttan dev zombi, kutunun ustunde arizali floresan +
+      kivilcimlar; 18.4'te elektrik kutusu mavi kivilcimla patlar, butun lambalar ve uyari isiklari soner, flassiz siyaha. Muzik ayri
+      (giris_muzik_sehir.wav): davul yok, yagmur, gok gurultusu, yukselen elektrik vizlamasi, patlamada guc kesilme sesi.
+   NEREDEN DEGISIR: zombiler (baslangic x/z, hedef), isiklar (ates / fisek / projektor / titrek), olaylar (patlama, simsek, lamba patlat,
+      karartma, kivilcim, elektrik patlamasi), renk (pozlama / kontrast / doygunluk / sicaklik), gece saati: GirisPlani.cs. Efektlerin
+      calismasi: GirisEfektleri.cs; prefablari Resources\Giris\GirisVarliklari.asset (patlama = bombanin BigExplosion'u, alevler Particle
+      Pack). Muzik zamanlari: _Yedek_Kod\Arac_01_11_giris\gece\python\giris_muzik.py (T_PATLAMA / T_SIMSEK / T_ELEKTRIK; "python
+      giris_muzik.py cikti.wav karantina|sehir", numpy, ~25 sn).
+   ORTAK KODA KUCUK EKLER (oyunu etkilemez): ZeminOturtma.yerde (Dusman'siz olu), SokakLambasi.disCarpan (disaridan sondurme, 1 = dokunma),
+      GeceGunduzSistemi.Saat (oku / yaz).
+   TUZAKLAR (ogrenildi): (1) Particle Pack duman / sis / plazma prefablari URP'de beyaz kare ciziliyor -> duman kodla kuruluyor, patlamanin
+      SmokeDark malzemesi + onun doku sayfasi (sayfa ayari kopyalanmazsa benek benek). (2) BigExplosion'un Shockwave'i URP'de soluk kubbe ->
+      giriste kapali (oyundaki bombada da ayni kubbe var). (3) Prefabin kok sistemi "(Clone)" adini alir: isimle arama kokte tutmaz.
+      (4) Karartma dalgasi kendi patlama ani olan lambayi ezmesin. (5) Yagmur kameraya bagli; kesmede Simulate ile hemen doluyor.
+   DOGRULAMA (kopyada, ses kapali): iki haritada kare kare (0.5 sn) cekildi, 0 hata / 0 uyari; devirde lambalar, uyari isiklari, saat,
+      kamera, HUD, silah geri, yagmur / giris isiklari silinmis; atlama (5 sn, elektrik patlamasindan sonra 18.6 sn), hata yolu (Sonlandir)
+      ve TEKRAR OYNA denendi. Muzik spektrum / seviye ile olculdu, DINLENMEDI. ELLE OYNANMADI. Araclar, olcumler, goruntuler:
+      _Yedek_Kod\Arac_01_11_giris\gece\.
+31) once_ates\   (yanan variller, yanmis araba alevi, giris atesinin havada durmasi) - 02.11.2026
+   Klasorde ONCEKI hali: Assets\Script\Giris\ GirisEfektleri / GirisPlani / GirisVarliklari.cs, Assets\Resources\Giris\GirisVarliklari.asset,
+      Assets\Editor\Harita\ KarantinaEsya / KarantinaAtmosfer / SehirSahne.cs, Assets\Scenes\KarantinaSokagi.unity + SampleScene.unity.
+   YENI (sil): Assets\Editor\AtesKurulum.cs, Assets\Prefab\Ates\ (4 prefab + kor yatagi mesh'i), Assets\Material\Ates\ (6 malzeme),
+      Assets\Images\Efekt\ ates_alev / ates_alev_taban / ates_kor_renk / ates_kor_isima / ates_yanik / ates_kivilcim.png (+ hepsinin .meta'si);
+      tam liste once_ates\yeni_eklenen_dosyalar.txt.
+   KULLANICININ SIKAYETI VE NEDENI:
+    - "Karantina girisinde arkadaki patlamada ates efekti havada duruyor": giris alevleri prefabin kendi donusu yerine sifir donusle
+      olusturuluyordu. Paketteki alev prefablari -90 derece yatik durur (alevi yukari fiskirtan bu donus); sifirlaninca alev yukari degil
+      yana, havada yatay bir serit gibi akiyordu (9.6 sn patlamasinin biraktigi ates ve yanan araba). Simdi prefabin donusu korunuyor ve
+      ates isinla zemine / araba tavanina oturtuluyor (GirisEfektleri.Zemine; zombiler sayilmaz).
+    - "Konteynir (varil) icinde yanan atesler cirkin": varilin ici BOS; 0.2-0.3 m'lik paket alevi agiz hizasinda havada asili duruyordu
+      (dibi 80 cm asagida, karanlik). Yanmis arabadaki kucuk alevler arabanin icinden brandayi delip cikiyordu, rengi gece ayariyla
+      yesilimsi. SampleScene'de de ayni 4 varil + 1 yanmis araba vardi, ikisi de duzeltildi.
+   YENI ATES (Prefab\Ates; Oyun > Ates > Ates prefablarini kur):
+    - Ates_Varil: agzin 20 cm altinda kor yatagi (komur parcalari, kizgin catlaklar, isik veriyor); alevler oradan agzin 0.5-0.9 m ustune
+      yukselir, dik durur (yukaridan bakinca yassilasmaz), kivilcim savrulur, ince duman ates isigini alir.
+    - Ates_Kucuk: yanmis arabanin kaput + kabin yuzeyine oturan kucuk alevler (yuzey arabanin mesh'ine isin atilarak bulunuyor).
+    - Ates_Zemin (giriste patlamanin biraktigi ates, altinda yanik izi), Ates_Arac (giriste yanan araba, tavanda uzun dilli alevler).
+    - Alev dokusu paketin gercek ates kare dizisi (LargeFlame01 / MedumFlame02); her karenin alti yumusatildi (yuzeye degdigi yerde
+      kesik cizgi kalmasin). Ayri isilti katmani YOK: uzaktan alevin ustunde havada duran turuncu top gibi gorunuyordu (haleyi bloom veriyor).
+   SAHNELER: iki haritadaki 8 varil (Karantina 4, Sehir 4) + 2 yanmis araba eski paket alevinden yenisine gecti (Oyun > Ates > Bu sahnedeki
+      atesleri yenile; varil isiklari Ates_Isik ayni kaldi). Haritalari yeniden kuran kodlar (KarantinaEsya / KarantinaAtmosfer / SehirSahne)
+      de artik yeni atesi koyuyor. Aktarim: kopyadaki sahne degisikligi gercek sahneye 3 yollu birlestirildi (gercek sahnenin kendi
+      satirlari korundu; birlesik sahne kopyadakiyle bu 3 satir disinda ayni).
+   AYAR: AtesKurulum.cs basindaki Ayarlar (boy, siklik, kivilcim, duman, kor yatagi derinligi); degistirince menuden "Ates prefablarini kur",
+      sahnedeki atesler prefab oldugu icin kendiliginden guncellenir. Dokular: _Yedek_Kod\Arac_02_11_ates\python\ates_doku.py
+      ("python ates_doku.py <ParticlePack Fire Textures klasoru> <Assets\Images\Efekt>", numpy + PIL).
+   TUZAKLAR (ogrenildi): (1) Paket alev prefablarinin koku -90 derece yatik: Instantiate'te donusu sifirlama. (2) ParticleSystemRenderer.pivot
+      ARTI y goruntuyu parcacigin ustune kaldirir (eksi asagi indirip varilin yanindan alev tasirdi). (3) Gece renk ayari (mavi filtre,
+      -36 doygunluk, -16 sicaklik) sari alevi limon yesiline kaydirir: alev / kor renkleri kirmiziya yakin. (4) Oyun modunda yeni eklenen
+      MeshCollider'a isin icin Physics.SyncTransforms gerekiyor; sahne duzenlemesi zaten duzenleme modunda yapiliyor. (5) FBX kokleri
+      90 derece donuk: arabanin uzun eksenini yerel eksenden degil, dunyada yatay uzunluktan sec. (6) Isik kaynaginin hemen yanindan baslayan
+      Lit duman gece parlak yuvarlak top gibi gorunur: duman isigin ustunden baslar.
+   DOGRULAMA (kopyada, ses kapali): her ates gunduz + gece, goz hizasi / yukaridan / uzaktan cekildi; Karantina girisi kare kare (0.5 sn) +
+      alan derinligi kapali ozel acilardan; iki harita girisi 0 hata / 0 uyari, devir sorunsuz. Gercek projede derleme 0 hata, ice aktarma
+      tamam, aktarilan dosyalar ice aktarmadan sonra da ayni (MD5). ELLE OYNANMADI. Araclar ve goruntuler: _Yedek_Kod\Arac_02_11_ates\.
+32) once_kamera_rekor\   (giris son cekimi + menudeki "EN IYI: DALGA" yerine istatistik / harita rekorlari) - 02.11.2026
+   Klasorde ONCEKI hali: Assets\Script\Giris\GirisPlani.cs, Assets\Script\GameManager.cs, AnaMenu.cs, Kaynaklar.cs.
+   YENI (sil): Assets\Script\Rekorlar.cs (+ .meta).
+   GIRIS SON CEKIMI (kullanici: "sonda kamera alttan cekip zombilerin sadece govde ve ayaklarini aliyor"): iki haritada da son cekim
+      (15.4-19.2 sn) yerden 1.2-1.4 m'de, zombilerin yuruyus yolunun dibindeydi; zombiler kameranin onunden gecip kadraji bacaklarla
+      dolduruyordu. Yenisi iki haritada ayri:
+    - KARANTINA "vinc": jeneratorlerin arkasindan 3 m'den baslayip 4 m'ye yukselerek geri cekilen kamera; jeneratorlere yigilan suru tam boy,
+      arkada yanan sokak, 17.2'deki araba patlamasi sag ustte.
+    - SEHIR "kutuya": meydandan kutunun tam karsisindan, 2 m yukseklikte, ~11 m'den yavas yaklasma; dev zombi dahil suru parlayan kutunun
+      onunde tam boy siluet, 18.4'te kutu patlayinca kivilcimlar icinde karariyor. (Ilk denemede bir zombinin yolu kameranin dibinden
+      geciyordu, kamera yol disina alindi.) Cekim zamanlari degismedi: muzik yeniden uretilmedi.
+   ISTATISTIK / REKOR (kullanici: menudeki "EN IYI: 5 DALGA" yerine baska bir sey): 5 dalgalik oyunda bir kez bitirince hep "5" kaliyordu.
+    - Ana menu sol alt: "INDIRILEN ZOMBI 1.284  ZAFER 3" (butun oyunlarin toplami; hic oynanmadiysa bos).
+    - Harita kartlarinin resminde rozet: bitirilmediyse "REKOR 3. DALGA", bitirildiyse "TEMIZLENDI  EN IYI SURE 12:41" (rozet AnaMenu
+      calisirken eklenir, menu sahnesi degismedi).
+    - Oyun sonu paneli: kayipta "EN IYI DALGA" artik bu haritanin rekoru; zaferde yeni satir "EN IYI SURE", rekor kirildiysa etiket turuncu
+      "YENI REKOR".
+    - SURE ADIL: TEKRAR OYNA kaldigin dalgadan devam ettiriyor; bu yuzden SURE ve OLDURULEN DUSMAN artik o kosunun BUTUN denemelerinin
+      toplami (GameManager.oncekiDenemeler / oncekiOldurme; 1. dalgadan ya da zaferden sonra TEKRAR OYNA sifirlar, ana menu de).
+    - PlayerPrefs: Toplam_Oldurme, Toplam_Zafer, Rekor_<sahne adi>_Dalga / _Sure (sn) / _Zafer (Rekorlar.cs). Eski global EnIyiDalga
+      kullanilmiyor (hangi haritada oldugu bilinmedigi icin tasinmadi): rekorlar yeni oyunlarla dolar.
+   TUZAK: Unity EDITORUNDE PlayerPrefs kopyayla gercek proje arasinda ORTAK (HKCU\Software\Unity\UnityEditor\DefaultCompany\Protect The Zone):
+      kopyadaki test gercek rekorlari bozar -> test anahtarlari once saklanip sonunda geri yazildi (RekorTest.cs).
+   DOGRULAMA (kopyada, ses kapali): iki harita girisi son cekim 0.5 sn kare kare, 0 uyari, devir sorunsuz; RekorTest: menu (orneklerle +
+      bos), 3. dalgada kayip -> devam -> zafer (sure 3 + 40 = 43 sn rekor, zafer / oldurme toplamlari dogru, zaferden sonra sifirlama),
+      kayip / zafer panelleri cekildi (YENI REKOR satiri panele sigiyor). Gercek projeye aktarildi; Unity acik oldugu icin derlemeyi Unity
+      odaga gelince yapar (ayni kod kopyada hatasiz derlendi). ELLE OYNANMADI. Arac + goruntuler: _Yedek_Kod\Arac_02_11_kamera_rekor\.
+33) once_ikinci_vurus\   (zombilere ikinci vurus animasyonu + yanki renk aciklamalari) - 02.11.2026
+   Klasorde ONCEKI hali: Assets\Editor\OyunBakimKurulumu.cs, Assets\Animasyon\Enemy_Animation\Zombie Attack.fbx.meta, 6 zombi animatoru
+      (Cop, Soldier, Woman, LilGirl\Girl, Ghost, Hulk .controller), Assets\Script\Dusman.cs, Giris\GirisAktor.cs, Giris\GirisSahnesi.cs,
+      Yanki\YankiMenuSayfasi.cs, Yanki\YankiAnlatimi.cs. Yeni dosya yok.
+   IKINCI VURUS (kullanici: "zombilerin atak animasyonu hepsinin ayni"): butun zombiler kodla uretilmis tek klibi (Zombi_Vurus, iki elle
+      onden) kullaniyordu. Simdi ikinci saldiri: projede KULLANILMAYAN Mixamo "Zombie Attack.fbx" -> FBX icinde klip "Zombi_Pence"
+      (sag kol basin ustune kalkar, pence gibi savrulur, one atilip iki elle yakalar).
+    - Klip ayari: bastaki 0.2 sn durus atildi (2.43 sn), kok donusu / yuksekligi / XZ pozda pisirildi (varsayilan ayarla Parasite 40 cm
+      havada kaliyordu, zemine oturtma en fazla 30 cm indirebiliyor), 0.85 sn'de SaldiriVurusu olayi (en one uzanma 0.90 sn olculdu).
+    - Animatorler: Saldiri (Zombi_Vurus) + Saldiri2 (Zombi_Pence); hangisi oynar: VurusTuru (int) parametresi. Kurulum menusu:
+      Oyun > Bakim (29.10) > Zombi vurus durumlari (iki vurus) (Zombi_Vurus klibini yeniden uretmez); "Hepsini kur" da ikisini kurar.
+    - Dusman: zombi dogarken iki vurustan birini secer; oran zombi prefabinda Dusman > Ikinci Vurus Orani (0.5). Darbe olayi gelmezse
+      yedek sure Ikinci Vurus Ani (0.85 sn). Pencede darbe 0.3 sn gec iner (oyuncuya hafif ek sure).
+    - Giris sahnesi: zombilere de rastgele (ayri tohum: kurgunun zamanlamasi kaymasin); pence uzun oldugu icin vurus araligi 2.45 sn,
+      darbe 0.85 sn. Sehir'in son cekiminde dev zombi pence ile vuruyor.
+    - Mutant Jump Attack.fbx de denendi: 3.7 sn, ayaklar 0.9-1.7 m havaya kalkiyor, darbe 1.67 sn -> kullanilmadi.
+   YANKI RENKLERI (kullanici: "mavi onceki dalgadaki klon ama kirmizi ile beyaz pariltiyi anlamadim"): menu sayfasinda renkler en altta tek
+      kisa satirdi. Simdi her renk kendi maddesinde (Nasil Oynanir > Yanki Protokolu):
+    - MAVI KLON: bir onceki dalganin kaydi, ayni yoldan yurur, ayni anda ates eder.
+    - BEYAZ PARILTI = REZONANS: klonun 7 m yakinindayken klon beyaza doner, aranizda isik bagi cikar, %50 daha sert vurur, sag ustte REZONANS.
+    - KIRMIZI KLON = KAYIP YANKI: SADECE 1. dalgada kaybedip TEKRAR OYNA dersen; onceki dalga kaydi olmadigi icin kaybedilen deneme yaninda
+      savasir. Sonraki dalgalarda kaybedersen yine bir onceki dalganin mavi klonu gelir (YankiProtokolu.DalgaBasladi).
+    - Oyun ici kartlar (YankiAnlatimi) ayni bilgiyle guncellendi. Kartlarin "ilk 3 oyun" sayaci (PlayerPrefs YankiAnlatimi) testler yuzunden
+      dolmustu: SIFIRLANDI, kartlar sonraki 3 oyunda yeniden cikar.
+   DOGRULAMA (kopyada, ses kapali): 4 zombi tipi x 2 vurus yandan kare kare + kemik olcumu; gercek dalga testi (Karantina 1. dalga,
+      oyuncusuz): 10 zombi vurdu (4 pence, 6 iki el), hepsi dogru duruma girdi, darbe 0.57 / 0.87 sn ve hepsi animasyon olayiyla (yedege
+      dusen yok); iki giris 0 uyari; yanki sayfasi cekildi. Testler PlayerPrefs'i saklayip geri yazdi. Gercek projede derleme 0 hata,
+      FBX yeniden ice aktarildi, aktarilan dosyalar sonra da ayni. ELLE OYNANMADI. Araclar + goruntuler: _Yedek_Kod\Arac_02_11_vurus\.
+34) once_son_rotus\   (gozden gecirme turu: butun oyun tarandi, bulunan hatalar duzeltildi) - 02.11.2026 gece
+   Klasorde ONCEKI hali (17 dosya): Script\GameManager.cs, Dusman.cs, CiglikliKosucu.cs, BossZombi.cs, SettingsManager.cs,
+      SavunmaIsaretleri.cs, GeriBildirimHUD.cs, ElFeneri.cs, Silahlar\SilahTemel.cs, Magnum.cs, Sniper.cs, Ak47.cs, Giris\GirisSahnesi.cs,
+      Yanki\Yanki.cs, StarterAssets\InputSystem\StarterAssetsInputs.cs, Prefab\Zombies\enes_baba.prefab, Girlscout T Masuyama.prefab.
+      Yeni dosya yok. Geri almak icin klasordeki dosyalari ayni yollara kopyala.
+   NASIL BULUNDU: kod 6 bolumde (oyun dongusu, arayuz/ses, zombiler, silahlar, giris/gece, yanki) ayri ayri okundu; kopyada ses kapali
+      olarak butun oyun otomatik oynatildi (menu -> Karantina giris -> 1-2. dalga -> 3. dalgada kaybet -> TEKRAR OYNA -> boss -> zafer ->
+      ana menu -> Sehir -> duraklatma -> ana menu -> Sehir tekrar) + sahne/prefab/malzeme butunluk taramasi + silah sarjor senaryolari.
+   DUZELTILENLER (onemliden onemsize):
+    - SILAH KILITLENIYORDU (en ciddi): sarjor degisirken silah tusuna (ayni tusa ya da baska silaha gecip geri) basinca SilahaGec
+      animasyonu sona atliyordu; kilidi acan event atlaninca silah bir daha ne ates ediyor ne sarjor degistiriyordu (AK/pompali/sniper/
+      magnum hepsinde olculdu). Simdi sarjor animasyonu kaldigi yerden suruyor; zaten eldeki silahin tusu bir sey yapmiyor.
+    - Magnum: sarjor degisirken erken ates edilince (kilit 0.9 sn'de aciliyor, mermi 1.8 sn'de doluyordu) mermiler hic dolmuyordu;
+      artik kilit acilirken doluyor.
+    - KAYBEDILEN DALGA ATLANIYORDU: savunmayi bitiren vurus dalganin son zombisindense oyun sonundan sonra dalga ilerliyor, TEKRAR OYNA
+      bir sonraki dalgadan basliyor, rekor da bir fazla yaziliyordu (GameManager.EnemyCounterUpdate oyun bitince cikar).
+    - Alt-tab / pencere disina tiklayinca imlec kilitleniyordu: kayip/zafer panelinde dugmelere basilamiyordu (StarterAssetsInputs).
+      Ayrica oyun pencere odagini kaybedince kendiliginden duraklar (GameManager.OnApplicationFocus; batch testte kapali).
+    - Fare hassasiyeti kaydiricisi 0-1'di: varsayilan 1 en ucta (artirilamiyordu), 0'da kamera donmuyordu -> 0.2-2.5.
+    - Savunmaya vurup kendini bitiren zombi "OLDURULEN DUSMAN"a ve menudeki toplama giriyordu -> artik sayilmiyor (Dusman.Death(false)).
+    - Yanki klonu kurulurken (animasyon olayindan) hata basiyordu ve orijinde (0,0,0) bir kure + kapsul + kup kaliyordu -> Destroy.
+      Rezonansta klonun bedeni de beyaza calar (anlatimda "beyaz parlar" deniyordu, sadece halka beyazdi).
+    - Izci zombi (Girlscout): pompali tek atisi ciglik bagisikligina takiliyordu (saçmalar ayni karede, 2. sacmada bagisik oluyordu)
+      -> ciglik kare sonunda baslar; ciglikta ajan duruyor (kayarak bagirmiyordu); ciglik sonrasi kosu klibi 2.5x yerine 1.25x
+      (prefab: CiglikliKosucu > Kosu Klibi Anim Hizi); olurken ciglik / boss darbe tepkisi tetiklenmiyor.
+    - Boss (CELLAT) %50 kukremesi sessizdi: prefabdaki ses kaynaginin klibi bostu -> Audio\Enemy\Scream.mp3.
+    - Ceset 4 sn homurdanmaya devam ediyordu -> olunce dongu sesleri durur.
+    - Dogdugu karede bombayla olen zombi hata verip dalgayi kilitleyebiliyordu (bilesenler Start'ta aliniyordu) -> Awake + null korumasi.
+    - Giris: bosluk ile atlayinca oyuncu devirden hemen sonra kendi kendine zipliyordu (jump girdisi birikiyordu) -> devirde temizlenir;
+      devirden sonraki kararma sirasinda ESC'ye basilinca siyah perde duraklatma menusunun ustunde donuyordu -> unscaled zaman;
+      shader isinmasi kameranin eski yerinde yapiliyordu (ise yaramiyordu) -> ilk cekimden sonra; muzik zaman cizgisiyle ayni karede baslar;
+      atlanan girisin sessiz muzik nesnesi hemen silinir.
+    - Duraklatmada boss can bari panelin ustune ciziliyordu; dalga duyurusunun suresi duraklatmada akmaya devam ediyordu.
+    - Savunma isaretlerinin ilk 5-7 sn "dikkat" vurgusu giris sirasinda tukeniyordu -> oyun basinda baslar.
+    - Sniper durbun maskesi ~(1 - 7) yanlis yaziliydi (UI dahil cogu katmani gizliyordu) -> sadece ZoomLayer gizlenir.
+      Sniper'in AtesEt klibi ust uste atista yeniden oynamiyordu -> Play(.., 0, 0).
+    - Keles kovanlari ikinci turdan sonra rastgele yone firliyordu (donus sifirlanmiyordu) + mermi isini kovana takilabiliyordu.
+    - El feneri acilinca eski yonden supuruyordu. Kutu dogurucular TEKRAR OYNA'da sahne degerleriyle baslayabiliyordu (sira belirsizdi).
+    - Zaferden sonra TEKRAR OYNA'da eski yanki kayitlari silinir; oyun biterken acik kalmis duraklatma/ayarlar paneli kapanir.
+   BAKILIP DEGISTIRILMEYEN: SampleScene Cevre_Elemanlari altinda model/malzemesi projede olmayan Tree/FireHydrant/Manhole/
+      Building_LevelModularShell_Mid (gorunmuyorlar, madde 11'den beri biliniyor); RocketTrailParticle.mat pembe ama kullanilmiyor;
+      POLYGON city pack prefablarinin Standard shader malzemeleri (oyun sahnelerinde kullanilmiyor); yedegi dolu silahin mermi kutusu
+      alininca yok oluyor (tasarim: "fazlasi alinmaz"); boss adim sarsintisi bomba sarsintisini kesebiliyor (kucuk); duraklatmadaki ayarlar
+      panelinde ses onizlemesi yok (ses duraklatilmis).
+   DOGRULAMA (kopyada, ses kapali): silah senaryolari 6/6 tamam (onceden 5/6 kilitliydi); izci testi (tek atista olum, ciglikta durus,
+      kosu animasyonu 1.25x); tam akis testi 0 hata / 0 istisna, boss bari duraklatmada gizli, kayip -> 3. dalgadan devam, zafer ->
+      YENI REKOR, menu toplamlari dogru; gercek projede derleme 0 hata. Testler PlayerPrefs'i bozdugu icin oturum basindaki hali geri
+      yuklendi. ELLE OYNANMADI. Araclar + ciktilar: _Yedek_Kod\Arac_02_11_son_rotus\ (AkisTest, SahneTarama, SilahKilitTest, ZombiCiglikTest).
+35) once_temizlik\   (kullanilmayan her sey projeden cikarildi + paket sadelestirme + sahne artiklari + occlusion) - 02.11.2026 gece
+   Klasorde ONCEKI hali: Packages\manifest.json, packages-lock.json, Assets\Scenes\KarantinaSokagi.unity, SampleScene.unity,
+      SampleScene_OcclusionCullingData.asset; cikarilan_liste.txt (1790 yol), kullanilan_neden.txt, varlik_tasi.py.
+   CIKARILAN VARLIKLAR SILINMEDI, projenin DISINA tasindi: C:\Users\saban\YenıOyun\Protectthezone\_Cikarilan_Varliklar_02_11\
+      (Assets altindaki yollariyla, .meta'lariyla; 1790 dosya, 252 MB; 104 bosalan klasor). Geri koymak = klasoru Assets'in ustune
+      kopyalamak. Emin olunca o klasor kalici silinebilir. Assets 1456 MB -> 1202 MB (3244 -> 1454 dosya).
+   NE "KULLANILAN" SAYILDI (Editor\...\KullanilmayanTarama.cs, arsivde): build sahneleri + Scenes, Resources, Settings, TextMesh Pro,
+      Data, butun .cs; ProjectSettings icindeki guid'ler; koddaki "Assets/..." DOSYA yollari ve guid'ler (builder betikleri);
+      Shader.Find adlari; hepsinin ozyinelemeli bagimliliklari. Builder betiklerinin ARAMA KLASORU olarak verdigi yollar pinlenmedi
+      (orn. ParticlePack/EffectExamples: sahnede kullanilan 100 kadar dosya kaldi, 182 ornek efekt gitti).
+   NELER GITTI: paket ornekleri (ParticlePack Scenes/Shared, Particlecollection, POLYGON DemoScene + kullanilmayan prefab/mesh/malzeme,
+      LowpolyStreetPack kullanilmayan prefab/doku, StarterAssets Playground/Environment, Standard Assets ImageEffects, OccaSoftware
+      crosshair dokulari), eski UI gorselleri (Images\Menu_Panel, Sprite, Settings, Button), eski silah animasyon klipleri
+      (Animasyon\*\AtesEt/MermiDegistirme/NefesAl.anim orijinalleri; kullanilanlar *_Gercekci), eski prefablar (AK-47 1, pCube33,
+      Sarjor, Mermi, Magnum_Mermi, ThrowGranate), kullanilmayan fontlar (BlackOpsOne, RussoOne SDF), Audio\Other\Menu.mp3,
+      House_2 (34 MB psd), kullanilmayan doku/malzemeler. Kalanlar: _Yedek_Kod\once_temizlik\cikarilan_liste.txt.
+   PAKETLER (manifest.json): Visual Scripting, Post Processing v2 (URP kendi volume sistemini kullaniyor), Timeline, Code Coverage,
+      Profile Analyzer ve iki "feature" paketi (characters-animation, development) cikarildi; projede hic referanslari yoktu.
+      packages-lock.json silindi (Unity acilista yeniden olusturur). Yan etki: Animation Rigging da gitti; mermi kutusu prefabinda
+      (Prefab\Other\Mermiler 1) ise yaramayan bir RigTransform bilesen kalintisi vardi -> prefabdan temizlendi.
+   SAHNE ARTIKLARI (SahneArtikTemizle.cs): iki sahnede kapali duran 6 zombi kopyasi (her biri ~70 nesne), eski Zombie_Normal/Run/
+      Steps/Death ses nesneleri, Atmospheric, Sehir'de 6 kapali bina prefabi -> hicbir bilesen referans vermiyordu, silindi
+      (Karantina 427, Sehir 441 nesne). Bullet 9x19 x6 (keles kovan havuzu) ve paneller kaldi.
+   OCCLUSION: Karantina'nin hic verisi yoktu -> hesaplandi (statik 2800 renderer occludee, 730 buyuk parca occluder; 408 KB,
+      Scenes\KarantinaSokagi\OcclusionCullingData.asset). Sehir'inki 30.10'dan kalmaydi, sahne sonradan degistigi icin yeniden
+      hesaplandi (574 KB). Sahne degisince: Oyun > Sehir Haritasi > Oklusyon verisini yeniden hesapla (Karantina: arsivdeki
+      KarantinaOklusyon.cs).
+   KOD: kare basina FindObjectOfType / GetComponent / string uretimi yok (tarandi), degistirecek bir sey cikmadi.
+   FPS OLCUMU (1080p, Ultra, GPU senkron, bos sahne, kopyada): Karantina ort 10-12 ms (en kotu uzun sokak 23-28 ms), Sehir ort 11-13 ms
+      (en kotu 17-20). 30.10'da ayni yontem 4.1-4.9 ms vermisti; iki harita ayni oranda (2.5x) yavasladigi ve A/B'de (parcacik/nokta
+      isik/spot golgesi/yonlu golge/post-process/sis/kalite High-Medium tek tek kapali) hicbiri 1-2 ms'den fazla fark yaratmadigi
+      icin fark sahneden degil olcum ortamindan (olcum sirasinda GPU'yu baska uygulama - Chrome video - kullaniyordu, guc durumu).
+      Sonuc: sahnede tek basina pahali bir sey yok; oyun icinde FPS'i kontrol et (ortalama 80-100 bekleniyor).
+   DOGRULAMA (kopyada, ses kapali): derleme 0 hata; butunluk taramasi degismedi (kirik referans 21 = eskiden beri kayip dekor);
+      Windows build basarili (1088 MB, build'e giren icerik ayni - kullanilmayan varlik zaten build'e girmiyordu); tam akis testi
+      (menu -> Karantina -> kaybet -> TEKRAR -> boss -> zafer -> menu -> Sehir -> duraklat -> menu -> Sehir) 0 hata / 0 bulgu.
+      Gercek projede derleme 0 hata. ELLE OYNANMADI. Araclar + ciktilar: _Yedek_Kod\Arac_02_11_temizlik\.
+36) once_optimizasyon\   (optimizasyon: doku boyutlari, mesh Read/Write, golge atlasi) - 02.11.2026 gece
+   Klasorde ONCEKI hali: degisen 161 .meta / ayar dosyasi (aktarilan_liste.txt). Geri almak = ayni yollara kopyalamak (Unity yeniden
+      ice aktarir). Yeni dosya: Assets\Editor\OptimUygula.cs (menu: Oyun > Optimizasyon > Uygula; tekrar calistirmak zararsiz).
+   OLCUM (Editor\...\OptimAnaliz.cs, arsivde): sahnede kullanilan dokularin bellegi Karantina 1008 MB, Sehir 842 MB idi; neredeyse hepsi
+      2048x2048 normal / mask / AO haritasi (her biri 10.7 MB). Mesh: Karantina 2941 renderer / 2.8 M ucgen, Sehir 4413 / 4.2 M
+      (en agirlari: rusted_wheel_rim 16 K ucgen x 18, portable_generator 26 K, power_box 20 K, street_lamp 9 K x 12-14).
+      SRP Batcher ve static batching zaten acikti. Ultra'da ek isik golge atlasi 4096 idi (2 gölgeli spot icin).
+   YAPILAN: cevre paketlerinin yardimci dokulari (_nor_gl/_ms/_ao/_rough/_metal/...) 2048 -> 1024 (134 doku; diffuse 2048 kaldi;
+      silah ve zombi dokularina dokunulmadi, yakindan gorunuyorlar); LowpolyStreetPack atlas.tga 4096 -> 2048 + mipmap acildi
+      (mipmap kapaliydi: uzakta titreme + bant genisligi); 22 statik paket modelinde Read/Write kapatildi (RAM'de cift kopya);
+      Ultra / Very High ek isik golge atlasi 4096 -> 2048.
+   SONUC: doku bellegi Karantina 1008 -> 784 MB, Sehir 842 -> 642 MB. Kare suresi olcumu degismedi (olcum ortami gurultulu, bkz madde 35);
+      kazanc VRAM / yukleme / zayif kartta takilma. Sahne/prefab butunlugu ayni, 120 sn oyun testi normal (4 vurus, 0 hata).
+   KALAN FIKIRLER (yapilmadi): rusted_wheel_rim / portable_generator / power_box gibi agir mesh'ler icin LOD ya da decimation;
+      sokak lambalarinin gercek zamanli nokta isiklari (28 / 58) -> gunduz kapatilip lightmap'e alinabilir (gece-gunduz sistemi
+      yuzunden karisik); 3+ malzemeli 200+ renderer'in malzemelerini atlasta birlestirmek.
+37) once_lod\   (LOD + isik kirpma + gece ay golgesi) - 02.11.2026 gece
+   Klasorde ONCEKI hali: Scenes\KarantinaSokagi.unity, SampleScene.unity, iki OcclusionCullingData, Script\GeceGunduzSistemi.cs,
+      Script\Harita\SokakLambasi.cs. Geri almak = bunlari yerine kopyala + Assets\Prefab\Harita\LOD klasorunu ve
+      Script\Harita\UzakIsik.cs'i sil (sahneyi geri koyunca UzakIsik / LOD referanslari da gider).
+   Yeni: Editor\MeshSadelestir.cs (kendi yazdigim kenar cokertme + hata kuadrigi sadelestirici), Editor\LodKurulum.cs (menu: Oyun >
+      Optimizasyon > LOD kur (iki harita); tekrar calistirmak zararsiz), Script\Harita\UzakIsik.cs, Prefab\Harita\LOD\*.asset (mesh'ler).
+      Not: once acik kaynak bir kutuphane (UnityMeshSimplifier) denendi; dis kod calistirma izni verilmedigi icin projeden ve
+      indirme klasorunden silindi, sadelestirici sifirdan yazildi.
+   1) LOD (LodKurulum): iki haritada 2500+ ucgenli statik modellere LOD1 (%45 hedef) / LOD2 (%18 hedef) + LODGroup. Sadelestirici dikis,
+      sert kenar ve acik kenar koselerine dokunmuyor; kose kosegenin %0.5'inden (LOD1) / %1.5'inden (LOD2) fazla kaymiyor; sonucta
+      sinir kutusu %98'den fazla daralirsa ya da yuzlerin %1'inden fazlasi ters donerse LOD reddediliyor (sokak lambalari ve 2 ceset
+      bu yuzden asil mesh'iyle kaldi). Poly Haven FBX'lerinde gomulu LOD varsa (concrete_road_barrier_LOD1...) en uzak seviye o.
+      Gecisler (kamera FOV 40, Ultra lodBias 2): 1 m esya ~14 m'de LOD1, ~40 m'de LOD2. Ucgen: Karantina 764 K -> 460 K, Sehir 633 K
+      -> 360 K (LOD1 seviyesinde). Ayrica bitkiler (500) uzakta (1 m bitki Ultra ~70 m, High ~35 m), 1 m'den kucuk esyalar (420)
+      cok uzakta (0.5 m esya Ultra ~110 m) gizleniyor. Bir script'in referans verdigi renderer'lara (lamba ampulu...) dokunulmadi.
+      Onizleme kareleri (LOD0 / LOD1 / LOD2 ayni kamerayla): _Yedek_Kod\Arac_02_11_lod\onizleme\.
+   2) ISIK KIRPMA: SokakLambasi aydinlattigi alan kameradan 45 m uzaktaysa isigini sondurur (son 15 m'de kisilir; ampul parlamasi
+      kalir, giris sinematiginde hep tam). Sehir'de hicbir script'in yonetmedigi 15 sus isigi (trafik lambasi, telefon kulubesi)
+      UzakIsik ile 35 m. Gece acik nokta/spot isik: Karantina 34 -> 26, Sehir 64 -> 38.
+   3) GECE AY GOLGESI: ay isigi (gece yogunluk 0.22, golge gucu 0.35) 4 katmanli golge haritasi ciziyordu; kapatinca fark eden piksel
+      %0.04'ten az (gozle ayni), bazi acilarda kare 4-5.6 ms kisaliyor. GeceGunduzSistemi > Gece Golgesi (kapali) ile acilabilir.
+   OLCUM (kopya, 1080p Ultra, gece, 5 nokta x 4 yon ortalama, ayni oturumda): Karantina 7.09 -> 6.59 ms, ucgen 1059 K -> 923 K, ciz.
+      renderer 1012 -> 982; Sehir 7.69 -> 6.39 ms, ucgen 1132 K -> 989 K; + ay golgesi kapanmasi gece ayrica ~2 ms (ortalama).
+      Kare sureleri gurultulu (bkz madde 35), sayimlar kesin.
+   COKLU MALZEME (200+ renderer'da 3+ malzeme): atlasla birlestirilmedi - cephe malzemeleri tekrarlanan (tiling) dokular, atlasa
+      konunca tekrar bozulur; SRP Batcher acik oldugu icin fazla malzemenin CPU maliyeti zaten dusuk. Onun yerine kucuk esya / bitki
+      gizleme draw call'u azaltiyor.
+   DOGRULAMA (kopyada, ses kapali): butunluk taramasi ayni, tam akis testi (menu -> Karantina -> kaybet -> TEKRAR -> boss -> zafer ->
+      menu -> Sehir -> duraklat -> menu -> Sehir) 0 hata / 0 bulgu, gercek projede derleme 0 hata. ELLE OYNANMADI.
+      Araclar + ciktilar: _Yedek_Kod\Arac_02_11_lod\ (CizimSayac, AyGolgeTest, LodOnizleme, MeshTeshis + sonuclar).
+   SAHNE YENIDEN KURULURSA (KarantinaSahne / SehirSahne builder'lari): LODGroup'lar gider -> Oyun > Optimizasyon > LOD kur.

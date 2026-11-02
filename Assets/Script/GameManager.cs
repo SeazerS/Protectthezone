@@ -27,6 +27,9 @@ public class GameManager : MonoBehaviour
     float dalgaBaslangic;
     static int savedStageIndex = 0;
     static bool kaynaklarHazirMi = false;
+    // TEKRAR OYNA kaldığın dalgadan sürdürür: süre ve öldürme bütün denemelerin toplamı (rekor buna göre)
+    static float oncekiDenemeler;
+    static int oncekiOldurme;
 
     [Header("Kutular")]
     public Health HealthBox;
@@ -146,9 +149,17 @@ public class GameManager : MonoBehaviour
             kaynaklarHazirMi = true;
         }
 
-        // giriş sürerken kutular çıkmasın, Start'ları giriş bitince çalışsın
+        // kutu doğurucuların Start'ı dalga ayarları yazıldıktan sonra çalışsın (girişte de giriş bitince)
         girisVar = GirisSahnesi.Hazirla(girisSahnesi);
-        if (girisVar) KutuDogurucular(false);
+        KutuDogurucular(false);
+    }
+
+    // alt-tab: oyun kendiliğinden duraklasın
+    void OnApplicationFocus(bool odak)
+    {
+        if (odak || Application.isBatchMode || oyunBittiMi || isGamePaused || GirisSahnesi.Oynuyor) return;
+        if (PausePanel == null || PausePanel.activeSelf || (SettingsPanel != null && SettingsPanel.activeSelf)) return;
+        PauseGame();
     }
 
     void KutuDogurucular(bool acik)
@@ -255,6 +266,12 @@ public class GameManager : MonoBehaviour
     // silahlar kapatılmıyor sadece gizleniyor, reload yarıda kalmasın
     void WeaponsChanged(int num)
     {
+        // zaten elindeki silah: şarjör değişimini bozmasın
+        if (num >= 0 && num < Weapons.Length && Weapons[num] != null)
+        {
+            SilahTemel eldeki = Weapons[num].GetComponent<SilahTemel>();
+            if (eldeki != null && eldeki.silahAktif) return;
+        }
         for (int i = 0; i < Weapons.Length; i++)
         {
             SilahTemel silah = Weapons[i].GetComponent<SilahTemel>();
@@ -435,17 +452,23 @@ public class GameManager : MonoBehaviour
         return Enemys[Random.Range(0, Enemys.Length)];
     }
 
-    void RekoruGuncelle(int dalga)
-    {
-        if (dalga > Kaynaklar.Al(Kaynaklar.EnIyiDalga))
-        {
-            Kaynaklar.Ayarla(Kaynaklar.EnIyiDalga, dalga);
-        }
-    }
+    void RekoruGuncelle(int dalga) => Rekorlar.DalgaGoruldu(Harita, dalga);
 
-    public void EnemyCounterUpdate()
+    // rekorlar sahne adına göre tutulur (menüdeki harita kartlarıyla aynı ad)
+    static string Harita => SceneManager.GetActiveScene().name;
+
+    float KosuSuresi => oncekiDenemeler + Mathf.Max(0f, Time.timeSinceLevelLoad - GirisSahnesi.Sure);
+
+    // oldurme false: savunmaya vurup kendini bitiren zombi öldürülmüş sayılmaz
+    public void EnemyCounterUpdate(bool oldurme = true)
     {
-        toplamOldurme++;
+        // oyun bittikten sonra düşen son zombi dalgayı ilerletmesin (kaybedilen dalga atlanıyordu)
+        if (oyunBittiMi) return;
+        if (oldurme)
+        {
+            toplamOldurme++;
+            Rekorlar.Oldurme();
+        }
         remainingEnemy--;
         if (canliZombi > 0) canliZombi--;
         if (remainingEnemy > 0)
@@ -610,14 +633,16 @@ public class GameManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        BitisIstatistiginiYaz(GameOverPanel, true);
+        PanelleriKapat();
+        BitisIstatistiginiYaz(GameOverPanel, "EN İYİ DALGA", Rekorlar.Dalga(Harita).ToString());
+        PlayerPrefs.Save();
         GameOverPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;
     }
 
-    // oyun sonu panelinde gerçek öldürme sayısı ve süre
-    void BitisIstatistiginiYaz(GameObject panel, bool enIyi = false)
+    // oyun sonu panelinde bu koşunun öldürme sayısı ve süresi (devam edilen denemeler dahil) + harita rekoru satırı
+    void BitisIstatistiginiYaz(GameObject panel, string rekorEtiketi, string rekorDegeri)
     {
         if (panel == null) return;
         const string soluk = "<color=#8E9BA9>", parlak = "<color=#EAF0F5><b>", kapat = "</b></color>";
@@ -625,21 +650,20 @@ public class GameManager : MonoBehaviour
         Transform oldurme = panel.transform.Find("EnemyDeathCounter");
         if (oldurme != null && oldurme.TryGetComponent(out TextMeshProUGUI oldurmeYazi))
         {
-            oldurmeYazi.text = soluk + "ÖLDÜRÜLEN DÜŞMAN</color><pos=330>" + parlak + toplamOldurme + kapat;
+            oldurmeYazi.text = soluk + "ÖLDÜRÜLEN DÜŞMAN</color><pos=330>" + parlak + (oncekiOldurme + toplamOldurme) + kapat;
         }
 
         Transform sure = panel.transform.Find("Time");
         if (sure != null && sure.TryGetComponent(out TextMeshProUGUI sureYazi))
         {
-            int sn = Mathf.FloorToInt(Mathf.Max(0f, Time.timeSinceLevelLoad - GirisSahnesi.Sure));
-            sureYazi.text = soluk + "SÜRE</color><pos=330>" + parlak + (sn / 60).ToString("00") + ":" + (sn % 60).ToString("00") + kapat;
+            sureYazi.text = soluk + "SÜRE</color><pos=330>" + parlak + Rekorlar.SureYazisi(Mathf.FloorToInt(KosuSuresi)) + kapat;
         }
 
-        // en iyi dalga panelde ayrı satır: eskiden üstte duyuruydu, geniş ekranda panelin üstüne biniyordu
-        RectTransform satir = enIyi ? EnIyiSatiri(panel.transform as RectTransform, oldurme as RectTransform, sure as RectTransform) : null;
-        if (satir != null && satir.TryGetComponent(out TextMeshProUGUI enIyiYazi))
+        // rekor panelde ayrı satır: eskiden üstte duyuruydu, geniş ekranda panelin üstüne biniyordu
+        RectTransform satir = EnIyiSatiri(panel.transform as RectTransform, oldurme as RectTransform, sure as RectTransform);
+        if (satir != null && satir.TryGetComponent(out TextMeshProUGUI rekorYazi))
         {
-            enIyiYazi.text = soluk + "EN İYİ DALGA</color><pos=330>" + parlak + Kaynaklar.Al(Kaynaklar.EnIyiDalga) + kapat;
+            rekorYazi.text = soluk + rekorEtiketi + "</color><pos=330>" + parlak + rekorDegeri + kapat;
         }
     }
 
@@ -677,11 +701,22 @@ public class GameManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        PanelleriKapat();
         AlarmGuncelle();
-        BitisIstatistiginiYaz(WinPanel);
+        bool rekor = Rekorlar.Kazanildi(Harita, Mathf.FloorToInt(KosuSuresi));
+        // rekor kırıldıysa etiket turuncu YENİ REKOR (satır panelden taşmasın diye değerin yanına değil)
+        BitisIstatistiginiYaz(WinPanel, rekor ? "<color=#FFAF1F>YENİ REKOR</color>" : "EN İYİ SÜRE", Rekorlar.SureYazisi(Rekorlar.Sure(Harita)));
         WinPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;
+    }
+
+    // oyun biterken aynı karede açık kalmış duraklatma / ayarlar paneli üstte kalmasın
+    void PanelleriKapat()
+    {
+        if (PausePanel != null) PausePanel.SetActive(false);
+        if (SettingsPanel != null) SettingsPanel.SetActive(false);
+        AudioListener.pause = false;
     }
 
     // başlangıç mermi / kit / bomba
@@ -704,6 +739,11 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        // kaldığı dalgadan sürüyorsa bu deneme koşuya eklenir; baştan (1. dalga / zaferden sonra) ise sıfırlanır
+        bool suruyor = savedStageIndex > 0;
+        oncekiDenemeler = suruyor ? KosuSuresi : 0f;
+        oncekiOldurme = suruyor ? oncekiOldurme + toplamOldurme : 0;
+        if (!suruyor) YankiProtokolu.Sifirla();
         ResetPlayerResources();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Time.timeScale = 1;
@@ -738,6 +778,8 @@ public class GameManager : MonoBehaviour
     {
         savedStageIndex = 0;
         kaynaklarHazirMi = false;
+        oncekiDenemeler = 0f;
+        oncekiOldurme = 0;
         GirisSahnesi.Sifirla();
         YankiProtokolu.Sifirla();
         YankiAnlatimi.Sifirla();
@@ -760,6 +802,7 @@ public class GameManager : MonoBehaviour
     // durdurunca sesler de dursun
     void PauseGame()
     {
+        if (oyunBittiMi) return;
         Time.timeScale = 0;
         AudioListener.pause = true;
         if (alarmKaynagi != null) alarmKaynagi.Pause();
@@ -771,6 +814,7 @@ public class GameManager : MonoBehaviour
 
     public void ResumePanel()
     {
+        if (oyunBittiMi) return;
         Time.timeScale = 1;
         AudioListener.pause = false;
         if (alarmKaynagi != null) alarmKaynagi.UnPause();

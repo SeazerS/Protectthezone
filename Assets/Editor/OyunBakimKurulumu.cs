@@ -17,6 +17,11 @@ public static class OyunBakimKurulumu
     const string UretilenSes = "Assets/Audio/Uretilen";
     const string KutuphaneYolu = "Assets/Resources/SesKutuphanesi.asset";
     const string VurusKlibiYolu = "Assets/Animasyon/Ortak/Zombi_Vurus.anim";
+    // ikinci vuruş: Mixamo pençe saldırısı (sağ kol savrulur, öne atılıp iki elle yakalar)
+    const string PenceKaynak = "Assets/Animasyon/Enemy_Animation/Zombie Attack.fbx";
+    const string PenceAdi = "Zombi_Pence";
+    // baştaki duruş atılır; darbe (öne atılıp yakalama) kaynak klibin bu saniyesinde
+    const float PenceBas = 0.2f, PenceDarbe = 1.05f;
     const string KivilcimYolu = "Assets/Prefab/Other/JeneratorKivilcimi.prefab";
     const string SampleScene = "Assets/Scenes/SampleScene.unity";
     static readonly string[] ZombiAnimatorleri =
@@ -282,53 +287,98 @@ public static class OyunBakimKurulumu
         return klip;
     }
 
-    static void ZombiVurusAnimasyonu()
+    static void ZombiVurusAnimasyonu() => VurusDurumlari(VurusKlibi(), PenceKlibi());
+
+    // Zombi_Vurus klibini yeniden üretmeden sadece pençe klibi + animatör durumları
+    [MenuItem("Oyun/Bakim (29.10)/Zombi vurus durumlari (iki vurus)")]
+    public static void SadeceVurusDurumlari()
     {
-        var klip = VurusKlibi();
+        log.Clear();
+        VurusDurumlari(AssetDatabase.LoadAssetAtPath<AnimationClip>(VurusKlibiYolu), PenceKlibi());
+        AssetDatabase.SaveAssets();
+    }
+
+    static AnimationClip PenceKlibi()
+    {
+        if (!(AssetImporter.GetAtPath(PenceKaynak) is ModelImporter mi) || mi.defaultClipAnimations.Length == 0)
+        {
+            L("UYARI: pence klibi yok " + PenceKaynak);
+            return null;
+        }
+        var c = mi.defaultClipAnimations[0];
+        float fps = mi.importedTakeInfos.Length > 0 ? mi.importedTakeInfos[0].sampleRate : 30f;
+        c.name = PenceAdi;
+        c.firstFrame = Mathf.Round(PenceBas * fps);
+        c.loopTime = false;
+        // kök: yürüme klipleri gibi dönüş ve yükseklik pozda (varsayılanda bazı zombiler 40 cm havada kalıyordu), öne atılış görünsün
+        c.lockRootRotation = true;
+        c.keepOriginalOrientation = true;
+        c.lockRootHeightY = true;
+        c.keepOriginalPositionY = true;
+        c.heightFromFeet = false;
+        c.lockRootPositionXZ = true;
+        c.keepOriginalPositionXZ = true;
+        float uzunluk = (c.lastFrame - c.firstFrame) / fps;
+        c.events = new[] { new AnimationEvent { functionName = "SaldiriVurusu", time = (PenceDarbe - PenceBas) / uzunluk } };
+        mi.clipAnimations = new[] { c };
+        mi.SaveAndReimport();
+        var klip = AssetDatabase.LoadAllAssetsAtPath(PenceKaynak).OfType<AnimationClip>().FirstOrDefault(k => k.name == PenceAdi);
+        L($"Pence klibi: {PenceKaynak} > {PenceAdi}, {uzunluk:F2} sn, darbe {PenceDarbe - PenceBas:F2} sn");
+        return klip;
+    }
+
+    // iki vuruş: Saldiri (Zombi_Vurus) ve Saldiri2 (pençe); hangisi oynayacak VurusTuru (Dusman zombi başına rastgele seçer)
+    static void VurusDurumlari(AnimationClip klip, AnimationClip pence)
+    {
         foreach (var yol in ZombiAnimatorleri)
         {
             var c = AssetDatabase.LoadAssetAtPath<AnimatorController>(yol);
             if (c == null) { L("UYARI: animator yok " + yol); continue; }
             if (!c.parameters.Any(p => p.name == "Vur")) c.AddParameter("Vur", AnimatorControllerParameterType.Trigger);
+            if (pence != null && !c.parameters.Any(p => p.name == "VurusTuru")) c.AddParameter("VurusTuru", AnimatorControllerParameterType.Int);
             var sm = c.layers[0].stateMachine;
             var hareket = sm.defaultState;
             var olum = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == "Death");
-            var durum = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == "Saldiri");
-            if (durum == null)
-            {
-                var p0 = sm.states.First(s => s.state == hareket).position;
-                durum = sm.AddState("Saldiri", p0 + new Vector3(0f, 110f, 0f));
-            }
-            durum.motion = klip;
-            durum.speed = 1f;
-            durum.iKOnFeet = false;
-            durum.writeDefaultValues = hareket != null && hareket.writeDefaultValues;
-            foreach (var t in durum.transitions.ToArray()) durum.RemoveTransition(t);
-            foreach (var t in sm.anyStateTransitions.Where(t => t.destinationState == durum).ToArray()) sm.RemoveAnyStateTransition(t);
-
-            var gir = sm.AddAnyStateTransition(durum);
-            gir.canTransitionToSelf = false;
-            gir.hasExitTime = false;
-            gir.duration = 0.12f;
-            gir.AddCondition(AnimatorConditionMode.If, 0f, "Vur");
-
-            bool herYerdenOlum = olum != null && sm.anyStateTransitions.Any(t => t.destinationState == olum);
-            if (olum != null && !herYerdenOlum)
-            {
-                var o = durum.AddTransition(olum);
-                o.hasExitTime = false;
-                o.duration = 0.1f;
-                o.AddCondition(AnimatorConditionMode.If, 0f, "Death");
-            }
-            if (hareket != null)
-            {
-                var geri = durum.AddTransition(hareket);
-                geri.hasExitTime = true;
-                geri.exitTime = 1f;
-                geri.duration = 0.2f;
-            }
+            var p0 = sm.states.First(s => s.state == hareket).position;
+            VurusDurumu(sm, "Saldiri", klip, pence != null ? 0 : -1, hareket, olum, p0 + new Vector3(0f, 110f, 0f));
+            if (pence != null) VurusDurumu(sm, "Saldiri2", pence, 1, hareket, olum, p0 + new Vector3(0f, 180f, 0f));
             EditorUtility.SetDirty(c);
-            L($"Animator {Path.GetFileName(yol)}: Saldiri durumu (hareket={hareket?.name}, olum={(herYerdenOlum ? "AnyState" : olum?.name)})");
+            L($"Animator {Path.GetFileName(yol)}: Saldiri{(pence != null ? " + Saldiri2" : "")} (hareket={hareket?.name}, olum={olum?.name})");
+        }
+    }
+
+    // tur < 0: tek vuruş, VurusTuru koşulu yok
+    static void VurusDurumu(AnimatorStateMachine sm, string ad, AnimationClip klip, int tur, AnimatorState hareket, AnimatorState olum, Vector3 konum)
+    {
+        var durum = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == ad) ?? sm.AddState(ad, konum);
+        durum.motion = klip;
+        durum.speed = 1f;
+        durum.iKOnFeet = false;
+        durum.writeDefaultValues = hareket != null && hareket.writeDefaultValues;
+        foreach (var t in durum.transitions.ToArray()) durum.RemoveTransition(t);
+        foreach (var t in sm.anyStateTransitions.Where(t => t.destinationState == durum).ToArray()) sm.RemoveAnyStateTransition(t);
+
+        var gir = sm.AddAnyStateTransition(durum);
+        gir.canTransitionToSelf = false;
+        gir.hasExitTime = false;
+        gir.duration = 0.12f;
+        gir.AddCondition(AnimatorConditionMode.If, 0f, "Vur");
+        if (tur >= 0) gir.AddCondition(AnimatorConditionMode.Equals, tur, "VurusTuru");
+
+        bool herYerdenOlum = olum != null && sm.anyStateTransitions.Any(t => t.destinationState == olum);
+        if (olum != null && !herYerdenOlum)
+        {
+            var o = durum.AddTransition(olum);
+            o.hasExitTime = false;
+            o.duration = 0.1f;
+            o.AddCondition(AnimatorConditionMode.If, 0f, "Death");
+        }
+        if (hareket != null)
+        {
+            var geri = durum.AddTransition(hareket);
+            geri.hasExitTime = true;
+            geri.exitTime = 1f;
+            geri.duration = 0.2f;
         }
     }
 

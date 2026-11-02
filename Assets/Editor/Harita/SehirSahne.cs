@@ -424,13 +424,9 @@ public static partial class KarantinaSahne
             d.transform.position = p + Vector3.up * 1.0f;
             SehirDumanSutunu(d);
         }
-        var alev = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/TinyFlames.prefab");
-        if (alev != null)
-        {
-            var a = (GameObject)PrefabUtility.InstantiatePrefab(alev);
-            a.transform.SetParent(grp, false);
-            a.transform.position = p + yanacakArac.transform.forward * 1.2f + Vector3.up * 0.95f;
-        }
+        // küçük alevler arabanın yüzeyine (kaput + kabin) oturur
+        foreach (var n in AtesKurulum.AracNoktalari(yanacakArac))
+            AtesKurulum.Koy(AtesKurulum.Kucuk, n, grp, R(0, 360));
         var lg = new GameObject("Kor_Isik");
         lg.transform.SetParent(grp, false);
         lg.transform.position = p + Vector3.up * 1.2f;
@@ -838,23 +834,10 @@ public static partial class KarantinaSahne
             Esya("barrel_stove", p, R(0, 360), grpEsya);
             atesYerleri.Add(p + Vector3.up * 0.86f);
         }
-        var alevPf = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/MediumFlames.prefab");
         foreach (var a in atesYerleri)
         {
-            if (alevPf != null)
-            {
-                var alev = (GameObject)PrefabUtility.InstantiatePrefab(alevPf);
-                alev.transform.SetParent(grpIsik, false);
-                alev.transform.position = a + Vector3.down * 0.06f;
-                alev.transform.localScale = Vector3.one * 0.34f;
-                var ps = alev.GetComponent<ParticleSystem>();
-                if (ps != null)
-                {
-                    var sekil = ps.shape; sekil.radius = 0.25f;
-                    var ana = ps.main; ana.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.0f);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(ps);
-                }
-            }
+            // varilin ağzına: içte kor yatağı, alevler oradan yükselir (Prefab/Ates, Oyun > Ateş)
+            AtesKurulum.Koy(AtesKurulum.Varil, a, grpIsik, R(0, 360));
             var lg = new GameObject("Ates_Isik");
             lg.transform.SetParent(grpIsik, false);
             lg.transform.position = a + Vector3.up * 0.55f;

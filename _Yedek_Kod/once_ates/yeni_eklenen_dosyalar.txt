@@ -1,0 +1,22 @@
+Bu klasor: ates duzeltmesi (OKU madde 31) ONCESI dosyalar.
+Geri almak icin buradaki dosyalari ayni yollara geri kopyala ve asagidaki YENI dosyalari sil (meta'lariyla):
+  Assets\Editor\AtesKurulum.cs (+ .meta)
+  Assets\Prefab\Ates\Ates_Arac.prefab (+ .meta)
+  Assets\Prefab\Ates\Ates_KorYatak.asset (+ .meta)
+  Assets\Prefab\Ates\Ates_Kucuk.prefab (+ .meta)
+  Assets\Prefab\Ates\Ates_Varil.prefab (+ .meta)
+  Assets\Prefab\Ates\Ates_Zemin.prefab (+ .meta)
+  Assets\Material\Ates\Ates_Alev.mat (+ .meta)
+  Assets\Material\Ates\Ates_AlevTaban.mat (+ .meta)
+  Assets\Material\Ates\Ates_Duman.mat (+ .meta)
+  Assets\Material\Ates\Ates_Kivilcim.mat (+ .meta)
+  Assets\Material\Ates\Ates_Kor.mat (+ .meta)
+  Assets\Material\Ates\Ates_YanikIzi.mat (+ .meta)
+  Assets\Images\Efekt\ates_alev.png (+ .meta)
+  Assets\Images\Efekt\ates_alev_taban.png (+ .meta)
+  Assets\Images\Efekt\ates_kivilcim.png (+ .meta)
+  Assets\Images\Efekt\ates_kor_isima.png (+ .meta)
+  Assets\Images\Efekt\ates_kor_renk.png (+ .meta)
+  Assets\Images\Efekt\ates_yanik.png (+ .meta)
+  (klasorler de: Assets\Prefab\Ates + Assets\Prefab\Ates.meta, Assets\Material\Ates + Assets\Material\Ates.meta)
+Sahneler geri gelince eski paket alevleri (MediumFlames / TinyFlames) geri gelir.

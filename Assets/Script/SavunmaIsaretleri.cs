@@ -31,6 +31,7 @@ public class SavunmaIsaretleri : MonoBehaviour
     Camera kam;
     TMP_FontAsset font;
     float baslangic;
+    bool basladi;
 
     public static SavunmaIsaretleri Kur(RectTransform ust, TMP_FontAsset font)
     {
@@ -64,11 +65,13 @@ public class SavunmaIsaretleri : MonoBehaviour
 
         if (kam == null || !kam.isActiveAndEnabled) kam = Camera.main;
         bool gizle = kam == null || GameManager.isGamePaused;
+        // ilk saniyelerin "dikkat" vurgusu giriş sahnesi bitince başlasın (giriş sırasında tükeniyordu)
+        if (!basladi && !GameManager.isGamePaused) { basladi = true; baslangic = Time.time; }
         float bar = GameManager.Instance != null ? GameManager.Instance.AttackHeal : 1f;
         Color durum = bar >= 0.5f ? Color.Lerp(Orta, Iyi, Mathf.InverseLerp(0.5f, 1f, bar))
                     : bar >= 0.25f ? Color.Lerp(Kritik, Orta, Mathf.InverseLerp(0.25f, 0.5f, bar)) : Kritik;
         bool kritik = bar < 0.25f;
-        float dikkat = Mathf.Clamp01(1f - (Time.time - baslangic - 5f) / 2f);
+        float dikkat = basladi ? Mathf.Clamp01(1f - (Time.time - baslangic - 5f) / 2f) : 0f;
         Vector2 yari = alan.rect.size * 0.5f - new Vector2(Kenar, Kenar);
 
         for (int k = isaretler.Count - 1; k >= 0; k--)

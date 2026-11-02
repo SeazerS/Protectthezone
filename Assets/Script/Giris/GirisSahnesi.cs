@@ -8,7 +8,7 @@ using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-// oyun başında kısa sinematik: zombiler jeneratöre yürür, sonra oyuncu kamerasına geçilir
+// oyun başında kısa sinematik: gece, zombiler savunma noktasına yürür, sonra oyuncu kamerasına geçilir
 [DefaultExecutionOrder(100)]
 public class GirisSahnesi : MonoBehaviour
 {
@@ -61,11 +61,9 @@ public class GirisSahnesi : MonoBehaviour
         public GirisAktor a;
         public SavunmaNoktasi sn;
         public Vector3 yuzey;
-        public int durum;          // 0 yürüyor, 1 jeneratörde
+        public int durum;          // 0 yürüyor, 1 hedefte vuruyor
         public float sonraki;
-        public bool ciglikci, kostu;
-        public float ciglikBitisi;
-        public bool dev;
+        public bool ciglikci, bagirdi;
     }
 
     struct Vurus
@@ -85,8 +83,9 @@ public class GirisSahnesi : MonoBehaviour
     bool fizik0;
 
     GirisArayuzu arayuz;
+    GirisEfektleri efekt;
     Volume hacim;
-    Light dolgu, vurusLambasi;
+    Light dolgu;
     DepthOfField alan;
     ChromaticAberration sapma;
     AudioSource muzik;
@@ -105,14 +104,18 @@ public class GirisSahnesi : MonoBehaviour
     readonly List<Renderer> oyuncuGorselleri = new List<Renderer>();
     readonly List<bool> oyuncuGorselDurumu = new List<bool>();
     System.Random rnd = new System.Random(5);
+    System.Random vurusRnd = new System.Random(11);
 
     float zaman;
+    int kare;
     // kartta: siyah kart + başlık gösteriliyor (bir kez açılır)
     bool atlandi, devredildi, bitti, kesildi, kartta;
     float atlaZamani, devirZamani;
     float titreme;
     int sonCekim = -1;
-    Vector3 takipNoktasi;
+    Vector3 takipNoktasi, konumTakipNoktasi;
+    // girişten önceki saat, devirde geri konuyor
+    float eskiSaat = -1f;
 
     public float Zaman => zaman;
     public Canvas ArayuzTuvali => arayuz != null ? arayuz.tuval : null;
@@ -166,12 +169,14 @@ public class GirisSahnesi : MonoBehaviour
         arayuz = new GirisArayuzu(font);
 
         EfektKur();
+        efekt = new GirisEfektleri(plan);
+        efekt.patladi = Patladi;
+        if (plan.yagmur) efekt.Yagmur(kamera);
         AktorlerKur();
-        MuzikBaslat();
         ArayuzGuncelle();
     }
 
-    // ---------------------------------------------------------------- efekt
+    // ---------------------------------------------------------------- görünüm
     void EfektKur()
     {
         var ek = kamera.GetUniversalAdditionalCameraData();
@@ -185,17 +190,20 @@ public class GirisSahnesi : MonoBehaviour
         var profil = ScriptableObject.CreateInstance<VolumeProfile>();
 
         var renk = profil.Add<ColorAdjustments>(false);
-        renk.postExposure.Override(0.1f);
-        renk.contrast.Override(12f);
-        renk.saturation.Override(-14f);
+        renk.postExposure.Override(plan.pozlama);
+        renk.contrast.Override(plan.kontrast);
+        renk.saturation.Override(plan.doygunluk);
+
+        var beyaz = profil.Add<WhiteBalance>(false);
+        beyaz.temperature.Override(plan.sicaklik);
 
         var vin = profil.Add<Vignette>(false);
-        vin.intensity.Override(0.32f);
+        vin.intensity.Override(plan.vinyet);
         vin.smoothness.Override(0.5f);
 
         var tane = profil.Add<FilmGrain>(false);
         tane.type.Override(FilmGrainLookup.Medium3);
-        tane.intensity.Override(0.3f);
+        tane.intensity.Override(plan.tane);
         tane.response.Override(0.8f);
 
         sapma = profil.Add<ChromaticAberration>(false);
@@ -210,10 +218,10 @@ public class GirisSahnesi : MonoBehaviour
 
         hacim.profile = profil;
 
-        // zombiler güneşe karşı siluet kalmasın: kameranın arkasından yumuşak dolgu
+        // ay ışığı: zombilerin kenarını arkadan soğuk çizer
         dolgu = new GameObject("GirisDolguIsigi").AddComponent<Light>();
         dolgu.type = LightType.Directional;
-        dolgu.color = new Color(0.78f, 0.86f, 1f);
+        dolgu.color = plan.dolguRengi;
         dolgu.intensity = plan.dolgu;
         dolgu.shadows = LightShadows.None;
         dolgu.transform.rotation = Quaternion.Euler(24f, plan.dolguYonu, 0f);
@@ -230,32 +238,20 @@ public class GirisSahnesi : MonoBehaviour
                 if (t != null && t.prefab != null) prefablar[t.prefab.name] = t.prefab;
         }
 
+        // kalabalığın geldiği yön: başlangıçların ortası
+        Vector3 ort = Vector3.zero;
+        foreach (GirisPlani.Aktor t in plan.aktorler) ort += new Vector3(t.bas.x, 0f, t.bas.y);
+        ort /= Mathf.Max(1, plan.aktorler.Length);
+
         int n = plan.hedefler.Length;
-        var yollar = new Vector3[n][];
         var savunmalar = new SavunmaNoktasi[n];
-        var yuzeyler = new Vector3[n];
+        var yuvalar = new List<Vector3>[n];
+        var sira = new int[n];
         for (int i = 0; i < n; i++)
         {
             GameObject ap = gm.EnemyAttackPoint[Mathf.Clamp(plan.hedefler[i], 0, gm.EnemyAttackPoint.Length - 1)];
             savunmalar[i] = ap.GetComponentInParent<SavunmaNoktasi>();
-            Vector3[] ham = Yol(plan.yolBasi, ap.transform.position);
-            Vector3 yaklasma = SondanNokta(ham, 6f);
-            Vector3 yuzey = savunmalar[i] != null ? savunmalar[i].YuzeyNoktasi(yaklasma) : ap.transform.position;
-            Vector3 geri = yaklasma - yuzey;
-            geri.y = 0f;
-            geri = geri.sqrMagnitude < 1e-4f ? Vector3.forward : geri.normalized;
-            yuzeyler[i] = yuzey;
-            yollar[i] = Yol(plan.yolBasi, yuzey + geri * 0.95f);
-            if (i == 0 && plan.vurusIsigi > 0f)
-            {
-                vurusLambasi = new GameObject("GirisVurusIsigi").AddComponent<Light>();
-                vurusLambasi.type = LightType.Point;
-                vurusLambasi.color = new Color(1f, 0.6f, 0.28f);
-                vurusLambasi.range = 11f;
-                vurusLambasi.shadows = LightShadows.None;
-                vurusLambasi.intensity = 0f;
-                vurusLambasi.transform.position = yuzey + geri * 1.6f + Vector3.up * 1.7f;
-            }
+            yuvalar[i] = Yuvalar(savunmalar[i], ap.transform.position, ort);
         }
 
         foreach (GirisPlani.Aktor t in plan.aktorler)
@@ -263,18 +259,43 @@ public class GirisSahnesi : MonoBehaviour
             GameObject pf = null;
             foreach (var kv in prefablar) if (kv.Key.StartsWith(t.tur)) { pf = kv.Value; break; }
             int h = Mathf.Clamp(t.hedef, 0, n - 1);
-            var k = new Kayit { sn = savunmalar[h], yuzey = yuzeyler[h], ciglikci = t.ciglikci };
+            Vector3 yuva = yuvalar[h][Mathf.Min(sira[h]++, yuvalar[h].Count - 1)];
+            Vector3 yuzey = savunmalar[h] != null ? savunmalar[h].YuzeyNoktasi(yuva + Vector3.up * 0.5f) : yuva;
+            var k = new Kayit { sn = savunmalar[h], yuzey = yuzey, ciglikci = t.ciglikci };
             if (pf != null)
             {
-                float hiz = t.hiz * (0.94f + 0.12f * (float)rnd.NextDouble());
-                float kalan = t.ciglikci ? t.ciglikKalan + hiz * plan.ciglikAni : t.kalan;
-                k.a = GirisAktor.Olustur(pf, yollar[h], kalan, hiz, t.yan);
-                k.a.varisYani = plan.varisYani;
-                k.a.Bak(yuzeyler[h]);
-                k.dev = pf.name.StartsWith("Pumpkin");
+                Vector3[] yol = Yol(new Vector3(t.bas.x, 0f, t.bas.y), yuva);
+                k.a = GirisAktor.Olustur(pf, yol, 0f);
+                k.a.adimHizi = t.hiz * (0.95f + 0.1f * (float)rnd.NextDouble());
+                k.a.Bak(yuzey);
+                // oyundaki gibi: kimi iki elle, kimi pençeyle vurur (ayrı tohum: asıl kurgunun sırası kaymasın)
+                k.a.VurusSec(vurusRnd.NextDouble() < 0.5 ? 1 : 0);
             }
             aktorler.Add(k);
         }
+    }
+
+    // hedefin kalabalığa bakan yüzünde yan yana duracak yerler; arkada ikinci sıra
+    static List<Vector3> Yuvalar(SavunmaNoktasi sn, Vector3 ap, Vector3 kalabalik)
+    {
+        Bounds b = sn != null ? sn.GovdeSiniri : new Bounds(ap, Vector3.one);
+        Vector3 d = kalabalik - b.center;
+        Vector3 n = Mathf.Abs(d.z) >= Mathf.Abs(d.x) ? new Vector3(0f, 0f, Mathf.Sign(d.z)) : new Vector3(Mathf.Sign(d.x), 0f, 0f);
+        float derin = Mathf.Abs(n.x) * b.extents.x + Mathf.Abs(n.z) * b.extents.z;
+        Vector3 yan = Vector3.Cross(Vector3.up, n);
+        Vector3 merkez = new Vector3(b.center.x, b.min.y, b.center.z) + n * (derin + 0.75f);
+        var liste = new List<Vector3>();
+        float[] on = { 0f, 1.15f, -1.15f, 2.3f, -2.3f };
+        float[] arka = { 0.6f, -0.6f, 1.75f, -1.75f, 2.9f, -2.9f };
+        foreach (float k in on) liste.Add(Yere(merkez + yan * k));
+        foreach (float k in arka) liste.Add(Yere(merkez + n * 1.1f + yan * k));
+        foreach (float k in arka) liste.Add(Yere(merkez + n * 2.2f + yan * k));
+        return liste;
+    }
+
+    static Vector3 Yere(Vector3 p)
+    {
+        return NavMesh.SamplePosition(p, out NavMeshHit h, 2f, NavMesh.AllAreas) ? h.position : p;
     }
 
     public static Vector3[] Yol(Vector3 bas, Vector3 son)
@@ -297,25 +318,16 @@ public class GirisSahnesi : MonoBehaviour
             yeni.Add(liste[liste.Count - 1]);
             liste = yeni;
         }
+        // yumuşatılmış yol navmesh dışına taşıyorsa (duvar köşesi) köşeli yolu kullan
+        for (int i = 1; i < liste.Count; i++)
+            if (NavMesh.Raycast(liste[i - 1], liste[i], out NavMeshHit _, NavMesh.AllAreas)) return k;
         return liste.ToArray();
-    }
-
-    static Vector3 SondanNokta(Vector3[] y, float metre)
-    {
-        float kalan = metre;
-        for (int i = y.Length - 1; i > 0; i--)
-        {
-            float u = Vector3.Distance(y[i], y[i - 1]);
-            if (kalan <= u) return Vector3.Lerp(y[i], y[i - 1], kalan / Mathf.Max(u, 1e-4f));
-            kalan -= u;
-        }
-        return y[0];
     }
 
     // ---------------------------------------------------------------- ses
     void MuzikBaslat()
     {
-        AudioClip klip = Resources.Load<AudioClip>("Giris/giris_muzik");
+        AudioClip klip = Resources.Load<AudioClip>(plan.muzik);
         if (klip == null) return;
         var go = new GameObject("GirisMuzigi");
         muzik = go.AddComponent<AudioSource>();
@@ -353,18 +365,42 @@ public class GirisSahnesi : MonoBehaviour
 
     void Adim()
     {
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        // devirden sonraki kararma duraklatmada da bitsin (ESC'ye basılınca siyah perde menünün üstünde donuyordu)
+        float dt = Mathf.Min(devredildi ? Time.unscaledDeltaTime : Time.deltaTime, 0.05f);
         zaman += dt;
+        kare++;
+
+        // ilk karede (her şeyin Start'ı çalıştıktan sonra) gece yap; ekran siyahken efektleri bir kez çiz
+        if (kare == 1)
+        {
+            if (gm.gunSistemi != null)
+            {
+                eskiSaat = gm.gunSistemi.Saat;
+                gm.gunSistemi.Saat = plan.saat;
+            }
+            // önce kamera ilk çekime gitsin, ısınma efektleri onun önüne düşsün; müzik de zaman çizgisiyle aynı anda başlasın
+            KameraUygula(dt);
+            efekt.Isindir(kamera);
+            MuzikBaslat();
+        }
+        else if (kare == 4) efekt.IsinmaBitti();
 
         // silahlar kameranın çocuğu, başka yerden açılırsa diye her karede kapat
         foreach (Renderer r in silahGorselleri) if (r != null) r.enabled = false;
 
         if (!devredildi)
         {
+            efekt.Guncelle(zaman, dt);
             AktorleriYurut(dt);
             KameraUygula(dt);
+            if (kare <= 3)
+            {
+                alan.active = true;
+                sapma.intensity.value = 0.05f;
+            }
             float devir = atlandi ? atlaZamani + 0.35f : plan.devirAni;
             if (muzik != null && atlandi) muzik.volume = Mathf.Max(0f, 0.9f * (1f - (zaman - atlaZamani) / 0.35f));
+            efekt.SonIsik();
             if (zaman >= devir) Devret();
         }
         else if (zaman >= devirZamani + 1.8f)
@@ -378,35 +414,26 @@ public class GirisSahnesi : MonoBehaviour
 
     void AktorleriYurut(float dt)
     {
-        // siyaha kesilince havlamalar ve vuruşlar da susar, başlığın altında sadece müzik kalır
+        // siyaha kesilince havlamalar, vuruşlar ve patlamalar da susar, başlığın altında sadece müzik kalır
         if (!kesildi && zaman >= plan.kesAni)
         {
             kesildi = true;
             vurusKuyrugu.Clear();
+            efekt.Sustur();
             foreach (Kayit k in aktorler)
                 if (k.a != null) k.a.SesiKes();
         }
 
+        Sikisma(dt);
         foreach (Kayit k in aktorler)
         {
-            if (k.a == null) continue;
+            if (k.a == null || k.a.oldu) continue;
 
-            if (k.ciglikci && !k.kostu)
+            if (k.ciglikci && !k.bagirdi && plan.ciglikAni >= 0f && zaman >= plan.ciglikAni)
             {
-                if (k.ciglikBitisi <= 0f && zaman >= plan.ciglikAni)
-                {
-                    Kayit kk = k;
-                    k.a.ciglikBitince = () => CiglikBitti(kk);
-                    k.a.Ciglik();
-                    k.ciglikBitisi = zaman + 2.4f;
-                    titreme = Mathf.Max(titreme, 0.4f);
-                }
-                else if (k.ciglikBitisi > 0f && zaman >= k.ciglikBitisi) CiglikBitti(k);
-            }
-            else if (!k.ciglikci && !k.kostu && zaman >= plan.kosAni)
-            {
-                k.kostu = true;
-                k.a.Git(plan.kosHizi * (k.dev ? 0.7f : 0.82f + 0.36f * (float)rnd.NextDouble()));
+                k.bagirdi = true;
+                k.a.Ciglik();
+                titreme = Mathf.Max(titreme, 0.4f);
             }
 
             k.a.Adim(dt);
@@ -414,14 +441,13 @@ public class GirisSahnesi : MonoBehaviour
             if (k.durum == 0 && k.a.vardi)
             {
                 k.durum = 1;
-                k.a.Bak(k.yuzey);
                 k.sonraki = zaman + 0.35f * (float)rnd.NextDouble();
             }
             if (k.durum == 1 && !kesildi && zaman >= k.sonraki)
             {
                 k.a.Vur();
-                vurusKuyrugu.Add(new Vurus { zaman = zaman + 0.55f, k = k });
-                k.sonraki = zaman + 1.2f + 0.3f * (float)rnd.NextDouble();
+                vurusKuyrugu.Add(new Vurus { zaman = zaman + k.a.DarbeAni, k = k });
+                k.sonraki = zaman + k.a.VurusSuresi + 0.2f * (float)rnd.NextDouble();
             }
         }
 
@@ -430,28 +456,51 @@ public class GirisSahnesi : MonoBehaviour
             if (zaman < vurusKuyrugu[i].zaman) continue;
             Kayit k = vurusKuyrugu[i].k;
             vurusKuyrugu.RemoveAt(i);
-            if (k.a == null || k.sn == null) continue;
+            if (k.a == null || k.sn == null || k.a.oldu) continue;
             Transform t = k.a.transform;
-            Vector3 omuz = t.position + Vector3.up * 1.1f * Mathf.Abs(t.lossyScale.y);
-            k.sn.Vuruldu(k.sn.YuzeyNoktasi(omuz + t.forward * 0.5f), t.gameObject);
-            titreme = Mathf.Max(titreme, 0.8f);
+            k.sn.Vuruldu(k.yuzey + Vector3.up * 0.6f * Mathf.Abs(t.lossyScale.y), t.gameObject);
+            titreme = Mathf.Max(titreme, 0.55f);
         }
-        titreme = Mathf.MoveTowards(titreme, 0f, dt * 1.6f);
+        titreme = Mathf.Max(Mathf.MoveTowards(titreme, 0f, dt * 1.6f), efekt.Sarsinti);
+    }
 
-        // vuruşlar başlayınca jeneratörün önü titrek turuncuyla yanıp söner
-        if (vurusLambasi != null)
+    // önündekine çok yaklaşan yavaşlar: üst üste binmesinler
+    void Sikisma(float dt)
+    {
+        foreach (Kayit k in aktorler)
         {
-            float a = Mathf.SmoothStep(0f, 1f, (zaman - plan.vurusIsigiBas) / 1.2f);
-            float titrek = 0.65f + 0.35f * Mathf.Abs(Gurultu(9f, zaman * 17f));
-            vurusLambasi.intensity = plan.vurusIsigi * a * titrek * (0.6f + titreme);
+            if (k.a == null || k.a.oldu) continue;
+            float hedef = 1f;
+            Vector3 p = k.a.transform.position;
+            foreach (Kayit o in aktorler)
+            {
+                if (o == k || o.a == null || o.a.oldu) continue;
+                Vector3 d = o.a.transform.position - p;
+                d.y = 0f;
+                float u = d.magnitude;
+                float sinir = k.a.Yaricap + o.a.Yaricap + 0.7f;
+                if (u > sinir || u < 1e-3f) continue;
+                if (Vector3.Dot(d / u, k.a.Yon) < 0.35f) continue;
+                hedef = Mathf.Min(hedef, Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(sinir * 0.55f, sinir, u)));
+            }
+            k.a.sikisma = Mathf.MoveTowards(k.a.sikisma, hedef, dt * 2.5f);
         }
     }
 
-    void CiglikBitti(Kayit k)
+    // patlama: yakındakiler savrulup düşer
+    void Patladi(Vector3 merkez, float yaricap, float itme)
     {
-        if (k.kostu) return;
-        k.kostu = true;
-        k.a.Git(plan.kosHizi * 1.25f);
+        if (yaricap <= 0f) return;
+        foreach (Kayit k in aktorler)
+        {
+            if (k.a == null || k.a.oldu) continue;
+            Vector3 d = k.a.transform.position - merkez;
+            d.y = 0f;
+            float u = d.magnitude;
+            if (u > yaricap) continue;
+            Vector3 yon = u > 0.05f ? d / u : UnityEngine.Random.insideUnitSphere;
+            k.a.Ol(yon * itme * (1f - 0.5f * u / yaricap));
+        }
     }
 
     // ---------------------------------------------------------------- kamera
@@ -482,17 +531,29 @@ public class GirisSahnesi : MonoBehaviour
         for (int i = 0; i < plan.cekimler.Length; i++)
             if (zaman < plan.cekimler[i].son) { ci = i; break; }
         GirisPlani.Cekim c = plan.cekimler[ci];
+        bool yeniCekim = ci != sonCekim;
 
         float u = Mathf.Clamp01((zaman - c.bas) / Mathf.Max(0.01f, c.son - c.bas));
         float e = Egri(u, c.hareket);
         Vector3 konum = Vector3.Lerp(c.k0, c.k1, e);
+
+        // zombiyle birlikte giden kamera: ofset zombinin yürüdüğü yöne göre
+        GirisAktor kt = c.konumTakip >= 0 && c.konumTakip < aktorler.Count ? aktorler[c.konumTakip].a : null;
+        if (kt != null)
+        {
+            Vector3 ileri = kt.Yon.sqrMagnitude > 0.5f ? kt.Yon : kt.transform.forward;
+            Vector3 sag = Vector3.Cross(Vector3.up, ileri);
+            Vector3 kp = kt.transform.position + sag * konum.x + Vector3.up * konum.y + ileri * konum.z;
+            konumTakipNoktasi = yeniCekim ? kp : Vector3.Lerp(konumTakipNoktasi, kp, 1f - Mathf.Exp(-6f * dt));
+            konum = konumTakipNoktasi;
+        }
 
         Vector3 hedef;
         Quaternion bakis;
         if (c.takip >= 0 && c.takip < aktorler.Count && aktorler[c.takip].a != null)
         {
             Vector3 h = aktorler[c.takip].a.Bas() + c.takipOfset;
-            takipNoktasi = ci != sonCekim ? h : Vector3.Lerp(takipNoktasi, h, 1f - Mathf.Exp(-10f * dt));
+            takipNoktasi = yeniCekim ? h : Vector3.Lerp(takipNoktasi, h, 1f - Mathf.Exp(-10f * dt));
             hedef = takipNoktasi;
             bakis = Bak(hedef - konum);
         }
@@ -509,7 +570,7 @@ public class GirisSahnesi : MonoBehaviour
         }
         sonCekim = ci;
 
-        // elde çekim: yavaş salınım + vuruşlardaki titreme
+        // elde çekim: yavaş salınım + vuruş / patlama titremesi
         float t = zaman;
         float tit = titreme * titreme;
         Vector3 sars = new Vector3(Gurultu(1f, t * 0.7f), Gurultu(2f, t * 0.6f), Gurultu(3f, t * 0.5f)) * c.sarsinti;
@@ -520,6 +581,7 @@ public class GirisSahnesi : MonoBehaviour
         Quaternion don = bakis * Quaternion.Euler(sars.x, sars.y, sars.z + yatma);
         kamera.transform.SetPositionAndRotation(konum + new Vector3(Gurultu(7f, t * 0.8f), Gurultu(8f, t * 0.7f), 0f) * (0.02f * c.sarsinti / 0.25f), don);
         kamera.fieldOfView = Mathf.Lerp(c.fov0, c.fov1, e);
+        if (yeniCekim && zaman > 0.1f) efekt.Kesme();
 
         if (c.diyafram > 0f)
         {
@@ -544,9 +606,9 @@ public class GirisSahnesi : MonoBehaviour
         else if (kartta) karart = 1f;
         else if (atlandi) karart = Mathf.Clamp01((zaman - atlaZamani) / 0.3f);
         else karart = 1f - Mathf.SmoothStep(0f, 1f, zaman / 1.1f);
-        // kesme anında ekran önce sıcak beyaz patlıyor, sonra siyaha iniyor
-        float flas = baslikda ? 1f - Mathf.Clamp01((zaman - plan.kesAni) / 0.16f) : 0f;
-        arayuz.Karart(karart, flas);
+        // kesme anında ekran önce patlıyor (haritanın rengiyle), sonra siyaha iniyor
+        float flas = baslikda ? (1f - Mathf.Clamp01((zaman - plan.kesAni) / 0.16f)) * plan.kesmeFlasi.a : 0f;
+        arayuz.Karart(karart, flas, plan.kesmeFlasi);
 
         // çekim yazıları: yarım saniye girer, yarım saniye çıkar
         string damga = "";
@@ -603,7 +665,7 @@ public class GirisSahnesi : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- bitiş
-    // siyahta: kamerayı, arayüzü, silahı geri ver, oyuna devret
+    // siyahta: kamerayı, arayüzü, silahı, saati geri ver, oyuna devret
     void Devret()
     {
         if (devredildi) return;
@@ -637,15 +699,27 @@ public class GirisSahnesi : MonoBehaviour
         }
         silahGorselleri.Clear();
 
+        // atlama tuşu (boşluk) zıplama olarak birikmesin: devirden hemen sonra kendi kendine zıplıyordu
+        var girdi = FindObjectOfType<StarterAssetsInputs>();
+        if (girdi != null)
+        {
+            girdi.jump = false;
+            girdi.move = Vector2.zero;
+            girdi.look = Vector2.zero;
+        }
+
         foreach (Kayit k in aktorler) if (k.a != null) Destroy(k.a.gameObject);
         aktorler.Clear();
+        // atlandıysa müzik zaten sustu, nesnesi klip bitene kadar beklemesin
+        if (atlandi && muzik != null) Destroy(muzik.gameObject);
+        if (efekt != null) efekt.Temizle();
+        if (gm != null && gm.gunSistemi != null && eskiSaat >= 0f) gm.gunSistemi.Saat = eskiSaat;
         if (hacim != null)
         {
             Destroy(hacim.profile);
             Destroy(hacim.gameObject);
         }
         if (dolgu != null) Destroy(dolgu.gameObject);
-        if (vurusLambasi != null) Destroy(vurusLambasi.gameObject);
 
         GameManager.isGamePaused = false;
         Oynuyor = false;

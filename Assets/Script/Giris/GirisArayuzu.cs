@@ -116,10 +116,11 @@ public class GirisArayuzu
         a.offsetMin = a.offsetMax = Vector2.zero;
     }
 
-    // flas > 0: kararma siyah yerine sıcak beyazdan siyaha iniyor (vuruşun patlaması)
-    public void Karart(float alfa, float flas = 0f)
+    // flas > 0: kararma siyah yerine flaş renginden siyaha iniyor (vuruşun patlaması)
+    public void Karart(float alfa, float flas, Color flasRengi)
     {
-        Color c = Color.Lerp(Color.black, new Color(1f, 0.93f, 0.8f), Mathf.Clamp01(flas));
+        flasRengi.a = 1f;
+        Color c = Color.Lerp(Color.black, flasRengi, Mathf.Clamp01(flas));
         c.a = Mathf.Clamp01(alfa);
         karartma.color = c;
     }
@@ -203,7 +204,7 @@ public class GirisArayuzu
         Baslik("", "", alfa, alfa, 0f, 1f);
         Atla("", alfa);
         YaziZemini(0f);
-        Karart(0f);
+        Karart(0f, 0f, Color.black);
     }
 
     static void Alfa(TextMeshProUGUI t, float a)

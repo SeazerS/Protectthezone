@@ -1,0 +1,11 @@
+﻿Gece giris sahnesi araclari (01.11.2026, OKU madde 30). Hepsi SADECE kopyada calistirildi (ses kapali kopya: m_DisableAudio 1).
+editor\ (kopyada Assets\Editor\ altina konur, -batchmode -executeMethod ile):
+  GirisTest.Run      : girisi kare kare ceker + devir durumu (lamba / uyari isigi / yagmur / saat). -gtOut -gtSahne -gtAralik [-gtAtla sn] [-gtIptal sn] [-gtYeniden 1] [-gtG -gtY]
+  GirisTani.Run      : her karede zombi konumu, kalca, ayak hizlari, kaldirma -> kayit.csv (python\tani_analiz2.py ile sicrama / ayak kaymasi)
+  GirisTani.Prefab   : zombi prefablarinin klip hizlari / kok hareketi ayarlari / collider'lari
+  GirisEfektDene.Run : efekt prefablarini gece render eder (URP uyumu)
+  GirisPlanKesif.Run : kus bakisi render + lamba / isik / arac / yol dokumu (python\kus_isle.py isaretler)
+  GirisVarlikKur.Run : Resources\Giris\GirisVarliklari.asset'i olusturur
+  GirisKare.Run      : verilen kamera acilarindan tek tek kare
+python\: giris_muzik.py (iki parca: karantina | sehir), spektrum_giris.py, montaj.py, tani_analiz.py (eski), tani_analiz2.py, kus_isle.py
+kayit\: once / sonra zombi olcumleri, harita kesifleri, devir ve atlama sonuclari.  goruntu\: son kareler, kus bakisi, spektrumlar.

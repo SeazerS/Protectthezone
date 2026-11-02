@@ -14,6 +14,8 @@ public class CiglikliKosucu : MonoBehaviour
     [Tooltip("Opsiyonel: Animator'da ayri bir kosu klibine gecen bool parametre (orn. \"Kos\"). " +
              "Bos birakilirsa yurume animasyonu hizlandirilarak kosu yapilir.")]
     public string kosmaBoolu = "";
+    [Tooltip("Animator ciglik bitince kendiliginden kosu klibine geciyorsa (bool yok) animator hizi bu olur; 0 = yurume klibi hizlandirilir.")]
+    public float kosuKlibiAnimHizi = 0f;
 
     [Header("Ses ve Animasyon")]
     public AudioSource ciglikSesi;
@@ -26,7 +28,7 @@ public class CiglikliKosucu : MonoBehaviour
 
     Dusman dusman;
     Animator animator;
-    bool tetiklendiMi;
+    bool tetiklendiMi, bekliyor;
 
     void Awake()
     {
@@ -46,19 +48,27 @@ public class CiglikliKosucu : MonoBehaviour
 
     void CanDegistiginde(float guncelCan, float maksimumCan)
     {
-        if (tetiklendiMi) return;
-        if (maksimumCan <= 0f) return;
+        if (tetiklendiMi || bekliyor) return;
+        if (maksimumCan <= 0f || guncelCan <= 0f || dusman.OlduMu) return;
 
-        if (guncelCan / maksimumCan < esikYuzde)
-        {
-            tetiklendiMi = true;
-            CiglikBaslat();
-        }
+        // hemen değil, kare sonunda: pompalının aynı atıştaki saçmaları boşa gitmesin
+        if (guncelCan / maksimumCan < esikYuzde) bekliyor = true;
+    }
+
+    void LateUpdate()
+    {
+        if (!bekliyor) return;
+        bekliyor = false;
+        if (dusman.OlduMu || tetiklendiMi) return;
+        tetiklendiMi = true;
+        CiglikBaslat();
     }
 
     void CiglikBaslat()
     {
         dusman.zararGormezMi = true;
+        // çığlık atarken yerinde dursun, kayarak yürümesin
+        dusman.Durdur(true);
 
         if (ciglikSesi != null) ciglikSesi.Play();
         if (animator != null) animator.SetTrigger(ciglikTetikleyici);
@@ -81,9 +91,13 @@ public class CiglikliKosucu : MonoBehaviour
     void KosuyaGec()
     {
         dusman.zararGormezMi = false;
+        if (dusman.OlduMu) return;
+        bool kendiKlibi = !string.IsNullOrEmpty(kosmaBoolu) && animator != null;
+        if (!kendiKlibi && kosuKlibiAnimHizi > 0f) dusman.sabitAnimHizi = kosuKlibiAnimHizi;
         dusman.DisaridanHizUygula(kosmaHizCarpani);
+        if (!dusman.SaldiriyorMu && !dusman.VuruyorMu) dusman.Durdur(false);
 
-        if (!string.IsNullOrEmpty(kosmaBoolu) && animator != null)
+        if (kendiKlibi)
         {
             animator.SetBool(kosmaBoolu, true);
             animator.speed = 1f;

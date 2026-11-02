@@ -10,7 +10,7 @@ public class Yanki : MonoBehaviour
     GameManager gm;
     float bas, bitis = -1f;
     int kareIndeks, atisIndeks, bombaIndeks, sarjorIndeks;
-    Color renk;
+    Color renk, govdeRengi;
     Material malzeme;
     Transform oyuncu;
 
@@ -80,7 +80,8 @@ public class Yanki : MonoBehaviour
         }
         var kaynak = Resources.Load<Material>("Efektler/Malzeme/YankiHologram");
         malzeme = kaynak != null ? new Material(kaynak) : new Material(duzMalzeme);
-        if (malzeme.HasProperty("_Renk")) malzeme.SetColor("_Renk", new Color(renk.r * 1.3f, renk.g * 1.3f, renk.b * 1.3f, 1f));
+        govdeRengi = new Color(renk.r * 1.3f, renk.g * 1.3f, renk.b * 1.3f, 1f);
+        if (malzeme.HasProperty("_Renk")) malzeme.SetColor("_Renk", govdeRengi);
         else malzeme.color = new Color(renk.r, renk.g, renk.b, 0.5f);
 
         var fpc = FindObjectOfType<StarterAssets.FirstPersonController>();
@@ -96,7 +97,9 @@ public class Yanki : MonoBehaviour
     {
         var g = GameObject.CreatePrimitive(tip);
         var m = g.GetComponent<MeshFilter>().sharedMesh;
-        DestroyImmediate(g);
+        // animasyon eventinden çağrılınca DestroyImmediate hata veriyor, küre/kapsül/küp orijinde kalıyordu
+        g.SetActive(false);
+        Destroy(g);
         return m;
     }
 
@@ -343,6 +346,8 @@ public class Yanki : MonoBehaviour
         malzeme.SetFloat("_Titreme", Mathf.Lerp(0.1f, 0.55f, zayiflik));
         malzeme.SetFloat("_Bozulma", Mathf.Lerp(0.12f, 0.9f, zayiflik) + (Rezonans ? 0f : 0.05f));
         malzeme.SetFloat("_Alfa", (Rezonans ? 0.8f : 0.6f) * sonum);
+        // rezonansta beden de beyaza çalsın (anlatım "beyaz parlar" diyor)
+        if (malzeme.HasProperty("_Renk")) malzeme.SetColor("_Renk", Rezonans ? Color.Lerp(govdeRengi, Color.white, 0.6f) : govdeRengi);
 
         tepme = Mathf.MoveTowards(tepme, 0f, dt * 9f);
         if (iz.enabled && Time.time > izBitis) iz.enabled = false;

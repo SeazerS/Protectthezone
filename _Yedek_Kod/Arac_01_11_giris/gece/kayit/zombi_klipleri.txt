@@ -1,0 +1,136 @@
+=== copzombie_l_actisdato  (Assets/Prefab/Zombies/copzombie_l_actisdato.prefab)
+  agent speed=1,50 radius=0,32 scale=(1.20, 1.20, 1.20)
+  animator: avatar=copzombie_l_actisdatoAvatar human=True rootMotion=False ctrl=Cop
+  parametreler: Death:Trigger, Vur:Trigger
+  katman Base Layer varsayilan=Walk
+    durum Walk hiz=1 motion=mixamo.com footIK=False
+      -> Death exit=False@0,72 sure=0,25 kosul=[Death If 0]
+    durum Death hiz=1 motion=mixamo.com footIK=False
+    durum Saldiri hiz=1 motion=Zombi_Vurus footIK=False
+      -> Death exit=False@0,90 sure=0,10 kosul=[Death If 0]
+      -> Walk exit=True@1,00 sure=0,20 kosul=[]
+    ANY -> Saldiri sure=0,12 kosul=[Vur If 0]
+    klip mixamo.com uzunluk=1,53 ort=(0.273, 0.000, 0.470) gorunen=0,544 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Walking.fbx]
+    klip mixamo.com uzunluk=2,97 ort=(0.064, 0.000, -0.309) gorunen=0,318 insan=True loop=False genelKok=False egriler=False/True loop=False bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Death.fbx]
+    klip Zombi_Vurus uzunluk=1,15 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Ortak/Zombi_Vurus.anim]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True
+=== enes_baba  (Assets/Prefab/Zombies/enes_baba.prefab)
+  agent speed=1,30 radius=0,70 scale=(1.00, 1.00, 1.00)
+  animator: avatar=enes_babaAvatar human=False rootMotion=False ctrl=EnesBaba
+  parametreler: Death:Trigger, Ciglik:Trigger, Kos:Bool, Saldiri:Bool, Giris:Trigger, Darbe:Trigger
+  katman Base Layer varsayilan=Walk
+    durum Walk hiz=1 motion=Walk footIK=False
+      -> Run exit=False@0,90 sure=0,25 kosul=[Kos If 0]
+      -> Roar exit=False@0,90 sure=0,15 kosul=[Ciglik If 0]
+      -> Attack exit=False@0,90 sure=0,25 kosul=[Saldiri If 0]
+    durum Run hiz=1 motion=Run footIK=False
+      -> Walk exit=False@0,90 sure=0,25 kosul=[Kos IfNot 0]
+      -> Roar exit=False@0,90 sure=0,15 kosul=[Ciglik If 0]
+      -> Attack exit=False@0,90 sure=0,20 kosul=[Saldiri If 0]
+    durum Roar hiz=1 motion=Roar footIK=False
+      -> Walk exit=True@0,95 sure=0,20 kosul=[]
+    durum Intro hiz=1 motion=Intro footIK=False
+      -> Walk exit=True@0,92 sure=0,25 kosul=[]
+    durum Attack hiz=1 motion=Attack footIK=False
+      -> Roar exit=False@0,90 sure=0,15 kosul=[Ciglik If 0]
+    durum Death hiz=1 motion=Death footIK=False
+    ANY -> Intro sure=0,10 kosul=[Giris If 0]
+    ANY -> Death sure=0,10 kosul=[Death If 0]
+  katman UstGovde varsayilan=Bos
+    durum Bos hiz=1 motion=- footIK=False
+      -> Darbe exit=False@0,90 sure=0,06 kosul=[Darbe If 0]
+    durum Darbe hiz=1 motion=Flinch footIK=False
+      -> Bos exit=True@0,80 sure=0,20 kosul=[]
+    klip Walk uzunluk=1,20 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=True genelKok=False egriler=False/False loop=True bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+    klip Run uzunluk=0,80 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=True genelKok=False egriler=False/False loop=True bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+    klip Roar uzunluk=2,17 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=False genelKok=False egriler=False/False loop=False bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+    klip Intro uzunluk=2,77 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=False genelKok=False egriler=False/False loop=False bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+    klip Attack uzunluk=1,60 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=True genelKok=False egriler=False/False loop=True bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+    klip Death uzunluk=2,17 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=False genelKok=False egriler=False/False loop=False bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+    klip Flinch uzunluk=0,57 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=False loop=False genelKok=False egriler=False/False loop=False bakeXZ=False origXZ=True bakeY=False origY=True feetY=False bakeRot=True origRot=True mirror=False tip=Generic  [Assets/Character/EnesBaba/enes_baba.fbx]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True
+=== Girlscout T Masuyama  (Assets/Prefab/Zombies/Girlscout T Masuyama.prefab)
+  agent speed=1,50 radius=0,31 scale=(1.00, 1.00, 1.00)
+  animator: avatar=Zombie ScreamAvatar human=True rootMotion=False ctrl=Girl
+  parametreler: Death:Trigger, Ciglik:Trigger, Vur:Trigger
+  katman Base Layer varsayilan=Walk
+    durum Death hiz=1 motion=mixamo.com footIK=False
+    durum Run hiz=1 motion=mixamo.com footIK=False
+    durum Walk hiz=1 motion=mixamo.com footIK=False
+      -> Scream exit=False@0,84 sure=0,25 kosul=[Ciglik If 0]
+    durum Scream hiz=1,14 motion=Screamm footIK=False
+      -> Run exit=True@0,91 sure=0,25 kosul=[]
+    durum Saldiri hiz=1 motion=Zombi_Vurus footIK=False
+      -> Walk exit=True@1,00 sure=0,20 kosul=[]
+    ANY -> Death sure=0,25 kosul=[Death If 0]
+    ANY -> Saldiri sure=0,12 kosul=[Vur If 0]
+    klip mixamo.com uzunluk=3,33 ort=(0.077, 0.000, 0.276) gorunen=0,295 insan=True loop=False genelKok=False egriler=False/True loop=False bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Dying.fbx]
+    klip mixamo.com uzunluk=0,80 ort=(0.020, 0.000, 3.058) gorunen=3,058 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Run.fbx]
+    klip mixamo.com uzunluk=1,53 ort=(0.273, 0.000, 0.470) gorunen=0,544 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Walking.fbx]
+    klip Screamm uzunluk=2,80 ort=(0.003, 0.000, -0.006) gorunen=0,007 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Enemy_Animation/Screamm.anim]
+    klip Zombi_Vurus uzunluk=1,15 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Ortak/Zombi_Vurus.anim]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True
+=== Parasite L Starkie  (Assets/Prefab/Zombies/Parasite L Starkie.prefab)
+  agent speed=1,50 radius=0,38 scale=(1.30, 1.30, 1.30)
+  animator: avatar=Parasite L StarkieAvatar human=True rootMotion=False ctrl=Ghost
+  parametreler: Death:Trigger, Vur:Trigger
+  katman Base Layer varsayilan=Run
+    durum Run hiz=1 motion=mixamo.com footIK=False
+      -> Death exit=False@0,69 sure=0,25 kosul=[Death If 0]
+    durum Death hiz=1 motion=mixamo.com footIK=False
+    durum Saldiri hiz=1 motion=Zombi_Vurus footIK=False
+      -> Death exit=False@0,90 sure=0,10 kosul=[Death If 0]
+      -> Run exit=True@1,00 sure=0,20 kosul=[]
+    ANY -> Saldiri sure=0,12 kosul=[Vur If 0]
+    klip mixamo.com uzunluk=0,80 ort=(0.020, 0.000, 3.058) gorunen=3,058 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Run.fbx]
+    klip mixamo.com uzunluk=2,97 ort=(0.064, 0.000, -0.309) gorunen=0,318 insan=True loop=False genelKok=False egriler=False/True loop=False bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Death.fbx]
+    klip Zombi_Vurus uzunluk=1,15 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Ortak/Zombi_Vurus.anim]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True
+=== Pumpkinhulk L Shaw  (Assets/Prefab/Zombies/Pumpkinhulk L Shaw.prefab)
+  agent speed=1,30 radius=0,50 scale=(1.90, 1.90, 1.90)
+  animator: avatar=Pumpkinhulk L ShawAvatar human=True rootMotion=False ctrl=Hulk
+  parametreler: Death:Trigger, Vur:Trigger
+  katman Base Layer varsayilan=Walk
+    durum Walk hiz=0,8 motion=mixamo.com footIK=False
+      -> Death exit=False@0,67 sure=0,31 kosul=[Death If 0]
+    durum Death hiz=1 motion=mixamo.com footIK=False
+    durum Saldiri hiz=1 motion=Zombi_Vurus footIK=False
+      -> Death exit=False@0,90 sure=0,10 kosul=[Death If 0]
+      -> Walk exit=True@1,00 sure=0,20 kosul=[]
+    ANY -> Saldiri sure=0,12 kosul=[Vur If 0]
+    klip mixamo.com uzunluk=1,43 ort=(-0.192, 0.000, 1.229) gorunen=1,244 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Mutant Walking.fbx]
+    klip mixamo.com uzunluk=4,60 ort=(-0.060, 0.000, -0.234) gorunen=0,242 insan=True loop=False genelKok=False egriler=False/True loop=False bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Mutant Dying.fbx]
+    klip Zombi_Vurus uzunluk=1,15 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Ortak/Zombi_Vurus.anim]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True
+=== Warzombie F Pedroso  (Assets/Prefab/Zombies/Warzombie F Pedroso.prefab)
+  agent speed=1,50 radius=0,38 scale=(1.20, 1.20, 1.20)
+  animator: avatar=Warzombie F PedrosoAvatar human=True rootMotion=False ctrl=Soldier
+  parametreler: Death:Trigger, Vur:Trigger
+  katman Base Layer varsayilan=Walk
+    durum Walk hiz=1 motion=mixamo.com footIK=False
+      -> Death exit=False@0,74 sure=0,25 kosul=[Death If 0]
+    durum Death hiz=1 motion=mixamo.com footIK=False
+    durum Saldiri hiz=1 motion=Zombi_Vurus footIK=False
+      -> Death exit=False@0,90 sure=0,10 kosul=[Death If 0]
+      -> Walk exit=True@1,00 sure=0,20 kosul=[]
+    ANY -> Saldiri sure=0,12 kosul=[Vur If 0]
+    klip mixamo.com uzunluk=1,53 ort=(0.273, 0.000, 0.470) gorunen=0,544 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Walking.fbx]
+    klip mixamo.com uzunluk=2,97 ort=(0.064, 0.000, -0.309) gorunen=0,318 insan=True loop=False genelKok=False egriler=False/True loop=False bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Death.fbx]
+    klip Zombi_Vurus uzunluk=1,15 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Ortak/Zombi_Vurus.anim]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True
+=== Zombiegirl W Kurniawan  (Assets/Prefab/Zombies/Zombiegirl W Kurniawan.prefab)
+  agent speed=2,00 radius=0,25 scale=(1.20, 1.20, 1.20)
+  animator: avatar=Zombiegirl W KurniawanAvatar human=True rootMotion=False ctrl=Woman
+  parametreler: Death:Trigger, Vur:Trigger
+  katman Base Layer varsayilan=Walk
+    durum Walk hiz=1 motion=mixamo.com footIK=False
+      -> Death exit=False@0,74 sure=0,25 kosul=[Death If 0]
+    durum Death hiz=1 motion=mixamo.com footIK=False
+    durum Saldiri hiz=1 motion=Zombi_Vurus footIK=False
+      -> Death exit=False@0,90 sure=0,10 kosul=[Death If 0]
+      -> Walk exit=True@1,00 sure=0,20 kosul=[]
+    ANY -> Saldiri sure=0,12 kosul=[Vur If 0]
+    klip mixamo.com uzunluk=1,17 ort=(-0.267, 0.000, 0.697) gorunen=0,746 insan=True loop=True genelKok=False egriler=False/True loop=True bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Injured Walk.fbx]
+    klip mixamo.com uzunluk=3,33 ort=(0.077, 0.000, 0.276) gorunen=0,295 insan=True loop=False genelKok=False egriler=False/True loop=False bakeXZ=False origXZ=False bakeY=True origY=True feetY=False bakeRot=False origRot=False mirror=False tip=Human  [Assets/Animasyon/Enemy_Animation/Zombie Dying.fbx]
+    klip Zombi_Vurus uzunluk=1,15 ort=(0.000, 0.000, 0.000) gorunen=0,000 insan=True loop=False genelKok=False egriler=False/True  [Assets/Animasyon/Ortak/Zombi_Vurus.anim]
+  collider CharacterController (kok) trigger=False katman=Default aktif=True

@@ -451,23 +451,10 @@ public static partial class KarantinaSahne
             atesYerleri.Add(p + Vector3.up * 0.86f);
             Esya("barrel_stove", p, R(0, 360), grpEsya);
         }
-        var alevPf = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/MediumFlames.prefab");
         foreach (var a in atesYerleri)
         {
-            if (alevPf != null)
-            {
-                var alev = (GameObject)PrefabUtility.InstantiatePrefab(alevPf);
-                alev.transform.SetParent(grpIsik, false);
-                alev.transform.position = a + Vector3.down * 0.06f;
-                alev.transform.localScale = Vector3.one * 0.34f;
-                var ps = alev.GetComponent<ParticleSystem>();
-                if (ps != null)
-                {
-                    var sekil = ps.shape; sekil.radius = 0.25f;
-                    var ana = ps.main; ana.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.0f);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(ps);
-                }
-            }
+            // varilin ağzına: içte kor yatağı, alevler oradan yükselir (Prefab/Ates, Oyun > Ateş)
+            AtesKurulum.Koy(AtesKurulum.Varil, a, grpIsik, R(0, 360));
             var lg = new GameObject("Ates_Isik");
             lg.transform.SetParent(grpIsik, false);
             lg.transform.position = a + Vector3.up * 0.55f;

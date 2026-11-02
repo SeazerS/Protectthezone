@@ -1,0 +1,14 @@
+== Assets/Scenes/KarantinaSokagi.unity  Ultra, ms/kare ortalama (5 nokta x 4 yon) ve en kotu
+  URP: renderScale 1 msaa 2 anaGolge 4096 kaskad 4 ekGolge 4096 golgeMesafe 150 ekIsikSayisi 4 hdr True
+  TABAN (her sey acik)                          10,92 ms   en kotu   25,9
+  TABAN tekrar                                  10,52 ms   en kotu   22,0
+  parcacik sistemleri kapali (36)               10,82 ms   en kotu   26,1
+  nokta isiklar kapali (30)                     10,15 ms   en kotu   25,1
+  spot golgeleri kapali (2)                      9,96 ms   en kotu   24,7
+  yonlu isik golgesi kapali                      9,75 ms   en kotu   23,2
+  post-process hacimleri kapali (3)             10,48 ms   en kotu   24,7
+  butun ek isiklar kapali (yonlu haric)          9,96 ms   en kotu   24,1
+  fog kapali                                    12,28 ms   en kotu   28,6
+  kalite High (3)                               10,01 ms   en kotu   23,0
+  kalite Medium (2)                             10,42 ms   en kotu   25,1
+  spot golgeli: Projektor_Isik coz FromQualitySettings yogunluk 160 | Projektor_Isik coz FromQualitySettings yogunluk 160

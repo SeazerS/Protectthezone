@@ -137,16 +137,7 @@ public abstract class SilahTemel : MonoBehaviour
     {
         silahAktif = true;
         SetGorunurluk(true);
-
-        if (Animatorum.isInitialized)
-        {
-            var state = Animatorum.GetCurrentAnimatorStateInfo(0);
-            if (state.IsName("MermiDegistirme") && state.normalizedTime < 1f)
-            {
-                Animatorum.Play("MermiDegistirme", 0, 0.999f);
-            }
-        }
-
+        // şarjör değişiyorsa kaldığı yerden sürsün: sona atlayınca kilidi açan event atlanıyor, silah bir daha ateş etmiyordu
         SarjorDoldurupYazdırma("NormalYaz");
     }
 
@@ -323,7 +314,7 @@ public abstract class SilahTemel : MonoBehaviour
     {
         if (kalanMermi < sarjorMermi && toplamMermi > 0 && !SarjorDegisiyor)
         {
-            Animatorum.Play("MermiDegistirme");
+            Animatorum.Play("MermiDegistirme", 0, 0f);
             atesEdebilirMi = false;
             SarjorBasladi?.Invoke(this);
         }
@@ -455,7 +446,8 @@ public abstract class SilahTemel : MonoBehaviour
             YansimaCal(silahSesi.clip, ayri.pitch);
         }
         else silahSesi.Play();
-        if (animasyon) Animatorum.Play("AtesEt");
+        // baştan oynat: önceki atışın klibi bitmemişse Play("AtesEt") hiç tepki vermiyordu (sniper)
+        if (animasyon) Animatorum.Play("AtesEt", 0, 0f);
         kalanMermi--;
         AtesEdildi?.Invoke(this);
     }

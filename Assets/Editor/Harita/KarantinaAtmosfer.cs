@@ -471,13 +471,9 @@ public static partial class KarantinaSahne
             d.transform.position = p + Vector3.up * 1.0f;
             DumanSutunu(d);
         }
-        var alev = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/TinyFlames.prefab");
-        if (alev != null)
-        {
-            var a = (GameObject)PrefabUtility.InstantiatePrefab(alev);
-            a.transform.SetParent(grp, false);
-            a.transform.position = p + yanacakArac.transform.forward * 1.2f + Vector3.up * 0.95f;
-        }
+        // küçük alevler arabanın yüzeyine (kaput + kabin) oturur
+        foreach (var n in AtesKurulum.AracNoktalari(yanacakArac))
+            AtesKurulum.Koy(AtesKurulum.Kucuk, n, grp, R(0, 360));
         var lg = new GameObject("Kor_Isik");
         lg.transform.SetParent(grp, false);
         lg.transform.position = p + Vector3.up * 1.2f;

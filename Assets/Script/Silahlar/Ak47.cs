@@ -54,7 +54,9 @@ public class Ak47 : SilahTemel
 
         GameObject kovan = Kovan_Prefab[kovanSırası];
         kovan.SetActive(true);
-        kovan.transform.position = Kovan_Point.transform.position;
+        // dönüşü sıfırla: yere düşmüş kovan eski dönüşüyle rastgele yöne fırlıyordu; mermi ışını da kovana takılmasın
+        kovan.transform.SetPositionAndRotation(Kovan_Point.transform.position, Kovan_Point.transform.rotation);
+        kovan.layer = 2;
         Rigidbody rb = kovan.GetComponent<Rigidbody>();
         rb.velocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;

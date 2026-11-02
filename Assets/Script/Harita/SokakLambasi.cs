@@ -15,6 +15,13 @@ public class SokakLambasi : MonoBehaviour
     public bool titrek;
     [Tooltip("Gunduz de yanar (jeneratore bagli projektorler gibi).")]
     public bool hepYanik;
+    // dışarıdan söndürme / titretme (giriş sahnesindeki karartma), 1 = dokunma
+    [System.NonSerialized] public float disCarpan = 1f;
+    [Tooltip("Lambanin aydinlattigi alan kameradan bu kadar (m) uzaktaysa isik soner, son 15 m'de yumusakca kisilir; ampul parlamasi kalir. 0 = hep yanar.")]
+    public float isikMesafesi = 45f;
+    // test icin kapatilabilir
+    public static bool mesafeKirpma = true;
+    static Transform kamera;
 
     [Header("Ses (istege bagli)")]
     [Tooltip("Yanikken calan elektrik vizirtisi (3B dongu); sesi lambanin parlakligini izler.")]
@@ -54,13 +61,16 @@ public class SokakLambasi : MonoBehaviour
         float gece = hepYanik ? 1f : (gun != null ? gun.GeceAgirligi : 1f);
         float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(yanmaEsigi - 0.15f, yanmaEsigi + 0.15f, gece));
         if (titrek && k > 0f) k *= Titreme();
+        k *= Mathf.Max(0f, disCarpan);
         Sesler(k);
 
         for (int i = 0; i < isiklar.Length; i++)
         {
             if (isiklar[i] == null) continue;
-            isiklar[i].intensity = tamYogunluk[i] * k;
-            isiklar[i].enabled = k > 0.01f;
+            // uzaktaki lambanın ışığı görünmüyor ama her pikselde hesaplanıyordu: uzakta söner, ampul yine parlar
+            float m = k > 0.01f ? MesafeCarpani(isiklar[i]) : 0f;
+            isiklar[i].intensity = tamYogunluk[i] * k * m;
+            isiklar[i].enabled = k * m > 0.01f;
         }
         for (int i = 0; i < parlayanlar.Length; i++)
         {
@@ -90,6 +100,20 @@ public class SokakLambasi : MonoBehaviour
         }
         yanikti = yanik;
         ilkKare = false;
+    }
+
+    // giriş sinematiğinde hep tam
+    float MesafeCarpani(Light l)
+    {
+        if (!mesafeKirpma || isikMesafesi <= 0f || GirisSahnesi.Oynuyor) return 1f;
+        if (kamera == null)
+        {
+            Camera c = Camera.main;
+            if (c == null) return 1f;
+            kamera = c.transform;
+        }
+        float uzak = Vector3.Distance(kamera.position, l.transform.position) - l.range;
+        return Mathf.Clamp01(Mathf.InverseLerp(isikMesafesi, isikMesafesi - 15f, uzak));
     }
 
     float Titreme()

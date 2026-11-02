@@ -1,0 +1,62 @@
+== Assets/Prefab/Other/BigExplosion.prefab
+   BigExplosion: mod=Billboard mat=[Explosion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=False omur=0,5 boy=3,00 uzay=Local olcekMod=Local
+   Light: mod=None mat=[Default-Particle/Legacy Shaders/Particles/Alpha Blended Premultiply] sure=2 loop=False omur=1,0 boy=1,00 uzay=Local olcekMod=Local
+   Embers: mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=2 loop=False omur=1,0 boy=0,05 uzay=Local olcekMod=Shape
+   Embers (1): mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=2 loop=True omur=2,0 boy=0,05 uzay=Local olcekMod=Shape
+   AdditonalSmoke: mod=Billboard mat=[SmokeDark/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=False omur=2,0 boy=1,00 uzay=Local olcekMod=Local
+   Shockwave: mod=Billboard mat=[ExplosionDistortion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=False omur=0,5 boy=15,00 uzay=Local olcekMod=Local
+   Debris: mod=Billboard mat=[DebrisParticle/Universal Render Pipeline/Particles/Lit surf=0 blend=0] sure=2 loop=False omur=1,5 boy=0,50 uzay=Local olcekMod=Local
+   SmokeTrail: mod=Billboard mat=[SmokeDark/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=False omur=0,5 boy=3,00 uzay=World olcekMod=Local
+== Assets/Prefab/Other/JeneratorKivilcimi.prefab
+   JeneratorKivilcimi: mod=None mat=[ElectricalSparks/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=0,5 loop=False omur=0,8 boy=0,01 uzay=World olcekMod=Hierarchy
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/BigExplosion.prefab
+   BigExplosion: mod=Billboard mat=[Explosion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=0,5 boy=3,00 uzay=Local olcekMod=Local
+   Light: mod=None mat=[Default-Particle/Legacy Shaders/Particles/Alpha Blended Premultiply] sure=2 loop=True omur=1,0 boy=1,00 uzay=Local olcekMod=Local
+   Embers: mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=2 loop=True omur=1,0 boy=0,05 uzay=Local olcekMod=Shape
+   Embers (1): mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=2 loop=True omur=2,0 boy=0,05 uzay=Local olcekMod=Shape
+   AdditonalSmoke: mod=Billboard mat=[SmokeDark/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=True omur=2,0 boy=1,00 uzay=Local olcekMod=Local
+   Shockwave: mod=Billboard mat=[ExplosionDistortion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=0,5 boy=15,00 uzay=Local olcekMod=Local
+   Debris: mod=Billboard mat=[DebrisParticle/Universal Render Pipeline/Particles/Lit surf=0 blend=0] sure=2 loop=True omur=1,5 boy=0,50 uzay=Local olcekMod=Local
+   SmokeTrail: mod=Billboard mat=[SmokeDark/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=True omur=0,5 boy=3,00 uzay=World olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/SmallExplosion.prefab
+   SmallExplosion: mod=Billboard mat=[Explosion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=1,0 boy=2,00 uzay=Local olcekMod=Local
+   Embers: mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=2 loop=True omur=3,0 boy=0,05 uzay=Local olcekMod=Shape
+   AdditonalSmoke: mod=Billboard mat=[SmokeDark/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=True omur=1,2 boy=1,00 uzay=Local olcekMod=Local
+   Shockwave: mod=Billboard mat=[ExplosionDistortion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=0,5 boy=10,00 uzay=Local olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/FireBall.prefab
+   FireBall: mod=Billboard mat=[fireball/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=5 loop=True omur=1,0 boy=3,00 uzay=Local olcekMod=Local
+   FireEmbers (4): mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=10 loop=True omur=0,3 boy=0,05 uzay=World olcekMod=Shape
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/LargeFlames.prefab
+   LargeFlames: mod=Billboard mat=[LargeFlame01/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=10 loop=True omur=4,0 boy=3,00 uzay=World olcekMod=Local
+   FireEmbers: mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=5 loop=True omur=3,0 boy=0,03 uzay=Local olcekMod=Hierarchy
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/MediumFlames.prefab
+   MediumFlames: mod=Billboard mat=[MediumFlame01/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=10 loop=True omur=3,0 boy=1,00 uzay=World olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/TinyFlames.prefab
+   TinyFlames: mod=Billboard mat=[TinyFlame/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=10 loop=True omur=2,0 boy=0,50 uzay=World olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/WildFire.prefab
+   WildFire: mod=Billboard mat=[LargeFlame02/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=30 loop=True omur=4,0 boy=1,00 uzay=World olcekMod=Local
+   Embers: mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=5 loop=True omur=1,0 boy=0,03 uzay=World olcekMod=Shape
+   Fire: mod=Billboard mat=[MediumFlame03/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=30 loop=True omur=1,5 boy=2,00 uzay=World olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Smoke & Steam Effects/Prefabs/SmokeEffect.prefab
+   SmokeEffect: mod=Billboard mat=[SmokeLight/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=10 loop=True omur=5,0 boy=5,00 uzay=World olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Smoke & Steam Effects/Prefabs/GroundFog.prefab
+   GroundFog: mod=Billboard mat=[GroundFog/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=5 loop=True omur=10,0 boy=5,00 uzay=Local olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Misc Effects/Prefabs/ElectricalSparks.prefab
+   ElectricalSparks: mod=None mat=[ElectricalSparks/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=2,0 boy=0,01 uzay=Local olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Misc Effects/Prefabs/SparksEffect.prefab
+   SparksEffect: mod=None mat=[Sparks/Universal Render Pipeline/Lit surf=1 blend=1] sure=2 loop=True omur=0,3 boy=0,01 uzay=Local olcekMod=Local
+   SideSparksEffect: mod=None mat=[Sparks/Universal Render Pipeline/Lit surf=1 blend=1] sure=2 loop=True omur=0,3 boy=0,01 uzay=Local olcekMod=Hierarchy
+   SparksEffect2: mod=None mat=[Sparks/Universal Render Pipeline/Lit surf=1 blend=1] sure=2 loop=True omur=0,1 boy=0,01 uzay=Local olcekMod=Local
+   SparkDeathEffect: mod=None mat=[Sparks/Universal Render Pipeline/Lit surf=1 blend=1] sure=0,2 loop=False omur=0,1 boy=0,01 uzay=Local olcekMod=Hierarchy
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/PlasmaExplosionEffect.prefab
+   PlasmaExplosionEffect: mod=Billboard mat=[PlasmaFire/Universal Render Pipeline/Particles/Unlit surf=0 blend=0] sure=2 loop=True omur=1,0 boy=1,00 uzay=World olcekMod=Hierarchy
+   Lightning: mod=None mat=[LightningTrail/Universal Render Pipeline/Particles/Lit surf=0 blend=0, LightningTrail/Universal Render Pipeline/Particles/Lit surf=0 blend=0] sure=2 loop=True omur=0,4 boy=0,10 uzay=Local olcekMod=Local
+   ShockWave: mod=Mesh mat=[] sure=2 loop=True omur=0,1 boy=0,50 uzay=Local olcekMod=Local
+   Smoke: mod=Billboard mat=[PlasmaExplosion/Universal Render Pipeline/Lit surf=1 blend=0] sure=2 loop=True omur=2,0 boy=3,00 uzay=Local olcekMod=Local
+   Light: mod=Billboard mat=[Default-Particle/Legacy Shaders/Particles/Alpha Blended Premultiply] sure=2 loop=True omur=1,0 boy=0,00 uzay=Local olcekMod=Local
+== Assets/UnityTechnologies/ParticlePack/EffectExamples/Fire & Explosion Effects/Prefabs/DustExplosion.prefab
+   DustExplosion: mod=Billboard mat=[Dust/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=True omur=1,0 boy=3,00 uzay=Local olcekMod=Local
+   Embers: mod=Stretch mat=[Embers/Universal Render Pipeline/Particles/Unlit surf=1 blend=2] sure=2 loop=True omur=3,0 boy=0,05 uzay=Local olcekMod=Shape
+   SmallExplosion: mod=Billboard mat=[Explosion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=0,5 boy=1,00 uzay=Local olcekMod=Local
+   SandParticle: mod=Billboard mat=[SandParticle/Universal Render Pipeline/Particles/Lit surf=1 blend=0] sure=2 loop=True omur=1,0 boy=0,03 uzay=Local olcekMod=Shape
+   Shockwave: mod=Billboard mat=[ExplosionDistortion/Universal Render Pipeline/Particles/Unlit surf=1 blend=0] sure=2 loop=True omur=0,5 boy=10,00 uzay=Local olcekMod=Local

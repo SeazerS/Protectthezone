@@ -1,0 +1,63 @@
+[t1,30] basladi
+[t1,33] == A kontrol (AK, R, bekle)
+[t2,10]   3 atis sonra: Ak47: atesEdebilir True sarjor 27 yedek 120 durum 809127761 norm 0,28 gecis False aktif True
+[t3,93]   R: Ak47: atesEdebilir False sarjor 27 yedek 120 durum 809127761 norm 0,52 gecis False aktif True
+[t9,93]   6 sn sonra: Ak47: atesEdebilir True sarjor 30 yedek 117 durum 809127761 norm 0,56 gecis False aktif True
+[t9,93]   SONUC: tamam
+[t9,93]   ates denemesi sonrasi: Ak47: atesEdebilir True sarjor 29 yedek 117 durum 809127761 norm 0,56 gecis False aktif True
+[t9,97] == B ayni tus (AK, R, 0.3 sn sonra 1)
+[t10,73]   3 atis sonra: Ak47: atesEdebilir True sarjor 26 yedek 117 durum 809127761 norm 0,67 gecis False aktif True
+[t12,53]   R: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,91 gecis False aktif True
+[t12,83]   -> silah 1: Ak47: atesEdebilir False sarjor 26 yedek 117 durum MermiDegistirme norm 0,14 gecis False aktif True
+[t18,53]   6 sn sonra: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,52 gecis False aktif True
+[t18,53]   SONUC: !!! SILAH KILITLI / SARJOR DOLMADI
+[t18,53]   ates edilemedi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,52 gecis False aktif True
+[t18,53]   ates denemesi sonrasi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,52 gecis False aktif True
+[t18,57] == C gec-don (AK, R, 0.3 sn 2, 0.5 sn 1)
+[t19,37]   ates edilemedi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,63 gecis False aktif True
+[t19,37]   ates edilemedi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,63 gecis False aktif True
+[t19,37]   ates edilemedi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,63 gecis False aktif True
+[t19,37]   3 atis sonra: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,63 gecis False aktif True
+[t21,13]   atis animasyonu bitmedi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,87 gecis False aktif True
+[t21,13]   R: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,87 gecis False aktif True
+[t21,47]   -> silah 2: Ak47: atesEdebilir False sarjor 26 yedek 117 durum MermiDegistirme norm 0,16 gecis False aktif False
+[t21,67]   -> geri silah 1: Ak47: atesEdebilir False sarjor 26 yedek 117 durum MermiDegistirme norm 0,26 gecis False aktif True
+[t27,13]   6 sn sonra: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,49 gecis False aktif True
+[t27,13]   SONUC: !!! SILAH KILITLI / SARJOR DOLMADI
+[t27,13]   ates edilemedi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,49 gecis False aktif True
+[t27,13]   ates denemesi sonrasi: Ak47: atesEdebilir False sarjor 26 yedek 117 durum 809127761 norm 0,49 gecis False aktif True
+[t27,17] == D gec-don (Pompali, R, 0.4 sn 1, 0.6 sn 2)
+[t27,97]   3 atis sonra: Pompalı: atesEdebilir True sarjor 3 yedek 12 durum 809127761 norm 3,33 gecis False aktif True
+[t29,73]   R: Pompalı: atesEdebilir False sarjor 3 yedek 12 durum 809127761 norm 0,17 gecis False aktif True
+[t30,17]   -> silah 1: Pompalı: atesEdebilir False sarjor 3 yedek 12 durum MermiDegistirme norm 0,14 gecis False aktif False
+[t30,37]   -> geri silah 2: Pompalı: atesEdebilir False sarjor 3 yedek 12 durum MermiDegistirme norm 0,21 gecis False aktif True
+[t35,77]   6 sn sonra: Pompalı: atesEdebilir False sarjor 3 yedek 12 durum 809127761 norm 0,33 gecis False aktif True
+[t35,77]   SONUC: !!! SILAH KILITLI / SARJOR DOLMADI
+[t35,77]   ates edilemedi: Pompalı: atesEdebilir False sarjor 3 yedek 12 durum 809127761 norm 0,33 gecis False aktif True
+[t35,77]   ates denemesi sonrasi: Pompalı: atesEdebilir False sarjor 3 yedek 12 durum 809127761 norm 0,33 gecis False aktif True
+[t35,80] == E magnum: 4 atis, R, 1.2 sn'de ates
+[t40,20]   4 atis sonra: Magnum: atesEdebilir True sarjor 2 yedek 12 durum 809127761 norm 0,10 gecis False aktif True
+[t41,60]   R: Magnum: atesEdebilir False sarjor 2 yedek 12 durum 809127761 norm 0,13 gecis False aktif True
+[t41,63]   +0,03: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,00 gecis False aktif True
+[t41,80]   +0,20: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,09 gecis False aktif True
+[t41,83]   +0,23: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,11 gecis False aktif True
+[t42,00]   +0,40: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,20 gecis False aktif True
+[t42,03]   +0,43: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,22 gecis False aktif True
+[t42,23]   +0,63: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,33 gecis False aktif True
+[t42,43]   +0,83: Magnum: atesEdebilir False sarjor 2 yedek 12 durum MermiDegistirme norm 0,44 gecis False aktif True
+[t42,63]   +1,03: Magnum: atesEdebilir True sarjor 2 yedek 12 durum MermiDegistirme norm 0,55 gecis False aktif True
+[t42,80]   +1,20: Magnum: atesEdebilir True sarjor 2 yedek 12 durum MermiDegistirme norm 0,64 gecis False aktif True
+[t42,80]   1.2 sn: Magnum: atesEdebilir True sarjor 2 yedek 12 durum MermiDegistirme norm 0,64 gecis False aktif True
+[t42,80]   ates sonrasi: Magnum: atesEdebilir True sarjor 1 yedek 12 durum MermiDegistirme norm 0,64 gecis False aktif True
+[t46,60]   5 sn sonra: Magnum: atesEdebilir True sarjor 1 yedek 12 durum 809127761 norm 0,43 gecis False aktif True
+[t46,60]   SONUC: !!! erken ates sarjoru yuttu (sarjor 1)
+[t46,63] == F gec-don (Sniper, R, 0.5 sn 1, 0.8 sn 4)
+[t47,43]   3 atis sonra: Sniper: atesEdebilir True sarjor 2 yedek 5 durum 809127761 norm 5,27 gecis False aktif True
+[t49,23]   R: Sniper: atesEdebilir False sarjor 2 yedek 5 durum 809127761 norm 0,03 gecis False aktif True
+[t49,73]   -> silah 1: Sniper: atesEdebilir False sarjor 2 yedek 5 durum MermiDegistirme norm 0,14 gecis False aktif False
+[t49,97]   -> geri silah 4: Sniper: atesEdebilir False sarjor 2 yedek 5 durum MermiDegistirme norm 0,20 gecis False aktif True
+[t55,23]   6 sn sonra: Sniper: atesEdebilir False sarjor 2 yedek 5 durum 809127761 norm 0,22 gecis False aktif True
+[t55,23]   SONUC: !!! SILAH KILITLI / SARJOR DOLMADI
+[t55,23]   ates edilemedi: Sniper: atesEdebilir False sarjor 2 yedek 5 durum 809127761 norm 0,22 gecis False aktif True
+[t55,23]   ates denemesi sonrasi: Sniper: atesEdebilir False sarjor 2 yedek 5 durum 809127761 norm 0,22 gecis False aktif True
+[t55,27] BITTI

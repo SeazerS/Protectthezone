@@ -5,7 +5,6 @@ public static class Kaynaklar
 {
     public const string Saglik = "Saglık";
     public const string Bomba = "Bomba";
-    public const string EnIyiDalga = "EnIyiDalga";
 
     public static string MermiAnahtari(string silahAdi) => silahAdi + "_Mermi";
 

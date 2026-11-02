@@ -1,0 +1,942 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-saban doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 17668)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-saban" at "2026-11-02T18:22:02.7311403Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 17668, path: "C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.1+e780b2e
+  Session Id:              64bb2ad8a64d4fe1b1481a04a103f216
+  Correlation Id:          7fa717b2d6a81a8a1644f6ea26c8402a
+  External correlation Id: 7956493040706236624
+  Machine Id:              z+9qSw25ujXPhLXG+Gft3KJW5/s=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-saban" (connect: 0.85s, validation: 0.07s, handshake: 0.04s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-saban-notifications" at "2026-11-02T18:22:02.8353221Z"
+[Licensing::Module] Connected to LicensingClient (PId: 17668, launch time: 0.00, total connection time: 0.96s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Error: Code 500 while processing request (status: Unable to update licenses. Errors: No ULF license found.,Token not found in cache)
+[Licensing::Client] Error: Code 500 while updating license in client (status: Unable to update licenses. Errors: No ULF license found.,Token not found in cache)
+Built from '2022.3/staging' branch; Version is '2022.3.59f1 (630718f645a5) revision 6489880'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit Professional' Language: 'tr' Physical Memory: 32462 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "18967465002260-UnityPersXXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\2022.3.59f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone
+-quit
+-logFile
+C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\_Yedek_Kod\Arac_02_11_temizlik\gercek_derleme3_optim_log.txt
+Successfully changed project path to: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone
+C:/Users/saban/YenıOyun/Protectthezone/Protectthezone
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [21696]  Target information:
+
+Player connection [21696]  * "[IP] 192.168.1.100 [Port] 55504 [Flags] 2 [Guid] 2149777011 [EditorId] 2149777011 [Version] 1048832 [Id] WindowsEditor(7,SeazerS) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [21696] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [21696] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-16800" after 0.4 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 52 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@1.1.7 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.ai.navigation@1.1.7)
+    com.unity.burst@1.8.19 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.burst@1.8.19)
+    com.unity.cinemachine@2.10.3 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.cinemachine@2.10.3)
+    com.unity.collab-proxy@2.12.4 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.editorcoroutines@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.editorcoroutines@1.0.0)
+    com.unity.ext.nunit@1.0.6 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+    com.unity.ide.rider@3.0.34 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.ide.rider@3.0.34)
+    com.unity.ide.visualstudio@2.0.22 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.vscode@1.2.5 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.inputsystem@1.11.2 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.inputsystem@1.11.2)
+    com.unity.mathematics@1.2.6 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.searcher@4.9.2 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.searcher@4.9.2)
+    com.unity.settings-manager@2.0.1 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.settings-manager@2.0.1)
+    com.unity.test-framework@1.1.33 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.textmeshpro@3.0.7 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+  Built-in packages:
+    com.unity.render-pipelines.core@14.0.12 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.render-pipelines.universal@14.0.12 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.ugui@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: C:\Users\saban\YenıOyun\Protectthezone\Protectthezone\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.08 seconds
+Refreshing native plugins compatible for Editor in 11.91 ms, found 3 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.59f1 (630718f645a5)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/saban/YenıOyun/Protectthezone/Protectthezone/Assets
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 7900 XT (ID=0x744c)
+    Vendor:   ATI
+    VRAM:     20421 MB
+    Driver:   32.0.31021.5001
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56800
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.028033 seconds.
+- Loaded All Assemblies, in  0.388 seconds
+Native extension for WindowsStandalone target not found
+Native extension for Android target not found
+Android Extension - Scanning For ADB Devices 2246 ms
+Native extension for WebGL target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.554 seconds
+Domain Reload Profiling: 2939ms
+	BeginReloadAssembly (109ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (34ms)
+	RebuildNativeTypeToScriptingClass (10ms)
+	initialDomainReloadingComplete (83ms)
+	LoadAllAssembliesAndSetupDomain (150ms)
+		LoadAssemblies (107ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (147ms)
+			TypeCache.Refresh (145ms)
+				TypeCache.ScanAssembly (132ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (2554ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2510ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (2333ms)
+			SetLoadedEditorAssemblies (5ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (2ms)
+			ProcessInitializeOnLoadAttributes (126ms)
+			ProcessInitializeOnLoadMethodAttributes (44ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\2022.3.59f1\Editor\Data\bee_backend.exe --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/saban/YenıOyun/Protectthezone/Protectthezone
+DisplayProgressbar: Compiling Scripts
+ExitCode: 4 Duration: 0s324ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[455/573    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (0.29 seconds), 1 items updated, 454 evaluated
+Starting: C:\Program Files\Unity\Hub\Editor\2022.3.59f1\Editor\Data\Tools\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\2022.3.59f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/saban/YenıOyun/Protectthezone/Protectthezone
+ExitCode: 0 Duration: 0s506ms
+Starting: C:\Program Files\Unity\Hub\Editor\2022.3.59f1\Editor\Data\bee_backend.exe --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/saban/YenıOyun/Protectthezone/Protectthezone
+ExitCode: 0 Duration: 4s535ms
+Finished compiling graph: 576 nodes, 7912 flattened edges (6372 ToBuild, 90 ToUse), maximum node priority 577
+[321/573    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[454/573    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[569/573    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Editor\Harita\SehirSahne.cs(1026,60): warning CS0618: 'StaticEditorFlags.NavigationStatic' is obsolete: 'Enum member StaticEditorFlags.NavigationStatic has been deprecated. The precise selection of the objects is now done using NavMeshBuilder.CollectSources() and NavMeshBuildMarkup.'
+[570/573    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 119 defines and 262 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[571/573    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[572/573    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (4.51 seconds), 6 items updated, 573 evaluated
+Assets\Editor\Harita\SehirSahne.cs(1026,60): warning CS0618: 'StaticEditorFlags.NavigationStatic' is obsolete: 'Enum member StaticEditorFlags.NavigationStatic has been deprecated. The precise selection of the objects is now done using NavMeshBuilder.CollectSources() and NavMeshBuildMarkup.'
+AssetDatabase: script compilation time: 5.909938s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  1.750 seconds
+Refreshing native plugins compatible for Editor in 6.27 ms, found 3 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Editor/OptimUygula.cs using Guid(fc54b4861b2d96543bd1189d8873425b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '4912123354520c2ad376a28d89e54f75') in 0.011257 seconds
+Refreshing native plugins compatible for Editor in 5.74 ms, found 3 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for Android target not found
+Native extension for WebGL target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.908 seconds
+Domain Reload Profiling: 4653ms
+	BeginReloadAssembly (159ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (5ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (22ms)
+	RebuildCommonClasses (33ms)
+	RebuildNativeTypeToScriptingClass (10ms)
+	initialDomainReloadingComplete (36ms)
+	LoadAllAssembliesAndSetupDomain (1506ms)
+		LoadAssemblies (1399ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (197ms)
+			TypeCache.Refresh (165ms)
+				TypeCache.ScanAssembly (148ms)
+			ScanForSourceGeneratedMonoScriptInfo (20ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2909ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2732ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (22ms)
+			SetLoadedEditorAssemblies (5ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (49ms)
+			ProcessInitializeOnLoadAttributes (2574ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (9ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (6ms)
+Start importing Assets/Material/Texture/Karantina/Uretilen/moloz_yama_ms.png using Guid(00a232fb59a3f3846ad724fe95b2d097) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3e672472ba349f0c7bdeb6f9aa23b82f') in 0.052399 seconds
+Start importing Assets/Material/Texture/Karantina/security_light/security_light_ms_m100_r100.png using Guid(007393c1534e8ba419911c9c1082c47f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '26d088d6f2fa59da699bc9faa74d095e') in 0.042910 seconds
+Start importing Assets/Material/Texture/Karantina/old_tyre/old_tyre_nor_gl_1k.jpg using Guid(2007d2f7a3cd3db459ca2ee8ac7f46a0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '0318e6df4a7f8a64b11037ae78c7c3f2') in 0.030904 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_rusted_02_opacity_1k_ms_m100_r100.png using Guid(80f47b97d08c1084894795ea0ae407ee) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '206bb4061d2d6a5832dea1d393d7a30d') in 0.036399 seconds
+Start importing Assets/Material/Texture/Karantina/metal_jerrycan/metal_jerrycan_ms_m100_r100.png using Guid(a021c7b5a283e6b4facc87ff6f779738) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '4b87c8e7f17db2ab40c48697a150068f') in 0.044420 seconds
+Start importing Assets/Material/Texture/Karantina/old_tyre/old_tyre_ms_m0_r100.png using Guid(d005594344cbef24e9c6241a97703871) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b475f443f7857f3ce1815b3097976f64') in 0.048639 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_ms_m0_r100.png using Guid(e00ae27354501b242bab88ae546f3698) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '888d527168fac4dbb2b78677b00023cf') in 0.042413 seconds
+Start importing Assets/Material/Texture/Karantina/portable_generator/portable_generator_nor_gl_2k.jpg using Guid(11824e59167b6e64c93edb201ac6f342) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '08b1eda52f1afd73eb3a218aee0f7e11') in 0.108022 seconds
+Start importing Assets/Material/Texture/Karantina/power_box_01/power_box_01_nor_gl_1k.jpg using Guid(1103f16f3cb204e44856ed39cc437e22) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '2499119119b3b49a5ba8bc1c9978349e') in 0.029624 seconds
+Start importing Assets/Material/Texture/TCom_Wall_Stone3_2x2_2K_roughness.tif using Guid(114cc244ccb86b141a0c4e305c46db27) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '553592258aa600d8c8c681427837d97f') in 0.105055 seconds
+Start importing Assets/Material/Texture/Karantina/portable_generator/portable_generator_ms_m100_r100.png using Guid(2131b907c84c34a4ba248850dd13a2b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '694b19ad03c2863e813453e0e7ba6090') in 0.045790 seconds
+Start importing Assets/Material/Texture/Karantina/barrel_03/barrel_03_ms_m100_r100.png using Guid(418b07afb9007194d98848baa8ea18bf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '90209334fa8e0ca546d916e4fd15948d') in 0.046574 seconds
+Start importing Assets/Material/Texture/Karantina/rusted_wheel_rim_01/rusted_wheel_rim_01_ms_m0_r100.png using Guid(71376ac5325bfc544b674c3ed8d1533a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e12d68360e5fb16e5a5f790801e2f199') in 0.036947 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_2k.jpg using Guid(7167c91ea5b27f54da5c92b9f59b31e0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '5389e3aeccabd1fa1e1eec6c3c5c794f') in 0.119714 seconds
+Start importing Assets/Material/Texture/Karantina/metal_trash_can/metal_trash_can_rust_nor_gl_1k.jpg using Guid(81c7df90190b791448aa22f236f12fbb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'a398e2f501e663041f23693a09dcc275') in 0.045586 seconds
+Start importing Assets/Material/Texture/Karantina/grass_medium_01/grass_medium_01_ms_m0_r100.png using Guid(9144a94229f198a48978a3bbeddef1c7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'aaa334c34830ea039424156eb7bbaa41') in 0.035669 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_01_ms_m100_r100.png using Guid(b18387426b0a5094bae70ffdbb46a520) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b000393397b2c44355efdbccd03668df') in 0.051359 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_ms_m0_r100.png using Guid(d161f3a51fc89d54b8e6e8c03b35ea51) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fb873519b0e334cd0e47cd6c0a648c7a') in 0.035820 seconds
+Start importing Assets/Material/Texture/Karantina/nettle_plant/nettle_plant_nor_gl_1k.jpg using Guid(12e77c0096e3566419ad15e52380feb5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'dc6c739ce44b332883883c3aa89370b8') in 0.029905 seconds
+Start importing Assets/Material/Texture/Karantina/grass_medium_01/grass_medium_01_nor_gl_1k.jpg using Guid(126ef7272e5df554dbbc5bbc235968a4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '56879581d56720a2669ae2e7db7aa3ec') in 0.031481 seconds
+Start importing Assets/Material/Texture/Karantina/concrete_road_barrier/concrete_road_barrier_ms_m0_r100.png using Guid(226601504c964894b8f6bfbeb2d9c9f2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '071c5a469b47b0d0b4978b1a935be307') in 0.035133 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/concrete_floor_worn_001/concrete_floor_worn_001_ms.png using Guid(326e4014a0a73234dbac4b618ec5e46d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'da9d8edb76ad812f15408c52c9fec180') in 0.132979 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg using Guid(42aaf215347e29b4290a1d980bb3cbec) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c9b0bb30e5b86359ab8c3eeff1d73de3') in 0.028818 seconds
+Start importing Assets/Material/Texture/Karantina/utility_box_01/utility_box_01_nor_gl_1k.jpg using Guid(529744e5dda714c4aaaa4522b43913a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'aaf93616d2649e0d86edc8d023f60b2b') in 0.029315 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/asphalt_02/asphalt_02_nor_gl_2k.jpg using Guid(b2a782bbb3d0c8949b041a4259f947e9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b9c99f50ab98bf703032325700ce61ea') in 0.144671 seconds
+Start importing Assets/Material/Texture/Karantina/fire_hydrant/fire_hydrant_ms_m100_r100.png using Guid(c2628c65c3dc547478e2781a401b8be1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '7db36c213eb9c164b26321efb34f01e6') in 0.042438 seconds
+Start importing Assets/Material/Texture/Karantina/covered_car/covered_car_nor_gl_2k.jpg using Guid(d267c6bacdac74342b3838fa1195ed67) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '614db9e31fc77f47f940fda6e4a9e9a1') in 0.100652 seconds
+Start importing Assets/Material/Texture/Karantina/Uretilen/moloz_yama_nor_gl.jpg using Guid(e2514cd34ca0ace4896baee281535315) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e76162101ddfa7a6e61cad18f8ba10bb') in 0.029981 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/asphalt_02/asphalt_02_ms.png using Guid(f2dc1ba3b9756fc44ba0e1c6187bb869) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b90e6b2e9a28864369f75a9fef9d71bb') in 0.141452 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Textures/tree_DIF.tga using Guid(03d39d19d771ffe49bf733541b7038a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd53183060f89b54c6cb7f8315dbb0644') in 0.009071 seconds
+Start importing Assets/Material/Texture/Karantina/propane_tank/propane_tank_nor_gl_1k.jpg using Guid(139cdde1f76fe01418e284990ef79285) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'a2ba62d370c2bdbe3c40ae48b6c352d5') in 0.030110 seconds
+Start importing Assets/Material/Texture/Karantina/wooden_military_crate/wooden_military_crate_nor_gl_1k.jpg using Guid(33e2587b739319d48811af50e19c68b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd5d7f3c042c4f899cd4e0b99ceb833b6') in 0.031198 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_01_opacity_1k_ms_m100_r100.png using Guid(33096b646ace36b45b710e538bb943e2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '30c26083f44e6425810f301cb8c4727b') in 0.033327 seconds
+Start importing Assets/Material/Texture/Karantina/wooden_crate_02/wooden_crate_02_nor_gl_1k.jpg using Guid(83050d36e5cb50d4abf66ac7f468d82a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '35bf639fea76e393f798502977233efe') in 0.028290 seconds
+Start importing Assets/Material/Texture/Karantina/security_light/security_light_nor_gl_1k.jpg using Guid(a3fff9966be4cb141bd94414a970cc38) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e5e4c17faad650b3eeb1e3ab4ac9d67a') in 0.030710 seconds
+Start importing Assets/Material/Texture/Karantina/modular_fire_escape/modular_fire_escape_02_nor_gl_2k.jpg using Guid(b3a7d519c9268824193340471fc447c3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'f01a6374d1d9651e376e0663beae49c7') in 0.108537 seconds
+Start importing Assets/Material/Texture/Karantina/shrub_02/shrub_02_ms_m0_r100.png using Guid(e348aaf0d9bb07a4fb5768f650010147) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3e3cc77e95d21509371b2cf56622b21a') in 0.031042 seconds
+Start importing Assets/Material/Texture/Karantina/nettle_plant/nettle_plant_ms_m0_r100.png using Guid(e37d7d9eb7ec3e240885b920001cfea8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '6b561c9a185ca71bac6275343d4f7768') in 0.033432 seconds
+Start importing Assets/Material/Texture/Karantina/concrete_road_barrier/concrete_road_barrier_nor_gl_2k.jpg using Guid(0440403996416144689917153afe6996) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '695f27d44cdbcee37910d7f707fb67b9') in 0.110278 seconds
+Start importing Assets/Material/Texture/Karantina/wooden_crate_01/wooden_crate_01_ms_m100_r100.png using Guid(0441c562ae4416d4bbe57ea8f731d895) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'db2ad19bb5dcf491523912614f3e6bb5') in 0.042572 seconds
+Start importing Assets/Material/Texture/Karantina/covered_car/covered_car_ms_m100_r100.png using Guid(04c292531260af847a92669a46cb3e78) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'a6ba14bffa444d91379c5f7bf01e9c41') in 0.041827 seconds
+Start importing Assets/Material/Texture/Karantina/modular_chainlink_fence/modular_chainlink_fence_wire_ms_m100_r100.png using Guid(048c4d696d683254fba27615b34a2a18) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '50b1f4a01cd86b33fb471cd71996b4a2') in 0.037284 seconds
+Start importing Assets/Material/Texture/Karantina/barrel_03/barrel_03_nor_gl_1k.jpg using Guid(046ddba9a34b9ee499b7ab9447a5c464) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '09b56d3aba5b8733359f6f75265b1aa4') in 0.022301 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.jpg using Guid(140191502a5867240ad2721a0ff8e75e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '0cf8191d11e4d3b4f3ccb95a36de605b') in 0.128940 seconds
+Start importing Assets/Material/Texture/Karantina/utility_box_02/utility_box_02_nor_gl_1k.jpg using Guid(14643cfa8d2d91645ba4fe298d21ba07) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '638d8d6dc6f68026f109f8271c51a515') in 0.027847 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_trim_01_nor_gl_2k.jpg using Guid(74d06e58d502bae4892b510549b7fae9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '4916a33191e1dcebc0ded42dca175d7d') in 0.111670 seconds
+Start importing Assets/Simple Vehicle Pack/Textures/cars_metallic.tif using Guid(74e476af0a0a8e9479ec32d4e03bbc75) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '35ced8cf138ebf0825a244ce20159e3d') in 0.092715 seconds
+Start importing Assets/Material/Texture/Karantina/metal_jerrycan/metal_jerrycan_nor_gl_1k.jpg using Guid(84910a824e3395a4abfe56f18bf8f753) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'a5dedc917421b1f7252b2980de37022a') in 0.030909 seconds
+Start importing Assets/Material/Texture/Karantina/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_2k.jpg using Guid(845664406aa7d55428a1112e6953425f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3f44e9ba16bb72473b3254e4f5fd40d1') in 0.107135 seconds
+Start importing Assets/Material/Texture/Karantina/modular_fire_escape/modular_fire_escape_02_ms_m100_r100.png using Guid(b459ac4247ddbd44e89d6cd4a301ecec) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '692ea1d9727bceb7d444f282c6161212') in 0.038973 seconds
+Start importing Assets/Material/Texture/Karantina/modular_fire_escape/modular_fire_escape_01_ms_m100_r100.png using Guid(2560d1daf07fa6441a8f2ab9606d9594) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '7cac8275cce97f707faabc2937b4d078') in 0.039394 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_brick_ms_m0_r100.png using Guid(75240fcbdfa31984f8c9a79160d81bcf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'f72d9d1fae0f64f501acfc0ffaaa4ae2') in 0.039450 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/concrete_debris/concrete_debris_ms.png using Guid(95762ed54e03f3348b8727441947cbe6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'efc62acee0654cb71ffee5fe572bde20') in 0.145441 seconds
+Start importing Assets/Material/Texture/Karantina/modular_chainlink_fence/modular_chainlink_fence_wire_nor_gl_2k.jpg using Guid(95d7cfc37c45a794bb74e74d6cdcefcb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '73d93d0d122dd919309b099c03fc46a5') in 0.088138 seconds
+Start importing Assets/Material/Texture/Karantina/Uretilen/Atmosfer/cuval_nor_gl.png using Guid(a5f4c62d99eb61e4c990d836c49534d7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '9a80671b6e921cc293f4b0095e708554') in 0.014175 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Textures/atlas.tga using Guid(a56b08bcd0efc1142ac4b8a9ae1284e1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '97415d7666ba42d72f9a9eeecf50ad47') in 0.198204 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_garage_nor_gl_2k.jpg using Guid(d5836033c58421b4aa9e60eb995927f6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '99b8e712cea0c2d68c4be981c88ef9f3') in 0.106460 seconds
+Start importing Assets/Simple Vehicle Pack/Textures/bus_metallic.tif using Guid(46ff6946c86f0a248ac2814db3be0301) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '36d0bd121964135a29d8afc0f14a16e0') in 0.026445 seconds
+Start importing Assets/Material/Texture/Karantina/rollershutter_window_01/rollershutter_window_01_ms_m100_r100.png using Guid(569442760ccd4bd45b2d3f7cb62e5ec8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '42a05013e0fd8a188301b6b42058c881') in 0.039308 seconds
+Start importing Assets/Material/Texture/Karantina/propane_tank/propane_tank_ms_m100_r100.png using Guid(8656a99b77a55894fb2b0b2d7682bed3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '6379e973282796d13e4be5f9daa145dc') in 0.042295 seconds
+Start importing Assets/Material/Texture/Karantina/wooden_military_crate/wooden_military_crate_ms_m100_r100.png using Guid(9692c9cb87f93b4408a8de555e12bc8e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd723c446aac3fd2634bcce6dc058975f') in 0.040749 seconds
+Start importing Assets/LowpolyStreetPack/HariciModeller/BosKovan/textures/Shell_Specular.png using Guid(c6bfe9e191f6d744f99faaa62f2691b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e63e34d61b763f4a8475cb78080707f5') in 0.118840 seconds
+Start importing Assets/Material/Texture/Karantina/rollershutter_door/rollershutter_door_ms_m100_r100.png using Guid(f6a8c000cb332004586bf422051c4386) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '344cd025ab75379be397c41368e1d6d9') in 0.033730 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_trim_01_ms_m0_r100.png using Guid(27a90a6b6cae92b4392126866819d65a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '9121b6f8e7b7fa10994e0cc33d7ee7bc') in 0.029968 seconds
+Start importing Assets/Material/Texture/Karantina/Uretilen/yaprak_yama_ms.png using Guid(67318ada015d6ee43aafc8f161a4c5db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'ac878fd95fa883ef8189b79ac548b9d8') in 0.036765 seconds
+Start importing Assets/Material/Texture/TCom_Wall_Stone3_2x2_2K_normal.tif using Guid(6776871e0dc8a414ab313c146105f09a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '57754ce2b9f6dfc9843d9d60f8b1efa5') in 0.132001 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/brown_mud_leaves_01/brown_mud_leaves_01_ms.png using Guid(87777c2673e0bce46adbc3399e19c498) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e4f2a55504896b73f56b9bf51979971f') in 0.148898 seconds
+Start importing Assets/Material/Texture/Karantina/fire_hydrant/fire_hydrant_aged_ms_m100_r100.png using Guid(874e0ce47ac9cfb4796b3760151a2b82) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3a53ea293ec879a5bfc7f47257364cdf') in 0.042024 seconds
+Start importing Assets/Material/Texture/Karantina/rollershutter_window_01/rollershutter_window_01_nor_gl_1k.jpg using Guid(978823357d4b9d04db1584baa9198844) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '94c632e6139472cc8cd74ebf7edfc186') in 0.026371 seconds
+Start importing Assets/Material/Texture/Karantina/Barrel_01/Barrel_01_explosive_ms_m100_r100.png using Guid(976ebba1352f73749bdf6a76313470d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e370fb1f4397680b03ac03149f65e348') in 0.042035 seconds
+Start importing Assets/Material/Texture/Karantina/barrel_stove/barrel_stove_ms_m100_r100.png using Guid(b73d5c0b5fba1684aaa670c7f3d877b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fee1e439103e047a2fbbac838971535a') in 0.034214 seconds
+Start importing Assets/Material/Texture/Karantina/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg using Guid(c7504caaa04958e489ac237b97f8deae) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '2520fafa000e2f562acecc53c969837e') in 0.033297 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Textures/atlas01.png using Guid(f7ae15a5a225f114fba4b2cce460cf37) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fd4002e3f36fe53ce0e356f1321bbf54') in 0.158908 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_windows_ms_m0_r100.png using Guid(08a939012cbb7064db513067f4919f3f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'a276b9fc32fe38c53598d526147b19a7') in 0.035338 seconds
+Start importing Assets/LowpolyStreetPack/HariciModeller/BosKovan/textures/Shell_AO.png using Guid(38bac94d4325b2c4faa834d8a346223a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fcb61a25e70900e187e2771e1b1b3980') in 0.089451 seconds
+Start importing Assets/LowpolyStreetPack/HariciModeller/BosKovan/textures/Shell_Normal.png using Guid(6831b2be3f6119c4fa32444940f463dd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd2349a1cc630111b3039cc88530cf2af') in 0.115068 seconds
+Start importing Assets/Material/Texture/Karantina/Barrel_02/Barrel_02_ms_m100_r100.png using Guid(a8c4ce1ab86f78e498f5c0b3ca9898f6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'eaeb688a0016116265230cab87dfaa0e') in 0.036380 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/concrete_pavement/concrete_pavement_nor_gl_2k.jpg using Guid(a8b9d7a4183be10428083c5457842882) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd38eef481cabc937620cb2eba0e73fbd') in 0.121479 seconds
+Start importing Assets/Material/Texture/Karantina/weed_plant_02/weed_plant_02_nor_gl_1k.jpg using Guid(b8820261291e9c1478d377853bfa51c5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'f30bddcb322f023a825a0f444dc2731a') in 0.030491 seconds
+Start importing Assets/Material/Texture/Karantina/wooden_crate_01/wooden_crate_01_nor_gl_1k.jpg using Guid(d890f22d079080840be2b11178f25f11) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '2917da24635a47eb1aef95f039274988') in 0.029723 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_ms_m0_r100.png using Guid(09871b03d5b49484682ebefb88145ae0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '19c710b4b065f207ec9743a91043ac62') in 0.033523 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_brick_nor_gl_2k.jpg using Guid(29c88780d0c558f47b8d2d9994f3d203) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c11d7e56e36de32f21241ee498e07d9e') in 0.108624 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_ms_m100_r100.png using Guid(5959d1d93552ce14e831198e40297f03) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b5f22d081945d40889cab62b73a96482') in 0.044082 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_rusted_01_ms_m100_r100.png using Guid(89caf6eb4b0f5de4eaf178247f9ea4b5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '13bd7d3e04d3c9f7815db4f2e757a010') in 0.042326 seconds
+Start importing Assets/Material/Texture/Karantina/concrete_road_barrier_02/concrete_road_barrier_02_ms_m0_r100.png using Guid(99aa81c9cfb626b44978c5a4b15f963e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '8ce5cdd44fb5f2a3ad8d1bacb936539a') in 0.034713 seconds
+Start importing Assets/Material/Texture/Karantina/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg using Guid(f99763d9890060f468b8bd1e143d123c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '559a2c5b6639822fed6c07ce9ae4b9f3') in 0.023189 seconds
+Start importing Assets/Material/Texture/Karantina/shrub_02/shrub_02_nor_gl_1k.jpg using Guid(4abac3d4bf94b1742846bd62e6fa31e5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c35418bfb819d3590ad51dfe82401272') in 0.026902 seconds
+Start importing Assets/Material/Texture/Karantina/wooden_crate_02/wooden_crate_02_ms_m100_r100.png using Guid(5a76ed1387f900a4a83839ac66fbe464) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '277d41776cfcb7d20e1432e8393db84d') in 0.042530 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg using Guid(5a8a20c7e7dff5b41827fa726a5d7abe) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3d42a4ee17e41691208f3a56af86878b') in 0.081706 seconds
+Start importing Assets/Material/Texture/Karantina/rusted_wheel_rim_01/rusted_wheel_rim_01_nor_gl_1k.jpg using Guid(6a7c24688ad8122439a275c96f943758) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd9929913ac220c24a73faf86f9817efe') in 0.030785 seconds
+Start importing Assets/Material/Texture/Karantina/rollershutter_window_01/rollershutter_window_01_graffiti_ms_m100_r100.png using Guid(9abc02a577e21ed4687203baeacca655) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '93f843c06c5cf522fcd4eed2ba992e89') in 0.038528 seconds
+Start importing Assets/Material/Texture/Karantina/weed_plant_02/weed_plant_02_ms_m0_r100.png using Guid(baa2c9dd1d38f7a42aeaf963294e4b40) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '06ed4c701a20685465268076b1881090') in 0.033949 seconds
+Start importing Assets/electrical-box-free/textures/initialShadingGroup_metallic.jpeg using Guid(ba2d4936470c480449100a8564fd81f0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '7d60b15965acaf7414ac39db5b23ab9b') in 0.214795 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_windows_nor_gl_2k.jpg using Guid(daf1b5b6b2f2b754d87e0be5acf2c0c9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '14729f1201a04d3f83ca9e689309ab2b') in 0.099116 seconds
+Start importing Assets/Material/Texture/TCom_Wall_Stone3_2x2_2K_height.tif using Guid(fa31e0415da569e43bc10fff38b4dc48) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fbc693e8b86246d18dfe25468687b856') in 0.081468 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_doors_ms_m100_r100.png using Guid(1b8d2527619a0184a8450b9b2f2e9628) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd6ed433b75ecf8c677cb3fd75f44061d') in 0.042280 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_garage_ms_m100_r100.png using Guid(3b8fe6801ee85dc4dabbddd1c882ce29) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c9809e005d7ca3a518cd1282e6e8b689') in 0.035493 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_01_nor_gl_1k.jpg using Guid(5b4eb2deab69c5d4d95adf106a4b7cde) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '74bc8362a7d3fc13e7e0b4d3be0e9f20') in 0.028129 seconds
+Start importing Assets/Material/Texture/Karantina/water_manhole_cover/water_manhole_cover_ms_m100_r100.png using Guid(6b5fc8b7a7a15204188093d236b3d37a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '520f28674ffff766455a8f7ce66bfce9') in 0.042626 seconds
+Start importing Assets/Material/Texture/Karantina/rollershutter_door/rollershutter_door_graffiti_ms_m100_r100.png using Guid(7bebebabf982da04fb90cce2c4950a48) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '741b301b7eb1bf98d1eb6c1ef57c5742') in 0.033603 seconds
+Start importing Assets/Material/Texture/Karantina/street_lamp_01/street_lamp_01_ms_m100_r100.png using Guid(8b32bc67593e58341af92dd64d871580) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '99fe6d4d2368c6083a186cc932def74d') in 0.042111 seconds
+Start importing Assets/Material/Texture/Karantina/ammo_box/ammo_box_nor_gl_1k.jpg using Guid(8b93ef54405a71f4cb519d3f978e93cc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c9ea6b72edfc06dd628609e548760281') in 0.025400 seconds
+Start importing Assets/Material/Texture/Karantina/modular_fire_escape/modular_fire_escape_01_nor_gl_2k.jpg using Guid(8b8cdc00ad83f874d905b32ebb618106) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '747579179d44e3b68099dce04790d8cf') in 0.098468 seconds
+Start importing Assets/Simple Vehicle Pack/Textures/bus_AO.tif using Guid(9bb22276bb1cd5448b5106f8aab9f69b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '09218458d534bb400d805abfd24712c8') in 0.025709 seconds
+Start importing Assets/Material/Texture/Karantina/modular_factory_facade/modular_factory_facade_doors_nor_gl_2k.jpg using Guid(cb88e5e882497a34d98ddbbfa9c71a30) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '5206e7ce007a3ea9faeb513c241857d6') in 0.093911 seconds
+Start importing Assets/Material/Texture/Karantina/metal_trash_can/metal_trash_can_nor_gl_1k.jpg using Guid(cb8cbb4b7ebb02e45a8e60a6e7fa9ef0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b7ad883c7b78377fe652882c0d9b164c') in 0.031134 seconds
+Start importing Assets/Material/Texture/Karantina/old_military_crate/old_military_crate_nor_gl_1k.jpg using Guid(2cd87aa24cdd476418c56cd144cf9843) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fc7d6d8475e8d21eb8b114afdb9a46f4') in 0.030721 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_2k.jpg using Guid(4c6acf17085d42d47abef16e762379ac) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '64fbc0078b768fcc499bfab60f3e949a') in 0.109001 seconds
+Start importing Assets/Material/Texture/Karantina/fire_hydrant/fire_hydrant_aged_nor_gl_1k.jpg using Guid(7ca7632df2c3fd241b9e512a91323180) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '90098808ff2de285bf96558e962d4580') in 0.027851 seconds
+Start importing Assets/Material/Texture/Karantina/cardboard_box_01/cardboard_box_01_ms_m0_r100.png using Guid(7c3f17b7b6d97a146ae827bb74973bf3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b9723adf2fc7a3044c481cabced91a86') in 0.030021 seconds
+Start importing Assets/Material/Texture/Karantina/fire_hydrant/fire_hydrant_nor_gl_1k.jpg using Guid(acca534b8ff5bfc48976b8300cc65d90) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd510a767a513fd4cd480b0300b355d4a') in 0.027900 seconds
+Start importing Assets/Material/Texture/Karantina/Barrel_02/Barrel_02_nor_gl_1k.jpg using Guid(eca321ebbafb87740b6977089e1e8c62) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '2569d7e62a8573dbaca9e172bd0e1d02') in 0.022902 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_2k.jpg using Guid(ecc922a0e3abae54fb2cca74c55129cc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3d1bd2f5e8b7b5b494aba15194a2cd54') in 0.095697 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg using Guid(1d686e3799a49e542bd72e27afb9708f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '992400da1956df349d672e264ee57435') in 0.032559 seconds
+Start importing Assets/Material/Texture/Karantina/old_military_crate/old_military_crate_ms_m100_r100.png using Guid(3d8d3f76995f0754eb1e281978f2fe65) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'df0586024156a78f3a6c7fa7fafb4804') in 0.042382 seconds
+Start importing Assets/Material/Texture/TCom_Wall_Stone3_2x2_2K_ao.tif using Guid(4df08542fc82642499899cfb62dfbd0a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '9a6fc48c0bce5d280e12a3f83445a28d') in 0.114985 seconds
+Start importing Assets/Material/Texture/Karantina/exterior_aircon_unit/exterior_aircon_unit_02_nor_gl_1k.jpg using Guid(5d431a49ad080db4e88fb4755c883633) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'd6d01452f9cdd9ecc2972f37a1c21e02') in 0.031424 seconds
+Start importing Assets/Material/Texture/Karantina/metal_trash_can/metal_trash_can_rust_ms_m100_r100.png using Guid(7daa79105f98e2841aea3136d3f5dd82) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '67cb1feca666a0c86f84c08f3a220773') in 0.038345 seconds
+Start importing Assets/Material/Texture/Karantina/modular_chainlink_fence/modular_chainlink_fence_posts_ms_m100_r100.png using Guid(9da72dfa79dd10a4da10e2440036eb5e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'cf13b51784de4c87235bc31c4123ba59') in 0.043020 seconds
+Start importing Assets/Material/Texture/Karantina/rollershutter_door/rollershutter_door_nor_gl_1k.jpg using Guid(9dc836b13d741fb4e80f05bf8028c141) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'b7519462825830aed527b8ea9cb56311') in 0.027203 seconds
+Start importing Assets/Material/Texture/Karantina/power_box_01/power_box_01_ms_m100_r100.png using Guid(1ea398b7a5934cd4e8c1240ed2852132) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '87d2e66f70e7b9d24447c012db5809d8') in 0.044108 seconds
+Start importing Assets/Material/Texture/Karantina/utility_box_01/utility_box_01_ms_m100_r100.png using Guid(3ec17d98b24763743a4810b6fa897dfb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '5914f5dcff083ba5a5b05b7da0b9296e') in 0.041924 seconds
+Start importing Assets/Material/Texture/Karantina/street_lamp_01/street_lamp_01_nor_gl_2k.jpg using Guid(4ec034d6db6204f4fb1d977560b9ace3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '04b162e2bb67ba1d41136373d1f9b4b0') in 0.090225 seconds
+Start importing Assets/Material/Texture/Karantina/street_lamp_02/street_lamp_02_ms_m100_r100.png using Guid(6eb2fafa98eae274a940f65203b7ab4f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '914f2fd10c1d33e4baaa80c51295fc7f') in 0.040500 seconds
+Start importing Assets/Material/Texture/Karantina/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_2k.jpg using Guid(7eb3fa009c41e5a458d7a0261baa35ff) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e30743c2079a83e2bc1de87d2f1f244e') in 0.106835 seconds
+Start importing Assets/Material/Texture/Karantina/ammo_box/ammo_box_ms_m100_r100.png using Guid(ce063abf03c39e14eaef0970b8570add) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c5516fe6016c3f8747972d36d93d52d9') in 0.039427 seconds
+Start importing Assets/Material/Texture/Karantina/metal_trash_can/metal_trash_can_ms_m100_r100.png using Guid(ce2ec1c799366ad40ad62f050abc3ec8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e1e7b71e0ba128753533fa957a58f915') in 0.042866 seconds
+Start importing Assets/Material/Texture/Karantina/modular_chainlink_fence/modular_chainlink_fence_posts_nor_gl_2k.jpg using Guid(dee200f04f440c1438c3db194232605d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '9d909b4d45ae621ec2e11d7af769ff0c') in 0.093677 seconds
+Start importing Assets/Material/Texture/Karantina/utility_box_02/utility_box_02_ms_m100_r100.png using Guid(fe92aa07b34c7684fb123efb2461b8c7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '093b08ef117d388a03f7e0917cc03594') in 0.042511 seconds
+Start importing Assets/Material/Texture/Karantina/Uretilen/yaprak_yama_nor_gl.jpg using Guid(fe9653ab29e7d8b409b22e88f315f677) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '79df5784d40e9be43d9346ee2607d3a8') in 0.029015 seconds
+Start importing Assets/Material/Texture/Karantina/barrel_stove/barrel_stove_nor_gl_1k.jpg using Guid(1f022dd2a79df2f40841feffb75dfc6c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '1071473ab5f65b31d591a258058288d3') in 0.025555 seconds
+Start importing Assets/Material/Texture/Karantina/cardboard_box_01/cardboard_box_01_nor_gl_1k.jpg using Guid(7fe428f8afa1c6648ae13ac79d4623a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '3be7d4eeb2a83e935d25e04a44d21659') in 0.030299 seconds
+Start importing Assets/electrical-box-free/textures/initialShadingGroup_normal.png using Guid(8f929c6ddec8415449a60445943d7f3e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'de1e05be1a1cac00a0c757287f45d747') in 0.470082 seconds
+Start importing Assets/Material/Texture/Karantina/street_lamp_02/street_lamp_02_nor_gl_1k.jpg using Guid(af6da2f0a7a5d4248a3cad60e609fa53) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'eb70d079f1d4bdffedd03d4b708c94cd') in 0.027062 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/concrete_pavement/concrete_pavement_ms.png using Guid(af0f5ff64aeeb5540bc476a05b03ad46) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'a4473ff7f4f44b19203ce71e8d3fd301') in 0.118268 seconds
+Start importing Assets/Simple Vehicle Pack/Textures/cars_AO.tif using Guid(bfccf8a69e2d9404da142af497edf1a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '2bbec971fd15a27324b20c0df6d0fc6e') in 0.080306 seconds
+Start importing Assets/Material/Texture/Karantina/Zemin/concrete_debris/concrete_debris_nor_gl_2k.jpg using Guid(df378bbb7853737418246796330e9766) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '9659b26f1e620dc518303fea20764fb7') in 0.126406 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Shop_A.fbx using Guid(10a5393e74b9d5b418cf96bdbb0aaed1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+A polygon of Mesh 'Shop_A' in Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Shop_A.fbx is self-intersecting and has been discarded.
+ -> (artifact id: '61f9a9393efd988d9a28320cbef1bc87') in 0.036782 seconds
+Start importing Assets/Simple Vehicle Pack/Models/car_2.FBX using Guid(209fadb19c7c1f149830b00ad9d0c764) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '46a5b0889cf709c012aea6e58a8e2025') in 0.023879 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/props_FBX/Big_trash_bin.fbx using Guid(221422f7266ae3249b686bbfb5989c70) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '4e4533ca3ba656af037da247e1796a97') in 0.021554 seconds
+Start importing Assets/Houses_Pack/Models/House_4.FBX using Guid(42350cecc2959a246a2afc7215b375c5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'fe438a7d114363b141f98755c99cbcf3') in 0.039560 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Shop_B.fbx using Guid(82fffc905fad13948a591b76e545791d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '063f5059d1c4da420d8a957d232b29b7') in 0.023843 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Park.FBX using Guid(63c115d4cb97ebb429c815dffc7a05d7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.17 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.19 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.20 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.20 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.20 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.20 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.20 seconds
+ -> (artifact id: 'ef296b60736fd8b3c657d63b0a1a2fab') in 0.237956 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Buildings_FBX/Building_D1.fbx using Guid(0401af9edbdcf124491043c66a8f85c5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+A polygon of Mesh 'Building_D1.001' in Assets/POLYGON city pack/Meshes,textures/Buildings_FBX/Building_D1.fbx is self-intersecting and has been discarded.
+ -> (artifact id: '283491934a1457d6453a6305b9596dd9') in 0.046763 seconds
+Start importing Assets/Simple Vehicle Pack/Models/police_car.FBX using Guid(442255f864e16934790fbb3b49639885) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '97f373ce7691e0ed88d1d9fb10b15922') in 0.022417 seconds
+Start importing Assets/Simple Vehicle Pack/Models/car_1.FBX using Guid(75fac0ffc516dac4fb20ed28a0b923fd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'be84776fdb2c8ff3e17a9fd902e94357') in 0.022666 seconds
+Start importing Assets/Houses_Pack/Models/House_3.FBX using Guid(1875dbcb933847e438464aa6d4c6dc32) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e69d830c48bf4ac2eb9cabd24b28c9e8') in 0.033671 seconds
+Start importing Assets/Houses_Pack/Models/House_1.FBX using Guid(28d592096e7e76148945c98658a6c011) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c38b261310212e798e88c94eb1ab109e') in 0.046056 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Foliage.FBX using Guid(e83dabdd8814e2243a3581266264de31) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.16 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.18 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.19 seconds
+ -> (artifact id: '7b41222441a162a8237cb071cb231ec6') in 0.253263 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/StreetProps.FBX using Guid(29b8da6fbd3c2b542bf7bcda4beeab81) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.25 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.31 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.33 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.37 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.38 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.38 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.39 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.40 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.40 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.40 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.41 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.41 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.41 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.41 seconds
+Launched and connected uv unwrapper C:/Program Files/Unity/Hub/Editor/2022.3.59f1/Editor/Data/Tools/UnwrapCL.exe after 0.42 seconds
+Identifier uniqueness violation: 'Name:RoadCone_D, Type:Mesh'. Multiple Objects with the same name/type are generated by this Importer. There is no guarantee that subsequent imports of this asset will properly re-link to these targets.
+ -> (artifact id: '41ec1e1f2141ebf32f5bcdba4b3b4d48') in 0.816721 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/props_FBX/Bus stop.fbx using Guid(89c3425c9ff526249a9bf0126e4a97f9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '25f95c62a5c03cc49045a298c3e3e77a') in 0.020491 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Supermaket.fbx using Guid(7a2a20b7d787ff94dbb3d2badebe5d32) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c9a8ca03ce91701ad7c359415ba83389') in 0.025356 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Buildings_FBX/Building_C1.fbx using Guid(aa2b0ff9d71916c4aa2e1d9699c459fc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c4fba4cc11072217978a960d808ff3a2') in 0.032398 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Gas_station_A.fbx using Guid(5bb97b332176ae0499af0f666e4f5828) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e712ec254aa05f4f137f03e794b648ee') in 0.038097 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Roads.FBX using Guid(bca5c93adbc71744ca9ea932c796e900) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '6564f461addbc517986d82a017a41024') in 0.071250 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/LampPosts.FBX using Guid(5e685afd430110c4e802b1b9891a849f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '62c7fb2a42aea31890bda70a854e9792') in 0.062113 seconds
+Start importing Assets/POLYGON city pack/Meshes,textures/Buildings_FBX/Building_Q.fbx using Guid(ae99bed506348de4d83879e6cc70874e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '8a6fbc28c2aba419eed7abef2a08d0de') in 0.024007 seconds
+Start importing Assets/Simple Vehicle Pack/Models/bus.FBX using Guid(7f4f24cb528cb884a874e5266f87c831) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'c12794b18a3892e2b7a7b0c32114715d') in 0.022970 seconds
+Start importing Assets/LowpolyStreetPack/Meshes/Parking.FBX using Guid(ef582edc4ff50194bb39f8e3cddde53e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '8247589b2ab30f41375ae97d87b260ba') in 0.031082 seconds
+Start importing Assets/Settings/Very High_PipelineAsset.asset using Guid(77aea935930074f4b91894ea0a6ecbf3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: '97eae12716b27687eec03bf84faa89bb') in 0.005919 seconds
+Start importing Assets/Settings/Ultra_PipelineAsset.asset using Guid(fd654e8e9bf55d9488a8866aacd2e0ce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ -> (artifact id: 'e40b6d8ce7dbff85ced69ee678f25f29') in 0.002400 seconds
+Refreshing native plugins compatible for Editor in 5.76 ms, found 3 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b1e6de496c872fa4dafb97ee986c1974): Total: 23.422 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=1437 (actual=25, local cache=1412, cache server=0)
+		Asset DB Process Time: managed=57 ms, native=12175 ms
+		Asset DB Callback time: managed=442 ms, native=52 ms
+		Scripting: domain reloads=1, domain reload time=4736 ms, compile time=5912 ms, other=44 ms
+		Project Asset Count: scripts=5210, non-scripts=2922
+		Asset File Changes: new=160, changed=162, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.959ms
+	ApplyChangesToAssetFolders: 0.057ms
+	Scan: 212.169ms
+	OnSourceAssetsModified: 3.403ms
+	GetAllGuidsForCategorization: 1.408ms
+	CategorizeAssets: 158.786ms
+	ImportOutOfDateAssets: 13531.291ms (-2979.665ms without children)
+		ImportManagerImport: 10572.635ms (82.252ms without children)
+			ImportInProcess: 10490.141ms
+			UpdateCategorizedAssets: 0.241ms
+		CompileScripts: 5912.422ms
+		ReloadNativeAssets: 1.357ms
+		UnloadImportedAssets: 19.863ms
+		ReloadImportedAssets: 0.025ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.995ms
+		InitializingProgressBar: 0.031ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.628ms
+	PostProcessAllAssets: 455.369ms
+	Hotreload: 35.802ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 1.329ms
+	PersistCurrentRevisions: 1.258ms
+	UnloadStreamsEnd: 0.046ms
+	GenerateScriptTypeHashes: 7.333ms
+	Untracked: 9020.178ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.04 seconds
+Scanning for USB devices : 2.468ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Protect The Zone
+[PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 167 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1034 unused Assets / (1.3 MB). Loaded Objects now: 4665.
+Memory consumption went from 202.6 MB to 201.3 MB.
+Total: 7.145200 ms (FindLiveObjects: 0.367700 ms CreateObjectMapping: 0.203400 ms MarkObjects: 5.010600 ms  DeleteObjects: 1.562400 ms)
+
+Batchmode quit successfully invoked - shutting down!
+Killing ADB server in 0,0507645 seconds.
+[PhysX] Initialized MultithreadedTaskDispatcher with 32 workers.
+Curl error 42: Callback aborted
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-saban-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-saban channel disconnected successfully.
+Cleanup mono
+[Performance] WinEditorMain                                                                                                  :        1 samples, Peak.  1.03 s (1.0x), Avg.  1.03 s, Total. 1.025 s (3.3%)
+[Performance] WinEditorMain.ConfigureCrashHandler                                                                            :        1 samples, Peak.  34.1 us (1.0x), Avg.  34.1 us, Total. 34.10 us (0.0%)
+[Performance] WinEditorMain.CurlRequestInitialize                                                                            :        1 samples, Peak.  1.57 ms (1.0x), Avg.  1.57 ms, Total. 1.565 ms (0.0%)
+[Performance] WinEditorMain.SetupLogFile                                                                                     :        1 samples, Peak.   563 us (1.0x), Avg.   563 us, Total. 563.3 us (0.0%)
+[Performance] WinEditorMain.RunNativeTestsIfRequiredAndExit                                                                  :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] WinEditorMain.Licensing                                                                                        :        1 samples, Peak.   996 ms (1.0x), Avg.   996 ms, Total. 995.6 ms (3.2%)
+[Performance] WinEditorMain.InitializeCrashHandler                                                                           :        1 samples, Peak.  24.0 ms (1.0x), Avg.  24.0 ms, Total. 24.02 ms (0.1%)
+[Performance] WinEditorMain.CreateApplication                                                                                :        1 samples, Peak.   375 us (1.0x), Avg.   375 us, Total. 374.8 us (0.0%)
+[Performance] Application.InitializeProject                                                                                  :        1 samples, Peak.  28.3 s (1.0x), Avg.  28.3 s, Total. 28.26 s (90.2%)
+[Performance] Application.PackageManager.StartServer                                                                         :        1 samples, Peak.  4.76 ms (1.0x), Avg.  4.76 ms, Total. 4.756 ms (0.0%)
+[Performance] Application.AcquireProjectLock                                                                                 :        1 samples, Peak.  10.8 ms (1.0x), Avg.  10.8 ms, Total. 10.79 ms (0.0%)
+[Performance] Application.InitializeEngineNoGraphics                                                                         :        1 samples, Peak.  62.1 ms (1.0x), Avg.  62.1 ms, Total. 62.09 ms (0.2%)
+[Performance] Application.PackageManager.Initialize                                                                          :        1 samples, Peak.   360 ms (1.0x), Avg.   360 ms, Total. 360.2 ms (1.1%)
+[Performance] Connecting to Package Manager                                                                                  :       37 samples, Peak.  76.4 us (22.5x), Avg.  3.40 us, Total. 125.8 us (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                          :        1 samples, Peak.   227 ms (1.0x), Avg.   227 ms, Total. 226.7 ms (0.7%)
+[Performance] Application.GI.Initialize                                                                                      :        1 samples, Peak.  5.21 ms (1.0x), Avg.  5.21 ms, Total. 5.207 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                  :        1 samples, Peak.  2.38 ms (1.0x), Avg.  2.38 ms, Total. 2.379 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                 :        1 samples, Peak.  2.96 s (1.0x), Avg.  2.96 s, Total. 2.961 s (9.4%)
+[Performance] RestoreManagedReferences                                                                                       :        2 samples, Peak.  74.0 ms (2.0x), Avg.  37.0 ms, Total. 73.95 ms (0.2%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                              :        2 samples, Peak.  4.89 ms (1.7x), Avg.  2.92 ms, Total. 5.831 ms (0.0%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                       :        2 samples, Peak.   299 us (1.1x), Avg.   274 us, Total. 547.7 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                   :        2 samples, Peak.  3.04 ms (1.2x), Avg.  2.50 ms, Total. 4.992 ms (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                 :        2 samples, Peak.  3.59 ms (1.3x), Avg.  2.71 ms, Total. 5.429 ms (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                 :        2 samples, Peak.   157 us (1.1x), Avg.   143 us, Total. 285.8 us (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                  :        2 samples, Peak.  59.8 us (1.1x), Avg.  56.2 us, Total. 112.5 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                            :        2 samples, Peak.   112 us (1.1x), Avg.   105 us, Total. 209.7 us (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                               :        2 samples, Peak.  9.90 us (1.3x), Avg.  7.60 us, Total. 15.20 us (0.0%)
+[Performance] InitializeOnLoad PoolManager                                                                                   :        2 samples, Peak.  48.3 us (1.0x), Avg.  48.2 us, Total. 96.30 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                               :        2 samples, Peak.   572 us (1.6x), Avg.   347 us, Total. 694.0 us (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                  :        2 samples, Peak.   246 us (1.0x), Avg.   243 us, Total. 486.3 us (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                             :        2 samples, Peak.  27.6 ms (1.7x), Avg.  16.0 ms, Total. 32.04 ms (0.1%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                          :        2 samples, Peak.  93.9 us (1.3x), Avg.  75.0 us, Total. 149.9 us (0.0%)
+[Performance] InitializeOnLoad EditMode                                                                                      :        2 samples, Peak.   450 us (1.1x), Avg.   427 us, Total. 854.9 us (0.0%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                           :        2 samples, Peak.  54.9 us (1.0x), Avg.  54.4 us, Total. 108.7 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                    :        2 samples, Peak.  5.00 us (1.3x), Avg.  3.80 us, Total. 7.600 us (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                   :        2 samples, Peak.  96.7 us (1.5x), Avg.  64.7 us, Total. 129.5 us (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                     :        2 samples, Peak.  80.8 us (1.0x), Avg.  79.9 us, Total. 159.8 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                         :        2 samples, Peak.   126 us (1.0x), Avg.   122 us, Total. 244.0 us (0.0%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                             :        2 samples, Peak.  10.3 us (1.3x), Avg.  7.80 us, Total. 15.60 us (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                 :        2 samples, Peak.   132 us (1.2x), Avg.   114 us, Total. 227.3 us (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                 :        2 samples, Peak.  8.20 us (1.2x), Avg.  6.90 us, Total. 13.80 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                 :        2 samples, Peak.   139 us (1.0x), Avg.   136 us, Total. 271.2 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                 :        2 samples, Peak.   678 us (1.2x), Avg.   557 us, Total. 1.114 ms (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                  :        2 samples, Peak.  2.40 ms (1.0x), Avg.  2.31 ms, Total. 4.626 ms (0.0%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                            :        2 samples, Peak.  1.02 ms (1.2x), Avg.   848 us, Total. 1.696 ms (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                    :        2 samples, Peak.   687 us (1.1x), Avg.   625 us, Total. 1.250 ms (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                    :        2 samples, Peak.  82.1 us (1.0x), Avg.  80.2 us, Total. 160.4 us (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                      :        2 samples, Peak.   193 us (1.1x), Avg.   172 us, Total. 344.8 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                     :        2 samples, Peak.   588 us (1.2x), Avg.   511 us, Total. 1.022 ms (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                           :        2 samples, Peak.  68.0 ms (1.1x), Avg.  63.2 ms, Total. 126.5 ms (0.4%)
+[Performance] InitializeOnLoad PurchasingService                                                                             :        2 samples, Peak.  8.47 ms (1.0x), Avg.  8.43 ms, Total. 16.86 ms (0.1%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                              :        2 samples, Peak.   130 us (1.1x), Avg.   121 us, Total. 241.9 us (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                   :        2 samples, Peak.  5.79 ms (1.8x), Avg.  3.25 ms, Total. 6.493 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsService                                                                              :        2 samples, Peak.   209 us (1.0x), Avg.   203 us, Total. 406.7 us (0.0%)
+[Performance] InitializeOnLoad BuildService                                                                                  :        2 samples, Peak.   161 us (1.0x), Avg.   154 us, Total. 308.3 us (0.0%)
+[Performance] InitializeOnLoad AdsService                                                                                    :        2 samples, Peak.   426 us (1.0x), Avg.   408 us, Total. 815.1 us (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                    :        2 samples, Peak.   169 us (1.1x), Avg.   159 us, Total. 318.4 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                  :        2 samples, Peak.   168 us (1.1x), Avg.   150 us, Total. 300.9 us (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                            :        2 samples, Peak.   500 ns (1.0x), Avg.   500 ns, Total. 1000.0 ns (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                  :        2 samples, Peak.   174 us (1.2x), Avg.   148 us, Total. 295.5 us (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                :        2 samples, Peak.  21.4 ms (1.1x), Avg.  19.3 ms, Total. 38.66 ms (0.1%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                 :        2 samples, Peak.  1.11 ms (1.1x), Avg.   993 us, Total. 1.986 ms (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                     :        2 samples, Peak.  30.0 us (1.2x), Avg.  24.0 us, Total. 48.00 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                           :        2 samples, Peak.  49.5 us (1.9x), Avg.  26.6 us, Total. 53.30 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                  :        2 samples, Peak.   935 us (1.7x), Avg.   553 us, Total. 1.105 ms (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                        :        2 samples, Peak.   261 us (1.2x), Avg.   225 us, Total. 449.1 us (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                               :        2 samples, Peak.  1.25 ms (1.1x), Avg.  1.15 ms, Total. 2.297 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                     :        2 samples, Peak.  1.19 ms (1.0x), Avg.  1.16 ms, Total. 2.324 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                         :        2 samples, Peak.  6.69 ms (1.9x), Avg.  3.55 ms, Total. 7.097 ms (0.0%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                             :        2 samples, Peak.  3.76 ms (1.6x), Avg.  2.34 ms, Total. 4.690 ms (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                             :        2 samples, Peak.   263 us (1.6x), Avg.   170 us, Total. 339.4 us (0.0%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                         :        2 samples, Peak.  3.09 ms (1.4x), Avg.  2.28 ms, Total. 4.567 ms (0.0%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                           :        2 samples, Peak.  25.1 ms (1.6x), Avg.  16.2 ms, Total. 32.33 ms (0.1%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                     :        2 samples, Peak.  16.9 us (1.0x), Avg.  16.6 us, Total. 33.30 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                              :        2 samples, Peak.   212 us (1.2x), Avg.   182 us, Total. 363.5 us (0.0%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                      :        2 samples, Peak.   126 us (1.0x), Avg.   122 us, Total. 243.5 us (0.0%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                       :        2 samples, Peak.   223 us (1.1x), Avg.   206 us, Total. 411.7 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload   :        2 samples, Peak.  3.37 ms (1.8x), Avg.  1.85 ms, Total. 3.700 ms (0.0%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                    :        2 samples, Peak.   412 us (1.1x), Avg.   382 us, Total. 763.2 us (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                    :        1 samples, Peak.  22.5 ms (1.0x), Avg.  22.5 ms, Total. 22.46 ms (0.1%)
+[Performance] Application.InitialRefresh                                                                                     :        1 samples, Peak.  23.4 s (1.0x), Avg.  23.4 s, Total. 23.42 s (74.7%)
+[Performance] ShaderImporter.SourceAssetModified                                                                             :        2 samples, Peak.  2.70 us (1.1x), Avg.  2.50 us, Total. 5.000 us (0.0%)
+[Performance] ShaderIncludeImporter.SourceAssetModified                                                                      :        2 samples, Peak.  5.50 us (1.0x), Avg.  5.30 us, Total. 10.60 us (0.0%)
+[Performance] Compiling Scripts                                                                                              :        1 samples, Peak.  5.91 s (1.0x), Avg.  5.91 s, Total. 5.910 s (18.9%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload :        1 samples, Peak.   478 us (1.0x), Avg.   478 us, Total. 478.5 us (0.0%)
+[Performance] PresetManagerPostProcessor.OnPreprocessAsset                                                                   :      162 samples, Peak.  1.32 ms (43.0x), Avg.  30.6 us, Total. 4.962 ms (0.0%)
+[Performance] CancelSplashScreenOnAssetChange.OnPreprocessAsset                                                              :      162 samples, Peak.  5.87 ms (149.0x), Avg.  39.4 us, Total. 6.381 ms (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPreprocessAsset                                                                :      162 samples, Peak.   201 us (35.7x), Avg.  5.62 us, Total. 911.1 us (0.0%)
+[Performance] InitializeOnLoad TouchSimulation                                                                               :        1 samples, Peak.   270 us (1.0x), Avg.   270 us, Total. 269.8 us (0.0%)
+[Performance] InitializeOnLoad EnableUITKEditor                                                                              :        1 samples, Peak.  23.0 us (1.0x), Avg.  23.0 us, Total. 23.00 us (0.0%)
+[Performance] InitializeOnLoad InputSystemUIInputModuleEditor                                                                :        1 samples, Peak.   113 us (1.0x), Avg.   113 us, Total. 113.4 us (0.0%)
+[Performance] InitializeOnLoad InputSystem                                                                                   :        1 samples, Peak.  65.2 ms (1.0x), Avg.  65.2 ms, Total. 65.23 ms (0.2%)
+[Performance] InitializeOnLoad BurstLoader                                                                                   :        1 samples, Peak.  2.06 s (1.0x), Avg.  2.06 s, Total. 2.055 s (6.6%)
+[Performance] InitializeOnLoad ShadowCasterGroup2DManager                                                                    :        1 samples, Peak.   117 us (1.0x), Avg.   117 us, Total. 116.9 us (0.0%)
+[Performance] InitializeOnLoad CanvasesAndTheirOwners                                                                        :        1 samples, Peak.   318 us (1.0x), Avg.   318 us, Total. 317.8 us (0.0%)
+[Performance] InitializeOnLoad EditorInitialize                                                                              :        3 samples, Peak.  14.5 ms (2.6x), Avg.  5.65 ms, Total. 16.95 ms (0.1%)
+[Performance] InitializeOnLoad OnDomainReload                                                                                :        1 samples, Peak.   274 us (1.0x), Avg.   274 us, Total. 274.1 us (0.0%)
+[Performance] InitializeOnLoad ProbeGIBaking                                                                                 :        1 samples, Peak.  3.03 ms (1.0x), Avg.  3.03 ms, Total. 3.031 ms (0.0%)
+[Performance] InitializeOnLoad FilterWindow                                                                                  :        1 samples, Peak.  43.6 us (1.0x), Avg.  43.6 us, Total. 43.60 us (0.0%)
+[Performance] InitializeOnLoad RealtimeProbeSubdivisionDebug                                                                 :        1 samples, Peak.   111 us (1.0x), Avg.   111 us, Total. 110.7 us (0.0%)
+[Performance] InitializeOnLoad NodeClassCache                                                                                :        1 samples, Peak.  4.50 us (1.0x), Avg.  4.50 us, Total. 4.500 us (0.0%)
+[Performance] InitializeOnLoad ShaderGraphMaterialsUpdater                                                                   :        2 samples, Peak.   377 us (1.7x), Avg.   225 us, Total. 450.3 us (0.0%)
+[Performance] InitializeOnLoad Renderer2DAnalytics                                                                           :        1 samples, Peak.  87.2 us (1.0x), Avg.  87.2 us, Total. 87.20 us (0.0%)
+[Performance] InitializeOnLoad EditorToolManager                                                                             :        1 samples, Peak.  2.36 ms (1.0x), Avg.  2.36 ms, Total. 2.365 ms (0.0%)
+[Performance] InitializeOnLoad CinemachineEditorAnalytics                                                                    :        1 samples, Peak.   144 us (1.0x), Avg.   144 us, Total. 144.1 us (0.0%)
+[Performance] InitializeOnLoad CinemachineColliderPrefs                                                                      :        1 samples, Peak.   240 us (1.0x), Avg.   240 us, Total. 240.4 us (0.0%)
+[Performance] InitializeOnLoad CinemachineScreenComposerGuidesGlobalDraggable                                                :        1 samples, Peak.   178 us (1.0x), Avg.   178 us, Total. 178.4 us (0.0%)
+[Performance] InitializeOnLoad CreateRigWithUndo                                                                             :        1 samples, Peak.   157 us (1.0x), Avg.   157 us, Total. 157.0 us (0.0%)
+[Performance] InitializeOnLoad CollectGizmoDrawers                                                                           :        1 samples, Peak.  7.27 ms (1.0x), Avg.  7.27 ms, Total. 7.269 ms (0.0%)
+[Performance] InitializeOnLoad CreatePipelineWithUndo                                                                        :        1 samples, Peak.   298 us (1.0x), Avg.   298 us, Total. 298.2 us (0.0%)
+[Performance] InitializeOnLoad CinemachineStoryboardMute                                                                     :        1 samples, Peak.   164 us (1.0x), Avg.   164 us, Total. 163.7 us (0.0%)
+[Performance] InitializeOnLoad SaveDuringPlay                                                                                :        1 samples, Peak.  67.4 us (1.0x), Avg.  67.4 us, Total. 67.40 us (0.0%)
+[Performance] InitializeOnLoad BackgroundWatcher                                                                             :        1 samples, Peak.   166 us (1.0x), Avg.   166 us, Total. 166.2 us (0.0%)
+[Performance] InitializeOnLoad UnityTestProtocolStarter                                                                      :        1 samples, Peak.   197 us (1.0x), Avg.   197 us, Total. 197.2 us (0.0%)
+[Performance] InitializeOnLoad TestStarter                                                                                   :        1 samples, Peak.   609 us (1.0x), Avg.   609 us, Total. 608.5 us (0.0%)
+[Performance] InitializeOnLoad RerunCallbackInitializer                                                                      :        1 samples, Peak.  3.19 ms (1.0x), Avg.  3.19 ms, Total. 3.188 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor                                                                            :        1 samples, Peak.  20.6 ms (1.0x), Avg.  20.6 ms, Total. 20.63 ms (0.1%)
+[Performance] InitializeOnLoad TestRunnerApiListener                                                                         :        1 samples, Peak.   681 us (1.0x), Avg.   681 us, Total. 680.8 us (0.0%)
+[Performance] InitializeOnLoad VisualStudioIntegration                                                                       :        1 samples, Peak.  1.73 ms (1.0x), Avg.  1.73 ms, Total. 1.726 ms (0.0%)
+[Performance] InitializeOnLoad PrefabLayoutRebuilder                                                                         :        1 samples, Peak.   297 us (1.0x), Avg.   297 us, Total. 297.2 us (0.0%)
+[Performance] InitializeOnLoad RiderScriptEditor                                                                             :        1 samples, Peak.  5.98 ms (1.0x), Avg.  5.98 ms, Total. 5.976 ms (0.0%)
+[Performance] InitializeOnLoad CallbackInitializer                                                                           :        1 samples, Peak.  1.32 ms (1.0x), Avg.  1.32 ms, Total. 1.325 ms (0.0%)
+[Performance] InitializeOnLoad PackageEntryPoint                                                                             :        1 samples, Peak.  74.9 ms (1.0x), Avg.  74.9 ms, Total. 74.91 ms (0.2%)
+[Performance] InitializeOnLoad UnityInternalsInjector                                                                        :        1 samples, Peak.  1.27 ms (1.0x), Avg.  1.27 ms, Total. 1.267 ms (0.0%)
+[Performance] InitializeOnLoad UVCSToolbarBoostrap                                                                           :        1 samples, Peak.   161 ms (1.0x), Avg.   161 ms, Total. 160.7 ms (0.5%)
+[Performance] InitializeOnLoad NavigationWindow                                                                              :        1 samples, Peak.   743 us (1.0x), Avg.   743 us, Total. 742.6 us (0.0%)
+[Performance] InitializeOnLoad VSCodeScriptEditor                                                                            :        1 samples, Peak.  4.58 ms (1.0x), Avg.  4.58 ms, Total. 4.582 ms (0.0%)
+[Performance] InitializeOnLoad MaterialReimporter.RegisterUpgraderReimport                                                   :        2 samples, Peak.   245 us (1.6x), Avg.   150 us, Total. 299.6 us (0.0%)
+[Performance] InitializeOnLoad StartMenu.Initialize                                                                          :        1 samples, Peak.   284 us (1.0x), Avg.   284 us, Total. 283.7 us (0.0%)
+[Performance] InitializeOnLoad TestJobDataHolder.ResumeRunningJobs                                                           :        1 samples, Peak.  6.30 ms (1.0x), Avg.  6.30 ms, Total. 6.302 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsReporter.RegisterCallbacks                                                           :        1 samples, Peak.   336 us (1.0x), Avg.   336 us, Total. 336.0 us (0.0%)
+[Performance] InitializeOnLoad DebugManagerWindowLifetimeAnalytic.SubscribeToDebugManagerOpenCloseWindows                    :        1 samples, Peak.   834 us (1.0x), Avg.   834 us, Total. 834.5 us (0.0%)
+[Performance] InitializeOnLoad CoreRenderPipelinePreferences.InitPreferenceProviders                                         :        1 samples, Peak.  45.2 ms (1.0x), Avg.  45.2 ms, Total. 45.18 ms (0.1%)
+[Performance] InitializeOnLoad VolumeGizmoDrawer.InitVolumeGizmoCallbacks                                                    :        1 samples, Peak.   398 us (1.0x), Avg.   398 us, Total. 398.0 us (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor.LegacyVisualStudioCodePackageDisabler                                      :        1 samples, Peak.  5.14 ms (1.0x), Avg.  5.14 ms, Total. 5.137 ms (0.0%)
+[Performance] DidReloadScriptsCinemachineExtension.OnScriptReload                                                            :        1 samples, Peak.   534 us (1.0x), Avg.   534 us, Total. 534.1 us (0.0%)
+[Performance] DidReloadScriptsCinemachineVirtualCameraBase.OnScriptReload                                                    :        1 samples, Peak.   115 us (1.0x), Avg.   115 us, Total. 114.6 us (0.0%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                          :        2 samples, Peak.   262 us (1.1x), Avg.   243 us, Total. 486.7 us (0.0%)
+[Performance] DidReloadScriptsTestRunnerWindow.CompilationCallback                                                           :        1 samples, Peak.   549 us (1.0x), Avg.   549 us, Total. 548.6 us (0.0%)
+[Performance] DidReloadScriptsTestListCache.ScriptReloaded                                                                   :        1 samples, Peak.  1.67 ms (1.0x), Avg.  1.67 ms, Total. 1.670 ms (0.0%)
+[Performance] DidReloadScriptsLookDev.OnEditorReload                                                                         :        1 samples, Peak.   251 us (1.0x), Avg.   251 us, Total. 250.8 us (0.0%)
+[Performance] DidReloadScriptsDebugWindow.OnEditorReload                                                                     :        1 samples, Peak.  6.13 ms (1.0x), Avg.  6.13 ms, Total. 6.134 ms (0.0%)
+[Performance] DidReloadScriptsVolumeComponentEditor.OnEditorReload                                                           :        1 samples, Peak.  19.7 ms (1.0x), Avg.  19.7 ms, Total. 19.69 ms (0.1%)
+[Performance] TextureImporter.Import                                                                                         :      137 samples, Peak.   466 ms (8.1x), Avg.  57.6 ms, Total. 7.885 s (25.2%)
+[Performance] KarantinaIceAktarma.OnPreprocessTexture                                                                        :      137 samples, Peak.   513 us (11.3x), Avg.  45.3 us, Total. 6.210 ms (0.0%)
+[Performance] ModelImporter.Import                                                                                           :       22 samples, Peak.   810 ms (9.6x), Avg.  84.6 ms, Total. 1.861 s (5.9%)
+[Performance] KarantinaIceAktarma.OnPreprocessModel                                                                          :       22 samples, Peak.   298 us (18.0x), Avg.  16.6 us, Total. 365.0 us (0.0%)
+[Performance] ModelPostprocessor.OnPostprocessModel                                                                          :       22 samples, Peak.  4.43 ms (20.4x), Avg.   217 us, Total. 4.781 ms (0.0%)
+[Performance] TreeAOImporter.OnPostprocessModel                                                                              :       22 samples, Peak.   976 us (18.5x), Avg.  52.8 us, Total. 1.161 ms (0.0%)
+[Performance] SceneDataContainer.TransformHierarchyChangedSetParentCallback                                                  :      486 samples, Peak.  14.8 us (37.3x), Avg.   397 ns, Total. 192.9 us (0.0%)
+[Performance] SceneVisibilityState.IsFlagSetInParents                                                                        :      486 samples, Peak.  2.70 us (14.1x), Avg.   191 ns, Total. 92.90 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                     :        3 samples, Peak.  1.10 us (2.1x), Avg.   533 ns, Total. 1.600 us (0.0%)
+[Performance] VersionControl.Task.Wait                                                                                       :        1 samples, Peak.  18.0 us (1.0x), Avg.  18.0 us, Total. 18.00 us (0.0%)
+[Performance] CinemachineSettings.OnPostprocessAllAssets                                                                     :        2 samples, Peak.   408 us (1.2x), Avg.   333 us, Total. 665.3 us (0.0%)
+[Performance] TMPro_TexturePostProcessor.OnPostprocessAllAssets                                                              :        2 samples, Peak.   219 ms (1.0x), Avg.   219 ms, Total. 437.4 ms (1.4%)
+[Performance] UVCSAssetPostprocessor.OnPostprocessAllAssets                                                                  :        2 samples, Peak.   668 us (1.0x), Avg.   666 us, Total. 1.331 ms (0.0%)
+[Performance] BuilderAssetPostprocessor.OnPostprocessAllAssets                                                               :        2 samples, Peak.  5.66 ms (1.0x), Avg.  5.65 ms, Total. 11.31 ms (0.0%)
+[Performance] ArtifactBrowserPostProcessor.OnPostprocessAllAssets                                                            :        2 samples, Peak.   573 us (1.0x), Avg.   571 us, Total. 1.142 ms (0.0%)
+[Performance] AssetEvents.OnPostprocessAllAssets                                                                             :        4 samples, Peak.   427 us (1.8x), Avg.   242 us, Total. 969.3 us (0.0%)
+[Performance] AudioMixerPostprocessor.OnPostprocessAllAssets                                                                 :        2 samples, Peak.   307 us (1.0x), Avg.   306 us, Total. 612.4 us (0.0%)
+[Performance] StyleCatalogPostProcessor.OnPostprocessAllAssets                                                               :        2 samples, Peak.  17.1 ms (1.0x), Avg.  17.1 ms, Total. 34.23 ms (0.1%)
+[Performance] BuildCatalog                                                                                                   :        1 samples, Peak.  16.0 ms (1.0x), Avg.  16.0 ms, Total. 15.99 ms (0.1%)
+[Performance] ModelImporterPostProcessor.OnPostprocessAllAssets                                                              :        2 samples, Peak.  38.4 ms (1.0x), Avg.  38.4 ms, Total. 76.87 ms (0.2%)
+[Performance] MaterialPostprocessor.OnPostprocessAllAssets                                                                   :        4 samples, Peak.  1.57 ms (1.0x), Avg.  1.50 ms, Total. 5.984 ms (0.0%)
+[Performance] UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets                                      :        2 samples, Peak.  1.56 ms (1.0x), Avg.  1.56 ms, Total. 3.116 ms (0.0%)
+[Performance] RetainedModeAssetPostprocessor.OnPostprocessAllAssets                                                          :        2 samples, Peak.  2.78 ms (1.0x), Avg.  2.78 ms, Total. 5.555 ms (0.0%)
+[Performance] AssetChangedListener.OnPostprocessAllAssets                                                                    :        2 samples, Peak.  2.26 ms (1.0x), Avg.  2.26 ms, Total. 4.524 ms (0.0%)
+[Performance] PostProcessor.OnPostprocessAllAssets                                                                           :        2 samples, Peak.  1.66 ms (1.0x), Avg.  1.66 ms, Total. 3.319 ms (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPostprocessAllAssets                                                           :        2 samples, Peak.  8.30 ms (1.0x), Avg.  8.30 ms, Total. 16.60 ms (0.1%)
+[Performance] SpeedTreePostProcessor.OnPostprocessAllAssets                                                                  :        2 samples, Peak.  1.03 ms (1.0x), Avg.  1.03 ms, Total. 2.054 ms (0.0%)
+[Performance] TextAssetPostProcessor.OnPostprocessAllAssets                                                                  :        2 samples, Peak.  2.14 ms (1.0x), Avg.  2.14 ms, Total. 4.285 ms (0.0%)
+[Performance] InputActionAssetPostprocessor.OnPostprocessAllAssets                                                           :        2 samples, Peak.  1.17 ms (1.0x), Avg.  1.17 ms, Total. 2.338 ms (0.0%)
+[Performance] InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets                                               :        2 samples, Peak.  1.02 ms (1.0x), Avg.  1.02 ms, Total. 2.031 ms (0.0%)
+[Performance] ProjectSettingsPostprocessor.OnPostprocessAllAssets                                                            :        2 samples, Peak.   309 us (1.0x), Avg.   307 us, Total. 614.3 us (0.0%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                  :        1 samples, Peak.   119 ms (1.0x), Avg.   119 ms, Total. 119.1 ms (0.4%)
+[Performance] EditorApplication.projectChanged: UnityEditor.Audio.MixerEffectDefinitionReloader.OnProjectChanged             :        1 samples, Peak.   479 us (1.0x), Avg.   479 us, Total. 479.0 us (0.0%)
+[Performance] EditorApplication.projectChanged: UnityEngine.InputSystem.LowLevel.NativeInputRuntime.OnProjectChanged         :        1 samples, Peak.   274 us (1.0x), Avg.   274 us, Total. 273.6 us (0.0%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                    :        1 samples, Peak.  15.2 ms (1.0x), Avg.  15.2 ms, Total. 15.22 ms (0.0%)
+[Performance] Application.SyncCurrentColorSpace                                                                              :        1 samples, Peak.   323 ms (1.0x), Avg.   323 ms, Total. 323.2 ms (1.0%)
+[Performance] Application.OnUsbDevicesChanged                                                                                :        1 samples, Peak.  2.54 ms (1.0x), Avg.  2.54 ms, Total. 2.536 ms (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                           :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                         :        1 samples, Peak.  4.53 ms (1.0x), Avg.  4.53 ms, Total. 4.531 ms (0.0%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                        :        1 samples, Peak.   103 ms (1.0x), Avg.   103 ms, Total. 102.7 ms (0.3%)
+[Performance] Application.ExecuteStartups                                                                                    :        1 samples, Peak.  67.6 ms (1.0x), Avg.  67.6 ms, Total. 67.64 ms (0.2%)
+[Performance] Menu.RegisterMenuInterface                                                                                     :       26 samples, Peak.  2.50 us (8.8x), Avg.   285 ns, Total. 7.400 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                         :        1 samples, Peak.  65.5 ms (1.0x), Avg.  65.5 ms, Total. 65.47 ms (0.2%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                        :       82 samples, Peak.  1.68 ms (36.4x), Avg.  46.2 us, Total. 3.785 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                          :        1 samples, Peak.   221 ms (1.0x), Avg.   221 ms, Total. 220.7 ms (0.7%)
+[Performance] Application.InitializeMenu                                                                                     :        1 samples, Peak.  1.49 s (1.0x), Avg.  1.49 s, Total. 1.492 s (4.8%)
+[Performance] Menu.RebuildAll                                                                                                :        1 samples, Peak.  1.49 s (1.0x), Avg.  1.49 s, Total. 1.492 s (4.8%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                             :        1 samples, Peak.  1.49 s (1.0x), Avg.  1.49 s, Total. 1.489 s (4.7%)
+[Performance] Menu.FilterMenuItem                                                                                            :      835 samples, Peak.  56.2 ms (830.0x), Avg.  67.7 us, Total. 56.53 ms (0.2%)
+[Performance] UpdateAllMenus                                                                                                 :        1 samples, Peak.   770 us (1.0x), Avg.   770 us, Total. 769.9 us (0.0%)
+[Performance] Menu.RebuildOSMainMenu                                                                                         :        2 samples, Peak.  2.62 ms (1.2x), Avg.  2.23 ms, Total. 4.457 ms (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing           :        1 samples, Peak.   331 us (1.0x), Avg.   331 us, Total. 330.6 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                        :        1 samples, Peak.  1.00 us (1.0x), Avg.  1.00 us, Total. 1.000 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated           :        1 samples, Peak.   272 us (1.0x), Avg.   272 us, Total. 272.0 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated     :        1 samples, Peak.   214 us (1.0x), Avg.   214 us, Total. 214.2 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated       :        1 samples, Peak.  58.1 us (1.0x), Avg.  58.1 us, Total. 58.10 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                       :        1 samples, Peak.  10.6 ms (1.0x), Avg.  10.6 ms, Total. 10.56 ms (0.0%)
+[Performance] ProcessService.OnProjectLoaded                                                                                 :        1 samples, Peak.  48.3 us (1.0x), Avg.  48.3 us, Total. 48.30 us (0.0%)
+[Performance] EditorApplication.quitting: Unity.Burst.Editor.BurstLoader.OnEditorApplicationQuitting                         :        1 samples, Peak.  30.3 us (1.0x), Avg.  30.3 us, Total. 30.30 us (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                         :        1 samples, Peak.  20.8 ms (1.0x), Avg.  20.8 ms, Total. 20.77 ms (0.1%)
+[Performance] Killing ADB server                                                                                             :        1 samples, Peak.  50.9 ms (1.0x), Avg.  50.9 ms, Total. 50.91 ms (0.2%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                      :        1 samples, Peak.  34.9 us (1.0x), Avg.  34.9 us, Total. 34.90 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                   :        1 samples, Peak.   253 us (1.0x), Avg.   253 us, Total. 252.6 us (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                :        1 samples, Peak.  20.4 ms (1.0x), Avg.  20.4 ms, Total. 20.35 ms (0.1%)
+[Performance] UnityCloudProjectLinkMonitor.OnWillSaveAssets                                                                  :        1 samples, Peak.   444 us (1.0x), Avg.   444 us, Total. 443.7 us (0.0%)
+[Performance] UVCSAssetModificationProcessor.OnWillSaveAssets                                                                :        1 samples, Peak.   344 us (1.0x), Avg.   344 us, Total. 343.9 us (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                             :        1 samples, Peak.   389 us (1.0x), Avg.   389 us, Total. 388.8 us (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                  :        1 samples, Peak.   661 us (1.0x), Avg.   661 us, Total. 660.6 us (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                     :        1 samples, Peak.  9.80 us (1.0x), Avg.  9.80 us, Total. 9.800 us (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                        :        1 samples, Peak.  9.66 ms (1.0x), Avg.  9.66 ms, Total. 9.664 ms (0.0%)
+[Performance] Application.Shutdown.DestroyWorld                                                                              :        1 samples, Peak.   596 us (1.0x), Avg.   596 us, Total. 595.7 us (0.0%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                          :        1 samples, Peak.   165 ms (1.0x), Avg.   165 ms, Total. 164.5 ms (0.5%)
+[Performance] Application.Shutdown.Progress                                                                                  :        1 samples, Peak.  8.10 us (1.0x), Avg.  8.10 us, Total. 8.100 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                         :        1 samples, Peak.  1.44 ms (1.0x), Avg.  1.44 ms, Total. 1.440 ms (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                          :        1 samples, Peak.   224 us (1.0x), Avg.   224 us, Total. 224.1 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                :        1 samples, Peak.  12.5 us (1.0x), Avg.  12.5 us, Total. 12.50 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                            :        1 samples, Peak.   900 ns (1.0x), Avg.   900 ns, Total. 900.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                         :        1 samples, Peak.  18.4 us (1.0x), Avg.  18.4 us, Total. 18.40 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                             :        1 samples, Peak.  2.80 us (1.0x), Avg.  2.80 us, Total. 2.800 us (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                       :        1 samples, Peak.   835 us (1.0x), Avg.   835 us, Total. 834.7 us (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                           :        1 samples, Peak.   273 us (1.0x), Avg.   273 us, Total. 273.2 us (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                             :        1 samples, Peak.   600 ns (1.0x), Avg.   600 ns, Total. 600.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                             :        1 samples, Peak.  74.9 ms (1.0x), Avg.  74.9 ms, Total. 74.86 ms (0.2%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                      :        1 samples, Peak.  18.8 ms (1.0x), Avg.  18.8 ms, Total. 18.79 ms (0.1%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                  :        1 samples, Peak.  12.8 ms (1.0x), Avg.  12.8 ms, Total. 12.78 ms (0.0%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                          :        1 samples, Peak.   119 us (1.0x), Avg.   119 us, Total. 119.0 us (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                  :        1 samples, Peak.  3.27 ms (1.0x), Avg.  3.27 ms, Total. 3.274 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                   :        1 samples, Peak.   307 us (1.0x), Avg.   307 us, Total. 307.2 us (0.0%)
+[Performance] Application.Shutdown.CleanupProgressBar                                                                        :        1 samples, Peak.   300 ns (1.0x), Avg.   300 ns, Total. 300.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                               :        1 samples, Peak.  85.0 ms (1.0x), Avg.  85.0 ms, Total. 84.98 ms (0.3%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                      :        1 samples, Peak.  8.80 us (1.0x), Avg.  8.80 us, Total. 8.800 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                  :        1 samples, Peak.   700 ns (1.0x), Avg.   700 ns, Total. 700.0 ns (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                   :        1 samples, Peak.   100 ns (1.0x), Avg.   100 ns, Total. 100.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                  :        1 samples, Peak.   357 us (1.0x), Avg.   357 us, Total. 356.6 us (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                  :        1 samples, Peak.  49.7 us (1.0x), Avg.  49.7 us, Total. 49.70 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                        :        1 samples, Peak.   100 ns (1.0x), Avg.   100 ns, Total. 100.0 ns (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                   :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                            :        1 samples, Peak.   179 us (1.0x), Avg.   179 us, Total. 178.8 us (0.0%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

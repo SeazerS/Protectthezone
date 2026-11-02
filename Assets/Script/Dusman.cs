@@ -43,11 +43,17 @@ public class Dusman : MonoBehaviour
     public float azamiYaklasmaSuresi = 3f;
     [Tooltip("Vurus animasyonu baslayinca darbenin indigi an (saniye). Klipteki SaldiriVurusu eventi gelmezse bu sureyle vurulur.")]
     public float vurusAni = 0.6f;
+    [Tooltip("Ikinci vurus animasyonunda (pence: savurup one atilir) darbenin indigi an (saniye).")]
+    public float ikinciVurusAni = 0.85f;
+    [Tooltip("Animator'da VurusTuru varsa zombilerin bu kadari ikinci vurusla (pence) vurur.")]
+    [Range(0f, 1f)] public float ikinciVurusOrani = 0.5f;
     SavunmaNoktasi savunma;
     bool hedefeGidiyor;
     bool vuruyor;
     bool tekVurusBekliyor;
     bool vurusAnimasyonuVar;
+    // 0 = iki elle önden vuruş, 1 = pençe (Animator'da VurusTuru parametresi varsa)
+    int vurusTuru = -1;
     float takilmaSuresi;
 
     [Header("Hareket")]
@@ -69,8 +75,16 @@ public class Dusman : MonoBehaviour
 
     void Awake()
     {
+        // Start'tan önce ölebiliyor (doğduğu karede bomba): bileşenler burada alınıyor
         dusman = GetComponent<NavMeshAgent>();
+        animator = GetComponent<Animator>();
+        characterController = GetComponent<CharacterController>();
+        audioManager = GetComponent<AudioManager>();
     }
+
+    public bool VuruyorMu => vuruyor;
+    // >0: ApplyHiz animator hızını buna sabitler (çığlıkçının kendi koşu klibi var)
+    [System.NonSerialized] public float sabitAnimHizi;
 
     void OnEnable() { Hepsi.Add(this); }
     void OnDisable() { Hepsi.Remove(this); }
@@ -83,9 +97,6 @@ public class Dusman : MonoBehaviour
         gameManager = GameManager.Instance != null
             ? GameManager.Instance
             : GameObject.FindWithTag("Yonetici").GetComponent<GameManager>();
-        animator = gameObject.GetComponent<Animator>();
-        characterController = gameObject.GetComponent<CharacterController>();
-        audioManager = gameObject.GetComponent<AudioManager>();
         if (GetComponent<ZeminOturtma>() == null) gameObject.AddComponent<ZeminOturtma>();
         Tepki = GetComponent<VurusTepkisi>();
         if (Tepki == null) Tepki = gameObject.AddComponent<VurusTepkisi>();
@@ -105,6 +116,8 @@ public class Dusman : MonoBehaviour
             foreach (AnimatorControllerParameter p in animator.parameters)
             {
                 if (p.type == AnimatorControllerParameterType.Trigger && p.name == vurusTetikleyici) vurusAnimasyonuVar = true;
+                // hepsi aynı vurmasın: zombi başına iki vuruştan biri
+                if (p.type == AnimatorControllerParameterType.Int && p.name == "VurusTuru") vurusTuru = Random.value < ikinciVurusOrani ? 1 : 0;
             }
         }
 
@@ -159,7 +172,7 @@ public class Dusman : MonoBehaviour
 
         if (animator != null && orijinalHiz > 0.01f)
         {
-            animator.speed = hedefHiz / orijinalHiz;
+            animator.speed = sabitAnimHizi > 0f ? sabitAnimHizi : hedefHiz / orijinalHiz;
         }
     }
 
@@ -272,19 +285,31 @@ public class Dusman : MonoBehaviour
         ApplyHiz(baseSpeed * carpan);
     }
 
-    public void Death()
+    // oldurme false: savunmaya vurup kendini bitiren zombi (öldürülen sayısına girmez)
+    public void Death(bool oldurme = true)
     {
         if (olduMu) return;
         olduMu = true;
 
         // yürüyüş hızı çarpanıyla (paraziter 2-3 kat) ölüm hızlı oynamasın
-        animator.speed = 1f;
-        animator.SetTrigger("Death");
-        characterController.enabled = false;
-        dusman.enabled = false;
-        audioManager.PlayDeath();
+        if (animator != null)
+        {
+            animator.speed = 1f;
+            animator.SetTrigger("Death");
+        }
+        if (characterController != null) characterController.enabled = false;
+        if (dusman != null) dusman.enabled = false;
+        // ceset 4 sn homurdanmasın
+        foreach (AudioSource ses in GetComponents<AudioSource>())
+        {
+            if (!ses.loop) continue;
+            ses.loop = false;
+            ses.Stop();
+        }
+        if (audioManager != null) audioManager.PlayDeath();
         Oldu?.Invoke();
-        gameManager.EnemyCounterUpdate();
+        if (gameManager == null) gameManager = GameManager.Instance;
+        if (gameManager != null) gameManager.EnemyCounterUpdate(oldurme);
         Destroy(gameObject, 4f);
     }
 
@@ -319,10 +344,11 @@ public class Dusman : MonoBehaviour
         if (animator != null)
         {
             animator.speed = 1f;
+            if (vurusTuru >= 0) animator.SetInteger("VurusTuru", vurusTuru);
             if (vurusAnimasyonuVar) animator.SetTrigger(vurusTetikleyici);
         }
         tekVurusBekliyor = true;
-        float yedek = Time.time + vurusAni + 0.3f;
+        float yedek = Time.time + (vurusTuru == 1 ? ikinciVurusAni : vurusAni) + 0.3f;
         while (tekVurusBekliyor && !olduMu && Time.time < yedek) yield return null;
         if (tekVurusBekliyor && !olduMu) TekVurus();
     }
@@ -346,7 +372,7 @@ public class Dusman : MonoBehaviour
         tekVurusBekliyor = false;
         gameManager.AttackHealtBar(dusmanPower);
         if (savunma != null) savunma.Vuruldu(VurusNoktasi(), gameObject);
-        Death();
+        Death(false);
     }
 
     Vector3 VurusNoktasi()

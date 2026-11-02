@@ -68,7 +68,11 @@ namespace StarterAssets
 		
 		private void OnApplicationFocus(bool hasFocus)
 		{
-			SetCursorState(cursorLocked);
+			if (!hasFocus) return;
+			// duraklatma / oyun sonu panelindeyken imleç serbest kalsın (alt-tab sonrası düğmelere basılamıyordu)
+			bool kilit = cursorLocked && !(GameManager.isGamePaused && !GirisSahnesi.Oynuyor);
+			SetCursorState(kilit);
+			Cursor.visible = !kilit;
 		}
 
 		private void SetCursorState(bool newState)

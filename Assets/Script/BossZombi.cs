@@ -114,7 +114,7 @@ public class BossZombi : MonoBehaviour
     {
         if (hud != null && maksimum > 0f) hud.BossCanGuncelle(guncel / maksimum);
 
-        if (sonCan >= 0f && !dusman.OlduMu && animator != null && !string.IsNullOrEmpty(darbeTetikleyici))
+        if (sonCan >= 0f && guncel > 0f && !dusman.OlduMu && animator != null && !string.IsNullOrEmpty(darbeTetikleyici))
         {
             biriken += Mathf.Max(0f, sonCan - guncel);
             if (biriken >= darbeEsigi)

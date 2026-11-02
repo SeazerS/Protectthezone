@@ -30,14 +30,14 @@ public class YankiAnlatimi : MonoBehaviour
     {
         "Mavi hologram önceki dalgadaki halin: aynı yoldan yürür, aynı anda ateş eder.",
         "Zombileri gerçekten vurur; gücü seninkinin %35'i.",
-        "Yanında savaş (7 m): REZONANS, klon %50 daha sert vurur.",
+        "Yanında savaş (7 m): REZONANS, klon beyaz parlar ve %50 daha sert vurur.",
         "Savunma zayıfladıkça klon da zayıflar. Kalan süresi sağ üstte.",
     };
     const string Kayip = "KAYIP YANKI";
     static readonly string[] KayipMaddeleri =
     {
-        "Kırmızı hologram, kaybettiğin deneme: o da seninle savaşır.",
-        "Bu sefer daha iyisini kaydet, sonraki dalgada o yanında olacak.",
+        "Kırmızı hologram, 1. dalgada kaybettiğin deneme: önceki dalga kaydı olmadığı için o geldi, seninle savaşır.",
+        "Bu sefer daha iyisini kaydet: sonraki dalgada yanında mavi klonun olacak.",
     };
 
     GameManager gm;

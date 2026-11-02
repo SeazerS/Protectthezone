@@ -247,8 +247,11 @@ public class GeriBildirimHUD : MonoBehaviour
         if (bossKok == null) return;
         bossYazi.text = ad;
         BossCanGuncelle(1f);
-        bossKok.SetActive(true);
+        bossBariAcik = true;
+        bossKok.SetActive(!GameManager.isGamePaused);
     }
+
+    bool bossBariAcik;
 
     public void BossCanGuncelle(float oran)
     {
@@ -260,6 +263,7 @@ public class GeriBildirimHUD : MonoBehaviour
 
     public void BossBariGizle()
     {
+        bossBariAcik = false;
         if (bossKok != null) bossKok.SetActive(false);
     }
 
@@ -441,6 +445,10 @@ public class GeriBildirimHUD : MonoBehaviour
             duyuru.enabled = !gizli;
             duyuruZemin.enabled = !gizli;
         }
+        // duraklatmada duyuru süresi akmasın, boss barı da panelin üstüne çıkmasın
+        if (gizli) duyuruBitis += dt;
+        bool bossGorunur = bossBariAcik && !gizli;
+        if (bossKok != null && bossKok.activeSelf != bossGorunur) bossKok.SetActive(bossGorunur);
 
         if (duyuru.color.a > 0f)
         {

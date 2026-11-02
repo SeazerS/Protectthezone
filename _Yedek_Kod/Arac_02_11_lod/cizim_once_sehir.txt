@@ -1,0 +1,7 @@
+== Assets/Scenes/SampleScene.unity  1080p  GECE 23:30  FOV 40  LODGroup 11  UzakIsik 0  MeshRenderer 4421
+   (gorunen = kameranin cizdigi MeshRenderer, alt mesh ~ draw call, golge = gorunen golge atan)
+  SIMDIKI                            6,09 ms (en kotu  11,5)  gorunen  1049  alt mesh  1323  ucgen 53171 K  golge   612  acik isik 47
+  SIMDIKI tekrar                     6,17 ms (en kotu  10,6)  gorunen  1067  alt mesh  1344  ucgen 54187 K  golge   627  acik isik 47
+  LOD yok sayilir (lodBias 1000)     6,39 ms (en kotu  11,4)  gorunen  1067  alt mesh  1345  ucgen 54186 K  golge   628  acik isik 47
+  lamba/sus isigi kirpma KAPALI      8,85 ms (en kotu  15,5)  gorunen  1081  alt mesh  1363  ucgen 54666 K  golge   642  acik isik 64
+  kalite High                       10,13 ms (en kotu  13,5)  gorunen  1067  alt mesh  1346  ucgen 54162 K  golge   628  acik isik 47

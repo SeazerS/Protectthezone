@@ -10,6 +10,8 @@ public class ZeminOturtma : MonoBehaviour
     public float azamiIndirme = 0.3f;
     [Tooltip("Canliyken izlenen sure (sn): bu suredeki en alttaki ayak tabani zemine oturur.")]
     public float pencere = 1.4f;
+    // Dusman'sız ölüler için (giriş sahnesindeki zombiler)
+    [System.NonSerialized] public bool yerde;
 
     struct Parca
     {
@@ -96,7 +98,7 @@ public class ZeminOturtma : MonoBehaviour
         kalca.localPosition = taban;
         ustY = Mathf.Max(kalca.position.y, transform.position.y) + 0.6f;
 
-        bool olu = dusman != null && dusman.OlduMu;
+        bool olu = yerde || (dusman != null && dusman.OlduMu);
         float hedef = olu ? OluHedef() : CanliHedef();
         hedef = Mathf.Clamp(hedef, -azamiIndirme, azamiKaldirma);
         if (!basladi)

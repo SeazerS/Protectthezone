@@ -1,0 +1,19 @@
+Ates duzeltmesi (02.11.2026, _Yedek_Kod\OKU.txt madde 31) icin araclar ve goruntuler.
+
+editor\AtesKesif.cs     sahnedeki ates parcacik sistemlerini listeler (konum, sekil, altindaki nesne) ve gece / gunduz yakindan ceker.
+                        Play modu, sadece proje KOPYASINDA (ses kapali): -executeMethod AtesKesif.Run -akOut <klasor> -akSahne <sahne>
+                        [-akSaat 12] [-akMesafe 1.3 -akYuk 1.6 = yukaridan] [-akFiltre Isiklar]
+editor\AtesOnizleme.cs  yeni atesleri (sahnedeki + giristeki zemin / araba atesi) goz hizasi / yukaridan / uzaktan ceker.
+                        -executeMethod AtesOnizleme.Run -aoOut <klasor> -aoSahne <sahne> -aoSaat 23.5 [-aoGiris] [-aoKurma]
+                        [-aoKamera x,y,z -aoBak x,y,z -aoFov 30 = tek ozel aci, alan derinligi yok]
+python\ates_doku.py     Images\Efekt\ates_*.png dokularini uretir: paketin alev kare dizilerinin (LargeFlame01, MedumFlame02) her
+                        karesinin altini yumusatir, kor (komur + kizgin catlak, isima haritasi), yanik izi, kivilcim.
+                        python ates_doku.py "<...\ParticlePack\EffectExamples\Fire & Explosion Effects\Textures>" "<Assets\Images\Efekt>"
+python\doku_bak.py      dokulari siyah ustunde + alfa kanaliyla yan yana gosterir.
+
+Prefablari / sahnedeki atesleri kuran asil arac projede: Assets\Editor\AtesKurulum.cs (Oyun > Ates).
+   Batch: -executeMethod AtesKurulum.Batch -atesLog <dosya>  (prefablari kurar, iki haritadaki eski paket alevlerini degistirir, kaydeder)
+
+sahne_degisiklikleri.txt  hangi varil / araba atesinin nereye kondugu (eski paket aleviyle karsilastirmali).
+goruntu\once_*            duzeltmeden onceki hali (bos varilde havada asili kucuk alev, yanmis arabada yesilimsi alev, giriste yatay ates).
+goruntu\sonra_*           yeni hali (gunduz / gece, giris acilari).

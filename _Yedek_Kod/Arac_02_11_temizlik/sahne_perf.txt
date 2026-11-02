@@ -1,0 +1,72 @@
+== Assets/Scenes/AnaMenu.unity
+  nesne 168 (aktif 26, kapali 142)
+  kapali dallar (4): HaritaPanel[19], AyarlarPanel[63], NasilPanel[55], YuklemePanel[5]
+  isik 0: 
+  yansima probu 0: 
+  kamera 1: MenuKamera derinlik 0
+  parcacik sistemi 0 (playOnAwake 0, toplam maxParticles 0)
+  ses kaynagi 2 (playOnAwake+loop 2, klipsiz 0)
+  renderer 0: ; golge atan 0; statik 0
+  farkli malzeme 0, farkli shader 0
+  tuval 1: Canvas(ScreenSpaceOverlay, 163 elem)
+  script (etkin, en cok): Image x12, TextMeshProUGUI x7, Button x4, MenuDugmeSesi x4, EventSystem x1, StandaloneInputModule x1, CanvasScaler x1, GraphicRaycaster x1, AnaMenu x1, SettingsManager x1
+  LODGroup 0; occlusion verisi yok; lightmap 0 adet
+
+== Assets/Scenes/KarantinaSokagi.unity
+  nesne 4366 (aktif 3799, kapali 567)
+  kapali dallar (22): Kontrol[2], GameOver[22], Win[22], Pause[19], Settings[63], Zombiegirl W Kurniawan[67], Warzombie F Pedroso[74], Pumpkinhulk L Shaw[68], Parasite L Starkie[71], Girlscout T Masuyama[70], copzombie_l_actisdato[72], Bullet 9x19[2], Bullet 9x19 (1)[2], Bullet 9x19 (2)[2], Bullet 9x19 (3)[2], Bullet 9x19 (4)[2], Bullet 9x19 (5)[2], Zombie_Normal[1], Zombie_Run[1], Zombie_Steps[1], Zombie_Death[1], Atmospheric[1]
+  isik 31: Directional+golge(realtime) x1, Point(realtime) x28, Spot+golge(realtime) x2
+    golgeli: Directional Light Directional menzil 10 yogunluk 1,4
+    golgeli: KarantinaSokagi_Cevre/Isiklar/security_light_Duvar/Projektor_Isik Spot menzil 46 yogunluk 160,0
+    golgeli: KarantinaSokagi_Cevre/Isiklar/security_light_Duvar/Projektor_Isik Spot menzil 46 yogunluk 160,0
+  yansima probu 0: 
+  kamera 1: NestedParent_Unpack/MainCamera derinlik -1
+  parcacik sistemi 30 (playOnAwake 26, toplam maxParticles 2680)
+    NestedParent_Unpack/MainCamera/Kul_Zerrecikleri max 600 loop True rate 40
+    KarantinaSokagi_Cevre/Atmosfer/YanmisArac/SmokeEffect max 160 loop True rate 12
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    KarantinaSokagi_Cevre/Atmosfer/YanmisArac/Ates_Kucuk/Kivilcim max 120 loop True rate 3
+    KarantinaSokagi_Cevre/Atmosfer/YanmisArac/Ates_Kucuk/Kivilcim max 120 loop True rate 3
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Alev max 80 loop True rate 16
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Duman max 80 loop True rate 3
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Alev max 80 loop True rate 16
+    KarantinaSokagi_Cevre/Isiklar/Ates_Varil/Duman max 80 loop True rate 3
+  ses kaynagi 53 (playOnAwake+loop 15, klipsiz 0)
+  renderer 2975: MeshRenderer x2941, ParticleSystemRenderer x30, SkinnedMeshRenderer x4; golge atan 1300; statik 2800
+  farkli malzeme 138, farkli shader 5
+  tuval 1: Canvas(ScreenSpaceOverlay, 164 elem)
+  script (etkin, en cok): NavMeshModifier x195, YuzeySesi x125, SokakLambasi x32, Image x22, TextMeshProUGUI x13, DogmaNoktasi x6, AtesIsigi x5, SavunmaNoktasi x2, Volume x2, GameManager x1, SettingsManager x1, AudioManager x1, GeceGunduzSistemi x1, OrtamIsigiUyumu x1, GokyuzuGunesi x1, UniversalAdditionalLightData x1, CanvasScaler x1, GraphicRaycaster x1, SavunmaBariRenk x1, EventSystem x1, StandaloneInputModule x1, CinemachineBrain x1, UniversalAdditionalCameraData x1, Ak47 x1, Pompalı x1
+  LODGroup 0; occlusion verisi yok; lightmap 0 adet
+
+== Assets/Scenes/SampleScene.unity
+  nesne 6249 (aktif 5668, kapali 581)
+  kapali dallar (28): Shop_B_prefab[2], Supermaket_prefab[3], Building_C1_prefab[2], Building_D1_prefab[3], Building_Q_prefab[2], Shop_A_prefab[2], Kontrol[2], GameOver[22], Win[22], Pause[19], Settings[63], Zombiegirl W Kurniawan[67], Warzombie F Pedroso[74], Pumpkinhulk L Shaw[68], Parasite L Starkie[71], Girlscout T Masuyama[70], copzombie_l_actisdato[72], Bullet 9x19[2], Bullet 9x19 (1)[2], Bullet 9x19 (2)[2], Bullet 9x19 (3)[2], Bullet 9x19 (4)[2], Bullet 9x19 (5)[2], Zombie_Normal[1], Zombie_Run[1], Zombie_Steps[1], Zombie_Death[1], Atmospheric[1]
+  isik 61: Directional+golge(realtime) x1, Point(mixed) x24, Point(realtime) x34, Spot+golge(realtime) x2
+    golgeli: Directional Light Directional menzil 10 yogunluk 1,4
+    golgeli: Sehir_Dolgu/Isiklar/security_light_Duvar/Projektor_Isik Spot menzil 34 yogunluk 160,0
+    golgeli: Sehir_Dolgu/Isiklar/security_light_Duvar/Projektor_Isik Spot menzil 34 yogunluk 160,0
+  yansima probu 0: 
+  kamera 1: NestedParent_Unpack/MainCamera derinlik -1
+  parcacik sistemi 30 (playOnAwake 26, toplam maxParticles 2680)
+    NestedParent_Unpack/MainCamera/Kul_Zerrecikleri max 600 loop True rate 40
+    Sehir_Dolgu/Esyalar/YanmisArac/SmokeEffect max 160 loop True rate 12
+    Sehir_Dolgu/Esyalar/YanmisArac/Ates_Kucuk/Kivilcim max 120 loop True rate 3
+    Sehir_Dolgu/Esyalar/YanmisArac/Ates_Kucuk/Kivilcim max 120 loop True rate 3
+    Sehir_Dolgu/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    Sehir_Dolgu/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    Sehir_Dolgu/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    Sehir_Dolgu/Isiklar/Ates_Varil/Kivilcim max 120 loop True rate 5
+    Sehir_Dolgu/Esyalar/YanmisArac/Ates_Kucuk/Alev max 80 loop True rate 12
+    Sehir_Dolgu/Esyalar/YanmisArac/Ates_Kucuk/Duman max 80 loop True rate 2
+    Sehir_Dolgu/Esyalar/YanmisArac/Ates_Kucuk/Alev max 80 loop True rate 12
+    Sehir_Dolgu/Esyalar/YanmisArac/Ates_Kucuk/Duman max 80 loop True rate 2
+  ses kaynagi 41 (playOnAwake+loop 9, klipsiz 0)
+  renderer 4447: MeshRenderer x4413, ParticleSystemRenderer x30, SkinnedMeshRenderer x4; golge atan 2023; statik 4107
+  farkli malzeme 130, farkli shader 5
+  tuval 1: Canvas(ScreenSpaceOverlay, 164 elem)
+  script (etkin, en cok): YuzeySesi x219, NavMeshModifier x183, UniversalAdditionalLightData x37, SokakLambasi x32, Image x22, TextMeshProUGUI x13, AtesIsigi x5, SavunmaNoktasi x2, Volume x2, GameManager x1, SettingsManager x1, AudioManager x1, GeceGunduzSistemi x1, OrtamIsigiUyumu x1, GokyuzuGunesi x1, CanvasScaler x1, GraphicRaycaster x1, SavunmaBariRenk x1, EventSystem x1, StandaloneInputModule x1, CinemachineBrain x1, UniversalAdditionalCameraData x1, Ak47 x1, Pompalı x1, Magnum x1
+  LODGroup 11; occlusion verisi yok; lightmap 0 adet
+

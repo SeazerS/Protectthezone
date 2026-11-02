@@ -107,10 +107,12 @@ public class Sniper : SilahTemel
     Vector2 resimTaban;
     float ipucuBitis;
     static int ipucuSayisi;
+    int kameraMaskesi = -1;
 
     protected override void Start()
     {
         base.Start();
+        if (benimCam != null) kameraMaskesi = benimCam.cullingMask;
         Yakınlık = benimCam.sensorSize;
         AzamiZoom = Yakınlık.y > 0.01f ? durbunSensoru / Yakınlık.y : 3.75f;
         nefesKalan = nefesSuresi;
@@ -156,7 +158,10 @@ public class Sniper : SilahTemel
         Animatorum.SetBool("Zoom", durum);
         durbunIstendi = durum;
         tamZoomZamani = -1f;
-        benimCam.cullingMask = durum ? ~(1 - 7) : -1;
+        // dürbünde sadece sniper modeli (ZoomLayer) gizlensin; eski ~(1 - 7) yanlışlıkla UI dahil çoğu katmanı gizliyordu
+        int zoomKatmani = LayerMask.NameToLayer("ZoomLayer");
+        if (zoomKatmani < 0) zoomKatmani = 6;
+        benimCam.cullingMask = durum ? kameraMaskesi & ~(1 << zoomKatmani) : kameraMaskesi;
         if (durum)
         {
             sallantiCarpani = girisSallantisi;

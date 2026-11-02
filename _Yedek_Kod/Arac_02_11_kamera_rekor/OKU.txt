@@ -1,0 +1,6 @@
+Giris son cekimi + menu istatistikleri (02.11.2026, _Yedek_Kod\OKU.txt madde 32).
+
+editor\RekorTest.cs  sadece proje KOPYASINDA (ses kapali). PlayerPrefs editorde gercek projeyle ORTAK: test anahtarlari once saklanir, sonunda geri yazilir.
+   -executeMethod RekorTest.Menu -rtOut <klasor> [-rtBos]   ana menu + harita paneli (ornek rekorlarla / bos)
+   -executeMethod RekorTest.Bitis -rtOut <klasor>           3. dalgada kayip -> TEKRAR OYNA (devam) -> zafer; paneller + anahtarlar rekor.txt'te
+goruntu\once_* / sonra_*  son cekimin eski / yeni hali (0.5 sn aralik). zafer panelindeki silah test cekiminin kalintisi (oyunda panel ustte).

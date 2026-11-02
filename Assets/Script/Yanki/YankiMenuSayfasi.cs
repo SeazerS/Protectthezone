@@ -11,15 +11,18 @@ public class YankiMenuSayfasi : MonoBehaviour
     static readonly Color Metin = new Color32(0xEA, 0xF0, 0xF5, 0xFF);
     static readonly Color Soluk = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
 
+    // ">" ile başlayan satır bir öncekinin devamı (imsiz); her renk kendi maddesinde anlatılıyor
     static readonly string[] Maddeler =
     {
         "Her dalga kaydedilir: yürüdüğün yol, nişanın, silahın, atışların ve bombaların.",
         "Kayıt sürerken sağ üstte kırmızı KAYIT ışığı yanar.",
-        "Sonraki dalgada kayıt, mavi hologram bir klon olarak döner ve aynısını tekrarlar.",
+        "<color=#6FE3FF>MAVİ KLON</color>  sonraki dalgada o kayıt hologram olarak döner ve aynısını tekrarlar.",
         "Klon zombileri gerçekten vurur; gücü seninkinin %35'i. Kayıt bitince söner.",
-        "REZONANS: klonun 7 metre yakınında savaşırsan klon %50 daha sert vurur.",
         "Savunma çubuğu düştükçe klon zayıflar; savunmayı koru ki klonun da güçlü kalsın.",
-        "İlk dalgada kaybedersen, o deneme kırmızı KAYIP YANKI olarak yanında savaşır.",
+        "<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  klonun 7 m yakınında savaşırsan klon beyaz parlar,",
+        ">aranızda ışık bağı çıkar ve klon %50 daha sert vurur. Sağ üstte REZONANS yazar.",
+        "<color=#FF6A5A>KIRMIZI KLON = KAYIP YANKI</color>  1. dalgada kaybedip TEKRAR OYNA dersen, önceki",
+        ">dalga kaydı olmadığı için kaybettiğin o deneme kırmızı hologram olarak yanında savaşır.",
     };
 
     readonly List<GameObject> ilkSayfa = new List<GameObject>();
@@ -77,18 +80,24 @@ public class YankiMenuSayfasi : MonoBehaviour
 
         var ust = Yazi(kok, "Ust", "ÖNCEKİ DALGADAKİ SEN, ŞİMDİ YANINDA", font, 22f, Mavi, new Vector2(-530f, 232f));
         ust.characterSpacing = 10f;
+        // dokuz satır sığsın diye aralık 46 -> 36; devam satırı bir öncekine daha yakın
+        float y = 190f;
         for (int i = 0; i < Maddeler.Length; i++)
         {
-            float y = 182f - i * 46f;
-            var im = new GameObject("Imi_" + (i + 1), typeof(RectTransform)).GetComponent<RectTransform>();
-            im.SetParent(kok, false);
-            im.anchoredPosition = new Vector2(-523f, y);
-            im.sizeDelta = new Vector2(8f, 8f);
-            im.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            var imr = im.gameObject.AddComponent<Image>();
-            imr.color = Mavi;
-            imr.raycastTarget = false;
-            Yazi(kok, "Madde_" + (i + 1), Maddeler[i], font, 20f, Metin, new Vector2(-504f, y));
+            bool devam = Maddeler[i].StartsWith(">");
+            if (i > 0) y -= devam ? 28f : 36f;
+            if (!devam)
+            {
+                var im = new GameObject("Imi_" + (i + 1), typeof(RectTransform)).GetComponent<RectTransform>();
+                im.SetParent(kok, false);
+                im.anchoredPosition = new Vector2(-523f, y);
+                im.sizeDelta = new Vector2(8f, 8f);
+                im.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                var imr = im.gameObject.AddComponent<Image>();
+                imr.color = Mavi;
+                imr.raycastTarget = false;
+            }
+            Yazi(kok, "Madde_" + (i + 1), devam ? Maddeler[i].Substring(1) : Maddeler[i], font, 20f, Metin, new Vector2(-504f, y));
         }
 
         var kutu = new GameObject("Ipucu", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -101,8 +110,8 @@ public class YankiMenuSayfasi : MonoBehaviour
         var ipucu = Yazi(kok, "IpucuYazi", "İPUCU: Bir dalgayı iyi oyna, sonraki dalgada sana yardım edecek olan o kayıt.", font, 20f, Mavi, new Vector2(-504f, -170f));
         ipucu.characterSpacing = 2f;
 
-        var renkler = Yazi(kok, "Renkler", "<color=#6FE3FF>MAVİ</color>  önceki dalga      <color=#FF6A5A>KIRMIZI</color>  kaybedilen deneme      " +
-                           "<color=#FFFFFF>BEYAZ PARILTI</color>  rezonans", font, 18f, Soluk, new Vector2(-504f, -232f));
+        var renkler = Yazi(kok, "Renkler", "<color=#6FE3FF>MAVİ</color>  önceki dalgadaki sen    <color=#FF6A5A>KIRMIZI</color>  1. dalgada kaybettiğin deneme    " +
+                           "<color=#FFFFFF>BEYAZ PARILTI</color>  klonun yanındasın", font, 18f, Soluk, new Vector2(-504f, -232f));
         renkler.characterSpacing = 2f;
 
         ikinciSayfa.SetActive(false);

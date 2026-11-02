@@ -42,6 +42,8 @@ public class ElFeneri : MonoBehaviour
         if (!GameManager.isGamePaused && Input.GetKeyDown(tus))
         {
             isik.enabled = !isik.enabled;
+            // açınca eski yönden süpürmesin
+            if (isik.enabled) donus = kamera.rotation;
             SesKutuphanesi k = SesKutuphanesi.Al();
             if (k != null) SesCalar.Cal2B(isik.enabled ? k.fenerAc : k.fenerKapa, 0.6f);
         }
