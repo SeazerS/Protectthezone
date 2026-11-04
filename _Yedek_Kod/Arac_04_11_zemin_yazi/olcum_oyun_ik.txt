@@ -1,0 +1,21 @@
+﻿footIK Walk
+footIK Death
+footIK Saldiri
+footIK Saldiri2
+  collider CharacterController Pumpkinhulk L Shaw(Clone) trigger=False aktif=True
+dogdu (-12.65, 0.50, 65.83) hedef (-45.81, 1.10, -70.16)
+EN ALTTAKI AYAK TABANI - ZEMIN (m), duruma gore: min / %10 / med / %90 / max (n)
+  Walk       -0.560 / -0.160 / 0.034 / 0.100 / 0.283  (899)
+ayak altindaki carpistirici (ZeminOturtma | gercek):
+   1077  zo:Pavement_C_C | gercek:Pavement_C_C
+    367  zo:Road_Turn (3) | gercek:Road_Turn (3)
+    336  zo:Road_Streight_A (4) | gercek:Road_Streight_A (4)
+      4  zo:Road_Streight_A (4) | gercek:Pavement_C_C
+      3  zo:Pavement_C_E | gercek:Road_Turn (3)
+      2  zo:Pavement_C_E | gercek:Pavement_C_C
+      2  zo:Pavement_C_C | gercek:Road_Turn (3)
+      2  zo:Pavement_C_C | gercek:Pavement_C_E
+      2  zo:Road_Turn (3) | gercek:wooden_crate_02
+      1  zo:Pavement_C_C | gercek:Road_Streight_A (4)
+      1  zo:Road_Turn (3) | gercek:Pavement_C_E
+      1  zo:Pavement_C_E | gercek:Pavement_C_E

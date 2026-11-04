@@ -21,6 +21,20 @@ public class Magnum : SilahTemel
     [Tooltip("Kurulmanin basladigi an (sn); bitisi horozZamani.")]
     public float kurmaBaslangici = 0.3f;
 
+    [Header("Bosaltma / doldurma (sarjor klibinin ustune, kodla)")]
+    [Tooltip("Yildiz cubugu bu klip saniyeleri arasinda geri itilir (kovanlar bu sirada firlar).")]
+    public Vector2 yildizItme = new Vector2(0.84f, 1.32f);
+    [Tooltip("Yildiz cubugunun geri gelme mesafesi (metre).")]
+    public float yildizMesafesi = 0.014f;
+    [Tooltip("Firlayan kovanlar donup birbirinden ayrilsin (klip sn araligi).")]
+    public bool kovanSavrulmasi = true;
+    public Vector2 kovanUcusu = new Vector2(1.05f, 1.4f);
+    [Tooltip("Yeni mermiler tek tek yuvaya girer: baslangic (klip sn), aralik, sure, mesafe (metre).")]
+    public float doldurmaBasi = 1.64f;
+    public float doldurmaAraligi = 0.06f;
+    public float doldurmaSuresi = 0.11f;
+    public float doldurmaMesafesi = 0.045f;
+
     [Header("Seri (6 atislik desen)")]
     [Tooltip("Ard arda atislarda dikey tepme carpani ve yana kayma (derece): ogrenilebilir bir S.")]
     public float[] seriDikey = { 1f, 1.08f, 1.15f, 1.2f, 1.2f, 1.2f };
@@ -70,14 +84,109 @@ public class Magnum : SilahTemel
 
     protected override bool SarjorSonundaKilidiAc => false;
 
+    // tambur kovanlari: SilahModelKurulum her kovan dugumune "Kovan" cocugu koydu (dugumleri sarjor klibi oynatiyor)
+    Transform[] kovanlar;
+    Renderer[] kovanCizim;
+    Vector3[] kovanKonum;
+    Quaternion[] kovanDonus;
+    Vector3[] kovanSavrulma;
+    Vector3 yildizTabanKonum;
+    float sarjorKlipBoyu = 2.75f;
+    bool doldurmaYazdi;
+
     protected override void Start()
     {
         base.Start();
+        var liste = new System.Collections.Generic.List<Transform>();
         foreach (Transform t in GetComponentsInChildren<Transform>(true))
         {
             if (t.name == "hammer") { horoz = t; horozTaban = t.localRotation; }
             else if (t.name == "chamber") { tambur = t; tamburTaban = t.localRotation; }
-            else if (t.name == "popper") { yildiz = t; yildizTaban = t.localRotation; }
+            else if (t.name == "popper") { yildiz = t; yildizTaban = t.localRotation; yildizTabanKonum = t.localPosition; }
+            else if (t.name == "Kovan" && t.parent != null && t.parent.name.StartsWith("Magnum_Bos_Kovan")) liste.Add(t);
+        }
+        liste.Sort((a, b) => string.CompareOrdinal(a.parent.name, b.parent.name));
+        kovanlar = liste.ToArray();
+        kovanCizim = new Renderer[kovanlar.Length];
+        kovanKonum = new Vector3[kovanlar.Length];
+        kovanDonus = new Quaternion[kovanlar.Length];
+        kovanSavrulma = new Vector3[kovanlar.Length];
+        for (int i = 0; i < kovanlar.Length; i++)
+        {
+            kovanCizim[i] = kovanlar[i].GetComponent<Renderer>();
+            kovanKonum[i] = kovanlar[i].localPosition;
+            kovanDonus[i] = kovanlar[i].localRotation;
+            // her kovana sabit bir donme ekseni ve hizi (derece / klip sn)
+            kovanSavrulma[i] = new Vector3(Mathf.Sin(i * 2.1f + 0.4f), Mathf.Cos(i * 1.7f), Mathf.Sin(i * 3.3f + 1f)).normalized * (520f + 140f * (i % 3));
+        }
+        if (Animatorum != null && Animatorum.runtimeAnimatorController != null)
+            foreach (AnimationClip k in Animatorum.runtimeAnimatorController.animationClips)
+                if (k != null && k.name.StartsWith("MermiDegistirme")) { sarjorKlipBoyu = k.length; break; }
+    }
+
+    // sarjor klibindeyse klibin kacinci saniyesi, degilse -1
+    float SarjorZamani()
+    {
+        if (!silahAktif || Animatorum == null || !Animatorum.isInitialized) return -1f;
+        AnimatorStateInfo s = Animatorum.GetCurrentAnimatorStateInfo(0);
+        if (!s.IsName("MermiDegistirme") || s.normalizedTime >= 1f) return -1f;
+        return s.normalizedTime * sarjorKlipBoyu;
+    }
+
+    static float Pencere(float t, float bas, float son, float giris, float cikis)
+    {
+        if (t <= bas || t >= son) return 0f;
+        float a = Mathf.Clamp01((t - bas) / giris), b = Mathf.Clamp01((son - t) / cikis);
+        return Mathf.SmoothStep(0f, 1f, Mathf.Min(a, b));
+    }
+
+    // klip kovanlari sadece geri atip gizliyordu: yildiz cubugu itsin, kovanlar donerek dagilsin, yeniler tek tek yuvaya girsin
+    void BosaltmaDoldurma()
+    {
+        if (kovanlar == null || yildiz == null) return;
+        float t = SarjorZamani();
+        if (t < 0f)
+        {
+            if (!doldurmaYazdi) return;
+            doldurmaYazdi = false;
+            yildiz.localPosition = yildizTabanKonum;
+            for (int i = 0; i < kovanlar.Length; i++)
+            {
+                kovanlar[i].localPosition = kovanKonum[i];
+                kovanlar[i].localRotation = kovanDonus[i];
+                if (kovanCizim[i] != null) kovanCizim[i].enabled = silahAktif;
+            }
+            return;
+        }
+        doldurmaYazdi = true;
+        Vector3 geri = -yildiz.forward;
+        float itme = Pencere(t, yildizItme.x, yildizItme.y, 0.08f, 0.12f);
+        yildiz.localPosition = yildizTabanKonum + yildiz.parent.InverseTransformVector(geri * (yildizMesafesi * itme));
+        Vector3 merkez = yildiz.position;
+        for (int i = 0; i < kovanlar.Length; i++)
+        {
+            Transform k = kovanlar[i];
+            k.localPosition = kovanKonum[i];
+            k.localRotation = kovanDonus[i];
+            bool gorunur = true;
+            if (kovanSavrulmasi && t > kovanUcusu.x && t < kovanUcusu.y)
+            {
+                float u = (t - kovanUcusu.x) / (kovanUcusu.y - kovanUcusu.x);
+                Vector3 disa = Vector3.ProjectOnPlane(k.position - merkez, geri).normalized;
+                k.position += disa * (0.05f * u * u);
+                k.rotation = Quaternion.AngleAxis(kovanSavrulma[i].magnitude * u * (kovanUcusu.y - kovanUcusu.x), kovanSavrulma[i].normalized) * k.rotation;
+            }
+            else if (t >= doldurmaBasi - 0.05f)
+            {
+                float bas = doldurmaBasi + i * doldurmaAraligi;
+                if (t < bas) gorunur = false;
+                else if (t < bas + doldurmaSuresi)
+                {
+                    float v = Mathf.SmoothStep(0f, 1f, (t - bas) / doldurmaSuresi);
+                    k.position += geri * (doldurmaMesafesi * (1f - v));
+                }
+            }
+            if (kovanCizim[i] != null) kovanCizim[i].enabled = gorunur;
         }
     }
 
@@ -85,6 +194,7 @@ public class Magnum : SilahTemel
     protected override void LateUpdate()
     {
         base.LateUpdate();
+        BosaltmaDoldurma();
         if (!mekanikHareket || horoz == null) return;
         float t = Time.time - atisAni;
         float bitis = Mathf.Max(kurmaBaslangici + 0.01f, horozZamani);

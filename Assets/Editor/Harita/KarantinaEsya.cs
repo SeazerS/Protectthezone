@@ -185,8 +185,9 @@ public static partial class KarantinaSahne
 
         Cit("Cit_AraDogu_Guney", new Vector3(45f, 0f, 35.8f), new Vector3(45f, 0f, 40.3f), grpEsya);
         Cit("Cit_AraDogu_Kuzey", new Vector3(45f, 0f, 43.7f), new Vector3(45f, 0f, 48.2f), grpEsya);
-        GorunmezDuvar("Sinir_AraDogu_Guney", new Vector3(45.05f, 0, 35f), new Vector3(45.6f, 7f, 40.3f));
-        GorunmezDuvar("Sinir_AraDogu_Kuzey", new Vector3(45.05f, 0, 43.7f), new Vector3(45.6f, 7f, 49f));
+        // çitin arkasındaki sınır da mermiyi geçirsin, yoksa arkadaki zombi yine vurulamıyor
+        Gecirgen(GorunmezDuvar("Sinir_AraDogu_Guney", new Vector3(45.05f, 0, 35f), new Vector3(45.6f, 7f, 40.3f)));
+        Gecirgen(GorunmezDuvar("Sinir_AraDogu_Kuzey", new Vector3(45.05f, 0, 43.7f), new Vector3(45.6f, 7f, 49f)));
         {
             var kit = KitAl("modular_chainlink_fence");
             var panel = kit.Al("modular_chainlink_fence_double");
@@ -195,6 +196,7 @@ public static partial class KarantinaSahne
             kanat.position = new Vector3(46.4f, 0.04f, 43.4f);
             kanat.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up) * Quaternion.Euler(86f, 0f, 0f) * Quaternion.Euler(0f, 0f, -7f);
             if (panel != null) ParcaKoy(panel, kanat, Vector3.zero, true);
+            Gecirgen(kanat.gameObject);
         }
         Esya("covered_car", new Vector3(52f, 0, 44f), 20f);
         Esya("covered_car", new Vector3(57f, 0, 33f), 130f);
@@ -206,7 +208,7 @@ public static partial class KarantinaSahne
         Esya("cardboard_box_01", new Vector3(1.2f, 0, 100.8f), 30f, null, null, 1.2f);
     }
 
-    static void GorunmezDuvar(string ad, Vector3 min, Vector3 max)
+    static GameObject GorunmezDuvar(string ad, Vector3 min, Vector3 max)
     {
         var go = new GameObject(ad);
         go.transform.SetParent(grpSinir, false);
@@ -214,6 +216,13 @@ public static partial class KarantinaSahne
         var bc = go.AddComponent<BoxCollider>();
         bc.size = max - min;
         Yurunmez(go);
+        return go;
+    }
+
+    // tel çit mermiyi geçirir: silahlar DefaultRaycastLayers ile atıyor, Ignore Raycast'i görmüyor; oyuncu / zombi yine geçemez
+    static void Gecirgen(GameObject go)
+    {
+        foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
     }
 
     static void Cit(string ad, Vector3 a, Vector3 b, Transform ebeveyn)
@@ -241,6 +250,7 @@ public static partial class KarantinaSahne
         Statik(g.gameObject);
         Yurunmez(g.gameObject);
         g.gameObject.AddComponent<YuzeySesi>().tur = YuzeySesi.Tur.Metal;
+        Gecirgen(g.gameObject);
     }
 
     static readonly List<Vector3> atesYerleri = new List<Vector3>();

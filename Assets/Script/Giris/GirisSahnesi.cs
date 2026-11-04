@@ -610,43 +610,23 @@ public class GirisSahnesi : MonoBehaviour
         float flas = baslikda ? (1f - Mathf.Clamp01((zaman - plan.kesAni) / 0.16f)) * plan.kesmeFlasi.a : 0f;
         arayuz.Karart(karart, flas, plan.kesmeFlasi);
 
-        // çekim yazıları: yarım saniye girer, yarım saniye çıkar
-        string damga = "";
-        float damgaA = 0f, damgaY = 1f;
-        string vurgu = "";
-        float vurguA = 0f;
-        string gUst = "", gAlt = "";
-        float gA = 0f;
+        // çekim yazıları: her biri kendi zamanıyla, giriş / çıkış hareketlerini arayüz yapıyor
+        GirisPlani.Yazi gorev = null, damga = null, vurgu = null;
         if (!atlandi && !baslikda && !devredildi)
         {
             foreach (GirisPlani.Yazi y in plan.yazilar)
             {
                 if (zaman < y.bas || zaman > y.son) continue;
-                float a = Mathf.Clamp01((zaman - y.bas) / 0.5f) * Mathf.Clamp01((y.son - zaman) / 0.5f);
-                switch (y.tur)
-                {
-                    case GirisPlani.YaziTuru.Damga:
-                        string saat = gm.gunSistemi != null ? gm.gunSistemi.SaatiAl() : "";
-                        damga = y.ust + (saat.Length > 0 ? "   <color=#FFAF1F>" + saat + "</color>" : "");
-                        damgaA = a;
-                        damgaY = Mathf.Clamp01((zaman - y.bas) / 0.9f);
-                        break;
-                    case GirisPlani.YaziTuru.Vurgu:
-                        vurgu = y.ust;
-                        vurguA = a;
-                        break;
-                    default:
-                        gUst = y.ust;
-                        gAlt = y.alt;
-                        gA = a;
-                        break;
-                }
+                if (y.tur == GirisPlani.YaziTuru.Damga) damga = y;
+                else if (y.tur == GirisPlani.YaziTuru.Vurgu) vurgu = y;
+                else gorev = y;
             }
         }
-        arayuz.Damga(damga, damgaA, damgaY);
-        arayuz.Vurgu(vurgu, vurguA);
-        arayuz.Gorev(gUst, gAlt, gA);
-        arayuz.YaziZemini(Mathf.Max(damgaA, Mathf.Max(vurguA, gA)));
+        string saat = damga != null && gm.gunSistemi != null ? gm.gunSistemi.SaatiAl() : "";
+        arayuz.Gorev(gorev?.ust, gorev?.alt, gorev?.aciklama, gorev != null ? zaman - gorev.bas : -1f, gorev != null ? gorev.son - gorev.bas : 1f);
+        arayuz.Damga(damga?.ust, damga?.alt, saat, damga != null ? zaman - damga.bas : -1f, damga != null ? damga.son - damga.bas : 1f);
+        arayuz.Vurgu(vurgu?.ust, vurgu != null ? zaman - vurgu.bas : -1f, vurgu != null ? vurgu.son - vurgu.bas : 1f);
+        arayuz.YaziZemini(0f);
 
         float tb = zaman - plan.kesAni;
         float cikis = devredildi ? 1f - Mathf.Clamp01((zaman - devirZamani) / 0.4f) : 1f;
@@ -661,7 +641,7 @@ public class GirisSahnesi : MonoBehaviour
         else arayuz.Baslik("", "", 0f, 0f, 0f, 1f);
 
         float ipucu = atlandi || baslikda || devredildi ? 0f : Mathf.Clamp01((zaman - 1.4f) / 0.6f) * 0.8f;
-        arayuz.Atla("BOŞLUK  ATLA", ipucu);
+        arayuz.Atla(ipucu);
     }
 
     // ---------------------------------------------------------------- bitiş
@@ -697,6 +677,8 @@ public class GirisSahnesi : MonoBehaviour
                 if (s != null && s.silahAktif) s.SilahaGec();
             }
         }
+        // silah ele aşağıdan, karartma açılırken gelsin
+        if (SilahDegistirme.Instance != null) SilahDegistirme.Instance.ElineAl(0.55f);
         silahGorselleri.Clear();
 
         // atlama tuşu (boşluk) zıplama olarak birikmesin: devirden hemen sonra kendi kendine zıplıyordu

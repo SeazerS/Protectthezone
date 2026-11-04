@@ -18,6 +18,19 @@ public class DusmanYuzeyi : MonoBehaviour
     }
 
     Parca[] parcalar;
+    Parca sonParca;
+
+    // son bulunan parçanın bu karedeki pişmiş ağı (deriye yapışık yara için)
+    public bool SonParca(out SkinnedMeshRenderer r, out List<Vector3> noktalar, out int[] ucgenler, out Matrix4x4 yerelDunya)
+    {
+        r = null; noktalar = null; ucgenler = null; yerelDunya = Matrix4x4.identity;
+        if (sonParca == null || sonParca.renderer == null || sonParca.sonKare != Time.frameCount) return false;
+        r = sonParca.renderer;
+        noktalar = sonParca.noktalar;
+        ucgenler = sonParca.ucgenler;
+        yerelDunya = sonParca.yerelDunya;
+        return true;
+    }
 
     void Hazirla()
     {
@@ -103,6 +116,7 @@ public class DusmanYuzeyi : MonoBehaviour
         }
 
         if (enIyiParca == null) return false;
+        sonParca = enIyiParca;
 
         nokta = baslangic + yon * enIyi;
         normal = enIyiParca.yerelDunya.MultiplyVector(enIyiNormalYerel).normalized;

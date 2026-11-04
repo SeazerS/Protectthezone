@@ -193,7 +193,8 @@ public class VurusTepkisi : MonoBehaviour
         itme -= adim;
         if (ajan != null && ajan.enabled && ajan.isOnNavMesh) { ajan.Move(adim); return; }
         Vector3 bas = transform.position + Vector3.up * 0.9f;
-        if (Physics.SphereCast(bas, 0.25f, adim.normalized, out RaycastHit h, adim.magnitude + 0.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+        // mermi geçiren tel çit (Ignore Raycast) de ceseti durdursun
+        if (Physics.SphereCast(bas, 0.25f, adim.normalized, out RaycastHit h, adim.magnitude + 0.4f, Physics.DefaultRaycastLayers | 1 << 2, QueryTriggerInteraction.Ignore)
             && h.collider.GetComponentInParent<Dusman>() == null && !(h.collider is CharacterController))
         {
             itme = Vector3.zero;

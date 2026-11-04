@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3691f343e12c7b040a341dc5dd311087, type: 3}
+  m_Name: Stage_2
+  m_EditorClassIdentifier: 
+  totalEnemyCount: 18
+  spawnInterval: 4.4
+  enemiesPerSpawn: 1
+  azamiCanli: 12
+  canCarpani: 1.08
+  hizCarpani: 1.03
+  hasarCarpani: 1.08
+  turler:
+  - prefab: {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
+    adet: 5
+    enErkenOran: 0
+  - prefab: {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
+    adet: 5
+    enErkenOran: 0
+  - prefab: {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
+    adet: 5
+    enErkenOran: 0
+  - prefab: {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
+    adet: 3
+    enErkenOran: 0
+  enemyPrefabs:
+  - {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
+  - {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
+  - {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
+  - {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
+  bossPrefab: {fileID: 0}
+  bossSpawnOrani: 1
+  bossCanCarpani: 1
+  bossHasarCarpani: 1
+  asamaAdi: "KARANT\u0130NA \u0130HLAL\u0130"
+  duyuru: "Daha kalabal\u0131klar ve daha h\u0131zl\u0131lar"
+  healBoxInterval: 22
+  ammoBoxInterval: 11
+  granateBoxInterval: 22
+  kutuMermi: 45000000070000001100000006000000
+  saglikKitiOrani: 0.15

@@ -185,8 +185,13 @@ public class GameManager : MonoBehaviour
 
         if (FindObjectOfType<ElFeneri>() == null) gameObject.AddComponent<ElFeneri>();
         if (GetComponent<BombaAtici>() == null) gameObject.AddComponent<BombaAtici>();
+        silahDegistirme = GetComponent<SilahDegistirme>();
+        if (silahDegistirme == null) silahDegistirme = gameObject.AddComponent<SilahDegistirme>();
         var oyuncu = FindObjectOfType<StarterAssets.FirstPersonController>();
         if (oyuncu != null && oyuncu.GetComponent<DusmeKorumasi>() == null) oyuncu.gameObject.AddComponent<DusmeKorumasi>();
+        // eşya itme, patlayan varil / tüp
+        Etkilesim.Kur();
+        KanEfekti.Isit();
 
         if (gunSistemi == null) gunSistemi = FindObjectOfType<GeceGunduzSistemi>();
         hud = GeriBildirimHUD.Olustur(EnemyCounter);
@@ -230,7 +235,9 @@ public class GameManager : MonoBehaviour
             if (teker != 0f && Weapons.Length > 1 && Time.unscaledTime >= tekerBekleme)
             {
                 tekerBekleme = Time.unscaledTime + 0.12f;
-                WeaponsChanged((SeciliSilah() + (teker < 0f ? 1 : -1) + Weapons.Length) % Weapons.Length);
+                // değiştirme sürerken art arda çevrilirse hedeften devam
+                int simdiki = silahDegistirme != null ? silahDegistirme.Hedef : SeciliSilah();
+                WeaponsChanged((simdiki + (teker < 0f ? 1 : -1) + Weapons.Length) % Weapons.Length);
             }
         }
 
@@ -263,8 +270,22 @@ public class GameManager : MonoBehaviour
         CloseSettings();
     }
 
-    // silahlar kapatılmıyor sadece gizleniyor, reload yarıda kalmasın
+    // eldeki silah aşağı iner, alttayken yenisine geçilir, yenisi kalkar (SilahDegistirme)
     void WeaponsChanged(int num)
+    {
+        if (silahDegistirme != null && silahDegistirme.isActiveAndEnabled)
+        {
+            silahDegistirme.Degistir(num);
+            return;
+        }
+        SilahiAnindaDegistir(num);
+        ChangeWeaponSound.Play();
+    }
+
+    SilahDegistirme silahDegistirme;
+
+    // silahlar kapatılmıyor sadece gizleniyor, reload yarıda kalmasın
+    public void SilahiAnindaDegistir(int num)
     {
         // zaten elindeki silah: şarjör değişimini bozmasın
         if (num >= 0 && num < Weapons.Length && Weapons[num] != null)
@@ -278,8 +299,6 @@ public class GameManager : MonoBehaviour
             if (silah == null) continue;
             if (i == num) silah.SilahaGec(); else silah.SilahiBirak();
         }
-
-        ChangeWeaponSound.Play();
     }
 
     public void MermiEkle(string silahTuru, int mermiSayisi)
@@ -304,7 +323,7 @@ public class GameManager : MonoBehaviour
         return azamiMermi != null && index < azamiMermi.Length && azamiMermi[index] > 0 ? azamiMermi[index] : int.MaxValue;
     }
 
-    // mermisi azalan silahın kutusu daha sık çıksın
+    // mermisi azalan silahın kutusu daha sık çıksın; miktar zorluğa göre
     public void MermiKutusuIcerigi(out int silahIndeksi, out int adet)
     {
         int[] varsayilan = { 60, 6, 15, 5 };
@@ -327,14 +346,14 @@ public class GameManager : MonoBehaviour
             if (r <= 0f) { silahIndeksi = i; break; }
         }
         int[] tablo = currentStage != null && currentStage.kutuMermi != null && currentStage.kutuMermi.Length == 4 ? currentStage.kutuMermi : varsayilan;
-        adet = Mathf.Max(1, tablo[silahIndeksi]);
+        adet = Mathf.Max(1, Mathf.RoundToInt(tablo[silahIndeksi] * Zorluk.Simdiki.kutuMermi));
     }
 
     // Y: can kiti
     public bool SaglikKitiKullan()
     {
         if (Kaynaklar.Al(Kaynaklar.Saglik) <= 0 || AttackHeal >= 1f) return false;
-        HealHealtBar(currentStage != null ? currentStage.saglikKitiOrani : 0.25f);
+        HealHealtBar((currentStage != null ? currentStage.saglikKitiOrani : 0.25f) * Zorluk.Simdiki.kitOnarimi);
         return true;
     }
 
@@ -343,17 +362,18 @@ public class GameManager : MonoBehaviour
     {
         StageData stage = Stages[index];
         currentStage = stage;
+        Zorluk.Ayar z = Zorluk.Simdiki;
 
         Enemys = stage.enemyPrefabs;
         DogumSirasiniKur(stage);
         enemyNumber = dogumSirasi.Count > 0 ? dogumSirasi.Count : stage.totalEnemyCount;
         dalgaToplam = enemyNumber;
-        enemyOutTime = stage.spawnInterval * Mathf.Max(0.1f, dogumAralikCarpani);
+        enemyOutTime = stage.spawnInterval * Mathf.Max(0.1f, dogumAralikCarpani) * z.dogumAraligi;
         enemiesPerSpawn = Mathf.Max(1, stage.enemiesPerSpawn);
 
-        HealthBox.HealtBoxTime = stage.healBoxInterval;
-        AmmoBox.spawnInterval = stage.ammoBoxInterval;
-        GranateBoxSpawner.GranatetBoxTime = stage.granateBoxInterval;
+        HealthBox.HealtBoxTime = Mathf.RoundToInt(stage.healBoxInterval * z.kitAraligi);
+        AmmoBox.spawnInterval = stage.ammoBoxInterval * z.kutuAraligi;
+        GranateBoxSpawner.GranatetBoxTime = Mathf.RoundToInt(stage.granateBoxInterval * z.bombaAraligi);
 
         bossBekliyor = stage.bossPrefab != null;
         dalgadaSpawnlanan = 0;
@@ -371,7 +391,7 @@ public class GameManager : MonoBehaviour
         if (dalgaGecisi)
         {
             float onceki = Mathf.Clamp01(HealtBar.fillAmount);
-            float artis = onceki < dusukCanEsigi ? asamaIyilesmeDusukCan : asamaIyilesmeNormal;
+            float artis = (onceki < dusukCanEsigi ? asamaIyilesmeDusukCan : asamaIyilesmeNormal) * z.onarim;
             HealtBar.fillAmount = Mathf.Clamp01(onceki + artis);
             onarilan = HealtBar.fillAmount - onceki;
         }
@@ -390,16 +410,15 @@ public class GameManager : MonoBehaviour
         {
             bool uyariVar = !string.IsNullOrEmpty(stage.duyuru);
             bool gorev = ilkDuyuru && !string.IsNullOrEmpty(gorevMetni);
-            string baslik = "DALGA " + (index + 1) + (string.IsNullOrEmpty(stage.asamaAdi) ? "" : " - " + stage.asamaAdi);
-            string onarim = onarilan >= 0.005f
-                ? "\n<size=40%><color=#7FD99A>SAVUNMA ONARILDI +%" + Mathf.RoundToInt(onarilan * 100f) + "</color></size>" : "";
-            string metin = gorev
-                ? gorevMetni + "\n<size=40%>" + baslik + (uyariVar ? ": " + stage.duyuru : "") + "</size>"
-                : baslik + (uyariVar ? "\n<size=40%>" + stage.duyuru + "</size>" : "") + onarim;
+            // kart: küçük etiket, büyük başlık, açıklama, ek satırlar (GeriBildirimHUD / DuyuruKarti)
+            string dalga = "DALGA " + (index + 1) + " / " + Stages.Length;
+            string ad = string.IsNullOrEmpty(stage.asamaAdi) ? "DALGA " + (index + 1) : stage.asamaAdi;
+            string ek = onarilan >= 0.005f ? "<color=#7FD99A>SAVUNMA ONARILDI +%" + Mathf.RoundToInt(onarilan * 100f) + "</color>" : "";
             if (yankiSayisi > 0)
-                metin += "\n<size=38%><color=#6FE3FF>YANKI PROTOKOLÜ: önceki halin seninle savaşıyor</color></size>";
+                ek += (ek.Length > 0 ? "\n" : "") + "<color=#6FE3FF>YANKI PROTOKOLÜ: önceki halin seninle savaşıyor</color>";
             float duyuruSuresi = Mathf.Max(uyariVar ? 3.5f : 2f, bekleme) + (gorev ? 1.5f : 0f) + (yankiSayisi > 0 ? 1f : 0f);
-            hud.Duyur(metin, duyuruSuresi);
+            if (gorev) hud.Duyur("GÖREV  ·  " + z.ad, gorevMetni, dalga + "  ·  " + ad + (uyariVar ? "  ·  " + stage.duyuru : ""), ek, duyuruSuresi);
+            else hud.Duyur(dalga, ad, uyariVar ? stage.duyuru : "", ek, duyuruSuresi, index == Stages.Length - 1);
             ilkDuyuru = false;
             // ilk oyunlarda yankıyı kısa kartlarla anlat
             if (yankiAnlatimi != null) yankiAnlatimi.DalgaBasladi(index, yankiSayisi, yanki.SonYankiKayip, duyuruSuresi);
@@ -421,7 +440,8 @@ public class GameManager : MonoBehaviour
         foreach (StageData.TurSayisi t in stage.turler)
         {
             if (t == null || t.prefab == null) continue;
-            for (int i = 0; i < t.adet; i++) liste.Add(t);
+            int adet = Zorluk.Adet(t.adet, t.guclu);
+            for (int i = 0; i < adet; i++) liste.Add(t);
         }
         int n = liste.Count;
         if (n == 0) return;
@@ -535,7 +555,7 @@ public class GameManager : MonoBehaviour
 
     bool CanliSiniriUygun()
     {
-        int sinir = currentStage.azamiCanli;
+        int sinir = Mathf.RoundToInt(currentStage.azamiCanli * Zorluk.Simdiki.azamiCanli);
         if (sinir <= 0) return true;
         if (canliZombi >= sinir)
         {
@@ -570,23 +590,83 @@ public class GameManager : MonoBehaviour
         return boy;
     }
 
-    // gece doğan zombi biraz daha güçlü, bossa uygulanmıyor
+    // gece doğan zombi biraz daha güçlü, bossa uygulanmıyor; zorluk çarpanları hepsine
     void DusmanOlustur(GameObject prefab)
     {
         int EnemySp = UygunDogmaNoktasi(prefab);
-        int EnemyAt = Random.Range(0, EnemyAttackPoint.Length);
+        int EnemyAt = SavunmaNoktasiSec();
 
         GameObject obje = Instantiate(prefab, EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
         Dusman dusman = obje.GetComponent<Dusman>();
         dusman.DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
         canliZombi++;
 
+        Zorluk.Ayar z = Zorluk.Simdiki;
         float gece = gunSistemi != null ? gunSistemi.GeceAgirligi : 0f;
         bool boss = prefab == currentStage.bossPrefab;
-        float can = boss ? currentStage.bossCanCarpani : currentStage.canCarpani * Mathf.Lerp(1f, geceCanCarpani, gece);
-        float hiz = boss ? currentStage.hizCarpani : currentStage.hizCarpani * Mathf.Lerp(1f, geceHizCarpani, gece);
-        float hasar = boss ? currentStage.bossHasarCarpani : currentStage.hasarCarpani;
+        float can = boss ? currentStage.bossCanCarpani * z.bossCan : currentStage.canCarpani * z.can * Mathf.Lerp(1f, geceCanCarpani, gece);
+        float hiz = (boss ? currentStage.hizCarpani : currentStage.hizCarpani * Mathf.Lerp(1f, geceHizCarpani, gece)) * z.hiz;
+        float hasar = (boss ? currentStage.bossHasarCarpani : currentStage.hasarCarpani) * z.hasar;
         dusman.ZorlukAyarla(can, hiz, hasar);
+        // bombanın boss / deve hasarı (varil ve yanma da bundan hesaplanıyor)
+        if (dusman.bombaHasari > 0f) dusman.bombaHasari *= boss ? z.bossBomba : z.devBomba;
+    }
+
+    // boss öfkelenince sürüsünü çağırıyor: dalganın sıradan türlerinden (son evrede bir parazit de olabilir), kalan sayısı da artıyor
+    public void SuruCagir(int adet, bool parazitOlur = false)
+    {
+        if (oyunBittiMi || adet <= 0 || currentStage == null || currentStage.turler == null) return;
+        var turler = new List<GameObject>();
+        GameObject parazit = null;
+        foreach (StageData.TurSayisi t in currentStage.turler)
+        {
+            if (t == null || t.prefab == null) continue;
+            if (!t.guclu) turler.Add(t.prefab);
+            else if (t.prefab.GetComponent<Dusman>() != null && t.prefab.GetComponent<Dusman>().bombaHasari <= 0f) parazit = t.prefab;
+        }
+        if (turler.Count == 0) return;
+        for (int i = 0; i < adet; i++)
+            DusmanOlustur(parazitOlur && parazit != null && i == 0 ? parazit : turler[Random.Range(0, turler.Count)]);
+        remainingEnemy += adet;
+        EnemyCounter.text = remainingEnemy.ToString();
+    }
+
+    // biraz akıl: az zombi yönelmiş ve oyuncudan uzak savunma noktası daha çekici
+    Transform oyuncuT;
+
+    int SavunmaNoktasiSec()
+    {
+        int n = EnemyAttackPoint.Length;
+        if (n <= 1) return 0;
+        if (oyuncuT == null)
+        {
+            var fpc = FindObjectOfType<StarterAssets.FirstPersonController>();
+            if (fpc != null) oyuncuT = fpc.transform;
+        }
+        var sayi = new int[n];
+        foreach (Dusman d in Dusman.Hepsi)
+        {
+            if (d == null || d.OlduMu || d.Hedef == null) continue;
+            int i = System.Array.IndexOf(EnemyAttackPoint, d.Hedef);
+            if (i >= 0) sayi[i]++;
+        }
+        var agirlik = new float[n];
+        float enUzak = 0.1f, toplam = 0f;
+        for (int i = 0; i < n; i++)
+            if (oyuncuT != null) enUzak = Mathf.Max(enUzak, Vector3.Distance(oyuncuT.position, EnemyAttackPoint[i].transform.position));
+        for (int i = 0; i < n; i++)
+        {
+            float uzak = oyuncuT != null ? Vector3.Distance(oyuncuT.position, EnemyAttackPoint[i].transform.position) / enUzak : 1f;
+            agirlik[i] = (0.6f + 0.8f * uzak) / (1f + 0.5f * sayi[i]);
+            toplam += agirlik[i];
+        }
+        float r = Random.value * toplam;
+        for (int i = 0; i < n; i++)
+        {
+            r -= agirlik[i];
+            if (r <= 0f) return i;
+        }
+        return n - 1;
     }
 
     public void HealHealtBar(float healPower)
@@ -634,9 +714,14 @@ public class GameManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         PanelleriKapat();
-        BitisIstatistiginiYaz(GameOverPanel, "EN İYİ DALGA", Rekorlar.Dalga(Harita).ToString());
+        if (hud != null) hud.SeriyiBitir();
+        string rekorDegeri = Rekorlar.Dalga(Harita).ToString();
+        BitisIstatistiginiYaz(GameOverPanel, "EN İYİ DALGA · " + Zorluk.Simdiki.ad, rekorDegeri);
         PlayerPrefs.Save();
-        GameOverPanel.SetActive(true);
+        // yeni tam ekran kart; kurulamazsa sahnedeki eski panel
+        if (!BitisPaneli.Goster(this, false, currentStageIndex + 1, Stages.Length, oncekiOldurme + toplamOldurme, Mathf.FloorToInt(KosuSuresi), enUzunSeri,
+                                "EN İYİ DALGA", rekorDegeri + ". DALGA", false))
+            GameOverPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;
     }
@@ -660,20 +745,35 @@ public class GameManager : MonoBehaviour
         }
 
         // rekor panelde ayrı satır: eskiden üstte duyuruydu, geniş ekranda panelin üstüne biniyordu
-        RectTransform satir = EnIyiSatiri(panel.transform as RectTransform, oldurme as RectTransform, sure as RectTransform);
+        RectTransform satir = EkSatir(panel.transform as RectTransform, oldurme as RectTransform, sure as RectTransform, "EnIyi");
         if (satir != null && satir.TryGetComponent(out TextMeshProUGUI rekorYazi))
         {
             rekorYazi.text = soluk + rekorEtiketi + "</color><pos=330>" + parlak + rekorDegeri + kapat;
         }
+        RectTransform seriSatiri = EkSatir(panel.transform as RectTransform, oldurme as RectTransform, satir, "EnUzunSeri");
+        if (seriSatiri != null && seriSatiri.TryGetComponent(out TextMeshProUGUI seriYazi))
+        {
+            seriYazi.text = soluk + "EN UZUN SERİ</color><pos=330>" + parlak + (enUzunSeri >= 2 ? "×" + enUzunSeri : "-") + kapat;
+        }
     }
 
-    // süre satırı kopyalanıp altına eklenir; panelin üst kenarı yerinde kalır, alttakiler bir satır iner
-    static RectTransform EnIyiSatiri(RectTransform panel, RectTransform ust, RectTransform sure)
+    // koşudaki en uzun öldürme serisi (TEKRAR OYNA'da sürüyor, baştan başlayınca sıfır)
+    static int enUzunSeri;
+
+    public static void SeriBitti(int n)
+    {
+        if (n > enUzunSeri) enUzunSeri = n;
+    }
+
+    // alt satır kopyalanıp altına eklenir; panelin üst kenarı yerinde kalır, alttakiler bir satır iner
+    static RectTransform EkSatir(RectTransform panel, RectTransform ust, RectTransform sure, string ad)
     {
         if (panel == null || ust == null || sure == null) return null;
-        RectTransform satir = panel.Find("EnIyi") as RectTransform;
+        RectTransform satir = panel.Find(ad) as RectTransform;
         if (satir != null) return satir;
-        float adim = sure.anchoredPosition.y - ust.anchoredPosition.y;
+        // satır aralığı: öldürme -> süre
+        Transform sureSatiri = panel.Find("Time");
+        float adim = (sureSatiri != null ? ((RectTransform)sureSatiri).anchoredPosition.y : sure.anchoredPosition.y) - ust.anchoredPosition.y;
         float sinir = sure.anchoredPosition.y;
         panel.sizeDelta -= new Vector2(0f, adim);
         panel.anchoredPosition += new Vector2(0f, adim * 0.5f);
@@ -686,7 +786,7 @@ public class GameManager : MonoBehaviour
             c.anchoredPosition = new Vector2(c.anchoredPosition.x, y);
         }
         satir = Instantiate(sure, panel);
-        satir.name = "EnIyi";
+        satir.name = ad;
         satir.SetSiblingIndex(sure.GetSiblingIndex() + 1);
         satir.anchoredPosition = new Vector2(sure.anchoredPosition.x, sure.anchoredPosition.y + adim);
         return satir;
@@ -703,10 +803,15 @@ public class GameManager : MonoBehaviour
         Cursor.visible = true;
         PanelleriKapat();
         AlarmGuncelle();
+        if (hud != null) hud.SeriyiBitir();
         bool rekor = Rekorlar.Kazanildi(Harita, Mathf.FloorToInt(KosuSuresi));
-        // rekor kırıldıysa etiket turuncu YENİ REKOR (satır panelden taşmasın diye değerin yanına değil)
-        BitisIstatistiginiYaz(WinPanel, rekor ? "<color=#FFAF1F>YENİ REKOR</color>" : "EN İYİ SÜRE", Rekorlar.SureYazisi(Rekorlar.Sure(Harita)));
-        WinPanel.SetActive(true);
+        // rekor kırıldıysa etiket turuncu YENİ REKOR (satır panelden taşmasın diye değerin yanına değil); rekorlar zorluğa göre ayrı
+        string zorluk = " · " + Zorluk.Simdiki.ad;
+        string enIyi = Rekorlar.SureYazisi(Rekorlar.Sure(Harita));
+        BitisIstatistiginiYaz(WinPanel, rekor ? "<color=#FFAF1F>YENİ REKOR" + zorluk + "</color>" : "EN İYİ SÜRE" + zorluk, enIyi);
+        if (!BitisPaneli.Goster(this, true, Stages.Length, Stages.Length, oncekiOldurme + toplamOldurme, Mathf.FloorToInt(KosuSuresi), enUzunSeri,
+                                "EN İYİ SÜRE", enIyi, rekor))
+            WinPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;
     }
@@ -719,9 +824,10 @@ public class GameManager : MonoBehaviour
         AudioListener.pause = false;
     }
 
-    // başlangıç mermi / kit / bomba
+    // başlangıç mermi / kit / bomba (sahnedeki değerler ORTA)
     void ResetPlayerResources()
     {
+        Zorluk.Ayar z = Zorluk.Simdiki;
         for (int i = 0; i < 4; i++)
         {
             string ad = VarsayilanSilahAdlari[i];
@@ -730,11 +836,11 @@ public class GameManager : MonoBehaviour
                 SilahTemel silah = Weapons[i].GetComponent<SilahTemel>();
                 if (silah != null && !string.IsNullOrEmpty(silah.SilahAdı)) ad = silah.SilahAdı;
             }
-            int mermi = baslangicMermi != null && i < baslangicMermi.Length ? baslangicMermi[i] : 0;
+            int mermi = baslangicMermi != null && i < baslangicMermi.Length ? Mathf.RoundToInt(baslangicMermi[i] * z.baslangicMermi) : 0;
             PlayerPrefs.SetInt(Kaynaklar.MermiAnahtari(ad), Mathf.Max(0, mermi));
         }
         Kaynaklar.Ayarla(Kaynaklar.Saglik, Mathf.Max(0, baslangicSaglikKiti));
-        Kaynaklar.Ayarla(Kaynaklar.Bomba, Mathf.Max(0, baslangicBomba));
+        Kaynaklar.Ayarla(Kaynaklar.Bomba, Mathf.Clamp(baslangicBomba + z.baslangicBomba, 0, Mathf.Max(1, azamiBomba)));
     }
 
     public void RestartGame()
@@ -743,6 +849,7 @@ public class GameManager : MonoBehaviour
         bool suruyor = savedStageIndex > 0;
         oncekiDenemeler = suruyor ? KosuSuresi : 0f;
         oncekiOldurme = suruyor ? oncekiOldurme + toplamOldurme : 0;
+        if (!suruyor) enUzunSeri = 0;
         if (!suruyor) YankiProtokolu.Sifirla();
         ResetPlayerResources();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -780,6 +887,7 @@ public class GameManager : MonoBehaviour
         kaynaklarHazirMi = false;
         oncekiDenemeler = 0f;
         oncekiOldurme = 0;
+        enUzunSeri = 0;
         GirisSahnesi.Sifirla();
         YankiProtokolu.Sifirla();
         YankiAnlatimi.Sifirla();

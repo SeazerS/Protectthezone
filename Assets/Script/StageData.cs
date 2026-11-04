@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// bir dalganın ayarları, DengeKurulum'dan yazılıyor
+// bir dalganın ayarları (ORTA zorluk), DengeKurulum'dan yazılıyor; kolay / zor çarpanları Zorluk.cs
 [CreateAssetMenu(fileName = "Stage_", menuName = "Oyun/Stage Data")]
 public class StageData : ScriptableObject
 {
@@ -13,6 +13,8 @@ public class StageData : ScriptableObject
         [Tooltip("Dalganin bu orani dogmadan bu tur gelmez (0 = en bastan gelebilir, 0.4 = ilk %40 dogduktan sonra). " +
                  "Guclu turler (parazit, dev) dalganin basinda gelmesin diye.")]
         [Range(0f, 1f)] public float enErkenOran = 0f;
+        [Tooltip("Parazit / dev gibi guclu tur: zorluk bu turun sayisini ayri carpanla degistirir, boss cagrisinda gelmez.")]
+        public bool guclu;
     }
 
     [Header("Zorluk")]

@@ -26,6 +26,8 @@ public class SavunmaNoktasi : MonoBehaviour
     public bool donerLamba = true;
     [Tooltip("Doner lambanin iki isik konisinin gucu.")]
     public float lambaGucu = 30f;
+    [Tooltip("Lamba buraya konur. Bos = govdenin tepesinin ortasi.")]
+    public Transform lambaNoktasi;
     [Tooltip("Govdenin etrafina, yere sari-siyah tehlike seridi.")]
     public bool zeminIsareti = true;
     [Tooltip("Tehlike seridinin govde kenarindan tasma payi (m).")]
@@ -175,7 +177,7 @@ public class SavunmaNoktasi : MonoBehaviour
     {
         Bounds b = GovdeSiniri;
         var kok = new GameObject("UyariLambasi_" + name).transform;
-        kok.position = new Vector3(b.center.x, b.max.y, b.center.z);
+        kok.position = lambaNoktasi != null ? lambaNoktasi.position : new Vector3(b.center.x, b.max.y, b.center.z);
         Parca(PrimitiveType.Cylinder, kok, new Vector3(0f, 0.03f, 0f), new Vector3(0.17f, 0.03f, 0.17f), gorsel.lambaGovdeMalzemesi);
         lambaCam = Parca(PrimitiveType.Cylinder, kok, new Vector3(0f, 0.115f, 0f), new Vector3(0.12f, 0.055f, 0.12f), gorsel.lambaCamMalzemesi);
         Parca(PrimitiveType.Sphere, kok, new Vector3(0f, 0.17f, 0f), new Vector3(0.12f, 0.07f, 0.12f), gorsel.lambaCamMalzemesi);

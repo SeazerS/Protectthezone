@@ -29,7 +29,7 @@ public class YankiAnlatimi : MonoBehaviour
     static readonly string[] KlonMaddeleri =
     {
         "Mavi hologram önceki dalgadaki halin: aynı yoldan yürür, aynı anda ateş eder.",
-        "Zombileri gerçekten vurur; gücü seninkinin %35'i.",
+        "İsabet ettirdiğin atışları tekrarlar, ıskaladıklarını o da ıskalar.",
         "Yanında savaş (7 m): REZONANS, klon beyaz parlar ve %50 daha sert vurur.",
         "Savunma zayıfladıkça klon da zayıflar. Kalan süresi sağ üstte.",
     };

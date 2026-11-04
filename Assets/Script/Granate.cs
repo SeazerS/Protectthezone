@@ -138,6 +138,7 @@ public class Granate : MonoBehaviour
 
         Collider[] colliders = Physics.OverlapSphere(explosionPos, range);
         HashSet<Dusman> vurulanlar = new HashSet<Dusman>();
+        int olen = 0;
 
         foreach (Collider collider in colliders)
         {
@@ -146,9 +147,11 @@ public class Granate : MonoBehaviour
             Dusman enemy = collider.GetComponentInParent<Dusman>();
             if (enemy != null && vurulanlar.Add(enemy))
             {
+                bool sagdi = !enemy.OlduMu;
                 // boss ve dev tek bombada ölmüyor, hasar alıyor
                 if (enemy.bombaHasari > 0f) enemy.EnemyHeal(enemy.bombaHasari);
                 else enemy.Death();
+                if (sagdi && enemy.OlduMu) olen++;
             }
 
             Rigidbody rb = collider.attachedRigidbody;
@@ -157,6 +160,8 @@ public class Granate : MonoBehaviour
                 rb.AddExplosionForce(power, explosionPos, range, upForce, ForceMode.Impulse);
             }
         }
+
+        GeriBildirimHUD.PatlamaOldurmesi(explosionPos, olen, "BOMBA");
 
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
         if (kendiCollider != null) kendiCollider.enabled = false;

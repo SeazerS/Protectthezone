@@ -21,11 +21,16 @@ public class SettingsManager : MonoBehaviour
     [Tooltip("Secili kalite seviyesinin adi; < > dugmeleri KaliteOnceki / KaliteSonraki'ye baglanir.")]
     public TextMeshProUGUI kaliteYazi;
 
-    const float DEFAULT_VOLUME = 1f;
+    // varsayılanlar kaydırıcıların ortası: sesler yarıda, hassasiyetler aralığın ortasında
+    const float DEFAULT_VOLUME = 0.5f;
     const float DEFAULT_SENSITIVITY = 1f;
+    const float HASSASIYET_EN_AZ = 0.2f, HASSASIYET_EN_COK = 1.8f;
     // 1 = ekranda normal görüşle aynı hız; biraz altı daha ince
     const float DEFAULT_DURBUN = 0.85f;
+    const float DURBUN_EN_AZ = 0.3f, DURBUN_EN_COK = 1.4f;
     const bool DEFAULT_FULLSCREEN = true;
+    // kayıtlı eski ayarlar bir kez yeni varsayılanlara çekilsin (başlangıç da yarıda açılsın)
+    const int AYAR_SURUMU = 2;
     static readonly string[] KaliteAdlari = { "ÇOK DÜŞÜK", "DÜŞÜK", "ORTA", "YÜKSEK", "ÇOK YÜKSEK", "ULTRA" };
     static int varsayilanKalite = -1;
 
@@ -40,6 +45,16 @@ public class SettingsManager : MonoBehaviour
     void Start()
     {
         if (varsayilanKalite < 0) varsayilanKalite = QualitySettings.GetQualityLevel();
+        if (PlayerPrefs.GetInt("AyarSurumu", 0) < AYAR_SURUMU)
+        {
+            PlayerPrefs.SetFloat("GenelSes", DEFAULT_VOLUME);
+            PlayerPrefs.SetFloat("MuzikSesi", DEFAULT_VOLUME);
+            PlayerPrefs.SetFloat("EfektSesi", DEFAULT_VOLUME);
+            PlayerPrefs.SetFloat("FareHassasiyeti", DEFAULT_SENSITIVITY);
+            PlayerPrefs.SetFloat("DurbunHassasiyeti", DEFAULT_DURBUN);
+            PlayerPrefs.SetInt("AyarSurumu", AYAR_SURUMU);
+            PlayerPrefs.Save();
+        }
         savedMaster = PlayerPrefs.GetFloat("GenelSes", DEFAULT_VOLUME);
         savedMusic = PlayerPrefs.GetFloat("MuzikSesi", DEFAULT_VOLUME);
         savedSfx = PlayerPrefs.GetFloat("EfektSesi", DEFAULT_VOLUME);
@@ -51,8 +66,8 @@ public class SettingsManager : MonoBehaviour
         // sahnedeki kaydırıcı 0-1'di: varsayılan 1 en uçtaydı, artırılamıyordu; 0'da kamera dönmüyordu
         if (sensitivitySlider != null)
         {
-            sensitivitySlider.minValue = 0.2f;
-            sensitivitySlider.maxValue = 2.5f;
+            sensitivitySlider.minValue = HASSASIYET_EN_AZ;
+            sensitivitySlider.maxValue = HASSASIYET_EN_COK;
         }
         DurbunSatiriKur();
         KaliteSatiriDuzenle();
@@ -97,8 +112,8 @@ public class SettingsManager : MonoBehaviour
         if (yazi != null) yazi.text = "Dürbün Hassasiyeti";
         if (durbunSlider != null)
         {
-            durbunSlider.minValue = 0.3f;
-            durbunSlider.maxValue = 1.7f;
+            durbunSlider.minValue = DURBUN_EN_AZ;
+            durbunSlider.maxValue = DURBUN_EN_COK;
         }
     }
 
@@ -137,7 +152,7 @@ public class SettingsManager : MonoBehaviour
     // 1 = dürbünde zoom oranında düşmüş hassasiyet (ekranda normal görüşle aynı his)
     void DurbunUygula(float deger, bool arayuz)
     {
-        durbunHassasiyeti = Mathf.Clamp(deger, 0.3f, 1.7f);
+        durbunHassasiyeti = Mathf.Clamp(deger, DURBUN_EN_AZ, DURBUN_EN_COK);
         if (arayuz && durbunSlider != null) durbunSlider.SetValueWithoutNotify(durbunHassasiyeti);
     }
 
@@ -166,7 +181,7 @@ public class SettingsManager : MonoBehaviour
     void ApplyMaster(float value) { if (audioMixer != null) audioMixer.SetFloat("MasterVolume", LinearToDecibel(value)); }
     void ApplyMusic(float value) { if (audioMixer != null) audioMixer.SetFloat("MusicVolume", LinearToDecibel(value)); }
     void ApplySfx(float value) { if (audioMixer != null) audioMixer.SetFloat("SFXVolume", LinearToDecibel(value)); }
-    void ApplySensitivity(float value) => mouseSensitivity = Mathf.Max(0.2f, value);
+    void ApplySensitivity(float value) => mouseSensitivity = Mathf.Clamp(value, HASSASIYET_EN_AZ, HASSASIYET_EN_COK);
     void ApplyFullscreen(bool value) => Screen.fullScreen = value;
 
     public void KaliteOnceki() => KaliteUygula(kalite - 1);

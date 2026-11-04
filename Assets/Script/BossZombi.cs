@@ -77,7 +77,7 @@ public class BossZombi : MonoBehaviour
         if (hud != null)
         {
             hud.BossBariGoster(bossAdi);
-            hud.Duyur(bossAdi + " GELDİ!", 3f);
+            hud.Duyur("UYARI", bossAdi + " GELDİ!", "Bombayla ve ağır silahla vur", "", 3f, true);
         }
         SesKutuphanesi kutuphane = SesKutuphanesi.Al();
         if (kutuphane != null) SesCalar.Cal2B(kutuphane.bossGeliyor, 0.9f);
@@ -110,9 +110,53 @@ public class BossZombi : MonoBehaviour
         }
     }
 
+    // yarıda ÖFKE (CiglikliKosucu kükretir, koşturur; burada yumruk hızlanır ve sertleşir, sürü çağırır), çeyrekte SON GÜÇ
+    // (daha da hızlı / sert, bir daha çağırır; ZOR'da 15 sn'de bir yine). Sayılar zorluğa göre.
+    [Header("Ofke")]
+    [Tooltip("Can yarinin / ceyregin altina inince yumruk animasyonu bu kadar hizlanir.")]
+    public float ofkeHizi = 1.25f, sonGucHizi = 1.5f;
+    [Tooltip("Yumruk hasari carpani (yarida / ceyrekte).")]
+    public float ofkeHasari = 1.3f, sonGucHasari = 1.6f;
+    [Tooltip("Son evrede bu kadar saniyede bir yeniden suru cagirir (zorlugun 3. sayisi kadar; 0 = yok).")]
+    public float cagriAraligi = 15f;
+    int cagriAsamasi;
+    float tabanHasar = -1f, sonrakiCagri = -1f;
+
+    void SuruKontrol(float oran)
+    {
+        int asama = oran < 0.25f ? 2 : oran < 0.5f ? 1 : 0;
+        if (asama <= cagriAsamasi) return;
+        int[] cagri = Zorluk.Simdiki.bossCagri;
+        int adet = 0;
+        for (int i = cagriAsamasi; i < asama; i++) adet += cagri != null && i < cagri.Length ? cagri[i] : 0;
+        cagriAsamasi = asama;
+        if (tabanHasar < 0f) tabanHasar = dusman.dusmanPower;
+        dusman.dusmanPower = tabanHasar * (asama == 1 ? ofkeHasari : sonGucHasari);
+        dusman.SaldiriHiziAyarla(asama == 1 ? ofkeHizi : sonGucHizi);
+        if (asama == 2 && cagri != null && cagri.Length > 2 && cagri[2] > 0 && cagriAraligi > 0f) sonrakiCagri = Time.time + cagriAraligi;
+        if (GameManager.Instance != null) GameManager.Instance.SuruCagir(adet, asama == 2);
+        if (asama == 2 && animator != null && !string.IsNullOrEmpty(darbeTetikleyici)) animator.SetTrigger(darbeTetikleyici);
+        if (hud == null) return;
+        string baslik = asama == 1 ? bossAdi + " ÖFKELENDİ" : bossAdi + " SON GÜCÜNÜ TOPLUYOR";
+        string alt = (asama == 1 ? "Daha hızlı ve sert vuruyor" : "Çıldırdı: durmadan vuruyor") + (adet > 0 ? "  ·  sürüsünü çağırdı: " + adet + " zombi" : "");
+        hud.Duyur("UYARI", baslik, alt, "", 2.5f, true);
+    }
+
+    void Update()
+    {
+        if (sonrakiCagri < 0f || dusman == null || dusman.OlduMu || Time.time < sonrakiCagri) return;
+        sonrakiCagri = Time.time + cagriAraligi;
+        int[] cagri = Zorluk.Simdiki.bossCagri;
+        int adet = cagri != null && cagri.Length > 2 ? cagri[2] : 0;
+        if (adet <= 0 || GameManager.Instance == null) return;
+        GameManager.Instance.SuruCagir(adet, true);
+        if (hud != null) hud.Duyur("UYARI", bossAdi + " SÜRÜ ÇAĞIRDI", adet + " zombi daha geliyor", "", 1.6f, true);
+    }
+
     void CanDegistiginde(float guncel, float maksimum)
     {
         if (hud != null && maksimum > 0f) hud.BossCanGuncelle(guncel / maksimum);
+        if (maksimum > 0f && guncel > 0f && !dusman.OlduMu) SuruKontrol(guncel / maksimum);
 
         if (sonCan >= 0f && guncel > 0f && !dusman.OlduMu && animator != null && !string.IsNullOrEmpty(darbeTetikleyici))
         {
@@ -205,6 +249,7 @@ public class BossZombi : MonoBehaviour
     {
         if (hud == null) return;
         hud.BossBariGizle();
-        hud.Duyur(dusman.heal <= 0f ? bossAdi + " YENİLDİ!" : bossAdi + " SAVUNMAYI EZDİ!", 3f);
+        bool yenildi = dusman.heal <= 0f;
+        hud.Duyur("BOSS", yenildi ? bossAdi + " YENİLDİ!" : bossAdi + " SAVUNMAYI EZDİ!", "", "", 3f, !yenildi);
     }
 }

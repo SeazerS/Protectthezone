@@ -8,15 +8,37 @@ public class GirisArayuzu
     static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF);
     static readonly Color Metin = new Color32(0xEA, 0xF0, 0xF5, 0xFF);
     static readonly Color Soluk = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
+    static readonly Color32 BeyazUst = new Color32(255, 255, 255, 255), CelikAlt = new Color32(176, 190, 204, 255);
+    static readonly Color32 SicakUst = new Color32(255, 246, 228, 255), SicakAlt = new Color32(214, 196, 172, 255);
+    static readonly Color Kor = new Color(1f, 0.36f, 0.12f);
 
     // test için: ekran oranını elle ver (0 = ekrandan)
     public static float testOrani;
 
     public Canvas tuval;
-    Image karartma, ust, alt, gorevCubuk, baslikCizgi, alt3;
-    TextMeshProUGUI damga, vurgu, gorevUst, gorevAlt, baslik, altBaslik, atla;
+    Image karartma, ust, alt, baslikCizgi, alt3;
+    TextMeshProUGUI baslik, altBaslik;
     RectTransform baslikKok;
     float seritKesri;
+    // sondaki kart: menüdeki başlıkla aynı (PROTECT THE / ZONE / alt yazı); yoksa eski düz yazı
+    RectTransform kartKok;
+    CanvasGroup kartGrup;
+
+    // görev kartı: amber çubuk, daktilo etiket, kayarak gelen ad, açıklama
+    RectTransform gorevKok, gorevCizgi, gorevElmas;
+    Image gorevCubuk;
+    Harfli gorevEtiket, gorevAd, gorevAciklama;
+    CanvasGroup gorevGrup;
+    // konum damgası: harf harf yazılan yer adı + imleç, altında çizgi ve saat
+    RectTransform damgaKok, damgaCizgi, imlec;
+    Harfli damgaYer, damgaAyrinti;
+    CanvasGroup damgaGrup;
+    // ortadaki vurgu: harfler toplanarak gelir, arızalı lamba gibi söner
+    RectTransform vurguKok, vurguCizgi;
+    Harfli vurguYazi;
+    // atla ipucu: tuş kapağı + yazı
+    CanvasGroup atlaGrup;
+    float zeminAlfa;
 
     public GirisArayuzu(TMP_FontAsset font)
     {
@@ -50,39 +72,65 @@ public class GirisArayuzu
         alt = Panel("AltSerit", kok, Color.black);
         Serit(0f);
 
+        Material golge = Resources.Load<Material>("Menu/BaslikUst");
         float taban = seritKesri;
-        damga = Yazi("Damga", kok, font, 30f, Metin, TextAlignmentOptions.BottomLeft, new Vector2(0.055f, taban + 0.045f), new Vector2(0f, 0f), 7f);
-        vurgu = Yazi("Vurgu", kok, font, 70f, Metin, TextAlignmentOptions.Bottom, new Vector2(0.5f, taban + 0.075f), new Vector2(0.5f, 0f), 12f);
-        vurgu.outlineWidth = 0.16f;
-        vurgu.outlineColor = new Color32(0, 0, 0, 200);
 
-        // görev bloğu: solda amber çubuk, üstte küçük amber yazı, altında büyük ad
-        var blok = new GameObject("Gorev", typeof(RectTransform)).GetComponent<RectTransform>();
-        blok.SetParent(kok, false);
-        blok.anchorMin = blok.anchorMax = new Vector2(0.055f, taban + 0.07f);
-        blok.pivot = Vector2.zero;
-        blok.sizeDelta = Vector2.zero;
-        gorevCubuk = Panel("Cubuk", blok, Amber);
-        var gc = gorevCubuk.rectTransform;
-        gc.anchorMin = gc.anchorMax = Vector2.zero;
-        gc.pivot = Vector2.zero;
-        gc.anchoredPosition = new Vector2(0f, 4f);
-        gc.sizeDelta = new Vector2(5f, 112f);
-        gorevUst = Yazi("Ust", blok, font, 26f, Amber, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, 10f);
-        gorevUst.rectTransform.anchoredPosition = new Vector2(26f, 78f);
-        gorevAlt = Yazi("Alt", blok, font, 58f, Metin, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, 8f);
-        gorevAlt.rectTransform.anchoredPosition = new Vector2(26f, 0f);
-        gorevAlt.outlineWidth = 0.14f;
-        gorevAlt.outlineColor = new Color32(0, 0, 0, 200);
+        // ---- görev kartı (sol alt)
+        gorevKok = Kok("Gorev", kok, new Vector2(0.055f, taban + 0.07f));
+        gorevGrup = gorevKok.gameObject.AddComponent<CanvasGroup>();
+        gorevCubuk = Panel("Cubuk", gorevKok, Amber);
+        Yerles(gorevCubuk.rectTransform, Vector2.zero, new Vector2(5f, 0f), Vector2.zero);
+        gorevEtiket = new Harfli(Yazi("Etiket", gorevKok, font, golge, 24f, 16f, TextAlignmentOptions.BottomLeft, new Vector2(28f, 104f)));
+        gorevAd = new Harfli(Yazi("Ad", gorevKok, font, golge, 66f, 6f, TextAlignmentOptions.BottomLeft, new Vector2(24f, 34f)));
+        gorevAciklama = new Harfli(Yazi("Aciklama", gorevKok, font, golge, 21f, 7f, TextAlignmentOptions.BottomLeft, new Vector2(28f, 0f)));
+        gorevCizgi = Resim("Cizgi", gorevKok, MenuBasligi.Serit(false), new Vector2(0f, 0.5f));
+        gorevElmas = Resim("Elmas", gorevKok, MenuBasligi.Beyaz(), new Vector2(0.5f, 0.5f));
+        gorevElmas.sizeDelta = new Vector2(7f, 7f);
+        gorevElmas.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        gorevCizgi.GetComponent<Image>().color = gorevElmas.GetComponent<Image>().color = Amber;
 
-        atla = Yazi("Atla", kok, font, 22f, Soluk, TextAlignmentOptions.BottomRight, new Vector2(0.97f, taban + 0.03f), new Vector2(1f, 0f), 5f);
+        // ---- konum damgası (sol alt, görevden sonra)
+        damgaKok = Kok("Damga", kok, new Vector2(0.055f, taban + 0.07f));
+        damgaGrup = damgaKok.gameObject.AddComponent<CanvasGroup>();
+        damgaYer = new Harfli(Yazi("Yer", damgaKok, font, golge, 46f, 12f, TextAlignmentOptions.BottomLeft, new Vector2(0f, 46f)));
+        damgaAyrinti = new Harfli(Yazi("Ayrinti", damgaKok, font, golge, 22f, 8f, TextAlignmentOptions.BottomLeft, new Vector2(2f, 0f)));
+        damgaAyrinti.y.richText = true;
+        damgaCizgi = Resim("Cizgi", damgaKok, MenuBasligi.Serit(false), new Vector2(0f, 0.5f));
+        damgaCizgi.anchoredPosition = new Vector2(2f, 36f);
+        damgaCizgi.GetComponent<Image>().color = new Color(Metin.r, Metin.g, Metin.b, 0.55f);
+        imlec = Resim("Imlec", damgaKok, MenuBasligi.Beyaz(), new Vector2(0f, 0f));
+        imlec.sizeDelta = new Vector2(16f, 5f);
+        imlec.GetComponent<Image>().color = Amber;
+
+        // ---- vurgu (ortada, alt şeridin üstünde)
+        vurguKok = Kok("Vurgu", kok, new Vector2(0.5f, taban + 0.085f));
+        vurguYazi = new Harfli(Yazi("Yazi", vurguKok, font, golge, 74f, 14f, TextAlignmentOptions.Bottom, Vector2.zero, new Vector2(0.5f, 0f)));
+        vurguCizgi = Resim("Cizgi", vurguKok, MenuBasligi.Beyaz(), new Vector2(0.5f, 0.5f));
+        vurguCizgi.anchoredPosition = new Vector2(0f, -14f);
+
+        // ---- atla ipucu (sağ alt)
+        var atla = Kok("Atla", kok, new Vector2(0.965f, taban + 0.035f));
+        atlaGrup = atla.gameObject.AddComponent<CanvasGroup>();
+        var kapak = Panel("Tus", atla, new Color(Soluk.r, Soluk.g, Soluk.b, 0.9f));
+        kapak.sprite = TusSprite();
+        kapak.type = Image.Type.Sliced;
+        Yerles(kapak.rectTransform, new Vector2(1f, 0f), new Vector2(104f, 32f), new Vector2(-78f, 0f));
+        var tusYazi = Yazi("TusYazi", kapak.rectTransform, font, null, 15f, 4f, TextAlignmentOptions.Center, Vector2.zero, new Vector2(0.5f, 0.5f));
+        var tr = tusYazi.rectTransform;
+        tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
+        tr.sizeDelta = new Vector2(104f, 32f);
+        tusYazi.text = "BOŞLUK";
+        tusYazi.color = Metin;
+        var atlaYazi = Yazi("Yazi", atla, font, null, 19f, 7f, TextAlignmentOptions.BottomRight, new Vector2(0f, 5f), new Vector2(1f, 0f));
+        atlaYazi.text = "ATLA";
+        atlaYazi.color = Color.Lerp(Soluk, Metin, 0.5f);
+        atlaGrup.alpha = 0f;
 
         baslikKok = new GameObject("Baslik", typeof(RectTransform)).GetComponent<RectTransform>();
         baslikKok.SetParent(kok, false);
         baslikKok.anchorMin = baslikKok.anchorMax = new Vector2(0.5f, 0.5f);
         baslikKok.sizeDelta = Vector2.zero;
-        baslik = Yazi("Ad", baslikKok, font, 128f, Metin, TextAlignmentOptions.Bottom, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), 16f);
-        baslik.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+        baslik = Yazi("Ad", baslikKok, font, null, 128f, 16f, TextAlignmentOptions.Bottom, new Vector2(0f, 14f), new Vector2(0.5f, 0f));
         baslik.outlineWidth = 0.12f;
         baslik.outlineColor = new Color32(0, 0, 0, 160);
         baslikCizgi = Panel("Cizgi", baslikKok, Amber);
@@ -91,14 +139,36 @@ public class GirisArayuzu
         bc.pivot = new Vector2(0.5f, 0.5f);
         bc.anchoredPosition = Vector2.zero;
         bc.sizeDelta = new Vector2(0f, 3f);
-        altBaslik = Yazi("Alt", baslikKok, font, 34f, Amber, TextAlignmentOptions.Top, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), 12f);
-        altBaslik.rectTransform.anchoredPosition = new Vector2(0f, -22f);
+        altBaslik = Yazi("Alt", baslikKok, font, null, 34f, 12f, TextAlignmentOptions.Top, new Vector2(0f, -22f), new Vector2(0.5f, 1f));
+        altBaslik.color = Amber;
 
-        Hepsini(0f);
+        if (Resources.Load<Material>("Menu/BaslikZone") != null)
+        {
+            kartKok = new GameObject("BaslikKarti", typeof(RectTransform)).GetComponent<RectTransform>();
+            kartKok.gameObject.layer = 5;
+            kartKok.SetParent(kok, false);
+            kartKok.anchorMin = kartKok.anchorMax = new Vector2(0.5f, 0.5f);
+            kartKok.sizeDelta = Vector2.zero;
+            kartGrup = kartKok.gameObject.AddComponent<CanvasGroup>();
+            kartGrup.alpha = 0f;
+            kartGrup.blocksRaycasts = false;
+            MenuBasligi.Olustur(kartKok, font, "KARANTİNA BÖLGESİNİ SAVUN");
+            // kart görününce başlasın (animasyon Start'ta sıfırdan)
+            kartKok.gameObject.SetActive(false);
+        }
+
+        Gorev(null, null, null, -1f, 1f);
+        Damga(null, null, null, -1f, 1f);
+        Vurgu(null, -1f, 1f);
+        Baslik("", "", 0f, 0f, 0f, 1f);
+        Atla(0f);
+        YaziZemini(0f);
+        Karart(0f, 0f, Color.black);
     }
 
     public void Yok()
     {
+        foreach (Harfli h in new[] { gorevEtiket, gorevAd, gorevAciklama, damgaYer, damgaAyrinti, vurguYazi }) h?.Birak();
         if (tuval != null) Object.Destroy(tuval.gameObject);
     }
 
@@ -125,33 +195,211 @@ public class GirisArayuzu
         karartma.color = c;
     }
 
-    // yazilan: 0..1, daktilo gibi harf harf
-    public void Damga(string metin, float alfa, float yazilan = 1f)
+    static float Yumusak(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+    static float Cikis(float x) { x = Mathf.Clamp01(x); return 1f - (1f - x) * (1f - x) * (1f - x); }
+
+    // t: yazının kendi zamanı (sn, < 0 gizli), sure: ekranda kalacağı süre
+    public void Gorev(string etiket, string ad, string aciklama, float t, float sure)
     {
-        damga.text = metin;
-        damga.maxVisibleCharacters = Mathf.CeilToInt(metin.Length * Mathf.Clamp01(yazilan));
-        Alfa(damga, alfa);
+        bool acik = t >= 0f && !string.IsNullOrEmpty(ad);
+        gorevKok.gameObject.SetActive(acik);
+        if (!acik) return;
+        float son = Yumusak((sure - t) / 0.5f);
+        gorevGrup.alpha = son;
+        gorevKok.anchoredPosition = new Vector2(-(1f - son) * 22f, 0f);
+        zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.5f) * son);
+
+        // çubuk aşağıdan büyür, çıkarken üstten kısalır
+        float boy = 132f * Cikis(t / 0.32f);
+        var cr = gorevCubuk.rectTransform;
+        cr.sizeDelta = new Vector2(5f, boy * Mathf.Lerp(0.3f, 1f, son));
+
+        gorevEtiket.Metin(etiket ?? "");
+        int n = 0;
+        gorevEtiket.Ciz(() => n = Daktilo(gorevEtiket, (t - 0.12f) / 0.45f, Amber, Amber));
+        // etiketten sağa uzayan çizgi + elmas
+        float cizgiBas = gorevEtiket.Genislik(n) + 40f;
+        float uz = Mathf.Pow(Yumusak((t - 0.35f) / 0.5f), 0.6f);
+        gorevCizgi.anchoredPosition = new Vector2(cizgiBas, 115f);
+        gorevCizgi.sizeDelta = new Vector2(190f * uz, 2f);
+        gorevElmas.anchoredPosition = new Vector2(cizgiBas - 9f, 115f);
+        float pe = Mathf.Clamp01((t - 0.35f) / 0.3f);
+        gorevElmas.localScale = Vector3.one * (pe <= 0f ? 0f : 1f + 0.6f * Mathf.Sin(pe * Mathf.PI) * (1f - pe));
+
+        gorevAd.Metin(ad);
+        gorevAd.Ciz(() => KayarakGel(gorevAd, t - 0.42f, BeyazUst, CelikAlt, 1.25f));
+
+        gorevAciklama.Metin(aciklama ?? "");
+        gorevAciklama.Ciz(() => Soldur(gorevAciklama, (t - 0.95f) / 0.4f, Soluk, 10f));
     }
 
-    public void Vurgu(string metin, float alfa)
+    public void Damga(string yer, string ayrinti, string saat, float t, float sure)
     {
-        vurgu.text = metin;
-        Alfa(vurgu, alfa);
+        bool acik = t >= 0f && !string.IsNullOrEmpty(yer);
+        damgaKok.gameObject.SetActive(acik);
+        if (!acik) return;
+        float son = Yumusak((sure - t) / 0.5f);
+        damgaGrup.alpha = son;
+        damgaKok.anchoredPosition = new Vector2(-(1f - son) * 18f, 0f);
+        zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.5f) * son);
+
+        damgaYer.Metin(yer);
+        float yaz = Mathf.Clamp01((t - 0.1f) / 0.85f);
+        int n = 0;
+        damgaYer.Ciz(() => n = Daktilo(damgaYer, yaz, BeyazUst, CelikAlt));
+        // imleç: yazarken son harfin yanında, bitince bir süre yanıp söner
+        float x = damgaYer.Genislik(n) + 8f;
+        imlec.anchoredPosition = new Vector2(x, 48f);
+        bool yanik = yaz < 1f || (Mathf.Repeat(t, 0.5f) < 0.28f && t < 2.2f);
+        var ic = imlec.GetComponent<Image>();
+        ic.color = new Color(Amber.r, Amber.g, Amber.b, t > 0.05f && yanik ? 1f : 0f);
+
+        float uz = Cikis((t - 0.85f) / 0.55f);
+        damgaCizgi.sizeDelta = new Vector2(Mathf.Max(260f, damgaYer.Genislik(-1) + 40f) * uz, 1.5f);
+
+        string metin = (string.IsNullOrEmpty(saat) ? "" : "<color=#FFAF1F>" + saat + "</color>   ·   ") + (ayrinti ?? "");
+        damgaAyrinti.Metin(metin);
+        damgaAyrinti.Ciz(() => Soldur(damgaAyrinti, (t - 1.05f) / 0.45f, Metin, 8f));
     }
 
-    public void Gorev(string ustYazi, string altYazi, float alfa)
+    public void Vurgu(string metin, float t, float sure)
     {
-        gorevUst.text = ustYazi;
-        gorevAlt.text = altYazi;
-        Alfa(gorevUst, alfa);
-        Alfa(gorevAlt, alfa);
-        Color c = Amber;
-        c.a = alfa;
-        gorevCubuk.color = c;
+        bool acik = t >= 0f && !string.IsNullOrEmpty(metin);
+        vurguKok.gameObject.SetActive(acik);
+        if (!acik) return;
+        zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.5f) * Yumusak((sure - t) / 0.5f));
+        vurguYazi.Metin(metin);
+        float genislik = vurguYazi.Genislik(-1);
+        float sonme = sure - 0.75f;
+        vurguYazi.Ciz(() => VurguHarfleri(vurguYazi, metin, t, sure, genislik));
+        // altta ortadan açılan ince kor çizgi
+        float cz = Cikis((t - 0.3f) / 0.7f) * (1f - Yumusak((t - sonme) / 0.5f));
+        vurguCizgi.sizeDelta = new Vector2(genislik * 0.42f * cz, 2f);
+        vurguCizgi.GetComponent<Image>().color = new Color(Kor.r, Kor.g, Kor.b, 0.9f * cz);
+    }
+
+    static void VurguHarfleri(Harfli h, string metin, float t, float sure, float genislik)
+    {
+        int toplam = h.Hazirla();
+        if (toplam == 0) return;
+        // harfler baştan geniş aralıklı, ekranda kaldıkça yavaşça toplanır
+        float topla = Mathf.Lerp(1f, 0f, Cikis(t / Mathf.Max(0.5f, sure)));
+        float sonme = sure - 0.75f;
+        var rnd = new System.Random(metin.Length * 31 + 7);
+        for (int i = 0; i < h.Sayi; i++)
+        {
+            if (!h.Al(i, out Vector3[] kay, out Vector3[] hedef, out Color32[] renk, out int v, out int sira)) continue;
+            float u = toplam > 1 ? sira / (toplam - 1f) - 0.5f : 0f;
+            float p = Mathf.Clamp01((t - 0.06f - sira * 0.045f) / 0.4f);
+            float e = Cikis(p);
+            // her harf kendi anında arızalı lamba gibi teklleyip söner
+            float kapan = sonme + (float)rnd.NextDouble() * 0.5f;
+            float s = t - kapan;
+            float isik = s < 0f ? 1f : s < 0.05f ? 0.2f : s < 0.11f ? 0.9f : s < 0.16f ? 0.15f : s < 0.21f ? 0.6f : 0f;
+            Vector3 merkez = (kay[v] + kay[v + 2]) * 0.5f;
+            Vector3 kayma = new Vector3(u * genislik * 0.22f * topla, (1f - e) * -10f, 0f);
+            float sy = Mathf.Lerp(1.35f, 1f, e), sx = Mathf.Lerp(0.85f, 1f, e);
+            for (int j = 0; j < 4; j++)
+            {
+                Vector3 q = kay[v + j] - merkez;
+                hedef[v + j] = merkez + new Vector3(q.x * sx, q.y * sy, 0f) + kayma;
+                Color c = j == 1 || j == 2 ? (Color)SicakUst : (Color)SicakAlt;
+                // gelirken kor rengi, oturunca beyaz
+                c = Color.Lerp(Kor, c, Yumusak(p * 1.6f));
+                c.a = Yumusak(p * 2.2f) * isik;
+                renk[v + j] = c;
+            }
+        }
+        h.Yolla();
+    }
+
+    // harf harf: yazılan harf bir an beyaz parlar; görünen harf sayısını döndürür
+    static int Daktilo(Harfli h, float ilerleme, Color32 ustRenk, Color32 altRenk)
+    {
+        int toplam = h.Hazirla();
+        if (toplam == 0) return 0;
+        float sayi = Mathf.Clamp01(ilerleme) * toplam;
+        int gorunen = Mathf.Min(toplam, Mathf.CeilToInt(sayi));
+        for (int i = 0; i < h.Sayi; i++)
+        {
+            if (!h.Al(i, out Vector3[] kay, out Vector3[] hedef, out Color32[] renk, out int v, out int sira)) continue;
+            float yas = sayi - sira;
+            float a = Mathf.Clamp01(yas * 3f);
+            float flas = Mathf.Clamp01(1f - yas * 0.6f);
+            for (int j = 0; j < 4; j++)
+            {
+                hedef[v + j] = kay[v + j];
+                Color c = j == 1 || j == 2 ? (Color)ustRenk : (Color)altRenk;
+                c = Color.Lerp(c, Color.white, flas * 0.7f);
+                c.a = a;
+                renk[v + j] = c;
+            }
+        }
+        h.Yolla();
+        return gorunen;
+    }
+
+    // harfler soldan kayarak, sırayla gelir; sonra üstünden bir kez ışık geçer
+    static void KayarakGel(Harfli h, float t, Color32 ustRenk, Color32 altRenk, float isikAni)
+    {
+        int toplam = h.Hazirla();
+        if (toplam == 0) return;
+        Bounds kb = h.y.textBounds;
+        float bant = t > isikAni - 0.42f ? -0.2f + 1.4f * ((t - (isikAni - 0.42f)) / 0.55f) : -9f;
+        for (int i = 0; i < h.Sayi; i++)
+        {
+            if (!h.Al(i, out Vector3[] kay, out Vector3[] hedef, out Color32[] renk, out int v, out int sira)) continue;
+            float p = Mathf.Clamp01((t - sira * 0.035f) / 0.3f);
+            float e = Cikis(p);
+            Vector3 kayma = new Vector3(-(1f - e) * 26f, 0f, 0f);
+            for (int j = 0; j < 4; j++)
+            {
+                Vector3 q = kay[v + j];
+                hedef[v + j] = q + kayma;
+                Color c = j == 1 || j == 2 ? (Color)ustRenk : (Color)altRenk;
+                float u = (q.x - kb.min.x) / Mathf.Max(1f, kb.size.x) + (q.y - kb.min.y) / Mathf.Max(1f, kb.size.y) * 0.2f;
+                float b = Mathf.Exp(-Mathf.Pow((u - bant) / 0.09f, 2f)) * 0.8f;
+                c = Color.Lerp(c, new Color(1f, 0.93f, 0.72f), b);
+                c.a = Yumusak(p * 1.8f);
+                renk[v + j] = c;
+            }
+        }
+        h.Yolla();
+    }
+
+    // bütün satır birlikte: aşağıdan hafif kayarak belirir
+    static void Soldur(Harfli h, float ilerleme, Color renk, float kayma)
+    {
+        int toplam = h.Hazirla();
+        if (toplam == 0) return;
+        float e = Cikis(ilerleme);
+        for (int i = 0; i < h.Sayi; i++)
+        {
+            if (!h.Al(i, out Vector3[] kay, out Vector3[] hedef, out Color32[] renkler, out int v, out int sira)) continue;
+            for (int j = 0; j < 4; j++)
+            {
+                hedef[v + j] = kay[v + j] + new Vector3(0f, -(1f - e) * kayma, 0f);
+                // zengin metindeki renk (saat amber) korunsun, sadece saydamlık
+                Color c = h.Renk(i, renk);
+                c.a = Yumusak(ilerleme) * c.a;
+                renkler[v + j] = c;
+            }
+        }
+        h.Yolla();
     }
 
     public void Baslik(string ad, string altYazi, float alfa, float altAlfa, float cizgi, float olcek)
     {
+        if (kartKok != null)
+        {
+            if (alfa > 0f && !kartKok.gameObject.activeSelf) kartKok.gameObject.SetActive(true);
+            kartGrup.alpha = Mathf.Clamp01(alfa);
+            float genislik = ((RectTransform)tuval.transform).rect.width;
+            if (genislik < 10f) genislik = 1920f;
+            kartKok.localScale = Vector3.one * (olcek * Mathf.Min(1f, 0.88f * genislik / 760f));
+            ad = altYazi = "";
+            alfa = altAlfa = cizgi = 0f;
+        }
         baslik.text = ad;
         altBaslik.text = altYazi;
         Alfa(baslik, alfa);
@@ -167,18 +415,19 @@ public class GirisArayuzu
         baslikKok.localScale = Vector3.one * (olcek * sigdir);
     }
 
-    public void Atla(string metin, float alfa)
+    public void Atla(float alfa)
     {
-        atla.text = metin;
-        Alfa(atla, alfa);
+        atlaGrup.alpha = Mathf.Clamp01(alfa);
     }
 
+    // yazılar kendi saydamlıklarını bildiriyor; çağıran ayrıca vermezse onlarınki
     public void YaziZemini(float alfa)
     {
-        alt3.color = new Color(0f, 0f, 0f, Mathf.Clamp01(alfa));
+        alt3.color = new Color(0f, 0f, 0f, Mathf.Clamp01(Mathf.Max(alfa, zeminAlfa)));
+        zeminAlfa = 0f;
     }
 
-    static Sprite zemin;
+    static Sprite zemin, tus;
     static Sprite ZeminSprite()
     {
         if (zemin != null) return zemin;
@@ -196,15 +445,29 @@ public class GirisArayuzu
         return zemin;
     }
 
-    void Hepsini(float alfa)
+    // köşeleri yuvarlak ince çerçeve (dokuz dilim)
+    static Sprite TusSprite()
     {
-        Damga("", alfa);
-        Vurgu("", alfa);
-        Gorev("", "", alfa);
-        Baslik("", "", alfa, alfa, 0f, 1f);
-        Atla("", alfa);
-        YaziZemini(0f);
-        Karart(0f, 0f, Color.black);
+        if (tus != null) return tus;
+        const int n = 32;
+        const float r = 9f, kalin = 2f;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float px = x + 0.5f, py = y + 0.5f;
+                float dx = Mathf.Max(r - px, px - (n - r), 0f), dy = Mathf.Max(r - py, py - (n - r), 0f);
+                float d = r - Mathf.Sqrt(dx * dx + dy * dy);
+                float dis = Mathf.Min(Mathf.Min(px, n - px), Mathf.Min(py, n - py));
+                float kenar = dx > 0f && dy > 0f ? d : dis;
+                float a = Mathf.Clamp01(kenar + 0.5f) * Mathf.Clamp01(kalin + 0.5f - kenar);
+                // içi hafif dolu
+                a = Mathf.Max(a, Mathf.Clamp01(kenar - kalin) > 0f ? 0.12f : 0f);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        tex.Apply();
+        tus = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(12f, 12f, 12f, 12f));
+        return tus;
     }
 
     static void Alfa(TextMeshProUGUI t, float a)
@@ -225,6 +488,36 @@ public class GirisArayuzu
         return im;
     }
 
+    static RectTransform Kok(string ad, Transform ust, Vector2 capa)
+    {
+        var rt = new GameObject(ad, typeof(RectTransform)).GetComponent<RectTransform>();
+        rt.gameObject.layer = 5;
+        rt.SetParent(ust, false);
+        rt.anchorMin = rt.anchorMax = capa;
+        rt.pivot = Vector2.zero;
+        rt.sizeDelta = Vector2.zero;
+        return rt;
+    }
+
+    static void Yerles(RectTransform rt, Vector2 pivot, Vector2 boy, Vector2 konum)
+    {
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = pivot;
+        rt.sizeDelta = boy;
+        rt.anchoredPosition = konum;
+    }
+
+    static RectTransform Resim(string ad, Transform ust, Sprite s, Vector2 pivot)
+    {
+        var im = Panel(ad, ust, Color.white);
+        im.sprite = s;
+        var rt = im.rectTransform;
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = pivot;
+        rt.sizeDelta = Vector2.zero;
+        return rt;
+    }
+
     static void TamEkran(RectTransform rt)
     {
         rt.anchorMin = Vector2.zero;
@@ -232,24 +525,155 @@ public class GirisArayuzu
         rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
-    static TextMeshProUGUI Yazi(string ad, Transform ust, TMP_FontAsset font, float boyut, Color renk,
-                                TextAlignmentOptions hiza, Vector2 capa, Vector2 pivot, float aralik)
+    static TextMeshProUGUI Yazi(string ad, Transform ust, TMP_FontAsset font, Material mat, float boyut, float aralik,
+                                TextAlignmentOptions hiza, Vector2 konum, Vector2? pivot = null)
     {
         var go = new GameObject(ad, typeof(RectTransform));
         go.layer = 5;
         var rt = (RectTransform)go.transform;
         rt.SetParent(ust, false);
-        rt.anchorMin = rt.anchorMax = capa;
-        rt.pivot = pivot;
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = pivot ?? Vector2.zero;
+        rt.anchoredPosition = konum;
         rt.sizeDelta = new Vector2(1500f, boyut * 1.5f);
         var t = go.AddComponent<TextMeshProUGUI>();
         if (font != null) t.font = font;
+        if (mat != null) t.fontSharedMaterial = mat;
         t.fontSize = boyut;
-        t.color = renk;
+        t.color = Color.white;
         t.alignment = hiza;
         t.characterSpacing = aralik;
         t.enableWordWrapping = false;
         t.raycastTarget = false;
         return t;
+    }
+
+    // TMP harflerini tek tek oynatmak için: metin değişince taban köşeleri kopyalanır
+    class Harfli
+    {
+        public readonly TextMeshProUGUI y;
+        Vector3[][] taban;
+        Color32[][] tabanRenk;
+        bool kirli = true, icerde;
+        // bu karenin hareketi: TMP ağı kendiliğinden yeniden üretirse (ölçek / çözünürlük değişince) tekrar uygulanır
+        System.Action ciz;
+
+        public Harfli(TextMeshProUGUI y)
+        {
+            this.y = y;
+            TMPro_EventManager.TEXT_CHANGED_EVENT.Add(Degisti);
+            y.OnPreRenderText += YenidenUretildi;
+        }
+
+        public void Birak()
+        {
+            TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(Degisti);
+            if (y != null) y.OnPreRenderText -= YenidenUretildi;
+        }
+
+        void Degisti(Object o) { if (o == y && !icerde) kirli = true; }
+
+        void YenidenUretildi(TMP_TextInfo ti)
+        {
+            if (icerde || ciz == null) return;
+            icerde = true;
+            Kopyala();
+            ciz();
+            icerde = false;
+        }
+
+        public void Ciz(System.Action a)
+        {
+            ciz = a;
+            a();
+        }
+
+        public void Metin(string s)
+        {
+            if (y.text == s) return;
+            y.text = s;
+            kirli = true;
+        }
+
+        public int Sayi => y.textInfo.characterCount;
+
+        void Kopyala()
+        {
+            var mi = y.textInfo.meshInfo;
+            taban = new Vector3[mi.Length][];
+            tabanRenk = new Color32[mi.Length][];
+            for (int i = 0; i < mi.Length; i++)
+            {
+                taban[i] = (Vector3[])mi[i].vertices.Clone();
+                tabanRenk[i] = (Color32[])mi[i].colors32.Clone();
+            }
+            kirli = false;
+        }
+
+        // görünen harf sayısı
+        public int Hazirla()
+        {
+            if ((kirli || taban == null) && !icerde)
+            {
+                icerde = true;
+                y.ForceMeshUpdate();
+                icerde = false;
+                Kopyala();
+            }
+            int n = 0;
+            var ti = y.textInfo;
+            for (int i = 0; i < ti.characterCount; i++) if (ti.characterInfo[i].isVisible) n++;
+            return n;
+        }
+
+        public bool Al(int i, out Vector3[] kay, out Vector3[] hedef, out Color32[] renk, out int v, out int sira)
+        {
+            kay = hedef = null;
+            renk = null;
+            v = sira = 0;
+            var ti = y.textInfo;
+            var ci = ti.characterInfo[i];
+            if (!ci.isVisible) return false;
+            int m = ci.materialReferenceIndex;
+            v = ci.vertexIndex;
+            if (m >= taban.Length || v + 3 >= taban[m].Length) return false;
+            for (int k = 0; k < i; k++) if (ti.characterInfo[k].isVisible) sira++;
+            kay = taban[m];
+            hedef = ti.meshInfo[m].vertices;
+            renk = ti.meshInfo[m].colors32;
+            return true;
+        }
+
+        // zengin metinle verilmiş renk (beyaz değilse) o, değilse verilen
+        public Color Renk(int i, Color varsayilan)
+        {
+            var ci = y.textInfo.characterInfo[i];
+            Color32 c = tabanRenk[ci.materialReferenceIndex][ci.vertexIndex];
+            return c.r == 255 && c.g == 255 && c.b == 255 ? varsayilan : (Color)c;
+        }
+
+        // ilk n görünen harfin sağ kenarı (n < 0: hepsi), yerel x
+        public float Genislik(int n)
+        {
+            Hazirla();
+            var ti = y.textInfo;
+            float x = 0f;
+            int s = 0;
+            for (int i = 0; i < ti.characterCount; i++)
+            {
+                var ci = ti.characterInfo[i];
+                if (!ci.isVisible) continue;
+                if (n >= 0 && s >= n) break;
+                x = ci.topRight.x;
+                s++;
+            }
+            return x + y.rectTransform.anchoredPosition.x;
+        }
+
+        // yeniden üretim sırasında TMP ağı zaten kendisi yolluyor
+        public void Yolla()
+        {
+            if (!icerde) y.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices | TMP_VertexDataUpdateFlags.Colors32);
+        }
     }
 }

@@ -1,0 +1,14 @@
+{"oyuncular": ["iyi", "usta"],
+ "varyantlar": [
+  {"ad": "simdi", "z": {}},
+  {"ad": "yYanki", "z": {"yankiKural": "yeni"}},
+  {"ad": "boss5k", "taban": {"boss": {"can": 5000, "bomba": 600, "cagri": [2, 3]}}},
+  {"ad": "boss7k", "taban": {"boss": {"can": 7000, "bomba": 500, "cagri": [3, 4]}}},
+  {"ad": "boss5k_nc", "taban": {"boss": {"can": 5000, "bomba": 600, "cagri": []}}},
+  {"ad": "adet13", "z": {"adet": 1.3, "elit": 1.0}},
+  {"ad": "aralik80", "z": {"aralik": 0.8}},
+  {"ad": "can115", "z": {"can": 1.15}},
+  {"ad": "bomba2", "z": {"basBomba": -1, "bombaAralik": 1.3}},
+  {"ad": "kutu", "z": {"kutuMermi": 0.8, "kutuAralik": 1.25, "kitAralik": 1.25}},
+  {"ad": "hasar120", "z": {"hasar": 1.2}}
+ ]}

@@ -47,6 +47,12 @@ public class SesKutuphanesi : ScriptableObject
     public AudioClip vurusTik;
     public AudioClip vurusKafa;
     public AudioClip vurusOldurme;
+    [Tooltip("Seri yeni basamaga cikinca (CIFTE, KATLIAM...) calan vurgu.")]
+    public AudioClip seriBasamak;
+    [Tooltip("Bomba yokken T'ye basinca: bos kese tokadi.")]
+    public AudioClip bombaYok;
+    [Tooltip("Pompali atisinin altina eklenen gumleme (2B).")]
+    public AudioClip pompaliGumleme;
 
     [Header("Silah mekanigi (2B)")]
     public AudioClip magnumHoroz;

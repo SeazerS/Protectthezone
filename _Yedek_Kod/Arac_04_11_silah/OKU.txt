@@ -1,0 +1,12 @@
+﻿Silah modeli turu araclari (04.11.2026 gece). Hepsi GECICI, projeye konmaz:
+  SilahOlcum.cs / SilahOlcum2.cs / SilahOlcum3.cs: kopyada (Assets\Editor) edit modunda silah prefablarini olcer (eller, dugumler, hareket).
+     SilahOlcum3.Run -so3Out <klasor> -> hareket.txt; analiz.py + hiyerarsi.py + spec.py: cerceve.json -> spec.json (dugum -> kok matrisleri,
+     el noktalari). spec.json burada: olcum3\spec.json (SilahModelKurulum'a verilir).
+  SilahGorunum.cs: kopyada Play modu (ses kapali): her silah icin oyuncu gozunden / yandan / ustten / capraz + atis + sarjor kareleri.
+     -executeMethod SilahGorunum.Run -sgOut <klasor>
+  namlu_doku_uret.py <klasor>: numpy ile alev / halka / duman / kivilcim dokulari (Images\Efekt\namlu_*.png).
+  aktar.ps1: kopyadan gercek projeye aktarim (yedek alir).
+Modelin kendisi: BlenderKaynak\silah_modeller.py, silah_lib.py, silah_uret.py (projede kaliyor).
+  SalinimTest.cs: kopyada Play modu; SilahSalinim (bakis / yurume) ve keles surgusu olcumu (-executeMethod SalinimTest.Run -stOut <klasor>).
+  MagnumTest.cs (2. tur): kopyada Play modu; magnum sarjor degisimi klip saniyesine gore kare kare (goz / yakin / yan) + kovan durumlari. -executeMethod MagnumTest.Run -mtOut <klasor>
+  prefs_fark.py: iki reg export (PlayerPrefs) farki; testlerin degistirdigi anahtarlari bulmak icin.

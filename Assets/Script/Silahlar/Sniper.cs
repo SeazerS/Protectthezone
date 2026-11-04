@@ -143,7 +143,7 @@ public class Sniper : SilahTemel
 
     protected override void EkGirdi(bool durdu)
     {
-        bool istenen = !durdu && !BombaAtici.Mesgul && (Input.GetMouseButton(1) || TestNisan);
+        bool istenen = !durdu && !BombaAtici.Mesgul && !SilahDegistirme.Mesgul && (Input.GetMouseButton(1) || TestNisan);
         if (Scope.activeSelf != istenen) Nisan(istenen);
         ZoomIlerlet();
         Sallanti(durdu);

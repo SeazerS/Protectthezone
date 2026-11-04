@@ -9,10 +9,10 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// oyun dengesi tek yerden: burayı değiştir, Oyun > Denge > Uygula
+// oyun dengesi tek yerden: burayı değiştir, Oyun > Denge > Uygula. Buradaki sayılar ORTA; kolay / zor çarpanları Script/Zorluk.cs
 public static class DengeKurulum
 {
-    public const float Zorluk = 1.0f;
+    public const float ZorlukSabiti = 1.0f;
 
     const string ZombiKlasoru = "Assets/Prefab/Zombies/";
     const string TabloYolu = "Assets/Data/Denge_Tablosu.txt";
@@ -20,6 +20,7 @@ public static class DengeKurulum
     static readonly float[] SahneDogumCarpani = { 1f, 1f };
 
     class Zombi { public string prefab, ad; public float can, hasar, bomba; public float enErken; public Zombi(string p, string a, float c, float h, float b = 0f, float e = 0f) { prefab = p; ad = a; can = c; hasar = h; bomba = b; enErken = e; } }
+    // hasar: savunmaya HER VURUŞTA (04.11 akşam: zombi savunmaya varınca ölmüyor, öldürülene kadar ~1.8 sn'de bir vuruyor; dalga çarpanı ~0.5)
     static readonly Zombi[] Zombiler =
     {
         new Zombi("Girlscout T Masuyama",   "Izci kiz (ciglik + kosu)", 80,   0.06f),
@@ -27,11 +28,12 @@ public static class DengeKurulum
         new Zombi("copzombie_l_actisdato",  "Polis",                    120,  0.08f),
         new Zombi("Warzombie F Pedroso",    "Asker (dayanikli)",        160,  0.10f),
         new Zombi("Parasite L Starkie",     "Parazit (kosucu)",         300,  0.12f, 0f, 0.2f),
-        // dev tek bombada ölmesin: 5. dalgada 1950 can, iki bomba + biraz ateş; savunmaya ulaşırsa %15 (%25'te 4-5. dalga duvardı)
-        new Zombi("Pumpkinhulk L Shaw",     "Balkabagi dev",            1500, 0.15f, 800f, 0.4f),
+        // dev tek bombada ölmesin: 5. dalgada 1980 can, iki bomba + ateş; savunmaya ulaşırsa %15 (%25'te 4-5. dalga duvardı)
+        new Zombi("Pumpkinhulk L Shaw",     "Balkabagi dev",            1500, 0.15f, 700f, 0.4f),
     };
     const string BossAdi = "CELLAT";
-    static readonly Zombi Boss = new Zombi("enes_baba", "CELLAT (boss, 1.6 sn'de bir yumruk)", 3000, 0.05f, 1000f);
+    // boss üç bombayla ölüyordu: can 3000 -> 6000, bomba 1000 -> 450; yarıda öfkelenir (hızlı + sert), çeyrekte azar, sürü çağırır (BossZombi)
+    static readonly Zombi Boss = new Zombi("enes_baba", "CELLAT (boss, 1.6 sn'de bir yumruk)", 6000, 0.05f, 450f);
 
     class Silah { public string ad; public float guc; public int sarjor, baslangic, kutu, azami; public Silah(string a, float g, int s, int b, int k, int z) { ad = a; guc = g; sarjor = s; baslangic = b; kutu = k; azami = z; } }
     static readonly Silah[] Silahlar =
@@ -41,7 +43,7 @@ public static class DengeKurulum
         new Silah("Magnum",  60f,  6,  18,  15, 48),
         new Silah("Sniper",  160f, 5,  10,  5,  25),
     };
-    const int BaslangicSaglikKiti = 1, BaslangicBomba = 3, AzamiSaglikKiti = 3, AzamiBomba = 5;
+    const int BaslangicSaglikKiti = 1, BaslangicBomba = 2, AzamiSaglikKiti = 3, AzamiBomba = 5;
     const float GeceCan = 1.15f, GeceHiz = 1.10f;
 
     class Asama
@@ -53,24 +55,24 @@ public static class DengeKurulum
         public float mermiAralik, kutuCarpani; public int saglikAralik; public float iyilesme; public int bombaAralik;
         public bool boss; public float bossOran = 1f; public string ad, duyuru;
     }
-    // dalgalar: adı, zombi sayıları, kit oranı, kutu aralıkları
+    // dalgalar: adı, zombi sayıları, kit oranı, kutu aralıkları. 04.11 akşam: ZOR bile rahat geçildi -> bu ORTA eski ZOR'dan ağır;
+    // hasar çarpanı artık VURUŞ BAŞINA (zombi savunmada kalıp öldürülene kadar vuruyor), o yüzden ~0.5
     static readonly Asama[] Asamalar =
     {
-        new Asama { ad = "İLK TEMAS", adet = new[] { 6, 0, 4, 2, 0, 0 }, aralik = 5.0f, grup = 1, sinir = 10, can = 1.00f, hiz = 1.00f, hasar = 1.00f,
-                    mermiAralik = 12f, kutuCarpani = 1.00f, saglikAralik = 22, iyilesme = 0.15f, bombaAralik = 24,
+        new Asama { ad = "İLK TEMAS", adet = new[] { 8, 3, 5, 2, 0, 0 }, aralik = 3.8f, grup = 1, sinir = 13, can = 1.10f, hiz = 1.04f, hasar = 0.47f,
+                    mermiAralik = 14f, kutuCarpani = 0.85f, saglikAralik = 27, iyilesme = 0.14f, bombaAralik = 31,
                     duyuru = "Sürü yaklaşıyor - savunma hattını tut" },
-        new Asama { ad = "KARANTİNA İHLALİ", adet = new[] { 5, 5, 5, 3, 0, 0 }, aralik = 4.4f, grup = 1, sinir = 12, can = 1.08f, hiz = 1.03f, hasar = 1.08f,
-                    mermiAralik = 11f, kutuCarpani = 1.15f, saglikAralik = 22, iyilesme = 0.15f, bombaAralik = 22,
+        new Asama { ad = "KARANTİNA İHLALİ", adet = new[] { 7, 6, 7, 5, 1, 0 }, aralik = 3.3f, grup = 1, sinir = 16, can = 1.20f, hiz = 1.08f, hasar = 0.50f,
+                    mermiAralik = 13f, kutuCarpani = 1.00f, saglikAralik = 27, iyilesme = 0.14f, bombaAralik = 29,
                     duyuru = "Daha kalabalıklar ve daha hızlılar" },
-        new Asama { ad = "PARAZİT SALGINI", adet = new[] { 5, 6, 5, 4, 2, 0 }, aralik = 6.0f, grup = 2, sinir = 14, can = 1.15f, hiz = 1.06f, hasar = 1.15f,
-                    mermiAralik = 10f, kutuCarpani = 1.30f, saglikAralik = 20, iyilesme = 0.18f, bombaAralik = 20,
+        new Asama { ad = "PARAZİT SALGINI", adet = new[] { 7, 7, 7, 5, 3, 0 }, aralik = 4.6f, grup = 2, sinir = 18, can = 1.28f, hiz = 1.11f, hasar = 0.53f,
+                    mermiAralik = 12f, kutuCarpani = 1.12f, saglikAralik = 25, iyilesme = 0.15f, bombaAralik = 26,
                     duyuru = "Yeni tehdit: Parazitler - çok hızlı koşarlar" },
-        new Asama { ad = "KIZIL ALARM", adet = new[] { 5, 6, 6, 5, 4, 2 }, aralik = 4.8f, grup = 2, sinir = 16, can = 1.22f, hiz = 1.09f, hasar = 1.22f,
-                    mermiAralik = 9f, kutuCarpani = 1.45f, saglikAralik = 18, iyilesme = 0.18f, bombaAralik = 16,
+        new Asama { ad = "KIZIL ALARM", adet = new[] { 6, 8, 7, 7, 5, 2 }, aralik = 3.8f, grup = 2, sinir = 20, can = 1.36f, hiz = 1.14f, hasar = 0.56f,
+                    mermiAralik = 11f, kutuCarpani = 1.26f, saglikAralik = 23, iyilesme = 0.15f, bombaAralik = 22,
                     duyuru = "Yeni tehdit: Balkabağı dev - el bombası kullan" },
-        // son dalgada boss da var: iki dev yeter
-        new Asama { ad = "SON SAVUNMA", adet = new[] { 4, 6, 6, 6, 4, 2 }, aralik = 4.2f, grup = 2, sinir = 18, can = 1.30f, hiz = 1.12f, hasar = 1.30f,
-                    mermiAralik = 8f, kutuCarpani = 1.60f, saglikAralik = 14, iyilesme = 0.20f, bombaAralik = 12,
+        new Asama { ad = "SON SAVUNMA", adet = new[] { 5, 7, 7, 7, 5, 3 }, aralik = 3.4f, grup = 2, sinir = 22, can = 1.42f, hiz = 1.17f, hasar = 0.60f,
+                    mermiAralik = 10f, kutuCarpani = 1.40f, saglikAralik = 20, iyilesme = 0.17f, bombaAralik = 17,
                     boss = true, bossOran = 1f, duyuru = "SON DALGA: " + BossAdi + " geliyor!" },
     };
     // dalga geçişinde can artışı
@@ -178,7 +180,7 @@ public static class DengeKurulum
             {
                 if (a.adet[k] <= 0) continue;
                 var p = Prefab(Zombiler[k].prefab);
-                turler.Add(new StageData.TurSayisi { prefab = p, adet = a.adet[k], enErkenOran = Zombiler[k].enErken });
+                turler.Add(new StageData.TurSayisi { prefab = p, adet = a.adet[k], enErkenOran = Zombiler[k].enErken, guclu = Zombiler[k].enErken > 0f });
                 liste.Add(p);
             }
             s.turler = turler.ToArray();
@@ -187,9 +189,9 @@ public static class DengeKurulum
             s.spawnInterval = a.aralik;
             s.enemiesPerSpawn = a.grup;
             s.azamiCanli = a.sinir;
-            s.canCarpani = Yuvarla(a.can * Zorluk);
+            s.canCarpani = Yuvarla(a.can * ZorlukSabiti);
             s.hizCarpani = a.hiz;
-            s.hasarCarpani = Yuvarla(a.hasar * Zorluk);
+            s.hasarCarpani = Yuvarla(a.hasar * ZorlukSabiti);
             s.bossPrefab = a.boss ? Prefab(Boss.prefab) : null;
             s.bossSpawnOrani = a.bossOran;
             s.bossCanCarpani = 1f;
@@ -309,7 +311,7 @@ public static class DengeKurulum
     {
         var sb = new StringBuilder();
         sb.AppendLine("PROTECT THE ZONE - DENGE TABLOSU (DengeKurulum.cs ile uretildi, " + DateTime.Now.ToString("dd.MM.yyyy HH:mm") + ")");
-        sb.AppendLine("Zorluk sabiti: " + Zorluk.ToString(C) + "  (zombi can ve hasar carpanlariyla carpilir)");
+        sb.AppendLine("Zorluk sabiti: " + ZorlukSabiti.ToString(C) + "  (zombi can ve hasar carpanlariyla carpilir)");
         sb.AppendLine();
         sb.AppendLine("SILAHLAR (dalgadan bagimsiz)");
         sb.AppendLine("  silah     hasar   sarjor  baslangic  kutu  azami yedek   not");
@@ -325,6 +327,7 @@ public static class DengeKurulum
         sb.AppendLine($"  Gece dogan zombi: can x{GeceCan.ToString(C)}, hiz x{GeceHiz.ToString(C)} (boss haric).");
         sb.AppendLine();
         sb.AppendLine("ZOMBILER (prefab taban degerleri; dalgada can x canCarpani, hasar x hasarCarpani)");
+        sb.AppendLine("  Savunmaya varan zombi OLMEZ: oldurulene kadar ~1.8 sn'de bir vurur, her vurus 'savunma hasari x dalga carpani'.");
         sb.AppendLine("  zombi                         can   savunma hasari   keles mermisi (govde/kafa)   en erken");
         foreach (var z in Zombiler.Concat(new[] { Boss }))
             sb.AppendLine($"  {z.ad,-28} {z.can,5}      %{z.hasar * 100f,4:0}           {Mathf.CeilToInt(z.can / 20f),3} / {Mathf.CeilToInt(z.can / 40f),-3}              {(z.enErken > 0 ? "dalganin %" + (z.enErken * 100f).ToString("0") + "'inden sonra" : "-")}");
@@ -333,7 +336,7 @@ public static class DengeKurulum
         for (int i = 0; i < Asamalar.Length; i++)
         {
             var a = Asamalar[i];
-            float can = Yuvarla(a.can * Zorluk), hasar = Yuvarla(a.hasar * Zorluk);
+            float can = Yuvarla(a.can * ZorlukSabiti), hasar = Yuvarla(a.hasar * ZorlukSabiti);
             int toplam = a.adet.Sum();
             sb.AppendLine($"  DALGA {i + 1} - {a.ad}: {toplam} zombi{(a.boss ? " + BOSS " + BossAdi + " (son zombiyle birlikte)" : "")}; her {a.aralik.ToString(C)} sn {a.grup} zombi, ayni anda en fazla {a.sinir}; " +
                           $"can x{can.ToString(C)} hiz x{a.hiz.ToString(C)} hasar x{hasar.ToString(C)}");
@@ -347,8 +350,8 @@ public static class DengeKurulum
                 sb.AppendLine($"      {a.adet[k],2} x {z.ad,-28} can {c,6:0}  hasar %{h * 100f,4:0.0}  (keles {Mathf.CeilToInt(c / 20f)} mermi)");
             }
             if (a.boss) { sb.AppendLine($"       1 x {Boss.ad,-28} can {Boss.can,6:0}  hasar %{Boss.hasar * 100f,4:0.0} / yumruk (1.6 sn)  bomba {Boss.bomba}"); toplamCan += Boss.can; }
-            sb.AppendLine($"      toplam can {toplamCan:0} (~{toplamCan / 20f:0} keles mermisi isabet); hepsi gecerse savunma %{toplamHasar * 100f:0} dusurur -> " +
-                          $"{Mathf.CeilToInt(1f / Mathf.Max(0.001f, toplamHasar / toplam))} siradan zombi gecerse kayip (kit yoksa)");
+            sb.AppendLine($"      toplam can {toplamCan:0} (~{toplamCan / 20f:0} keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %{toplamHasar / toplam * 100f:0.0} " +
+                          $"-> 10 sn basibos kalan zombi ~%{toplamHasar / toplam * 100f * 6f:0} dusurur");
             sb.AppendLine($"      dogum suresi ~{Mathf.CeilToInt((float)toplam / a.grup) * a.aralik:0} sn; mermi kutusu {a.mermiAralik.ToString(C)} sn, miktar x{a.kutuCarpani.ToString(C)} " +
                           $"[{string.Join(", ", Silahlar.Select(w => w.ad + " " + Mathf.Max(1, Mathf.RoundToInt(w.kutu * a.kutuCarpani))))}]; " +
                           $"saglik kiti {a.saglikAralik} sn / %{a.iyilesme * 100f:0}; bomba kutusu {a.bombaAralik} sn");
@@ -356,6 +359,31 @@ public static class DengeKurulum
         sb.AppendLine();
         sb.AppendLine("HARITA: dogum araligi carpani Sehir (SampleScene) x" + SahneDogumCarpani[0].ToString(C) + ", Karantina Sokagi x" + SahneDogumCarpani[1].ToString(C) + " (GameManager.dogumAralikCarpani).");
         sb.AppendLine("Oyun kaybedilince ayni dalga, kaynaklar bastan (baslangic degerleri) ile tekrar oynanir.");
+        sb.AppendLine($"BOSS: canin yarisinda OFKE (kukrer, kosar, yumruk x1.25 hiz / x1.3 hasar, suru cagirir), ceyreginde SON GUC (x1.5 / x1.6, bir daha cagirir; " +
+                      $"ZOR'da 15 sn'de bir yine). ORTA {Zorluk.Al(Zorluk.Seviye.Orta).bossCagri[0]} + {Zorluk.Al(Zorluk.Seviye.Orta).bossCagri[1]} zombi.");
+        sb.AppendLine("YANKI: kayittaki atis isabet ettiyse o hasarin payini vurur, iskaladiysa o da iskalar.");
+        sb.AppendLine();
+        // kolay / zor: yukaridaki her sey ORTA, digerleri bu carpanlarla (Script/Zorluk.cs)
+        sb.AppendLine("ZORLUK (menude Harita Sec ekraninda; carpanlar ORTA'ya gore, Script/Zorluk.cs)");
+        var sv = new[] { Zorluk.Seviye.Kolay, Zorluk.Seviye.Orta, Zorluk.Seviye.Zor };
+        string S(Func<Zorluk.Ayar, string> f) => string.Join("", sv.Select(s => $"{f(Zorluk.Al(s)),12}"));
+        string X(float f) => "x" + f.ToString("0.##", C);
+        sb.AppendLine($"  {"",-34}{S(z => z.ad)}");
+        sb.AppendLine($"  {"siradan zombi sayisi",-34}{S(z => X(z.adet))}");
+        sb.AppendLine($"  {"parazit / dev sayisi",-34}{S(z => X(z.gucluAdet))}");
+        sb.AppendLine($"  {"dogum araligi",-34}{S(z => X(z.dogumAraligi))}");
+        sb.AppendLine($"  {"ayni anda en fazla",-34}{S(z => X(z.azamiCanli))}");
+        sb.AppendLine($"  {"zombi cani / hizi",-34}{S(z => X(z.can) + "/" + X(z.hiz))}");
+        sb.AppendLine($"  {"savunmaya hasar",-34}{S(z => X(z.hasar))}");
+        sb.AppendLine($"  {"mermi kutusu miktar / aralik",-34}{S(z => X(z.kutuMermi) + "/" + X(z.kutuAraligi))}");
+        sb.AppendLine($"  {"can kiti aralik / onarim",-34}{S(z => X(z.kitAraligi) + "/" + X(z.kitOnarimi))}");
+        sb.AppendLine($"  {"bomba kutusu araligi",-34}{S(z => X(z.bombaAraligi))}");
+        sb.AppendLine($"  {"baslangic mermi / bomba",-34}{S(z => X(z.baslangicMermi) + "/" + (BaslangicBomba + z.baslangicBomba))}");
+        sb.AppendLine($"  {"boss cani",-34}{S(z => (Boss.can * z.bossCan).ToString("0", C))}");
+        sb.AppendLine($"  {"bombanin bossa / deve hasari",-34}{S(z => (Boss.bomba * z.bossBomba).ToString("0", C) + "/" + (Zombiler[5].bomba * z.devBomba).ToString("0", C))}");
+        sb.AppendLine($"  {"boss cagrisi (%50 / %25 / 15 sn)",-34}{S(z => z.bossCagri[0] + " / " + z.bossCagri[1] + " / " + (z.bossCagri.Length > 2 ? z.bossCagri[2] : 0))}");
+        sb.AppendLine($"  {"yanki gucu",-34}{S(z => "%" + (z.yanki * 100f).ToString("0", C))}");
+        sb.AppendLine($"  {"dalga gecisi onarimi",-34}{S(z => X(z.onarim))}");
         File.WriteAllText(TabloYolu, sb.ToString(), new UTF8Encoding(false));
         L("tablo yazildi: " + TabloYolu);
     }

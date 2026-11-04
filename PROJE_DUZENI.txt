@@ -135,6 +135,66 @@ LOD / ISIK (02.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 37):
    Lamba isigi 45 m'de soner: SokakLambasi > Isik Mesafesi (0 = hep yanar). Sus isigi: UzakIsik > Mesafe.
    Gece ay golgesi kapali: GeceGunduzSistemi > Gece Golgesi.
 
+SILAH DEGISTIRME (03.11, geri alma: _Yedek_Kod\OKU.txt madde 38):
+   Script\Silahlar\SilahDegistirme.cs: eldeki iner, gorus altinda degisir, yenisi kalkar (BombaAtici.SilahKoku'yu oynatir).
+      Sureler / acilar bileşenin alanlarinda; ates kilidi Ates Esigi. GameManager.SilahiAnindaDegistir = animasyonsuz eski hali.
+
+SEHIR TRAFOSU / TEL CIT / MENU BASLIGI (03.11, geri alma: _Yedek_Kod\OKU.txt madde 39):
+   Editor\Harita\TrafoKurulum.cs: Sehir saldiri noktasi (AttackPoint.prefab) trafo + iki dolap, Oyun > Harita > Sehir trafosunu kur.
+   Karantina tel citleri Ignore Raycast katmaninda: mermi gecer, oyuncu / zombi gecmez (KarantinaEsya.Gecirgen).
+   Script\MenuBasligi.cs + Resources\Menu\*.mat: ana menu basligi (PROTECT THE / ZONE) animasyonu.
+
+ETKILESIM / MENU ALT YAZISI / TELEFON (03.11, geri alma: _Yedek_Kod\OKU.txt madde 40):
+   Script\Etkilesim\: PatlayanVaril (kirmizi varil / gaz tupu patlar), OyuncuItme (esya itme), EtkilesimAyarlari + Etkilesim.Kur.
+   Ayarlar Resources\EtkilesimAyarlari (Oyun > Etkilesim > Ayarlari kur). Sehir telefon kulubeleri SehirTelefonKaldir.cs ile silindi.
+
+KAN / DUYURU (03.11, geri alma: _Yedek_Kod\OKU.txt madde 41):
+   Script\Silahlar\KanEfekti.cs: zombide derili yara (DusmanYuzeyi.SonParca ile ucgen kopyasi), akinti, fiskirma, leke.
+      Zombi modellerinde Read/Write acik OLMALI (kapatilirsa yara duz kareye duser). Oyun > Silah > Kan efektlerini kur.
+   Script\DuyuruKarti.cs: dalga / gorev / boss duyurusu (GeriBildirimHUD.Duyur(etiket, baslik, alt, ek, sure, tehlike)).
+   Giris sonu karti MenuBasligi.Olustur ile (menudeki basligin ortali hali).
+
+YANMA / MENU ARKA PLANI (03.11 aksam, geri alma: _Yedek_Kod\OKU.txt madde 42):
+   Script\Etkilesim\Yanma.cs: zombide yanma (alev + isik + kararma + saniyede hasar). Yanma.Tutustur(dusman, sure, Yanma.Dps(d)).
+   Script\Etkilesim\AtesAlani.cs: varilden sonra yerdeki ates ustune basani tutusturur. PatlayanVaril.Carp: mesafeye gore hasar.
+   Script\MenuArkaPlan.cs: menu arka planini canlandirir; noktalar menu_arkaplan.png'ye gore sabit (resim degisirse guncelle).
+
+ZEMIN / GIRIS YAZILARI / AYARLAR (04.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 43):
+   Script\ZeminOturtma.cs: canlida ayak basina klip penceresi + simdiki zemin; engel tepesi (siper / trafo) zemin sayilmaz.
+   Animasyon\Hulk\Hulk.controller: Walk + Saldiri2'de Foot IK (dev zombi yururken havada kaliyordu). Saldiri'da acma.
+   Script\Giris\GirisArayuzu.cs: gorev karti / konum damgasi / vurgu / atla ipucu hareketleri; metinler GirisPlani.cs'te.
+   Script\SettingsManager.cs: varsayilanlar kaydiricilarin ortasi; AYAR_SURUMU artarsa kayitli degerler bir kez sifirlanir.
+
+ZORLUK / OLDURME YAZISI / SERI / BOSS SURUSU (04.11, geri alma: _Yedek_Kod\OKU.txt madde 44):
+   Script\Zorluk.cs: KOLAY / ORTA / ZOR tablosu (ORTA = Stage dosyalari, digerleri carpan); secim AnaMenu Harita Sec ekraninda.
+   Editor\DengeKurulum.cs: ORTA degerleri (Oyun > Denge > Uygula); tablonun sonunda zorluk karsilastirmasi.
+   Script\GeriBildirimHUD.cs: oldurme yazisi (EtiketGoster, PatlamaOldurmesi) ve seri (SeriArttir); GameManager.SeriBitti -> panel.
+   Script\BossZombi.cs: %50 / %25'te GameManager.SuruCagir. Script\Yanki\YankiProtokolu.cs: Atis.verilen (iska = 0).
+   Script\Rekorlar.cs: rekorlar zorluga gore; RekorSurumu 2 ile eski anahtarlar KOLAY'a tasindi.
+
+SAVUNMADA SUREKLI VURUS / SERIT / BOSS EVRELERI / OYUN SONU PANELI (04.11 aksam, geri alma: _Yedek_Kod\OKU.txt madde 45):
+   Script\Dusman.cs: Hedefte dongusu (olmez, CrossFade ile Saldiri / Saldiri2), serit (ZombiYolu.cs), saldiriHizi (boss ofkesi).
+   Script\BossZombi.cs: %50 / %25 evreleri, periyodik cagri; GameManager.SuruCagir(adet, parazitOlur), SavunmaNoktasiSec.
+   Script\BitisPaneli.cs: oyun sonu karti (GameManager.GameOver / WinGame). Script\HarfSlam.cs: harf harf carpma (vurgu + panel basligi).
+   Script\Silahlar\Pompalı.cs: boyut (Start), gumleme; tepme sayilari prefabda. Zorluk.cs / DengeKurulum.cs: yeni sayilar.
+
+SILAH MODELLERI (04.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 46):
+   Modeller kodla uretiliyor: BlenderKaynak\silah_modeller.py (her silah bir fonksiyon, Unity kok uzayinda metre), silah_lib.py (geometri,
+      prosedurel malzeme, UV, Cycles pisirme, OBJ), silah_uret.py (calistirici: blender -b -P ... -- <cikti> hepsi tam). Degistirmek icin
+      python'daki sayilari oynat, uret, sonra Unity'de Oyun > Silah > Modelleri kur (Blender cikti klasoru + spec.json; spec.json
+      _Yedek_Kod\Arac_04_11_silah\olcum3\). Aglar / dokular / malzeme: Assets\Model\Silahlar\<silah>\.
+   Editor\SilahModelKurulum.cs: OBJ -> dugum-yerel ag, eski aglari kaldirir, namlu / kovan noktalarini tasir, yeni dugumleri (Surgu, HorozSol /
+      HorozSag) pivotta kurar. Editor\NamluAleviVaryant.cs: silaha ozel alev prefablari (Resources\Efektler\NamluAlevi_<ad>).
+   Script\Silahlar\SilahMekanik.cs: surgu / horoz hareketi (SilahTemel Ates / Sarjor kancalari). SilahSalinim.cs: bakis gecikmesi, yurume
+      sallantisi, inis (BombaAtici.Start kamera altina "SilahSalinim" dugumu kuruyor).
+   2. tur (madde 47): keles ve sniper altin isleme + ceviz + tirtik; desenler BlenderKaynak\isleme_desen.py -> desen\*.png (sistem python'u).
+      Luks malzemeler silah_lib.py'de (mal_mavi_celik, mal_altin, mal_ceviz dama=..., mal_isleme, mal_jewel, mal_eloksal). Magnum.cs:
+      "Bosaltma / doldurma" (yildiz cubugu, kovan savrulmasi, tek tek doldurma); kovanlar tamburda degil, ayri dugumlerin "Kovan" cocugu.
+   3. tur (madde 48): magnum nikel + defne + ates mavisi + gul agaci; pompali renk sertlestirme + gul + sam isi + pul tirtikli kusbasi.
+      Yeni malzemeler mal_nikel, mal_ates_mavisi, mal_renk_sertlestirme, mal_sam; mal_isleme taban_turu ("mavi" / "nikel" /
+      "sertlestirme"); mal_ceviz dama_turu="pul" ve serit_guc. Desen ureticileri: panel (keles / sniper), defne_madalyon, defne_serit,
+      gul_panel (isleme_desen.py; ikinci arguman sadece istenen panelleri yazar).
+
 PERFORMANS NOTLARI
 ------------------
 - Olcum (1080p, GPU senkron, bu bilgisayar): Sehir ortalama 4.1 ms / kare (Ultra), Karantina ortalama 4.9 ms, en agir bakis

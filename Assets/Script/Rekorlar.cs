@@ -1,21 +1,54 @@
 using System.Globalization;
 using UnityEngine;
 
-// harita rekorları ve toplamlar (PlayerPrefs): ana menü satırı, harita kartı rozeti, oyun sonu paneli
+// harita rekorları (zorluğa göre ayrı) ve toplamlar (PlayerPrefs): ana menü satırı, harita kartı rozeti, oyun sonu paneli
 public static class Rekorlar
 {
     const string ToplamOldurmeAnahtari = "Toplam_Oldurme";
     const string ToplamZaferAnahtari = "Toplam_Zafer";
+    const string SurumAnahtari = "RekorSurumu";
+    static readonly string[] Neler = { "Dalga", "Sure", "Zafer" };
 
-    static string Anahtar(string harita, string ne) => "Rekor_" + harita + "_" + ne;
+    static string Anahtar(string harita, string ne, Zorluk.Seviye z)
+    {
+        Gecis();
+        return "Rekor_" + harita + "_" + ne + "_" + z;
+    }
+
+    static string Anahtar(string harita, string ne) => Anahtar(harita, ne, Zorluk.Secili);
+
+    // zorluk gelmeden önceki rekorlar eski dengede kırıldı; o denge yeni KOLAY'a yakın (biraz zor), oraya taşınıyor
+    static bool gecildi;
+    static void Gecis()
+    {
+        if (gecildi) return;
+        gecildi = true;
+        if (PlayerPrefs.GetInt(SurumAnahtari, 0) >= 2) return;
+        foreach (string harita in new[] { "KarantinaSokagi", "SampleScene" })
+        {
+            foreach (string ne in Neler)
+            {
+                string eski = "Rekor_" + harita + "_" + ne;
+                if (!PlayerPrefs.HasKey(eski)) continue;
+                string yeni = eski + "_" + Zorluk.Seviye.Kolay;
+                if (!PlayerPrefs.HasKey(yeni)) PlayerPrefs.SetInt(yeni, PlayerPrefs.GetInt(eski));
+                PlayerPrefs.DeleteKey(eski);
+            }
+        }
+        PlayerPrefs.SetInt(SurumAnahtari, 2);
+        PlayerPrefs.Save();
+    }
 
     public static int ToplamOldurme => PlayerPrefs.GetInt(ToplamOldurmeAnahtari);
     public static int ToplamZafer => PlayerPrefs.GetInt(ToplamZaferAnahtari);
     // haritada görülen en ileri dalga
     public static int Dalga(string harita) => PlayerPrefs.GetInt(Anahtar(harita, "Dalga"));
+    public static int Dalga(string harita, Zorluk.Seviye z) => PlayerPrefs.GetInt(Anahtar(harita, "Dalga", z));
     // en iyi zafer süresi (sn, bütün denemelerin toplamı); 0 = henüz yok
     public static int Sure(string harita) => PlayerPrefs.GetInt(Anahtar(harita, "Sure"));
+    public static int Sure(string harita, Zorluk.Seviye z) => PlayerPrefs.GetInt(Anahtar(harita, "Sure", z));
     public static int Zafer(string harita) => PlayerPrefs.GetInt(Anahtar(harita, "Zafer"));
+    public static int Zafer(string harita, Zorluk.Seviye z) => PlayerPrefs.GetInt(Anahtar(harita, "Zafer", z));
 
     public static void Oldurme() => PlayerPrefs.SetInt(ToplamOldurmeAnahtari, ToplamOldurme + 1);
 

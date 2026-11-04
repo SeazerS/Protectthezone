@@ -553,14 +553,14 @@ public class Yanki : MonoBehaviour
         silahKok.SetPositionAndRotation(yer - yon * Vector3.forward * (0.05f * tepme + (sarjor ? 0.12f : 0f)), yon);
     }
 
-    // savaş
+    // savaş: kayıttaki atış ıskaladıysa yankı da ıskalar, isabet ettiyse o hasarın payını vurur
     void Ates(YankiProtokolu.Atis a)
     {
         Vector3 goz = transform.position + Vector3.up * 1.5f;
         Dusman hedef = null;
         float enIyi = Mathf.Cos(32f * Mathf.Deg2Rad);
         Vector3 hedefNokta = Vector3.zero;
-        foreach (var d in Dusman.Hepsi)
+        if (a.verilen > 0f) foreach (var d in Dusman.Hepsi)
         {
             if (d == null || d.OlduMu) continue;
             Vector3 p = d.transform.position + Vector3.up * 1.1f;
@@ -578,9 +578,7 @@ public class Yanki : MonoBehaviour
         Vector3 son;
         if (hedef != null)
         {
-            float mesafe = Vector3.Distance(goz, hedefNokta);
-            float sacma = a.sacma > 1 ? a.sacma * Mathf.Lerp(0.8f, 0.25f, Mathf.InverseLerp(6f, 25f, mesafe)) : 1f;
-            hedef.EnemyHeal(a.hasar * sacma * HasarCarpani());
+            hedef.EnemyHeal(a.verilen * HasarCarpani());
             ToplamIsabet++;
             if (hedef.OlduMu) ToplamOldurme++;
             son = hedefNokta;
@@ -740,7 +738,7 @@ public class Yanki : MonoBehaviour
             halka.positionCount = 40;
             halka.startWidth = halka.endWidth = 0.14f;
             halka.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            float carpan = sahip != null ? sahip.HasarCarpani() / YankiProtokolu.HasarCarpani : 1f;
+            float carpan = sahip != null ? sahip.HasarCarpani() / YankiProtokolu.TemelHasar : 1f;
             foreach (var d in Dusman.Hepsi.ToArray())
             {
                 if (d == null || d.OlduMu) continue;

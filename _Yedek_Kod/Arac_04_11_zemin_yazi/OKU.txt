@@ -1,0 +1,14 @@
+Arac_04_11_zemin_yazi (sadece kopyada calistirildi, ses kapali; gercek projede YOK)
+
+GirisZeminTest.cs  zombi ayak tabani - zemin olcumu: deri agi BakeMesh, ayak kemigine bagli koselerin en alti, alttaki
+                   carpistirici; -gzMod giris (giris sinematigi) / oyun (zombileri savunma noktasina 12 m'den yurutur).
+                   -gzTur hepsi|Pumpkinhulk  -gzYan "t1,t2" (yandan alcak kare)  -gzAna "t1" (giris kamerasi + yazilar)
+                   DIKKAT: -gzFootIK kontrolculeri bellekte degistirir ve Unity cikarken DOSYAYA YAZAR -> kullanma,
+                   varligi dosyadan degistir (varlik_duzelt.py).
+                   Olcum notu: "en alttaki ayak" tek bir sapkin koseye duyarli (dev zombinin sol ayaginda -0.4 m gorunen
+                   deger gorselde yok); olu govdede ayak bir esyanin (jenerator) altina dusunce esyanin tepesini zemin sayar.
+GirisYaziTest.cs   giris yazilarini kare kare ceker (tuval bastan kamerada, sabit RT); -gyAtla sn ile atlama + devir.
+AyarTest.cs        ayar kaydiricilari (deger / aralik / konum %) + VARSAYILAN.
+varlik_duzelt.py   Hulk.controller Foot IK, AttackPoint adi, SampleScene gorev / etiket, OyunMenuKurulumu adlari.
+olcum_*.txt        sonuclar. olcum_giris_eski: ESKI ZeminOturtma ama kontrolcularin hepsinde Foot IK acikken (kirli kopya).
+resim\             once / sonra kareleri ve yazi montajlari.

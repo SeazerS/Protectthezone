@@ -35,8 +35,14 @@ public class Dusman : MonoBehaviour
     public bool SaldiriyorMu => saldiriyor;
 
     [Header("Savunma Noktasina Vurus")]
-    [Tooltip("Normal zombinin tek vurus animasyonu icin Animator trigger'i. Animator'da yoksa animasyonsuz vurur.")]
+    [Tooltip("Normal zombinin vurus animasyonu icin Animator trigger'i (varsa Saldiri / Saldiri2 durumlari dogrudan oynatilir). Yoksa animasyonsuz vurur.")]
     public string vurusTetikleyici = "Vur";
+    [Tooltip("Savunmaya varinca OLMEZ: oldurulene kadar vurus animasyonunu tekrarlayip her seferinde hasar verir. Vuruslar arasi ek bekleme (sn).")]
+    public float vurusArasi = 0.25f;
+    // hızlı vuruş (Zombi_Vurus) ve pençe (Zombie Attack) kliplerinin süresi
+    const float VurusSuresi0 = 1.15f, VurusSuresi1 = 2.45f;
+    // boss öfkelenince vuruş animasyonu bu kadar hızlı
+    [System.NonSerialized] public float saldiriHizi = 1f;
     [Tooltip("Savunma noktasinin govdesine (SavunmaNoktasi.govde) bu kadar yaklasinca vurur - metre, ajan yaricapina ek.")]
     public float vurusMesafesi = 0.45f;
     [Tooltip("Tetikleyiciye girdikten sonra govdeye en fazla bu kadar sure yaklasmaya calisir, sonra oldugu yerden vurur (saniye).")]
@@ -69,6 +75,13 @@ public class Dusman : MonoBehaviour
 
     Vector3 hedefOfset;
     BoxCollider hedefKutusu;
+    public GameObject Hedef => hedef;
+
+    // herkes aynı koridordan gelmesin: her zombi kendi şeridinden (ZombiYolu), takılırsa sıradaki noktaya atlar
+    readonly List<Vector3> serit = new List<Vector3>();
+    int seritIndeksi;
+    bool seritKuruldu;
+    float takilmaBas = -1f;
 
     // sahnedeki zombiler (yankılar hedef ararken her atışta sahneyi taramasın)
     public static readonly List<Dusman> Hepsi = new List<Dusman>();
@@ -122,6 +135,8 @@ public class Dusman : MonoBehaviour
         }
 
         YeniHizSec();
+        // eşit öncelikte hepsi birbirini itiyordu; dev yol vermez
+        dusman.avoidancePriority = bombaHasari > 0f ? 20 : Random.Range(35, 70);
 
         Vector2 daire = Random.insideUnitCircle * hedefRastgeleYaricap;
         hedefOfset = new Vector3(daire.x, 0f, daire.y);
@@ -216,7 +231,35 @@ public class Dusman : MonoBehaviour
             }
         }
 
-        dusman.SetDestination(hedefeGidiyor && savunma != null ? savunma.YuzeyNoktasi(transform.position) : VarisNoktasi());
+        Vector3 varis = hedefeGidiyor && savunma != null ? savunma.YuzeyNoktasi(transform.position) : VarisNoktasi();
+        if (!hedefeGidiyor)
+        {
+            if (!seritKuruldu)
+            {
+                seritKuruldu = true;
+                ZombiYolu.Kur(transform.position, varis, SeritKaymasi(), serit);
+            }
+            if (seritIndeksi < serit.Count)
+            {
+                Vector3 fark = serit[seritIndeksi] - transform.position;
+                fark.y = 0f;
+                bool duruyor = dusman.velocity.sqrMagnitude < 0.04f && !dusman.isStopped;
+                if (duruyor && takilmaBas < 0f) takilmaBas = Time.time;
+                if (!duruyor) takilmaBas = -1f;
+                // vardı ya da 1.5 sn takıldı: sıradaki
+                if (fark.sqrMagnitude < 2.2f * 2.2f || (takilmaBas >= 0f && Time.time - takilmaBas > 1.5f)) { seritIndeksi++; takilmaBas = -1f; }
+                else varis = serit[seritIndeksi];
+            }
+        }
+        dusman.SetDestination(varis);
+    }
+
+    // şeridin yola dik kayması: beşte biri dümdüz gelir, dev az sapar
+    float SeritKaymasi()
+    {
+        if (Random.value < 0.2f) return 0f;
+        float en = bombaHasari > 0f ? 1.2f : 3.5f;
+        return Random.Range(-en, en);
     }
 
     public void DusmanBelirtec(GameObject obj)
@@ -324,7 +367,7 @@ public class Dusman : MonoBehaviour
         StartCoroutine(Hedefte());
     }
 
-    // savunmaya varınca vurmaya başla
+    // savunmaya varınca vurmaya başla; öldürülene kadar vurmaya devam eder (04.11 akşam: eskiden bir vurup ölüyordu)
     IEnumerator Hedefte()
     {
         float bitis = Time.time + azamiYaklasmaSuresi;
@@ -341,16 +384,31 @@ public class Dusman : MonoBehaviour
 
         vuruyor = true;
         Durdur(true);
-        if (animator != null)
+        while (!olduMu)
         {
-            animator.speed = 1f;
-            if (vurusTuru >= 0) animator.SetInteger("VurusTuru", vurusTuru);
-            if (vurusAnimasyonuVar) animator.SetTrigger(vurusTetikleyici);
+            // çığlık atarken (dokunulmaz) vuruş başlamasın
+            while (!olduMu && zararGormezMi) yield return null;
+            if (olduMu) yield break;
+            // her turda vuruş türü yeniden: hep aynı savurmasın
+            int tur = vurusTuru >= 0 ? (Random.value < ikinciVurusOrani ? 1 : 0) : -1;
+            if (animator != null)
+            {
+                animator.speed = saldiriHizi;
+                if (vurusAnimasyonuVar)
+                {
+                    if (tur >= 0) animator.SetInteger("VurusTuru", tur);
+                    // trigger yerine durumu doğrudan başlat: aynı durumdayken de yeniden oynar
+                    animator.CrossFadeInFixedTime(tur == 1 ? "Saldiri2" : "Saldiri", 0.12f, 0, 0f);
+                }
+            }
+            tekVurusBekliyor = true;
+            float bas = Time.time;
+            float yedek = bas + (tur == 1 ? ikinciVurusAni : vurusAni) / saldiriHizi + 0.3f;
+            while (tekVurusBekliyor && !olduMu && Time.time < yedek) yield return null;
+            if (tekVurusBekliyor && !olduMu) Vurus();
+            float sure = (tur == 1 ? VurusSuresi1 : VurusSuresi0) / saldiriHizi + vurusArasi;
+            while (!olduMu && Time.time < bas + sure) yield return null;
         }
-        tekVurusBekliyor = true;
-        float yedek = Time.time + (vurusTuru == 1 ? ikinciVurusAni : vurusAni) + 0.3f;
-        while (tekVurusBekliyor && !olduMu && Time.time < yedek) yield return null;
-        if (tekVurusBekliyor && !olduMu) TekVurus();
     }
 
     bool VurusMesafesinde()
@@ -367,12 +425,12 @@ public class Dusman : MonoBehaviour
         return takilmaSuresi > 0.6f;
     }
 
-    void TekVurus()
+    void Vurus()
     {
         tekVurusBekliyor = false;
         gameManager.AttackHealtBar(dusmanPower);
         if (savunma != null) savunma.Vuruldu(VurusNoktasi(), gameObject);
-        Death(false);
+        Vurdu?.Invoke();
     }
 
     Vector3 VurusNoktasi()
@@ -387,9 +445,16 @@ public class Dusman : MonoBehaviour
         Durdur(true);
         if (animator != null)
         {
-            animator.speed = 1f;
+            animator.speed = saldiriHizi;
             if (!string.IsNullOrEmpty(saldiriBoolu)) animator.SetBool(saldiriBoolu, true);
         }
+    }
+
+    // boss öfkesi: vuruş animasyonu hızlanır
+    public void SaldiriHiziAyarla(float hiz)
+    {
+        saldiriHizi = Mathf.Max(0.1f, hiz);
+        if ((saldiriyor || vuruyor) && animator != null && !olduMu) animator.speed = saldiriHizi;
     }
 
     // vuruş animasyonundaki event
@@ -398,7 +463,7 @@ public class Dusman : MonoBehaviour
         if (olduMu) return;
         if (tekVurusBekliyor)
         {
-            TekVurus();
+            Vurus();
             return;
         }
         if (!saldiriyor) return;

@@ -33,6 +33,8 @@ public class GirisPlani
         public float bas, son;
         public YaziTuru tur;
         public string ust, alt;
+        // görev kartında adın altındaki küçük satır
+        public string aciklama;
     }
 
     public class Aktor
@@ -195,15 +197,17 @@ public class GirisPlani
 
         p.yazilar = new[]
         {
-            new Yazi { bas = 0.9f, son = 4.0f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "JENERATÖR" },
-            new Yazi { bas = 4.8f, son = 7.8f, tur = YaziTuru.Damga, ust = "KARANTİNA SOKAĞI" },
-            new Yazi { bas = 10.2f, son = 11.9f, tur = YaziTuru.Vurgu, ust = "ONLAR DURMUYOR." },
+            new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "JENERATÖRLER", aciklama = "KARANTİNANIN SON ENERJİSİ" },
+            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "KARANTİNA SOKAĞI", alt = "KUZEY KONTROL NOKTASI" },
+            new Yazi { bas = 10.1f, son = 12.3f, tur = YaziTuru.Vurgu, ust = "ONLAR DURMUYOR." },
+            // son çekimde, araba patlarken
+            new Yazi { bas = 16.2f, son = 19.0f, tur = YaziTuru.Vurgu, ust = "GERİ ÇEKİLMEK YOK." },
         };
         return p;
     }
 
     // ------------------------------------------------------------------ ŞEHİR: karartma
-    // fırtına: şimşekler kalabalığı gösterir, lambalar patlayıp söner, dev zombi, elektrik kutusu çöker
+    // fırtına: şimşekler kalabalığı gösterir, lambalar patlayıp söner, dev zombi, trafo çöker
     static GirisPlani Sehir()
     {
         var p = new GirisPlani
@@ -240,7 +244,7 @@ public class GirisPlani
         p.isiklar = new[]
         {
             // kutunun üstünde arızalı floresan: bütün sahne boyunca tekler, kutu patlayınca söner
-            new Isik { tur = IsikTuru.Titrek, konum = new Vector3(-45.8f, 3.8f, -68.6f), renk = new Color(0.72f, 0.86f, 1f), guc = 30f, menzil = 11f, son = 18.4f },
+            new Isik { tur = IsikTuru.Titrek, konum = new Vector3(-45.8f, 3.2f, -68.6f), renk = new Color(0.72f, 0.86f, 1f), guc = 30f, menzil = 11f, son = 18.4f },
         };
 
         p.olaylar = new[]
@@ -261,7 +265,7 @@ public class GirisPlani
         p.cekimler = new[]
         {
             new Cekim { ad = "kutu", bas = 0f, son = 4.4f, k0 = new Vector3(-46.0f, 0.5f, -66.2f), k1 = new Vector3(-47.3f, 1.0f, -65.3f),
-                        b0 = new Vector3(-45.4f, 4.9f, -70.3f), b1 = new Vector3(-45.5f, 4.2f, -70.3f), fov0 = 50f, fov1 = 46f,
+                        b0 = new Vector3(-45.4f, 2.6f, -70.3f), b1 = new Vector3(-45.5f, 2.2f, -70.3f), fov0 = 50f, fov1 = 46f,
                         sarsinti = 0.2f },
             new Cekim { ad = "meydan", bas = 4.4f, son = 8.0f, k0 = new Vector3(-47.5f, 3.4f, -67.8f), k1 = new Vector3(-47.0f, 3.3f, -66.8f),
                         b0 = new Vector3(-37f, 0.8f, -48f), b1 = new Vector3(-37.5f, 0.8f, -48f), fov0 = 44f, fov1 = 40f, sarsinti = 0.18f },
@@ -276,9 +280,11 @@ public class GirisPlani
 
         p.yazilar = new[]
         {
-            new Yazi { bas = 0.9f, son = 4.0f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "ELEKTRİK KUTUSU" },
-            new Yazi { bas = 4.8f, son = 7.8f, tur = YaziTuru.Damga, ust = "ŞEHİR MERKEZİ" },
+            new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "TRAFOLAR", aciklama = "ŞEHRİN SON ENERJİ HATTI" },
+            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "ŞEHİR MERKEZİ", alt = "FIRTINA UYARISI" },
             new Yazi { bas = 8.6f, son = 11.8f, tur = YaziTuru.Vurgu, ust = "IŞIKLAR SÖNÜYOR." },
+            // trafo patlamadan hemen önce söner, ardından karanlık
+            new Yazi { bas = 15.8f, son = 18.3f, tur = YaziTuru.Vurgu, ust = "ŞEHRİN SON IŞIĞI." },
         };
         return p;
     }

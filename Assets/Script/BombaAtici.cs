@@ -56,6 +56,8 @@ public class BombaAtici : MonoBehaviour
 
     GameManager gm;
     Transform kamera, silahKoku, oyuncuKoku;
+    // bütün silahları taşıyan kök (silah değiştirme animasyonu da bunu oynatıyor)
+    public Transform SilahKoku => silahKoku;
     CharacterController oyuncu;
     Collider[] oyuncuCarpistiricilari = new Collider[0];
     BombaKollari kollar;
@@ -97,8 +99,12 @@ public class BombaAtici : MonoBehaviour
             oyuncuCarpistiricilari = oyuncuKoku.GetComponentsInChildren<Collider>(true);
         }
 
+        // kamera -> SilahSalinim (bakış gecikmesi / yürüyüş) -> SilahKoku (bomba ve silah değiştirme hareketi) -> silahlar
+        var salinim = new GameObject("SilahSalinim").transform;
+        salinim.SetParent(kamera, false);
+        salinim.gameObject.AddComponent<SilahSalinim>();
         silahKoku = new GameObject("SilahKoku").transform;
-        silahKoku.SetParent(kamera, false);
+        silahKoku.SetParent(salinim, false);
         foreach (GameObject w in gm.Weapons)
             if (w != null && w.transform.parent == kamera) w.transform.SetParent(silahKoku, true);
 
@@ -156,12 +162,12 @@ public class BombaAtici : MonoBehaviour
 
         if (durum == Durum.Bos)
         {
-            if (Input.GetKeyDown(KeyCode.T) && Time.time >= sonrakiAtis)
+            if (Input.GetKeyDown(KeyCode.T) && Time.time >= sonrakiAtis && !SilahDegistirme.Suruyor)
             {
                 if (Kaynaklar.Al(Kaynaklar.Bomba) > 0) Baslat();
                 else
                 {
-                    // bomba yok: hata sesi (zombilerin AudioManager'ı değil, sahnedeki asıl olan)
+                    // bomba yok: eski uyari sesi (kese sesi istenmedi, 04.11 gece geri alindi; klip kutuphanede duruyor)
                     if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
                 }
             }

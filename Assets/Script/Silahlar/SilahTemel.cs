@@ -5,8 +5,8 @@ using UnityEngine;
 public abstract class SilahTemel : MonoBehaviour
 {
     public static event System.Action<bool, bool> DusmanaIsabet;
-    // hud işaret ve sesi için: hangi silah, kafa mı, öldü mü, dokunulmaz mıydı, uzaklık
-    public static event System.Action<SilahTemel, bool, bool, bool, float> Vuruldu;
+    // hud işareti, sesi, öldürme yazısı ve yankı kaydı için: silah, zombi, kafa mı, öldü mü, dokunulmaz mıydı, uzaklık, verilen hasar
+    public static event System.Action<SilahTemel, Dusman, bool, bool, bool, float, float> Vuruldu;
     // her tetik çekişinde (yankı kaydı dinliyor)
     public static event System.Action<SilahTemel> AtesEdildi;
     public static event System.Action<SilahTemel> SarjorBasladi;
@@ -82,6 +82,7 @@ public abstract class SilahTemel : MonoBehaviour
     float tamponBitis;
 
     NamluEfekti namlu;
+    SilahMekanik mekanik;
     Transform tepmeKoku;
     Vector3 kokKonum;
     Quaternion kokDonus;
@@ -104,6 +105,8 @@ public abstract class SilahTemel : MonoBehaviour
         kokKonum = tepmeKoku.localPosition;
         kokDonus = tepmeKoku.localRotation;
         NamluHazirla();
+        // sürgü / horoz gibi kodla oynayan parçalar (yeni modellerde var)
+        mekanik = GetComponent<SilahMekanik>() ?? gameObject.AddComponent<SilahMekanik>();
 
         atesEdebilirMi = true;
         toplamMermi = Kaynaklar.Al(Kaynaklar.MermiAnahtari(SilahAdı));
@@ -159,7 +162,7 @@ public abstract class SilahTemel : MonoBehaviour
     {
         if (!silahAktif) return;
         bool durdu = GameManager.isGamePaused;
-        bool elMesgul = BombaAtici.Mesgul;
+        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul;
 
         bool tetik = Input.GetKey(KeyCode.Mouse0);
         if (AtesTamponu > 0f)
@@ -286,14 +289,17 @@ public abstract class SilahTemel : MonoBehaviour
     void NamluHazirla()
     {
         if (AtesParticle == null) return;
-        var kalip = Resources.Load<NamluEfekti>("Efektler/NamluAlevi");
+        // silaha özel alev varsa o (NamluAlevi_Keles vb.), yoksa ortak
+        var kalip = Resources.Load<NamluEfekti>("Efektler/NamluAlevi_" + NamluEfektAdi);
+        if (kalip == null) kalip = Resources.Load<NamluEfekti>("Efektler/NamluAlevi");
         if (kalip == null) return;
-        namlu = Instantiate(kalip, AtesParticle.transform);
+        // silah köküne bağlı (eski efekt düğümü eğik ve eşit olmayan ölçekli: pompalıda alev yana fırlıyordu); her atışta namlu ağzına taşınır
+        namlu = Instantiate(kalip, transform);
         namlu.name = "NamluAlevi";
-        namlu.transform.localPosition = Vector3.zero;
-        float olcek = Mathf.Max(0.0001f, Mathf.Abs(AtesParticle.transform.lossyScale.x));
+        float olcek = Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.x));
         float boy = Tepme != null ? Tepme.namluBoyu : 1f;
         namlu.transform.localScale = Vector3.one * (boy / olcek);
+        namlu.transform.position = AtesParticle.transform.position;
         foreach (Transform c in namlu.GetComponentsInChildren<Transform>(true)) c.gameObject.layer = AtesParticle.gameObject.layer;
     }
 
@@ -310,12 +316,16 @@ public abstract class SilahTemel : MonoBehaviour
 
     public abstract void AtesEt();
 
+    // Resources/Efektler/NamluAlevi_<ad>: keleş Keles, diğerleri sınıf adı
+    protected virtual string NamluEfektAdi => GetType().Name == "Ak47" ? "Keles" : GetType().Name == "Pompalı" ? "Pompali" : GetType().Name;
+
     protected void SarjorDegistirBaslat()
     {
         if (kalanMermi < sarjorMermi && toplamMermi > 0 && !SarjorDegisiyor)
         {
             Animatorum.Play("MermiDegistirme", 0, 0f);
             atesEdebilirMi = false;
+            if (mekanik != null) mekanik.SarjorBasladi();
             SarjorBasladi?.Invoke(this);
         }
     }
@@ -427,6 +437,7 @@ public abstract class SilahTemel : MonoBehaviour
             sarjorSesi.Play();
         }
 
+        if (mekanik != null) mekanik.SarjorBitti();
         SarjorDoldurupYazdırma("MermiVar");
     }
 
@@ -434,8 +445,13 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected void AtesBaslat(bool animasyon)
     {
-        if (namlu != null) namlu.Oynat(benimCam.transform.rotation);
+        if (namlu != null)
+        {
+            namlu.transform.position = AtesParticle.transform.position;
+            namlu.Oynat(benimCam.transform.rotation);
+        }
         else AtesParticle.Play();
+        if (mekanik != null) mekanik.Ates(YatmaYonu);
         // ağır silahta bir sonraki atış öncekinin kuyruğunu kesmesin, perde her atışta biraz değişsin
         float perde = SesPerdeSapmasi;
         AudioSource ayri = perde > 0f && silahSesi.clip != null ? SesCalar.Cal2B(silahSesi.clip, silahSesi.volume) : null;
@@ -536,7 +552,9 @@ public abstract class SilahTemel : MonoBehaviour
                 kanDonus = Quaternion.LookRotation(govdeNormali);
                 kanEbeveyni = kemik;
             }
-            EfektHavuzu.Oynat(KanEfekct, kanNoktasi, kanDonus, 0.7f, kanEbeveyni);
+            // gövdede kalan yara + fışkırma; yeni efekt yüklenemezse eski kan
+            if (!KanEfekti.Isabet(dusman, kanNoktasi, kanDonus * Vector3.forward, kemik, yon, power * hasarPayi, vurusPayi < 0.999f))
+                EfektHavuzu.Oynat(KanEfekct, kanNoktasi, kanDonus, 0.7f, kanEbeveyni);
             YuzeySesi.MermiIsabeti(hit, true);
 
             if (dusman != null && !dusman.OlduMu)
@@ -545,11 +563,13 @@ public abstract class SilahTemel : MonoBehaviour
                 bool? kemikKarari = kemik != null && dusman.Tepki != null ? dusman.Tepki.KafaMi(kemik, kanNoktasi) : null;
                 bool kafa = kemikKarari ?? hit.point.y >= hit.collider.bounds.max.y - kafaBolgesi;
                 bool bagisik = dusman.zararGormezMi;
-                dusman.EnemyHeal((kafa ? power * kafaCarpani : power) * hasarPayi);
+                float hasar = (kafa ? power * kafaCarpani : power) * hasarPayi;
+                dusman.EnemyHeal(hasar);
                 bool oldu = dusman.OlduMu;
+                if (oldu) KanEfekti.Olum(dusman, kanNoktasi, yon);
                 AgirKan(kanNoktasi, kanEbeveyni, yon, kafa, oldu, dusman);
                 DusmanaIsabet?.Invoke(kafa, oldu);
-                Vuruldu?.Invoke(this, kafa, oldu, bagisik, hit.distance);
+                Vuruldu?.Invoke(this, dusman, kafa, oldu, bagisik, hit.distance, bagisik ? 0f : hasar);
                 if (vurusPayi < 0.999f) Topla(dusman, yon, kanNoktasi, kafa, oldu, hit.distance);
                 else TepkiUygula(dusman, yon, kanNoktasi, 1, kafa ? 1 : 0, oldu, hit.distance, 1f);
             }
@@ -558,9 +578,18 @@ public abstract class SilahTemel : MonoBehaviour
 
         if (hit.transform.CompareTag("DevrilenObje"))
         {
+            // eşya silahın gücüne göre sarsılır / devrilir
             Rigidbody rb = hit.rigidbody;
-            if (rb != null) rb.AddForce(-hit.normal * 2f, ForceMode.Impulse);
+            if (rb != null && !rb.isKinematic)
+            {
+                // saçmanın her tanesi yarım; hafif eşya biraz da zıplasın
+                float itme = Mathf.Clamp(power * 0.35f, 3f, 20f) * (vurusPayi < 0.999f ? 0.5f : 1f);
+                rb.AddForceAtPosition((yon.normalized + Vector3.up * 0.25f).normalized * itme, hit.point, ForceMode.Impulse);
+            }
         }
+        // kırmızı varil / gaz tüpü vurulunca alev alır
+        PatlayanVaril patlayan = hit.collider.GetComponentInParent<PatlayanVaril>();
+        if (patlayan != null) patlayan.Hasar(power * hasarPayi, hit.point);
 
         SilahEfektleri.IsabetOynat(hit, yuzey, Mermiİzi, Tepme != null ? Tepme.izBoyu : 0.3f);
         YuzeySesi.MermiIsabeti(hit, false);
@@ -571,9 +600,16 @@ public abstract class SilahTemel : MonoBehaviour
     void AgirKan(Vector3 nokta, Transform ebeveyn, Vector3 yon, bool kafa, bool oldu, Dusman d)
     {
         VurusHissi v = Vurus;
-        if (v == null || v.isaretAgirligi < 0.7f || KanEfekct == null) return;
+        if (v == null || v.isaretAgirligi < 0.7f) return;
         if (vurusPayi < 0.999f && Random.value > 0.35f) return;
         float r = d.GovdeSiniri.extents.x;
+        // çıkış yarası, arkadan fışkırma, arkadaki duvara leke
+        if (KanEfekti.Cikis(d, nokta, yon, r))
+        {
+            if (kafa && oldu) KanEfekti.Fiskir(nokta, yon + Vector3.up * 0.4f);
+            return;
+        }
+        if (KanEfekct == null) return;
         EfektHavuzu.Oynat(KanEfekct, nokta + yon * (r * 1.6f), Quaternion.LookRotation(yon), 0.7f, ebeveyn);
         if (kafa && oldu) EfektHavuzu.Oynat(KanEfekct, nokta, Quaternion.LookRotation(yon + Vector3.up * 0.4f), 0.7f, ebeveyn);
     }

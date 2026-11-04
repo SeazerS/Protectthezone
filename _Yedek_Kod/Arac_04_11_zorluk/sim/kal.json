@@ -1,0 +1,20 @@
+{"oyuncular": ["usta", "elit"],
+ "taban": {
+   "dalgalar": {
+     "1": {"adet": [7, 2, 4, 2, 0, 0], "aralik": 4.4, "grup": 1, "sinir": 11, "can": 1.04, "hiz": 1.02, "hasar": 1.04, "mermi": 13, "kutu": 0.95, "saglik": 24, "iyilesme": 0.15, "bomba": 27},
+     "2": {"adet": [6, 5, 6, 4, 0, 0], "aralik": 3.9, "grup": 1, "sinir": 13, "can": 1.12, "hiz": 1.05, "hasar": 1.10, "mermi": 12, "kutu": 1.10, "saglik": 24, "iyilesme": 0.15, "bomba": 25},
+     "3": {"adet": [6, 6, 6, 4, 2, 0], "aralik": 5.4, "grup": 2, "sinir": 15, "can": 1.19, "hiz": 1.08, "hasar": 1.17, "mermi": 11, "kutu": 1.25, "saglik": 22, "iyilesme": 0.17, "bomba": 23},
+     "4": {"adet": [5, 7, 6, 6, 4, 2], "aralik": 4.5, "grup": 2, "sinir": 17, "can": 1.26, "hiz": 1.11, "hasar": 1.25, "mermi": 10, "kutu": 1.40, "saglik": 20, "iyilesme": 0.17, "bomba": 19},
+     "5": {"adet": [4, 6, 6, 6, 4, 2], "aralik": 4.0, "grup": 2, "sinir": 18, "can": 1.32, "hiz": 1.14, "hasar": 1.32, "mermi": 9, "kutu": 1.55, "saglik": 17, "iyilesme": 0.19, "bomba": 15, "boss": true}
+   },
+   "baslangic": {"mermi": [150, 18, 18, 10], "kit": 1, "bomba": 2},
+   "boss": {"can": 4200, "bomba": 600, "cagri": [2, 3]},
+   "zombi": {"Pump": {"bomba": 750}},
+   "yanki": {"kural": "yeni", "carpan": 0.35, "rezonans": 1.5}
+ },
+ "varyantlar": [
+  {"ad": "ORTA_k1", "z": {}},
+  {"ad": "ORTA_k04", "z": {"vurusPayi": 0.4}},
+  {"ad": "ZOR_k1", "z": {"adet": 1.08, "elit": 1.0, "aralik": 0.94, "sinir": 1.05, "can": 1.03, "hiz": 1.04, "hasar": 1.08, "kutuMermi": 0.92, "kutuAralik": 1.08, "kitAralik": 1.1, "kitOran": 0.9, "bombaAralik": 1.12, "basMermi": 0.9, "bossCan": 1.1, "bossBomba": 0.92, "cagri": [3, 4], "yanki": 0.29, "onarim": 0.8}},
+  {"ad": "ZOR_k04", "z": {"vurusPayi": 0.4, "adet": 1.08, "elit": 1.0, "aralik": 0.94, "sinir": 1.05, "can": 1.03, "hiz": 1.04, "hasar": 1.08, "kutuMermi": 0.92, "kutuAralik": 1.08, "kitAralik": 1.1, "kitOran": 0.9, "bombaAralik": 1.12, "basMermi": 0.9, "bossCan": 1.1, "bossBomba": 0.92, "cagri": [3, 4], "yanki": 0.29, "onarim": 0.8}}
+ ]}

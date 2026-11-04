@@ -8,7 +8,8 @@ using UnityEngine.UI;
 public class YankiProtokolu : MonoBehaviour
 {
     public class Kare { public float t; public Vector3 konum; public float yaw, pitch; public int silah; }
-    public class Atis { public float t; public Vector3 yon; public float hasar, menzil; public int sacma, silah; }
+    // verilen: o atışın zombilere gerçekten verdiği hasar (ıskalanan atış 0: yankı da ıskalar)
+    public class Atis { public float t; public Vector3 yon; public float hasar, menzil, verilen; public int sacma, silah, kare; }
     public class Bomba { public float t; public Vector3 konum, hiz; }
 
     public class Kayit
@@ -27,8 +28,10 @@ public class YankiProtokolu : MonoBehaviour
     static Kayit kayipKayit;
     static string kayitSahnesi;
 
-    // yankı atışı oyuncununkinin %35'i (botla denendi: %45'te yankılar oyuncudan fazla öldürüyordu)
-    public const float HasarCarpani = 0.35f;
+    // yankı, isabet eden atışın hasarının bu kadarını vurur: ORTA %35, KOLAY %45, ZOR %29 (Zorluk.cs)
+    public static float HasarCarpani => Zorluk.Simdiki.yanki;
+    // yankı bombası bu güce göre ölçekleniyor
+    public const float TemelHasar = 0.35f;
     // yankının dibinde savaşınca (rezonans) yankı bu kadar güçlü vuruyor
     public const float RezonansMesafesi = 7f, RezonansCarpani = 1.5f;
     const float KayitAraligi = 1f / 15f;
@@ -67,6 +70,7 @@ public class YankiProtokolu : MonoBehaviour
         // başka haritaya geçildiyse eski kayıtların yolları bu haritaya uymaz
         if (kayitSahnesi != sahne) { Sifirla(); kayitSahnesi = sahne; }
         SilahTemel.AtesEdildi += AtesKaydet;
+        SilahTemel.Vuruldu += IsabetKaydet;
         SilahTemel.SarjorBasladi += SarjorKaydet;
         BombaAtici.Atildi += BombaKaydet;
     }
@@ -74,6 +78,7 @@ public class YankiProtokolu : MonoBehaviour
     void OnDestroy()
     {
         SilahTemel.AtesEdildi -= AtesKaydet;
+        SilahTemel.Vuruldu -= IsabetKaydet;
         SilahTemel.SarjorBasladi -= SarjorKaydet;
         BombaAtici.Atildi -= BombaKaydet;
     }
@@ -171,7 +176,16 @@ public class YankiProtokolu : MonoBehaviour
             menzil = Mathf.Max(30f, s.menzil),
             sacma = s is Pompalı p ? p.pelletCount : 1,
             silah = silah,
+            kare = Time.frameCount,
         });
+    }
+
+    // isabet aynı karede, tetikten hemen sonra geliyor (saçmalar ve delip geçen mermi toplanır)
+    void IsabetKaydet(SilahTemel s, Dusman d, bool kafa, bool oldu, bool bagisik, float mesafe, float hasar)
+    {
+        if (simdiki == null || simdiki.atislar.Count == 0) return;
+        Atis son = simdiki.atislar[simdiki.atislar.Count - 1];
+        if (son.kare == Time.frameCount) son.verilen += hasar;
     }
 
     void SarjorKaydet(SilahTemel s)

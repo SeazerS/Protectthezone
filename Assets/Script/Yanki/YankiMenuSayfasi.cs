@@ -17,7 +17,7 @@ public class YankiMenuSayfasi : MonoBehaviour
         "Her dalga kaydedilir: yürüdüğün yol, nişanın, silahın, atışların ve bombaların.",
         "Kayıt sürerken sağ üstte kırmızı KAYIT ışığı yanar.",
         "<color=#6FE3FF>MAVİ KLON</color>  sonraki dalgada o kayıt hologram olarak döner ve aynısını tekrarlar.",
-        "Klon zombileri gerçekten vurur; gücü seninkinin %35'i. Kayıt bitince söner.",
+        "Klon isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar; gücü %35 (KOLAY %45, ZOR %29).",
         "Savunma çubuğu düştükçe klon zayıflar; savunmayı koru ki klonun da güçlü kalsın.",
         "<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  klonun 7 m yakınında savaşırsan klon beyaz parlar,",
         ">aranızda ışık bağı çıkar ve klon %50 daha sert vurur. Sağ üstte REZONANS yazar.",

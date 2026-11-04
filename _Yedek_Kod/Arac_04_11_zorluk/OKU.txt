@@ -1,0 +1,21 @@
+Arac_04_11_zorluk (sadece kopyada calistirildi, ses kapali; gercek projede YOK)
+
+sim\sim4.py        denge simulasyonu (sim3 + bugunku kurallar + tek yanki / rezonans + "yeni" yanki kurali (iskayi da iskalar)
+                   + boss ofkesi / suru cagrisi + zorluk carpanlari). python sim4.py <ayar.json> <oyun sayisi>; 12 islemle paralel.
+                   Oyuncu profilleri zayif / orta / iyi / usta. "usta" kullanicinin gercek kaydina gore secildi: eski dengede Karantina
+                   9:22, ~4 sizinti, hic kaybetmeden (sim usta: eski dengede ilk denemede %100).
+sim\final.json     son degerler (KOLAY / ORTA / ZOR + ESKI karsilastirma); sonuc_final.txt ciktisi (400 oyun).
+sim\k1/tek/d/zor3  ara denemeler (tek tek kaldirac etkisi, zor varyantlari).
+ZorlukTest.cs      Play modu testi: -ztMod oyun (Karantina: 3 zorlukta kaynak / dalga / dogan zombi degerleri, sniper + magnum + bomba ile
+                   oldurme yazisi ve seri, yanki kaydi (isabet / iska) ve oynatmasi, boss %50 / %25 suru cagrisi, oyun sonu panelleri)
+                   ve -ztMod menu (AnaMenu: zorluk secici 4 ekran oraninda cakisma / tasma, rozetler, yanki sayfasi satiri).
+                   DIKKAT: oyun testi PlayerPrefs'e yazar (rekor, zorluk, rekor gecisi) -> once reg export, sonra geri yukle.
+varlik_yamala.py   gercek projede sahne / prefab satir yamalari (baslangic bombasi, boss / dev degerleri, menu metinleri).
+sonuc_oyun.txt     oyun testi (2 HATA test duzeninden: 33 m'deki zombi beton bariyerin arkasinda kaldi, 4 degil 3 kafadan oldurme).
+sonuc_menu.txt     menu testi (0 hata).
+resim\             oldurme yazisi + seri, bomba yazisi, boss ofkesi (cubukta %50 / %25 centikleri), paneller, menu.
+
+AKSAM TURU (madde 45): sim\sim5.py (duvar dongusu + boss evreleri + 'elit' profili; yeni.json son degerler, sonuc_yeni1.txt),
+ZorlukTest2.cs (savunmada vurus, serit dagilimi, pompali, oldurme yazisi / seri vurgusu, boss evreleri, oyun sonu paneli; resim2\),
+ses_uret_04_11.py (bomba_yok, seri_basamak, pompali_gumleme), pompali_yaz.py (prefab tepme blogu), varlik_yamala2.py (boss / dev),
+ses_kutuphanesi_yaz.py (SesKutuphanesi.asset'e klipler). sonuc2.txt test ciktisi.

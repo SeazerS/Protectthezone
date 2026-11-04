@@ -1,0 +1,27 @@
+{"oyuncular": ["zayif", "orta", "iyi", "usta"],
+ "taban": {
+   "dalgalar": {
+     "1": {"adet": [7, 2, 4, 2, 0, 0], "aralik": 4.4, "grup": 1, "sinir": 11, "can": 1.04, "hiz": 1.02, "hasar": 1.04, "mermi": 13, "kutu": 0.95, "saglik": 24, "iyilesme": 0.15, "bomba": 27},
+     "2": {"adet": [6, 5, 6, 4, 0, 0], "aralik": 3.9, "grup": 1, "sinir": 13, "can": 1.12, "hiz": 1.05, "hasar": 1.10, "mermi": 12, "kutu": 1.10, "saglik": 24, "iyilesme": 0.15, "bomba": 25},
+     "3": {"adet": [6, 6, 6, 4, 2, 0], "aralik": 5.4, "grup": 2, "sinir": 15, "can": 1.19, "hiz": 1.08, "hasar": 1.17, "mermi": 11, "kutu": 1.25, "saglik": 22, "iyilesme": 0.17, "bomba": 23},
+     "4": {"adet": [5, 7, 6, 6, 4, 2], "aralik": 4.5, "grup": 2, "sinir": 17, "can": 1.26, "hiz": 1.11, "hasar": 1.25, "mermi": 10, "kutu": 1.40, "saglik": 20, "iyilesme": 0.17, "bomba": 19},
+     "5": {"adet": [4, 6, 6, 6, 4, 2], "aralik": 4.0, "grup": 2, "sinir": 18, "can": 1.32, "hiz": 1.14, "hasar": 1.32, "mermi": 9, "kutu": 1.55, "saglik": 17, "iyilesme": 0.19, "bomba": 15, "boss": true}
+   },
+   "baslangic": {"mermi": [150, 18, 18, 10], "kit": 1, "bomba": 2},
+   "boss": {"can": 4200, "bomba": 600, "cagri": [2, 3]},
+   "zombi": {"Pump": {"bomba": 750}},
+   "yanki": {"kural": "yeni", "carpan": 0.35, "rezonans": 1.5}
+ },
+ "varyantlar": [
+  {"ad": "KOLAY", "z": {"adet": 0.85, "elit": 0.85, "aralik": 1.15, "can": 0.88, "hasar": 0.85, "kutuMermi": 1.2, "kutuAralik": 0.85, "kitAralik": 0.8, "kitOran": 1.2, "bombaAralik": 0.8, "basBomba": 1, "bossCan": 0.8, "bossBomba": 1.3, "devBomba": 1.07, "cagri": [0, 2], "yanki": 0.45, "onarim": 1.25}},
+  {"ad": "ORTA", "z": {}},
+  {"ad": "ZOR", "z": {"adet": 1.08, "elit": 1.0, "aralik": 0.94, "sinir": 1.05, "can": 1.03, "hiz": 1.04, "hasar": 1.08, "kutuMermi": 0.92, "kutuAralik": 1.08, "kitAralik": 1.1, "kitOran": 0.9, "bombaAralik": 1.12, "basMermi": 0.9, "bossCan": 1.1, "bossBomba": 0.92, "cagri": [3, 4], "yanki": 0.29, "onarim": 0.8}, "oyuncular": ["orta", "iyi", "usta"]},
+  {"ad": "ESKI", "taban": {"dalgalar": {
+     "1": {"adet": [6, 0, 4, 2, 0, 0], "aralik": 5.0, "grup": 1, "sinir": 10, "can": 1.00, "hiz": 1.00, "hasar": 1.00, "mermi": 12, "kutu": 1.00, "saglik": 22, "iyilesme": 0.15, "bomba": 24},
+     "2": {"adet": [5, 5, 5, 3, 0, 0], "aralik": 4.4, "grup": 1, "sinir": 12, "can": 1.08, "hiz": 1.03, "hasar": 1.08, "mermi": 11, "kutu": 1.15, "saglik": 22, "iyilesme": 0.15, "bomba": 22},
+     "3": {"adet": [5, 6, 5, 4, 2, 0], "aralik": 6.0, "grup": 2, "sinir": 14, "can": 1.15, "hiz": 1.06, "hasar": 1.15, "mermi": 10, "kutu": 1.30, "saglik": 20, "iyilesme": 0.18, "bomba": 20},
+     "4": {"adet": [5, 6, 6, 5, 4, 2], "aralik": 4.8, "grup": 2, "sinir": 16, "can": 1.22, "hiz": 1.09, "hasar": 1.22, "mermi": 9, "kutu": 1.45, "saglik": 18, "iyilesme": 0.18, "bomba": 16},
+     "5": {"adet": [4, 6, 6, 6, 4, 2], "aralik": 4.2, "grup": 2, "sinir": 18, "can": 1.30, "hiz": 1.12, "hasar": 1.30, "mermi": 8, "kutu": 1.60, "saglik": 14, "iyilesme": 0.20, "bomba": 12, "boss": true}},
+     "baslangic": {"mermi": [150, 18, 18, 10], "kit": 1, "bomba": 3}, "boss": {"can": 3000, "bomba": 1000, "cagri": []}, "zombi": {"Pump": {"bomba": 800}},
+     "yanki": {"kural": "eski", "carpan": 0.35, "rezonans": 1.5}}, "z": {}}
+ ]}

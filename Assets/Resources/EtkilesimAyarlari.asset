@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6114442c9ca049242aae52aae922184e, type: 3}
+  m_Name: EtkilesimAyarlari
+  m_EditorClassIdentifier: 
+  alev: {fileID: 8405718520994514519, guid: 131ac1ea600edb64ea69a88ea4fbef42, type: 3}
+  zeminAtesi: {fileID: 6653733872611161321, guid: 3d7f8f48dfbc3e448aced5ab5adcaef1, type: 3}
+  alevAlma: {fileID: 8300000, guid: 7fe230c00a7c7b24c8e73c150d60165b, type: 3}
+  tislama: {fileID: 8300000, guid: 1ebc2df0448828a4a8401b669833f2d8, type: 3}
+  atesSesi: {fileID: 8300000, guid: 03c4064d3909cc3409aeddedef9bbf22, type: 3}
+  zeminAtesiSuresi: 7
+  varilCani: 50
+  varilYaricapi: 4.5
+  varilFitili: 1.6
+  varilBossCarpani: 0.6
+  tupCani: 35
+  tupYaricapi: 3.6
+  tupFitili: 0.9
+  tupBossCarpani: 0.4

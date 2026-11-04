@@ -206,9 +206,9 @@ public static class OyunMenuKurulumu
         var sn = kok.GetComponentInChildren<SavunmaNoktasi>(true);
         if (sn != null)
         {
-            sn.ad = "ELEKTRİK KUTUSU";
+            sn.ad = "TRAFO";
             PrefabUtility.SaveAsPrefabAsset(kok, yol);
-            L("AttackPoint.prefab: ad = ELEKTRIK KUTUSU");
+            L("AttackPoint.prefab: ad = TRAFO");
         }
         PrefabUtility.UnloadPrefabContents(kok);
     }
@@ -216,7 +216,7 @@ public static class OyunMenuKurulumu
     static void SampleSceneDuzenle(SavunmaGorselleri gorsel)
     {
         var sahne = EditorSceneManager.OpenScene(SampleScene, OpenSceneMode.Single);
-        OyunUiDuzenle(gorsel, "ELEKTRİK KUTULARINI KORU", "ELEKTRİK KUTULARI");
+        OyunUiDuzenle(gorsel, "TRAFOLARI KORU", "TRAFOLAR");
         EditorSceneManager.MarkSceneDirty(sahne);
         EditorSceneManager.SaveScene(sahne);
     }
@@ -447,7 +447,7 @@ public static class OyunMenuKurulumu
         var harita = OrtaPanel(kok, "HaritaPanel", "HARİTA SEÇ", font, new Vector2(1240f, 700f));
         HaritaKarti(harita, "Karantina", "KARANTİNA SOKAĞI", "Terk edilmiş cadde, kuzeyden gelen sürü.\nKontrol noktasındaki iki jeneratörü koru.",
             MenuKlasor + "/harita_karantina.png", new Vector2(-300f, -10f), font, menu, "KarantinaSokagi");
-        HaritaKarti(harita, "Sehir", "ŞEHİR MERKEZİ", "İlk şehir haritası.\nİki elektrik kutusunu koru.",
+        HaritaKarti(harita, "Sehir", "ŞEHİR MERKEZİ", "İlk şehir haritası.\nİki trafoyu koru.",
             MenuKlasor + "/harita_sehir.png", new Vector2(300f, -10f), font, menu, "SampleScene");
         Dugme(harita, "Geri", "GERİ", font, false, new Vector2(0f, -300f), new Vector2(300f, 58f), menu.Geri, true);
         menu.haritaPanel = harita.gameObject;
@@ -488,7 +488,7 @@ public static class OyunMenuKurulumu
         gorevBaslik.characterSpacing = 10f;
         var maddeler = new[]
         {
-            "Zombiler savunma noktalarına (jeneratör, elektrik kutusu) saldırır.",
+            "Zombiler savunma noktalarına (jeneratör, trafo) saldırır.",
             "Savunma çubuğu sıfırlanırsa kaybedersin. Can kitiyle (Y) onarabilirsin.",
             "5 dalgayı temizle. Son dalgada boss gelir.",
             "Dalga aralarında mermi, can kiti ve bomba kutularını topla.",

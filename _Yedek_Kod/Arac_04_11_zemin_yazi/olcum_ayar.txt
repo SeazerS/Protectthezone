@@ -1,0 +1,15 @@
+﻿once: AyarSurumu=2 GenelSes=0,5 Muzik=0,5 Efekt=0,5 Fare=1 Durbun=0,85 TamEkran=1 Kalite=5
+acilistan sonra: AyarSurumu=2 GenelSes=0,5 Muzik=0,5 Efekt=0,5 Fare=1 Durbun=0,85 TamEkran=1 Kalite=5
+  acilis masterSlider: deger 0,500 aralik 0,00-1,00 konum %50
+  acilis musicSlider: deger 0,500 aralik 0,00-1,00 konum %50
+  acilis sfxSlider: deger 0,500 aralik 0,00-1,00 konum %50
+  acilis sensitivitySlider: deger 1,000 aralik 0,20-1,80 konum %50
+  acilis durbunSlider: deger 0,850 aralik 0,30-1,40 konum %50
+  acilis statik: fare 1,000 durbun 0,850
+VARSAYILAN'dan sonra: AyarSurumu=2 GenelSes=0,5 Muzik=0,5 Efekt=0,5 Fare=1 Durbun=0,85 TamEkran=1 Kalite=5
+  varsayilan masterSlider: deger 0,500 aralik 0,00-1,00 konum %50
+  varsayilan musicSlider: deger 0,500 aralik 0,00-1,00 konum %50
+  varsayilan sfxSlider: deger 0,500 aralik 0,00-1,00 konum %50
+  varsayilan sensitivitySlider: deger 1,000 aralik 0,20-1,80 konum %50
+  varsayilan durbunSlider: deger 0,850 aralik 0,30-1,40 konum %50
+  varsayilan statik: fare 1,000 durbun 0,850

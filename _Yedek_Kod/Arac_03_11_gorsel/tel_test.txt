@@ -1,0 +1,17 @@
+[k10 t0,3] basladi oyuncu True radius 0,50
+[k211 t7,0] Cit_KontrolBati: katman 2 (Ignore Raycast)
+[k211 t7,0] Cit_KontrolDogu: katman 2 (Ignore Raycast)
+[k211 t7,0] Cit_AraDogu_Guney: katman 2 (Ignore Raycast)
+[k211 t7,0] Sinir_AraDogu_Guney: katman 2 (Ignore Raycast)
+[k213 t7,1]   KontrolDogu: zombi Girlscout T Masuyama(Clone) konum (8.30, 0.17, -37.50) carpistirici 1 CharacterController (8.30, 1.22, -37.50)
+[k213 t7,1]   tani: carpistirici kendi isini True 6,3, katman 0, aktif True, tum isabetler: Cit_KontrolDogu@3,3(k2) Girlscout T Masuyama(Clone)@6,3(k0) Cephe_YuzeyKolayi@21,7(k0)
+[k213 t7,1] KontrolDogu: tum katmanlar ilk -> Cit_KontrolDogu (katman 2); silah isini -> Girlscout T Masuyama(Clone) [ZOMBI]; Ak47 atisi zombi cani 100000 -> 99980 VURULDU
+[k213 t7,1]   KontrolBati: zombi Girlscout T Masuyama(Clone) konum (-7.00, 0.23, -37.50) carpistirici 1 CharacterController (-7.00, 1.28, -37.50)
+[k213 t7,1]   tani: carpistirici kendi isini True 7,3, katman 0, aktif True, tum isabetler: Cit_KontrolBati@4,4(k2) Girlscout T Masuyama(Clone)@7,3(k0) utility_box_01@32,8(k0) Kaldirim_BatiGuney@34,2(k0)
+[k213 t7,1] KontrolBati: tum katmanlar ilk -> Cit_KontrolBati (katman 2); silah isini -> Girlscout T Masuyama(Clone) [ZOMBI]; Ak47 atisi zombi cani 100000 -> 99980 VURULDU
+[k213 t7,1]   AraDogu: zombi Girlscout T Masuyama(Clone) konum (48.50, 0.08, 37.00) carpistirici 1 CharacterController (48.50, 1.13, 37.00)
+[k213 t7,1]   tani: carpistirici kendi isini True 6,3, katman 0, aktif True, tum isabetler: Cit_AraDogu_Guney@2,9(k2) Sinir_AraDogu_Guney@3,1(k2) Girlscout T Masuyama(Clone)@6,3(k0) B24_AvluUzak_Fabrika_Kutle_OnB@20,7(k0) B24_AvluUzak_Fabrika_Kutle_B@21,3(k0)
+[k213 t7,1] AraDogu: tum katmanlar ilk -> Cit_AraDogu_Guney (katman 2); silah isini -> Girlscout T Masuyama(Clone) [ZOMBI]; Ak47 atisi zombi cani 100000 -> 99980 VURULDU
+[k213 t7,1] oyuncu KontrolDogu citine yurudu: z -41,18 (cit z -40.6)
+[k213 t7,1] oyuncu AraDogu citine yurudu: x 44,42 (cit x 45)
+[k213 t7,1] BITTI hata 0

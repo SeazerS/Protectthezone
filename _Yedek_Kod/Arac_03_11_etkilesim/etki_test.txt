@@ -1,0 +1,34 @@
+[k10 t0,3] basladi oyuncu True radius 0,50
+[k30 t1,0] patlayan: varil 17, tup 17; oyuncuda itme True; silah Ak47 guc 20
+[k30 t1,0] itilecek Barrel_02 30 kg (-51.05, 0.33, 3.52) egim 0; vurulacak cardboard_box_01 4 kg (-34.18, 0.44, -40.95)
+[k35 t1,1]   itme k5: yol 0,00 hiz 0,00 egim 0 oyuncu-varil 0,94
+[k40 t1,3]   itme k10: yol 0,04 hiz 1,47 egim 3 oyuncu-varil 0,81
+[k45 t1,5]   itme k15: yol 0,20 hiz 0,71 egim 20 oyuncu-varil 0,78
+[k50 t1,6]   itme k20: yol 0,59 hiz 4,11 egim 9 oyuncu-varil 0,80
+[k55 t1,8]   itme k25: yol 1,04 hiz 1,58 egim 11 oyuncu-varil 0,71
+[k60 t2,0]   itme k30: yol 1,12 hiz 1,31 egim 35 oyuncu-varil 0,74
+[k65 t2,1]   itme k35: yol 1,23 hiz 1,53 egim 59 oyuncu-varil 0,91
+[k70 t2,3]   itme k40: yol 1,41 hiz 0,83 egim 90 oyuncu-varil 1,27
+[k75 t2,5]   itme k45: yol 1,39 hiz 0,16 egim 90 oyuncu-varil 1,86
+[k80 t2,6]   itme k50: yol 1,39 hiz 0,02 egim 90 oyuncu-varil 1,86
+[k85 t2,8]   itme k55: yol 1,39 hiz 0,00 egim 90 oyuncu-varil 1,86
+[k90 t3,0]   itme k60: yol 1,39 hiz 0,00 egim 90 oyuncu-varil 1,86
+[k105 t3,5] ITME: Barrel_02 1,39 m gitti, dik kaldi False
+[k105 t3,5]   mermi isini ilk isabet: cardboard_box_01
+[k106 t3,5]   karton k76: hiz 0,96 acisal 2,00 uyuyor False kinematik False surtunme 0
+[k107 t3,5]   karton k77: hiz 0,80 acisal 1,95 uyuyor False kinematik False surtunme 0
+[k108 t3,6]   karton k78: hiz 0,55 acisal 1,46 uyuyor False kinematik False surtunme 0
+[k109 t3,6]   karton k79: hiz 0,32 acisal 0,96 uyuyor False kinematik False surtunme 0
+[k110 t3,6]   karton k80: hiz 0,22 acisal 0,65 uyuyor False kinematik False surtunme 0
+[k111 t3,7]   karton k81: hiz 0,03 acisal 0,08 uyuyor False kinematik False surtunme 0
+[k112 t3,7]   karton k82: hiz 0,17 acisal 0,49 uyuyor False kinematik False surtunme 0
+[k135 t4,5] MERMI: cardboard_box_01 0,03 m gitti / dondu 1 derece
+[k511 t17,0] varil Barrel_01 (-42.81, 0.77, -43.77), es tup propane_tank, zombi 3: Girlscout 1,8 m bomba 0, copzombie_l_actisdato(Clone) 2,3 m bomba 0, Girlscout 3,5 m bomba 0
+[k516 t17,2]   atis 1: varil cani 30 yaniyor False
+[k519 t17,3]   atis 2: varil cani 10 yaniyor False
+[k522 t17,4]   atis 3: varil cani -10 yaniyor True
+[k672 t22,4] PATLAMA: varil patladi True, zincir tup patladi True
+[k672 t22,4]   zombiler: Girlscout OLDU, copzombie_l_actisdato(Clone) OLDU, Girlscout OLDU
+[k672 t22,4]   kalan patlayan 34
+[k922 t30,7]   sonra: varil nesnesi silindi True, yanik izi True
+[k922 t30,7] BITTI hata 0
