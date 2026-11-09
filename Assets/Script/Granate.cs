@@ -151,7 +151,12 @@ public class Granate : MonoBehaviour
                 // boss ve dev tek bombada ölmüyor, hasar alıyor
                 if (enemy.bombaHasari > 0f) enemy.EnemyHeal(enemy.bombaHasari);
                 else enemy.Death();
-                if (sagdi && enemy.OlduMu) olen++;
+                if (sagdi && enemy.OlduMu)
+                {
+                    olen++;
+                    // dibindekinin uzuvları savrulur
+                    Parcalanma.Patlama(enemy, explosionPos, range);
+                }
             }
 
             Rigidbody rb = collider.attachedRigidbody;

@@ -24,7 +24,8 @@ public class AtesAlani : MonoBehaviour
         if (Time.time < sonraki) return;
         sonraki = Time.time + 0.3f;
         Vector3 o = transform.position;
-        int n = Physics.OverlapSphereNonAlloc(o + Vector3.up * 0.6f, yaricap + 0.4f, tampon, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        // uzuv isabet kutuları sayılmasın: bir zombi bir kez tutuşsun
+        int n = Physics.OverlapSphereNonAlloc(o + Vector3.up * 0.6f, yaricap + 0.4f, tampon, ~(1 << Parcalanma.IsabetKatmani), QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
         {
             var d = tampon[i].GetComponentInParent<Dusman>();

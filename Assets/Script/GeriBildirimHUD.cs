@@ -19,6 +19,9 @@ public class GeriBildirimHUD : MonoBehaviour
     [Range(0f, 1f)] public float oldurmeSesi = 0.5f;
 
     Image hasarFlasi;
+    // yankı doğunca / rezonansa girince kenarlardan mavi nabız
+    Image yankiFlasi;
+    float yankiFlasAlfa;
     TextMeshProUGUI duyuru;
 
     public Color bagisikRengi = new Color(0.6f, 0.6f, 0.6f);
@@ -64,7 +67,8 @@ public class GeriBildirimHUD : MonoBehaviour
     TextMeshProUGUI vurguSayi;
     CanvasGroup vurguGrup;
     float vurguBas = -10f, vurguGenislik;
-    const float VurguOmru = 1.25f;
+    // seri vurgusu kısa, yankı rezonans yazısı biraz daha uzun kalıyor
+    float vurguOmru = 1.25f;
 
     static GeriBildirimHUD etkin;
 
@@ -104,10 +108,18 @@ public class GeriBildirimHUD : MonoBehaviour
         hasarFlasi.sprite = VinyetSprite();
         hasarFlasi.raycastTarget = false;
         hasarFlasi.color = Color.clear;
+        RectTransform yf = YeniObje("YankiFlasi", kok);
+        TamEkran(yf);
+        yankiFlasi = yf.gameObject.AddComponent<Image>();
+        yankiFlasi.sprite = VinyetSprite();
+        yankiFlasi.raycastTarget = false;
+        yankiFlasi.color = Color.clear;
 
         SavunmaIsaretleri.Kur(kok, font);
         // mermi, kit ve bomba kutularının işaretleri (iki haritada da)
         KutuIsaretleri.Kur(kok, font);
+        // vurulan zombinin üstünde hasar sayısı ve can çubuğu
+        HasarSayilari.Kur(kok, font, kokCanvas);
 
         RectTransform zrt = YeniObje("DuyuruZemin", ustKatman);
         zrt.anchorMin = zrt.anchorMax = new Vector2(0.5f, 1f);
@@ -139,6 +151,8 @@ public class GeriBildirimHUD : MonoBehaviour
         EtiketleriKur(ustKatman, font);
         SeriKur(ustKatman, font);
         VurguKur(ustKatman, font);
+        IpucuKur(ustKatman, font);
+        AltyaziKur(ustKatman, font);
         // en üstte: nişangahın ve dürbünün altında kalmasın
         IsaretKur(ustKatman);
     }
@@ -230,7 +244,8 @@ public class GeriBildirimHUD : MonoBehaviour
         vurguSlam.gecikme = 0.022f;
         vurguSlam.inis = 0.15f;
 
-        vurguSayi = YeniYazi("Sayi", vurguKok, font, 28f, new Vector2(0f, -36f), new Vector2(400f, 36f));
+        vurguSayi = YeniYazi("Sayi", vurguKok, font, 28f, new Vector2(0f, -36f), new Vector2(1100f, 36f));
+        vurguSayi.enableWordWrapping = false;
         vurguSayi.characterSpacing = 8f;
         vurguSayi.color = Metin;
         vurguSayi.outlineWidth = 0.2f;
@@ -563,10 +578,13 @@ public class GeriBildirimHUD : MonoBehaviour
         else if (karedeOlen > 3) metin += "   ×" + karedeOlen;
         if (mesafe >= 60f) metin = "<size=70%>UZAK ATIŞ</size>   " + metin;
         Color renk = karedeOlen >= 2 ? oldurmeRengi : kafa ? kafaIsabetRengi : Metin;
-        Bounds b = d.GovdeSiniri;
-        EtiketGoster(new Vector3(b.center.x, b.max.y, b.center.z), metin, renk);
-        if (kafa) HalkaGoster(new Vector3(b.center.x, b.max.y - 0.12f, b.center.z));
+        Vector3 tepe = d.KafaUstu;
+        EtiketGoster(tepe, metin, renk);
+        if (kafa) HalkaGoster(tepe - Vector3.up * 0.3f);
         SeriArttir(1);
+        // spiker: arada uzak atış / kafadan
+        if (mesafe >= 60f) Seslendirme.Soyle("uzak_atis", Seslendirme.Dusuk, 0f, 12f);
+        else if (kafa && Random.value < 0.35f) Seslendirme.Soyle("kafadan", Seslendirme.Dusuk, 0f, 9f);
     }
 
     // bomba / varil: patlamanın yerinde tek yazı, seriye hepsi sayılır
@@ -683,8 +701,157 @@ public class GeriBildirimHUD : MonoBehaviour
         }
     }
 
+    // alt yazı: telsizden konuşan komutanın sözleri (ipucu şeridinin üstünde)
+    RectTransform altyaziKok;
+    CanvasGroup altyaziGrup;
+    TextMeshProUGUI altyaziYazi;
+    float altyaziBas = -10f, altyaziSure;
+
+    void AltyaziKur(RectTransform ust, TMP_FontAsset font)
+    {
+        altyaziKok = YeniObje("Altyazi", ust);
+        altyaziKok.anchorMin = altyaziKok.anchorMax = new Vector2(0.5f, 0f);
+        altyaziKok.pivot = new Vector2(0.5f, 0f);
+        altyaziKok.anchoredPosition = new Vector2(0f, 186f);
+        altyaziKok.sizeDelta = new Vector2(1400f, 44f);
+        altyaziGrup = altyaziKok.gameObject.AddComponent<CanvasGroup>();
+        altyaziGrup.alpha = 0f;
+        altyaziGrup.blocksRaycasts = false;
+        altyaziGrup.interactable = false;
+        Image z = altyaziKok.gameObject.AddComponent<Image>();
+        z.sprite = SeritSprite();
+        z.color = new Color(0f, 0f, 0f, 0.5f);
+        z.raycastTarget = false;
+        altyaziYazi = YeniYazi("Yazi", altyaziKok, font, 22f, Vector2.zero, new Vector2(1400f, 44f));
+        altyaziYazi.enableWordWrapping = false;
+        altyaziYazi.characterSpacing = 2f;
+        altyaziYazi.color = Metin;
+        altyaziYazi.outlineWidth = 0.2f;
+        altyaziYazi.outlineColor = new Color32(0, 0, 0, 210);
+    }
+
+    public void Altyazi(string metin, float sure)
+    {
+        if (altyaziYazi == null) return;
+        altyaziYazi.text = "<color=#6FE3FF><b>KOMUTA</b></color>    " + metin;
+        altyaziYazi.ForceMeshUpdate();
+        altyaziKok.sizeDelta = new Vector2(Mathf.Clamp(altyaziYazi.preferredWidth + 120f, 500f, 1700f), 44f);
+        altyaziBas = Time.unscaledTime;
+        altyaziSure = sure;
+    }
+
+    void AltyaziGuncelle()
+    {
+        if (altyaziGrup == null) return;
+        float t = Time.unscaledTime - altyaziBas;
+        if (t >= altyaziSure || GameManager.isGamePaused) { altyaziGrup.alpha = 0f; return; }
+        altyaziGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.2f), Mathf.Clamp01((altyaziSure - t) / 0.4f));
+    }
+
+    // alt ortada kısa ipucu (tuş + açıklama): her biri ilk birkaç oyunda, oturumda bir kez
+    RectTransform ipucuKok;
+    CanvasGroup ipucuGrup;
+    TextMeshProUGUI ipucuYazi;
+    float ipucuBas = -10f, ipucuSure;
+    static readonly System.Collections.Generic.HashSet<string> gosterilenIpuclari = new System.Collections.Generic.HashSet<string>();
+
+    void IpucuKur(RectTransform ust, TMP_FontAsset font)
+    {
+        ipucuKok = YeniObje("Ipucu", ust);
+        ipucuKok.anchorMin = ipucuKok.anchorMax = new Vector2(0.5f, 0f);
+        ipucuKok.pivot = new Vector2(0.5f, 0f);
+        ipucuKok.anchoredPosition = new Vector2(0f, 128f);
+        ipucuKok.sizeDelta = new Vector2(1100f, 46f);
+        ipucuGrup = ipucuKok.gameObject.AddComponent<CanvasGroup>();
+        ipucuGrup.alpha = 0f;
+        ipucuGrup.blocksRaycasts = false;
+        ipucuGrup.interactable = false;
+        Image z = ipucuKok.gameObject.AddComponent<Image>();
+        z.sprite = SeritSprite();
+        z.color = new Color(0f, 0f, 0f, 0.62f);
+        z.raycastTarget = false;
+        ipucuYazi = YeniYazi("Yazi", ipucuKok, font, 21f, Vector2.zero, new Vector2(1100f, 46f));
+        ipucuYazi.enableWordWrapping = false;
+        ipucuYazi.characterSpacing = 3f;
+        ipucuYazi.color = Metin;
+        ipucuYazi.outlineWidth = 0.18f;
+        ipucuYazi.outlineColor = new Color32(0, 0, 0, 200);
+    }
+
+    // anahtar: PlayerPrefs sayacı ("Ipucu_" + anahtar), azami: kaç oyunda gösterilsin
+    public static void IpucuGoster(string anahtar, string tus, string metin, int azami, float sure = 5f)
+    {
+        if (etkin == null || etkin.ipucuYazi == null || gosterilenIpuclari.Contains(anahtar)) return;
+        string k = "Ipucu_" + anahtar;
+        int n = PlayerPrefs.GetInt(k, 0);
+        if (n >= azami) return;
+        gosterilenIpuclari.Add(anahtar);
+        PlayerPrefs.SetInt(k, n + 1);
+        etkin.ipucuYazi.text = (string.IsNullOrEmpty(tus) ? "" : "<color=#FFAF1F><b>" + tus + "</b></color>    ") + metin;
+        etkin.ipucuYazi.ForceMeshUpdate();
+        etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
+        etkin.ipucuBas = Time.unscaledTime;
+        etkin.ipucuSure = sure;
+    }
+
+    // sayaçsız kısa bildirim (ekran görüntüsü vb.)
+    public static void Bildir(string tus, string metin, float sure = 2.5f)
+    {
+        if (etkin == null || etkin.ipucuYazi == null) return;
+        etkin.ipucuYazi.text = "<color=#FFAF1F><b>" + tus + "</b></color>    " + metin;
+        etkin.ipucuYazi.ForceMeshUpdate();
+        etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
+        etkin.ipucuBas = Time.unscaledTime;
+        etkin.ipucuSure = sure;
+    }
+
+    void IpucuGuncelle()
+    {
+        if (ipucuGrup == null) return;
+        float t = Time.unscaledTime - ipucuBas;
+        if (t >= ipucuSure || GameManager.isGamePaused)
+        {
+            ipucuGrup.alpha = 0f;
+            // duraklatmada süre işlemesin
+            if (GameManager.isGamePaused && t < ipucuSure) ipucuBas += Time.unscaledDeltaTime;
+            return;
+        }
+        ipucuGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.25f), Mathf.Clamp01((ipucuSure - t) / 0.5f));
+        ipucuKok.anchoredPosition = new Vector2(0f, 128f - 12f * (1f - Mathf.Clamp01(t / 0.25f)));
+    }
+
+    // yankı protokolü: mavi kenar nabzı, zombinin üstünde YANKI yazısı, ortada REZONANS vurgusu
+    public void YankiFlas(float guc = 1f) => yankiFlasAlfa = Mathf.Max(yankiFlasAlfa, guc);
+
+    public void YankiEtiket(Vector3 dunya, string metin, Color renk) => EtiketGoster(dunya, metin, renk);
+
+    public void YankiVurgu(string ad, string alt)
+    {
+        if (vurguSlam == null) return;
+        VurguRenk(new Color32(214, 248, 255, 255), new Color32(60, 190, 255, 255), new Color(0.44f, 0.89f, 1f));
+        vurguOmru = 2.2f;
+        vurguBas = Time.unscaledTime;
+        vurguSlam.Oynat(ad);
+        vurguSayi.text = alt;
+        vurguGrup.alpha = 1f;
+        TextMeshProUGUI y = vurguSlam.GetComponent<TextMeshProUGUI>();
+        y.ForceMeshUpdate();
+        vurguGenislik = y.preferredWidth;
+        VurguGuncelle();
+    }
+
+    void VurguRenk(Color32 ust, Color32 alt, Color serit)
+    {
+        vurguSlam.ust = ust;
+        vurguSlam.alt = alt;
+        vurguSol.GetComponent<Image>().color = serit;
+        vurguSag.GetComponent<Image>().color = serit;
+    }
+
     void VurguGoster(string ad, int sayi, int basamak)
     {
+        VurguRenk(new Color32(255, 228, 150, 255), new Color32(255, 150, 40, 255), kafaIsabetRengi);
+        vurguOmru = 1.25f;
         vurguBas = Time.unscaledTime;
         vurguSlam.Oynat(ad);
         vurguSayi.text = "×" + sayi;
@@ -705,13 +872,13 @@ public class GeriBildirimHUD : MonoBehaviour
     {
         if (vurguGrup == null || vurguBas < 0f) return;
         float t = Time.unscaledTime - vurguBas;
-        if (t >= VurguOmru || GameManager.isGamePaused)
+        if (t >= vurguOmru || GameManager.isGamePaused)
         {
             vurguGrup.alpha = 0f;
-            if (t >= VurguOmru) vurguBas = -10f;
+            if (t >= vurguOmru) vurguBas = -10f;
             return;
         }
-        vurguGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.08f), Mathf.Clamp01((VurguOmru - t) / 0.25f));
+        vurguGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.08f), Mathf.Clamp01((vurguOmru - t) / 0.25f));
         float u = Mathf.Clamp01(t / 0.32f);
         u = 1f - (1f - u) * (1f - u) * (1f - u);
         float x = Mathf.Lerp(vurguGenislik * 0.5f + 260f, vurguGenislik * 0.5f + 42f, u);
@@ -739,8 +906,14 @@ public class GeriBildirimHUD : MonoBehaviour
         seriAd.text = ad;
         seriSayi.text = "×" + seri;
         seriVurus = Time.time;
-        if (yeniBasamak) VurguGoster(ad, seri, basamak);
+        if (yeniBasamak)
+        {
+            VurguGoster(ad, seri, basamak);
+            Seslendirme.Soyle(SeriSesleri[Mathf.Clamp(basamak, 0, SeriSesleri.Length - 1)], Seslendirme.Dusuk, 0f, 2.5f);
+        }
     }
+
+    static readonly string[] SeriSesleri = { "seri_cifte", "seri_uclu", "seri_katliam", "seri_durdurulamaz", "seri_ordu" };
 
     // oyun biterken açık seri de sayılsın
     public void SeriyiBitir()
@@ -878,6 +1051,8 @@ public class GeriBildirimHUD : MonoBehaviour
         EtiketleriGuncelle();
         SeriGuncelle();
         VurguGuncelle();
+        IpucuGuncelle();
+        AltyaziGuncelle();
 
         if (hasarAlfa > 0f)
         {
@@ -885,6 +1060,13 @@ public class GeriBildirimHUD : MonoBehaviour
             Color c = hasarFlasRengi;
             c.a *= hasarAlfa;
             hasarFlasi.color = c;
+        }
+
+        if (yankiFlasAlfa > 0f)
+        {
+            yankiFlasAlfa = Mathf.Max(0f, yankiFlasAlfa - dt * 0.9f);
+            float a = GameManager.isGamePaused ? 0f : 0.55f * yankiFlasAlfa * yankiFlasAlfa;
+            yankiFlasi.color = new Color(0.35f, 0.85f, 1f, a);
         }
 
         // duraklatma / oyun sonu panelinin arkasından taşmasın

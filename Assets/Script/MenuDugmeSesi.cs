@@ -36,6 +36,7 @@ public class MenuDugmeSesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData e)
     {
         if (cerceve != null) cerceve.color = vurgulu;
+        // ilk tık / üzerine gelme sesi oyunda da (bitiş kartı): ana menü yoksa kütüphaneden
         AnaMenu.Ses(false);
     }
 

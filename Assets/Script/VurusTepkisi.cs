@@ -20,6 +20,14 @@ public class VurusTepkisi : MonoBehaviour
     readonly Quaternion[] taban = new Quaternion[5];
     bool uygulandi, insansi;
 
+    // kol / bacak: 0 sol kol, 1 sağ kol, 2 sol bacak, 3 sağ bacak; vurulan kol savrulur, vurulan bacağın dizi bükülür
+    readonly Transform[] uzuvUst = new Transform[4], uzuvAlt = new Transform[4];
+    readonly Quaternion[] uzuvTabanUst = new Quaternion[4], uzuvTabanAlt = new Quaternion[4];
+    readonly Vector3[] kolAci = new Vector3[2], kolHiz = new Vector3[2];
+    readonly float[] dizAci = new float[2], dizHiz = new float[2];
+    bool uzuvUygulandi;
+    const float AzamiUzuv = 40f;
+
     Vector3 egilme, egilmeHiz;       // dünya uzayında eksen * derece
     Vector3 kafaEgilme, kafaHiz;
     float burulma, burulmaHiz;       // dünya yukarı ekseni etrafında
@@ -48,6 +56,14 @@ public class VurusTepkisi : MonoBehaviour
             kemikler[2] = animator.GetBoneTransform(HumanBodyBones.UpperChest);
             kemikler[3] = animator.GetBoneTransform(HumanBodyBones.Neck);
             kemikler[4] = animator.GetBoneTransform(HumanBodyBones.Head);
+            uzuvUst[0] = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            uzuvAlt[0] = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            uzuvUst[1] = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            uzuvAlt[1] = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            uzuvUst[2] = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            uzuvAlt[2] = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            uzuvUst[3] = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            uzuvAlt[3] = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
         }
         else
         {
@@ -92,6 +108,30 @@ public class VurusTepkisi : MonoBehaviour
         if (kutle <= 1f) itme += yon * metre;
     }
 
+    // vurulan uzuv: kol kurşunun gittiği yöne savrulur (önkol daha çok), bacakta diz bükülür ve zombi sendeler
+    public void UzuvVur(Transform kemik, Vector3 yon, float derece, Dusman d)
+    {
+        if (!insansi || kemik == null || derece <= 0f) return;
+        for (int i = 0; i < 4; i++)
+        {
+            if (uzuvUst[i] == null || uzuvAlt[i] == null || !kemik.IsChildOf(uzuvUst[i])) continue;
+            float k = DarbeKazanci() * savrulmaCarpani * (kutle > 1f ? 0.4f : 1f);
+            float aci = Mathf.Min(derece, AzamiUzuv) * k;
+            if (i < 2)
+            {
+                Vector3 eksen = Vector3.Cross(uzuvAlt[i].position - uzuvUst[i].position, yon);
+                if (eksen.sqrMagnitude < 1e-8f) return;
+                kolHiz[i] += eksen.normalized * aci;
+            }
+            else
+            {
+                dizHiz[i - 2] += aci;
+                if (kutle <= 1f && d != null && !d.OlduMu) d.Sendele(0.3f + derece * 0.012f, 0.4f);
+            }
+            return;
+        }
+    }
+
     // tepe değeri istenen açı olsun diye yaya verilecek hız (az sönümlü yayın ilk tepesi)
     float DarbeKazanci()
     {
@@ -123,6 +163,15 @@ public class VurusTepkisi : MonoBehaviour
             donmaBitis = -1f;
         }
         // ekran dışında Animator kemikleri sıfırlamıyor: eklediğimizi geri alıyoruz ki birikmesin
+        if (uzuvUygulandi)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (uzuvUst[i] != null) uzuvUst[i].localRotation = uzuvTabanUst[i];
+                if (uzuvAlt[i] != null) uzuvAlt[i].localRotation = uzuvTabanAlt[i];
+            }
+            uzuvUygulandi = false;
+        }
         if (!uygulandi) return;
         for (int i = 0; i < 5; i++) if (kemikler[i] != null) kemikler[i].localRotation = taban[i];
         uygulandi = false;
@@ -135,9 +184,15 @@ public class VurusTepkisi : MonoBehaviour
         Yay(ref egilme, ref egilmeHiz, dt);
         Yay(ref kafaEgilme, ref kafaHiz, dt);
         YayTek(ref burulma, ref burulmaHiz, dt);
+        for (int i = 0; i < 2; i++)
+        {
+            Yay(ref kolAci[i], ref kolHiz[i], dt);
+            YayTek(ref dizAci[i], ref dizHiz[i], dt);
+        }
         Itme(dt);
 
         if (!insansi) return;
+        UzuvUygula();
         if (egilme.sqrMagnitude < 0.0004f && kafaEgilme.sqrMagnitude < 0.0004f && Mathf.Abs(burulma) < 0.02f) return;
         for (int i = 0; i < 5; i++) if (kemikler[i] != null) taban[i] = kemikler[i].localRotation;
         uygulandi = true;
@@ -156,6 +211,38 @@ public class VurusTepkisi : MonoBehaviour
             if (KafaPayi[i] > 0f) q = Quaternion.AngleAxis(kAci * KafaPayi[i], kEksen) * q;
             if (BurulmaPayi[i] > 0f) q = Quaternion.AngleAxis(bAci * BurulmaPayi[i], Vector3.up) * q;
             t.rotation = q * t.rotation;
+        }
+    }
+
+    void UzuvUygula()
+    {
+        bool var_ = false;
+        for (int i = 0; i < 2; i++) if (kolAci[i].sqrMagnitude > 0.0004f || Mathf.Abs(dizAci[i]) > 0.02f) var_ = true;
+        if (!var_) return;
+        for (int i = 0; i < 4; i++)
+        {
+            if (uzuvUst[i] != null) uzuvTabanUst[i] = uzuvUst[i].localRotation;
+            if (uzuvAlt[i] != null) uzuvTabanAlt[i] = uzuvAlt[i].localRotation;
+        }
+        uzuvUygulandi = true;
+        Vector3 sag = transform.right;
+        for (int i = 0; i < 2; i++)
+        {
+            float aci = Mathf.Min(kolAci[i].magnitude, AzamiUzuv);
+            if (aci > 0.02f && uzuvUst[i] != null && uzuvAlt[i] != null)
+            {
+                Vector3 eksen = kolAci[i] / kolAci[i].magnitude;
+                uzuvUst[i].rotation = Quaternion.AngleAxis(aci * 0.7f, eksen) * uzuvUst[i].rotation;
+                uzuvAlt[i].rotation = Quaternion.AngleAxis(aci * 0.5f, eksen) * uzuvAlt[i].rotation;
+            }
+            // diz: geriye bükülür (yay geri salınınca da ters yöne fazla açılmasın)
+            float diz = Mathf.Clamp(dizAci[i], -4f, AzamiUzuv);
+            Transform u = uzuvUst[i + 2], a = uzuvAlt[i + 2];
+            if (Mathf.Abs(diz) > 0.02f && u != null && a != null)
+            {
+                u.rotation = Quaternion.AngleAxis(-diz * 0.35f, sag) * u.rotation;
+                a.rotation = Quaternion.AngleAxis(diz, sag) * a.rotation;
+            }
         }
     }
 

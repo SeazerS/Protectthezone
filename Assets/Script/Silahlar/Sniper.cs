@@ -81,8 +81,8 @@ public class Sniper : SilahTemel
     };
     public override VurusHissi Vurus => vurus;
 
-    // dürbünün o anki büyütmesi (1 = normal); fare hassasiyeti buna göre düşüyor
-    public static float ZoomOrani { get; private set; } = 1f;
+    // dürbünün o anki büyütmesi (1 = normal); fare hassasiyeti buna göre düşüyor (magnum nişanı da yazıyor)
+    public static float ZoomOrani { get; set; } = 1f;
     public static float AzamiZoom { get; private set; } = 3.75f;
     // test aracı için: batch modda fare yok, dürbünü bu tutuyor
     [System.NonSerialized] public static bool TestNisan;
@@ -334,7 +334,8 @@ public class Sniper : SilahTemel
         Vector3 son = kaynak + yon * menzil;
         foreach (RaycastHit hit in isabetler)
         {
-            Dusman d = hit.transform.CompareTag("Dusman") ? hit.transform.GetComponent<Dusman>() : null;
+            // kapsül ve uzuv isabet kutuları aynı zombi: bir kez sayılır
+            Dusman d = hit.collider.GetComponentInParent<Dusman>();
             if (d != null && !delinen.Add(d)) continue;
             bool canliydi = d != null && !d.OlduMu;
             bool zombi = IsabetIsle(hit, kaynak, yon, pay);

@@ -73,6 +73,20 @@ public static class KanEfekti
         EfektHavuzu.Oynat(fiskirma, nokta, Quaternion.LookRotation(yon.normalized), 1.4f);
     }
 
+    // noktanın altındaki zemine kan (damla, kopan uzuv)
+    public static void ZeminLekesi(Vector3 nokta, float boy)
+    {
+        if (!Hazirla()) return;
+        Leke(nokta + Vector3.up * 0.2f, Vector3.down, boy, 3f);
+    }
+
+    // çarpılan yüzeye doğrudan leke
+    public static void YuzeyLekesi(Vector3 nokta, Vector3 normal, float boy)
+    {
+        if (!Hazirla() || lekeMat == null) return;
+        LekeKoy(nokta, normal, boy);
+    }
+
     // öldürünce ayağının dibine kan
     public static void Olum(Dusman d, Vector3 nokta, Vector3 mermiYonu)
     {

@@ -68,6 +68,7 @@
     <Compile Include="Assets\Editor\Harita\KarantinaAtmosfer.cs" />
     <Compile Include="Assets\Editor\OptimUygula.cs" />
     <Compile Include="Assets\Editor\OklusyonYenile.cs" />
+    <Compile Include="Assets\Editor\OyunDerle.cs" />
     <Compile Include="Assets\Editor\AtesKurulum.cs" />
     <Compile Include="Assets\Editor\LodKurulum.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\ShaderCustomEditor\ShaderMaterialsEditor.cs" />
@@ -95,6 +96,7 @@
     <Compile Include="Assets\Editor\MenuBaslikMalzeme.cs" />
     <Compile Include="Assets\Editor\MeshSadelestir.cs" />
     <Compile Include="Assets\Editor\EtkilesimKurulum.cs" />
+    <Compile Include="Assets\Editor\ParcalanmaKurulum.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">

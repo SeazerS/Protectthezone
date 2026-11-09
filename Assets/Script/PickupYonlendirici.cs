@@ -45,15 +45,17 @@ public class PickupYonlendirici : MonoBehaviour
         Vector3 yukari = govde.transform.up;
 
         Vector3 merkezSimdi = govde.transform.TransformPoint(govde.center);
+        // zombi uzuv isabet kutuları tamponu doldurup kutuyu kaçırtmasın
+        int maske = ~(1 << Parcalanma.IsabetKatmani);
         int n = Physics.OverlapCapsuleNonAlloc(merkezSimdi + yukari * yarimGovde, merkezSimdi - yukari * yarimGovde,
-                                               yaricap, tampon, ~0, QueryTriggerInteraction.Collide);
+                                               yaricap, tampon, maske, QueryTriggerInteraction.Collide);
         for (int i = 0; i < n; i++) EsyayiAl(tampon[i]);
 
         if (yolBoyu > 0.001f && yolBoyu < EnFazlaSupurmeMesafesi)
         {
             Vector3 merkezOnce = merkezSimdi - yol;
             int m = Physics.CapsuleCastNonAlloc(merkezOnce + yukari * yarimGovde, merkezOnce - yukari * yarimGovde,
-                                                yaricap, yol / yolBoyu, vurusTamponu, yolBoyu, ~0,
+                                                yaricap, yol / yolBoyu, vurusTamponu, yolBoyu, maske,
                                                 QueryTriggerInteraction.Collide);
             for (int i = 0; i < m; i++) EsyayiAl(vurusTamponu[i].collider);
         }

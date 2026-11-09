@@ -1,0 +1,755 @@
+using TMPro;
+using UnityEngine;
+
+// tek bir yankı: kaydı hologram manken olarak oynatıyor; kayıttaki atış, şarjör ve bomba anlarını tekrarlıyor
+public class Yanki : MonoBehaviour
+{
+    public static int ToplamIsabet, ToplamOldurme;   // test ve istatistik için
+
+    YankiProtokolu.Kayit kayit;
+    GameManager gm;
+    float bas, bitis = -1f;
+    int kareIndeks, atisIndeks, bombaIndeks, sarjorIndeks;
+    Color renk, govdeRengi;
+    Material malzeme;
+    Transform oyuncu;
+
+    // beden: basit hologram manken; eklemler her karede hesaplanıp parçalar aralarına yerleşiyor (0 sol, 1 sağ)
+    Transform govde, pelvis, boyun, kafa, vizor;
+    readonly Transform[] omuz = new Transform[2], ustKol = new Transform[2], dirsek = new Transform[2], onKol = new Transform[2], el = new Transform[2];
+    readonly Transform[] uyluk = new Transform[2], diz = new Transform[2], baldir = new Transform[2], ayak = new Transform[2];
+    const float UstKolBoy = 0.3f, OnKolBoy = 0.28f, UylukBoy = 0.43f, BaldirBoy = 0.42f;
+
+    // silah: oyundaki silah modellerinin hologram kopyası
+    Transform silahKok, namlu;
+    readonly GameObject[] silahlar = new GameObject[4];
+    int aktifSilah = -1;
+    static readonly float[] HedefBoy = { 0.88f, 0.95f, 0.28f, 1.15f };   // keleş, pompalı, magnum, sniper (m)
+    readonly float[] namluY = new float[4];   // namlu hattı model merkezinin ne kadar üstünde (şarjör merkezi aşağı çekiyor)
+
+    LineRenderer iz, halka, isin, bag;
+    ParticleSystem kivilcim, dagilma;
+    Light parlama;
+    TextMeshPro etiket;
+
+    float izBitis, sonSes, hedefBitis, yurumeFaz, hiz, tepme, sarjorBitis, firlatmaBas = -10f;
+    Vector3 hedefYon, sonKonum, hareketYonu = Vector3.forward;
+
+    static Mesh kure, kapsul, kup;
+    static Material duzMalzeme;
+
+    public bool Aktif => bitis < 0f;
+    public bool Rezonans { get; private set; }
+    public bool Kayip => kayit.kayip;
+    public int Dalga => kayit.dalga;
+    public Color Renk => renk;
+    public float KalanSure => Mathf.Max(0f, kayit.Sure - (Time.time - bas));
+    public float KalanOran => kayit.Sure > 0f ? Mathf.Clamp01(KalanSure / kayit.Sure) : 0f;
+
+    public static Yanki Olustur(YankiProtokolu.Kayit k, GameManager gm)
+    {
+        var go = new GameObject((k.kayip ? "KayipYanki_Dalga" : "Yanki_Dalga") + (k.dalga + 1));
+        if (k.kareler.Count > 0) go.transform.SetPositionAndRotation(k.kareler[0].konum, Quaternion.Euler(0f, k.kareler[0].yaw, 0f));
+        var y = go.AddComponent<Yanki>();
+        y.kayit = k;
+        y.gm = gm;
+        y.bas = Time.time;
+        // kaybedilen denemenin yankısı kırmızı
+        y.renk = k.kayip ? new Color(1f, 0.28f, 0.22f) : new Color(0.15f, 0.62f, 1f);
+        y.Kur();
+        return y;
+    }
+
+    public void Son()
+    {
+        if (bitis >= 0f) return;
+        bitis = Time.time;
+        // sönerken bedeninden parçacıklara dağılıyor
+        if (dagilma != null) dagilma.Emit(180);
+    }
+
+    // kurulum
+    void Kur()
+    {
+        if (kure == null)
+        {
+            kure = IlkelMesh(PrimitiveType.Sphere);
+            kapsul = IlkelMesh(PrimitiveType.Capsule);
+            kup = IlkelMesh(PrimitiveType.Cube);
+            duzMalzeme = new Material(Shader.Find("Sprites/Default"));
+        }
+        var kaynak = Resources.Load<Material>("Efektler/Malzeme/YankiHologram");
+        malzeme = kaynak != null ? new Material(kaynak) : new Material(duzMalzeme);
+        govdeRengi = new Color(renk.r * 1.3f, renk.g * 1.3f, renk.b * 1.3f, 1f);
+        if (malzeme.HasProperty("_Renk")) malzeme.SetColor("_Renk", govdeRengi);
+        else malzeme.color = new Color(renk.r, renk.g, renk.b, 0.5f);
+
+        var fpc = FindObjectOfType<StarterAssets.FirstPersonController>();
+        if (fpc != null) oyuncu = fpc.transform;
+
+        MankenKur();
+        SilahKur();
+        EfektKur();
+        sonKonum = transform.position;
+    }
+
+    static Mesh IlkelMesh(PrimitiveType tip)
+    {
+        var g = GameObject.CreatePrimitive(tip);
+        var m = g.GetComponent<MeshFilter>().sharedMesh;
+        // animasyon eventinden çağrılınca DestroyImmediate hata veriyor, küre/kapsül/küp orijinde kalıyordu
+        g.SetActive(false);
+        Destroy(g);
+        return m;
+    }
+
+    // yüzsüz manken: küre kafa + vizör bandı, kapsül gövde ve uzuvlar, eklemlerde küre
+    void MankenKur()
+    {
+        var kok = new GameObject("Beden").transform;
+        kok.SetParent(transform, false);
+        Transform P(string ad, Mesh m)
+        {
+            var g = new GameObject(ad);
+            g.transform.SetParent(kok, false);
+            g.AddComponent<MeshFilter>().sharedMesh = m;
+            var r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterial = malzeme;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return g.transform;
+        }
+        govde = P("Govde", kapsul);
+        pelvis = P("Pelvis", kure);
+        boyun = P("Boyun", kapsul);
+        kafa = P("Kafa", kure);
+        vizor = P("Vizor", kup);
+        for (int i = 0; i < 2; i++)
+        {
+            string y = i == 0 ? "Sol" : "Sag";
+            omuz[i] = P(y + "Omuz", kure);
+            ustKol[i] = P(y + "UstKol", kapsul);
+            dirsek[i] = P(y + "Dirsek", kure);
+            onKol[i] = P(y + "OnKol", kapsul);
+            el[i] = P(y + "El", kure);
+            uyluk[i] = P(y + "Uyluk", kapsul);
+            diz[i] = P(y + "Diz", kure);
+            baldir[i] = P(y + "Baldir", kapsul);
+            ayak[i] = P(y + "Ayak", kapsul);
+        }
+    }
+
+    void SilahKur()
+    {
+        silahKok = new GameObject("Silah").transform;
+        silahKok.SetParent(transform, false);
+        silahKok.localPosition = new Vector3(0.15f, 1.3f, 0.35f);
+        namlu = new GameObject("Namlu").transform;
+        namlu.SetParent(silahKok, false);
+        if (gm == null) return;
+        Transform kamera = gm.benimCam != null ? gm.benimCam.transform : null;
+        for (int i = 0; i < silahlar.Length && i < gm.Weapons.Length; i++)
+        {
+            var w = gm.Weapons[i];
+            if (w == null) continue;
+            Transform referans = kamera != null && w.transform.IsChildOf(kamera) ? kamera : w.transform;
+            var model = new GameObject("Model" + i);
+            var ic = new GameObject("Ic").transform;
+            ic.SetParent(model.transform, false);
+            Bounds sinir = new Bounds();
+            bool var_ = false;
+            foreach (var r in w.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string ad = r.name.ToLowerInvariant();
+                if (ad.Contains("kovan") || ad.Contains("shell") || ad.Contains("mermi") || ad.Contains("muzzle") || ad.Contains("efekt")) continue;
+                if (!r.TryGetComponent(out MeshFilter mf) || mf.sharedMesh == null) continue;
+                Matrix4x4 m = referans.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                var p = new GameObject(r.name);
+                p.transform.SetParent(ic, false);
+                p.transform.localPosition = m.GetColumn(3);
+                p.transform.localRotation = m.rotation;
+                p.transform.localScale = m.lossyScale;
+                p.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+                var pr = p.AddComponent<MeshRenderer>();
+                pr.sharedMaterial = malzeme;
+                pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                pr.receiveShadows = false;
+                Bounds b = mf.sharedMesh.bounds;
+                for (int k = 0; k < 8; k++)
+                {
+                    Vector3 kose = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+                    Vector3 d = m.MultiplyPoint3x4(kose);
+                    if (!var_) { sinir = new Bounds(d, Vector3.zero); var_ = true; } else sinir.Encapsulate(d);
+                }
+            }
+            if (!var_) { Destroy(model); continue; }
+            // gerçek boya getir, ortası silah kökünde
+            float olcek = HedefBoy[Mathf.Min(i, 3)] / Mathf.Max(0.05f, sinir.size.z);
+            ic.localPosition = -sinir.center;
+            model.transform.SetParent(silahKok, false);
+            model.transform.localScale = Vector3.one * olcek;
+            namluY[i] = sinir.size.y * 0.25f * olcek;
+            model.SetActive(false);
+            silahlar[i] = model;
+        }
+    }
+
+    void EfektKur()
+    {
+        iz = Cizgi("Iz", 0.035f, 0.01f, true);
+        iz.positionCount = 2;
+        iz.enabled = false;
+
+        halka = Cizgi("Halka", 0.03f, 0.03f, false);
+        halka.loop = true;
+        halka.positionCount = 32;
+        for (int i = 0; i < 32; i++)
+        {
+            float a = i / 32f * Mathf.PI * 2f;
+            halka.SetPosition(i, new Vector3(Mathf.Cos(a) * 0.55f, 0.04f, Mathf.Sin(a) * 0.55f));
+        }
+
+        // jeneratörden gelen projeksiyon ışını ve rezonans bağı
+        isin = Cizgi("Isin", 0.015f, 0.05f, true);
+        isin.positionCount = 2;
+        bag = Cizgi("Bag", 0.05f, 0.02f, true);
+        bag.positionCount = 2;
+        bag.enabled = false;
+
+        kivilcim = Parcacik("Kivilcim", 0.15f, 0.35f, 2f, 6f, 0.03f, 0.08f, false);
+        // sönme parçacıkları beden boyunca
+        dagilma = Parcacik("Dagilma", 0.6f, 1.4f, 0.2f, 1.2f, 0.02f, 0.06f, true);
+        dagilma.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+        var sekil = dagilma.shape;
+        sekil.shapeType = ParticleSystemShapeType.Box;
+        sekil.scale = new Vector3(0.5f, 1.7f, 0.3f);
+        var ana = dagilma.main;
+        ana.gravityModifier = -0.15f;
+
+        parlama = new GameObject("Parlama").AddComponent<Light>();
+        parlama.transform.SetParent(namlu, false);
+        parlama.type = LightType.Point;
+        parlama.color = renk;
+        parlama.range = 4f;
+        parlama.intensity = 0f;
+        parlama.shadows = LightShadows.None;
+
+        var ego = new GameObject("Etiket");
+        ego.transform.SetParent(transform, false);
+        ego.transform.localPosition = new Vector3(0f, 2.1f, 0f);
+        etiket = ego.AddComponent<TextMeshPro>();
+        if (gm != null && gm.EnemyCounter != null) etiket.font = gm.EnemyCounter.font;
+        etiket.fontSize = 1.8f;
+        etiket.characterSpacing = 6f;
+        etiket.alignment = TextAlignmentOptions.Center;
+        etiket.enableWordWrapping = false;
+        etiket.rectTransform.sizeDelta = new Vector2(6f, 1f);
+    }
+
+    LineRenderer Cizgi(string ad, float bas, float son, bool dunya)
+    {
+        var g = new GameObject(ad);
+        g.transform.SetParent(transform, false);
+        var lr = g.AddComponent<LineRenderer>();
+        lr.sharedMaterial = duzMalzeme;
+        lr.useWorldSpace = dunya;
+        lr.startWidth = bas;
+        lr.endWidth = son;
+        lr.startColor = lr.endColor = new Color(renk.r, renk.g, renk.b, 0.85f);
+        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lr.receiveShadows = false;
+        return lr;
+    }
+
+    ParticleSystem Parcacik(string ad, float omur0, float omur1, float hiz0, float hiz1, float boy0, float boy1, bool cokluk)
+    {
+        var g = new GameObject(ad);
+        g.transform.SetParent(transform, false);
+        var ps = g.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var ana = ps.main;
+        ana.duration = 1f;
+        ana.loop = false;
+        ana.playOnAwake = false;
+        ana.startLifetime = new ParticleSystem.MinMaxCurve(omur0, omur1);
+        ana.startSpeed = new ParticleSystem.MinMaxCurve(hiz0, hiz1);
+        ana.startSize = new ParticleSystem.MinMaxCurve(boy0, boy1);
+        ana.startColor = new Color(renk.r, renk.g, renk.b, 1f);
+        ana.simulationSpace = ParticleSystemSimulationSpace.World;
+        ana.maxParticles = cokluk ? 400 : 200;
+        var em = ps.emission;
+        em.enabled = false;
+        var sekil = ps.shape;
+        sekil.shapeType = ParticleSystemShapeType.Sphere;
+        sekil.radius = 0.08f;
+        var renkOmur = ps.colorOverLifetime;
+        renkOmur.enabled = true;
+        var gr = new Gradient();
+        gr.SetKeys(new[] { new GradientColorKey(renk, 0f), new GradientColorKey(renk, 1f) },
+                   new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        renkOmur.color = gr;
+        var pr = g.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = duzMalzeme;
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return ps;
+    }
+
+    // oynatma
+    void Update()
+    {
+        float t = Time.time - bas;
+        if (Aktif && t > kayit.Sure + 0.2f) Son();
+        float sonum = Aktif ? 1f : Mathf.Clamp01(1f - (Time.time - bitis) / 0.9f);
+        if (!Aktif && sonum <= 0f && Time.time - bitis > 1.6f) { Destroy(gameObject); return; }
+
+        var k = kayit.kareler;
+        if (k.Count == 0) return;
+        while (kareIndeks < k.Count - 2 && k[kareIndeks + 1].t <= t) kareIndeks++;
+        var a = k[kareIndeks];
+        var b = k[Mathf.Min(kareIndeks + 1, k.Count - 1)];
+        float u = b.t > a.t ? Mathf.Clamp01((t - a.t) / (b.t - a.t)) : 0f;
+        Vector3 konum = Vector3.Lerp(a.konum, b.konum, u);
+        float yaw = Mathf.LerpAngle(a.yaw, b.yaw, u);
+        float pitch = Mathf.Lerp(a.pitch, b.pitch, u);
+        transform.SetPositionAndRotation(konum, Quaternion.Euler(0f, yaw, 0f));
+        SilahSec(a.silah);
+
+        // hız ve hareket yönü (yan yürürken bacaklar da yana adım atsın)
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+        Vector3 fark = konum - sonKonum;
+        fark.y = 0f;
+        sonKonum = konum;
+        float anlik = fark.magnitude / dt;
+        hiz = Mathf.Lerp(hiz, Mathf.Min(anlik, 9f), 1f - Mathf.Exp(-dt * 8f));
+        if (anlik > 0.3f) hareketYonu = Vector3.Slerp(hareketYonu, fark.normalized, 1f - Mathf.Exp(-dt * 10f));
+        yurumeFaz += dt * (2.2f + hiz * 1.5f);
+
+        // kayıttaki olaylar
+        if (Aktif)
+        {
+            while (atisIndeks < kayit.atislar.Count && kayit.atislar[atisIndeks].t <= t) Ates(kayit.atislar[atisIndeks++]);
+            while (sarjorIndeks < kayit.sarjorlar.Count && kayit.sarjorlar[sarjorIndeks] <= t) { sarjorIndeks++; sarjorBitis = Time.time + 1.4f; }
+            while (bombaIndeks < kayit.bombalar.Count && kayit.bombalar[bombaIndeks].t <= t) BombaAt(kayit.bombalar[bombaIndeks++]);
+        }
+
+        // rezonans: oyuncu yankısının dibinde savaşıyor
+        Vector3 oyuncuKonum = oyuncu != null ? oyuncu.position : new Vector3(9999f, 0f, 0f);
+        Vector3 ofark = oyuncuKonum - konum;
+        ofark.y = 0f;
+        Rezonans = Aktif && !GameManager.isGamePaused && ofark.magnitude < YankiProtokolu.RezonansMesafesi;
+
+        float guc = YankiProtokolu.Guc();
+        float zayiflik = Mathf.InverseLerp(1f, 0.55f, guc);
+        float belirme = Aktif ? Mathf.Clamp01(t / 0.9f) * 2.4f : sonum * 2.4f;
+        malzeme.SetFloat("_TabanY", konum.y);
+        malzeme.SetFloat("_Belirme", belirme);
+        malzeme.SetFloat("_Titreme", Mathf.Lerp(0.1f, 0.55f, zayiflik));
+        malzeme.SetFloat("_Bozulma", Mathf.Lerp(0.12f, 0.9f, zayiflik) + (Rezonans ? 0f : 0.05f));
+        malzeme.SetFloat("_Alfa", (Rezonans ? 0.8f : 0.6f) * sonum);
+        // rezonansta beden de beyaza çalsın (anlatım "beyaz parlar" diyor)
+        if (malzeme.HasProperty("_Renk")) malzeme.SetColor("_Renk", Rezonans ? Color.Lerp(govdeRengi, Color.white, 0.6f) : govdeRengi);
+
+        tepme = Mathf.MoveTowards(tepme, 0f, dt * 9f);
+        if (iz.enabled && Time.time > izBitis) iz.enabled = false;
+        parlama.intensity = Mathf.MoveTowards(parlama.intensity, 0f, dt * 60f);
+        Color rc = Rezonans ? Color.Lerp(renk, Color.white, 0.45f) : renk;
+        halka.startColor = halka.endColor = new Color(rc.r, rc.g, rc.b, (Rezonans ? 0.9f : 0.55f) * sonum * Mathf.Clamp01(t / 0.9f));
+        etiket.text = Rezonans ? "REZONANS" : (kayit.kayip ? "KAYIP YANKI" : "YANKI - DALGA " + (kayit.dalga + 1));
+        etiket.color = new Color(rc.r, rc.g, rc.b, 0.9f * sonum);
+
+        IsinGuncelle(guc, sonum);
+        bag.enabled = Rezonans;
+        if (Rezonans)
+        {
+            bag.SetPosition(0, konum + Vector3.up * 1.2f);
+            bag.SetPosition(1, oyuncuKonum + Vector3.up * 0.1f);
+            float nabiz = 0.45f + 0.35f * Mathf.Abs(Mathf.Sin(Time.time * 6f));
+            bag.startColor = new Color(rc.r, rc.g, rc.b, nabiz);
+            bag.endColor = new Color(rc.r, rc.g, rc.b, 0.1f);
+        }
+    }
+
+    // en yakın savunma noktası yankıyı yansıtıyor: jeneratör zayıfsa ışın da kesik kesik
+    void IsinGuncelle(float guc, float sonum)
+    {
+        SavunmaNoktasi en = null;
+        float enUz = float.MaxValue;
+        foreach (var s in SavunmaNoktasi.Hepsi)
+        {
+            if (s == null) continue;
+            float d = (s.transform.position - transform.position).sqrMagnitude;
+            if (d < enUz) { enUz = d; en = s; }
+        }
+        isin.enabled = en != null && sonum > 0f;
+        if (!isin.enabled) return;
+        Bounds sb = en.GovdeSiniri;
+        isin.SetPosition(0, new Vector3(sb.center.x, sb.max.y + 0.1f, sb.center.z));
+        isin.SetPosition(1, transform.position + Vector3.up * 1.4f);
+        float kesik = Random.value < Mathf.Lerp(0.02f, 0.35f, Mathf.InverseLerp(1f, 0.55f, guc)) ? 0f : 1f;
+        float alfa = 0.16f * sonum * kesik * (Rezonans ? 1.6f : 1f);
+        isin.startColor = new Color(renk.r, renk.g, renk.b, alfa * 0.6f);
+        isin.endColor = new Color(renk.r, renk.g, renk.b, alfa);
+    }
+
+    void SilahSec(int i)
+    {
+        if (i == aktifSilah) return;
+        aktifSilah = i;
+        for (int k = 0; k < silahlar.Length; k++) if (silahlar[k] != null) silahlar[k].SetActive(k == i);
+        float boy = HedefBoy[Mathf.Clamp(i, 0, 3)];
+        namlu.localPosition = new Vector3(0f, 0.02f, boy * 0.5f);
+    }
+
+    // poz: eklem yerleri hesaplanıyor, parçalar aralarına
+    void LateUpdate()
+    {
+        var kam = Camera.main;
+        if (kam != null)
+        {
+            etiket.transform.rotation = Quaternion.LookRotation(etiket.transform.position - kam.transform.position);
+            // yankı oyuncunun durduğu yerde doğunca yazı kameranın içinde dev görünüyordu
+            Color ec = etiket.color;
+            ec.a *= Mathf.InverseLerp(2f, 4f, Vector3.Distance(etiket.transform.position, kam.transform.position));
+            etiket.color = ec;
+        }
+
+        var k = kayit.kareler;
+        if (k.Count == 0) return;
+        var a = k[kareIndeks];
+        var b = k[Mathf.Min(kareIndeks + 1, k.Count - 1)];
+        float pitch = Mathf.Lerp(a.pitch, b.pitch, b.t > a.t ? Mathf.Clamp01((Time.time - bas - a.t) / (b.t - a.t)) : 0f);
+        Vector3 bakis = Quaternion.Euler(-pitch, transform.eulerAngles.y, 0f) * Vector3.forward;
+        Vector3 nisan = Time.time < hedefBitis ? hedefYon : bakis;
+        bool firlatiyor = Time.time - firlatmaBas < 0.55f;
+        bool sarjor = Time.time < sarjorBitis;
+        bool tabanca = aktifSilah == 2;
+        bool tufek = !tabanca && !firlatiyor;
+
+        Vector3 duz = Vector3.ProjectOnPlane(nisan, Vector3.up);
+        duz = duz.sqrMagnitude > 1e-4f ? duz.normalized : transform.forward;
+        Vector3 duzSag = Vector3.Cross(Vector3.up, duz);
+        float yuru = Mathf.Clamp01(hiz / 3f);
+        float kosu = Mathf.Clamp01((hiz - 3f) / 4f);
+        float egim = Mathf.Asin(Mathf.Clamp(nisan.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+        // gövde: tüfekte yan duruş (sol omuz önde), tabancada karşıya dönük; koşarken öne eğik
+        Quaternion govdeYon = Quaternion.LookRotation(duz) * Quaternion.Euler(0f, tufek ? 30f : 8f, 0f);
+        Vector3 gs = govdeYon * Vector3.right;
+        Vector3 omurga = Quaternion.AngleAxis(6f + kosu * 10f - egim * 0.2f, gs) * Vector3.up;
+        Vector3 gi = Vector3.Cross(gs, omurga);
+
+        Vector3 kok = transform.position;
+        Vector3 pelvisC = kok + Vector3.up * (0.95f - 0.035f * yuru * Mathf.Abs(Mathf.Sin(yurumeFaz)));
+        Vector3 boyunDibi = pelvisC + omurga * 0.5f;
+        Vector3 omuzHatti = boyunDibi - omurga * 0.05f;
+        Vector3 solOmuz = omuzHatti - gs * 0.19f, sagOmuz = omuzHatti + gs * 0.19f;
+
+        govde.SetPositionAndRotation(pelvisC + omurga * 0.22f, Quaternion.LookRotation(gi, omurga));
+        govde.localScale = new Vector3(0.34f, 0.28f, 0.21f);
+        pelvis.SetPositionAndRotation(pelvisC - omurga * 0.03f, Quaternion.LookRotation(gi, omurga));
+        pelvis.localScale = new Vector3(0.3f, 0.17f, 0.2f);
+
+        // kafa nişana bakıyor, tüfekte yanak dipçiğe yaslı
+        Vector3 kafaC = boyunDibi + Vector3.up * 0.17f;
+        if (tufek) kafaC += gs * 0.05f + duz * 0.03f - Vector3.up * 0.05f;
+        Quaternion kafaYon = Quaternion.LookRotation(nisan, Vector3.up);
+        kafa.SetPositionAndRotation(kafaC, kafaYon);
+        kafa.localScale = new Vector3(0.19f, 0.23f, 0.21f);
+        vizor.SetPositionAndRotation(kafaC + kafaYon * new Vector3(0f, 0.02f, 0.085f), kafaYon);
+        vizor.localScale = new Vector3(0.15f, 0.04f, 0.05f);
+        Uzat(boyun, boyunDibi - omurga * 0.03f, kafaC - Vector3.up * 0.08f, 0.085f);
+
+        // silah: dipçik sağ omuz cebinde, namlu hattı nişanda; tabanca iki elle omuz hizasında önde
+        int si = Mathf.Clamp(aktifSilah, 0, 3);
+        float boy = HedefBoy[si], hat = namluY[si];
+        Quaternion nisanYon = Quaternion.LookRotation(nisan, Vector3.up);
+        Vector3 silahYeri = tabanca
+            ? omuzHatti + nisanYon * new Vector3(0f, 0.02f - hat, 0.5f)
+            : sagOmuz + gi * 0.05f - gs * 0.1f + Vector3.up * 0.09f + nisan * (boy * 0.5f) - nisanYon * Vector3.up * hat;
+        silahKok.gameObject.SetActive(!firlatiyor);
+        SilahYerlestir(silahYeri, nisan, sarjor);
+
+        // eller silahta: sağ el kabzada, sol el kundakta (uzun silahta da omuzdan yetişeceği yerde)
+        Vector3 sp = silahKok.position;
+        Quaternion sr = silahKok.rotation;
+        float dipcik = -boy * 0.5f;
+        Vector3 sagHedef = tabanca ? sp + sr * new Vector3(0f, hat - 0.1f, -0.075f) : sp + sr * new Vector3(0f, hat - 0.11f, dipcik + 0.29f);
+        Vector3 solHedef = tabanca ? sp + sr * new Vector3(-0.03f, hat - 0.125f, -0.06f) : sp + sr * new Vector3(0f, hat - 0.075f, dipcik + Mathf.Min(0.64f * boy, 0.52f));
+        if (sarjor) solHedef = sp + sr * new Vector3(0f, hat - 0.22f, (tabanca ? -0.07f : 0.03f) + 0.03f * Mathf.Sin(Time.time * 9f));
+        if (firlatiyor)
+        {
+            // bomba atışı: kol arkadan öne savruluyor
+            float f = Mathf.Clamp01((Time.time - firlatmaBas) / 0.45f);
+            sagHedef = sagOmuz + govdeYon * new Vector3(0.05f, 0.2f - 0.45f * f, -0.25f + 0.75f * f);
+            solHedef = solOmuz + govdeYon * new Vector3(0.15f, -0.2f, 0.35f);
+        }
+        // dirsekler: tüfekte sağ dirsek yana açık, sol dirsek aşağı-dışa; tabancada ikisi de aşağı
+        Kol(1, sagOmuz, sagHedef, tufek ? gs - Vector3.up * 0.4f : -Vector3.up + gs * 0.4f);
+        Kol(0, solOmuz, solHedef, tufek ? -Vector3.up * 0.7f - gs * 0.7f : -Vector3.up - gs * 0.4f);
+
+        // bacaklar: adım noktaları, tüfekte sol ayak önde
+        float adim = Mathf.Clamp(hiz * 0.12f, 0f, 0.45f);
+        Vector3 ayakYon = Vector3.ProjectOnPlane(gi, Vector3.up).normalized;
+        for (int i = 0; i < 2; i++)
+        {
+            float taraf = i == 0 ? -1f : 1f;
+            float faz = yurumeFaz + (i == 1 ? Mathf.PI : 0f);
+            Vector3 kalcaP = pelvisC - omurga * 0.05f + gs * taraf * 0.1f;
+            Vector3 taban = kok + duzSag * taraf * 0.13f + duz * (tufek ? -taraf * 0.1f : 0f);
+            Vector3 bilek = taban + hareketYonu * Mathf.Sin(faz) * adim;
+            bilek.y = kok.y + 0.08f + Mathf.Max(0f, Mathf.Cos(faz)) * Mathf.Min(0.15f, adim * 0.5f);
+            Vector3 dizP = Dirsek(kalcaP, ref bilek, UylukBoy, BaldirBoy, gi + hareketYonu * 0.3f + gs * taraf * 0.1f);
+            Uzat(uyluk[i], kalcaP, dizP, 0.12f);
+            Nokta(diz[i], dizP, 0.09f);
+            Uzat(baldir[i], dizP, bilek, 0.095f);
+            Uzat(ayak[i], bilek - ayakYon * 0.04f, bilek + ayakYon * 0.15f - Vector3.up * 0.04f, 0.085f);
+        }
+    }
+
+    void Kol(int i, Vector3 omuzP, Vector3 hedef, Vector3 kutup)
+    {
+        Vector3 d = Dirsek(omuzP, ref hedef, UstKolBoy, OnKolBoy, kutup);
+        Nokta(omuz[i], omuzP, 0.11f);
+        Uzat(ustKol[i], omuzP, d, 0.085f);
+        Nokta(dirsek[i], d, 0.075f);
+        Uzat(onKol[i], d, hedef, 0.07f);
+        Nokta(el[i], hedef, 0.08f);
+    }
+
+    // iki parçalı uzuv: dirseğin (dizin) yeri; uç yetişmiyorsa uzuv dümdüz uzanır
+    static Vector3 Dirsek(Vector3 kok, ref Vector3 uc, float a, float b, Vector3 kutup)
+    {
+        Vector3 h = uc - kok;
+        float d = Mathf.Clamp(h.magnitude, 0.02f, a + b - 0.001f);
+        Vector3 yon = h.sqrMagnitude > 1e-6f ? h.normalized : Vector3.down;
+        uc = kok + yon * d;
+        float x = (a * a - b * b + d * d) / (2f * d);
+        float y = Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
+        Vector3 dik = Vector3.ProjectOnPlane(kutup, yon);
+        dik = dik.sqrMagnitude > 1e-6f ? dik.normalized : Vector3.Cross(yon, Vector3.right).normalized;
+        return kok + yon * x + dik * y;
+    }
+
+    // iki eklem arasına kapsül
+    static void Uzat(Transform p, Vector3 a, Vector3 b, float kalinlik)
+    {
+        Vector3 d = b - a;
+        float l = d.magnitude;
+        p.SetPositionAndRotation((a + b) * 0.5f, l > 1e-4f ? Quaternion.FromToRotation(Vector3.up, d / l) : Quaternion.identity);
+        p.localScale = new Vector3(kalinlik, l * 0.5f + kalinlik * 0.25f, kalinlik);
+    }
+
+    static void Nokta(Transform p, Vector3 yer, float boy)
+    {
+        p.position = yer;
+        p.localScale = new Vector3(boy, boy, boy);
+    }
+
+    void SilahYerlestir(Vector3 yer, Vector3 nisan, bool sarjor)
+    {
+        Quaternion yon = Quaternion.LookRotation(nisan, Vector3.up);
+        if (sarjor) yon *= Quaternion.Euler(35f, 0f, 25f);
+        yon *= Quaternion.Euler(-6f * tepme, 0f, 0f);
+        silahKok.SetPositionAndRotation(yer - yon * Vector3.forward * (0.05f * tepme + (sarjor ? 0.12f : 0f)), yon);
+    }
+
+    // savaş: kayıttaki atış ıskaladıysa yankı da ıskalar, isabet ettiyse o hasarın payını vurur
+    void Ates(YankiProtokolu.Atis a)
+    {
+        Vector3 goz = transform.position + Vector3.up * 1.5f;
+        Dusman hedef = null;
+        float enIyi = Mathf.Cos(32f * Mathf.Deg2Rad);
+        Vector3 hedefNokta = Vector3.zero;
+        if (a.verilen > 0f) foreach (var d in Dusman.Hepsi)
+        {
+            if (d == null || d.OlduMu) continue;
+            Vector3 p = d.transform.position + Vector3.up * 1.1f;
+            Vector3 f = p - goz;
+            float m = f.magnitude;
+            if (m > a.menzil || m < 0.5f) continue;
+            // kayıttaki yöne yakın olan, eşitse yakındaki
+            float puan = Vector3.Dot(f / m, a.yon) - m * 0.002f;
+            if (puan <= enIyi || !Gorunur(goz, f / m, m, d)) continue;
+            enIyi = puan;
+            hedef = d;
+            hedefNokta = p;
+        }
+
+        Vector3 son;
+        if (hedef != null)
+        {
+            hedef.EnemyHeal(a.verilen * HasarCarpani());
+            ToplamIsabet++;
+            if (hedef.OlduMu) ToplamOldurme++;
+            son = hedefNokta;
+            kivilcim.transform.position = son;
+            kivilcim.Emit(a.sacma > 1 ? 14 : 8);
+        }
+        else
+        {
+            son = Physics.Raycast(goz, a.yon, out RaycastHit h, a.menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? h.point : goz + a.yon * a.menzil;
+        }
+
+        hedefYon = (son - goz).normalized;
+        hedefBitis = Time.time + 0.35f;
+        tepme = 1f;
+        iz.SetPosition(0, namlu.position);
+        iz.SetPosition(1, son);
+        iz.enabled = true;
+        izBitis = Time.time + 0.05f;
+        parlama.intensity = 3f;
+        AtesSesi(a);
+    }
+
+    float HasarCarpani() => YankiProtokolu.HasarCarpani * YankiProtokolu.Guc() * (Rezonans ? YankiProtokolu.RezonansCarpani : 1f);
+
+    bool Gorunur(Vector3 goz, Vector3 yon, float mesafe, Dusman d)
+    {
+        if (!Physics.Raycast(goz, yon, out RaycastHit h, mesafe + 0.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
+        return h.collider.GetComponentInParent<Dusman>() == d || h.distance > mesafe - 0.6f;
+    }
+
+    // silahın kendi sesi, biraz pes ve kısık: yankı gibi
+    void AtesSesi(YankiProtokolu.Atis a)
+    {
+        if (Time.time < sonSes || gm == null || a.silah < 0 || a.silah >= gm.Weapons.Length) return;
+        sonSes = Time.time + 0.09f;
+        var silah = gm.Weapons[a.silah] != null ? gm.Weapons[a.silah].GetComponent<SilahTemel>() : null;
+        if (silah != null && silah.silahSesi != null) SesCalar.Cal(silah.silahSesi.clip, namlu.position, 0.3f, 0.8f, 0.86f, 3f, 45f);
+    }
+
+    // kayıttaki bomba: aynı yerden aynı hızla hologram bomba
+    void BombaAt(YankiProtokolu.Bomba b)
+    {
+        firlatmaBas = Time.time;
+        var go = new GameObject("YankiBombasi");
+        go.transform.position = b.konum;
+        var hb = go.AddComponent<HoloBomba>();
+        hb.Baslat(this, b.hiz, malzeme, renk);
+    }
+
+    // hologram bomba: atılan bombanın yankısı, 2 sn sonra patlıyor
+    class HoloBomba : MonoBehaviour
+    {
+        Yanki sahip;
+        Vector3 hiz;
+        float dogum;
+        bool patladi;
+        Transform govde, dalga;
+        Material dalgaMalzeme;
+        Light isik;
+        Color renk;
+        LineRenderer halka;
+        ParticleSystem parca;
+
+        public void Baslat(Yanki y, Vector3 v, Material m, Color c)
+        {
+            sahip = y; hiz = v; renk = c; dogum = Time.time;
+            // yankının malzemesi belirme yüksekliğiyle kırpılıyor, bombanınki ayrı
+            var bm = new Material(m);
+            bm.SetFloat("_Belirme", 1000f);
+            bm.SetFloat("_TabanY", -1000f);
+            govde = Parca(bm, 0.12f);
+            dalgaMalzeme = new Material(bm);
+            dalga = Parca(dalgaMalzeme, 0.5f);
+            dalga.gameObject.SetActive(false);
+            isik = gameObject.AddComponent<Light>();
+            isik.type = LightType.Point;
+            isik.color = c;
+            isik.range = 10f;
+            isik.intensity = 0f;
+            isik.shadows = LightShadows.None;
+            // havada görünsün diye kısa iz
+            var iz = govde.gameObject.AddComponent<TrailRenderer>();
+            iz.sharedMaterial = duzMalzeme;
+            iz.time = 0.25f;
+            iz.startWidth = 0.08f;
+            iz.endWidth = 0f;
+            iz.startColor = new Color(c.r, c.g, c.b, 0.8f);
+            iz.endColor = new Color(c.r, c.g, c.b, 0f);
+            iz.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            parca = y.Parcacik("Patlama", 0.3f, 0.8f, 4f, 10f, 0.05f, 0.14f, true);
+            parca.transform.SetParent(transform, false);
+        }
+
+        Transform Parca(Material m, float boy)
+        {
+            var g = new GameObject("Parca");
+            g.transform.SetParent(transform, false);
+            g.transform.localScale = Vector3.one * boy;
+            g.AddComponent<MeshFilter>().sharedMesh = kure;
+            var r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return g.transform;
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (!patladi)
+            {
+                hiz += Physics.gravity * dt;
+                hiz *= 1f - 0.05f * dt;
+                Vector3 adim = hiz * dt;
+                if (adim.sqrMagnitude > 1e-8f && Physics.Raycast(transform.position, adim.normalized, out RaycastHit h, adim.magnitude + 0.06f,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Dusman>() == null)
+                {
+                    transform.position = h.point + h.normal * 0.06f;
+                    hiz = Vector3.Reflect(hiz, h.normal) * 0.3f;
+                }
+                else transform.position += adim;
+                if (Time.time - dogum > 2f) Patla();
+                return;
+            }
+            float t = (Time.time - dogum - 2f) / 0.45f;
+            float u = Mathf.Clamp01(t);
+            dalga.localScale = Vector3.one * Mathf.Lerp(0.5f, 10f, u);
+            dalgaMalzeme.SetFloat("_Alfa", 0.9f * (1f - u));
+            // yerde 5 m'ye açılan şok halkası
+            float r = Mathf.Lerp(0.3f, 5f, 1f - (1f - u) * (1f - u));
+            for (int i = 0; i < halka.positionCount; i++)
+            {
+                float a = i / (float)halka.positionCount * Mathf.PI * 2f;
+                halka.SetPosition(i, new Vector3(Mathf.Cos(a) * r, 0.06f, Mathf.Sin(a) * r));
+            }
+            halka.startColor = halka.endColor = new Color(renk.r, renk.g, renk.b, 0.9f * (1f - u));
+            isik.intensity = Mathf.MoveTowards(isik.intensity, 0f, dt * 25f);
+            if (t > 1.6f) Destroy(gameObject);
+        }
+
+        void Patla()
+        {
+            patladi = true;
+            govde.gameObject.SetActive(false);
+            dalga.gameObject.SetActive(true);
+            isik.intensity = 6f;
+            parca.transform.position = transform.position;
+            parca.Emit(90);
+            var hg = new GameObject("Halka");
+            hg.transform.SetParent(transform, false);
+            if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit zemin, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                hg.transform.position = zemin.point;
+            halka = hg.AddComponent<LineRenderer>();
+            halka.sharedMaterial = duzMalzeme;
+            halka.useWorldSpace = false;
+            halka.loop = true;
+            halka.positionCount = 40;
+            halka.startWidth = halka.endWidth = 0.14f;
+            halka.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            float carpan = sahip != null ? sahip.HasarCarpani() / YankiProtokolu.TemelHasar : 1f;
+            foreach (var d in Dusman.Hepsi.ToArray())
+            {
+                if (d == null || d.OlduMu) continue;
+                if (Vector3.Distance(d.transform.position + Vector3.up * 0.8f, transform.position) > 5f) continue;
+                // gerçek bomba sıradan zombiyi tek seferde öldürür; yankı bombası biraz daha zayıf
+                d.EnemyHeal((d.bombaHasari > 0f ? d.bombaHasari * 0.5f : 170f) * carpan);
+                ToplamIsabet++;
+                if (d.OlduMu) ToplamOldurme++;
+            }
+            var k = SesKutuphanesi.Al();
+            if (k != null) SesCalar.Cal(k.bombaPatlamasi, transform.position, 0.45f, 0.72f, 0.8f, 5f, 80f);
+        }
+    }
+}

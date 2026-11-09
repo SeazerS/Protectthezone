@@ -113,6 +113,9 @@ public class Dusman : MonoBehaviour
         if (GetComponent<ZeminOturtma>() == null) gameObject.AddComponent<ZeminOturtma>();
         Tepki = GetComponent<VurusTepkisi>();
         if (Tepki == null) Tepki = gameObject.AddComponent<VurusTepkisi>();
+        // kol / bacak / kafa kopması (insansı iskelet, boss değil): derileri yara eklenmeden önce tanısın
+        if (animator != null && animator.isHuman && GetComponent<BossZombi>() == null && GetComponent<Parcalanma>() == null)
+            gameObject.AddComponent<Parcalanma>();
 
         dusman.enabled = true;
 
@@ -151,6 +154,26 @@ public class Dusman : MonoBehaviour
     bool olduMu;
     public bool OlduMu => olduMu;
     public VurusTepkisi Tepki { get; private set; }
+    // hasar sayıları / can çubuğu ve parçalanma eşikleri
+    public float MaxCan => maxHeal > 0f ? maxHeal : heal;
+    // başın hemen üstü (kapsül başın çok üstüne çıkıyor: can çubuğu / öldürme yazısı oraya)
+    Transform kafaKemigi;
+    bool kafaArandi;
+    public Vector3 KafaUstu
+    {
+        get
+        {
+            if (!kafaArandi)
+            {
+                kafaArandi = true;
+                if (animator != null && animator.isHuman) kafaKemigi = animator.GetBoneTransform(HumanBodyBones.Head);
+            }
+            if (kafaKemigi != null) return kafaKemigi.position + Vector3.up * 0.3f * Mathf.Abs(transform.lossyScale.y);
+            Bounds b = GovdeSiniri;
+            return new Vector3(b.center.x, b.max.y, b.center.z);
+        }
+    }
+    public float CanOrani => MaxCan > 0f ? Mathf.Clamp01(heal / MaxCan) : 0f;
 
     // sendeleme: yürüyüş kısa süre yavaşlıyor, animasyon hızı aynı kalıyor
     float sendelemeBitis = -1f, sendelemeHizi = 1f, yuruyusHizi;
@@ -221,7 +244,9 @@ public class Dusman : MonoBehaviour
 
         if (!dusman.isOnNavMesh)
         {
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+            // yakında ağ yoksa daha uzağa bak: ağsız kalan zombi dalgayı bitirmiyordu
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas)
+                || NavMesh.SamplePosition(transform.position, out hit, 25f, NavMesh.AllAreas))
             {
                 dusman.Warp(hit.position);
             }
@@ -252,6 +277,40 @@ public class Dusman : MonoBehaviour
             }
         }
         dusman.SetDestination(varis);
+        if (!hedefeGidiyor) TakilmaKurtar();
+    }
+
+    // son yol parçasında yerinde sayan zombi (yol kısmi / varil geçidi kapattı): önce başka varış noktası, sonra hedefin yanına ışınla
+    float ilerlemeZamani = -1f;
+    Vector3 ilerlemeKonumu;
+    int kurtarma;
+
+    void TakilmaKurtar()
+    {
+        bool bekliyor = zararGormezMi || dusman.isStopped || sendelemeBitis > Time.time;
+        if (ilerlemeZamani < 0f || bekliyor || (transform.position - ilerlemeKonumu).sqrMagnitude > 0.8f * 0.8f)
+        {
+            if (!bekliyor && ilerlemeZamani >= 0f && (transform.position - ilerlemeKonumu).sqrMagnitude > 0.8f * 0.8f) kurtarma = 0;
+            ilerlemeZamani = Time.time;
+            ilerlemeKonumu = transform.position;
+            return;
+        }
+        float gecen = Time.time - ilerlemeZamani;
+        if (kurtarma == 0 && gecen > 5f)
+        {
+            kurtarma = 1;
+            Vector2 daire = Random.insideUnitCircle * Mathf.Max(0.5f, hedefRastgeleYaricap * 3f);
+            hedefOfset = new Vector3(daire.x, 0f, daire.y);
+            seritIndeksi = serit.Count;
+            dusman.ResetPath();
+        }
+        else if (kurtarma == 1 && gecen > 12f)
+        {
+            kurtarma = 2;
+            if (NavMesh.SamplePosition(VarisNoktasi(), out NavMeshHit yakin, 3f, NavMesh.AllAreas)) dusman.Warp(yakin.position);
+            ilerlemeZamani = Time.time;
+            ilerlemeKonumu = transform.position;
+        }
     }
 
     // şeridin yola dik kayması: beşte biri dümdüz gelir, dev az sapar

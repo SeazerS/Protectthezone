@@ -195,13 +195,47 @@ SILAH MODELLERI (04.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 46):
       "sertlestirme"); mal_ceviz dama_turu="pul" ve serit_guc. Desen ureticileri: panel (keles / sniper), defne_madalyon, defne_serit,
       gul_panel (isleme_desen.py; ikinci arguman sadece istenen panelleri yazar).
 
+BITIRME 09.11 (madde 49): ZOMBIDE GORUNUR HASAR, CIFT NAMLU, YANKI ONE CIKTI
+---------------------------------------------------------------------------
+   Script\Parcalanma.cs: zombiye Dusman.Start ekler (insansi, boss degil). Kol / bacak / kafa koparma kurallari Degerlendir()'de;
+      kopan parca zombinin derisinden Kes() ile kesilir (agirligi >= %50 olan ucgenler, o anki poz), Firlat() fizik verir, KopanParca
+      10 sn sonra gomup siler (en fazla 28). Kemik 0.0001 olcekle sonuyor (her LateUpdate yeniden yaziliyor). Et / kemik malzemesi:
+      Resources\Efektler\Malzeme\Kan_Et, Kemik (Oyun > Silah > Parcalanma malzemelerini kur). Esikler: canli kol = canin %50'si yigilan
+      ya da agir mermiyle canin %40'i; oldurende agir mermi 25+ hasar.
+   Uzuv isabet kutulari (Parcalanma.IsabetKutulari): kol / bacak kemiklerinde kapsul, katman 9 "ZombiIsabet", hicbir katmanla carpismaz
+      (sadece mermi isinlari gorur). Isin / cakisma sorgusu yazarken: ZombiIsabet'i atla ya da GetComponentInParent<Dusman> kullan.
+      KATMAN 8: StarterAssets oyuncu kapsulu (adsiz) - kullanma.
+   Script\HasarSayilari.cs: SilahTemel.HasarVerildi olayini dinler; sayi + can cubugu (Dusman.KafaUstu ustunde). Yanki: YankiHasari().
+   VurusTepkisi.UzuvVur: kol yayi (dunya ekseni) + diz yayi; Update'te geri aliniyor (ekran disinda birikmesin).
+   Pompali cift namlu: Pompalı.EkGirdi (sag tik tamponu) -> SilahTemel.TetikCek; carpanlar tepmeCarpani / tepkiCarpani /
+      atisAraligiCarpani / alevGucu (atis basinda 1'e doner). Ayarlar prefabda "Cift Namlu" blogu.
+   Yanki: dogus / rezonans / sonme / oldurme sesleri SesKutuphanesi "Yanki protokolu"; HUD: GeriBildirimHUD.YankiFlas / YankiEtiket /
+      YankiVurgu; ekran disi isaret YankiProtokolu.IsaretGuncelle; kart satiri YankiProtokolu.SonOzet; kosu toplami KosuYanki/Isabet/Oldurme.
+   Ekstralar: EkranGoruntusu.cs (F12), GeriBildirimHUD.IpucuGoster (alt serit, PlayerPrefs "Ipucu_<ad>" sayaci), AnaMenu.SurumYazisi.
+   Derleme: Editor\OyunDerle.cs (Oyun > Derle > Windows (64); batch -executeMethod OyunDerle.Batch -derleCikti <klasor>), LZ4HC.
+
 PERFORMANS NOTLARI
 ------------------
 - Olcum (1080p, GPU senkron, bu bilgisayar): Sehir ortalama 4.1 ms / kare (Ultra), Karantina ortalama 4.9 ms, en agir bakis
   (baslangictan uzun sokaga dogru) 10.6 ms (~95 FPS). High kaliteye inmek sadece %8-10 kazandiriyor: kare hizi sorun degil,
   bu yuzden grafik kalitesi varsayilani (Ultra) degistirilmedi; zayif bilgisayarda Ayarlar'dan dusurulebilir.
-- Derleme (Windows 64): 1088 MB, 0 hata / 0 uyari; menu -> Karantina -> menu -> Sehir otomatik testi hatasiz.
+- Derleme (Windows 64): 09.11 LZ4HC ile 683 MB (eskisi 1088 MB), 0 hata (Editor\OyunDerle.cs); menu -> Karantina -> menu -> Sehir otomatik testi hatasiz.
 - Bellek / yukleme: Houses_Pack dokulari (3 x 2048) sikistirmasizdi -> BC7 (VRAM ~48 MB azaldi);
   mobil ekran kontrolu simgeleri (StarterAssets\Mobile\UI, 2048 sikistirmasiz) -> 256 sikistirilmis (~36 MB azaldi).
 - Proje boyutu: kullanilmayan AllSkyFree (319 MB, 133 dosya) projeden cikarildi -> Unity daha az varlik tarar / ice aktarir.
 - Kodda: kare basina cop uretimi (SavunmaIsaretleri lambda), kutu secimindeki gecici liste uretimi (MermiPoint) kaldirildi.
+
+SESLENDIRME / MAGNUM / FENER (09.11, geri alma: _Yedek_Kod\OKU.txt madde 50):
+   Script\Ses\Seslendirme.cs: komuta telsizi + seri spikeri kuyrugu. Seslendirme.Soyle(ad, oncelik, gecikme, bekleme); klipler
+      Resources\Seslendirme\<ad>.wav, alt yazi metinleri ayni dosyada (Altyazilar). Oncelik: Dusuk (spiker, yer yoksa duser) / Normal / Yuksek /
+      Acil (calani keser). Seslendirme.Kapali ile susar. Yeni satir: wav uret (_Yedek_Kod\Arac_09_11_seslendirme\seslendirme_uret.ps1 metin
+      tablosuna ekle + seslendirme_isle.py), Resources\Seslendirme\'e koy, Altyazilar'a metni yaz, Soyle(...) cagir. SESLER HENUZ DINLENMEDI.
+   Cagrilar: GameManager (dalga / temiz / savunma / kaybettin / kazandin), BossZombi (ofke, son guc, suru, yenildi), Yanki (rezonans),
+      GeriBildirimHUD (seri basamaklari, kafadan, uzak atis). Alt yazi seridi: GeriBildirimHUD.Altyazi (alt orta, duraklatmada gizli).
+   Script\Silahlar\Magnum.cs: nisan (sag tik) = SilahTemel.EkPoz kancasi + Sniper.ZoomOrani; hiza modelden (aim_back / aim_front tepesi);
+      yelpaze (tetik basili), delme (DelenAtis), son mermi carpanlari. Sayilar prefab'da "Nisan / Yelpaze / Delip gecme" basliklarinda;
+      tepme sayilari yine prefab tepme blogunda. Gumleme: Audio\Uretilen\magnum_gumleme.wav (SesKutuphanesi.magnumGumleme).
+   Script\ElFeneri.cs: fener isigi kamerayi GameManager.benimCam uzerinden izler (Camera.main DEGIL: sahne basinda giris kamerasini veriyor).
+      huzmeGucu 24 (sahnedeki eski "parlaklik: 45" artik okunmuyor). HUD satiri bomba panelinin kopyasi (GostergeKur), ilk gece ipucu.
+   Settings\*_PipelineAsset.asset: ek isiklar her kalitede piksel basina; nesne basina sinir 6/5/4/3/2/2 (fener + yayilma + lamba sigsin).
+

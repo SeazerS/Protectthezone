@@ -44,7 +44,7 @@ public class SavunmaBariRenk : MonoBehaviour
             else renk = kritik;
             resim.color = renk;
 
-            if (yuzde != null) yuzde.text = Mathf.CeilToInt(f * 100f) + "%";
+            if (yuzde != null) yuzde.text = "%" + Mathf.CeilToInt(f * 100f);
         }
 
         if (ikon != null)

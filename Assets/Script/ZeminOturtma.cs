@@ -217,11 +217,15 @@ public class ZeminOturtma : MonoBehaviour
         int k = 0;
         for (int i = 0; i < n; i++)
         {
-            if (tampon[i].collider is CharacterController || tampon[i].point.y < dip) continue;
+            if (Atla(tampon[i].collider) || tampon[i].point.y < dip) continue;
             cikti[k++] = tampon[i].point.y;
         }
         return k;
     }
+
+    // karakter kapsülleri ve yerde yuvarlanan kopmuş uzuvlar (Ignore Raycast katmanında, rigidbody'li) zemin sayılmaz
+    // zombilerin uzuv isabet kutuları (ZombiIsabet) da
+    static bool Atla(Collider c) => c is CharacterController || c.gameObject.layer == Parcalanma.IsabetKatmani || (c.gameObject.layer == 2 && c.attachedRigidbody != null);
 
     static float Max(float[] d, int n)
     {
@@ -250,7 +254,7 @@ public class ZeminOturtma : MonoBehaviour
         float y = float.NaN, enYakin = float.MaxValue;
         for (int i = 0; i < n; i++)
         {
-            if (tampon[i].collider is CharacterController) continue;
+            if (Atla(tampon[i].collider)) continue;
             if (tampon[i].distance < enYakin)
             {
                 enYakin = tampon[i].distance;

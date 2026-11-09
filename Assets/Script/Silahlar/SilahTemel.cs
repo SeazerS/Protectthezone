@@ -10,6 +10,12 @@ public abstract class SilahTemel : MonoBehaviour
     // her tetik çekişinde (yankı kaydı dinliyor)
     public static event System.Action<SilahTemel> AtesEdildi;
     public static event System.Action<SilahTemel> SarjorBasladi;
+    // hasar sayıları: zombi, vurulan nokta, hasar, kafa mı, öldü mü
+    public static event System.Action<Dusman, Vector3, float, bool, bool> HasarVerildi;
+
+    // bu atışa özel çarpanlar (pompalının çift namlusu): tepme, zombi tepkisi, sonraki atışa kadar bekleme, namlu alevi
+    protected float tepmeCarpani = 1f, tepkiCarpani = 1f, atisAraligiCarpani = 1f, alevGucu = 1f;
+    float atisGucu = 1f;
 
     protected GameManager gameManager;
     protected MermiPoint mermiPoint;
@@ -176,12 +182,7 @@ public abstract class SilahTemel : MonoBehaviour
         {
             if (kalanMermi > 0 && sarjorMermi > 0)
             {
-                tamponBitis = 0f;
-                AtesEt();
-                SarjorDoldurupYazdırma("NormalYaz");
-                AtesSonrasi();
-                GeriTep();
-                ıcerideAtesSıklıgı = Time.time + dısarıdaAtesSıklıgı;
+                TetikCek();
             }
             else if (otomatikSarjor && toplamMermi > 0)
             {
@@ -219,6 +220,19 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected virtual void EkGirdi(bool durdu) { }
 
+    // tek tetik çekişi: ateş, yazı, tepme, sonraki atışa kadar bekleme (pompalının sağ tıkı da buradan)
+    protected void TetikCek()
+    {
+        tamponBitis = 0f;
+        tepmeCarpani = tepkiCarpani = atisAraligiCarpani = alevGucu = 1f;
+        AtesEt();
+        SarjorDoldurupYazdırma("NormalYaz");
+        AtesSonrasi();
+        GeriTep();
+        ıcerideAtesSıklıgı = Time.time + dısarıdaAtesSıklıgı * atisAraligiCarpani;
+        tepmeCarpani = tepkiCarpani = atisAraligiCarpani = alevGucu = 1f;
+    }
+
     void GeriTep()
     {
         GeriTepme t = Tepme;
@@ -226,13 +240,15 @@ public abstract class SilahTemel : MonoBehaviour
         seriNo = Time.time - sonAtisZamani <= dısarıdaAtesSıklıgı * 1.6f + 0.05f ? seriNo + 1 : 0;
         sonAtisZamani = Time.time;
 
-        Vector2 kalkis = TepmeYonu(seriNo, t);
+        float g = tepmeCarpani;
+        atisGucu = g;
+        Vector2 kalkis = TepmeYonu(seriNo, t) * g;
         float yatmaYonu = YatmaYonu;
         var kamera = KameraTepmesi.Instance;
         if (kamera != null)
         {
-            kamera.Tep(kalkis.x, kalkis.y, t.toparlanma, t.darbe, t.darbeYatma, t.kameraVurusSuresi, t.kameraToparlanmaSuresi, t.kameraGecikme, yatmaYonu);
-            kamera.Vur(t.fovVurus, t.konumVurus, t.sarsinti);
+            kamera.Tep(kalkis.x, kalkis.y, t.toparlanma, t.darbe * g, t.darbeYatma * g, t.kameraVurusSuresi, t.kameraToparlanmaSuresi, t.kameraGecikme, yatmaYonu);
+            kamera.Vur(t.fovVurus * g, t.konumVurus * g, t.sarsinti * g);
         }
 
         tabanOteleme = sonOteleme;
@@ -248,13 +264,19 @@ public abstract class SilahTemel : MonoBehaviour
         return new Vector2(t.dikey + Random.Range(-t.dikeyRastgele, t.dikeyRastgele), Random.Range(-t.yatay, t.yatay));
     }
 
+    // silahın kendi ek pozu (magnum nişanı): tepmenin üstüne, animatörün yazdığı tabana göre
+    protected virtual bool EkPoz(out Vector3 konum, out Quaternion donus) { konum = Vector3.zero; donus = Quaternion.identity; return false; }
+    bool ekYazildi;
+
     protected virtual void LateUpdate()
     {
         GeriTepme t = Tepme;
         if (t == null || tepmeKoku == null) return;
         float dt = Time.deltaTime;
         if (birikim > 0f && Time.time - sonAtisZamani > dısarıdaAtesSıklıgı * 1.5f) birikim = Mathf.Max(0f, birikim - dt * 3f);
-        if (tepmeBaslangic < 0f && birikim <= 0f) { kokYazildi = false; return; }
+        bool ek = EkPoz(out Vector3 ekKonum, out Quaternion ekDonus);
+        // ek poz bitince bir kez daha yaz ki silah kaymış kalmasın
+        if (tepmeBaslangic < 0f && birikim <= 0f && !ek && !ekYazildi) { kokYazildi = false; return; }
 
         // animatör kökü bu karede yazdıysa (sniper nişan alma klibi sadece konumu yazıyor) taban o;
         // yazmadıysa bizim son yazdığımız tepmeli değer: taban olarak alınırsa tepme birikir
@@ -276,14 +298,19 @@ public abstract class SilahTemel : MonoBehaviour
         }
 
         float b = birikim * birikim * (3f - 2f * birikim);
-        Quaternion q = Quaternion.Euler(-(t.aci * sonDonme + t.birikimAci * b), atisYan * sonDonme, atisYatma * sonDonme);
-        Vector3 oteleme = new Vector3(0f, t.yukari * sonOteleme, -(t.geri * sonOteleme + t.birikimGeri * b));
+        float d = sonDonme * atisGucu, o = sonOteleme * atisGucu;
+        Quaternion q = Quaternion.Euler(-(t.aci * d + t.birikimAci * b), atisYan * d, atisYatma * d);
+        Vector3 oteleme = new Vector3(0f, t.yukari * o, -(t.geri * o + t.birikimGeri * b));
         bool dinlenmede = sonDonme == 0f && sonOteleme == 0f && b == 0f;
-        tepmeKoku.localPosition = dinlenmede ? kokKonum : t.merkez + q * (kokKonum - t.merkez) + oteleme;
-        tepmeKoku.localRotation = dinlenmede ? kokDonus : q * kokDonus;
+        Vector3 konum = dinlenmede ? kokKonum : t.merkez + q * (kokKonum - t.merkez) + oteleme;
+        Quaternion donus = dinlenmede ? kokDonus : q * kokDonus;
+        if (ek) { konum += ekKonum; donus = ekDonus * donus; }
+        tepmeKoku.localPosition = konum;
+        tepmeKoku.localRotation = donus;
         sonYazilanKonum = tepmeKoku.localPosition;
         sonYazilanDonus = tepmeKoku.localRotation;
         kokYazildi = true;
+        ekYazildi = ek;
     }
 
     void NamluHazirla()
@@ -321,7 +348,8 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected void SarjorDegistirBaslat()
     {
-        if (kalanMermi < sarjorMermi && toplamMermi > 0 && !SarjorDegisiyor)
+        // kilit açıldıktan sonra klibin kuyruğunda ateş edildiyse R yeniden başlatabilsin (yutuluyordu)
+        if (kalanMermi < sarjorMermi && toplamMermi > 0 && (!SarjorDegisiyor || atesEdebilirMi))
         {
             Animatorum.Play("MermiDegistirme", 0, 0f);
             atesEdebilirMi = false;
@@ -330,11 +358,15 @@ public abstract class SilahTemel : MonoBehaviour
         }
     }
 
+    int sonAtisKaresi = -1;
+
     // magnumda sonsuz şarjör hatası vardı, animasyon bitmeden tekrar başlatma
     protected bool SarjorDegisiyor
     {
         get
         {
+            // bu karede ateş edildi: Play("AtesEt") durumu ancak sonraki karede değiştiriyor (magnum horozu / sniper sürgüsü kayboluyordu)
+            if (sonAtisKaresi == Time.frameCount) return false;
             if (Animatorum == null || !Animatorum.isInitialized) return false;
             AnimatorStateInfo simdi = Animatorum.GetCurrentAnimatorStateInfo(0);
             if (simdi.IsName("MermiDegistirme") && simdi.normalizedTime < 1f) return true;
@@ -348,6 +380,8 @@ public abstract class SilahTemel : MonoBehaviour
         MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
         if (kutu != null)
         {
+            // yedeği dolu silahın kutusu yerde kalsın (kit / bomba gibi), boşa gitmesin
+            if (gameManager.MermiDolu(kutu.Olusan_Silah)) return;
             MermiAlmaSesi.Play();
             gameManager.MermiEkle(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
             mermiPoint.NoktaSil(kutu.noktasi);
@@ -448,7 +482,7 @@ public abstract class SilahTemel : MonoBehaviour
         if (namlu != null)
         {
             namlu.transform.position = AtesParticle.transform.position;
-            namlu.Oynat(benimCam.transform.rotation);
+            namlu.Oynat(benimCam.transform.rotation, alevGucu);
         }
         else AtesParticle.Play();
         if (mekanik != null) mekanik.Ates(YatmaYonu);
@@ -464,6 +498,7 @@ public abstract class SilahTemel : MonoBehaviour
         else silahSesi.Play();
         // baştan oynat: önceki atışın klibi bitmemişse Play("AtesEt") hiç tepki vermiyordu (sniper)
         if (animasyon) Animatorum.Play("AtesEt", 0, 0f);
+        if (animasyon) sonAtisKaresi = Time.frameCount;
         kalanMermi--;
         AtesEdildi?.Invoke(this);
     }
@@ -506,6 +541,8 @@ public abstract class SilahTemel : MonoBehaviour
         yansima.PlayDelayed(Mathf.Clamp(2f * enYakin / 343f, 0.05f, 0.4f));
     }
 
+    protected SilahMekanik Mekanik => mekanik;
+
     protected Vector3 SapmaliYon(float sapmaAcisi)
     {
         Transform cam = benimCam.transform;
@@ -536,16 +573,19 @@ public abstract class SilahTemel : MonoBehaviour
     {
         Quaternion yuzey = Quaternion.LookRotation(hit.normal);
 
-        if (hit.transform.CompareTag("Dusman"))
+        // kapsül ya da uzuv isabet kutusu (kemiğin çocuğu)
+        Dusman isabetDusman = hit.collider.GetComponentInParent<Dusman>();
+        if (isabetDusman != null || hit.transform.CompareTag("Dusman"))
         {
-            Dusman dusman = hit.transform.GetComponent<Dusman>();
+            Dusman dusman = isabetDusman;
 
             Vector3 kanNoktasi = hit.point;
             Quaternion kanDonus = yuzey;
             Transform kanEbeveyni = hit.transform;
             Transform kemik = null;
             if (dusman != null &&
-                DusmanYuzeyi.Bul(dusman.gameObject, kaynak, yon, Mathf.Max(0f, hit.distance - 0.1f), hit.distance + 2.5f,
+                // öne uzanan kol kapsülün dışında kalıyor: görünen gövdeyi kapsülün 70 cm önünden ara (kol vuruşu gövde sayılmasın)
+                DusmanYuzeyi.Bul(dusman.gameObject, kaynak, yon, Mathf.Max(0f, hit.distance - 0.7f), hit.distance + 2.5f,
                                  out Vector3 govdeNoktasi, out Vector3 govdeNormali, out kemik))
             {
                 kanNoktasi = govdeNoktasi;
@@ -561,7 +601,7 @@ public abstract class SilahTemel : MonoBehaviour
             {
                 // kafa: görünen gövdede vurulan kemik; gövde bulunamazsa eski kapsül dilimi
                 bool? kemikKarari = kemik != null && dusman.Tepki != null ? dusman.Tepki.KafaMi(kemik, kanNoktasi) : null;
-                bool kafa = kemikKarari ?? hit.point.y >= hit.collider.bounds.max.y - kafaBolgesi;
+                bool kafa = kemikKarari ?? hit.point.y >= dusman.GovdeSiniri.max.y - kafaBolgesi;
                 bool bagisik = dusman.zararGormezMi;
                 float hasar = (kafa ? power * kafaCarpani : power) * hasarPayi;
                 dusman.EnemyHeal(hasar);
@@ -570,8 +610,21 @@ public abstract class SilahTemel : MonoBehaviour
                 AgirKan(kanNoktasi, kanEbeveyni, yon, kafa, oldu, dusman);
                 DusmanaIsabet?.Invoke(kafa, oldu);
                 Vuruldu?.Invoke(this, dusman, kafa, oldu, bagisik, hit.distance, bagisik ? 0f : hasar);
+                HasarVerildi?.Invoke(dusman, kanNoktasi, bagisik ? 0f : hasar, kafa, oldu);
+                if (!bagisik)
+                {
+                    // vurulan kol savrulur, bacakta diz bükülür; kol / bacak / kafa kopabilir
+                    if (dusman.Tepki != null && kemik != null) dusman.Tepki.UzuvVur(kemik, yon, UzuvDerecesi(hasarPayi), dusman);
+                    Parcalanma.Isabet(dusman, this, kemik, kanNoktasi, yon, hasar, kafa, oldu, hit.distance);
+                }
                 if (vurusPayi < 0.999f) Topla(dusman, yon, kanNoktasi, kafa, oldu, hit.distance);
                 else TepkiUygula(dusman, yon, kanNoktasi, 1, kafa ? 1 : 0, oldu, hit.distance, 1f);
+            }
+            else if (dusman != null && kemik != null)
+            {
+                // cesede ağır mermi: uzuv / kafa yine kopabilir
+                bool kafa = dusman.Tepki != null && dusman.Tepki.KafaMi(kemik, kanNoktasi) == true;
+                Parcalanma.Isabet(dusman, this, kemik, kanNoktasi, yon, (kafa ? power * kafaCarpani : power) * hasarPayi, kafa, true, hit.distance);
             }
             return true;
         }
@@ -614,6 +667,13 @@ public abstract class SilahTemel : MonoBehaviour
         if (kafa && oldu) EfektHavuzu.Oynat(KanEfekct, nokta, Quaternion.LookRotation(yon + Vector3.up * 0.4f), 0.7f, ebeveyn);
     }
 
+    // vurulan uzvun savrulma açısı: keleşte de görünsün diye gövdeninkinden büyük, saçmada tane başına
+    float UzuvDerecesi(float hasarPayi)
+    {
+        float tam = Mathf.Clamp(10f + power * 0.22f, 12f, 34f);
+        return tam * (vurusPayi < 0.999f ? Mathf.Max(0.35f, vurusPayi * 2f) : 1f) * hasarPayi * tepkiCarpani;
+    }
+
     // saçmalar bir arada: her zombiye kaç tane geldi, sonra tek tepki
     struct TopluIsabet { public int n, kafa; public bool oldu; public Vector3 yon, nokta; public float mesafe; }
     static readonly System.Collections.Generic.Dictionary<Dusman, TopluIsabet> toplu = new System.Collections.Generic.Dictionary<Dusman, TopluIsabet>();
@@ -651,13 +711,13 @@ public abstract class SilahTemel : MonoBehaviour
         // tek mermi ya da en az 3 saçma: hafif sıyırma sendeletmez; bitirici saçma hep dolu sayılır
         bool dolu = pay >= 0.999f || n >= 3 || oldu;
         float kafaDerece = kafaN > 0 ? v.kafaSavrulma * (pay >= 0.999f ? 1f : Mathf.Min(1f, kafaN * 0.5f)) : 0f;
-        float savrulma = (v.savrulma * pay + (oldu ? v.olumSavrulma : 0f)) * yakin;
-        float metre = (oldu ? v.olumItmesi * (kafaN > 0 ? 1.2f : 1f) : v.itme * pay) * yakin;
+        float savrulma = (v.savrulma * pay + (oldu ? v.olumSavrulma : 0f)) * yakin * tepkiCarpani;
+        float metre = (oldu ? v.olumItmesi * (kafaN > 0 ? 1.2f : 1f) : v.itme * pay) * yakin * tepkiCarpani;
         tepki.Vur(yon, savrulma, metre, kafaDerece * yakin, nokta);
         if (dolu && !tepki.Agir)
         {
-            if (v.donma > 0f || oldu) tepki.Dondur(v.donma, oldu);
-            if (!oldu && v.sendeleme > 0f) dusman.Sendele(v.sendeleme * (kafaN > 0 ? 1.4f : 1f) * yakin, v.sendelemeHizi);
+            if (v.donma > 0f || oldu) tepki.Dondur(v.donma * Mathf.Min(1.5f, tepkiCarpani), oldu);
+            if (!oldu && v.sendeleme > 0f) dusman.Sendele(v.sendeleme * (kafaN > 0 ? 1.4f : 1f) * yakin * tepkiCarpani, v.sendelemeHizi);
         }
         if (oldu && (v.durdurma > 0f || v.kafaDurdurma > 0f))
             ZamanDurdurma.Baslat(kafaN > 0 && v.kafaDurdurma > 0f ? v.kafaDurdurma : v.durdurma, 0.1f);

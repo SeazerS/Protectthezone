@@ -298,7 +298,8 @@ public class BombaAtici : MonoBehaviour
             }
         }
 
-        if (yorungeGoster && durum == Durum.Kurulu) YorungeCiz();
+        // duraklatma panelinin arkasında nişan yayı kalmasın
+        if (yorungeGoster && durum == Durum.Kurulu && !GameManager.isGamePaused) YorungeCiz();
         else YorungeGizle();
     }
 

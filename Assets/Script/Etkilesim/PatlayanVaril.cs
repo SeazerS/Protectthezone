@@ -188,9 +188,11 @@ public class PatlayanVaril : MonoBehaviour
     {
         float uzak = Vector3.Distance(merkez, d.GovdeSiniri.ClosestPoint(merkez));
         float u = Mathf.InverseLerp(yaricap * 0.45f, yaricap, uzak);
+        bool sagdi = !d.OlduMu;
         if (d.bombaHasari > 0f) d.EnemyHeal(d.bombaHasari * bossCarpani * Mathf.Lerp(1f, 0.4f, u));
         else if (u <= 0f) d.Death();
         else d.EnemyHeal(Mathf.Lerp(220f, 70f, u));
+        if (sagdi && d.OlduMu) Parcalanma.Patlama(d, merkez, yaricap);
         if (!d.OlduMu)
         {
             Vector3 yon = d.transform.position - merkez;

@@ -140,13 +140,19 @@ public class DusmanYuzeyi : MonoBehaviour
             if (p.ucgenler == null) p.ucgenler = p.bake.triangles;
             if (!p.olculdu)
             {
-                p.bake.RecalculateBounds();
-                Matrix4x4 olcekli = tr.localToWorldMatrix;
-                Matrix4x4 olceksiz = Matrix4x4.TRS(tr.position, tr.rotation, Vector3.one);
-                Vector3 hedef = p.renderer.bounds.size;
-                float fa = (DunyaSiniri(p.bake.bounds, olcekli).size - hedef).sqrMagnitude;
-                float fb = (DunyaSiniri(p.bake.bounds, olceksiz).size - hedef).sqrMagnitude;
-                p.olcekliMi = fa <= fb;
+                // sınır kutusu karşılaştırması 1.2 ölçekli derilerde yanlış matrisi seçiyordu (gövde %20 büyük, kol vuruşları boşa)
+                bool? kesin = OlcekliMi(p.renderer, p.noktalar);
+                if (kesin.HasValue) p.olcekliMi = kesin.Value;
+                else
+                {
+                    p.bake.RecalculateBounds();
+                    Matrix4x4 olcekli = tr.localToWorldMatrix;
+                    Matrix4x4 olceksiz = Matrix4x4.TRS(tr.position, tr.rotation, Vector3.one);
+                    Vector3 hedef = p.renderer.bounds.size;
+                    float fa = (DunyaSiniri(p.bake.bounds, olcekli).size - hedef).sqrMagnitude;
+                    float fb = (DunyaSiniri(p.bake.bounds, olceksiz).size - hedef).sqrMagnitude;
+                    p.olcekliMi = fa <= fb;
+                }
                 p.olculdu = true;
             }
             p.sonKare = Time.frameCount;
@@ -154,6 +160,42 @@ public class DusmanYuzeyi : MonoBehaviour
 
         p.yerelDunya = p.olcekliMi ? tr.localToWorldMatrix : Matrix4x4.TRS(tr.position, tr.rotation, Vector3.one);
         p.dunyaYerel = p.yerelDunya.inverse;
+    }
+
+    // tek kemiğe tam bağlı bir köşeyi kemikle elle deriyip pişmiş haliyle karşılaştır: hangi matris doğru, kesin
+    sealed class Ornek { public int kose = -1, kemik; public Vector3 bag; }
+    static readonly Dictionary<Mesh, Ornek> ornekler = new Dictionary<Mesh, Ornek>();
+
+    public static bool? OlcekliMi(SkinnedMeshRenderer r, List<Vector3> pisik)
+    {
+        Mesh m = r != null ? r.sharedMesh : null;
+        if (m == null || !m.isReadable) return null;
+        if (!ornekler.TryGetValue(m, out var o))
+        {
+            o = new Ornek();
+            var w = m.boneWeights;
+            var bp = m.bindposes;
+            if (w != null && w.Length == m.vertexCount && bp.Length > 0)
+            {
+                var v = m.vertices;
+                for (int i = 0; i < w.Length; i++)
+                {
+                    if (w[i].weight0 < 0.999f || w[i].boneIndex0 >= bp.Length) continue;
+                    o.kose = i;
+                    o.kemik = w[i].boneIndex0;
+                    o.bag = bp[o.kemik].MultiplyPoint3x4(v[i]);
+                    break;
+                }
+            }
+            ornekler[m] = o;
+        }
+        Transform[] kemikler = r.bones;
+        if (o.kose < 0 || o.kose >= pisik.Count || kemikler == null || o.kemik >= kemikler.Length || kemikler[o.kemik] == null) return null;
+        Vector3 gercek = kemikler[o.kemik].localToWorldMatrix.MultiplyPoint3x4(o.bag);
+        Transform tr = r.transform;
+        Vector3 a = tr.localToWorldMatrix.MultiplyPoint3x4(pisik[o.kose]);
+        Vector3 b = Matrix4x4.TRS(tr.position, tr.rotation, Vector3.one).MultiplyPoint3x4(pisik[o.kose]);
+        return (a - gercek).sqrMagnitude <= (b - gercek).sqrMagnitude;
     }
 
     static Bounds DunyaSiniri(Bounds yerel, Matrix4x4 m)

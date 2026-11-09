@@ -27,7 +27,7 @@ public static class Zorluk
     {
         new Ayar
         {
-            ad = "KOLAY", aciklama = "Daha az ve daha zayıf zombi, bol mermi ve kit, güçlü klon. Hikâyeyi görmek için.",
+            ad = "KOLAY", aciklama = "Daha az ve daha zayıf zombi, bol mermi ve kit, güçlü yankı. Hikâyeyi görmek için.",
             adet = 0.8f, gucluAdet = 0.75f, dogumAraligi = 1.2f, azamiCanli = 0.9f, can = 0.85f, hiz = 0.97f, hasar = 0.8f,
             kutuMermi = 1.25f, kutuAraligi = 0.85f, kitAraligi = 0.8f, kitOnarimi = 1.25f, bombaAraligi = 0.8f,
             baslangicBomba = 1, bossCan = 0.7f, bossBomba = 1.4f, devBomba = 1.1f, bossCagri = new[] { 1, 2, 0 },
@@ -39,7 +39,7 @@ public static class Zorluk
         },
         new Ayar
         {
-            ad = "ZOR", aciklama = "Sürü iki kat baskın, mermi kıt, klon zayıf, boss durmadan sürü çağırır. Hata affetmez.",
+            ad = "ZOR", aciklama = "Daha kalabalık ve hızlı sürü, kıt mermi, zayıf yankı, boss durmadan sürü çağırır. Hata affetmez.",
             adet = 1.25f, gucluAdet = 1.35f, dogumAraligi = 0.8f, azamiCanli = 1.3f, can = 1.15f, hiz = 1.08f, hasar = 1.25f,
             kutuMermi = 0.8f, kutuAraligi = 1.2f, kitAraligi = 1.3f, kitOnarimi = 0.8f, bombaAraligi = 1.3f,
             baslangicMermi = 0.8f, bossCan = 1.35f, bossBomba = 0.8f, bossCagri = new[] { 5, 6, 2 },

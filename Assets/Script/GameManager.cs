@@ -301,21 +301,34 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void MermiEkle(string silahTuru, int mermiSayisi)
+    static int SilahIndeksi(string silahTuru)
     {
-        int index;
         switch (silahTuru)
         {
-            case "Keles": index = 0; break;
-            case "Pompali": index = 1; break;
-            case "Magnum": index = 2; break;
-            case "Sniper": index = 3; break;
-            default: return;
+            case "Keles": return 0;
+            case "Pompali": return 1;
+            case "Magnum": return 2;
+            case "Sniper": return 3;
+            default: return -1;
         }
-        if (index >= Weapons.Length) return;
+    }
+
+    public void MermiEkle(string silahTuru, int mermiSayisi)
+    {
+        int index = SilahIndeksi(silahTuru);
+        if (index < 0 || index >= Weapons.Length) return;
 
         SilahTemel silah = Weapons[index].GetComponent<SilahTemel>();
         if (silah != null) silah.MermiEkle(mermiSayisi, AzamiMermi(index));
+    }
+
+    // yedeği üst sınırda: kutu yerde kalsın
+    public bool MermiDolu(string silahTuru)
+    {
+        int index = SilahIndeksi(silahTuru);
+        if (index < 0 || index >= Weapons.Length || Weapons[index] == null) return false;
+        SilahTemel silah = Weapons[index].GetComponent<SilahTemel>();
+        return silah != null && silah.YedekMermi >= AzamiMermi(index);
     }
 
     int AzamiMermi(int index)
@@ -404,7 +417,10 @@ public class GameManager : MonoBehaviour
 
         dalgaBaslangic = Time.time + bekleme;
         sirenBekliyor = true;
+        // kaybedince "YENİ REKOR": daha önce oynanmış haritada önceki en iyi dalgayı geçti mi
+        int oncekiRekor = Rekorlar.Dalga(Harita);
         RekoruGuncelle(index + 1);
+        if (oncekiRekor > 0 && index + 1 > oncekiRekor) dalgaRekoru = true;
         int yankiSayisi = yanki != null ? yanki.DalgaBasladi(index) : 0;
         if (hud != null)
         {
@@ -414,11 +430,21 @@ public class GameManager : MonoBehaviour
             string dalga = "DALGA " + (index + 1) + " / " + Stages.Length;
             string ad = string.IsNullOrEmpty(stage.asamaAdi) ? "DALGA " + (index + 1) : stage.asamaAdi;
             string ek = onarilan >= 0.005f ? "<color=#7FD99A>SAVUNMA ONARILDI +%" + Mathf.RoundToInt(onarilan * 100f) + "</color>" : "";
-            if (yankiSayisi > 0)
-                ek += (ek.Length > 0 ? "\n" : "") + "<color=#6FE3FF>YANKI PROTOKOLÜ: önceki halin seninle savaşıyor</color>";
+            // yankı geldiyse hangi kayıt: süresi, isabeti; ilk dalgada kayıt başladığını söyle
+            string yankiSatiri = yankiSayisi > 0
+                ? (yanki.SonYankiKayip ? "<color=#FF8A7A>" : "<color=#6FE3FF>") + "YANKI PROTOKOLÜ  ·  " + yanki.SonOzet + "</color>"
+                : yanki != null && index == 0 ? "<color=#6FE3FF>YANKI PROTOKOLÜ  ·  BU DALGA KAYDEDİLİYOR, SONRAKİNDE YANINDA</color>" : "";
+            if (yankiSatiri.Length > 0) ek += (ek.Length > 0 ? "\n" : "") + yankiSatiri;
             float duyuruSuresi = Mathf.Max(uyariVar ? 3.5f : 2f, bekleme) + (gorev ? 1.5f : 0f) + (yankiSayisi > 0 ? 1f : 0f);
             if (gorev) hud.Duyur("GÖREV  ·  " + z.ad, gorevMetni, dalga + "  ·  " + ad + (uyariVar ? "  ·  " + stage.duyuru : ""), ek, duyuruSuresi);
             else hud.Duyur(dalga, ad, uyariVar ? stage.duyuru : "", ek, duyuruSuresi, index == Stages.Length - 1);
+            // ilk oyunlarda kontroller alt şeritte
+            if (ilkDuyuru)
+                GeriBildirimHUD.IpucuGoster("Kontroller", "", "WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  R şarjör  ·  T bomba  ·  Y kit  ·  E kutu  ·  F fener", 2, 9f);
+            // komuta telsizi: dalgayı anons eder; dalga geçişinde önce "temizlendi" satırı bitsin; yankı geldiyse onu da söyler
+            float sesGecikmesi = dalgaGecisi ? Mathf.Max(0f, bekleme - 2.2f) : 0.6f;
+            Seslendirme.Soyle(gorev ? "baslangic" : "dalga_" + Mathf.Clamp(index + 1, 1, 5), Seslendirme.Yuksek, sesGecikmesi);
+            if (yankiSayisi > 0) Seslendirme.Soyle(yanki.SonYankiKayip ? "yanki_kayip" : "yanki_dogus", Seslendirme.Normal, sesGecikmesi + 0.5f);
             ilkDuyuru = false;
             // ilk oyunlarda yankıyı kısa kartlarla anlat
             if (yankiAnlatimi != null) yankiAnlatimi.DalgaBasladi(index, yankiSayisi, yanki.SonYankiKayip, duyuruSuresi);
@@ -508,6 +534,7 @@ public class GameManager : MonoBehaviour
 
             if (currentStageIndex < Stages.Length - 1)
             {
+                Seslendirme.Soyle("temiz_" + Random.Range(1, 4), Seslendirme.Normal, 0.8f);
                 currentStageIndex++;
                 savedStageIndex = currentStageIndex;
                 LoadStage(currentStageIndex, asamaArasiBekleme, true);
@@ -671,17 +698,21 @@ public class GameManager : MonoBehaviour
 
     public void HealHealtBar(float healPower)
     {
+        float onceki = AttackHeal;
         HealtBar.fillAmount = Mathf.Clamp01(HealtBar.fillAmount + healPower);
         AttackHeal = HealtBar.fillAmount;
         HealthCounter.text = Kaynaklar.Ekle(Kaynaklar.Saglik, -1).ToString();
+        if (onceki < alarmEsigi && AttackHeal >= alarmEsigi) Seslendirme.Soyle("savunma_onarildi", Seslendirme.Normal, 0.3f, 20f);
         AlarmGuncelle();
     }
 
     public void AttackHealtBar(float dusmanPower)
     {
+        float onceki = AttackHeal;
         HealtBar.fillAmount -= dusmanPower;
         AttackHeal = HealtBar.fillAmount;
         if (hud != null) hud.HasarAl();
+        if (onceki >= alarmEsigi && AttackHeal < alarmEsigi && AttackHeal > 0f) Seslendirme.Soyle("savunma_kritik", Seslendirme.Acil, 0f, 25f);
 
         if (AttackHeal <= 0)
         {
@@ -708,6 +739,8 @@ public class GameManager : MonoBehaviour
     {
         if (oyunBittiMi) return;
         oyunBittiMi = true;
+        kaybedildi = true;
+        Seslendirme.Soyle("kaybettin", Seslendirme.Acil);
         // kaybedilen deneme, tekrarında kırmızı "kayıp yankı" olarak yanında
         if (yanki != null) yanki.Kaybedildi();
 
@@ -720,7 +753,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.Save();
         // yeni tam ekran kart; kurulamazsa sahnedeki eski panel
         if (!BitisPaneli.Goster(this, false, currentStageIndex + 1, Stages.Length, oncekiOldurme + toplamOldurme, Mathf.FloorToInt(KosuSuresi), enUzunSeri,
-                                "EN İYİ DALGA", rekorDegeri + ". DALGA", false))
+                                "EN İYİ DALGA", rekorDegeri + ". DALGA", dalgaRekoru))
             GameOverPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;
@@ -759,6 +792,9 @@ public class GameManager : MonoBehaviour
 
     // koşudaki en uzun öldürme serisi (TEKRAR OYNA'da sürüyor, baştan başlayınca sıfır)
     static int enUzunSeri;
+    // bu koşuda haritanın dalga rekoru kırıldı mı (kaybedişte YENİ REKOR rozeti)
+    static bool dalgaRekoru;
+    bool kaybedildi;
 
     public static void SeriBitti(int n)
     {
@@ -798,6 +834,8 @@ public class GameManager : MonoBehaviour
         oyunBittiMi = true;
         savedStageIndex = 0;
         if (yanki != null) yanki.Bitti();
+        // boss "yenildi" satırı varsa onu bekler (oyun saati durduğu için gecikmesiz)
+        Seslendirme.Soyle("kazandin", Seslendirme.Yuksek);
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -850,7 +888,9 @@ public class GameManager : MonoBehaviour
         oncekiDenemeler = suruyor ? KosuSuresi : 0f;
         oncekiOldurme = suruyor ? oncekiOldurme + toplamOldurme : 0;
         if (!suruyor) enUzunSeri = 0;
-        if (!suruyor) YankiProtokolu.Sifirla();
+        if (!suruyor) dalgaRekoru = false;
+        // 1. dalgada kaybedip baştan: kaybedilen deneme kırmızı yankı olarak dönsün (kazanınca her şey sıfır)
+        if (!suruyor) YankiProtokolu.Sifirla(kaybedildi);
         ResetPlayerResources();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Time.timeScale = 1;
@@ -860,6 +900,7 @@ public class GameManager : MonoBehaviour
 
     public void ExitGame()
     {
+        PlayerPrefs.Save();
 #if UNITY_EDITOR
         // editörde Quit çalışmıyor, play'den çık
         UnityEditor.EditorApplication.isPlaying = false;
@@ -876,6 +917,9 @@ public class GameManager : MonoBehaviour
             return;
         }
         if (alarmKaynagi != null) alarmKaynagi.Stop();
+        Seslendirme.Sustur();
+        // duraklatıp menüye dönülen koşunun öldürme / dalga kaydı kaybolmasın
+        PlayerPrefs.Save();
         YeniOyunHazirla();
         SceneManager.LoadScene(anaMenuSahnesi);
     }
@@ -888,6 +932,7 @@ public class GameManager : MonoBehaviour
         oncekiDenemeler = 0f;
         oncekiOldurme = 0;
         enUzunSeri = 0;
+        dalgaRekoru = false;
         GirisSahnesi.Sifirla();
         YankiProtokolu.Sifirla();
         YankiAnlatimi.Sifirla();
@@ -898,6 +943,8 @@ public class GameManager : MonoBehaviour
 
     public void Settings()
     {
+        // bitiş kartı tuvalin en sonuna ekleniyor: ayarlar onun altında açılıp görünmüyordu
+        SettingsPanel.transform.SetAsLastSibling();
         SettingsPanel.SetActive(true);
         isGamePaused = true;
     }

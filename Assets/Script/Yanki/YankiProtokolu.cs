@@ -21,6 +21,7 @@ public class YankiProtokolu : MonoBehaviour
         public readonly List<Bomba> bombalar = new List<Bomba>();
         public readonly List<float> sarjorlar = new List<float>();
         public float Sure => kareler.Count > 0 ? kareler[kareler.Count - 1].t : 0f;
+        public int IsabetliAtis { get { int n = 0; foreach (var a in atislar) if (a.verilen > 0f) n++; return n; } }
     }
 
     // static: kaybedip sahne yeniden yüklenince kayıtlar gitmesin
@@ -28,13 +29,18 @@ public class YankiProtokolu : MonoBehaviour
     static Kayit kayipKayit;
     static string kayitSahnesi;
 
-    // yankı, isabet eden atışın hasarının bu kadarını vurur: ORTA %35, KOLAY %45, ZOR %29 (Zorluk.cs)
+    // bu koşuda sahaya çıkan yankıların toplamı (bitiş paneli): TEKRAR OYNA'da sürer, yeni oyunda sıfırlanır
+    public static int KosuYanki, KosuIsabet, KosuOldurme;
+    public static float KosuRezonans;
+
+    // yankı, isabet eden atışın hasarının bu kadarını vurur (zorluğa göre, Zorluk.cs)
     public static float HasarCarpani => Zorluk.Simdiki.yanki;
     // yankı bombası bu güce göre ölçekleniyor
     public const float TemelHasar = 0.35f;
     // yankının dibinde savaşınca (rezonans) yankı bu kadar güçlü vuruyor
     public const float RezonansMesafesi = 7f, RezonansCarpani = 1.5f;
     const float KayitAraligi = 1f / 15f;
+    static readonly Color Mavi = new Color32(0x6F, 0xE3, 0xFF, 0xFF);
 
     GameManager gm;
     Kayit simdiki;
@@ -45,9 +51,13 @@ public class YankiProtokolu : MonoBehaviour
 
     RectTransform panel;
     Image kayitNokta;
-    TextMeshProUGUI baslikYazi;
+    TextMeshProUGUI baslikYazi, durumYazi;
     readonly List<Satir> satirlar = new List<Satir>();
     class Satir { public RectTransform kok, dolgu; public TextMeshProUGUI ad, sure; public Image zemin, dolguResim; }
+    // ekrandaki yankı işareti: uzaktaysa / ekran dışındaysa nerede olduğu (rezonans için yanına gidilsin)
+    RectTransform isaretAlani;
+    readonly List<Isaret> isaretler = new List<Isaret>();
+    class Isaret { public RectTransform kok, elmas; public Image elmasResim; public TextMeshProUGUI yazi; }
 
     // jeneratör zayıfladıkça yankılar da zayıflıyor
     public static float Guc()
@@ -56,11 +66,17 @@ public class YankiProtokolu : MonoBehaviour
         return g != null ? Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(g.AttackHeal)) : 1f;
     }
 
-    public static void Sifirla()
+    // kayipKalsin: 1. dalgada kaybedip TEKRAR OYNA; o deneme kırmızı yankı olarak dönsün
+    public static void Sifirla(bool kayipKalsin = false)
     {
         kayitlar.Clear();
-        kayipKayit = null;
-        kayitSahnesi = null;
+        if (!kayipKalsin)
+        {
+            kayipKayit = null;
+            kayitSahnesi = null;
+        }
+        KosuYanki = KosuIsabet = KosuOldurme = 0;
+        KosuRezonans = 0f;
     }
 
     void Awake()
@@ -86,6 +102,10 @@ public class YankiProtokolu : MonoBehaviour
     // GameManager her dalga başında çağırıyor, dönen sayı sahaya çıkan yankı
     public int DalgaBasladi(int dalga)
     {
+        // silah hologramları: sahnenin ilk dalgasında silahlar daha dinlenirken
+        Yanki.SablonHazirla(gm);
+        // sahne içinde sıfırlandıysa (yeni oyun) kayıt bu haritanın: TEKRAR OYNA'da kayıp kayıt silinmesin
+        if (kayitSahnesi == null) kayitSahnesi = SceneManager.GetActiveScene().name;
         if (simdiki != null && simdiki.dalga != dalga && simdiki.kareler.Count > 15)
         {
             kayitlar[simdiki.dalga] = simdiki;
@@ -101,13 +121,31 @@ public class YankiProtokolu : MonoBehaviour
         // tek yankı: bir önceki dalga; 1. dalga tekrar oynanıyorsa kaybedilen deneme
         Kayit secilen = kayitlar.TryGetValue(dalga - 1, out var k) ? k
             : kayipKayit != null && kayipKayit.dalga == dalga ? kayipKayit : null;
-        if (secilen != null) yankilar.Add(Yanki.Olustur(secilen, gm));
+        SonOzet = "";
+        if (secilen != null)
+        {
+            yankilar.Add(Yanki.Olustur(secilen, gm));
+            // dalga kartındaki satır: hangi kayıt geldi, ne kadar sürüyor, kaç isabet
+            string sure = Sure(secilen.Sure) + " KAYIT";
+            SonOzet = secilen.kayip
+                ? "KAYBETTİĞİN DENEME KIRMIZI YANKI OLARAK YANINDA  ·  " + sure
+                : "ÖNCEKİ DALGADAKİ SEN YANINDA  ·  " + sure + "  ·  " + secilen.IsabetliAtis + " İSABET"
+                  + (secilen.bombalar.Count > 0 ? "  ·  " + secilen.bombalar.Count + " BOMBA" : "");
+        }
         SonYankiKayip = secilen != null && secilen.kayip;
         return yankilar.Count;
     }
 
     // son dalga başında çıkan yankı kaybedilen denemenin mi (kırmızı)
     public bool SonYankiKayip { get; private set; }
+    // son dalga başında çıkan kaydın özeti (dalga kartı)
+    public string SonOzet { get; private set; } = "";
+
+    static string Sure(float sn)
+    {
+        int s = Mathf.Max(0, Mathf.RoundToInt(sn));
+        return (s / 60) + ":" + (s % 60).ToString("00");
+    }
 
     public void Kaybedildi()
     {
@@ -174,7 +212,7 @@ public class YankiProtokolu : MonoBehaviour
             yon = kam.transform.forward,
             hasar = s.power,
             menzil = Mathf.Max(30f, s.menzil),
-            sacma = s is Pompalı p ? p.pelletCount : 1,
+            sacma = s is Pompalı p ? p.SonSacma : 1,
             silah = silah,
             kare = Time.frameCount,
         });
@@ -198,7 +236,7 @@ public class YankiProtokolu : MonoBehaviour
         if (simdiki != null) simdiki.bombalar.Add(new Bomba { t = Time.time - kayitBas, konum = konum, hiz = hiz });
     }
 
-    // sağ üstte yankı paneli: kayıt ışığı, rezonans, her yankının kalan süresi
+    // sağ üstte yankı paneli: başlık, kayıt ışığı, rezonans, her yankının indirdiği zombi ve kalan süresi; ekranda yankı işareti
     void PanelGuncelle()
     {
         if (panel == null && !PanelKur()) return;
@@ -212,21 +250,29 @@ public class YankiProtokolu : MonoBehaviour
             if (y.Rezonans) rezonans = true;
             sayi++;
         }
-        panel.gameObject.SetActive(kayit || sayi > 0);
+        // duraklatma / bitiş panelinin üstüne çıkmasın
+        bool gorunur = (kayit || sayi > 0) && !GameManager.isGamePaused;
+        if (panel.gameObject.activeSelf != gorunur) panel.gameObject.SetActive(gorunur);
+        if (!gorunur)
+        {
+            foreach (var i in isaretler) if (i.kok.gameObject.activeSelf) i.kok.gameObject.SetActive(false);
+            return;
+        }
 
-        string baslik = (rezonans ? "<color=#BFF6FF>REZONANS</color>   " : "") + (kayit ? "KAYIT" : "");
-        if (baslikYazi.text != baslik) baslikYazi.text = baslik;
-        kayitNokta.color = new Color(1f, 0.25f, 0.22f, kayit ? 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) : 0f);
+        string durum = (rezonans ? "<color=#BFF6FF>REZONANS</color>   " : "") + (kayit ? "<color=#FF6A5A>KAYIT</color>" : "");
+        if (durumYazi.text != durum) durumYazi.text = durum;
+        kayitNokta.color = kayit ? new Color(1f, 0.25f, 0.22f, 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f))) : new Color(Mavi.r, Mavi.g, Mavi.b, 0.55f);
 
+        if (kam == null) kam = gm != null && gm.benimCam != null ? gm.benimCam : Camera.main;
         int n = 0;
         foreach (var y in yankilar)
         {
             if (y == null || !y.Aktif) continue;
             if (n >= satirlar.Count) satirlar.Add(SatirKur(n));
-            var s = satirlar[n++];
+            var s = satirlar[n];
             s.kok.gameObject.SetActive(true);
             Color c = y.Renk;
-            string ad = y.Kayip ? "KAYIP" : "DALGA " + (y.Dalga + 1);
+            string ad = (y.Kayip ? "KAYIP" : "DALGA " + (y.Dalga + 1)) + (y.Oldurme > 0 ? "  <size=85%><color=#BFF6FF>" + y.Oldurme + " ZOMBİ</color></size>" : "");
             if (s.ad.text != ad) s.ad.text = ad;
             s.ad.color = c;
             float kalan = y.KalanSure;
@@ -234,14 +280,62 @@ public class YankiProtokolu : MonoBehaviour
             if (s.sure.text != sure) s.sure.text = sure;
             s.dolgu.sizeDelta = new Vector2(96f * y.KalanOran, s.dolgu.sizeDelta.y);
             s.dolguResim.color = y.Rezonans ? Color.Lerp(c, Color.white, 0.5f) : c;
+            if (kam != null) IsaretGuncelle(n, y);
+            n++;
         }
         for (int i = n; i < satirlar.Count; i++) satirlar[i].kok.gameObject.SetActive(false);
+        for (int i = n; i < isaretler.Count; i++) if (isaretler[i].kok.gameObject.activeSelf) isaretler[i].kok.gameObject.SetActive(false);
+    }
+
+    // yankı uzaktaysa ya da ekran dışındaysa kenarda elmas + mesafe; dibindeyken hologramın kendisi yeter
+    void IsaretGuncelle(int n, Yanki y)
+    {
+        if (n >= isaretler.Count) isaretler.Add(IsaretKur(n));
+        var i = isaretler[n];
+        Vector3 dunya = y.transform.position + Vector3.up * 2.4f;
+        Vector3 ekran = kam.WorldToScreenPoint(dunya);
+        bool arkada = ekran.z < 0f;
+        var canvas = panel.GetComponentInParent<Canvas>().rootCanvas;
+        Camera uiKam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(isaretAlani, ekran, uiKam, out Vector2 yerel);
+        if (arkada) yerel = -yerel;
+        Vector2 yari = isaretAlani.rect.size * 0.5f - new Vector2(70f, 70f);
+        bool disarida = arkada || Mathf.Abs(yerel.x) > yari.x || Mathf.Abs(yerel.y) > yari.y;
+        Vector2 yon = Vector2.down;
+        if (disarida)
+        {
+            yon = yerel.sqrMagnitude < 1f ? Vector2.down : yerel.normalized;
+            float t = Mathf.Min(yari.x / Mathf.Max(0.0001f, Mathf.Abs(yon.x)), yari.y / Mathf.Max(0.0001f, Mathf.Abs(yon.y)));
+            yerel = yon * t;
+        }
+        float uzaklik = Vector3.Distance(kam.transform.position, y.transform.position);
+        bool goster = disarida || uzaklik > 14f;
+        if (i.kok.gameObject.activeSelf != goster) i.kok.gameObject.SetActive(goster);
+        if (!goster) return;
+        i.kok.anchoredPosition = yerel;
+        Color c = Color.Lerp(y.Renk, Color.white, 0.25f);
+        float a = disarida ? 0.95f : Mathf.Lerp(0.5f, 0.9f, Mathf.InverseLerp(14f, 40f, uzaklik));
+        i.elmasResim.color = new Color(c.r, c.g, c.b, a);
+        // ekran dışındaysa elmas o yöne uzayan ok
+        i.elmas.localRotation = disarida ? Quaternion.Euler(0f, 0f, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg - 90f) : Quaternion.Euler(0f, 0f, 45f);
+        i.elmas.sizeDelta = disarida ? new Vector2(11f, 22f) : new Vector2(12f, 12f);
+        string metin = (y.Kayip ? "KAYIP YANKI  " : "YANKI  ") + Mathf.RoundToInt(uzaklik) + " m";
+        if (i.yazi.text != metin) i.yazi.text = metin;
+        i.yazi.color = new Color(0.92f, 0.94f, 0.96f, a);
+        i.yazi.rectTransform.anchoredPosition = disarida ? -yon * 30f : new Vector2(0f, -22f);
     }
 
     bool PanelKur()
     {
         if (gm == null || gm.EnemyCounter == null) return false;
         var canvas = gm.EnemyCounter.canvas.rootCanvas;
+        isaretAlani = new GameObject("YankiIsaretleri", typeof(RectTransform)).GetComponent<RectTransform>();
+        isaretAlani.gameObject.layer = canvas.gameObject.layer;
+        isaretAlani.SetParent(canvas.transform, false);
+        isaretAlani.anchorMin = Vector2.zero;
+        isaretAlani.anchorMax = Vector2.one;
+        isaretAlani.offsetMin = isaretAlani.offsetMax = Vector2.zero;
+
         panel = new GameObject("YankiPaneli", typeof(RectTransform)).GetComponent<RectTransform>();
         panel.gameObject.layer = canvas.gameObject.layer;
         panel.SetParent(canvas.transform, false);
@@ -250,18 +344,22 @@ public class YankiProtokolu : MonoBehaviour
         panel.sizeDelta = new Vector2(300f, 26f);
 
         var gorsel = SavunmaGorselleri.Al();
-        var nokta = Rt("Nokta", panel, new Vector2(1f, 1f), new Vector2(-6f, -13f), new Vector2(11f, 11f));
+        var nokta = Rt("Nokta", panel, new Vector2(1f, 1f), new Vector2(-6f, -12f), new Vector2(11f, 11f));
         kayitNokta = nokta.gameObject.AddComponent<Image>();
         kayitNokta.sprite = gorsel != null ? gorsel.rozet : null;
         kayitNokta.raycastTarget = false;
-        baslikYazi = Yazi("Baslik", panel, new Vector2(1f, 1f), new Vector2(-20f, -13f), 16f, TextAlignmentOptions.MidlineRight);
+        baslikYazi = Yazi("Baslik", panel, new Vector2(1f, 1f), new Vector2(-20f, -12f), 13f, TextAlignmentOptions.MidlineRight);
+        baslikYazi.text = "YANKI PROTOKOLÜ";
+        baslikYazi.color = Mavi;
+        baslikYazi.characterSpacing = 6f;
+        durumYazi = Yazi("Durum", panel, new Vector2(1f, 1f), new Vector2(-2f, -34f), 14f, TextAlignmentOptions.MidlineRight);
         return true;
     }
 
     Satir SatirKur(int i)
     {
         var s = new Satir();
-        float y = -40f - i * 22f;
+        float y = -58f - i * 22f;
         s.kok = Rt("Yanki" + i, panel, new Vector2(1f, 1f), new Vector2(0f, y), new Vector2(300f, 20f));
         s.kok.pivot = new Vector2(1f, 0.5f);
         s.ad = Yazi("Ad", s.kok, new Vector2(1f, 0.5f), new Vector2(-150f, 0f), 13f, TextAlignmentOptions.MidlineRight);
@@ -276,6 +374,25 @@ public class YankiProtokolu : MonoBehaviour
         s.dolguResim.raycastTarget = false;
         s.sure = Yazi("Sure", s.kok, new Vector2(1f, 0.5f), new Vector2(-2f, 0f), 13f, TextAlignmentOptions.MidlineRight);
         return s;
+    }
+
+    Isaret IsaretKur(int n)
+    {
+        var i = new Isaret();
+        i.kok = Rt("YankiIsareti" + n, isaretAlani, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        i.elmas = Rt("Elmas", i.kok, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12f, 12f));
+        i.elmas.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        i.elmasResim = i.elmas.gameObject.AddComponent<Image>();
+        i.elmasResim.sprite = MenuBasligi.Beyaz();
+        i.elmasResim.raycastTarget = false;
+        var kenar = i.elmas.gameObject.AddComponent<Outline>();
+        kenar.effectColor = new Color(0f, 0f, 0f, 0.6f);
+        kenar.effectDistance = new Vector2(1f, -1f);
+        i.yazi = Yazi("Yazi", i.kok, new Vector2(0.5f, 0.5f), new Vector2(0f, -22f), 13f, TextAlignmentOptions.Center);
+        i.yazi.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        i.yazi.rectTransform.sizeDelta = new Vector2(240f, 22f);
+        i.kok.gameObject.SetActive(false);
+        return i;
     }
 
     static RectTransform Rt(string ad, Transform ust, Vector2 capa, Vector2 konum, Vector2 boyut)

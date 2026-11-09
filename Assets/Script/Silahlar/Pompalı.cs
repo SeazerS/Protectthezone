@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// pompalıya özel: saçma deseni, yakından ağır vuruş
+// pompalıya özel: saçma deseni, yakından ağır vuruş; sağ tık iki namluyu birden ateşler
 public class Pompalı : SilahTemel
 {
     [Header("Sacma (Pellet)")]
@@ -10,6 +10,18 @@ public class Pompalı : SilahTemel
     public bool desenliSacma = true;
     [Tooltip("Desendeki her sacmaya eklenen kucuk rastgele sapma (derece).")]
     public float desenSapmasi = 0.35f;
+
+    [Header("Cift Namlu (sag tik)")]
+    [Tooltip("Sag tik (ya da sag basiliyken sol tik): iki fisek birden, sacma sayisi iki kat. Her sacma bu kadar daha guclu.")]
+    public float ciftGuc = 1.1f;
+    [Tooltip("Cift atista tepme, zombi tepkisi (itme / savrulma) ve namlu alevi carpanlari.")]
+    public float ciftTepme = 1.7f;
+    public float ciftTepki = 1.3f;
+    public float ciftAlev = 1.8f;
+    [Tooltip("Cift atistan sonra sonraki atisa kadar bekleme carpani.")]
+    public float ciftAraligi = 1.6f;
+    [Tooltip("Iki namlunun deseni tek namludan bu kadar genis.")]
+    public float ciftSacilma = 1.2f;
 
     [Header("Pompali")]
     public GameObject Olu_Kovan_Point2;
@@ -29,9 +41,9 @@ public class Pompalı : SilahTemel
     };
     protected override GeriTepme Tepme => tepme;
     protected override float SesPerdeSapmasi => 0.015f;
-    protected override float SesPerdesi => namlu > 0 ? 1.015f : 0.97f;
+    protected override float SesPerdesi => namlu > 0 ? 1.015f : namlu < 0 ? 0.97f : 0.93f;
     protected override float YansimaSesi => 0.28f;
-    // ateşlenen namlu gövdenin yanında: o yana sapıp yatıyor
+    // ateşlenen namlu gövdenin yanında: o yana sapıp yatıyor (çiftte ortadan)
     protected override float YatmaYonu => namlu;
     protected override float IzHizi => 420f;
     protected override float AtesTamponu => 0.15f;
@@ -45,8 +57,14 @@ public class Pompalı : SilahTemel
     };
     public override VurusHissi Vurus => vurus;
 
-    // +1 sağ namlu, -1 sol; atışın başında seçiliyor (ses, tepme ve yatma aynı namludan), şarjör değişince sağdan başlar
+    // +1 sağ namlu, -1 sol, 0 ikisi birden; atışın başında seçiliyor (ses, tepme ve yatma aynı namludan), şarjör değişince sağdan başlar
     int namlu = -1;
+
+    // son atış iki namlu muydu ve kaç saçma çıktı (parçalanma ve yankı kaydı bakıyor)
+    public bool CiftAtis { get; private set; }
+    public int SonSacma { get; private set; }
+    bool ciftIstek;
+    float ciftTampon;
 
     protected override void Start()
     {
@@ -75,16 +93,63 @@ public class Pompalı : SilahTemel
         namlu = -1;
     }
 
+    public override void SilahaGec()
+    {
+        base.SilahaGec();
+        // ilk oyunlarda sağ tıkı hatırlat
+        GeriBildirimHUD.IpucuGoster("CiftNamlu", "SAĞ TIK", "ÇİFT NAMLU: iki fişek birden, iki kat saçma", 3);
+    }
+
+    // sağ tık: iki namlu birden (tek fişek kaldıysa tek namlu); sol tıka da erken basış tamponu gibi
+    protected override void EkGirdi(bool durdu)
+    {
+        if (durdu || BombaAtici.Mesgul || SilahDegistirme.Mesgul) { ciftTampon = 0f; return; }
+        if (Input.GetKeyDown(KeyCode.Mouse1)) ciftTampon = Time.time + AtesTamponu;
+        if (Time.time >= ciftTampon || !atesEdebilirMi || Time.time <= ıcerideAtesSıklıgı) return;
+        ciftTampon = 0f;
+        if (kalanMermi > 0 && sarjorMermi > 0)
+        {
+            ciftIstek = true;
+            TetikCek();
+            ciftIstek = false;
+        }
+        else if (otomatikSarjor && toplamMermi > 0) SarjorDegistirBaslat();
+        else if (bosSesi != null) bosSesi.Play();
+    }
+
     public override void AtesEt()
     {
-        namlu = -namlu;
+        // sağ tık ya da sağ basılıyken sol tık; iki fişek yoksa tek namlu
+        CiftAtis = (ciftIstek || Input.GetKey(KeyCode.Mouse1)) && kalanMermi >= 2;
+        namlu = CiftAtis ? 0 : namlu == 0 ? 1 : -namlu;
+        int sacma = CiftAtis ? pelletCount * 2 : pelletCount;
+        SonSacma = sacma;
+        if (CiftAtis)
+        {
+            tepmeCarpani = ciftTepme;
+            tepkiCarpani = ciftTepki;
+            atisAraligiCarpani = ciftAraligi;
+            alevGucu = ciftAlev;
+        }
+
         AtesBaslat(true);
+        if (CiftAtis)
+        {
+            // ikinci fişek, iki horoz birden düşer, ikinci namlunun patlaması bir tık sonra
+            kalanMermi--;
+            if (Mekanik != null) { Mekanik.Ates(1f); Mekanik.Ates(-1f); }
+            if (silahSesi != null && silahSesi.clip != null)
+            {
+                AudioSource ikinci = SesCalar.Cal2B(silahSesi.clip, silahSesi.volume * 0.9f);
+                if (ikinci != null) { ikinci.pitch = 0.88f; ikinci.Stop(); ikinci.PlayDelayed(0.014f); }
+            }
+        }
         // atışın altına gümleme: göğüste hissedilsin
         SesKutuphanesi kut = SesKutuphanesi.Al();
         if (kut != null && kut.pompaliGumleme != null)
         {
-            AudioSource g = SesCalar.Cal2B(kut.pompaliGumleme, 0.8f);
-            if (g != null) g.pitch = Random.Range(0.93f, 1.05f);
+            AudioSource g = SesCalar.Cal2B(kut.pompaliGumleme, CiftAtis ? 1f : 0.8f);
+            if (g != null) g.pitch = CiftAtis ? Random.Range(0.8f, 0.86f) : Random.Range(0.93f, 1.05f);
         }
 
         GameObject kovanNoktasi = (kalanMermi / 2 >= 1) ? Olu_Kovan_Point : Olu_Kovan_Point2;
@@ -92,15 +157,17 @@ public class Pompalı : SilahTemel
         Transform kam = benimCam.transform;
         Vector3 kaynak = kam.position;
         // ±açılı kareyle aynı alanda disk; ayçiçeği dizilişi, her atışta rastgele döner
-        float yaricap = pelletSpreadAngle * 2f / Mathf.Sqrt(Mathf.PI);
+        float yaricap = pelletSpreadAngle * (CiftAtis ? ciftSacilma : 1f) * 2f / Mathf.Sqrt(Mathf.PI);
         float donus = Random.value * 360f;
+        float guc = CiftAtis ? ciftGuc : 1f;
+        // tepki payı tek namlunun saçma sayısına göre: çiftte zombi iki kat savrulur
         vurusPayi = 1f / Mathf.Max(1, pelletCount);
-        for (int i = 0; i < pelletCount; i++)
+        for (int i = 0; i < sacma; i++)
         {
             Vector3 sacmaYonu;
             if (desenliSacma)
             {
-                float r = yaricap * Mathf.Sqrt((i + 0.5f) / pelletCount);
+                float r = yaricap * Mathf.Sqrt((i + 0.5f) / sacma);
                 float a = (donus + i * 137.508f) * Mathf.Deg2Rad;
                 float yatay = r * Mathf.Cos(a) + Random.Range(-desenSapmasi, desenSapmasi);
                 float dikey = r * Mathf.Sin(a) + Random.Range(-desenSapmasi, desenSapmasi);
@@ -110,7 +177,7 @@ public class Pompalı : SilahTemel
 
             if (Physics.Raycast(kaynak, sacmaYonu, out RaycastHit hit, menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                IsabetIsle(hit, kaynak, sacmaYonu);
+                IsabetIsle(hit, kaynak, sacmaYonu, guc);
                 IzCiz(hit.point);
             }
             else IzCiz(kaynak + sacmaYonu * menzil);
@@ -120,5 +187,6 @@ public class Pompalı : SilahTemel
         TopluUygula(pelletCount);
 
         KovanCikar(kovanNoktasi, benimCam.transform.forward);
+        if (CiftAtis) KovanCikar(kovanNoktasi == Olu_Kovan_Point ? Olu_Kovan_Point2 : Olu_Kovan_Point, benimCam.transform.forward);
     }
 }

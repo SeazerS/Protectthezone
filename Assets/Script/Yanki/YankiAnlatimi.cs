@@ -22,22 +22,22 @@ public class YankiAnlatimi : MonoBehaviour
     static readonly string[] KayitMaddeleri =
     {
         "Yürüdüğün yol, nişanın, atışların ve bombaların kaydediliyor (sağ üstte KAYIT).",
-        "Sonraki dalgada kaydın mavi bir hologram klon olarak döner ve aynısını yapar.",
+        "Sonraki dalgada kaydın mavi bir hologram, yankın olarak döner ve aynısını yapar.",
         "İyi oyna: sana yardım edecek olan bu kayıt.",
     };
-    const string Klon = "KLONUN SAHADA";
+    const string Klon = "YANKIN SAHADA";
     static readonly string[] KlonMaddeleri =
     {
         "Mavi hologram önceki dalgadaki halin: aynı yoldan yürür, aynı anda ateş eder.",
         "İsabet ettirdiğin atışları tekrarlar, ıskaladıklarını o da ıskalar.",
-        "Yanında savaş (7 m): REZONANS, klon beyaz parlar ve %50 daha sert vurur.",
-        "Savunma zayıfladıkça klon da zayıflar. Kalan süresi sağ üstte.",
+        "Yanında savaş (7 m): REZONANS, yankı beyaz parlar ve %50 daha sert vurur.",
+        "Savunma zayıfladıkça yankı da zayıflar. Kalan süresi sağ üstte.",
     };
     const string Kayip = "KAYIP YANKI";
     static readonly string[] KayipMaddeleri =
     {
         "Kırmızı hologram, 1. dalgada kaybettiğin deneme: önceki dalga kaydı olmadığı için o geldi, seninle savaşır.",
-        "Bu sefer daha iyisini kaydet: sonraki dalgada yanında mavi klonun olacak.",
+        "Bu sefer daha iyisini kaydet: sonraki dalgada yanında mavi yankın olacak.",
     };
 
     GameManager gm;

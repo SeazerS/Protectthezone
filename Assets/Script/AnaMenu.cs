@@ -54,6 +54,30 @@ public class AnaMenu : MonoBehaviour
         if (enIyiYazi != null) enIyiYazi.text = ToplamSatiri();
         ZorlukSecici();
         HaritaRozetleri();
+        KontrolMetinleri();
+        SurumYazisi();
+    }
+
+    // kontroller sayfasında sağ tık: sniper dürbünü + pompalının çift namlusu
+    void KontrolMetinleri()
+    {
+        if (nasilPanel == null) return;
+        foreach (var t in nasilPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
+            if (t.text == "Nişan al (Sniper)") t.text = "Dürbün (Sniper) · Çift namlu";
+    }
+
+    // sağ altta sürüm ve ekran görüntüsü tuşu
+    void SurumYazisi()
+    {
+        Canvas c = anaPanel != null ? anaPanel.GetComponentInParent<Canvas>() : null;
+        if (c == null) return;
+        TMP_FontAsset font = enIyiYazi != null ? enIyiYazi.font : null;
+        var y = MenuYazisi(c.rootCanvas.transform, "Surum", "v" + Application.version + "   ·   F12 ekran görüntüsü", font, 15f,
+                           new Color32(0x8E, 0x9B, 0xA9, 0xC0), Vector2.zero, new Vector2(520f, 24f), TextAlignmentOptions.BottomRight);
+        var rt = y.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-26f, 16f);
+        y.characterSpacing = 3f;
     }
 
     static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF);
@@ -286,7 +310,7 @@ public class AnaMenu : MonoBehaviour
         {
             float oran = Mathf.Clamp01(op.progress / 0.9f);
             if (yuklemeDolgu != null) yuklemeDolgu.fillAmount = oran;
-            if (yuklemeYazi != null) yuklemeYazi.text = "YÜKLENİYOR  " + Mathf.RoundToInt(oran * 100f) + "%";
+            if (yuklemeYazi != null) yuklemeYazi.text = "YÜKLENİYOR  %" + Mathf.RoundToInt(oran * 100f);
             yield return null;
         }
     }
@@ -294,9 +318,11 @@ public class AnaMenu : MonoBehaviour
     static readonly string[] Ipuclari =
     {
         "İpucu: Y tuşu can kitiyle savunmayı onarır. Can kitlerini kritik anlar için sakla.",
-        "İpucu: Her dalga kaydedilir, sonraki dalgada klonun seninle savaşır. Yanında savaşırsan REZONANS ile güçlenir.",
+        "İpucu: Her dalga kaydedilir, sonraki dalgada yankın seninle savaşır. Yanında savaşırsan REZONANS ile güçlenir.",
         "İpucu: Kırmızı varilleri ve gaz tüplerini vur. Alev alıp patlar, yanındaki zombileri uçurur.",
         "İpucu: Varil, kutu ve bidonları yürüyerek itebilirsin; vurduğun eşya da sarsılıp devrilir.",
+        "İpucu: Pompalıda sağ tık iki namluyu birden ateşler. Yakından kol bacak koparır.",
+        "İpucu: Zombinin koluna art arda vurursan kol kopar ve savunmaya daha zayıf vurur.",
     };
 
     // yükleme ekranındaki ipucu her seferinde değişsin
@@ -314,7 +340,13 @@ public class AnaMenu : MonoBehaviour
 
     public static void Ses(bool onay)
     {
-        if (etkin == null) return;
-        SesCalar.Cal2B(onay ? etkin.onaySesi : etkin.uzerineSesi, onay ? 0.55f : 0.3f);
+        // oyun sahnelerinde (bitiş kartı, duraklatma) ana menü yok: aynı sesler kütüphaneden
+        AudioClip klip = etkin != null ? (onay ? etkin.onaySesi : etkin.uzerineSesi) : null;
+        if (klip == null)
+        {
+            var k = SesKutuphanesi.Al();
+            if (k != null) klip = onay ? k.uiOnay : k.uiUzerine;
+        }
+        SesCalar.Cal2B(klip, onay ? 0.55f : 0.3f);
     }
 }

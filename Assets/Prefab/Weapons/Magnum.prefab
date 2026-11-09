@@ -6849,11 +6849,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   silahAktif: 1
   atesEdebilirMi: 1
-  "d\u0131sar\u0131daAtesS\u0131kl\u0131g\u0131": 0.7
+  "d\u0131sar\u0131daAtesS\u0131kl\u0131g\u0131": 0.5
   menzil: 150
   otomatikSarjor: 1
   kafaBolgesi: 0.35
-  kafaCarpani: 2
+  kafaCarpani: 3
   silahSesi: {fileID: 0}
   sarjorSesi: {fileID: 0}
   bosSesi: {fileID: 0}
@@ -6903,25 +6903,25 @@ MonoBehaviour:
   - -0.05
   - -0.2
   tepme:
-    dikey: 3
+    dikey: 3.4
     dikeyRastgele: 0.3
     yatay: 0.12
     toparlanma: 0.88
-    darbe: 0.9
-    darbeYatma: 0.9
+    darbe: 1.25
+    darbeYatma: 1.2
     kameraVurusSuresi: 0.025
     kameraToparlanmaSuresi: 0.06
     kameraGecikme: 0.05
-    fovVurus: 1.3
-    konumVurus: 0.012
-    sarsinti: 0
-    geri: 0.03
+    fovVurus: 2.4
+    konumVurus: 0.028
+    sarsinti: 0.12
+    geri: 0.045
     yukari: 0.007
-    aci: 9
+    aci: 11
     yanAci: 0.4
-    yatma: 2.2
+    yatma: 2.6
     vurusSuresi: 0.03
-    oturmaSuresi: 0.32
+    oturmaSuresi: 0.36
     sekme: 0.3
     merkez: {x: 0.246, y: -0.204, z: 0.615}
     birikimArtisi: 0.2
@@ -6931,19 +6931,19 @@ MonoBehaviour:
     izAraligi: 1
     izBoyu: 0.46
   vurus:
-    savrulma: 12
-    kafaSavrulma: 16
-    itme: 0
-    olumItmesi: 0.4
-    olumSavrulma: 18
-    sendeleme: 0.2
+    savrulma: 20
+    kafaSavrulma: 22
+    itme: 0.3
+    olumItmesi: 0.85
+    olumSavrulma: 28
+    sendeleme: 0.3
     sendelemeHizi: 0.35
     mesafe: {x: 0, y: 0}
     uzaktaPay: 0.3
-    donma: 0.045
+    donma: 0.06
     durdurma: 0
-    kafaDurdurma: 0
-    isaretAgirligi: 0.75
+    kafaDurdurma: 0.05
+    isaretAgirligi: 0.9
 --- !u!1 &5146789590908046667
 GameObject:
   m_ObjectHideFlags: 0

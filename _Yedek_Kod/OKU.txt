@@ -1370,3 +1370,124 @@ Ne degisti:
       kirilarak aciliyor, horozlar ve plakalar yerinde. Gercek projede (Unity kapaliyken) toplu ice aktarma + derleme 0 hata. Testlerin
       degistirdigi mermi PlayerPrefs'leri eski degerine dondu. ELLE OYNANMADI.
    TUZAK: isleme_desen.py'de buyuk cekirdekli MaxFilter (dikey madalyonda 91 px) dakikalarca suruyordu -> BoxBlur + esik.
+
+49) once_09_11_bitirme\   (bitirme turu: testler + yanki protokolu one cikarildi + pompali cift namlu + zombide gorunur hasar / parcalanma) - 09.11.2026
+   Klasorde ONCEKI hali: degisen butun scriptler (Assets\Script\... ayni yol), Resources\SesKutuphanesi.asset, ProjectSettings\ProjectSettings.asset,
+      TagManager.asset. Geri almak: klasordekileri yerine koy, YENI dosyalari sil: Script\Parcalanma.cs, HasarSayilari.cs, EkranGoruntusu.cs,
+      Editor\ParcalanmaKurulum.cs, Editor\OyunDerle.cs, Resources\Efektler\Malzeme\Kan_Et.mat / Kemik.mat, Audio\Uretilen\yanki_*.wav,
+      uzuv_kopma_1/2.wav, kafa_patlama.wav, et_dusme_1/2.wav (meta'lariyla).
+   ISTEKLER: (1) "Oyuna gerekli butun testleri uygula, eksik yanlis goze batan bir sey olmasin (portfolyo / linkedin). Yanki protokolunu goze
+      carpacak sekilde ayarla. Ekstra eklemek istediklerin varsa ekle ve soyle." (2) "pompaliya sag tika basinca 2'li mermi atsin, gucu artsin.
+      Zombilere vurunca hasar aldiklarina dair animasyon olmali ustlerinde, Dying Light'taki gibi hasar gorup parcalansinlar."
+   A) YANKI PROTOKOLU (oyunun kendi mekanigi) one cikarildi:
+      - dogus: ekran kenarinda mavi nabiz (GeriBildirimHUD.YankiFlas), yerde acilan halka, dogus sesi (yanki_dogus.wav)
+      - sag ust panel basligi "YANKI PROTOKOLU", KAYIT / REZONANS durumu, her yankinin satirinda indirdigi zombi + kalan sure
+      - uzaktaki / ekran disindaki yanki icin kenarda mavi elmas + "YANKI 18 m"
+      - kosarken arkasinda soluk golge kopyalar (hologram kayit hissi)
+      - yankinin vurusu mavi hasar sayisi, oldurdugu zombide "YANKI" (rezonanstaysa "REZONANS", bombasi "YANKI BOMBASI") yazisi + blip sesi
+      - rezonansa girince cin sesi + ilk iki seferde ortada "REZONANS - YANKIN %50 DAHA SERT VURUYOR"
+      - dalga karti satiri: "YANKI PROTOKOLU · ONCEKI DALGADAKI SEN YANINDA · 0:58 KAYIT · 23 ISABET" (kayip yankida kirmizi);
+        1. dalgada "BU DALGA KAYDEDILIYOR, SONRAKINDE YANINDA"
+      - bitis kartinda satir: kac yanki, isabet, zombi, rezonans suresi
+      - menu basligi altinda "YANKI PROTOKOLU · onceki dalgadaki sen, simdi yaninda"; yanki sayfasindaki guc yuzdeleri artik Zorluk'tan (%33/%45/%25)
+      - terim birligi: her yerde "yanki" (klon yalniz aciklama)
+      - silah hologramlari sahnenin ilk dalgasinda SilahKoku'na gore bir kez cikariliyor (sarjor / silah degistirme pozu kalmiyordu)
+      - HATA: 1. dalgada kaybedip TEKRAR OYNA'da kirmizi "kayip yanki" HIC cikmiyordu (RestartGame kayit siliyordu) -> duzeldi
+   B) POMPALI CIFT NAMLU: sag tik (ya da sag basiliyken sol tik) iki fisek birden: 12 sacma, sacma basina +%10, tepme x1.7, zombi tepkisi x1.3,
+      namlu alevi x1.8, iki horoz birden duser, iki kovan, ikinci namlunun sesi 14 ms sonra; sonraki atisa 0.96 sn (tek 0.60). Tek fisek
+      kaldiysa tek namlu. Ilk 3 oyunda altta "SAG TIK  CIFT NAMLU" ipucu. Kontroller sayfasi: "Durbun (Sniper) · Cift namlu".
+   C) ZOMBIDE GORUNUR HASAR (Parcalanma.cs, HasarSayilari.cs, VurusTepkisi.UzuvVur):
+      - vurulan zombinin ustunde hasar sayisi (art arda gelenler tek sayida buyur; kafa amber, yanki mavi) + kisa sure can cubugu
+      - vurulan kol kursunun yonune savrulur, bacakta diz bukulur + sendeler (keleste de belli olsun diye)
+      - kol: kola yigilan hasar canin yarisini gecince (keles ~4 mermi) ya da agir mermi (magnum / sniper / pompali 3+ sacma) kopar;
+        kolu kopan zombi savunmaya %40 daha zayif vurur. Bacak ve kafa: OLDUREN agir vurusta (sniper / magnum %70 / yakin pompali)
+        bacak kopar, kafa patlar; bomba / varil dibindekinin 1-3 uzvu savrulur; cesede agir mermi de koparir.
+      - kopan parca zombinin KENDI derisinden o anki pozuyla kesilir (agirlik >= %50 ucgenler), fizikle ucar, 10 sn sonra gomulup silinir
+        (en fazla 28); kalan yerde koyu islak et + kemik ucu, kesikten 2-3 sn nabiz gibi kan; kemik 0.0001 olcekle sonuyor.
+      - canin %45 altindaki zombi yururken kan damlatir. Sesler: uzuv_kopma, kafa_patlama, et_dusme (numpy).
+      - Boss (Generic iskelet) parcalanmaz, sadece yara / sayi.
+   D) ISABET DUZELTMELERI (testte ortaya cikti):
+      - kollar / bacaklar zombinin kapsulunun disinda kaliyordu: oraya gelen mermi zombiyi tamamen iskaliyordu. Kemiklere sadece mermi
+        isinlarinin gordugu kapsuller (katman 9 "ZombiIsabet", hicbir seyle fiziksel carpismaz; 8 StarterAssets oyuncu katmani!).
+        Etkilenenler duzeltildi: ZeminOturtma, PickupYonlendirici, AtesAlani, Sniper delme, SilahTemel (GetComponentInParent).
+      - DusmanYuzeyi: 1.2 olcekli derilerde "olcekli mi" tahmini (sinir kutusu) govdede yanlis matrisi seciyordu -> deri %20 buyuk
+        hesaplaniyordu (kol vuruslari kemik bulamiyor, yara yanlis yere). Artik tek kosenin kemikle elle derilmis konumuyla karsilastiriliyor.
+      - gorunen govde kapsulun 70 cm onunden araniyor (one uzanan kol govde sayiliyordu).
+   E) INCELEME BULGULARI (4 ajan, dogrulanip duzeltildi): bitis kartindaki AYARLAR panelin altinda aciliyordu; kaybediste dalga rekoru
+      "YENI REKOR" olmuyordu; "60%" -> "%60"; oyun sahnesinde kart dugmesi sesi yoktu; ANA MENU / CIKIS'ta PlayerPrefs.Save; son yol
+      parcasinda takilan zombi dalgayi bitirmiyordu (5 sn sonra yeni varis, 12 sn sonra hedefin yanina isinlama; agsiz kalan 25 m icinde
+      aranir); boss ofkede cigliktan sonra vurus hizi 1'e dusuyor + yerinde kosuyordu; boss sarsintisi duraklatmada kamerayi titretiyordu;
+      sarjor kilidi acildigi karede atesle magnum horozu / sniper surgusu kayboluyordu; keleste sarjor kuyrugunda R yutuluyordu; yedegi
+      dolu silahin mermi kutusu bosa yaniyordu (artik yerde kalir); duraklatmada bomba yayi kaliyordu; ZOR aciklamasi "iki kat" yanlisti.
+      Kontrol edildi, degismedi: giris muzigi kendi icinde soniyor (son sn -45 dB).
+   F) EKSTRALAR: F12 ekran goruntusu (Resimler\Protect The Zone, oyunda altta bildirim), menude sag altta "v1.0 · F12 ekran goruntusu"
+      (bundleVersion 1.0), ilk 2 oyunda altta kontroller seridi, yukleme ipuclarina cift namlu ve kol koparma, Oyun > Derle > Windows (64).
+   DOGRULAMA (kopyada, ses kapali; araclar + secili resimler _Yedek_Kod\Arac_09_11_bitirme\):
+      - ParcalanmaTest hata 0: cift namlu 2 fisek / 12 sacma / hasar x2.0-2.2 / bekleme 0.96 sn, tek fisekte tek namlu; hasar sayisi + can
+        cubugu; bacak vurusunda diz 6.7 derece; keles 4 mermide kol, kolu kopan %40 zayif; magnum tek atista onkol; sniper kafadan oldurunce
+        kafa patlar; oldurende bacak; bomba 4/4 zombide 2-4 uzuv; parcalar zeminin altina dusmuyor, 12 sn sonra hepsi silinmis; bir zombiyi
+        tamamen (4 uzuv + kafa) parcalamak 15-35 ms.
+      - YankiTest hata 0: kayit (179 kare, 24 atis, 8 isabetli), 2. dalgada dogus + mavi nabiz + kart ozeti, yanki 7 isabet / 1 oldurme,
+        panel, REZONANS, ekran disi "YANKI 18 m", bitis karti satiri, karttaki AYARLAR ustte, 1. dalgada kaybet -> TEKRAR -> KIRMIZI yanki.
+      - UiTarama (1920x1080, 1920x1200, 1280x1024, 2560x1080): menu sadece baslik harf kutusu ortusmesi (tasarim, eskiden de vardi),
+        Karantina 0 bulgu (once: kontroller metni tasmasi, "5. DALGA" kutudan tasmasi, "-" ile etiket ortusmesi -> duzeldi).
+      - AkisTest (menu -> Karantina giris -> 1-2 -> 3'te kaybet -> TEKRAR -> 3-5 + boss + 2 duraklatma -> zafer -> ANA MENU -> Sehir tam giris
+        -> 1-2 -> duraklat -> ANA MENU -> Sehir tekrar -> 1): TAMAM, log'da hata / uyari 0. ("giristen 10 sn sonra GirisSahnesi" bilinen
+        batch yan etkisi.) Bot guncellendi: savunmaya varan zombi artik olmuyor, sizdirilan 5 sn sonra indiriliyor.
+      - Derleme (kopya, Windows 64, LZ4HC): 683 MB (eskisi 1088), 0 hata; derlenen oyun -batchmode -nographics 40 sn calisti, istisna yok.
+        Duman testi oyunun kayit anahtarina pencere kipi yazmisti -> geri alindi. Editor PlayerPrefs de geri alindi.
+      ELLE OYNANMADI.
+
+50) once_09_11_seslendirme\   (seslendirme: komuta telsizi + seri spikeri; magnum nisan / yelpaze / delme / son mermi; fener duzeni) - 09.11.2026
+   Klasorde ONCEKI hali: Script\GameManager.cs, GeriBildirimHUD.cs, BossZombi.cs, ElFeneri.cs, Yanki\Yanki.cs, Ses\SesKutuphanesi.cs,
+      Silahlar\SilahTemel.cs, Sniper.cs, Magnum.cs, Prefab\Weapons\Magnum.prefab, Resources\SesKutuphanesi.asset, Settings\*_PipelineAsset.asset (6).
+      Geri almak: klasordekileri yerine koy, YENI dosyalari sil: Script\Ses\Seslendirme.cs, Resources\Seslendirme\ (27 wav, klasor meta'siyla),
+      Audio\Uretilen\magnum_gumleme.wav (meta'lariyla).
+   ISTEK: "Oyuna seslendirme ekle, guzel olsun: ikinci dalgaya gecince, her seviye atlayinca farkli, combo icin de. Magnum'u ozellestir: daha iyi
+      mekanik ve hissiyat, digerlerine gore pasif kalmis. Fener sistemini duzenle."
+   A) SESLENDIRME (Script\Ses\Seslendirme.cs; klipler Resources\Seslendirme\<ad>.wav). Windows'un kendi Turkce sesi (Microsoft Tolga, OneCore)
+      ile dosyaya uretildi, numpy ile islendi: komuta = telsiz (280-3400 Hz bant, kompresor, doygunluk, parazit yatagi, telsiz ac / kapa citirtisi);
+      spiker = sahne spikeri (tok, hafif oda yankisi). Uretim: _Yedek_Kod\Arac_09_11_seslendirme\seslendirme_uret.ps1 (METINLER BURADA, hiz / perde
+      SSML'de) + seslendirme_isle.py. Yeniden uretmek: ps1 -> ham klasor, py <ham> <Assets\Resources\Seslendirme>.
+      27 satir (toplam 115 sn): baslangic (ilk gorev), dalga_1..5 (her dalganin kendi anonsu: ilk temas / karantina ihlali / parazit salgini /
+      kizil alarm + dev / son dalga + cellat), temiz_1..3 (dalga bitince rastgele biri, sonra 3.8 sn icinde yeni dalga anonsu), savunma_kritik
+      (jeneratorler %30 altina inince, ACIL: calani keser), savunma_onarildi (%30 ustune cikinca), boss_ofke (%50) / boss_songuc (%25) /
+      boss_suru (suru cagirinca, 10 sn'de bir) / boss_yenildi, yanki_dogus / yanki_kayip (dalga anonsundan 0.5 sn sonra) / yanki_rezonans,
+      kaybettin (ACIL), kazandin. Spiker: seri_cifte (2) / seri_uclu (3) / seri_katliam (5) / seri_durdurulamaz (8) / seri_ordu (12),
+      kafadan (kafa vurusuyla oldurunce %35, 9 sn'de bir), uzak_atis (60 m+ oldurme, 12 sn'de bir).
+      Kuyruk: satirlar ust uste binmez (0.35 sn nefes payi); Acil calani keser ve nefes payi beklemez; spiker (Dusuk) yer yoksa duser, 1.5 sn
+      bayatlarsa atilir; ayni satir "bekleme" suresi icinde tekrar etmez. Komuta satirlarinin ALT YAZISI HUD'da alt ortada "KOMUTA  ..." seridi
+      (GeriBildirimHUD.Altyazi; duraklatmada gizli). Seslendirme.Kapali = true ile tamamen susar (ayarlara baglanmadi). AnaMenuyeDon susturur.
+      Yanki oyuncunun dibinde dogunca "rezonans" satiri dogus anonsundan ONCE cikiyordu: yanki 10 sn'lik olmadan soylenmiyor, o an hala dipteyse soyleniyor.
+      SESLER DINLENMEDI (film kurali): TTS dogrudan dosyaya yazildi, sadece sure / seviye olculdu. Kulakla kontrol edilmeli; begenilmezse
+      seslendirme_uret.ps1'de metin / hiz / perde degistirip yeniden uretmek yeterli (dosya adlari ayni kalsin).
+   B) MAGNUM (Script\Silahlar\Magnum.cs; sayilar Prefab\Weapons\Magnum.prefab):
+      - SAG TIK NISAN: silah koku gez-arpacik goz hizasina gelir. Her nisana giriste bel pozundan hesaplanir: namlu ekseni (tambur -> namlu ucu)
+        kameraya paralel, silah dik, modeldeki aim_back / aim_front tepesi ekran ortasinin 4 mm altinda (prefab'a ozel el ayari yok; adli parca
+        bulunamazsa nisanGozHizasi 3.5 cm). Gorus 1.2x yakinlasir (sensor), Sniper.ZoomOrani uzerinden fare hassasiyeti ayni oranda duser,
+        nisangah gizlenir, tepme 0.85x, sapma 0.12 derece. Gecis 0.13 sn. Altyapi: SilahTemel.EkPoz kancasi (tepme / bosalma pozunun ustune).
+      - TETIGI BASILI TUT = YELPAZE: tetik birakilmadan sonraki atislar 0.45x aralikla (0.23 sn), her atista +1.6 derece sapma (en cok 7),
+        hasar 0.85x, tepme 1.15x; horoz daha hizli kurulur (ilk basis normal atis sayilir).
+      - DELIP GECME: mermi ilk zombiden sonra bir zombi daha deler (%60 guc), RaycastAll ile zombi basina tek isabet.
+      - TAMBURDAKI SON MERMI: hasar 1.4x (84), namlu alevi 1.6x, tepme 1.25x, ses pes (0.82-0.88), mermi sayisi turuncu.
+      - kafa carpani 2 -> 3 (kafadan tek atis 160 canli zombiyi indirir), savrulma 20, vurus kafaDurdurma 0.05, ates araligi 0.5 (sahnelerle ayni;
+        prefab 0.55 yaziyordu, sahneler eziyordu). Yeni gumleme: Audio\Uretilen\magnum_gumleme.wav (numpy; SesKutuphanesi.magnumGumleme).
+        Silaha gecince ipucu seridi: "SAG TIK NISAN AL · TETIGI BASILI TUT: YELPAZE ATIS · MERMI DELIP GECER".
+   C) FENER (Script\ElFeneri.cs): KOK NEDEN: Start'ta Camera.main giris kamerasini veriyordu, isik sahnenin obur ucunda kalip kamerayi oradan
+      izliyordu -> fener acildiginda hicbir sey aydinlanmiyordu. Artik GameManager.benimCam (yoksa etkin Camera.main, her karede tazelenir).
+      Yenilikler: yumusak acilis (0.14 sn, ampul isiniyor titremesi), kamerayi gecikmeli izler (takip 14), yururken hafif salinim, dar ana huzme
+      (golgeli) + genis soluk yayilma isigi, F ac / kapa sesleri (SesKutuphanesi.fenerAc / fenerKapa), ilk gece bir kez "EL FENERI · karanlikta ac"
+      ipucu, HUD'da kit / bomba sutununun USTUNDE "F  KAPALI / ACIK" satiri (bomba panelinin kopyasi, kodla cizilen fener simgesi).
+      Guc: sahnelerde "parlaklik: 45" kayitliydi (4 m'de duvar bembeyaz) -> alanin adi degisti (huzmeGucu 24), sahne dosyalarina dokunulmadi
+      (eski satir sahnede durur, okunmaz). URP: Low / Very Low'da ek isiklar vertex basinaydi (fener genis yol aglarinda gorunmezdi) -> her
+      kalitede piksel basina; nesne basina ek isik siniri Ultra 6 / Very High 5 / High 4 / Medium 3 / Low 2 / Very Low 2 (eskisi 4/3/2/1/4/4;
+      Medium'da 1 ile fener sokak lambasina yenilip kaybolabiliyordu).
+   DOGRULAMA (kopyada, ses kapali; araclar + resimler _Yedek_Kod\Arac_09_11_seslendirme\):
+      - OzellikTest hata 0: 27 klip yuklendi; seri satirlari sirayla, ust uste gelen spiker dustu, savunma kritik hemen (acil), alt yazi gorunur,
+        temiz -> dalga_2 -> yanki_dogus -> yanki_rezonans sirasi, acil kesme, bekleme tekrari yok; magnum nisanda namlu ekseni (0,0,1) ve gez tepesi
+        goz hizasinda, kafadan tek atis 160 -> -20, delme 60 / 36, yelpaze 0.22 sn / 51 hasar, son mermi 84, bele donus; fener gece 4 m'deki
+        duvari aydinlatti (ekran ortasi 0.24 -> 0.87), HUD satiri KAPALI / ACIK, ipucu.
+      - Batch tuzagi: Time.unscaledTime gercek zaman (captureFramerate'e uymaz) -> Seslendirme.Saat test icin Time.time'a alindi.
+      - AkisTest (tam akis): TAMAM (menu -> Karantina giris -> 1-2 -> 3'te kaybet -> TEKRAR -> 3-5 + boss -> zafer -> ANA MENU -> Sehir -> 1-2 -> ANA MENU -> Sehir tekrar -> 1); log'da hata / uyari 0, sadece bilinen "giristen 10 sn sonra GirisSahnesi" batch yan etkisi.
+      ELLE OYNANMADI, SESLER DINLENMEDI.
+

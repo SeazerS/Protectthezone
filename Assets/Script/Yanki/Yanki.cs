@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -5,6 +6,9 @@ using UnityEngine;
 public class Yanki : MonoBehaviour
 {
     public static int ToplamIsabet, ToplamOldurme;   // test ve istatistik için
+    // bu yankının sayıları (sağ üstteki satır) ve rezonansta geçen süre
+    public int Isabet, Oldurme;
+    public float RezonansSuresi;
 
     YankiProtokolu.Kayit kayit;
     GameManager gm;
@@ -27,13 +31,29 @@ public class Yanki : MonoBehaviour
     static readonly float[] HedefBoy = { 0.88f, 0.95f, 0.28f, 1.15f };   // keleş, pompalı, magnum, sniper (m)
     readonly float[] namluY = new float[4];   // namlu hattı model merkezinin ne kadar üstünde (şarjör merkezi aşağı çekiyor)
 
-    LineRenderer iz, halka, isin, bag;
+    // silah hologramları sahnenin ilk dalgasında (silahlar dinlenirken) bir kez çıkarılıyor; şarjör / silah değiştirme anının pozu kalmasın
+    static GameObject[] sablonlar;
+    static readonly float[] sablonNamluY = new float[4];
+    static GameManager sablonGm;
+
+    LineRenderer iz, halka, isin, bag, dogusHalkasi;
     ParticleSystem kivilcim, dagilma;
     Light parlama;
     TextMeshPro etiket;
 
-    float izBitis, sonSes, hedefBitis, yurumeFaz, hiz, tepme, sarjorBitis, firlatmaBas = -10f;
+    // iz: koşarken arkada kalan kısa gölge kopyalar (hologram "kayıt" hissi)
+    class Golge { public Transform kok; public Transform[] parcalar; public Material malzeme; public float bas = -10f; }
+    readonly List<Golge> golgeler = new List<Golge>();
+    Transform[] golgeKaynak;
+    const float GolgeOmru = 0.5f;
+    float sonGolge;
+
+    float izBitis, sonSes, hedefBitis, yurumeFaz, hiz, tepme, sarjorBitis, firlatmaBas = -10f, dogusBas = -10f;
     Vector3 hedefYon, sonKonum, hareketYonu = Vector3.forward;
+    bool oncekiRezonans;
+    float rezonansBitisi = -10f;
+    int rezonansVurgusu;
+    bool rezonansSoylendi, rezonansSoyleBekliyor;
 
     static Mesh kure, kapsul, kup;
     static Material duzMalzeme;
@@ -57,6 +77,8 @@ public class Yanki : MonoBehaviour
         // kaybedilen denemenin yankısı kırmızı
         y.renk = k.kayip ? new Color(1f, 0.28f, 0.22f) : new Color(0.15f, 0.62f, 1f);
         y.Kur();
+        y.Dogus();
+        YankiProtokolu.KosuYanki++;
         return y;
     }
 
@@ -64,20 +86,25 @@ public class Yanki : MonoBehaviour
     {
         if (bitis >= 0f) return;
         bitis = Time.time;
-        // sönerken bedeninden parçacıklara dağılıyor
+        // sönerken bedeninden parçacıklara dağılıyor, sinyal kesiliyor
         if (dagilma != null) dagilma.Emit(180);
+        var k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal(k.yankiSonme, transform.position + Vector3.up, 0.6f, 0.97f, 1.03f, 5f, 60f);
+    }
+
+    static void StatikKur()
+    {
+        if (kure != null && duzMalzeme != null) return;
+        kure = IlkelMesh(PrimitiveType.Sphere);
+        kapsul = IlkelMesh(PrimitiveType.Capsule);
+        kup = IlkelMesh(PrimitiveType.Cube);
+        duzMalzeme = new Material(Shader.Find("Sprites/Default"));
     }
 
     // kurulum
     void Kur()
     {
-        if (kure == null)
-        {
-            kure = IlkelMesh(PrimitiveType.Sphere);
-            kapsul = IlkelMesh(PrimitiveType.Capsule);
-            kup = IlkelMesh(PrimitiveType.Cube);
-            duzMalzeme = new Material(Shader.Find("Sprites/Default"));
-        }
+        StatikKur();
         var kaynak = Resources.Load<Material>("Efektler/Malzeme/YankiHologram");
         malzeme = kaynak != null ? new Material(kaynak) : new Material(duzMalzeme);
         govdeRengi = new Color(renk.r * 1.3f, renk.g * 1.3f, renk.b * 1.3f, 1f);
@@ -88,9 +115,20 @@ public class Yanki : MonoBehaviour
         if (fpc != null) oyuncu = fpc.transform;
 
         MankenKur();
+        GolgeKur();
         SilahKur();
         EfektKur();
         sonKonum = transform.position;
+    }
+
+    // sahaya çıkış: ekran kenarında mavi nabız, doğuş sesi, yerde açılan halka, bedenden parçacık
+    void Dogus()
+    {
+        dogusBas = Time.time;
+        var k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal2B(k.yankiDogus, 0.55f);
+        if (gm != null && gm.Hud != null) gm.Hud.YankiFlas(1f);
+        if (dagilma != null) dagilma.Emit(70);
     }
 
     static Mesh IlkelMesh(PrimitiveType tip)
@@ -139,21 +177,87 @@ public class Yanki : MonoBehaviour
         }
     }
 
-    void SilahKur()
+    // gölge kopyalar: sadece büyük parçalar, dünyada sabit kalsın diye sahne kökünde
+    void GolgeKur()
     {
-        silahKok = new GameObject("Silah").transform;
-        silahKok.SetParent(transform, false);
-        silahKok.localPosition = new Vector3(0.15f, 1.3f, 0.35f);
-        namlu = new GameObject("Namlu").transform;
-        namlu.SetParent(silahKok, false);
-        if (gm == null) return;
+        golgeKaynak = new[] { govde, pelvis, kafa, ustKol[0], ustKol[1], onKol[0], onKol[1], uyluk[0], uyluk[1], baldir[0], baldir[1] };
+        for (int g = 0; g < 4; g++)
+        {
+            var golge = new Golge { kok = new GameObject("YankiGolgesi").transform, parcalar = new Transform[golgeKaynak.Length] };
+            golge.malzeme = new Material(malzeme);
+            golge.malzeme.SetFloat("_Belirme", 1000f);
+            golge.malzeme.SetFloat("_TabanY", -1000f);
+            golge.malzeme.SetFloat("_Bozulma", 0.6f);
+            golge.malzeme.SetFloat("_Titreme", 0.3f);
+            for (int i = 0; i < golgeKaynak.Length; i++)
+            {
+                var p = new GameObject(golgeKaynak[i].name);
+                p.transform.SetParent(golge.kok, false);
+                p.AddComponent<MeshFilter>().sharedMesh = golgeKaynak[i].GetComponent<MeshFilter>().sharedMesh;
+                var r = p.AddComponent<MeshRenderer>();
+                r.sharedMaterial = golge.malzeme;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                golge.parcalar[i] = p.transform;
+            }
+            golge.kok.gameObject.SetActive(false);
+            golgeler.Add(golge);
+        }
+    }
+
+    void GolgeBirak()
+    {
+        Golge g = golgeler[0];
+        foreach (var x in golgeler) if (x.bas < g.bas) g = x;
+        g.bas = Time.time;
+        for (int i = 0; i < golgeKaynak.Length; i++)
+        {
+            g.parcalar[i].SetPositionAndRotation(golgeKaynak[i].position, golgeKaynak[i].rotation);
+            g.parcalar[i].localScale = golgeKaynak[i].lossyScale;
+        }
+        g.kok.gameObject.SetActive(true);
+    }
+
+    void GolgeGuncelle(float sonum)
+    {
+        foreach (var g in golgeler)
+        {
+            if (!g.kok.gameObject.activeSelf) continue;
+            float u = (Time.time - g.bas) / GolgeOmru;
+            if (u >= 1f) { g.kok.gameObject.SetActive(false); continue; }
+            g.malzeme.SetFloat("_Alfa", 0.4f * (1f - u) * sonum);
+        }
+    }
+
+    void OnDestroy()
+    {
+        foreach (var g in golgeler)
+        {
+            if (g.kok != null) Destroy(g.kok.gameObject);
+            if (g.malzeme != null) Destroy(g.malzeme);
+        }
+        if (malzeme != null) Destroy(malzeme);
+    }
+
+    // silah şablonları: SilahKoku'na göre (salınım ve silah değiştirme hareketi dışarıda), yoksa kameraya göre
+    public static void SablonHazirla(GameManager gm)
+    {
+        if (gm == null || (sablonGm == gm && sablonlar != null)) return;
+        StatikKur();
+        sablonGm = gm;
+        sablonlar = new GameObject[4];
+        var kok = new GameObject("YankiSilahSablonlari");
+        kok.SetActive(false);
         Transform kamera = gm.benimCam != null ? gm.benimCam.transform : null;
-        for (int i = 0; i < silahlar.Length && i < gm.Weapons.Length; i++)
+        Transform silahKoku = BombaAtici.Instance != null ? BombaAtici.Instance.SilahKoku : null;
+        for (int i = 0; i < sablonlar.Length && i < gm.Weapons.Length; i++)
         {
             var w = gm.Weapons[i];
             if (w == null) continue;
-            Transform referans = kamera != null && w.transform.IsChildOf(kamera) ? kamera : w.transform;
+            Transform referans = silahKoku != null && w.transform.IsChildOf(silahKoku) ? silahKoku
+                : kamera != null && w.transform.IsChildOf(kamera) ? kamera : w.transform;
             var model = new GameObject("Model" + i);
+            model.transform.SetParent(kok.transform, false);
             var ic = new GameObject("Ic").transform;
             ic.SetParent(model.transform, false);
             Bounds sinir = new Bounds();
@@ -171,7 +275,7 @@ public class Yanki : MonoBehaviour
                 p.transform.localScale = m.lossyScale;
                 p.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
                 var pr = p.AddComponent<MeshRenderer>();
-                pr.sharedMaterial = malzeme;
+                pr.sharedMaterial = duzMalzeme;
                 pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 pr.receiveShadows = false;
                 Bounds b = mf.sharedMesh.bounds;
@@ -186,10 +290,29 @@ public class Yanki : MonoBehaviour
             // gerçek boya getir, ortası silah kökünde
             float olcek = HedefBoy[Mathf.Min(i, 3)] / Mathf.Max(0.05f, sinir.size.z);
             ic.localPosition = -sinir.center;
-            model.transform.SetParent(silahKok, false);
             model.transform.localScale = Vector3.one * olcek;
-            namluY[i] = sinir.size.y * 0.25f * olcek;
+            sablonNamluY[i] = sinir.size.y * 0.25f * olcek;
+            sablonlar[i] = model;
+        }
+    }
+
+    void SilahKur()
+    {
+        silahKok = new GameObject("Silah").transform;
+        silahKok.SetParent(transform, false);
+        silahKok.localPosition = new Vector3(0.15f, 1.3f, 0.35f);
+        namlu = new GameObject("Namlu").transform;
+        namlu.SetParent(silahKok, false);
+        if (gm == null) return;
+        SablonHazirla(gm);
+        for (int i = 0; i < silahlar.Length; i++)
+        {
+            if (sablonlar == null || sablonlar[i] == null) continue;
+            var model = Instantiate(sablonlar[i], silahKok, false);
+            model.name = "Model" + i;
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true)) r.sharedMaterial = malzeme;
             model.SetActive(false);
+            namluY[i] = sablonNamluY[i];
             silahlar[i] = model;
         }
     }
@@ -208,6 +331,12 @@ public class Yanki : MonoBehaviour
             float a = i / 32f * Mathf.PI * 2f;
             halka.SetPosition(i, new Vector3(Mathf.Cos(a) * 0.55f, 0.04f, Mathf.Sin(a) * 0.55f));
         }
+
+        // doğarken yerde dışa açılan halka
+        dogusHalkasi = Cizgi("DogusHalkasi", 0.09f, 0.09f, true);
+        dogusHalkasi.loop = true;
+        dogusHalkasi.positionCount = 40;
+        dogusHalkasi.enabled = false;
 
         // jeneratörden gelen projeksiyon ışını ve rezonans bağı
         isin = Cizgi("Isin", 0.015f, 0.05f, true);
@@ -310,7 +439,6 @@ public class Yanki : MonoBehaviour
         float u = b.t > a.t ? Mathf.Clamp01((t - a.t) / (b.t - a.t)) : 0f;
         Vector3 konum = Vector3.Lerp(a.konum, b.konum, u);
         float yaw = Mathf.LerpAngle(a.yaw, b.yaw, u);
-        float pitch = Mathf.Lerp(a.pitch, b.pitch, u);
         transform.SetPositionAndRotation(konum, Quaternion.Euler(0f, yaw, 0f));
         SilahSec(a.silah);
 
@@ -337,6 +465,14 @@ public class Yanki : MonoBehaviour
         Vector3 ofark = oyuncuKonum - konum;
         ofark.y = 0f;
         Rezonans = Aktif && !GameManager.isGamePaused && ofark.magnitude < YankiProtokolu.RezonansMesafesi;
+        if (Rezonans != oncekiRezonans)
+        {
+            if (Rezonans) RezonansaGirdi(); else rezonansBitisi = Time.time;
+            oncekiRezonans = Rezonans;
+        }
+        if (Rezonans) { RezonansSuresi += dt; YankiProtokolu.KosuRezonans += dt; }
+        // doğuşta dipteyse ses beklesin: doğuş anonsu bitince hâlâ dipteyse söyler
+        if (rezonansSoyleBekliyor && Time.time - bas > 10f) { if (Rezonans) RezonansSoyle(); else rezonansSoyleBekliyor = false; }
 
         float guc = YankiProtokolu.Guc();
         float zayiflik = Mathf.InverseLerp(1f, 0.55f, guc);
@@ -357,6 +493,8 @@ public class Yanki : MonoBehaviour
         etiket.text = Rezonans ? "REZONANS" : (kayit.kayip ? "KAYIP YANKI" : "YANKI - DALGA " + (kayit.dalga + 1));
         etiket.color = new Color(rc.r, rc.g, rc.b, 0.9f * sonum);
 
+        DogusHalkasiGuncelle(konum);
+        GolgeGuncelle(sonum);
         IsinGuncelle(guc, sonum);
         bag.enabled = Rezonans;
         if (Rezonans)
@@ -367,6 +505,43 @@ public class Yanki : MonoBehaviour
             bag.startColor = new Color(rc.r, rc.g, rc.b, nabiz);
             bag.endColor = new Color(rc.r, rc.g, rc.b, 0.1f);
         }
+    }
+
+    // doğuş halkası: 1.1 sn'de 0.2 m'den 5 m'ye açılıp sönüyor
+    void DogusHalkasiGuncelle(Vector3 konum)
+    {
+        float dg = Time.time - dogusBas;
+        bool acik = dg >= 0f && dg < 1.1f;
+        if (dogusHalkasi.enabled != acik) dogusHalkasi.enabled = acik;
+        if (!acik) return;
+        float u = dg / 1.1f;
+        float r = Mathf.Lerp(0.2f, 5f, 1f - (1f - u) * (1f - u));
+        for (int i = 0; i < dogusHalkasi.positionCount; i++)
+        {
+            float a = i / (float)dogusHalkasi.positionCount * Mathf.PI * 2f;
+            dogusHalkasi.SetPosition(i, konum + new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r));
+        }
+        dogusHalkasi.startColor = dogusHalkasi.endColor = new Color(renk.r, renk.g, renk.b, 0.85f * (1f - u));
+    }
+
+    // oyuncu yankının dibine geldi: çın, mavi nabız, ilk iki girişte ortada yazı (girip çıkınca tekrar tekrar çalmasın)
+    void RezonansaGirdi()
+    {
+        if (Time.time - rezonansBitisi < 4f) return;
+        var k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal2B(k.yankiRezonans, 0.5f);
+        if (gm == null || gm.Hud == null) return;
+        gm.Hud.YankiFlas(0.7f);
+        if (rezonansVurgusu++ < 2) gm.Hud.YankiVurgu("REZONANS", "YANKIN %50 DAHA SERT VURUYOR");
+        // yankı oyuncunun dibinde doğunca "rezonans" satırı doğuş anonsundan önce çıkıyordu
+        if (!rezonansSoylendi) { if (Time.time - bas > 10f) RezonansSoyle(); else rezonansSoyleBekliyor = true; }
+    }
+
+    void RezonansSoyle()
+    {
+        rezonansSoylendi = true;
+        rezonansSoyleBekliyor = false;
+        Seslendirme.Soyle("yanki_rezonans", Seslendirme.Normal, 0f, 30f);
     }
 
     // en yakın savunma noktası yankıyı yansıtıyor: jeneratör zayıfsa ışın da kesik kesik
@@ -409,7 +584,7 @@ public class Yanki : MonoBehaviour
             etiket.transform.rotation = Quaternion.LookRotation(etiket.transform.position - kam.transform.position);
             // yankı oyuncunun durduğu yerde doğunca yazı kameranın içinde dev görünüyordu
             Color ec = etiket.color;
-            ec.a *= Mathf.InverseLerp(2f, 4f, Vector3.Distance(etiket.transform.position, kam.transform.position));
+            ec.a *= Mathf.InverseLerp(3.5f, 6f, Vector3.Distance(etiket.transform.position, kam.transform.position));
             etiket.color = ec;
         }
 
@@ -504,6 +679,13 @@ public class Yanki : MonoBehaviour
             Uzat(baldir[i], dizP, bilek, 0.095f);
             Uzat(ayak[i], bilek - ayakYon * 0.04f, bilek + ayakYon * 0.15f - Vector3.up * 0.04f, 0.085f);
         }
+
+        // koşarken arkada gölge bırak (belirme bitince)
+        if (Aktif && hiz > 1.5f && Time.time - bas > 0.9f && Time.time - sonGolge > 0.13f)
+        {
+            sonGolge = Time.time;
+            GolgeBirak();
+        }
     }
 
     void Kol(int i, Vector3 omuzP, Vector3 hedef, Vector3 kutup)
@@ -578,9 +760,13 @@ public class Yanki : MonoBehaviour
         Vector3 son;
         if (hedef != null)
         {
-            hedef.EnemyHeal(a.verilen * HasarCarpani());
+            float hasar = a.verilen * HasarCarpani();
+            hedef.EnemyHeal(hasar);
+            HasarSayilari.YankiHasari(hedef, hedefNokta, hasar);
             ToplamIsabet++;
-            if (hedef.OlduMu) ToplamOldurme++;
+            Isabet++;
+            YankiProtokolu.KosuIsabet++;
+            if (hedef.OlduMu) Oldurdu(hedef.KafaUstu, 1, false);
             son = hedefNokta;
             kivilcim.transform.position = son;
             kivilcim.Emit(a.sacma > 1 ? 14 : 8);
@@ -600,6 +786,24 @@ public class Yanki : MonoBehaviour
         izBitis = Time.time + 0.05f;
         parlama.intensity = 3f;
         AtesSesi(a);
+    }
+
+    // yankının indirdiği zombi: üstünde mavi YANKI yazısı, kısık blip
+    void Oldurdu(Vector3 nokta, int adet, bool bomba)
+    {
+        ToplamOldurme += adet;
+        Oldurme += adet;
+        YankiProtokolu.KosuOldurme += adet;
+        var k = SesKutuphanesi.Al();
+        if (k != null)
+        {
+            var s = SesCalar.Cal2B(k.yankiOldurme, 0.35f);
+            if (s != null) s.pitch = Random.Range(0.95f, 1.08f);
+        }
+        if (gm == null || gm.Hud == null) return;
+        string ad = bomba ? "YANKI BOMBASI" : Rezonans ? "REZONANS" : kayit.kayip ? "KAYIP YANKI" : "YANKI";
+        string metin = "<b>" + ad + "</b>" + (adet >= 2 ? "  <size=135%><b>×" + adet + "</b></size>" : "");
+        gm.Hud.YankiEtiket(nokta + (bomba ? Vector3.up * 2.4f : Vector3.zero), metin, Color.Lerp(renk, Color.white, 0.4f));
     }
 
     float HasarCarpani() => YankiProtokolu.HasarCarpani * YankiProtokolu.Guc() * (Rezonans ? YankiProtokolu.RezonansCarpani : 1f);
@@ -637,7 +841,7 @@ public class Yanki : MonoBehaviour
         float dogum;
         bool patladi;
         Transform govde, dalga;
-        Material dalgaMalzeme;
+        Material govdeMalzeme, dalgaMalzeme;
         Light isik;
         Color renk;
         LineRenderer halka;
@@ -647,11 +851,11 @@ public class Yanki : MonoBehaviour
         {
             sahip = y; hiz = v; renk = c; dogum = Time.time;
             // yankının malzemesi belirme yüksekliğiyle kırpılıyor, bombanınki ayrı
-            var bm = new Material(m);
-            bm.SetFloat("_Belirme", 1000f);
-            bm.SetFloat("_TabanY", -1000f);
-            govde = Parca(bm, 0.12f);
-            dalgaMalzeme = new Material(bm);
+            govdeMalzeme = new Material(m);
+            govdeMalzeme.SetFloat("_Belirme", 1000f);
+            govdeMalzeme.SetFloat("_TabanY", -1000f);
+            govde = Parca(govdeMalzeme, 0.12f);
+            dalgaMalzeme = new Material(govdeMalzeme);
             dalga = Parca(dalgaMalzeme, 0.5f);
             dalga.gameObject.SetActive(false);
             isik = gameObject.AddComponent<Light>();
@@ -671,6 +875,12 @@ public class Yanki : MonoBehaviour
             iz.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             parca = y.Parcacik("Patlama", 0.3f, 0.8f, 4f, 10f, 0.05f, 0.14f, true);
             parca.transform.SetParent(transform, false);
+        }
+
+        void OnDestroy()
+        {
+            if (govdeMalzeme != null) Destroy(govdeMalzeme);
+            if (dalgaMalzeme != null) Destroy(dalgaMalzeme);
         }
 
         Transform Parca(Material m, float boy)
@@ -739,6 +949,7 @@ public class Yanki : MonoBehaviour
             halka.startWidth = halka.endWidth = 0.14f;
             halka.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             float carpan = sahip != null ? sahip.HasarCarpani() / YankiProtokolu.TemelHasar : 1f;
+            int olen = 0;
             foreach (var d in Dusman.Hepsi.ToArray())
             {
                 if (d == null || d.OlduMu) continue;
@@ -746,8 +957,11 @@ public class Yanki : MonoBehaviour
                 // gerçek bomba sıradan zombiyi tek seferde öldürür; yankı bombası biraz daha zayıf
                 d.EnemyHeal((d.bombaHasari > 0f ? d.bombaHasari * 0.5f : 170f) * carpan);
                 ToplamIsabet++;
-                if (d.OlduMu) ToplamOldurme++;
+                YankiProtokolu.KosuIsabet++;
+                if (sahip != null) sahip.Isabet++;
+                if (d.OlduMu) olen++;
             }
+            if (olen > 0 && sahip != null) sahip.Oldurdu(transform.position, olen, true);
             var k = SesKutuphanesi.Al();
             if (k != null) SesCalar.Cal(k.bombaPatlamasi, transform.position, 0.45f, 0.72f, 0.8f, 5f, 80f);
         }

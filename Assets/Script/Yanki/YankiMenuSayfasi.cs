@@ -11,19 +11,24 @@ public class YankiMenuSayfasi : MonoBehaviour
     static readonly Color Metin = new Color32(0xEA, 0xF0, 0xF5, 0xFF);
     static readonly Color Soluk = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
 
-    // ">" ile başlayan satır bir öncekinin devamı (imsiz); her renk kendi maddesinde anlatılıyor
-    static readonly string[] Maddeler =
+    // ">" ile başlayan satır bir öncekinin devamı (imsiz); her renk kendi maddesinde anlatılıyor; güç yüzdeleri Zorluk tablosundan
+    static string[] Maddeler()
     {
-        "Her dalga kaydedilir: yürüdüğün yol, nişanın, silahın, atışların ve bombaların.",
-        "Kayıt sürerken sağ üstte kırmızı KAYIT ışığı yanar.",
-        "<color=#6FE3FF>MAVİ KLON</color>  sonraki dalgada o kayıt hologram olarak döner ve aynısını tekrarlar.",
-        "Klon isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar; gücü %35 (KOLAY %45, ZOR %29).",
-        "Savunma çubuğu düştükçe klon zayıflar; savunmayı koru ki klonun da güçlü kalsın.",
-        "<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  klonun 7 m yakınında savaşırsan klon beyaz parlar,",
-        ">aranızda ışık bağı çıkar ve klon %50 daha sert vurur. Sağ üstte REZONANS yazar.",
-        "<color=#FF6A5A>KIRMIZI KLON = KAYIP YANKI</color>  1. dalgada kaybedip TEKRAR OYNA dersen, önceki",
-        ">dalga kaydı olmadığı için kaybettiğin o deneme kırmızı hologram olarak yanında savaşır.",
-    };
+        string Y(Zorluk.Seviye s) => "%" + Mathf.RoundToInt(Zorluk.Al(s).yanki * 100f);
+        return new[]
+        {
+            "Her dalga kaydedilir: yürüdüğün yol, nişanın, silahın, atışların ve bombaların.",
+            "Kayıt sürerken sağ üstte kırmızı KAYIT ışığı yanar.",
+            "<color=#6FE3FF>MAVİ YANKI</color>  sonraki dalgada o kayıt hologram klonun olarak döner ve aynısını yapar.",
+            "Yankı isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar; gücü " + Y(Zorluk.Seviye.Orta)
+                + " (KOLAY " + Y(Zorluk.Seviye.Kolay) + ", ZOR " + Y(Zorluk.Seviye.Zor) + ").",
+            "Savunma çubuğu düştükçe yankı zayıflar; savunmayı koru ki yankın da güçlü kalsın.",
+            "<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  yankının 7 m yakınında savaşırsan beyaz parlar,",
+            ">aranızda ışık bağı çıkar ve yankı %50 daha sert vurur. Sağ üstte REZONANS yazar.",
+            "<color=#FF6A5A>KIRMIZI = KAYIP YANKI</color>  1. dalgada kaybedip TEKRAR OYNA dersen, önceki",
+            ">dalga kaydı olmadığı için kaybettiğin o deneme kırmızı hologram olarak yanında savaşır.",
+        };
+    }
 
     readonly List<GameObject> ilkSayfa = new List<GameObject>();
     GameObject ikinciSayfa;
@@ -82,9 +87,10 @@ public class YankiMenuSayfasi : MonoBehaviour
         ust.characterSpacing = 10f;
         // dokuz satır sığsın diye aralık 46 -> 36; devam satırı bir öncekine daha yakın
         float y = 190f;
-        for (int i = 0; i < Maddeler.Length; i++)
+        string[] maddeler = Maddeler();
+        for (int i = 0; i < maddeler.Length; i++)
         {
-            bool devam = Maddeler[i].StartsWith(">");
+            bool devam = maddeler[i].StartsWith(">");
             if (i > 0) y -= devam ? 28f : 36f;
             if (!devam)
             {
@@ -97,7 +103,7 @@ public class YankiMenuSayfasi : MonoBehaviour
                 imr.color = Mavi;
                 imr.raycastTarget = false;
             }
-            Yazi(kok, "Madde_" + (i + 1), devam ? Maddeler[i].Substring(1) : Maddeler[i], font, 20f, Metin, new Vector2(-504f, y));
+            Yazi(kok, "Madde_" + (i + 1), devam ? maddeler[i].Substring(1) : maddeler[i], font, 20f, Metin, new Vector2(-504f, y));
         }
 
         var kutu = new GameObject("Ipucu", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -111,7 +117,7 @@ public class YankiMenuSayfasi : MonoBehaviour
         ipucu.characterSpacing = 2f;
 
         var renkler = Yazi(kok, "Renkler", "<color=#6FE3FF>MAVİ</color>  önceki dalgadaki sen    <color=#FF6A5A>KIRMIZI</color>  1. dalgada kaybettiğin deneme    " +
-                           "<color=#FFFFFF>BEYAZ PARILTI</color>  klonun yanındasın", font, 18f, Soluk, new Vector2(-504f, -232f));
+                           "<color=#FFFFFF>BEYAZ PARILTI</color>  yankının yanındasın", font, 18f, Soluk, new Vector2(-504f, -232f));
         renkler.characterSpacing = 2f;
 
         ikinciSayfa.SetActive(false);

@@ -54,6 +54,31 @@ public class SesKutuphanesi : ScriptableObject
     [Tooltip("Pompali atisinin altina eklenen gumleme (2B).")]
     public AudioClip pompaliGumleme;
 
+    [Header("Yanki protokolu (2B)")]
+    [Tooltip("Yanki dalga basinda sahaya cikarken.")]
+    public AudioClip yankiDogus;
+    [Tooltip("Oyuncu yankinin dibine gelip rezonansa girince.")]
+    public AudioClip yankiRezonans;
+    [Tooltip("Kayit bitip yanki dagilirken (3B).")]
+    public AudioClip yankiSonme;
+    [Tooltip("Yanki bir zombiyi indirince (kisik blip).")]
+    public AudioClip yankiOldurme;
+
+    [Header("Arayuz (oyun sahnelerinde: bitis karti dugmeleri)")]
+    public AudioClip uiUzerine;
+    public AudioClip uiOnay;
+
+    [Header("Parcalanma (3B)")]
+    [Tooltip("Kol / bacak kopunca: islak yirtilma + kemik citirtisi.")]
+    public AudioClip[] uzuvKopma;
+    [Tooltip("Kafa patlayinca.")]
+    public AudioClip kafaPatlama;
+    [Tooltip("Kopan parca yere dusunce.")]
+    public AudioClip[] etDusme;
+
+    [Tooltip("Magnum atisinin altina eklenen gumleme (2B).")]
+    public AudioClip magnumGumleme;
+
     [Header("Silah mekanigi (2B)")]
     public AudioClip magnumHoroz;
     public AudioClip surguAc;

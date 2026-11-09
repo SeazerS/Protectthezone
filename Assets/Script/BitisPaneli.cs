@@ -105,8 +105,23 @@ public class BitisPaneli : MonoBehaviour
         // dört kutu: öldürülen, süre, en uzun seri, rekor
         kutular[0] = KutuKur(rt, font, 0, "ÖLDÜRÜLEN DÜŞMAN", oldurme, false, null, false);
         kutular[1] = KutuKur(rt, font, 1, "SÜRE", sureSn, true, null, false);
-        kutular[2] = KutuKur(rt, font, 2, "EN UZUN SERİ", enUzunSeri, false, enUzunSeri >= 2 ? null : "-", false);
+        kutular[2] = KutuKur(rt, font, 2, "EN UZUN SERİ", enUzunSeri, false, enUzunSeri >= 2 ? null : "YOK", false);
         kutular[3] = KutuKur(rt, font, 3, rekorEtiketi, 0, false, rekorDegeri, yeniRekor);
+
+        // kutuların altında: bu koşuda yankıların yaptığı (oyunun kendi mekaniği, ayrı satır)
+        if (YankiProtokolu.KosuYanki > 0)
+        {
+            const string ac = "<color=#EAF0F5><b>", kapa = "</b></color>";
+            int rz = Mathf.RoundToInt(YankiProtokolu.KosuRezonans);
+            string metin = "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>      "
+                + ac + YankiProtokolu.KosuYanki + kapa + " YANKI   ·   "
+                + ac + YankiProtokolu.KosuIsabet + kapa + " İSABET   ·   "
+                + ac + YankiProtokolu.KosuOldurme + kapa + " ZOMBİ"
+                + (rz > 0 ? "   ·   REZONANS " + ac + Rekorlar.SureYazisi(rz) + kapa : "");
+            yankiSatiri = Yazi("Yanki", rt, metin, font, 19f, Soluk, new Vector2(0f, -50f), new Vector2(1200f, 28f));
+            yankiSatiri.characterSpacing = 4f;
+            Alfa(yankiSatiri, 0f);
+        }
 
         dugmeler[0] = Dugme(rt, font, "TEKRAR OYNA", new Vector2(-330f, -108f), true, () => gm.RestartGame());
         dugmeler[1] = Dugme(rt, font, "ANA MENÜ", new Vector2(0f, -108f), false, () => gm.AnaMenuyeDon());
@@ -127,6 +142,7 @@ public class BitisPaneli : MonoBehaviour
     }
 
     string baslikMetni;
+    TextMeshProUGUI yankiSatiri;
 
     Kutu KutuKur(RectTransform ust, TMP_FontAsset font, int i, string ad, int deger, bool sure, string sabit, bool rekor)
     {
@@ -148,8 +164,12 @@ public class BitisPaneli : MonoBehaviour
         etk.characterSpacing = 5f;
         etk.alignment = TextAlignmentOptions.MidlineLeft;
         etk.enableAutoSizing = true; etk.fontSizeMin = 10f; etk.fontSizeMax = 15f;
-        k.deger = Yazi("Deger", k.kok, "", font, 42f, Metin, new Vector2(0f, -10f), new Vector2(200f, 50f));
+        k.deger = Yazi("Deger", k.kok, "", font, 42f, Metin, new Vector2(0f, -14f), new Vector2(200f, 50f));
         k.deger.fontStyle = FontStyles.Bold;
+        // "5. DALGA" gibi uzun değer kutudan taşmasın
+        k.deger.enableAutoSizing = true;
+        k.deger.fontSizeMax = 42f;
+        k.deger.fontSizeMin = 26f;
         k.deger.alignment = TextAlignmentOptions.MidlineLeft;
         if (rekor)
         {
@@ -225,6 +245,7 @@ public class BitisPaneli : MonoBehaviour
                 k.deger.text = k.sure ? Rekorlar.SureYazisi(v) : (i == 2 ? "×" + v : Rekorlar.Sayi(v));
             }
         }
+        if (yankiSatiri != null) Alfa(yankiSatiri, Mathf.Clamp01((t - 1.15f) / 0.35f));
         for (int i = 0; i < dugmeler.Length; i++)
         {
             float p = Yumusak((t - 1.05f - i * 0.08f) / 0.35f);

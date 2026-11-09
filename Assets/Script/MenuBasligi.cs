@@ -230,7 +230,28 @@ public class MenuBasligi : MonoBehaviour
         sagParilti = Resim("AltPariltiSag", panel, sira + 4, Nokta(), new Vector2(cx + ic, cy), new Vector2(0.5f, 0.5f), new Vector2(14f, 6f));
         foreach (var x in new[] { solCizgi, sagCizgi, solElmas, sagElmas }) x.GetComponent<Image>().color = Amber;
         solParilti.GetComponent<Image>().color = sagParilti.GetComponent<Image>().color = Color.clear;
+
+        // oyunun kendi mekaniği alt yazının altında: yankı protokolü
+        var yg = new GameObject("YankiSatiri", typeof(RectTransform)) { layer = gameObject.layer };
+        yankiSatiri = yg.AddComponent<TextMeshProUGUI>();
+        var yr = yankiSatiri.rectTransform;
+        yr.SetParent(panel, false);
+        yr.SetSiblingIndex(sira + 1);
+        yr.anchorMin = yr.anchorMax = capa;
+        yr.pivot = new Vector2(0.5f, 0.5f);
+        yr.anchoredPosition = new Vector2(cx, cy - 46f);
+        yr.sizeDelta = new Vector2(zoneKutu.width + 300f, 32f);
+        yankiSatiri.font = alt.font;
+        yankiSatiri.fontSize = 18f;
+        yankiSatiri.characterSpacing = 3f;
+        yankiSatiri.alignment = TextAlignmentOptions.Center;
+        yankiSatiri.enableWordWrapping = false;
+        yankiSatiri.raycastTarget = false;
+        yankiSatiri.text = "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>  ·  önceki dalgadaki sen, şimdi yanında";
+        yankiSatiri.color = new Color(0.79f, 0.83f, 0.87f, 0f);
     }
+
+    TextMeshProUGUI yankiSatiri;
 
     RectTransform Resim(string ad, Transform ust, int sira, Sprite s, Vector2 konum, Vector2 pivot, Vector2 boy)
     {
@@ -320,6 +341,12 @@ public class MenuBasligi : MonoBehaviour
         arkaIsikResim.color = new Color(1f, 0.5f, 0.08f, haleA);
 
         if (alt != null) AltCiz(t, sonInis);
+        if (yankiSatiri != null)
+        {
+            Color yc = yankiSatiri.color;
+            yc.a = Yumusak((t - sonInis - 1.1f) / 0.7f);
+            yankiSatiri.color = yc;
+        }
 
         for (int i = 0; i < kivilcimlar.Count; i++)
         {

@@ -16,19 +16,28 @@ public class NamluEfekti : MonoBehaviour
         if (isik != null) isik.enabled = false;
     }
 
-    public void Oynat(Quaternion yon)
+    float guc = 1f;
+
+    // guc > 1: pompalının çift namlusu gibi, ilk patlamaya ek parçacık ve daha parlak ışık
+    public void Oynat(Quaternion yon, float yeniGuc = 1f)
     {
         transform.rotation = yon;
+        guc = Mathf.Max(1f, yeniGuc);
         foreach (ParticleSystem p in parcaciklar)
         {
             if (p == null) continue;
             p.Play(false);
+            if (guc > 1f && p.emission.burstCount > 0)
+            {
+                int ek = Mathf.RoundToInt(p.emission.GetBurst(0).count.constantMax * (guc - 1f));
+                if (ek > 0) p.Emit(ek);
+            }
         }
         if (isik != null)
         {
             isikBaslangic = Time.time;
             isik.enabled = true;
-            isik.intensity = isikSiddeti;
+            isik.intensity = isikSiddeti * guc;
         }
     }
 
@@ -42,6 +51,6 @@ public class NamluEfekti : MonoBehaviour
             isikBaslangic = -1f;
             return;
         }
-        isik.intensity = isikSiddeti * (1f - t) * (1f - t) * Random.Range(0.9f, 1.05f);
+        isik.intensity = isikSiddeti * guc * (1f - t) * (1f - t) * Random.Range(0.9f, 1.05f);
     }
 }

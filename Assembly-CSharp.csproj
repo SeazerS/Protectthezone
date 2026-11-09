@@ -64,10 +64,12 @@
     <Compile Include="Assets\Script\Rekorlar.cs" />
     <Compile Include="Assets\Script\Ses\SesCalar.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectController.cs" />
+    <Compile Include="Assets\Script\HasarSayilari.cs" />
     <Compile Include="Assets\Script\MenuArkaPlan.cs" />
     <Compile Include="Assets\Script\ZombiYolu.cs" />
     <Compile Include="Assets\Script\MenuDugmeSesi.cs" />
     <Compile Include="Assets\Script\Silahlar\KanEfekti.cs" />
+    <Compile Include="Assets\Script\Ses\Seslendirme.cs" />
     <Compile Include="Assets\Script\CiglikliKosucu.cs" />
     <Compile Include="Assets\Script\Ses\SesKutuphanesi.cs" />
     <Compile Include="Assets\Script\Giris\GirisVarliklari.cs" />
@@ -139,6 +141,7 @@
     <Compile Include="Assets\Script\ElFeneri.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahMekanik.cs" />
     <Compile Include="Assets\Script\Yanki\YankiMenuSayfasi.cs" />
+    <Compile Include="Assets\Script\EkranGoruntusu.cs" />
     <Compile Include="Assets\Script\PickupYonlendirici.cs" />
     <Compile Include="Assets\Script\MermiKutusu.cs" />
     <Compile Include="Assets\Script\Silahlar\Magnum.cs" />
@@ -152,6 +155,7 @@
     <Compile Include="Assets\Script\Dusman.cs" />
     <Compile Include="Assets\Script\SavunmaGorselleri.cs" />
     <Compile Include="Assets\Script\Harita\GeceAtmosferi.cs" />
+    <Compile Include="Assets\Script\Parcalanma.cs" />
     <Compile Include="Assets\Script\Giris\GirisSahnesi.cs" />
     <Compile Include="Assets\Script\Etkilesim\OyuncuItme.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Scripts\SpawnEffect.cs" />
