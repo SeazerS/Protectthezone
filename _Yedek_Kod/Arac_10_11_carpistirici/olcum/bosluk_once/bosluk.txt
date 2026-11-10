@@ -1,0 +1,51 @@
+Oyuncu (8.00, 0.48, -60.00) CC yaricap 0,5 boy 2 stepOffset 0,25 slopeLimit 45
+Ulasilir hucre 60278 (15070 m2); ulasilir alan x [-53,0, 86,0] z [-79,0, 74,5]
+Bosluk komsu hucre 0, dusme (>3 m cukur) 0
+-- ZEMIN collider'lari (ulasilir hucre sayisi, gorunur mu, malzeme):
+     4171 hucre  gorunur=True   Atlas                         Yollar/Parking_Center_A
+     3961 hucre  gorunur=True   Atlas                         Yollar/Parking_Center_A (3)
+     3772 hucre  gorunur=True   Atlas                         Yollar/Parking_Center_A (2)
+     3748 hucre  gorunur=True   Atlas                         Yollar/Parking_Center_A (1)
+     3405 hucre  gorunur=True   Atlas                         Yollar/Road_Turn (1)
+     3179 hucre  gorunur=True   Atlas                         Yollar/Road_Turn
+     2921 hucre  gorunur=True   Atlas                         Yollar/Road_Turn (2)
+     2905 hucre  gorunur=True   Atlas                         Yollar/Road_Turn (3)
+     2049 hucre  gorunur=True   Atlas                         Yollar/Pavement_C_C
+     1807 hucre  gorunur=True   Atlas                         Yollar/Pavement_C_C (2)
+     1658 hucre  gorunur=True   Atlas                         Yollar/Road_Cross_A_B
+     1475 hucre  gorunur=True   Atlas                         Yollar/Road_Intersection_A (1)
+     1231 hucre  gorunur=True   Atlas                         Yollar/Road_Intersection_A
+     1135 hucre  gorunur=True   Atlas                         Yollar/Pavement_A_A (19)
+     1109 hucre  gorunur=True   Atlas                         Yollar/Road_Streight (1)
+     1080 hucre  gorunur=True   Atlas                         Yollar/Pavement_C_C (4)
+      974 hucre  gorunur=True   Atlas                         Yollar/Road_Streight (2)
+      929 hucre  gorunur=True   Atlas                         Yollar/Parking_Center_A (5)
+      885 hucre  gorunur=True   Atlas                         Yollar/Parking_Center_A (4)
+      875 hucre  gorunur=True   Sehir_Zemin                   Yollar/Plane
+      859 hucre  gorunur=True   Atlas                         Yollar/Pavement_A_A
+      753 hucre  gorunur=True   Atlas                         Yollar/Pavement_A_C
+      678 hucre  gorunur=True   Atlas                         Yollar/Pavement_C_C (5)
+      674 hucre  gorunur=True   Atlas                         Yollar/Pavement_A_C (1)
+      637 hucre  gorunur=True   Atlas                         Yollar/Pavement_A_A (13)
+-- BEYAZ PLANE gorunen yerler: 2 kume
+     601 hucre  x [-23,8, 5,3]  z [-65,3, -55,3]  kenar zemin y~0,17
+     274 hucre  x [-52,8, -49,8]  z [53,8, 74,3]  kenar zemin y~0,17
+   GORUNMEZ ZEMIN: 58 hucre  AttackPoint/Trafo/Carpisma_Beton
+   GORUNMEZ ZEMIN: 50 hucre  AttackPoint2/Trafo/Carpisma_Beton
+   GORUNMEZ ZEMIN: 45 hucre  Sehir_Dolgu/Devrilenler/wooden_crate_02
+   GORUNMEZ ZEMIN: 26 hucre  Sehir_Dolgu/Devrilenler/cardboard_box_01
+   GORUNMEZ ZEMIN: 15 hucre  Sehir_Dolgu/Devrilenler/wooden_crate_01
+   GORUNMEZ ZEMIN: 10 hucre  Sehir_Dolgu/Devrilenler/rusted_wheel_rim_01
+   GORUNMEZ ZEMIN: 8 hucre  Sehir_Dolgu/Devrilenler/propane_tank
+   GORUNMEZ ZEMIN: 5 hucre  Esyalar/BaslangicUssu/wooden_military_crate
+   GORUNMEZ ZEMIN: 4 hucre  Sehir_Dolgu/Devrilenler/old_tyre
+   GORUNMEZ ZEMIN: 2 hucre  Sehir_Dolgu/Esyalar/concrete_road_barrier
+   GORUNMEZ ZEMIN: 2 hucre  Sehir_Dolgu/Devrilenler/metal_jerrycan
+   GORUNMEZ ZEMIN: 2 hucre  Esyalar/BaslangicUssu/old_military_crate_a
+   GORUNMEZ ZEMIN: 2 hucre  Esyalar/BaslangicUssu/old_military_crate_b
+   GORUNMEZ ZEMIN: 1 hucre  Sehir_Dolgu/Devrilenler/metal_trash_can
+   toplam 101 zemin collider'i
+-- YUKSEK ZEMIN (y > 1.6, uzerine cikilmis): 0 kume
+-- BOSLUK (zemin yok / cok derin): 0 kume
+-- DUSME (3 m'den derin cukur): 0 kume
+Resim: x0 -100 z0 -125 hucre 0,5 m, olcek 3 px (sol alt = x0,z0; yukari = +z)

@@ -1,0 +1,338 @@
+{
+ "seri_cifte": {
+  "karakter": "spiker",
+  "metin": "Çifte darbe!",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Şifte darbe",
+    "hata": 0.091,
+    "lp": -0.24,
+    "unlem": true,
+    "sure": 1.5,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Çifte darbe",
+    "hata": 0.0,
+    "lp": -0.106,
+    "unlem": false,
+    "sure": 1.42,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Shift-T darbe",
+    "hata": 0.273,
+    "lp": -0.471,
+    "unlem": true,
+    "sure": 1.52,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Şifte darbe.",
+    "hata": 0.091,
+    "lp": -0.286,
+    "unlem": false,
+    "sure": 1.42,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ },
+ "seri_uclu": {
+  "karakter": "spiker",
+  "metin": "Üçlü seri!",
+  "secilen": 3,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Üçlü seyri",
+    "hata": 0.111,
+    "lp": -0.54,
+    "unlem": true,
+    "sure": 1.47,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Üçlü seri",
+    "hata": 0.0,
+    "lp": -0.222,
+    "unlem": false,
+    "sure": 1.44,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Üçlük seri",
+    "hata": 0.111,
+    "lp": -0.289,
+    "unlem": true,
+    "sure": 1.1,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Üçlü Seri",
+    "hata": 0.0,
+    "lp": -0.158,
+    "unlem": false,
+    "sure": 1.49,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ },
+ "seri_katliam": {
+  "karakter": "spiker",
+  "metin": "Bu bir katliam!",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Bu bir katliam.",
+    "hata": 0.0,
+    "lp": -0.069,
+    "unlem": true,
+    "sure": 1.62,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Bu bir katlen.",
+    "hata": 0.214,
+    "lp": -0.415,
+    "unlem": false,
+    "sure": 1.66,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Bu bir katliam.",
+    "hata": 0.0,
+    "lp": -0.035,
+    "unlem": true,
+    "sure": 1.63,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Bu bir katliam.",
+    "hata": 0.0,
+    "lp": -0.264,
+    "unlem": false,
+    "sure": 1.66,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ },
+ "seri_durdurulamaz": {
+  "karakter": "spiker",
+  "metin": "Artık durdurulamaz!",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Artık durdurulamaz.",
+    "hata": 0.0,
+    "lp": -0.06,
+    "unlem": true,
+    "sure": 2.05,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Artık durdurulamaz.",
+    "hata": 0.0,
+    "lp": -0.04,
+    "unlem": false,
+    "sure": 2.16,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Artık durdurulamaz.",
+    "hata": 0.0,
+    "lp": -0.036,
+    "unlem": true,
+    "sure": 1.92,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Artık durdurulamaz.",
+    "hata": 0.0,
+    "lp": -0.052,
+    "unlem": false,
+    "sure": 2.1,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ },
+ "seri_ordu": {
+  "karakter": "spiker",
+  "metin": "Tek kişilik ordu!",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Tek kişilik ordu.",
+    "hata": 0.0,
+    "lp": -0.252,
+    "unlem": true,
+    "sure": 2.03,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Tek kişilik ordu.",
+    "hata": 0.0,
+    "lp": -0.047,
+    "unlem": false,
+    "sure": 1.89,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Tek kişilik ordu.",
+    "hata": 0.0,
+    "lp": -0.038,
+    "unlem": true,
+    "sure": 1.73,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Tek kişilik ordu.",
+    "hata": 0.0,
+    "lp": -0.049,
+    "unlem": false,
+    "sure": 1.79,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ },
+ "kafadan": {
+  "karakter": "spiker",
+  "metin": "Tam kafadan!",
+  "secilen": 0,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Tam kafadan.",
+    "hata": 0.0,
+    "lp": -0.107,
+    "unlem": true,
+    "sure": 1.44,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Tam kafadan.",
+    "hata": 0.0,
+    "lp": -0.093,
+    "unlem": false,
+    "sure": 1.52,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Tam kafadan.",
+    "hata": 0.0,
+    "lp": -0.174,
+    "unlem": true,
+    "sure": 1.62,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Tam kafadan.",
+    "hata": 0.0,
+    "lp": -0.155,
+    "unlem": false,
+    "sure": 1.14,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ },
+ "uzak_atis": {
+  "karakter": "spiker",
+  "metin": "Uzak atış!",
+  "secilen": 0,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Uzak Atış",
+    "hata": 0.0,
+    "lp": -0.194,
+    "unlem": true,
+    "sure": 1.39,
+    "model": "mms",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Uzak Atış",
+    "hata": 0.0,
+    "lp": -0.15,
+    "unlem": false,
+    "sure": 1.55,
+    "model": "mms",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Uzak Atış",
+    "hata": 0.0,
+    "lp": -0.232,
+    "unlem": true,
+    "sure": 1.57,
+    "model": "mms",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Uzak Atış",
+    "hata": 0.0,
+    "lp": -0.157,
+    "unlem": false,
+    "sure": 1.55,
+    "model": "mms",
+    "tohum": 10
+   }
+  ],
+  "sr": 16000
+ }
+}

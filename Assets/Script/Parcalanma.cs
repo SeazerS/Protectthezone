@@ -169,7 +169,8 @@ public class Parcalanma : MonoBehaviour
     void Degerlendir()
     {
         SilahTemel s = kareSilah;
-        bool sniper = s is Sniper, magnum = s is Magnum, pompali = s is Pompalı;
+        bool sniper = s is Sniper, magnum = s is Magnum, pompali = s is Pompalı, balta = s is Balta;
+        bool agirBalta = balta && ((Balta)s).AgirMi;
         bool cift = pompali && ((Pompalı)s).CiftAtis;
         bool olu = d == null || d.OlduMu;
         bool yakin = kareMesafe < (cift ? 9f : 6.5f);
@@ -179,8 +180,16 @@ public class Parcalanma : MonoBehaviour
         if (olu && !kafaYok && kareAdet[Kafa] > 0)
         {
             int n = kareAdet[Kafa];
-            bool patlar = sniper || (magnum && Random.value < 0.7f) || (pompali && yakin && (n >= 2 || cift)) || kareHasar[Kafa] >= 90f;
-            if (patlar) KafaPatlat(yon, sniper || cift ? 1.35f : 1f);
+            // balta kafayı patlatmaz, boyundan keser
+            if (balta)
+            {
+                if (agirBalta || Random.value < 0.35f) KafaKes(yon, agirBalta ? 3.2f : 2.4f);
+            }
+            else
+            {
+                bool patlar = sniper || (magnum && Random.value < 0.7f) || (pompali && yakin && (n >= 2 || cift)) || kareHasar[Kafa] >= 90f;
+                if (patlar) KafaPatlat(yon, sniper || cift ? 1.35f : 1f);
+            }
         }
 
         int kopan = 0;
@@ -190,10 +199,11 @@ public class Parcalanma : MonoBehaviour
             if (n == 0 || ustKopuk[i]) continue;
             bool kol = i < 2;
             if (!kol && !olu) continue;
-            bool agir = sniper || magnum || (pompali && yakin && n >= (cift ? 2 : 3));
+            bool agir = sniper || magnum || agirBalta || (pompali && yakin && n >= (cift ? 2 : 3));
             float h = kareHasar[i];
+            // hafif balta öldürünce vurduğu uzvu yarı yarıya keser
             bool kes = olu
-                ? (agir && h >= 25f) || h >= 60f
+                ? (agir && h >= 25f) || h >= 60f || (balta && Random.value < 0.45f)
                 : (agir && h >= can * 0.4f) || (birikim[i] >= can * 0.5f && h >= 12f);
             if (!kes) continue;
             bool asagidan = !altKopuk[i] && kareKemik[i] != null && kareKemik[i].IsChildOf(alt[i]);
@@ -266,6 +276,32 @@ public class Parcalanma : MonoBehaviour
         if (k != null) SesCalar.Cal(k.uzuvKopma, eklem, 0.85f, 0.9f, 1.08f, 3f, 45f);
         // kolu kopan zombi savunmaya daha zayıf vurur
         if (i < 2 && d != null && !d.OlduMu) d.dusmanPower *= 0.6f;
+    }
+
+    // balta: kafa boyundan kesilip bütün halinde uçar, boyunda kesik kalır
+    void KafaKes(Vector3 yon, float hiz)
+    {
+        kafaYok = true;
+        Vector3 eklem = kafa.position;
+        Vector3 eksen = kafa.position - boyun.position;
+        eksen = eksen.sqrMagnitude > 1e-6f ? eksen.normalized : Vector3.up;
+        var parcalar = Kes(kafa, eklem, eksen, null, out float r);
+        r = Mathf.Clamp(r, 0.04f, 0.075f);
+        Sondur(kafa);
+        KopanSayisi++;
+
+        Transform kap = KesikKur(boyun, eklem, eksen, r);
+        kesikler.Add(new Kesik { kap = kap, bas = Time.time });
+        foreach (var p in parcalar)
+        {
+            EtKur(p.transform, Quaternion.LookRotation(Vector3.back), r);
+            Firlat(p, yon * hiz + eksen * 1.4f + Vector3.up * 1.6f, 4.5f, 1.5f);
+        }
+        KanEfekti.Fiskir(eklem, eksen + Vector3.up * 0.3f);
+        KanEfekti.Fiskir(eklem, yon + eksen * 0.5f);
+        KanEfekti.ZeminLekesi(eklem + yon * 0.4f, Random.Range(0.55f, 0.85f));
+        var k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal(k.uzuvKopma, eklem, 1f, 0.82f, 0.92f, 3f, 45f);
     }
 
     void KafaPatlat(Vector3 yon, float guc)

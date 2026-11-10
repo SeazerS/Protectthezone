@@ -1,0 +1,2018 @@
+{
+ "baslangic": {
+  "metin": "Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse, bölge düşer. Hattı tut, asker.",
+  "karakter": "komuta",
+  "secilen": "1",
+  "puan": 5.46,
+  "ayar": {
+   "n": 1,
+   "tohum": 1,
+   "ex": 0.8,
+   "cfg": 0.35,
+   "sicaklik": 0.8,
+   "sure": 6.8,
+   "sn": 27.4
+  },
+  "ham": {
+   "yazi": "Komuta konuşuyor, sürü yaklaşıyor, jeneratörler düşerse, bölge düşer, hattı tut, asker.",
+   "hata": 0.0,
+   "lp": -0.03,
+   "sure": 6.8,
+   "sig": 3.679,
+   "bak": 4.133,
+   "ovr": 3.425,
+   "sentez": 0.0032,
+   "nefes": 0.0501,
+   "ilk": [
+    [
+     "Speech",
+     0.9538
+    ],
+    [
+     "Zipper (clothing)",
+     0.1125
+    ],
+    [
+     "Snort",
+     0.0501
+    ]
+   ],
+   "f0": 105,
+   "yayilim": 4.34
+  },
+  "islenmis": {
+   "yazi": "Komuta konuşuyor, sürü yaklaşıyor, jeneratörler düşerse, bölge düşer, hattı tut, asker.",
+   "hata": 0.0,
+   "lp": -0.062
+  },
+  "sure": 5.74,
+  "sinirlama_db": -4.2,
+  "hatasiz_aday": "8/8",
+  "digerleri": [
+   {
+    "n": "7",
+    "puan": 5.108,
+    "islenmis": {
+     "yazi": "Komuta konuşuyor, sürü yaklaşıyor, jeneratörler düşerse bölge düşer, hattı tut, asker.",
+     "hata": 0.0,
+     "lp": -0.118
+    }
+   },
+   {
+    "n": "5",
+    "puan": 5.073,
+    "islenmis": {
+     "yazi": "Komuta konuşuyor, sürü yaklaşıyor, jeneratörler düşerse bölge düşer, hattı tut, asker.",
+     "hata": 0.0,
+     "lp": -0.131
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Komuta konuşuyor, sürü yaklaşıyor, jeneratörler düşerse, bölge düşer, hattı tut, asker.",
+   "hata": 0.0,
+   "lp": -0.062
+  }
+ },
+ "dalga_1": {
+  "metin": "Birinci dalga. İlk temas. Savunma hattını tut.",
+  "karakter": "komuta",
+  "secilen": "2",
+  "puan": 5.306,
+  "ayar": {
+   "n": 2,
+   "tohum": 2,
+   "ex": 0.65,
+   "cfg": 0.45,
+   "sicaklik": 0.8,
+   "sure": 3.16,
+   "sn": 13.7
+  },
+  "ham": {
+   "yazi": "Birinci dalga ilk temas savunma hattını tut.",
+   "hata": 0.0,
+   "lp": -0.12,
+   "sure": 3.16,
+   "sig": 3.689,
+   "bak": 4.128,
+   "ovr": 3.419,
+   "sentez": 0.0149,
+   "nefes": 0.0594,
+   "ilk": [
+    [
+     "Speech",
+     0.8521
+    ],
+    [
+     "Gasp",
+     0.0594
+    ],
+    [
+     "Male speech, man speaking",
+     0.0422
+    ]
+   ],
+   "f0": 108,
+   "yayilim": 4.6
+  },
+  "islenmis": {
+   "yazi": "Birinci dalga ilk temas savunma hattını tut.",
+   "hata": 0.0,
+   "lp": -0.223
+  },
+  "sure": 3.07,
+  "sinirlama_db": -2.8,
+  "hatasiz_aday": "5/8",
+  "digerleri": [
+   {
+    "n": "3",
+    "puan": 5.184,
+    "islenmis": {
+     "yazi": "Birinci dalga ilk temas savunma hattını tut.",
+     "hata": 0.0,
+     "lp": -0.19
+    }
+   },
+   {
+    "n": "4",
+    "puan": 5.129,
+    "islenmis": {
+     "yazi": "Birinci dalga, ihtemal savunma hattını tut.",
+     "hata": 0.093,
+     "lp": -0.287
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Birinci dalga ilk temas savunma hattını tut.",
+   "hata": 0.0,
+   "lp": -1.009
+  }
+ },
+ "dalga_2": {
+  "metin": "İkinci dalga. Karantina ihlali. Daha kalabalıklar, daha hızlılar.",
+  "karakter": "komuta",
+  "secilen": "3",
+  "puan": 5.257,
+  "ayar": {
+   "n": 3,
+   "tohum": 3,
+   "ex": 0.85,
+   "cfg": 0.35,
+   "sicaklik": 0.8,
+   "sure": 4.52,
+   "sn": 20.8
+  },
+  "ham": {
+   "yazi": "İkinci dalga karantina ihlali, daha kalabalıklar daha hızlılar.",
+   "hata": 0.0,
+   "lp": -0.123,
+   "sure": 4.52,
+   "sig": 3.647,
+   "bak": 4.076,
+   "ovr": 3.361,
+   "sentez": 0.0358,
+   "nefes": 0.005,
+   "ilk": [
+    [
+     "Speech",
+     0.8087
+    ],
+    [
+     "Beep, bleep",
+     0.0967
+    ],
+    [
+     "Television",
+     0.0382
+    ]
+   ],
+   "f0": 104,
+   "yayilim": 5.06
+  },
+  "islenmis": {
+   "yazi": "İkinci dalga karantina ihlali, daha kalabalıklar daha hızlılar.",
+   "hata": 0.0,
+   "lp": -0.149
+  },
+  "sure": 4.21,
+  "sinirlama_db": -4.0,
+  "hatasiz_aday": "6/8",
+  "digerleri": [
+   {
+    "n": "6",
+    "puan": 4.95,
+    "islenmis": {
+     "yazi": "2. dalga, karantina ihlali, daha kalabalıklar, daha hızlılar.",
+     "hata": 0.0,
+     "lp": -0.169
+    }
+   },
+   {
+    "n": "5",
+    "puan": 4.923,
+    "islenmis": {
+     "yazi": "İkinci dalga, karantina ihlali, daha kalabalıklar, daha hızlılar.",
+     "hata": 0.0,
+     "lp": -0.064
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "İkinci dalga karantina ihlali, daha kalabalıklar daha hızlılar.",
+   "hata": 0.0,
+   "lp": -0.391
+  }
+ },
+ "dalga_3": {
+  "metin": "Üçüncü dalga. Parazit salgını. Koşucular geliyor, önce onları indir.",
+  "karakter": "komuta",
+  "secilen": "7",
+  "puan": 5.159,
+  "ayar": {
+   "n": 7,
+   "tohum": 7,
+   "ex": 0.9,
+   "cfg": 0.3,
+   "sicaklik": 0.7,
+   "sure": 5.68,
+   "sn": 23.8
+  },
+  "ham": {
+   "yazi": "Üçüncü dalga, parazit salgını, koşucular geliyor, önce onları indir.",
+   "hata": 0.0,
+   "lp": -0.187,
+   "sure": 5.68,
+   "sig": 3.621,
+   "bak": 4.031,
+   "ovr": 3.311,
+   "sentez": 0.038,
+   "nefes": 0.0262,
+   "ilk": [
+    [
+     "Speech",
+     0.8746
+    ],
+    [
+     "Narration, monologue",
+     0.0415
+    ],
+    [
+     "Speech synthesizer",
+     0.038
+    ]
+   ],
+   "f0": 104,
+   "yayilim": 4.92
+  },
+  "islenmis": {
+   "yazi": "Üçüncü dalga, parazit salgını, koşucular geliyor, önce onları indir.",
+   "hata": 0.0,
+   "lp": -0.1
+  },
+  "sure": 4.87,
+  "sinirlama_db": -5.4,
+  "hatasiz_aday": "5/8",
+  "digerleri": [
+   {
+    "n": "6",
+    "puan": 5.095,
+    "islenmis": {
+     "yazi": "Üçüncü dalga parazit salgını koşucular geliyor önce onları indir.",
+     "hata": 0.0,
+     "lp": -0.182
+    }
+   },
+   {
+    "n": "0",
+    "puan": 5.063,
+    "islenmis": {
+     "yazi": "Üçüncü dalga parazit salgını. Koşucular geliyor, önce onları indir.",
+     "hata": 0.0,
+     "lp": -0.098
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Üçüncü dalga, parazit salgını, koşucular geliyor, önce onları indir.",
+   "hata": 0.0,
+   "lp": -0.457
+  }
+ },
+ "dalga_4": {
+  "metin": "Dördüncü dalga. Kızıl alarm. Dev zombi geliyor, bombanı hazırla.",
+  "karakter": "komuta",
+  "secilen": "6",
+  "puan": 5.144,
+  "ayar": {
+   "n": 6,
+   "tohum": 6,
+   "ex": 0.8,
+   "cfg": 0.4,
+   "sicaklik": 0.7,
+   "sure": 5.24,
+   "sn": 22.5
+  },
+  "ham": {
+   "yazi": "Dördüncü dalga. Kızıl alarm. Dev zombi geliyor. Bombanı hazırla.",
+   "hata": 0.0,
+   "lp": -0.099,
+   "sure": 5.24,
+   "sig": 3.6,
+   "bak": 3.829,
+   "ovr": 3.169,
+   "sentez": 0.0163,
+   "nefes": 0.0164,
+   "ilk": [
+    [
+     "Speech",
+     0.838
+    ],
+    [
+     "Spray",
+     0.0439
+    ],
+    [
+     "Writing",
+     0.0417
+    ]
+   ],
+   "f0": 99,
+   "yayilim": 5.4
+  },
+  "islenmis": {
+   "yazi": "Dördüncü dalga, kızıl alarm, dev zombi geliyor, bombanı hazırla.",
+   "hata": 0.0,
+   "lp": -0.12
+  },
+  "sure": 5.35,
+  "sinirlama_db": -1.5,
+  "hatasiz_aday": "5/8",
+  "digerleri": [
+   {
+    "n": "0",
+    "puan": 4.932,
+    "islenmis": {
+     "yazi": "4. Dalga Kızıl Alarm Dev zombi geliyor, bombanı hazırla.",
+     "hata": 0.0,
+     "lp": -0.331
+    }
+   },
+   {
+    "n": "1",
+    "puan": 4.906,
+    "islenmis": {
+     "yazi": "4. dalga, kızıl alarm, dev zombi geliyor, bombanı hazırla.",
+     "hata": 0.0,
+     "lp": -0.305
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Dördüncü dalga, kızıl alarm, dev zombi geliyor, bombanı hazırla.",
+   "hata": 0.0,
+   "lp": -0.12
+  }
+ },
+ "dalga_5": {
+  "metin": "Son dalga. Cellat sahada. Her şeyini ver, asker.",
+  "karakter": "komuta",
+  "secilen": "4",
+  "puan": 5.16,
+  "ayar": {
+   "n": 4,
+   "tohum": 4,
+   "ex": 0.85,
+   "cfg": 0.35,
+   "sicaklik": 0.7,
+   "sure": 3.64,
+   "sn": 12.7
+  },
+  "ham": {
+   "yazi": "Son dalga cellat sahada her şeyini ver asker.",
+   "hata": 0.0,
+   "lp": -0.112,
+   "sure": 3.64,
+   "sig": 3.597,
+   "bak": 4.093,
+   "ovr": 3.33,
+   "sentez": 0.0383,
+   "nefes": 0.0093,
+   "ilk": [
+    [
+     "Speech",
+     0.8762
+    ],
+    [
+     "Male speech, man speaking",
+     0.0563
+    ],
+    [
+     "Narration, monologue",
+     0.0397
+    ]
+   ],
+   "f0": 104,
+   "yayilim": 4.36
+  },
+  "islenmis": {
+   "yazi": "Son dalga cellat sahada her şeyini ver asker.",
+   "hata": 0.0,
+   "lp": -0.121
+  },
+  "sure": 3.5,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "8/8",
+  "digerleri": [
+   {
+    "n": "2",
+    "puan": 5.102,
+    "islenmis": {
+     "yazi": "Son dalga cellat sahada her şeyini ver asker.",
+     "hata": 0.0,
+     "lp": -0.115
+    }
+   },
+   {
+    "n": "5",
+    "puan": 5.089,
+    "islenmis": {
+     "yazi": "Son dalga cellat sahada her şeyini ver asker.",
+     "hata": 0.0,
+     "lp": -0.099
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Son dalga cellat sahada her şeyini ver asker.",
+   "hata": 0.0,
+   "lp": -0.731
+  }
+ },
+ "temiz_1": {
+  "metin": "Dalga temizlendi. Nefes al, kutuları topla.",
+  "karakter": "komuta",
+  "secilen": "0",
+  "puan": 5.102,
+  "ayar": {
+   "n": 0,
+   "tohum": 0,
+   "ex": 0.55,
+   "cfg": 0.5,
+   "sicaklik": 0.8,
+   "sure": 3.92,
+   "sn": 12.5
+  },
+  "ham": {
+   "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+   "hata": 0.0,
+   "lp": -0.045,
+   "sure": 3.92,
+   "sig": 3.537,
+   "bak": 4.033,
+   "ovr": 3.253,
+   "sentez": 0.0188,
+   "nefes": 0.0112,
+   "ilk": [
+    [
+     "Speech",
+     0.9267
+    ],
+    [
+     "Male speech, man speaking",
+     0.0497
+    ],
+    [
+     "Single-lens reflex camera",
+     0.0318
+    ]
+   ],
+   "f0": 100,
+   "yayilim": 5.63
+  },
+  "islenmis": {
+   "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+   "hata": 0.0,
+   "lp": -0.061
+  },
+  "sure": 2.9,
+  "sinirlama_db": -4.2,
+  "hatasiz_aday": "8/8",
+  "digerleri": [
+   {
+    "n": "2",
+    "puan": 4.986,
+    "islenmis": {
+     "yazi": "Dalga temizlendi, nefes al kutuları topla.",
+     "hata": 0.0,
+     "lp": -0.174
+    }
+   },
+   {
+    "n": "4",
+    "puan": 4.862,
+    "islenmis": {
+     "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+     "hata": 0.0,
+     "lp": -0.149
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+   "hata": 0.0,
+   "lp": -0.061
+  }
+ },
+ "temiz_2": {
+  "metin": "Bölge temiz. İyi iş. Hazırlan, sıradaki geliyor.",
+  "karakter": "komuta",
+  "secilen": "6",
+  "puan": 5.291,
+  "ayar": {
+   "n": 6,
+   "tohum": 6,
+   "ex": 0.6,
+   "cfg": 0.5,
+   "sicaklik": 0.7,
+   "sure": 3.44,
+   "sn": 13.4
+  },
+  "ham": {
+   "yazi": "Bölge temiz, iyi iş. Hazırlan sıradaki geliyor.",
+   "hata": 0.0,
+   "lp": -0.119,
+   "sure": 3.44,
+   "sig": 3.678,
+   "bak": 4.153,
+   "ovr": 3.439,
+   "sentez": 0.0324,
+   "nefes": 0.0459,
+   "ilk": [
+    [
+     "Speech",
+     0.8186
+    ],
+    [
+     "Male speech, man speaking",
+     0.057
+    ],
+    [
+     "Gasp",
+     0.0459
+    ]
+   ],
+   "f0": 106,
+   "yayilim": 5.94
+  },
+  "islenmis": {
+   "yazi": "Bölge temiz, iyi iş, hazırlan sıradaki geliyor.",
+   "hata": 0.0,
+   "lp": -0.177
+  },
+  "sure": 3.28,
+  "sinirlama_db": -4.0,
+  "hatasiz_aday": "7/8",
+  "digerleri": [
+   {
+    "n": "0",
+    "puan": 5.068,
+    "islenmis": {
+     "yazi": "Bölge temiz, iyi iş. Hazırlan sıradaki geliyor.",
+     "hata": 0.0,
+     "lp": -0.099
+    }
+   },
+   {
+    "n": "5",
+    "puan": 5.047,
+    "islenmis": {
+     "yazi": "Bölge temiz, iyi iş hazırlan sıradaki geliyor.",
+     "hata": 0.0,
+     "lp": -0.179
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Bölge temiz, iyi iş, hazırlan sıradaki geliyor.",
+   "hata": 0.0,
+   "lp": -0.264
+  }
+ },
+ "temiz_3": {
+  "metin": "Ortalık sakin. Mermini say, savunmayı onar.",
+  "karakter": "komuta",
+  "secilen": "5",
+  "puan": 5.301,
+  "ayar": {
+   "n": 5,
+   "tohum": 5,
+   "ex": 0.7,
+   "cfg": 0.4,
+   "sicaklik": 0.7,
+   "sure": 3.44,
+   "sn": 12.3
+  },
+  "ham": {
+   "yazi": "Ortalık sakin, mermini say, savunmayı onar.",
+   "hata": 0.0,
+   "lp": -0.071,
+   "sure": 3.44,
+   "sig": 3.699,
+   "bak": 4.195,
+   "ovr": 3.465,
+   "sentez": 0.0223,
+   "nefes": 0.063,
+   "ilk": [
+    [
+     "Speech",
+     0.8251
+    ],
+    [
+     "Gasp",
+     0.063
+    ],
+    [
+     "Male speech, man speaking",
+     0.0399
+    ]
+   ],
+   "f0": 95,
+   "yayilim": 3.25
+  },
+  "islenmis": {
+   "yazi": "Ortalık sakin, mermini say, savunmayı onar.",
+   "hata": 0.0,
+   "lp": -0.078
+  },
+  "sure": 3.23,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "6/8",
+  "digerleri": [
+   {
+    "n": "1",
+    "puan": 5.14,
+    "islenmis": {
+     "yazi": "Ortalık sakin, mermini say, savunmayı onar.",
+     "hata": 0.0,
+     "lp": -0.065
+    }
+   },
+   {
+    "n": "4",
+    "puan": 5.111,
+    "islenmis": {
+     "yazi": "Ortalık sakin, mermini say, savunmayı onar.",
+     "hata": 0.0,
+     "lp": -0.081
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Ortalık sakin, mermini say, savunmayı onar.",
+   "hata": 0.0,
+   "lp": -0.155
+  }
+ },
+ "savunma_kritik": {
+  "metin": "Savunma kritik! Jeneratörü onar, hemen!",
+  "karakter": "komuta",
+  "secilen": "19",
+  "puan": 5.175,
+  "ayar": {
+   "n": 19,
+   "tohum": 111,
+   "ex": 0.9,
+   "cfg": 0.35,
+   "sicaklik": 0.7,
+   "sure": 3.48,
+   "sn": 13.4
+  },
+  "ham": {
+   "yazi": "savunma kritik jeneratörü onar hemen",
+   "hata": 0.0,
+   "lp": -0.138,
+   "sure": 3.48,
+   "sig": 3.558,
+   "bak": 3.91,
+   "ovr": 3.212,
+   "sentez": 0.0075,
+   "nefes": 0.1064,
+   "ilk": [
+    [
+     "Speech",
+     0.8528
+    ],
+    [
+     "Gasp",
+     0.1064
+    ],
+    [
+     "Male speech, man speaking",
+     0.0412
+    ]
+   ],
+   "f0": 104,
+   "yayilim": 5.36
+  },
+  "islenmis": null,
+  "sure": 3.08,
+  "sinirlama_db": -3.9,
+  "hatasiz_aday": "5/20",
+  "digerleri": [
+   {
+    "n": "19",
+    "puan": 5.175,
+    "islenmis": {
+     "yazi": "Savunma kritik jeneratörü onar hemen.",
+     "hata": 0.0,
+     "lp": -0.108
+    }
+   },
+   {
+    "n": "12",
+    "puan": 5.103,
+    "islenmis": {
+     "yazi": "savunma kritik jeneratörü onar hemen",
+     "hata": 0.0,
+     "lp": -0.39
+    }
+   }
+  ],
+  "degisiklik": "ilk secim #5 onnx whisper'da hatali cikti; iki modelde de tutan #19",
+  "dogrulama": {
+   "yazi": "Savunma kritik jeneratörü onar hemen.",
+   "hata": 0.0,
+   "lp": -0.486
+  }
+ },
+ "savunma_onarildi": {
+  "metin": "Savunma onarıldı. Devam et.",
+  "karakter": "komuta",
+  "secilen": "3",
+  "puan": 4.808,
+  "ayar": {
+   "n": 3,
+   "tohum": 3,
+   "ex": 0.7,
+   "cfg": 0.4,
+   "sicaklik": 0.8,
+   "sure": 2.48,
+   "sn": 15.1
+  },
+  "ham": {
+   "yazi": "Savunma onarıldı devam et.",
+   "hata": 0.0,
+   "lp": -0.697,
+   "sure": 2.48,
+   "sig": 3.494,
+   "bak": 4.086,
+   "ovr": 3.22,
+   "sentez": 0.0208,
+   "nefes": 0.0173,
+   "ilk": [
+    [
+     "Speech",
+     0.7716
+    ],
+    [
+     "Male speech, man speaking",
+     0.0569
+    ],
+    [
+     "Television",
+     0.0331
+    ]
+   ],
+   "f0": 94,
+   "yayilim": 4.43
+  },
+  "islenmis": {
+   "yazi": "Savunma onarıldı, devam et.",
+   "hata": 0.0,
+   "lp": -0.138
+  },
+  "sure": 2.37,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "10/16",
+  "digerleri": [
+   {
+    "n": "6",
+    "puan": 4.801,
+    "islenmis": {
+     "yazi": "Savunma onarıldı, devam et.",
+     "hata": 0.0,
+     "lp": -0.121
+    }
+   },
+   {
+    "n": "12",
+    "puan": 4.701,
+    "islenmis": {
+     "yazi": "Savunma onarıldı. Devam et.",
+     "hata": 0.0,
+     "lp": -0.092
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Savunma onarıldı, devam et.",
+   "hata": 0.0,
+   "lp": -0.847
+  }
+ },
+ "boss_ofke": {
+  "metin": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+  "karakter": "komuta",
+  "secilen": "3",
+  "puan": 5.265,
+  "ayar": {
+   "n": 3,
+   "tohum": 3,
+   "ex": 1.0,
+   "cfg": 0.25,
+   "sicaklik": 0.8,
+   "sure": 4.0,
+   "sn": 12.8
+  },
+  "ham": {
+   "yazi": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+   "hata": 0.0,
+   "lp": -0.083,
+   "sure": 4.0,
+   "sig": 3.603,
+   "bak": 4.034,
+   "ovr": 3.312,
+   "sentez": 0.015,
+   "nefes": 0.0111,
+   "ilk": [
+    [
+     "Speech",
+     0.8763
+    ],
+    [
+     "Quack",
+     0.2373
+    ],
+    [
+     "Animal",
+     0.1133
+    ]
+   ],
+   "f0": 98,
+   "yayilim": 4.73
+  },
+  "islenmis": {
+   "yazi": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+   "hata": 0.0,
+   "lp": -0.077
+  },
+  "sure": 3.87,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "7/8",
+  "digerleri": [
+   {
+    "n": "2",
+    "puan": 5.198,
+    "islenmis": {
+     "yazi": "Dikkat, cellat öfkelendi. Daha sert vuruyor.",
+     "hata": 0.0,
+     "lp": -0.075
+    }
+   },
+   {
+    "n": "0",
+    "puan": 5.154,
+    "islenmis": {
+     "yazi": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+     "hata": 0.0,
+     "lp": -0.122
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+   "hata": 0.0,
+   "lp": -1.099
+  }
+ },
+ "boss_songuc": {
+  "metin": "Cellat çıldırdı! Son gücünü topluyor. Durdur onu!",
+  "karakter": "komuta",
+  "secilen": "7",
+  "puan": 5.196,
+  "ayar": {
+   "n": 7,
+   "tohum": 7,
+   "ex": 1.1,
+   "cfg": 0.2,
+   "sicaklik": 0.7,
+   "sure": 3.48,
+   "sn": 14.3
+  },
+  "ham": {
+   "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+   "hata": 0.0,
+   "lp": -0.115,
+   "sure": 3.48,
+   "sig": 3.587,
+   "bak": 4.056,
+   "ovr": 3.291,
+   "sentez": 0.0352,
+   "nefes": 0.0234,
+   "ilk": [
+    [
+     "Speech",
+     0.8402
+    ],
+    [
+     "Male speech, man speaking",
+     0.0697
+    ],
+    [
+     "Narration, monologue",
+     0.0402
+    ]
+   ],
+   "f0": 101,
+   "yayilim": 5.73
+  },
+  "islenmis": {
+   "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+   "hata": 0.0,
+   "lp": -0.067
+  },
+  "sure": 3.24,
+  "sinirlama_db": -4.4,
+  "hatasiz_aday": "4/8",
+  "digerleri": [
+   {
+    "n": "0",
+    "puan": 4.938,
+    "islenmis": {
+     "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+     "hata": 0.0,
+     "lp": -0.068
+    }
+   },
+   {
+    "n": "4",
+    "puan": 4.797,
+    "islenmis": {
+     "yazi": "Cellat çıldırdı, son gücünü topluyor. Durdur onu.",
+     "hata": 0.0,
+     "lp": -0.124
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+   "hata": 0.0,
+   "lp": -0.716
+  }
+ },
+ "boss_suru": {
+  "metin": "Sürü çağırdı. Arkanı kolla!",
+  "karakter": "komuta",
+  "secilen": "0",
+  "puan": 4.952,
+  "ayar": {
+   "n": 0,
+   "tohum": 0,
+   "ex": 0.85,
+   "cfg": 0.35,
+   "sicaklik": 0.8,
+   "sure": 2.44,
+   "sn": 7.7
+  },
+  "ham": {
+   "yazi": "Sürü çağırdı arkanı kolla.",
+   "hata": 0.0,
+   "lp": -0.14,
+   "sure": 2.44,
+   "sig": 3.562,
+   "bak": 3.804,
+   "ovr": 3.134,
+   "sentez": 0.016,
+   "nefes": 0.0169,
+   "ilk": [
+    [
+     "Speech",
+     0.8473
+    ],
+    [
+     "Male speech, man speaking",
+     0.0499
+    ],
+    [
+     "Television",
+     0.0261
+    ]
+   ],
+   "f0": 96,
+   "yayilim": 2.85
+  },
+  "islenmis": null,
+  "sure": 2.28,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "6/8",
+  "digerleri": [
+   {
+    "n": "6",
+    "puan": 5.096,
+    "islenmis": {
+     "yazi": "Sürü çağırdı, arkanı kolla.",
+     "hata": 0.0,
+     "lp": -0.144
+    }
+   },
+   {
+    "n": "0",
+    "puan": 4.952,
+    "islenmis": {
+     "yazi": "Sürü çağırdı, arkanı kolla.",
+     "hata": 0.0,
+     "lp": -0.12
+    }
+   }
+  ],
+  "degisiklik": "ilk secim #3 onnx whisper'da hatali cikti; iki modelde de tutan #0",
+  "dogrulama": {
+   "yazi": "Sürü çağırdı, arkanı kolla.",
+   "hata": 0.0,
+   "lp": -1.662
+  }
+ },
+ "boss_yenildi": {
+  "metin": "Cellat yere düştü. Başardın, asker.",
+  "karakter": "komuta",
+  "secilen": "7",
+  "puan": 5.088,
+  "ayar": {
+   "n": 7,
+   "tohum": 7,
+   "ex": 0.8,
+   "cfg": 0.35,
+   "sicaklik": 0.7,
+   "sure": 2.84,
+   "sn": 11.6
+  },
+  "ham": {
+   "yazi": "Cellat yere düştü, başardın asker.",
+   "hata": 0.0,
+   "lp": -0.179,
+   "sure": 2.84,
+   "sig": 3.54,
+   "bak": 4.034,
+   "ovr": 3.242,
+   "sentez": 0.025,
+   "nefes": 0.0105,
+   "ilk": [
+    [
+     "Speech",
+     0.8526
+    ],
+    [
+     "Male speech, man speaking",
+     0.0791
+    ],
+    [
+     "Narration, monologue",
+     0.0349
+    ]
+   ],
+   "f0": 96,
+   "yayilim": 4.59
+  },
+  "islenmis": null,
+  "sure": 2.71,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "5/8",
+  "digerleri": [
+   {
+    "n": "7",
+    "puan": 5.088,
+    "islenmis": {
+     "yazi": "Cellat yere düştü, başardın asker.",
+     "hata": 0.0,
+     "lp": -0.145
+    }
+   },
+   {
+    "n": "2",
+    "puan": 4.969,
+    "islenmis": {
+     "yazi": "Cellat yere düştü, başardın asker.",
+     "hata": 0.0,
+     "lp": -0.152
+    }
+   }
+  ],
+  "degisiklik": "ilk secim #0 onnx whisper'da hatali cikti; iki modelde de tutan #7",
+  "dogrulama": {
+   "yazi": "Cellat yere düştü, başardın asker.",
+   "hata": 0.0,
+   "lp": -1.232
+  }
+ },
+ "yanki_dogus": {
+  "metin": "Yankı protokolü devrede. Önceki halin sahada, yanında savaşıyor.",
+  "karakter": "komuta",
+  "secilen": "0",
+  "puan": 5.337,
+  "ayar": {
+   "n": 0,
+   "tohum": 0,
+   "ex": 0.6,
+   "cfg": 0.5,
+   "sicaklik": 0.8,
+   "sure": 4.6,
+   "sn": 21.2
+  },
+  "ham": {
+   "yazi": "Yankı protokolü devrede önceki halin sahada yanında savaşıyor.",
+   "hata": 0.0,
+   "lp": -0.108,
+   "sure": 4.6,
+   "sig": 3.728,
+   "bak": 4.152,
+   "ovr": 3.496,
+   "sentez": 0.0371,
+   "nefes": 0.0567,
+   "ilk": [
+    [
+     "Speech",
+     0.8485
+    ],
+    [
+     "Male speech, man speaking",
+     0.0573
+    ],
+    [
+     "Gasp",
+     0.0567
+    ]
+   ],
+   "f0": 98,
+   "yayilim": 5.25
+  },
+  "islenmis": {
+   "yazi": "Yankı protokolü devrede önceki halin sahada yanında savaşıyor.",
+   "hata": 0.0,
+   "lp": -0.121
+  },
+  "sure": 4.39,
+  "sinirlama_db": -2.5,
+  "hatasiz_aday": "6/8",
+  "digerleri": [
+   {
+    "n": "1",
+    "puan": 5.159,
+    "islenmis": {
+     "yazi": "Yankı protokolü devrede, önceki halin sahada, yanında savaşıyor.",
+     "hata": 0.0,
+     "lp": -0.062
+    }
+   },
+   {
+    "n": "3",
+    "puan": 5.097,
+    "islenmis": {
+     "yazi": "Yankı protokolü devrede, önceki halin sahada, yanında savaşıyor.",
+     "hata": 0.0,
+     "lp": -0.085
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Yankı protokolü devrede önceki halin sahada yanında savaşıyor.",
+   "hata": 0.0,
+   "lp": -0.251
+  }
+ },
+ "yanki_kayip": {
+  "metin": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+  "karakter": "komuta",
+  "secilen": "5",
+  "puan": 5.278,
+  "ayar": {
+   "n": 5,
+   "tohum": 5,
+   "ex": 0.75,
+   "cfg": 0.4,
+   "sicaklik": 0.7,
+   "sure": 6.96,
+   "sn": 29.5
+  },
+  "ham": {
+   "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+   "hata": 0.0,
+   "lp": -0.077,
+   "sure": 6.96,
+   "sig": 3.589,
+   "bak": 4.114,
+   "ovr": 3.325,
+   "sentez": 0.0071,
+   "nefes": 0.0013,
+   "ilk": [
+    [
+     "Speech",
+     0.9186
+    ],
+    [
+     "Music",
+     0.42
+    ],
+    [
+     "Rumble",
+     0.116
+    ]
+   ],
+   "f0": 105,
+   "yayilim": 7.66
+  },
+  "islenmis": {
+   "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+   "hata": 0.0,
+   "lp": -0.03
+  },
+  "sure": 7.08,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "7/8",
+  "digerleri": [
+   {
+    "n": "6",
+    "puan": 5.237,
+    "islenmis": {
+     "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+     "hata": 0.0,
+     "lp": -0.037
+    }
+   },
+   {
+    "n": "7",
+    "puan": 5.19,
+    "islenmis": {
+     "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+     "hata": 0.0,
+     "lp": -0.043
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+   "hata": 0.0,
+   "lp": -0.03
+  }
+ },
+ "yanki_rezonans": {
+  "metin": "Rezonans kuruldu. Yankın güçlendi.",
+  "karakter": "komuta",
+  "secilen": "3",
+  "puan": 4.909,
+  "ayar": {
+   "n": 3,
+   "tohum": 3,
+   "ex": 0.8,
+   "cfg": 0.35,
+   "sicaklik": 0.8,
+   "sure": 3.24,
+   "sn": 9.5
+  },
+  "ham": {
+   "yazi": "Rezonans kuruldu yankın güçlendi.",
+   "hata": 0.0,
+   "lp": -0.111,
+   "sure": 3.24,
+   "sig": 3.421,
+   "bak": 3.945,
+   "ovr": 3.069,
+   "sentez": 0.0099,
+   "nefes": 0.0271,
+   "ilk": [
+    [
+     "Speech",
+     0.864
+    ],
+    [
+     "Single-lens reflex camera",
+     0.039
+    ],
+    [
+     "Gasp",
+     0.0271
+    ]
+   ],
+   "f0": 99,
+   "yayilim": 4.54
+  },
+  "islenmis": {
+   "yazi": "Rezonans kuruldu, yankın güçlendi.",
+   "hata": 0.0,
+   "lp": -0.069
+  },
+  "sure": 2.61,
+  "sinirlama_db": -5.6,
+  "hatasiz_aday": "5/8",
+  "digerleri": [
+   {
+    "n": "7",
+    "puan": 4.678,
+    "islenmis": {
+     "yazi": "Rezonans kuruldu, yankın güçlendi.",
+     "hata": 0.0,
+     "lp": -0.074
+    }
+   },
+   {
+    "n": "5",
+    "puan": 4.434,
+    "islenmis": {
+     "yazi": "Rezonans kuruldu, yankın güçlendi.",
+     "hata": 0.0,
+     "lp": -0.068
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Rezonans kuruldu, yankın güçlendi.",
+   "hata": 0.0,
+   "lp": -0.686
+  }
+ },
+ "kaybettin": {
+  "metin": "Savunma düştü. Bölge kaybedildi.",
+  "karakter": "komuta",
+  "secilen": "5",
+  "puan": 5.262,
+  "ayar": {
+   "n": 5,
+   "tohum": 5,
+   "ex": 0.85,
+   "cfg": 0.35,
+   "sicaklik": 0.7,
+   "sure": 2.6,
+   "sn": 16.4
+  },
+  "ham": {
+   "yazi": "Savunma düştü, bölge kaybedildi.",
+   "hata": 0.0,
+   "lp": -0.116,
+   "sure": 2.6,
+   "sig": 3.556,
+   "bak": 4.069,
+   "ovr": 3.284,
+   "sentez": 0.0111,
+   "nefes": 0.0116,
+   "ilk": [
+    [
+     "Speech",
+     0.8263
+    ],
+    [
+     "Male speech, man speaking",
+     0.049
+    ],
+    [
+     "Television",
+     0.0271
+    ]
+   ],
+   "f0": 97,
+   "yayilim": 5.59
+  },
+  "islenmis": {
+   "yazi": "Savunma düştü, bölge kaybedildi.",
+   "hata": 0.0,
+   "lp": -0.068
+  },
+  "sure": 2.5,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "8/8",
+  "digerleri": [
+   {
+    "n": "1",
+    "puan": 5.198,
+    "islenmis": {
+     "yazi": "Savunma düştü, bölge kaybedildi.",
+     "hata": 0.0,
+     "lp": -0.054
+    }
+   },
+   {
+    "n": "4",
+    "puan": 5.014,
+    "islenmis": {
+     "yazi": "Savunma düştü, bölge kaybedildi.",
+     "hata": 0.0,
+     "lp": -0.03
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Savunma düştü, bölge kaybedildi.",
+   "hata": 0.0,
+   "lp": -0.789
+  }
+ },
+ "kazandin": {
+  "metin": "Bölge temizlendi. Harika iş, asker. Komuta çıkıyor.",
+  "karakter": "komuta",
+  "secilen": "7",
+  "puan": 5.256,
+  "ayar": {
+   "n": 7,
+   "tohum": 7,
+   "ex": 0.85,
+   "cfg": 0.35,
+   "sicaklik": 0.7,
+   "sure": 3.96,
+   "sn": 12.9
+  },
+  "ham": {
+   "yazi": "Bölge temizlendi. Harika iş. Asker komuta çıkıyor.",
+   "hata": 0.0,
+   "lp": -0.099,
+   "sure": 3.96,
+   "sig": 3.622,
+   "bak": 4.088,
+   "ovr": 3.354,
+   "sentez": 0.0242,
+   "nefes": 0.0102,
+   "ilk": [
+    [
+     "Speech",
+     0.8849
+    ],
+    [
+     "Single-lens reflex camera",
+     0.042
+    ],
+    [
+     "Male speech, man speaking",
+     0.0356
+    ]
+   ],
+   "f0": 102,
+   "yayilim": 4.36
+  },
+  "islenmis": {
+   "yazi": "Bölge temizlendi, harika iş, asker komuta çıkıyor.",
+   "hata": 0.0,
+   "lp": -0.083
+  },
+  "sure": 3.78,
+  "sinirlama_db": -5.3,
+  "hatasiz_aday": "8/8",
+  "digerleri": [
+   {
+    "n": "3",
+    "puan": 5.243,
+    "islenmis": {
+     "yazi": "Bölge temizlendi. Harika iş. Asker komuta çıkıyor.",
+     "hata": 0.0,
+     "lp": -0.079
+    }
+   },
+   {
+    "n": "6",
+    "puan": 5.11,
+    "islenmis": {
+     "yazi": "Bölge temizlendi. Harika iş. Asker komuta çıkıyor.",
+     "hata": 0.0,
+     "lp": -0.089
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Bölge temizlendi, harika iş, asker komuta çıkıyor.",
+   "hata": 0.0,
+   "lp": -0.236
+  }
+ },
+ "seri_cifte": {
+  "metin": "Çifte darbe!",
+  "karakter": "spiker",
+  "secilen": "3",
+  "puan": 4.629,
+  "ayar": {
+   "n": 3,
+   "tohum": 3,
+   "ex": 1.15,
+   "cfg": 0.2,
+   "sicaklik": 0.8,
+   "sure": 1.38,
+   "sn": 11.0
+  },
+  "ham": {
+   "yazi": "Çifte darbe.",
+   "hata": 0.0,
+   "lp": -0.162,
+   "sure": 1.38,
+   "sig": 3.362,
+   "bak": 4.068,
+   "ovr": 3.084,
+   "sentez": 0.0066,
+   "nefes": 0.0718,
+   "ilk": [
+    [
+     "Speech",
+     0.8855
+    ],
+    [
+     "Male speech, man speaking",
+     0.0862
+    ],
+    [
+     "Gasp",
+     0.0718
+    ]
+   ],
+   "f0": 99,
+   "yayilim": 6.89
+  },
+  "islenmis": {
+   "yazi": "Çifte darbe.",
+   "hata": 0.0,
+   "lp": -0.095
+  },
+  "sure": 1.92,
+  "sinirlama_db": -5.0,
+  "hatasiz_aday": "8/8",
+  "digerleri": [
+   {
+    "n": "0",
+    "puan": 4.617,
+    "islenmis": {
+     "yazi": "Çifte darbe.",
+     "hata": 0.0,
+     "lp": -0.103
+    }
+   },
+   {
+    "n": "7",
+    "puan": 4.503,
+    "islenmis": {
+     "yazi": "Çifte darbe.",
+     "hata": 0.0,
+     "lp": -0.079
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Çifte darbe.",
+   "hata": 0.0,
+   "lp": -1.919
+  }
+ },
+ "seri_uclu": {
+  "metin": "Üçlü seri!",
+  "karakter": "spiker",
+  "secilen": "3",
+  "puan": 4.223,
+  "ayar": {
+   "n": 3,
+   "tohum": 3,
+   "ex": 1.15,
+   "cfg": 0.2,
+   "sicaklik": 0.8,
+   "sure": 1.26,
+   "sn": 7.6
+  },
+  "ham": {
+   "yazi": "Üçlü seri.",
+   "hata": 0.0,
+   "lp": -0.652,
+   "sure": 1.26,
+   "sig": 3.311,
+   "bak": 3.974,
+   "ovr": 2.999,
+   "sentez": 0.0036,
+   "nefes": 0.005,
+   "ilk": [
+    [
+     "Speech",
+     0.5009
+    ],
+    [
+     "Cattle, bovinae",
+     0.0655
+    ],
+    [
+     "Livestock, farm animals, working animals",
+     0.0317
+    ]
+   ],
+   "f0": 129,
+   "yayilim": 7.95
+  },
+  "islenmis": {
+   "yazi": "Üçlü seri.",
+   "hata": 0.0,
+   "lp": -0.147
+  },
+  "sure": 1.85,
+  "sinirlama_db": -1.6,
+  "hatasiz_aday": "5/8",
+  "digerleri": [
+   {
+    "n": "4",
+    "puan": 3.688,
+    "islenmis": {
+     "yazi": "Üçlü sürü.",
+     "hata": 0.222,
+     "lp": -0.686
+    }
+   },
+   {
+    "n": "7",
+    "puan": 3.322,
+    "islenmis": {
+     "yazi": "Üçlü seri",
+     "hata": 0.0,
+     "lp": -0.222
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Üçlü seri.",
+   "hata": 0.0,
+   "lp": -1.774
+  }
+ },
+ "seri_katliam": {
+  "metin": "Bu bir katliam!",
+  "karakter": "spiker",
+  "secilen": "5",
+  "puan": 5.11,
+  "ayar": {
+   "n": 5,
+   "tohum": 5,
+   "ex": 1.2,
+   "cfg": 0.2,
+   "sicaklik": 0.7,
+   "sure": 1.34,
+   "sn": 11.2
+  },
+  "ham": {
+   "yazi": "Bu bir katliam.",
+   "hata": 0.0,
+   "lp": -0.022,
+   "sure": 1.34,
+   "sig": 3.464,
+   "bak": 4.104,
+   "ovr": 3.199,
+   "sentez": 0.0058,
+   "nefes": 0.103,
+   "ilk": [
+    [
+     "Speech",
+     0.8997
+    ],
+    [
+     "Gasp",
+     0.103
+    ],
+    [
+     "Male speech, man speaking",
+     0.0976
+    ]
+   ],
+   "f0": 125,
+   "yayilim": 4.29
+  },
+  "islenmis": {
+   "yazi": "Bu bir katliam.",
+   "hata": 0.0,
+   "lp": -0.017
+  },
+  "sure": 1.94,
+  "sinirlama_db": -4.6,
+  "hatasiz_aday": "7/8",
+  "digerleri": [
+   {
+    "n": "6",
+    "puan": 4.857,
+    "islenmis": {
+     "yazi": "Bu bir katliam.",
+     "hata": 0.0,
+     "lp": -0.012
+    }
+   },
+   {
+    "n": "2",
+    "puan": 4.6,
+    "islenmis": {
+     "yazi": "Bu bir katliam.",
+     "hata": 0.0,
+     "lp": -0.027
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Bu bir katliam.",
+   "hata": 0.0,
+   "lp": -1.301
+  }
+ },
+ "seri_durdurulamaz": {
+  "metin": "Artık durdurulamaz!",
+  "karakter": "spiker",
+  "secilen": "0",
+  "puan": 4.98,
+  "ayar": {
+   "n": 0,
+   "tohum": 0,
+   "ex": 1.05,
+   "cfg": 0.3,
+   "sicaklik": 0.8,
+   "sure": 1.98,
+   "sn": 6.9
+  },
+  "ham": {
+   "yazi": "Artık durdurulamaz.",
+   "hata": 0.0,
+   "lp": -0.068,
+   "sure": 1.98,
+   "sig": 3.539,
+   "bak": 4.103,
+   "ovr": 3.28,
+   "sentez": 0.0088,
+   "nefes": 0.051,
+   "ilk": [
+    [
+     "Speech",
+     0.8831
+    ],
+    [
+     "Male speech, man speaking",
+     0.0718
+    ],
+    [
+     "Gasp",
+     0.051
+    ]
+   ],
+   "f0": 119,
+   "yayilim": 3.35
+  },
+  "islenmis": {
+   "yazi": "Artık durdurulamaz.",
+   "hata": 0.0,
+   "lp": -0.018
+  },
+  "sure": 2.25,
+  "sinirlama_db": -4.9,
+  "hatasiz_aday": "7/8",
+  "digerleri": [
+   {
+    "n": "7",
+    "puan": 4.563,
+    "islenmis": {
+     "yazi": "Artık durdurulamaz.",
+     "hata": 0.0,
+     "lp": -0.02
+    }
+   },
+   {
+    "n": "6",
+    "puan": 4.365,
+    "islenmis": {
+     "yazi": "Artık durdurulamaz.",
+     "hata": 0.0,
+     "lp": -0.011
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Artık durdurulamaz.",
+   "hata": 0.0,
+   "lp": -1.264
+  }
+ },
+ "seri_ordu": {
+  "metin": "Tek kişilik ordu!",
+  "karakter": "spiker",
+  "secilen": "1",
+  "puan": 4.471,
+  "ayar": {
+   "n": 1,
+   "tohum": 1,
+   "ex": 1.25,
+   "cfg": 0.2,
+   "sicaklik": 0.8,
+   "sure": 2.38,
+   "sn": 12.4
+  },
+  "ham": {
+   "yazi": "Tek kişilik ordu.",
+   "hata": 0.0,
+   "lp": -0.224,
+   "sure": 2.38,
+   "sig": 3.43,
+   "bak": 4.1,
+   "ovr": 3.149,
+   "sentez": 0.005,
+   "nefes": 0.052,
+   "ilk": [
+    [
+     "Speech",
+     0.8461
+    ],
+    [
+     "Gasp",
+     0.052
+    ],
+    [
+     "Male speech, man speaking",
+     0.0435
+    ]
+   ],
+   "f0": 121,
+   "yayilim": 8.21
+  },
+  "islenmis": {
+   "yazi": "Tek kişilik ordu.",
+   "hata": 0.0,
+   "lp": -0.072
+  },
+  "sure": 2.03,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "4/8",
+  "digerleri": [
+   {
+    "n": "2",
+    "puan": 4.248,
+    "islenmis": {
+     "yazi": "Tek kişilik ordu.",
+     "hata": 0.0,
+     "lp": -0.034
+    }
+   },
+   {
+    "n": "6",
+    "puan": 4.167,
+    "islenmis": {
+     "yazi": "Tek kişilik ordu.",
+     "hata": 0.0,
+     "lp": -0.139
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Tek kişilik ordu.",
+   "hata": 0.0,
+   "lp": -1.58
+  }
+ },
+ "kafadan": {
+  "metin": "Tam kafadan!",
+  "karakter": "spiker",
+  "secilen": "4",
+  "puan": 4.358,
+  "ayar": {
+   "n": 4,
+   "tohum": 4,
+   "ex": 1.0,
+   "cfg": 0.3,
+   "sicaklik": 0.7,
+   "sure": 1.5,
+   "sn": 11.9
+  },
+  "ham": {
+   "yazi": "Tam kafadan.",
+   "hata": 0.0,
+   "lp": -0.306,
+   "sure": 1.5,
+   "sig": 3.37,
+   "bak": 4.084,
+   "ovr": 3.112,
+   "sentez": 0.0177,
+   "nefes": 0.0303,
+   "ilk": [
+    [
+     "Speech",
+     0.8646
+    ],
+    [
+     "Male speech, man speaking",
+     0.2225
+    ],
+    [
+     "Narration, monologue",
+     0.0526
+    ]
+   ],
+   "f0": 157,
+   "yayilim": 5.14
+  },
+  "islenmis": {
+   "yazi": "Tam kafadan.",
+   "hata": 0.0,
+   "lp": -0.078
+  },
+  "sure": 1.74,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "7/8",
+  "digerleri": [
+   {
+    "n": "1",
+    "puan": 4.726,
+    "islenmis": {
+     "yazi": "Tan kafadan.",
+     "hata": 0.091,
+     "lp": -0.388
+    }
+   },
+   {
+    "n": "6",
+    "puan": 4.099,
+    "islenmis": {
+     "yazi": "Tam kafadan.",
+     "hata": 0.0,
+     "lp": -0.153
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Tam kafadan.",
+   "hata": 0.0,
+   "lp": -2.01
+  }
+ },
+ "uzak_atis": {
+  "metin": "Uzak atış!",
+  "karakter": "spiker",
+  "secilen": "5",
+  "puan": 3.7,
+  "ayar": {
+   "n": 5,
+   "tohum": 5,
+   "ex": 1.15,
+   "cfg": 0.2,
+   "sicaklik": 0.7,
+   "sure": 1.94,
+   "sn": 15.6
+  },
+  "ham": {
+   "yazi": "Uzak atış.",
+   "hata": 0.0,
+   "lp": -0.147,
+   "sure": 1.94,
+   "sig": 3.299,
+   "bak": 4.012,
+   "ovr": 2.998,
+   "sentez": 0.0056,
+   "nefes": 0.0614,
+   "ilk": [
+    [
+     "Speech",
+     0.829
+    ],
+    [
+     "Gasp",
+     0.0614
+    ],
+    [
+     "Male speech, man speaking",
+     0.0387
+    ]
+   ],
+   "f0": 109,
+   "yayilim": 3.82
+  },
+  "islenmis": {
+   "yazi": "Uzak atış.",
+   "hata": 0.0,
+   "lp": -0.086
+  },
+  "sure": 2.22,
+  "sinirlama_db": -6.0,
+  "hatasiz_aday": "6/8",
+  "digerleri": [
+   {
+    "n": "3",
+    "puan": 3.578,
+    "islenmis": {
+     "yazi": "Uzak atış.",
+     "hata": 0.0,
+     "lp": -0.344
+    }
+   },
+   {
+    "n": "1",
+    "puan": 3.391,
+    "islenmis": {
+     "yazi": "Uzak atış",
+     "hata": 0.0,
+     "lp": -0.413
+    }
+   }
+  ],
+  "dogrulama": {
+   "yazi": "Uzak atış.",
+   "hata": 0.0,
+   "lp": -1.894
+  }
+ }
+}

@@ -1,0 +1,2352 @@
+{
+ "model": {
+  "repo": "Xenova/ast-finetuned-audioset-10-10-0.4593",
+  "dosya": "onnx/model.onnx (fp32)",
+  "sha256": "6ff353b1e809da25f900b54494fd4ac12a6fc7db1e25195e238f21be125bb4bd",
+  "on_isleme": "numpy: torchaudio sinc_interp_hann ile 16 kHz, Kaldi fbank 128 mel / 25 ms / 10 ms, hanning (HF ASTFeatureExtractor boyle; povey de denendi, fark ihmal edilebilir), on vurgu 0.97, kare basi DC silme, dither yok, log(max(E, eps32)), 1024 kareye sifirla doldur, (x+4.2677393)/(4.5689974*2), cikis sigmoid",
+  "kipler": {
+   "tek": "HF ile birebir: klip tek basina, 10.24 sn'ye fbank sifirla doldurulur (asil olcut)",
+   "dizi": "ikincil: ayni klip duzensiz araliklarla 10 kez (10 sn), daha 'dagilim ici' kontrol"
+  }
+ },
+ "saglama": [
+  {
+   "klip": "Uretilen/bomba_patlama_1.wav",
+   "beklenen": [
+    "Explosion",
+    "Boom"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Explosion",
+     0.5886
+    ],
+    [
+     "Burst, pop",
+     0.3208
+    ],
+    [
+     "Artillery fire",
+     0.0619
+    ],
+    [
+     "Bang",
+     0.0494
+    ],
+    [
+     "Sound effect",
+     0.0455
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Uretilen/isabet_metal_1.wav",
+   "beklenen": [
+    "Clang",
+    "Ding",
+    "Chink, clink"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Ding",
+     0.733
+    ],
+    [
+     "Clang",
+     0.2295
+    ],
+    [
+     "Sound effect",
+     0.0313
+    ],
+    [
+     "Ping",
+     0.011
+    ],
+    [
+     "Beep, bleep",
+     0.0086
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Weapons/Hand Gun 3.wav (gercek kayit)",
+   "beklenen": [
+    "Gunshot, gunfire",
+    "Bang"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Bang",
+     0.6154
+    ],
+    [
+     "Explosion",
+     0.2111
+    ],
+    [
+     "Sound effect",
+     0.2058
+    ],
+    [
+     "Burst, pop",
+     0.1472
+    ],
+    [
+     "Gunshot, gunfire",
+     0.0473
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Weapons/pompali.mp3 (ffmpeg ile wav)",
+   "beklenen": [
+    "Gunshot, gunfire",
+    "Explosion"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Explosion",
+     0.5922
+    ],
+    [
+     "Burst, pop",
+     0.2532
+    ],
+    [
+     "Artillery fire",
+     0.127
+    ],
+    [
+     "Gunshot, gunfire",
+     0.1142
+    ],
+    [
+     "Bang",
+     0.0487
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Enemy/Scream.mp3 (ffmpeg ile wav)",
+   "beklenen": [
+    "Screaming"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Screaming",
+     0.3385
+    ],
+    [
+     "Grunt",
+     0.0861
+    ],
+    [
+     "Sound effect",
+     0.0805
+    ],
+    [
+     "Speech",
+     0.051
+    ],
+    [
+     "Animal",
+     0.0341
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Resources/Seslendirme/dalga_1.wav",
+   "beklenen": [
+    "Speech"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Speech",
+     0.8949
+    ],
+    [
+     "Speech synthesizer",
+     0.3416
+    ],
+    [
+     "Single-lens reflex camera",
+     0.0756
+    ],
+    [
+     "Narration, monologue",
+     0.0678
+    ],
+    [
+     "Male speech, man speaking",
+     0.0641
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Karantina/gece_bocekleri.wav",
+   "beklenen": [
+    "Cricket",
+    "Insect"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Cricket",
+     0.0692
+    ],
+    [
+     "Insect",
+     0.0574
+    ],
+    [
+     "Pulse",
+     0.0219
+    ],
+    [
+     "White noise",
+     0.0216
+    ],
+    [
+     "Single-lens reflex camera",
+     0.0203
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "Enemy/Steps.mp3 (ffmpeg ile wav, bas agirlikli adim dongusu)",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 62,
+   "ilk5": [
+    [
+     "Heart sounds, heartbeat",
+     0.8241
+    ],
+    [
+     "Hum",
+     0.3872
+    ],
+    [
+     "Throbbing",
+     0.3671
+    ],
+    [
+     "Heart murmur",
+     0.1596
+    ],
+    [
+     "Sound effect",
+     0.0077
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "Standard Assets/Footstep01.wav (tek adim)",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 13,
+   "ilk5": [
+    [
+     "Chop",
+     0.0841
+    ],
+    [
+     "Sound effect",
+     0.0793
+    ],
+    [
+     "Fireworks",
+     0.0586
+    ],
+    [
+     "Tap",
+     0.0401
+    ],
+    [
+     "Knock",
+     0.0395
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "Standard Assets/Footstep02.wav (tek adim)",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 19,
+   "ilk5": [
+    [
+     "Fireworks",
+     0.2961
+    ],
+    [
+     "Firecracker",
+     0.0535
+    ],
+    [
+     "Sound effect",
+     0.0364
+    ],
+    [
+     "Knock",
+     0.0342
+    ],
+    [
+     "Speech",
+     0.0252
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "Standard Assets/Footstep03.wav (tek adim)",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 8,
+   "ilk5": [
+    [
+     "Knock",
+     0.1352
+    ],
+    [
+     "Chop",
+     0.0453
+    ],
+    [
+     "Tap",
+     0.0326
+    ],
+    [
+     "Sound effect",
+     0.0221
+    ],
+    [
+     "Speech",
+     0.0211
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "Standard Assets/Footstep04.wav (tek adim)",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 20,
+   "ilk5": [
+    [
+     "Sound effect",
+     0.0598
+    ],
+    [
+     "Bang",
+     0.0542
+    ],
+    [
+     "Whack, thwack",
+     0.0437
+    ],
+    [
+     "Fireworks",
+     0.0403
+    ],
+    [
+     "Slap, smack",
+     0.025
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "Standard Assets Footstep01-04 dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 7,
+   "ilk5": [
+    [
+     "Sound effect",
+     0.1769
+    ],
+    [
+     "Knock",
+     0.1669
+    ],
+    [
+     "Tap",
+     0.0994
+    ],
+    [
+     "Chop",
+     0.071
+    ],
+    [
+     "Clapping",
+     0.0398
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "ColdWay Footsteps_Gravel_Walk tek adim",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 7,
+   "ilk5": [
+    [
+     "Crack",
+     0.1289
+    ],
+    [
+     "Crunch",
+     0.1168
+    ],
+    [
+     "Crackle",
+     0.0617
+    ],
+    [
+     "Sound effect",
+     0.0603
+    ],
+    [
+     "Scrape",
+     0.0396
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "ColdWay Footsteps_Gravel_Walk dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Walk, footsteps",
+     0.2865
+    ],
+    [
+     "Sound effect",
+     0.149
+    ],
+    [
+     "Crunch",
+     0.1254
+    ],
+    [
+     "Crackle",
+     0.0335
+    ],
+    [
+     "Outside, rural or natural",
+     0.0114
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_Wood_Walk tek adim",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 5,
+   "ilk5": [
+    [
+     "Speech",
+     0.0558
+    ],
+    [
+     "Slam",
+     0.0343
+    ],
+    [
+     "Door",
+     0.0233
+    ],
+    [
+     "Animal",
+     0.0218
+    ],
+    [
+     "Walk, footsteps",
+     0.0211
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_Wood_Walk dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 2,
+   "ilk5": [
+    [
+     "Tap",
+     0.0907
+    ],
+    [
+     "Walk, footsteps",
+     0.0904
+    ],
+    [
+     "Knock",
+     0.0887
+    ],
+    [
+     "Sound effect",
+     0.0834
+    ],
+    [
+     "Thunk",
+     0.0295
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_Snow_Walk tek adim",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 10,
+   "ilk5": [
+    [
+     "Sound effect",
+     0.0556
+    ],
+    [
+     "Scrape",
+     0.0438
+    ],
+    [
+     "Flap",
+     0.0307
+    ],
+    [
+     "Speech",
+     0.0266
+    ],
+    [
+     "Crackle",
+     0.0236
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "ColdWay Footsteps_Snow_Walk dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Walk, footsteps",
+     0.1391
+    ],
+    [
+     "Sound effect",
+     0.0408
+    ],
+    [
+     "Rustle",
+     0.0346
+    ],
+    [
+     "Eruption",
+     0.0259
+    ],
+    [
+     "Outside, rural or natural",
+     0.0226
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_Grass_Walk tek adim",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 15,
+   "ilk5": [
+    [
+     "Explosion",
+     0.0995
+    ],
+    [
+     "Bang",
+     0.0829
+    ],
+    [
+     "Burst, pop",
+     0.0663
+    ],
+    [
+     "Speech",
+     0.0303
+    ],
+    [
+     "Gunshot, gunfire",
+     0.0182
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "ColdWay Footsteps_Grass_Walk dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Walk, footsteps",
+     0.4007
+    ],
+    [
+     "Sound effect",
+     0.117
+    ],
+    [
+     "Outside, rural or natural",
+     0.0302
+    ],
+    [
+     "Crackle",
+     0.0225
+    ],
+    [
+     "Rustle",
+     0.0196
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_Tile_Walk tek adim",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 2,
+   "ilk5": [
+    [
+     "Sound effect",
+     0.0812
+    ],
+    [
+     "Walk, footsteps",
+     0.0536
+    ],
+    [
+     "Crunch",
+     0.047
+    ],
+    [
+     "Scrape",
+     0.0387
+    ],
+    [
+     "Crackle",
+     0.0352
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_Tile_Walk dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Walk, footsteps",
+     0.4372
+    ],
+    [
+     "Sound effect",
+     0.0994
+    ],
+    [
+     "Crackle",
+     0.0204
+    ],
+    [
+     "Fireworks",
+     0.0189
+    ],
+    [
+     "Outside, rural or natural",
+     0.0186
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "ColdWay Footsteps_DirtyGround_Walk tek adim",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 21,
+   "ilk5": [
+    [
+     "Bang",
+     0.0549
+    ],
+    [
+     "Fireworks",
+     0.0508
+    ],
+    [
+     "Firecracker",
+     0.0463
+    ],
+    [
+     "Crackle",
+     0.0461
+    ],
+    [
+     "Burst, pop",
+     0.0412
+    ]
+   ],
+   "gecti_ilk5": false
+  },
+  {
+   "klip": "ColdWay Footsteps_DirtyGround_Walk dizi 10 sn",
+   "beklenen": [
+    "Walk, footsteps"
+   ],
+   "beklenen_en_iyi_sira": 2,
+   "ilk5": [
+    [
+     "Sound effect",
+     0.1536
+    ],
+    [
+     "Walk, footsteps",
+     0.1199
+    ],
+    [
+     "Tap",
+     0.0225
+    ],
+    [
+     "Crackle",
+     0.0197
+    ],
+    [
+     "Clapping",
+     0.0146
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "bomba_patlama_1 povey",
+   "beklenen": [
+    "Explosion",
+    "Boom"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Explosion",
+     0.5781
+    ],
+    [
+     "Burst, pop",
+     0.3186
+    ],
+    [
+     "Bang",
+     0.0586
+    ],
+    [
+     "Artillery fire",
+     0.058
+    ],
+    [
+     "Sound effect",
+     0.0476
+    ]
+   ],
+   "gecti_ilk5": true
+  },
+  {
+   "klip": "isabet_metal_1 povey",
+   "beklenen": [
+    "Clang",
+    "Ding"
+   ],
+   "beklenen_en_iyi_sira": 1,
+   "ilk5": [
+    [
+     "Ding",
+     0.7254
+    ],
+    [
+     "Clang",
+     0.2478
+    ],
+    [
+     "Sound effect",
+     0.0297
+    ],
+    [
+     "Ping",
+     0.01
+    ],
+    [
+     "Beep, bleep",
+     0.0081
+    ]
+   ],
+   "gecti_ilk5": true
+  }
+ ],
+ "referanslar": {
+  "isabet_et_1": {
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.3,
+    "tepe_dbfs": -3.06,
+    "rms_dbfs": -18.74,
+    "rms100_max_dbfs": -14.01,
+    "merkez_hz_en_yuksek_50ms": 1118.4,
+    "tepe_zamani_s": 0.0062,
+    "zarf20ms_tepe_s": 0.0102,
+    "zarf20ms_tepe_orani": 0.034,
+    "bas_sessizlik_ms": 0.09,
+    "sonum_40db_s": 0.2155,
+    "dc": 2.9987038218065e-08,
+    "son_ornek": 0.0
+   }
+  },
+  "uzuv_kopma_1": {
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.62,
+    "tepe_dbfs": -2.5,
+    "rms_dbfs": -20.72,
+    "rms100_max_dbfs": -13.75,
+    "merkez_hz_en_yuksek_50ms": 1738.2,
+    "tepe_zamani_s": 0.0016,
+    "zarf20ms_tepe_s": 0.0104,
+    "zarf20ms_tepe_orani": 0.017,
+    "bas_sessizlik_ms": 0.02,
+    "sonum_40db_s": 0.3261,
+    "dc": 0.0002305962313730936,
+    "son_ornek": 0.0
+   }
+  },
+  "kafa_patlama": {
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.9,
+    "tepe_dbfs": -2.0,
+    "rms_dbfs": -22.28,
+    "rms100_max_dbfs": -13.12,
+    "merkez_hz_en_yuksek_50ms": 2385.5,
+    "tepe_zamani_s": 0.0057,
+    "zarf20ms_tepe_s": 0.011,
+    "zarf20ms_tepe_orani": 0.012,
+    "bas_sessizlik_ms": 0.05,
+    "sonum_40db_s": 0.7246,
+    "dc": -0.00010117703584616716,
+    "son_ornek": 0.0
+   }
+  },
+  "bomba_firlat": {
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.3337,
+    "tepe_dbfs": -6.01,
+    "rms_dbfs": -24.84,
+    "rms100_max_dbfs": -19.83,
+    "merkez_hz_en_yuksek_50ms": 3194.9,
+    "tepe_zamani_s": 0.1543,
+    "zarf20ms_tepe_s": 0.1452,
+    "zarf20ms_tepe_orani": 0.435,
+    "bas_sessizlik_ms": 45.76,
+    "sonum_40db_s": 0.1397,
+    "dc": 1.0369547443085287e-07,
+    "son_ornek": 0.0
+   }
+  },
+  "isabet_metal_1": {
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 1.35,
+    "tepe_dbfs": -3.02,
+    "rms_dbfs": -23.2,
+    "rms100_max_dbfs": -13.74,
+    "merkez_hz_en_yuksek_50ms": 3693.8,
+    "tepe_zamani_s": 0.0125,
+    "zarf20ms_tepe_s": 0.0101,
+    "zarf20ms_tepe_orani": 0.008,
+    "bas_sessizlik_ms": 0.02,
+    "sonum_40db_s": 0.9487,
+    "dc": -8.509285397839889e-08,
+    "son_ornek": 0.0
+   }
+  },
+  "silah_degistir": {
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.77,
+    "tepe_dbfs": -8.21,
+    "rms_dbfs": -30.77,
+    "rms100_max_dbfs": -22.45,
+    "merkez_hz_en_yuksek_50ms": 2605.6,
+    "tepe_zamani_s": 0.1554,
+    "zarf20ms_tepe_s": 0.165,
+    "zarf20ms_tepe_orani": 0.214,
+    "bas_sessizlik_ms": 1.97,
+    "sonum_40db_s": 0.2029,
+    "dc": 3.1455861537725293e-08,
+    "son_ornek": 0.0
+   }
+  }
+ },
+ "referans_ortalama": {
+  "rms_dbfs": -23.43,
+  "rms100_max_dbfs": -16.15
+ },
+ "klipler": {
+  "balta_savur_1": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_savur_1.wav",
+   "sha256": "4162ae43c1d2a60658e4cf6bff72cc57caf84d4143600fde1575028ef5974dd9",
+   "tur": "savur",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.3273,
+    "tepe_dbfs": -3.0,
+    "rms_dbfs": -18.73,
+    "rms100_max_dbfs": -14.24,
+    "merkez_hz_en_yuksek_50ms": 1853.1,
+    "tepe_zamani_s": 0.1394,
+    "zarf20ms_tepe_s": 0.1347,
+    "zarf20ms_tepe_orani": 0.412,
+    "bas_sessizlik_ms": 7.39,
+    "sonum_40db_s": 0.1926,
+    "bant_enerji_yuzde": {
+     "0-150": 9.6,
+     "150-300": 23.4,
+     "300-500": 5.2,
+     "500-1000": 4.2,
+     "1000-2000": 29.5,
+     "2000-3500": 25.7,
+     "3500-6000": 2.3,
+     "6000-ust": 0.0
+    },
+    "dc": 8.951879297578633e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.29333518082305665,
+   "rms_fark_referans_db": 4.7,
+   "rms100_fark_referans_db": 1.91,
+   "hedef_etiketler": [
+    "Whoosh, swoosh, swish"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.1371
+      ],
+      [
+       "Sound effect",
+       0.053
+      ],
+      [
+       "Scrape",
+       0.0272
+      ],
+      [
+       "Burst, pop",
+       0.0222
+      ],
+      [
+       "Music",
+       0.0207
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.1371
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.2638
+      ],
+      [
+       "Sound effect",
+       0.1459
+      ],
+      [
+       "Music",
+       0.048
+      ],
+      [
+       "Heart murmur",
+       0.0245
+      ],
+      [
+       "Silence",
+       0.0236
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.2638
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_savur_2": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_savur_2.wav",
+   "sha256": "4f2b2842f8b958705822c794ccd224d11e0f02b2593a4df47fbde395ccf5a50c",
+   "tur": "savur",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.2976,
+    "tepe_dbfs": -3.0,
+    "rms_dbfs": -19.27,
+    "rms100_max_dbfs": -15.05,
+    "merkez_hz_en_yuksek_50ms": 2075.6,
+    "tepe_zamani_s": 0.133,
+    "zarf20ms_tepe_s": 0.1238,
+    "zarf20ms_tepe_orani": 0.416,
+    "bas_sessizlik_ms": 9.23,
+    "sonum_40db_s": 0.1666,
+    "bant_enerji_yuzde": {
+     "0-150": 8.3,
+     "150-300": 24.3,
+     "300-500": 7.0,
+     "500-1000": 5.2,
+     "1000-2000": 20.2,
+     "2000-3500": 31.8,
+     "3500-6000": 3.1,
+     "6000-ust": 0.0
+    },
+    "dc": -1.721003491274196e-07,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": -0.005639384240207285,
+   "rms_fark_referans_db": 4.16,
+   "rms100_fark_referans_db": 1.1,
+   "hedef_etiketler": [
+    "Whoosh, swoosh, swish"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.1554
+      ],
+      [
+       "Sound effect",
+       0.0672
+      ],
+      [
+       "Scrape",
+       0.032
+      ],
+      [
+       "Music",
+       0.0288
+      ],
+      [
+       "Burst, pop",
+       0.0277
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.1554
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.3035
+      ],
+      [
+       "Sound effect",
+       0.2035
+      ],
+      [
+       "Music",
+       0.0283
+      ],
+      [
+       "Silence",
+       0.0278
+      ],
+      [
+       "Heart murmur",
+       0.0198
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.3035
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_savur_3": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_savur_3.wav",
+   "sha256": "c0e3ce65dfb86ee942d832c7347560f4307ae304ce2faea709e5d810729615df",
+   "tur": "savur",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.3697,
+    "tepe_dbfs": -3.0,
+    "rms_dbfs": -18.36,
+    "rms100_max_dbfs": -13.37,
+    "merkez_hz_en_yuksek_50ms": 1920.8,
+    "tepe_zamani_s": 0.1562,
+    "zarf20ms_tepe_s": 0.1624,
+    "zarf20ms_tepe_orani": 0.439,
+    "bas_sessizlik_ms": 8.05,
+    "sonum_40db_s": 0.2073,
+    "bant_enerji_yuzde": {
+     "0-150": 5.8,
+     "150-300": 12.9,
+     "300-500": 4.3,
+     "500-1000": 7.9,
+     "1000-2000": 45.5,
+     "2000-3500": 22.2,
+     "3500-6000": 1.3,
+     "6000-ust": 0.0
+    },
+    "dc": 7.94808542714531e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.2604428632766975,
+   "rms_fark_referans_db": 5.07,
+   "rms100_fark_referans_db": 2.78,
+   "hedef_etiketler": [
+    "Whoosh, swoosh, swish"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.1383
+      ],
+      [
+       "Scrape",
+       0.0528
+      ],
+      [
+       "Zipper (clothing)",
+       0.0384
+      ],
+      [
+       "Sound effect",
+       0.0353
+      ],
+      [
+       "Burst, pop",
+       0.0287
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.1383
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.4518
+      ],
+      [
+       "Sound effect",
+       0.137
+      ],
+      [
+       "Silence",
+       0.026
+      ],
+      [
+       "Music",
+       0.0239
+      ],
+      [
+       "Sigh",
+       0.0101
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.4518
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_agir_savur": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_agir_savur.wav",
+   "sha256": "b91c969d015ffa1e9966790d1d7e1452bfe12f8dff78e5c79c0481f8ae26809b",
+   "tur": "savur",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.5026,
+    "tepe_dbfs": -3.0,
+    "rms_dbfs": -20.4,
+    "rms100_max_dbfs": -15.18,
+    "merkez_hz_en_yuksek_50ms": 1667.1,
+    "tepe_zamani_s": 0.2577,
+    "zarf20ms_tepe_s": 0.2483,
+    "zarf20ms_tepe_orani": 0.494,
+    "bas_sessizlik_ms": 11.59,
+    "sonum_40db_s": 0.2548,
+    "bant_enerji_yuzde": {
+     "0-150": 13.1,
+     "150-300": 28.2,
+     "300-500": 13.5,
+     "500-1000": 18.1,
+     "1000-2000": 19.9,
+     "2000-3500": 5.5,
+     "3500-6000": 1.6,
+     "6000-ust": 0.1
+    },
+    "dc": 3.897647914457954e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.12771812686095824,
+   "rms_fark_referans_db": 3.03,
+   "rms100_fark_referans_db": 0.97,
+   "hedef_etiketler": [
+    "Whoosh, swoosh, swish"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.1898
+      ],
+      [
+       "Sound effect",
+       0.0671
+      ],
+      [
+       "Explosion",
+       0.0471
+      ],
+      [
+       "Burst, pop",
+       0.033
+      ],
+      [
+       "Bang",
+       0.0295
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.1898
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Whoosh, swoosh, swish",
+       0.4971
+      ],
+      [
+       "Sound effect",
+       0.1637
+      ],
+      [
+       "Sigh",
+       0.0205
+      ],
+      [
+       "Silence",
+       0.0194
+      ],
+      [
+       "Music",
+       0.0151
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.4971
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_et_1": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_et_1.wav",
+   "sha256": "66c25e2fed7254c4a543451c4c27d849d0d881fb8989b2b2d06f27d7bc2213a9",
+   "tur": "et",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.44,
+    "tepe_dbfs": -1.0,
+    "rms_dbfs": -21.74,
+    "rms100_max_dbfs": -15.38,
+    "merkez_hz_en_yuksek_50ms": 3555.0,
+    "tepe_zamani_s": 0.0012,
+    "zarf20ms_tepe_s": 0.0104,
+    "zarf20ms_tepe_orani": 0.024,
+    "bas_sessizlik_ms": 0.09,
+    "sonum_40db_s": 0.3369,
+    "bant_enerji_yuzde": {
+     "0-150": 6.8,
+     "150-300": 3.2,
+     "300-500": 10.3,
+     "500-1000": 24.4,
+     "1000-2000": 24.8,
+     "2000-3500": 17.7,
+     "3500-6000": 9.2,
+     "6000-ust": 3.6
+    },
+    "dc": 2.9504729211760464e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.09668109668109669,
+   "rms_fark_referans_db": 1.69,
+   "rms100_fark_referans_db": 0.77,
+   "hedef_etiketler": [
+    "Chop",
+    "Thump, thud",
+    "Slap, smack",
+    "Squish",
+    "Whack, thwack",
+    "Smash, crash",
+    "Splash, splatter"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Slap, smack",
+       0.1557
+      ],
+      [
+       "Bang",
+       0.0928
+      ],
+      [
+       "Whack, thwack",
+       0.092
+      ],
+      [
+       "Burst, pop",
+       0.0313
+      ],
+      [
+       "Slam",
+       0.018
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Slap, smack",
+      0.1557
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Sound effect",
+       0.2026
+      ],
+      [
+       "Hammer",
+       0.043
+      ],
+      [
+       "Music",
+       0.0293
+      ],
+      [
+       "Whack, thwack",
+       0.0238
+      ],
+      [
+       "Gunshot, gunfire",
+       0.0224
+      ]
+     ],
+     "hedef_en_iyi_sira": 4,
+     "en_iyi_hedef": [
+      "Whack, thwack",
+      0.0238
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_et_2": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_et_2.wav",
+   "sha256": "44f8607455e0138ed5378637f32afc8105d854a3edc26a98375db2f83c49dfb7",
+   "tur": "et",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.4316,
+    "tepe_dbfs": -1.0,
+    "rms_dbfs": -20.61,
+    "rms100_max_dbfs": -14.39,
+    "merkez_hz_en_yuksek_50ms": 3594.2,
+    "tepe_zamani_s": 0.0034,
+    "zarf20ms_tepe_s": 0.0102,
+    "zarf20ms_tepe_orani": 0.024,
+    "bas_sessizlik_ms": 0.05,
+    "sonum_40db_s": 0.3846,
+    "bant_enerji_yuzde": {
+     "0-150": 7.7,
+     "150-300": 7.2,
+     "300-500": 8.6,
+     "500-1000": 21.6,
+     "1000-2000": 26.7,
+     "2000-3500": 15.8,
+     "3500-6000": 8.9,
+     "6000-ust": 3.5
+    },
+    "dc": -5.51833485191752e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": -0.1808247964276333,
+   "rms_fark_referans_db": 2.82,
+   "rms100_fark_referans_db": 1.76,
+   "hedef_etiketler": [
+    "Chop",
+    "Thump, thud",
+    "Slap, smack",
+    "Squish",
+    "Whack, thwack",
+    "Smash, crash",
+    "Splash, splatter"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Slap, smack",
+       0.2204
+      ],
+      [
+       "Whack, thwack",
+       0.0753
+      ],
+      [
+       "Bang",
+       0.048
+      ],
+      [
+       "Door",
+       0.0368
+      ],
+      [
+       "Slam",
+       0.0281
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Slap, smack",
+      0.2204
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Music",
+       0.5526
+      ],
+      [
+       "Drum machine",
+       0.4404
+      ],
+      [
+       "Sound effect",
+       0.1731
+      ],
+      [
+       "Musical instrument",
+       0.1449
+      ],
+      [
+       "Synthesizer",
+       0.1247
+      ]
+     ],
+     "hedef_en_iyi_sira": 18,
+     "en_iyi_hedef": [
+      "Slap, smack",
+      0.0059
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_et_3": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_et_3.wav",
+   "sha256": "c3e8e4092efec5971c0cb91952742459bab6005d20cb4e9165eaa6244f0c123b",
+   "tur": "et",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.4383,
+    "tepe_dbfs": -1.0,
+    "rms_dbfs": -20.36,
+    "rms100_max_dbfs": -14.01,
+    "merkez_hz_en_yuksek_50ms": 3777.2,
+    "tepe_zamani_s": 0.0072,
+    "zarf20ms_tepe_s": 0.0107,
+    "zarf20ms_tepe_orani": 0.024,
+    "bas_sessizlik_ms": 0.05,
+    "sonum_40db_s": 0.4188,
+    "bant_enerji_yuzde": {
+     "0-150": 9.2,
+     "150-300": 7.5,
+     "300-500": 7.9,
+     "500-1000": 22.3,
+     "1000-2000": 25.0,
+     "2000-3500": 13.0,
+     "3500-6000": 10.4,
+     "6000-ust": 4.7
+    },
+    "dc": -6.903593665129843e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": -0.2262169572189747,
+   "rms_fark_referans_db": 3.07,
+   "rms100_fark_referans_db": 2.14,
+   "hedef_etiketler": [
+    "Chop",
+    "Thump, thud",
+    "Slap, smack",
+    "Squish",
+    "Whack, thwack",
+    "Smash, crash",
+    "Splash, splatter"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Slap, smack",
+       0.1331
+      ],
+      [
+       "Whack, thwack",
+       0.0568
+      ],
+      [
+       "Bang",
+       0.0563
+      ],
+      [
+       "Burst, pop",
+       0.0263
+      ],
+      [
+       "Crack",
+       0.0168
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Slap, smack",
+      0.1331
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Sound effect",
+       0.2235
+      ],
+      [
+       "Drum machine",
+       0.1065
+      ],
+      [
+       "Music",
+       0.0826
+      ],
+      [
+       "Musical instrument",
+       0.0274
+      ],
+      [
+       "Synthesizer",
+       0.0266
+      ]
+     ],
+     "hedef_en_iyi_sira": 10,
+     "en_iyi_hedef": [
+      "Whack, thwack",
+      0.01
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_kemik": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_kemik.wav",
+   "sha256": "0603ef4d158fd4d69ce9990963d016a937128fd04b812cb368416888986a9c43",
+   "tur": "kemik",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.45,
+    "tepe_dbfs": -1.0,
+    "rms_dbfs": -16.9,
+    "rms100_max_dbfs": -10.68,
+    "merkez_hz_en_yuksek_50ms": 5452.4,
+    "tepe_zamani_s": 0.0136,
+    "zarf20ms_tepe_s": 0.0108,
+    "zarf20ms_tepe_orani": 0.024,
+    "bas_sessizlik_ms": 0.07,
+    "sonum_40db_s": 0.4113,
+    "bant_enerji_yuzde": {
+     "0-150": 16.7,
+     "150-300": 8.8,
+     "300-500": 5.2,
+     "500-1000": 17.9,
+     "1000-2000": 14.1,
+     "2000-3500": 14.4,
+     "3500-6000": 13.2,
+     "6000-ust": 9.6
+    },
+    "dc": -1.0195592994142102e-05,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": -0.3340891912320484,
+   "rms_fark_referans_db": 6.53,
+   "rms100_fark_referans_db": 5.47,
+   "hedef_etiketler": [
+    "Chop",
+    "Thump, thud",
+    "Slap, smack",
+    "Squish",
+    "Whack, thwack",
+    "Smash, crash",
+    "Splash, splatter",
+    "Crack",
+    "Crushing",
+    "Breaking"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Crack",
+       0.7886
+      ],
+      [
+       "Breaking",
+       0.1301
+      ],
+      [
+       "Crackle",
+       0.0219
+      ],
+      [
+       "Crushing",
+       0.0178
+      ],
+      [
+       "Burst, pop",
+       0.0178
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Crack",
+      0.7886
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Sound effect",
+       0.175
+      ],
+      [
+       "Crack",
+       0.1162
+      ],
+      [
+       "Breaking",
+       0.0703
+      ],
+      [
+       "Glass",
+       0.0217
+      ],
+      [
+       "Smash, crash",
+       0.0202
+      ]
+     ],
+     "hedef_en_iyi_sira": 2,
+     "en_iyi_hedef": [
+      "Crack",
+      0.1162
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_duvar_1": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_duvar_1.wav",
+   "sha256": "f065855ce35e0e877ca2ccc90f8be1e9ef81ee78c123bd00dca667ddac5353d1",
+   "tur": "duvar",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.5,
+    "tepe_dbfs": -1.0,
+    "rms_dbfs": -22.31,
+    "rms100_max_dbfs": -15.36,
+    "merkez_hz_en_yuksek_50ms": 1990.3,
+    "tepe_zamani_s": 0.0016,
+    "zarf20ms_tepe_s": 0.0101,
+    "zarf20ms_tepe_orani": 0.02,
+    "bas_sessizlik_ms": 0.05,
+    "sonum_40db_s": 0.2432,
+    "bant_enerji_yuzde": {
+     "0-150": 31.4,
+     "150-300": 13.1,
+     "300-500": 3.7,
+     "500-1000": 11.5,
+     "1000-2000": 21.7,
+     "2000-3500": 12.1,
+     "3500-6000": 5.8,
+     "6000-ust": 0.7
+    },
+    "dc": 2.4151099241780044e-06,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.07913832199546485,
+   "rms_fark_referans_db": 1.12,
+   "rms100_fark_referans_db": 0.79,
+   "hedef_etiketler": [
+    "Clang",
+    "Ding",
+    "Chink, clink",
+    "Hammer",
+    "Smash, crash"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Clang",
+       0.6343
+      ],
+      [
+       "Ding",
+       0.1974
+      ],
+      [
+       "Sound effect",
+       0.0419
+      ],
+      [
+       "Ping",
+       0.0179
+      ],
+      [
+       "Coin (dropping)",
+       0.0101
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Clang",
+      0.6343
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Music",
+       0.2572
+      ],
+      [
+       "Sound effect",
+       0.0419
+      ],
+      [
+       "Clang",
+       0.0384
+      ],
+      [
+       "Ding",
+       0.0355
+      ],
+      [
+       "Drum machine",
+       0.0221
+      ]
+     ],
+     "hedef_en_iyi_sira": 3,
+     "en_iyi_hedef": [
+      "Clang",
+      0.0384
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_duvar_2": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_duvar_2.wav",
+   "sha256": "556da8a5937a42758c50b5ac6e8b1353441c627ddfcf67b5a77b964ff8e91389",
+   "tur": "duvar",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.5,
+    "tepe_dbfs": -1.0,
+    "rms_dbfs": -20.65,
+    "rms100_max_dbfs": -13.69,
+    "merkez_hz_en_yuksek_50ms": 2642.1,
+    "tepe_zamani_s": 0.0005,
+    "zarf20ms_tepe_s": 0.0101,
+    "zarf20ms_tepe_orani": 0.02,
+    "bas_sessizlik_ms": 0.02,
+    "sonum_40db_s": 0.2226,
+    "bant_enerji_yuzde": {
+     "0-150": 29.1,
+     "150-300": 17.8,
+     "300-500": 2.2,
+     "500-1000": 3.2,
+     "1000-2000": 30.7,
+     "2000-3500": 12.7,
+     "3500-6000": 3.1,
+     "6000-ust": 1.3
+    },
+    "dc": 5.895913052721089e-07,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.019319727891156463,
+   "rms_fark_referans_db": 2.78,
+   "rms100_fark_referans_db": 2.46,
+   "hedef_etiketler": [
+    "Clang",
+    "Ding",
+    "Chink, clink",
+    "Hammer",
+    "Smash, crash"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Clang",
+       0.4688
+      ],
+      [
+       "Ding",
+       0.1537
+      ],
+      [
+       "Sound effect",
+       0.0606
+      ],
+      [
+       "Coin (dropping)",
+       0.0387
+      ],
+      [
+       "Ping",
+       0.0145
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Clang",
+      0.4688
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Music",
+       0.3263
+      ],
+      [
+       "Sound effect",
+       0.0463
+      ],
+      [
+       "Musical instrument",
+       0.0231
+      ],
+      [
+       "Drum machine",
+       0.0222
+      ],
+      [
+       "Clang",
+       0.022
+      ]
+     ],
+     "hedef_en_iyi_sira": 5,
+     "en_iyi_hedef": [
+      "Clang",
+      0.022
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  },
+  "balta_cek": {
+   "yol": "C:\\Users\\saban\\AppData\\Local\\Temp\\claude\\9a57fe988a82ea0e\\f28d9b7a-03aa-4d42-9d6e-42387737441c\\scratchpad\\balta_ses\\son\\balta_cek.wav",
+   "sha256": "b0f60addf3ab036709a0b6d0cbec2e972db7e1728fe769f1ca995e9105ce7103",
+   "tur": "cek",
+   "baslik": {
+    "bicim": "PCM",
+    "etiket": 1,
+    "kanal": 1,
+    "sr": 44100,
+    "bit": 16
+   },
+   "ist": {
+    "sure_s": 0.5616,
+    "tepe_dbfs": -6.0,
+    "rms_dbfs": -26.16,
+    "rms100_max_dbfs": -21.75,
+    "merkez_hz_en_yuksek_50ms": 3131.1,
+    "tepe_zamani_s": 0.2666,
+    "zarf20ms_tepe_s": 0.1056,
+    "zarf20ms_tepe_orani": 0.188,
+    "bas_sessizlik_ms": 4.44,
+    "sonum_40db_s": 0.3366,
+    "bant_enerji_yuzde": {
+     "0-150": 1.3,
+     "150-300": 2.7,
+     "300-500": 6.6,
+     "500-1000": 22.8,
+     "1000-2000": 22.4,
+     "2000-3500": 13.5,
+     "3500-6000": 19.7,
+     "6000-ust": 11.1
+    },
+    "dc": 1.848206039546996e-08,
+    "son_ornek": 0.0
+   },
+   "kirpma_yok": true,
+   "dc_ornek": 0.0006056201550387597,
+   "rms_fark_referans_db": -2.73,
+   "rms100_fark_referans_db": -5.6,
+   "hedef_etiketler": [
+    "Scrape",
+    "Rustle",
+    "Chink, clink",
+    "Jingle, tinkle",
+    "Zipper (clothing)",
+    "Sliding door",
+    "Whoosh, swoosh, swish"
+   ],
+   "siniflandirma": {
+    "tek": {
+     "ilk5": [
+      [
+       "Zipper (clothing)",
+       0.6865
+      ],
+      [
+       "Scrape",
+       0.3959
+      ],
+      [
+       "Scratch",
+       0.1112
+      ],
+      [
+       "Sound effect",
+       0.0511
+      ],
+      [
+       "Whoosh, swoosh, swish",
+       0.0486
+      ]
+     ],
+     "hedef_en_iyi_sira": 1,
+     "en_iyi_hedef": [
+      "Zipper (clothing)",
+      0.6865
+     ],
+     "ilk1_yasak": false
+    },
+    "dizi": {
+     "ilk5": [
+      [
+       "Sanding",
+       0.7057
+      ],
+      [
+       "Rub",
+       0.5622
+      ],
+      [
+       "Sound effect",
+       0.044
+      ],
+      [
+       "Wood",
+       0.034
+      ],
+      [
+       "Music",
+       0.0231
+      ]
+     ],
+     "hedef_en_iyi_sira": 7,
+     "en_iyi_hedef": [
+      "Whoosh, swoosh, swish",
+      0.0087
+     ],
+     "ilk1_yasak": false
+    },
+    "gecti": true,
+    "ideal_ilk2": true
+   }
+  }
+ },
+ "ozet": [
+  {
+   "klip": "balta_savur_1",
+   "gecti": true,
+   "tek_ilk1": [
+    "Whoosh, swoosh, swish",
+    0.1371
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Whoosh, swoosh, swish",
+    0.1371
+   ],
+   "dizi_hedef_sira": 1
+  },
+  {
+   "klip": "balta_savur_2",
+   "gecti": true,
+   "tek_ilk1": [
+    "Whoosh, swoosh, swish",
+    0.1554
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Whoosh, swoosh, swish",
+    0.1554
+   ],
+   "dizi_hedef_sira": 1
+  },
+  {
+   "klip": "balta_savur_3",
+   "gecti": true,
+   "tek_ilk1": [
+    "Whoosh, swoosh, swish",
+    0.1383
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Whoosh, swoosh, swish",
+    0.1383
+   ],
+   "dizi_hedef_sira": 1
+  },
+  {
+   "klip": "balta_agir_savur",
+   "gecti": true,
+   "tek_ilk1": [
+    "Whoosh, swoosh, swish",
+    0.1898
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Whoosh, swoosh, swish",
+    0.1898
+   ],
+   "dizi_hedef_sira": 1
+  },
+  {
+   "klip": "balta_et_1",
+   "gecti": true,
+   "tek_ilk1": [
+    "Slap, smack",
+    0.1557
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Slap, smack",
+    0.1557
+   ],
+   "dizi_hedef_sira": 4
+  },
+  {
+   "klip": "balta_et_2",
+   "gecti": true,
+   "tek_ilk1": [
+    "Slap, smack",
+    0.2204
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Slap, smack",
+    0.2204
+   ],
+   "dizi_hedef_sira": 18
+  },
+  {
+   "klip": "balta_et_3",
+   "gecti": true,
+   "tek_ilk1": [
+    "Slap, smack",
+    0.1331
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Slap, smack",
+    0.1331
+   ],
+   "dizi_hedef_sira": 10
+  },
+  {
+   "klip": "balta_kemik",
+   "gecti": true,
+   "tek_ilk1": [
+    "Crack",
+    0.7886
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Crack",
+    0.7886
+   ],
+   "dizi_hedef_sira": 2
+  },
+  {
+   "klip": "balta_duvar_1",
+   "gecti": true,
+   "tek_ilk1": [
+    "Clang",
+    0.6343
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Clang",
+    0.6343
+   ],
+   "dizi_hedef_sira": 3
+  },
+  {
+   "klip": "balta_duvar_2",
+   "gecti": true,
+   "tek_ilk1": [
+    "Clang",
+    0.4688
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Clang",
+    0.4688
+   ],
+   "dizi_hedef_sira": 5
+  },
+  {
+   "klip": "balta_cek",
+   "gecti": true,
+   "tek_ilk1": [
+    "Zipper (clothing)",
+    0.6865
+   ],
+   "hedef_sira": 1,
+   "en_iyi_hedef": [
+    "Zipper (clothing)",
+    0.6865
+   ],
+   "dizi_hedef_sira": 7
+  }
+ ]
+}

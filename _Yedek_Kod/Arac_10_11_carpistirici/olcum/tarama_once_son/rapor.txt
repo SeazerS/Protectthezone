@@ -1,0 +1,1216 @@
+﻿Sahne Assets/Scenes/SampleScene.unity  hedef 72 (ev 45, arac 27)
+Oyuncu CharacterController: yaricap 0,50 boy 2,00 stepOffset 0,25 skinWidth 0,020; katman 31'de nesne 0 (0 olmali)
+Isaret: yuz farki + = carpistirici gorselin DISINA tasiyor (gorunmez duvar), - = gorsel carpistiricinin disina tasiyor (icine girilir / mermi gecer).
+durma = oyuncu boyu bandinda (zemin+0.12..+2.0 m) her yatay hatta once carpan yuzeyin farki: + gorunmez bosluk, - gorsele girme.
+
+== EV: 45 nesne, esik 0,25 m
+   carpistiricisiz 0, gorselden BUYUK (gorunmez duvar/hayalet) 10, gorselden KUCUK (girilir/delik) 23, uyumsuz toplam 30
+   OYUNCU BANDINDA (zemin+0.12..2 m) uyumsuz 10 (gorunmez duvar 10, girilir/delik 1); sadece bas ustunde kutu farki olan 20
+   - Houses_Pack: 3 (uyumsuz 3, buyuk 3, kucuk 3; oyuncu bandinda 3)
+   - uretilen cephe binasi (BinaKur): 36 (uyumsuz 27, buyuk 7, kucuk 20; oyuncu bandinda 7)
+   - uretilen blok (Kutu): 5 (uyumsuz 0, buyuk 0, kucuk 0; oyuncu bandinda 0)
+   - POLYGON city pack: 1 (uyumsuz 0, buyuk 0, kucuk 0; oyuncu bandinda 0)
+   en kotu 12:
+     16,83 m  Çevre_Elemanları/House_1  gorsel (28.74, 21.88, 26.17) carp (26.56, 10.00, 25.74)  yuz(-x,+x,+y,-z,+z) -0.41 -1.77 -16.83 -0.09 -0.33
+     12,10 m  Çevre_Elemanları/House_4  gorsel (35.53, 22.40, 16.04) carp (35.86, 10.00, 15.65)  yuz(-x,+x,+y,-z,+z) 0.39 -0.06 -12.10 0.76 -1.14
+      9,24 m  Çevre_Elemanları/House_3  gorsel (41.29, 14.22, 16.47) carp (40.02, 10.00, 16.98)  yuz(-x,+x,+y,-z,+z) -0.99 -0.29 -9.24 0.99 -0.48
+      1,42 m  Sehir_Dolgu/Binalar/S_Kuzey_3  gorsel (24.00, 16.08, 5.42) carp (24.00, 16.08, 4.00)  yuz(-x,+x,+y,-z,+z) 0.00 0.00 0.00 -1.42 0.00
+      1,42 m  Sehir_Dolgu/Binalar/S_Bati_3  gorsel (5.42, 16.08, 24.00) carp (4.00, 16.08, 24.00)  yuz(-x,+x,+y,-z,+z) 0.00 -1.42 0.00 0.00 0.00
+      1,42 m  Sehir_Dolgu/Binalar/S_D1_Bati  gorsel (4.42, 16.08, 21.00) carp (3.00, 16.08, 21.00)  yuz(-x,+x,+y,-z,+z) -1.42 0.00 0.00 0.00 0.00
+      1,42 m  Sehir_Dolgu/Binalar/S_Bati_6  gorsel (4.42, 15.92, 18.70) carp (3.00, 15.92, 18.70)  yuz(-x,+x,+y,-z,+z) 0.00 -1.42 0.00 0.00 0.00
+      1,42 m  Sehir_Dolgu/Binalar/S_B1_Dogu  gorsel (4.42, 16.19, 28.00) carp (3.00, 16.19, 28.00)  yuz(-x,+x,+y,-z,+z) 0.00 -1.42 0.00 0.00 0.00
+      1,42 m  Sehir_Dolgu/Binalar/S_Dogu_3  gorsel (5.42, 16.08, 24.00) carp (4.00, 16.08, 24.00)  yuz(-x,+x,+y,-z,+z) -1.42 0.00 0.00 0.00 0.00
+      0,33 m  Sehir_Dolgu/Binalar/S_Kuzey_1  gorsel (24.00, 16.08, 4.33) carp (24.00, 16.08, 4.00)  yuz(-x,+x,+y,-z,+z) 0.00 0.00 0.00 -0.33 0.00
+      0,33 m  Sehir_Dolgu/Binalar/S_Kuzey_4  gorsel (24.00, 13.08, 4.33) carp (24.00, 13.08, 4.00)  yuz(-x,+x,+y,-z,+z) 0.00 0.00 0.00 -0.33 0.00
+      0,33 m  Sehir_Dolgu/Binalar/S_Kuzey_6  gorsel (21.00, 16.08, 4.33) carp (21.00, 16.08, 4.00)  yuz(-x,+x,+y,-z,+z) 0.00 0.00 0.00 -0.33 0.00
+
+== ARAC: 27 nesne, esik 0,10 m
+   carpistiricisiz 0, gorselden BUYUK (gorunmez duvar/hayalet) 8, gorselden KUCUK (girilir/delik) 15, uyumsuz toplam 16
+   OYUNCU BANDINDA (zemin+0.12..2 m) uyumsuz 16 (gorunmez duvar 8, girilir/delik 11); sadece bas ustunde kutu farki olan 0
+   - Simple Vehicle Pack: 16 (uyumsuz 16, buyuk 8, kucuk 15; oyuncu bandinda 16)
+   - Poly Haven covered_car (Esya): 11 (uyumsuz 0, buyuk 0, kucuk 0; oyuncu bandinda 0)
+   en kotu 12:
+      0,89 m  Çevre_Elemanları/Bus_2  gorsel (4.62, 4.96, 15.94) carp (4.77, 5.15, 15.27)  yuz(-x,+x,+y,-z,+z) 0.14 0.01 0.23 0.00 -0.67
+      0,67 m  Çevre_Elemanları/Bus_1  gorsel (4.96, 4.62, 15.94) carp (5.15, 4.77, 15.27)  yuz(-x,+x,+y,-z,+z) 0.23 -0.04 0.01 0.00 -0.67
+      0,67 m  Çevre_Elemanları/Bus_2 (1)  gorsel (4.96, 4.62, 15.94) carp (5.15, 4.77, 15.27)  yuz(-x,+x,+y,-z,+z) 0.23 -0.04 0.01 0.00 -0.67
+      0,40 m  Çevre_Elemanları/Car_2  gorsel (3.02, 1.94, 6.88) carp (3.00, 2.25, 7.22)  yuz(-x,+x,+y,-z,+z) -0.01 -0.01 0.24 0.09 0.24
+      0,35 m  Çevre_Elemanları/Bus_1 (1)  gorsel (4.96, 4.62, 15.94) carp (4.94, 4.77, 15.73)  yuz(-x,+x,+y,-z,+z) 0.07 -0.09 0.01 0.09 -0.29
+      0,34 m  Çevre_Elemanları/Taxi (1)  gorsel (3.02, 2.15, 7.02) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.34 -0.13 -0.02
+      0,34 m  Çevre_Elemanları/Taxi (2)  gorsel (3.02, 2.15, 7.02) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.34 -0.13 -0.02
+      0,34 m  Çevre_Elemanları/Police_car  gorsel (3.02, 2.15, 7.02) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.34 -0.13 -0.02
+      0,32 m  Çevre_Elemanları/Car_3 (1)  gorsel (3.02, 1.94, 7.40) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.13 -0.32 -0.21
+      0,32 m  Çevre_Elemanları/Car_4 (2)  gorsel (3.02, 1.94, 7.40) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.13 -0.32 -0.21
+      0,32 m  Çevre_Elemanları/Car_4 (1)  gorsel (3.02, 1.94, 7.40) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.13 -0.32 -0.21
+      0,32 m  Çevre_Elemanları/Car_4  gorsel (3.02, 1.94, 7.40) carp (2.51, 1.81, 6.87)  yuz(-x,+x,+y,-z,+z) -0.24 -0.27 -0.13 -0.32 -0.21
+
+== AYRINTI
+-- [arac] Çevre_Elemanları/Bus_2  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Bus_2.prefab)
+   konum (37.16, 2.47, 29.61) yaw 57,5 olcek (4.00, 4.00, 4.00) zemin y 0,44; gorsel 5 renderer 904 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (0.00, -2.48, -7.97) max (4.62, 2.48, 7.97) boyut (4.62, 4.96, 15.94)
+                  carp.  min (-0.14, -2.44, -7.97) max (4.63, 2.71, 7.30) boyut (4.77, 5.15, 15.27)  yuz farki -x 0.14 +x 0.01 -y -0.04 +y 0.23 -z 0.00 +z -0.67
+   -x  durma medyan 0.89 [p10 0.24 p90 0.89] hat 118+delik 3+hayalet 0; band isin ikisi 1888 sadece gorsel 45 sadece carp 0; ust isin ikisi 1379 medyan 0.89 sadece gorsel 30 sadece carp 155
+   +x  durma medyan 0.19 [p10 0.01 p90 0.19] hat 118+delik 3+hayalet 0; band isin ikisi 1888 sadece gorsel 45 sadece carp 0; ust isin ikisi 1379 medyan 0.19 sadece gorsel 30 sadece carp 155
+   -z  durma medyan 0.18 [p10 0.00 p90 2.17] hat 48+delik 0+hayalet 0; band isin ikisi 634 sadece gorsel 0 sadece carp 134; ust isin ikisi 485 medyan 0.14 sadece gorsel 0 sadece carp 139
+   +z  durma medyan 0.13 [p10 -0.48 p90 1.34] hat 48+delik 0+hayalet 0; band isin ikisi 648 sadece gorsel 0 sadece carp 120; ust isin ikisi 494 medyan 0.16 sadece gorsel 0 sadece carp 130
+   tepe   fark medyan 0.51 [p10 0.38 p90 1.07] ikisi 3161 sadece gorsel 34 sadece carp 631
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(4.00, 4.00, 4.00) merkez=(-0.03, 0.56, -0.08) boyut=(1.29, 1.19, 3.82) -> (5.15, 4.77, 15.27) m
+   yerel cerceve [Bus_2]: gorsel boyut (4.96, 4.62, 15.94) m, kutu (5.15, 4.77, 15.27) m, fark (0.19, 0.15, -0.66) m, merkez farki (-0.13, -0.06, -0.33) m
+   ! -x yani: carpistirici gorselden 0,89 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 0,19 m ONDE (gorunmez duvar, medyan)
+   ! -z yani: carpistirici gorselden 0,18 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: carpistirici gorselden 0,13 m ONDE (gorunmez duvar, medyan)
+   ! tepe: carpistirici gorsel catidan 0,51 m YUKSEK (medyan)
+-- [arac] Çevre_Elemanları/Bus_1  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Bus_1.prefab)
+   konum (-40.52, 0.32, -16.07) yaw 180,0 olcek (4.00, 4.00, 4.00) zemin y 0,44; gorsel 5 renderer 904 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-2.48, 0.00, -7.97) max (2.48, 4.62, 7.97) boyut (4.96, 4.62, 15.94)
+                  carp.  min (-2.71, -0.14, -7.97) max (2.44, 4.63, 7.30) boyut (5.15, 4.77, 15.27)  yuz farki -x 0.23 +x -0.04 -y 0.14 +y 0.01 -z 0.00 +z -0.67
+   -x  durma medyan 0.51 [p10 0.23 p90 0.51] hat 118+delik 3+hayalet 0; band isin ikisi 1400 sadece gorsel 33 sadece carp 488; ust isin ikisi 1401 medyan 0.70 sadece gorsel 4 sadece carp 133
+   +x  durma medyan 0.25 [p10 -0.04 p90 0.25] hat 118+delik 3+hayalet 0; band isin ikisi 1400 sadece gorsel 33 sadece carp 488; ust isin ikisi 1401 medyan 0.44 sadece gorsel 4 sadece carp 133
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 51+delik 0+hayalet 0; band isin ikisi 622 sadece gorsel 0 sadece carp 194; ust isin ikisi 549 medyan 0.02 sadece gorsel 0 sadece carp 114
+   +z  durma medyan -0.48 [p10 -0.67 p90 0.02] hat 51+delik 0+hayalet 0; band isin ikisi 622 sadece gorsel 0 sadece carp 194; ust isin ikisi 549 medyan 0.42 sadece gorsel 0 sadece carp 114
+   tepe   fark medyan 0.19 [p10 0.19 p90 1.43] ikisi 3765 sadece gorsel 76 sadece carp 264
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(4.00, 4.00, 4.00) merkez=(-0.03, 0.56, -0.08) boyut=(1.29, 1.19, 3.82) -> (5.15, 4.77, 15.27) m
+   yerel cerceve [Bus_1]: gorsel boyut (4.96, 4.62, 15.94) m, kutu (5.15, 4.77, 15.27) m, fark (0.19, 0.15, -0.66) m, merkez farki (-0.13, -0.06, -0.33) m
+   ! -x yani: carpistirici gorselden 0,51 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 0,25 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: gorsel carpistiricidan 0,48 m tasiyor (oyuncu araca/eve giriyor, medyan)
+-- [arac] Çevre_Elemanları/Bus_2 (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Bus_2.prefab)
+   konum (3.30, 0.32, 7.04) yaw 0,0 olcek (4.00, 4.00, 4.00) zemin y 0,26; gorsel 5 renderer 904 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-2.48, 0.00, -7.97) max (2.48, 4.62, 7.97) boyut (4.96, 4.62, 15.94)
+                  carp.  min (-2.71, -0.14, -7.97) max (2.44, 4.63, 7.30) boyut (5.15, 4.77, 15.27)  yuz farki -x 0.23 +x -0.04 -y 0.14 +y 0.01 -z 0.00 +z -0.67
+   -x  durma medyan 0.51 [p10 0.23 p90 0.51] hat 118+delik 3+hayalet 0; band isin ikisi 1287 sadece gorsel 30 sadece carp 601; ust isin ikisi 1518 medyan 0.59 sadece gorsel 7 sadece carp 134
+   +x  durma medyan 0.25 [p10 -0.04 p90 0.25] hat 118+delik 3+hayalet 0; band isin ikisi 1287 sadece gorsel 30 sadece carp 601; ust isin ikisi 1518 medyan 0.34 sadece gorsel 7 sadece carp 134
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 51+delik 0+hayalet 0; band isin ikisi 592 sadece gorsel 0 sadece carp 224; ust isin ikisi 591 medyan 0.03 sadece gorsel 0 sadece carp 123
+   +z  durma medyan -0.48 [p10 -0.67 p90 0.02] hat 51+delik 0+hayalet 0; band isin ikisi 592 sadece gorsel 0 sadece carp 224; ust isin ikisi 591 medyan 0.37 sadece gorsel 0 sadece carp 123
+   tepe   fark medyan 0.19 [p10 0.19 p90 1.43] ikisi 3765 sadece gorsel 76 sadece carp 264
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(4.00, 4.00, 4.00) merkez=(-0.03, 0.56, -0.08) boyut=(1.29, 1.19, 3.82) -> (5.15, 4.77, 15.27) m
+   yerel cerceve [Bus_2 (1)]: gorsel boyut (4.96, 4.62, 15.94) m, kutu (5.15, 4.77, 15.27) m, fark (0.19, 0.15, -0.66) m, merkez farki (-0.13, -0.06, -0.33) m
+   ! -x yani: carpistirici gorselden 0,51 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 0,25 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: gorsel carpistiricidan 0,48 m tasiyor (oyuncu araca/eve giriyor, medyan)
+-- [arac] Çevre_Elemanları/Car_2  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_2.prefab)
+   konum (4.93, 0.32, -38.20) yaw 0,0 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 774 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.44) max (1.51, 1.94, 3.44) boyut (3.02, 1.94, 6.88)
+                  carp.  min (-1.50, -0.07, -3.53) max (1.50, 2.18, 3.68) boyut (3.00, 2.25, 7.22)  yuz farki -x -0.01 +x -0.01 -y 0.07 +y 0.24 -z 0.09 +z 0.24
+   -x  durma medyan 0.16 [p10 0.12 p90 0.17] hat 70+delik 0+hayalet 0; band isin ikisi 711 sadece gorsel 0 sadece carp 409; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.16 [p10 0.12 p90 0.17] hat 70+delik 0+hayalet 0; band isin ikisi 711 sadece gorsel 0 sadece carp 409; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.09 [p10 0.09 p90 0.09] hat 32+delik 0+hayalet 0; band isin ikisi 368 sadece gorsel 0 sadece carp 144; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.40 [p10 0.28 p90 2.67] hat 32+delik 0+hayalet 0; band isin ikisi 368 sadece gorsel 0 sadece carp 144; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.75 [p10 0.24 p90 1.10] ikisi 1980 sadece gorsel 0 sadece carp 260
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.35, 0.03) boyut=(1.00, 0.75, 2.41) -> (3.00, 2.25, 7.22) m
+   yerel cerceve [Car_2]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (3.00, 2.25, 7.22) m, fark (-0.02, 0.31, 0.34) m, merkez farki (0.00, 0.08, 0.08) m
+   ! kutu x ekseni varsayilan (boyut 1, merkez 0): Car_2
+   ! -x yani: carpistirici gorselden 0,16 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 0,16 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: carpistirici gorselden 0,40 m ONDE (gorunmez duvar, medyan)
+   ! tepe: carpistirici gorsel catidan 0,75 m YUKSEK (medyan)
+-- [arac] Çevre_Elemanları/Bus_1 (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Bus_1.prefab)
+   konum (-15.60, 0.32, 7.19) yaw 0,0 olcek (4.00, 4.00, 4.00) zemin y 0,22; gorsel 5 renderer 904 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-2.48, 0.00, -7.97) max (2.48, 4.62, 7.97) boyut (4.96, 4.62, 15.94)
+                  carp.  min (-2.55, -0.14, -8.05) max (2.39, 4.63, 7.68) boyut (4.94, 4.77, 15.73)  yuz farki -x 0.07 +x -0.09 -y 0.14 +y 0.01 -z 0.09 +z -0.29
+   -x  durma medyan 0.35 [p10 0.07 p90 0.35] hat 121+delik 0+hayalet 0; band isin ikisi 1219 sadece gorsel 0 sadece carp 717; ust isin ikisi 1530 medyan 0.44 sadece gorsel 0 sadece carp 164
+   +x  durma medyan 0.20 [p10 -0.09 p90 0.20] hat 121+delik 0+hayalet 0; band isin ikisi 1219 sadece gorsel 0 sadece carp 717; ust isin ikisi 1530 medyan 0.28 sadece gorsel 0 sadece carp 164
+   -z  durma medyan 0.09 [p10 0.09 p90 0.09] hat 51+delik 0+hayalet 0; band isin ikisi 555 sadece gorsel 0 sadece carp 261; ust isin ikisi 600 medyan 0.09 sadece gorsel 0 sadece carp 114
+   +z  durma medyan -0.11 [p10 -0.29 p90 0.39] hat 51+delik 0+hayalet 0; band isin ikisi 555 sadece gorsel 0 sadece carp 261; ust isin ikisi 600 medyan 0.74 sadece gorsel 0 sadece carp 114
+   tepe   fark medyan 0.19 [p10 0.19 p90 1.48] ikisi 3841 sadece gorsel 0 sadece carp 290
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(4.00, 4.00, 4.00) merkez=(-0.02, 0.56, -0.05) boyut=(1.23, 1.19, 3.93) -> (4.94, 4.77, 15.73) m
+   yerel cerceve [Bus_1 (1)]: gorsel boyut (4.96, 4.62, 15.94) m, kutu (4.94, 4.77, 15.73) m, fark (-0.02, 0.15, -0.21) m, merkez farki (-0.08, -0.06, -0.19) m
+   ! -x yani: carpistirici gorselden 0,35 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 0,20 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: gorsel carpistiricidan 0,11 m tasiyor (oyuncu araca/eve giriyor, medyan)
+-- [arac] Çevre_Elemanları/Taxi (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Taxi.prefab)
+   konum (55.02, 0.32, -28.99) yaw 37,4 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 754 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.51) max (1.51, 2.15, 3.51) boyut (3.02, 2.15, 7.02)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.34 -z -0.13 +z -0.02
+   -x  durma medyan -0.07 [p10 -0.12 p90 -0.07] hat 71+delik 1+hayalet 0; band isin ikisi 677 sadece gorsel 34 sadece carp 253; ust isin ikisi 0 medyan NaN sadece gorsel 28 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.12 p90 -0.09] hat 71+delik 1+hayalet 0; band isin ikisi 677 sadece gorsel 34 sadece carp 253; ust isin ikisi 0 medyan NaN sadece gorsel 28 sadece carp 0
+   -z  durma medyan -0.13 [p10 -0.13 p90 -0.13] hat 27+delik 5+hayalet 0; band isin ikisi 329 sadece gorsel 36 sadece carp 95; ust isin ikisi 0 medyan NaN sadece gorsel 36 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.01 p90 0.02] hat 27+delik 5+hayalet 0; band isin ikisi 329 sadece gorsel 36 sadece carp 95; ust isin ikisi 0 medyan NaN sadece gorsel 36 sadece carp 0
+   tepe   fark medyan -0.04 [p10 -0.18 p90 0.08] ikisi 1899 sadece gorsel 167 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Taxi (1)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.81, -3.84) m, merkez farki (-0.01, -0.41, -0.09) m
+   yerel cerceve [Taxi (1)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.54, -4.27) m, merkez farki (0.05, 0.43, -0.31) m
+   yerel cerceve [Taxi (1)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.81, -5.33) m, merkez farki (0.00, -0.41, -2.54) m
+   yerel cerceve [Taxi (1)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.97, -5.12) m, merkez farki (-0.01, -0.49, 2.54) m
+   ! +x yani: gorsel carpistiricidan 0,10 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: gorsel carpistiricidan 0,13 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Taxi (2)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Taxi.prefab)
+   konum (55.02, 0.32, -49.93) yaw 67,5 olcek (3.00, 3.00, 3.00) zemin y 0,44; gorsel 5 renderer 754 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.51) max (1.51, 2.15, 3.51) boyut (3.02, 2.15, 7.02)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.34 -z -0.13 +z -0.02
+   -x  durma medyan -0.07 [p10 -0.12 p90 -0.07] hat 71+delik 1+hayalet 0; band isin ikisi 657 sadece gorsel 62 sadece carp 131; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.12 p90 -0.09] hat 71+delik 1+hayalet 0; band isin ikisi 657 sadece gorsel 62 sadece carp 131; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.13 [p10 -0.13 p90 -0.13] hat 27+delik 5+hayalet 0; band isin ikisi 319 sadece gorsel 66 sadece carp 51; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.01 p90 0.02] hat 27+delik 5+hayalet 0; band isin ikisi 319 sadece gorsel 66 sadece carp 51; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan -0.04 [p10 -0.18 p90 0.08] ikisi 1899 sadece gorsel 167 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Taxi (2)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.81, -3.84) m, merkez farki (-0.01, -0.41, -0.09) m
+   yerel cerceve [Taxi (2)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.54, -4.27) m, merkez farki (0.05, 0.43, -0.31) m
+   yerel cerceve [Taxi (2)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.81, -5.33) m, merkez farki (0.00, -0.41, -2.54) m
+   yerel cerceve [Taxi (2)]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.97, -5.12) m, merkez farki (-0.01, -0.49, 2.54) m
+   ! +x yani: gorsel carpistiricidan 0,10 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: gorsel carpistiricidan 0,13 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Police_car  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Police_car.prefab)
+   konum (76.74, 0.32, -3.83) yaw 0,0 olcek (3.00, 3.00, 3.00) zemin y 0,44; gorsel 5 renderer 754 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.51) max (1.51, 2.15, 3.51) boyut (3.02, 2.15, 7.02)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.34 -z -0.13 +z -0.02
+   -x  durma medyan -0.07 [p10 -0.12 p90 -0.07] hat 71+delik 1+hayalet 0; band isin ikisi 657 sadece gorsel 62 sadece carp 131; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.12 p90 -0.09] hat 71+delik 1+hayalet 0; band isin ikisi 657 sadece gorsel 62 sadece carp 131; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.13 [p10 -0.13 p90 -0.13] hat 27+delik 5+hayalet 0; band isin ikisi 319 sadece gorsel 66 sadece carp 51; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.01 p90 0.02] hat 27+delik 5+hayalet 0; band isin ikisi 319 sadece gorsel 66 sadece carp 51; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan -0.04 [p10 -0.18 p90 0.08] ikisi 1899 sadece gorsel 167 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Police_car]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.81, -3.84) m, merkez farki (-0.01, -0.41, -0.09) m
+   yerel cerceve [Police_car]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.54, -4.27) m, merkez farki (0.05, 0.43, -0.31) m
+   yerel cerceve [Police_car]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.81, -5.33) m, merkez farki (0.00, -0.41, -2.54) m
+   yerel cerceve [Police_car]: gorsel boyut (3.02, 2.15, 7.02) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.97, -5.12) m, merkez farki (-0.01, -0.49, 2.54) m
+   ! +x yani: gorsel carpistiricidan 0,10 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: gorsel carpistiricidan 0,13 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Car_3 (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_3.prefab)
+   konum (35.73, 0.32, -38.68) yaw 353,6 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 786 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.70) max (1.51, 1.94, 3.70) boyut (3.02, 1.94, 7.40)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.13 -z -0.32 +z -0.21
+   -x  durma medyan -0.08 [p10 -0.13 p90 -0.07] hat 72+delik 4+hayalet 0; band isin ikisi 675 sadece gorsel 30 sadece carp 265; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.13 p90 -0.08] hat 72+delik 4+hayalet 0; band isin ikisi 675 sadece gorsel 30 sadece carp 265; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.24 [p10 -0.30 p90 -0.17] hat 27+delik 5+hayalet 0; band isin ikisi 336 sadece gorsel 32 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan -0.07 [p10 -0.18 p90 -0.03] hat 27+delik 5+hayalet 0; band isin ikisi 336 sadece gorsel 32 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.04 [p10 -0.13 p90 0.15] ikisi 1926 sadece gorsel 212 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Car_3 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.60, -4.22) m, merkez farki (-0.01, -0.31, -0.09) m
+   yerel cerceve [Car_3 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.33, -4.66) m, merkez farki (0.05, 0.53, -0.31) m
+   yerel cerceve [Car_3 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.71) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_3 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.76, -5.50) m, merkez farki (-0.01, -0.39, 2.54) m
+   ! -z yani: gorsel carpistiricidan 0,24 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Car_4 (2)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_4.prefab)
+   konum (6.09, 0.32, 51.14) yaw 179,4 olcek (3.00, 3.00, 3.00) zemin y 0,33; gorsel 5 renderer 786 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.70) max (1.51, 1.94, 3.70) boyut (3.02, 1.94, 7.40)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.13 -z -0.32 +z -0.21
+   -x  durma medyan -0.08 [p10 -0.13 p90 -0.07] hat 72+delik 4+hayalet 0; band isin ikisi 678 sadece gorsel 53 sadece carp 161; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.13 p90 -0.08] hat 72+delik 4+hayalet 0; band isin ikisi 678 sadece gorsel 53 sadece carp 161; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.24 [p10 -0.30 p90 -0.17] hat 27+delik 5+hayalet 0; band isin ikisi 327 sadece gorsel 51 sadece carp 45; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan -0.07 [p10 -0.18 p90 -0.03] hat 27+delik 5+hayalet 0; band isin ikisi 327 sadece gorsel 51 sadece carp 45; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.04 [p10 -0.13 p90 0.15] ikisi 1926 sadece gorsel 212 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Car_4 (2)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.60, -4.22) m, merkez farki (-0.01, -0.31, -0.09) m
+   yerel cerceve [Car_4 (2)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.33, -4.66) m, merkez farki (0.05, 0.53, -0.31) m
+   yerel cerceve [Car_4 (2)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.71) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_4 (2)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.76, -5.50) m, merkez farki (-0.01, -0.39, 2.54) m
+   ! -z yani: gorsel carpistiricidan 0,24 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Car_4 (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_4.prefab)
+   konum (37.14, 0.32, 7.06) yaw 322,5 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 786 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.70) max (1.51, 1.94, 3.70) boyut (3.02, 1.94, 7.40)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.13 -z -0.32 +z -0.21
+   -x  durma medyan -0.08 [p10 -0.13 p90 -0.07] hat 72+delik 4+hayalet 0; band isin ikisi 675 sadece gorsel 30 sadece carp 265; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.13 p90 -0.08] hat 72+delik 4+hayalet 0; band isin ikisi 675 sadece gorsel 30 sadece carp 265; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.24 [p10 -0.30 p90 -0.17] hat 27+delik 5+hayalet 0; band isin ikisi 336 sadece gorsel 32 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan -0.07 [p10 -0.18 p90 -0.03] hat 27+delik 5+hayalet 0; band isin ikisi 336 sadece gorsel 32 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.04 [p10 -0.13 p90 0.15] ikisi 1926 sadece gorsel 212 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Car_4 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.60, -4.22) m, merkez farki (-0.01, -0.31, -0.09) m
+   yerel cerceve [Car_4 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.33, -4.66) m, merkez farki (0.05, 0.53, -0.31) m
+   yerel cerceve [Car_4 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.71) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_4 (1)]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.76, -5.50) m, merkez farki (-0.01, -0.39, 2.54) m
+   ! -z yani: gorsel carpistiricidan 0,24 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Car_4  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_4.prefab)
+   konum (-14.36, 0.32, -30.26) yaw 324,6 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 786 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.70) max (1.51, 1.94, 3.70) boyut (3.02, 1.94, 7.40)
+                  carp.  min (-1.27, 0.00, -3.38) max (1.24, 1.81, 3.49) boyut (2.51, 1.81, 6.87)  yuz farki -x -0.24 +x -0.27 -y 0.00 +y -0.13 -z -0.32 +z -0.21
+   -x  durma medyan -0.08 [p10 -0.13 p90 -0.07] hat 72+delik 4+hayalet 0; band isin ikisi 675 sadece gorsel 30 sadece carp 265; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.13 p90 -0.08] hat 72+delik 4+hayalet 0; band isin ikisi 675 sadece gorsel 30 sadece carp 265; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.24 [p10 -0.30 p90 -0.17] hat 27+delik 5+hayalet 0; band isin ikisi 336 sadece gorsel 32 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan -0.07 [p10 -0.18 p90 -0.03] hat 27+delik 5+hayalet 0; band isin ikisi 336 sadece gorsel 32 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.04 [p10 -0.13 p90 0.15] ikisi 1926 sadece gorsel 212 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.03) boyut=(0.84, 0.45, 1.06) -> (2.51, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.10) boyut=(0.78, 0.20, 0.92) -> (2.33, 0.61, 2.75) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Car_4]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.34, 3.18) m, fark (-0.51, -0.60, -4.22) m, merkez farki (-0.01, -0.31, -0.09) m
+   yerel cerceve [Car_4]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.33, 0.61, 2.75) m, fark (-0.69, -1.33, -4.66) m, merkez farki (0.05, 0.53, -0.31) m
+   yerel cerceve [Car_4]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.71) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_4]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.76, -5.50) m, merkez farki (-0.01, -0.39, 2.54) m
+   ! -z yani: gorsel carpistiricidan 0,24 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+   ! +z yani: hatlarin %16'inde oyuncu boyunda carpistirici yok (delik)
+-- [arac] Çevre_Elemanları/Car_3  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_3.prefab)
+   konum (22.40, 0.32, -34.60) yaw 16,3 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 786 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.70) max (1.51, 1.94, 3.70) boyut (3.02, 1.94, 7.40)
+                  carp.  min (-1.50, -0.07, -3.53) max (1.50, 2.18, 3.68) boyut (3.00, 2.25, 7.22)  yuz farki -x -0.01 +x -0.01 -y 0.07 +y 0.24 -z -0.17 +z -0.02
+   -x  durma medyan 0.16 [p10 0.12 p90 0.17] hat 75+delik 1+hayalet 0; band isin ikisi 700 sadece gorsel 5 sadece carp 500; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.16 [p10 0.13 p90 0.18] hat 75+delik 1+hayalet 0; band isin ikisi 700 sadece gorsel 5 sadece carp 500; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.06 [p10 -0.15 p90 0.66] hat 32+delik 0+hayalet 0; band isin ikisi 368 sadece gorsel 0 sadece carp 144; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.14 [p10 0.02 p90 2.41] hat 32+delik 0+hayalet 0; band isin ikisi 368 sadece gorsel 0 sadece carp 144; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.94 [p10 0.24 p90 1.10] ikisi 2114 sadece gorsel 24 sadece carp 286
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.35, 0.03) boyut=(1.00, 0.75, 2.41) -> (3.00, 2.25, 7.22) m
+   yerel cerceve [Car_3]: gorsel boyut (3.02, 1.94, 7.40) m, kutu (3.00, 2.25, 7.22) m, fark (-0.02, 0.31, -0.18) m, merkez farki (0.00, 0.08, 0.08) m
+   ! kutu x ekseni varsayilan (boyut 1, merkez 0): Car_3
+   ! -x yani: carpistirici gorselden 0,16 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 0,16 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: carpistirici gorselden 0,14 m ONDE (gorunmez duvar, medyan)
+   ! tepe: carpistirici gorsel catidan 0,94 m YUKSEK (medyan)
+-- [arac] Çevre_Elemanları/Car_2 (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_2.prefab)
+   konum (56.19, 0.32, -1.87) yaw 342,2 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 774 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.44) max (1.51, 1.94, 3.44) boyut (3.02, 1.94, 6.88)
+                  carp.  min (-1.30, 0.00, -3.38) max (1.35, 1.81, 3.20) boyut (2.65, 1.81, 6.58)  yuz farki -x -0.21 +x -0.16 -y 0.00 +y -0.13 -z -0.06 +z -0.24
+   -x  durma medyan -0.04 [p10 -0.13 p90 -0.04] hat 67+delik 3+hayalet 0; band isin ikisi 690 sadece gorsel 21 sadece carp 234; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.04 [p10 -0.14 p90 0.01] hat 67+delik 3+hayalet 0; band isin ikisi 690 sadece gorsel 21 sadece carp 234; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.06 [p10 -0.06 p90 -0.06] hat 28+delik 4+hayalet 0; band isin ikisi 348 sadece gorsel 20 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan -0.10 [p10 -0.21 p90 -0.06] hat 28+delik 4+hayalet 0; band isin ikisi 348 sadece gorsel 20 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 -0.13 p90 0.21] ikisi 1826 sadece gorsel 154 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.01, 0.22, -0.03) boyut=(0.88, 0.45, 1.06) -> (2.65, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.32) boyut=(0.78, 0.20, 1.21) -> (2.33, 0.61, 3.62) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.80) boyut=(0.84, 0.39, 0.54) -> (2.51, 1.18, 1.61) m
+   yerel cerceve [Car_2 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.65, 1.34, 3.18) m, fark (-0.37, -0.60, -3.70) m, merkez farki (0.02, -0.31, -0.09) m
+   yerel cerceve [Car_2 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.33, 0.61, 3.62) m, fark (-0.69, -1.33, -3.26) m, merkez farki (0.05, 0.53, -0.95) m
+   yerel cerceve [Car_2 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.19) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_2 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.51, 1.18, 1.61) m, fark (-0.51, -0.76, -5.27) m, merkez farki (-0.01, -0.39, 2.39) m
+   ! +z yani: gorsel carpistiricidan 0,10 m tasiyor (oyuncu araca/eve giriyor, medyan)
+-- [arac] Çevre_Elemanları/Car_1  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_1.prefab)
+   konum (-7.30, 0.32, -38.61) yaw 39,9 olcek (3.00, 3.00, 3.00) zemin y 0,20; gorsel 5 renderer 774 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.44) max (1.51, 1.94, 3.44) boyut (3.02, 1.94, 6.88)
+                  carp.  min (-1.30, 0.00, -3.38) max (1.35, 1.81, 3.49) boyut (2.65, 1.81, 6.87)  yuz farki -x -0.21 +x -0.16 -y 0.00 +y -0.13 -z -0.06 +z 0.05
+   -x  durma medyan -0.04 [p10 -0.13 p90 -0.04] hat 69+delik 1+hayalet 0; band isin ikisi 698 sadece gorsel 13 sadece carp 246; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.04 [p10 -0.14 p90 0.01] hat 69+delik 1+hayalet 0; band isin ikisi 698 sadece gorsel 13 sadece carp 246; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.06 [p10 -0.06 p90 -0.06] hat 28+delik 4+hayalet 0; band isin ikisi 348 sadece gorsel 20 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.19 [p10 0.08 p90 0.23] hat 28+delik 4+hayalet 0; band isin ikisi 348 sadece gorsel 20 sadece carp 88; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.01 [p10 -0.13 p90 0.21] ikisi 1867 sadece gorsel 113 sadece carp 13
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.01, 0.22, -0.03) boyut=(0.88, 0.45, 1.06) -> (2.65, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.32) boyut=(0.78, 0.20, 1.21) -> (2.33, 0.61, 3.62) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Car_1]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.65, 1.34, 3.18) m, fark (-0.37, -0.60, -3.70) m, merkez farki (0.02, -0.31, -0.09) m
+   yerel cerceve [Car_1]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.33, 0.61, 3.62) m, fark (-0.69, -1.33, -3.26) m, merkez farki (0.05, 0.53, -0.95) m
+   yerel cerceve [Car_1]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.19) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_1]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.76, -4.98) m, merkez farki (-0.01, -0.39, 2.54) m
+   ! +z yani: carpistirici gorselden 0,19 m ONDE (gorunmez duvar, medyan)
+-- [arac] Çevre_Elemanları/Car_1 (1)  (Simple Vehicle Pack; prefab kaynagi Assets/Simple Vehicle Pack/Prefabs/Car_1.prefab)
+   konum (-6.75, 0.32, 12.59) yaw 24,7 olcek (3.00, 3.00, 3.00) zemin y 0,24; gorsel 5 renderer 774 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-1.51, 0.00, -3.44) max (1.51, 1.94, 3.44) boyut (3.02, 1.94, 6.88)
+                  carp.  min (-1.30, 0.00, -3.38) max (1.35, 1.81, 3.49) boyut (2.65, 1.81, 6.87)  yuz farki -x -0.21 +x -0.16 -y 0.00 +y -0.13 -z -0.06 +z 0.05
+   -x  durma medyan -0.04 [p10 -0.13 p90 -0.04] hat 69+delik 1+hayalet 0; band isin ikisi 695 sadece gorsel 49 sadece carp 198; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.04 [p10 -0.14 p90 0.01] hat 69+delik 1+hayalet 0; band isin ikisi 695 sadece gorsel 49 sadece carp 198; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.06 [p10 -0.06 p90 -0.06] hat 28+delik 4+hayalet 0; band isin ikisi 341 sadece gorsel 41 sadece carp 67; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.19 [p10 0.08 p90 0.23] hat 28+delik 4+hayalet 0; band isin ikisi 341 sadece gorsel 41 sadece carp 67; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.01 [p10 -0.13 p90 0.21] ikisi 1867 sadece gorsel 113 sadece carp 13
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.01, 0.22, -0.03) boyut=(0.88, 0.45, 1.06) -> (2.65, 1.34, 3.18) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.02, 0.50, -0.32) boyut=(0.78, 0.20, 1.21) -> (2.33, 0.61, 3.62) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.22, -0.85) boyut=(0.83, 0.45, 0.56) -> (2.49, 1.34, 1.69) m
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(3.00, 3.00, 3.00) merkez=(0.00, 0.19, 0.85) boyut=(0.84, 0.39, 0.63) -> (2.51, 1.18, 1.90) m
+   yerel cerceve [Car_1 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.65, 1.34, 3.18) m, fark (-0.37, -0.60, -3.70) m, merkez farki (0.02, -0.31, -0.09) m
+   yerel cerceve [Car_1 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.33, 0.61, 3.62) m, fark (-0.69, -1.33, -3.26) m, merkez farki (0.05, 0.53, -0.95) m
+   yerel cerceve [Car_1 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.49, 1.34, 1.69) m, fark (-0.53, -0.60, -5.19) m, merkez farki (0.00, -0.31, -2.54) m
+   yerel cerceve [Car_1 (1)]: gorsel boyut (3.02, 1.94, 6.88) m, kutu (2.51, 1.18, 1.90) m, fark (-0.51, -0.76, -4.98) m, merkez farki (-0.01, -0.39, 2.54) m
+   ! +z yani: carpistirici gorselden 0,19 m ONDE (gorunmez duvar, medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (42.93, 0.20, 4.64) yaw 114,6 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (30.63, 0.20, 5.36) yaw 118,7 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (-15.27, 0.20, -22.73) yaw 322,0 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (25.46, 0.20, 11.74) yaw 273,8 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (-3.00, 0.17, -59.00) yaw 100,0 olcek (1.00, 1.00, 1.00) zemin y 0,17; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (51.11, 0.20, 2.77) yaw 51,1 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (54.79, 0.20, 10.08) yaw 151,4 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (22.58, 0.44, 6.61) yaw 95,5 olcek (1.00, 1.00, 1.00) zemin y 0,44; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (32.64, 0.20, -9.59) yaw 20,9 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (13.68, 0.20, -38.92) yaw 220,2 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 366 sadece gorsel 0 sadece carp 129; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [arac] Sehir_Dolgu/Esyalar/covered_car  (Poly Haven covered_car (Esya); ad covered_car + mesh covered_car*)
+   konum (-8.76, 0.23, 16.68) yaw 214,2 olcek (1.00, 1.00, 1.00) zemin y 0,24; gorsel 5 renderer 12590 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)
+                  carp.  min (-0.89, 0.00, -2.19) max (0.89, 1.41, 2.19) boyut (1.79, 1.41, 4.38)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.04 [p10 0.02 p90 0.10] hat 45+delik 0+hayalet 0; band isin ikisi 365 sadece gorsel 0 sadece carp 130; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.05 [p10 0.04 p90 0.11] hat 45+delik 0+hayalet 0; band isin ikisi 365 sadece gorsel 0 sadece carp 130; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.05 [p10 0.01 p90 0.24] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.01 [p10 0.00 p90 0.15] hat 19+delik 0+hayalet 0; band isin ikisi 171 sadece gorsel 0 sadece carp 38; ust isin ikisi 0 medyan NaN sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.35 [p10 0.02 p90 0.60] ikisi 782 sadece gorsel 0 sadece carp 73
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.71, 0.00) boyut=(1.79, 1.41, 4.38) -> (1.79, 1.41, 4.38) m
+   yerel cerceve [covered_car]: gorsel boyut (1.79, 1.41, 4.38) m, kutu (1.79, 1.41, 4.38) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+   ! tepe: carpistirici gorsel catidan 0,35 m YUKSEK (medyan)
+-- [ev] Çevre_Elemanları/House_1  (Houses_Pack; prefab kaynagi Assets/Houses_Pack/Models/House_1.FBX)
+   konum (73.91, 0.00, -65.25) yaw 0,0 olcek (0.09, 0.10, 0.08) zemin y 0,33; gorsel 3 renderer 12676 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-13.70, -0.04, -14.90) max (15.04, 21.83, 11.27) boyut (28.74, 21.88, 26.17)
+                  carp.  min (-13.29, -5.00, -14.81) max (13.27, 5.00, 10.93) boyut (26.56, 10.00, 25.74)  yuz farki -x -0.41 +x -1.77 -y 4.96 +y -16.83 -z -0.09 +z -0.33
+   -x  durma medyan 2.33 [p10 0.28 p90 2.34] hat 67+delik 0+hayalet 0; band isin ikisi 464 sadece gorsel 0 sadece carp 5; ust isin ikisi 199 medyan 2.34 sadece gorsel 789 sadece carp 2
+   +x  durma medyan -0.46 [p10 -1.40 p90 13.55] hat 67+delik 0+hayalet 0; band isin ikisi 464 sadece gorsel 0 sadece carp 5; ust isin ikisi 199 medyan -0.42 sadece gorsel 789 sadece carp 2
+   -z  durma medyan 5.36 [p10 0.17 p90 5.44] hat 69+delik 4+hayalet 0; band isin ikisi 483 sadece gorsel 28 sadece carp 0; ust isin ikisi 207 medyan 5.37 sadece gorsel 850 sadece carp 0
+   +z  durma medyan 2.41 [p10 0.24 p90 2.70] hat 69+delik 4+hayalet 0; band isin ikisi 483 sadece gorsel 28 sadece carp 0; ust isin ikisi 207 medyan 2.54 sadece gorsel 850 sadece carp 0
+   tepe   fark medyan -9.16 [p10 -13.70 p90 -6.89] ikisi 3727 sadece gorsel 119 sadece carp 896
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(0.09, 0.10, 0.08) merkez=(-0.10, 0.00, -24.80) boyut=(304.70, 100.00, 329.00) -> (26.56, 10.00, 25.74) m
+   yerel cerceve [House_1]: gorsel boyut (28.74, 21.88, 26.17) m, kutu (26.56, 10.00, 25.74) m, fark (-2.18, -11.88, -0.42) m, merkez farki (-0.68, -10.90, -0.12) m
+   ! -x yani: carpistirici gorselden 2,33 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: gorsel carpistiricidan 0,46 m tasiyor (oyuncu araca/eve giriyor, medyan)
+   ! -z yani: carpistirici gorselden 5,36 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: carpistirici gorselden 2,41 m ONDE (gorunmez duvar, medyan)
+   ! tepe: carpistirici gorsel catidan -9,16 m ALCAK (ust kisim mermi gecirir) (medyan)
+-- [ev] Çevre_Elemanları/House_4  (Houses_Pack; prefab kaynagi Assets/Houses_Pack/Models/House_4.FBX)
+   konum (30.92, 0.00, -71.89) yaw 0,0 olcek (0.09, 0.10, 0.08) zemin y 0,33; gorsel 3 renderer 9162 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-17.16, -0.02, -8.05) max (18.38, 22.38, 7.99) boyut (35.53, 22.40, 16.04)
+                  carp.  min (-17.55, 0.28, -8.81) max (18.32, 10.28, 6.84) boyut (35.86, 10.00, 15.65)  yuz farki -x 0.39 +x -0.06 -y -0.30 +y -12.10 -z 0.76 +z -1.14
+   -x  durma medyan 1.28 [p10 0.63 p90 1.93] hat 39+delik 1+hayalet 0; band isin ikisi 273 sadece gorsel 7 sadece carp 0; ust isin ikisi 312 medyan 1.33 sadece gorsel 436 sadece carp 0
+   +x  durma medyan 1.25 [p10 0.28 p90 28.54] hat 39+delik 1+hayalet 0; band isin ikisi 273 sadece gorsel 7 sadece carp 0; ust isin ikisi 312 medyan 1.25 sadece gorsel 436 sadece carp 0
+   -z  durma medyan 3.56 [p10 0.95 p90 4.46] hat 83+delik 0+hayalet 7; band isin ikisi 581 sadece gorsel 0 sadece carp 49; ust isin ikisi 712 medyan 3.60 sadece gorsel 1009 sadece carp 8
+   +z  durma medyan 0.29 [p10 0.29 p90 0.37] hat 83+delik 0+hayalet 7; band isin ikisi 581 sadece gorsel 0 sadece carp 49; ust isin ikisi 712 medyan 0.36 sadece gorsel 1009 sadece carp 8
+   tepe   fark medyan -10.78 [p10 -11.21 p90 -8.84] ikisi 2570 sadece gorsel 56 sadece carp 589
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(0.09, 0.10, 0.08) merkez=(4.40, 52.77, -12.57) boyut=(411.41, 100.00, 200.00) -> (35.86, 10.00, 15.65) m
+   yerel cerceve [House_4]: gorsel boyut (35.53, 22.40, 16.04) m, kutu (35.86, 10.00, 15.65) m, fark (0.33, -12.40, -0.39) m, merkez farki (-0.23, -5.90, -0.95) m
+   ! -x yani: carpistirici gorselden 1,28 m ONDE (gorunmez duvar, medyan)
+   ! +x yani: carpistirici gorselden 1,25 m ONDE (gorunmez duvar, medyan)
+   ! -z yani: carpistirici gorselden 3,56 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: carpistirici gorselden 0,29 m ONDE (gorunmez duvar, medyan)
+   ! tepe: carpistirici gorsel catidan -10,78 m ALCAK (ust kisim mermi gecirir) (medyan)
+-- [ev] Çevre_Elemanları/House_3  (Houses_Pack; prefab kaynagi Assets/Houses_Pack/Models/House_3.FBX)
+   konum (-17.31, 0.00, -71.14) yaw 0,0 olcek (0.09, 0.10, 0.08) zemin y 0,27; gorsel 3 renderer 8061 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-21.47, 0.01, -8.16) max (19.82, 14.24, 8.31) boyut (41.29, 14.22, 16.47)
+                  carp.  min (-20.49, -5.00, -9.16) max (19.53, 5.00, 7.83) boyut (40.02, 10.00, 16.98)  yuz farki -x -0.99 +x -0.29 -y 5.01 +y -9.24 -z 0.99 +z -0.48
+   -x  durma medyan 0.13 [p10 0.13 p90 4.04] hat 42+delik 0+hayalet 0; band isin ikisi 289 sadece gorsel 0 sadece carp 5; ust isin ikisi 123 medyan 0.33 sadece gorsel 360 sadece carp 3
+   +x  durma medyan 0.09 [p10 0.08 p90 25.78] hat 42+delik 0+hayalet 0; band isin ikisi 289 sadece gorsel 0 sadece carp 5; ust isin ikisi 123 medyan 0.27 sadece gorsel 360 sadece carp 3
+   -z  durma medyan 4.15 [p10 0.99 p90 4.15] hat 104+delik 1+hayalet 0; band isin ikisi 724 sadece gorsel 2 sadece carp 4; ust isin ikisi 309 medyan 4.15 sadece gorsel 922 sadece carp 3
+   +z  durma medyan 0.55 [p10 0.55 p90 4.04] hat 104+delik 1+hayalet 0; band isin ikisi 724 sadece gorsel 2 sadece carp 4; ust isin ikisi 309 medyan 0.75 sadece gorsel 922 sadece carp 3
+   tepe   fark medyan -8.67 [p10 -9.08 p90 -7.34] ikisi 2815 sadece gorsel 11 sadece carp 545
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(0.09, 0.10, 0.08) merkez=(-5.47, 0.00, -8.52) boyut=(459.06, 100.00, 217.04) -> (40.02, 10.00, 16.98) m
+   yerel cerceve [House_3]: gorsel boyut (41.29, 14.22, 16.47) m, kutu (40.02, 10.00, 16.98) m, fark (-1.27, -4.22, 0.51) m, merkez farki (0.35, -7.12, -0.74) m
+   ! -z yani: carpistirici gorselden 4,15 m ONDE (gorunmez duvar, medyan)
+   ! +z yani: carpistirici gorselden 0,55 m ONDE (gorunmez duvar, medyan)
+   ! tepe: carpistirici gorsel catidan -8,67 m ALCAK (ust kisim mermi gecirir) (medyan)
+-- [ev] Sehir_Dolgu/Binalar/S_Kuzey_3  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 109 renderer 71853 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-4.00, 0.00, 73.28) max (20.00, 16.08, 78.70) boyut (24.00, 16.08, 5.42)
+                  carp.  min (-4.00, 0.00, 74.70) max (20.00, 16.08, 78.70) boyut (24.00, 16.08, 4.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -1.42 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan -0.02 [p10 -0.06 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 868 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 868 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 558 sadece gorsel 124 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 7.88, 0.04) boyut=(24.00, 15.75, 0.08) -> (24.00, 15.75, 0.08) m
+   BoxCollider     ~/S_Kuzey_3_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(24.00, 15.78, 3.40) -> (24.00, 15.78, 3.40) m
+   BoxCollider     ~/S_Kuzey_3_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.63, 0.60) -> (0.30, 15.63, 0.60) m
+   BoxCollider     ~/S_Kuzey_3_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.63, 0.60) -> (0.30, 15.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 16.08, 5.42) m, kutu (24.00, 15.75, 0.08) m, fark (0.00, -0.33, -5.34) m, merkez farki (0.00, 0.16, -1.25) m
+   yerel cerceve [S_Kuzey_3_Kutle]: gorsel boyut (24.00, 16.08, 5.42) m, kutu (24.00, 15.78, 3.40) m, fark (0.00, -0.30, -2.02) m, merkez farki (0.00, -0.15, 1.01) m
+   yerel cerceve [S_Kuzey_3_Kapak_0]: gorsel boyut (24.00, 16.08, 5.42) m, kutu (0.30, 15.63, 0.60) m, fark (-23.70, -0.45, -4.82) m, merkez farki (11.85, -0.22, -0.97) m
+   yerel cerceve [S_Kuzey_3_Kapak_1]: gorsel boyut (24.00, 16.08, 5.42) m, kutu (0.30, 15.63, 0.60) m, fark (-23.70, -0.45, -4.82) m, merkez farki (-11.85, -0.22, -0.97) m
+-- [ev] Sehir_Dolgu/Binalar/S_Bati_3  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 113 renderer 73723 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-57.40, 0.00, -14.00) max (-51.98, 16.08, 10.00) boyut (5.42, 16.08, 24.00)
+                  carp.  min (-57.40, 0.00, -14.00) max (-53.40, 16.08, 10.00) boyut (4.00, 16.08, 24.00)  yuz farki -x 0.00 +x -1.42 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 868 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.02 [p10 -0.03 p90 0.14] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 868 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 558 sadece gorsel 127 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 7.88, 0.04) boyut=(24.00, 15.75, 0.08) -> (24.00, 15.75, 0.08) m
+   BoxCollider     ~/S_Bati_3_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 15.78, 24.00) -> (3.40, 15.78, 24.00) m
+   BoxCollider     ~/S_Bati_3_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.63, 0.30) -> (0.60, 15.63, 0.30) m
+   BoxCollider     ~/S_Bati_3_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.63, 0.30) -> (0.60, 15.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 16.08, 5.42) m, kutu (24.00, 15.75, 0.08) m, fark (0.00, -0.33, -5.34) m, merkez farki (0.00, 0.16, -1.25) m
+   yerel cerceve [S_Bati_3_Kutle]: gorsel boyut (5.42, 16.08, 24.00) m, kutu (3.40, 15.78, 24.00) m, fark (-2.02, -0.30, 0.00) m, merkez farki (-1.01, -0.15, 0.00) m
+   yerel cerceve [S_Bati_3_Kapak_0]: gorsel boyut (5.42, 16.08, 24.00) m, kutu (0.60, 15.63, 0.30) m, fark (-4.82, -0.45, -23.70) m, merkez farki (0.97, -0.22, 11.85) m
+   yerel cerceve [S_Bati_3_Kapak_1]: gorsel boyut (5.42, 16.08, 24.00) m, kutu (0.60, 15.63, 0.30) m, fark (-4.82, -0.45, -23.70) m, merkez farki (0.97, -0.22, -11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_D1_Bati  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 102 renderer 76374 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (61.58, 0.00, 23.00) max (66.00, 16.08, 44.00) boyut (4.42, 16.08, 21.00)
+                  carp.  min (63.00, 0.00, 23.00) max (66.00, 16.08, 44.00) boyut (3.00, 16.08, 21.00)  yuz farki -x -1.42 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 54+delik 0+hayalet 0; band isin ikisi 378 sadece gorsel 0 sadece carp 0; ust isin ikisi 756 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 52+delik 0+hayalet 2; band isin ikisi 364 sadece gorsel 0 sadece carp 14; ust isin ikisi 730 medyan 0.00 sadece gorsel 0 sadece carp 26
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 126 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 126 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 366 sadece gorsel 143 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-10.50, 7.88, 0.04) boyut=(21.00, 15.75, 0.08) -> (21.00, 15.75, 0.08) m
+   BoxCollider     ~/S_D1_Bati_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 15.78, 20.00) -> (2.40, 15.78, 20.00) m
+   BoxCollider     ~/S_D1_Bati_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.63, 0.30) -> (0.60, 15.63, 0.30) m
+   BoxCollider     ~/S_D1_Bati_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.63, 0.30) -> (0.60, 15.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (21.00, 16.08, 4.42) m, kutu (21.00, 15.75, 0.08) m, fark (0.00, -0.33, -4.34) m, merkez farki (0.00, 0.16, -0.75) m
+   yerel cerceve [S_D1_Bati_Kutle]: gorsel boyut (4.42, 16.08, 21.00) m, kutu (2.40, 15.78, 20.00) m, fark (-2.02, -0.30, -1.00) m, merkez farki (1.01, -0.15, -0.50) m
+   yerel cerceve [S_D1_Bati_Kapak_0]: gorsel boyut (4.42, 16.08, 21.00) m, kutu (0.60, 15.63, 0.30) m, fark (-3.82, -0.45, -20.70) m, merkez farki (-0.47, -0.22, -10.35) m
+   yerel cerceve [S_D1_Bati_Kapak_1]: gorsel boyut (4.42, 16.08, 21.00) m, kutu (0.60, 15.63, 0.30) m, fark (-3.82, -0.45, -20.70) m, merkez farki (-0.47, -0.22, 9.35) m
+   ! tepe: noktalarin %28'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_Bati_6  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,17; gorsel 85 renderer 62449 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-56.40, 0.00, 56.00) max (-51.98, 15.92, 74.70) boyut (4.42, 15.92, 18.70)
+                  carp.  min (-56.40, 0.00, 56.00) max (-53.40, 15.92, 74.70) boyut (3.00, 15.92, 18.70)  yuz farki -x 0.00 +x -1.42 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 48+delik 0+hayalet 0; band isin ikisi 336 sadece gorsel 0 sadece carp 0; ust isin ikisi 672 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 48+delik 0+hayalet 0; band isin ikisi 336 sadece gorsel 0 sadece carp 0; ust isin ikisi 672 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 126 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 126 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 336 sadece gorsel 132 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-9.35, 7.88, 0.04) boyut=(18.70, 15.75, 0.08) -> (18.70, 15.75, 0.08) m
+   BoxCollider     ~/S_Bati_6_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 15.62, 18.70) -> (2.40, 15.62, 18.70) m
+   BoxCollider     ~/S_Bati_6_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.47, 0.30) -> (0.60, 15.47, 0.30) m
+   BoxCollider     ~/S_Bati_6_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.47, 0.30) -> (0.60, 15.47, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (18.70, 15.92, 4.42) m, kutu (18.70, 15.75, 0.08) m, fark (0.00, -0.17, -4.34) m, merkez farki (0.00, 0.09, -0.75) m
+   yerel cerceve [S_Bati_6_Kutle]: gorsel boyut (4.42, 15.92, 18.70) m, kutu (2.40, 15.62, 18.70) m, fark (-2.02, -0.30, 0.00) m, merkez farki (-1.01, -0.15, 0.00) m
+   yerel cerceve [S_Bati_6_Kapak_0]: gorsel boyut (4.42, 15.92, 18.70) m, kutu (0.60, 15.47, 0.30) m, fark (-3.82, -0.45, -18.40) m, merkez farki (0.47, -0.22, 9.20) m
+   yerel cerceve [S_Bati_6_Kapak_1]: gorsel boyut (4.42, 15.92, 18.70) m, kutu (0.60, 15.47, 0.30) m, fark (-3.82, -0.45, -18.40) m, merkez farki (0.47, -0.22, -9.20) m
+   ! tepe: noktalarin %28'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_B1_Dogu  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 126 renderer 79189 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-31.00, 0.00, 17.00) max (-26.58, 16.19, 45.00) boyut (4.42, 16.19, 28.00)
+                  carp.  min (-31.00, 0.00, 17.00) max (-28.00, 16.19, 45.00) boyut (3.00, 16.19, 28.00)  yuz farki -x 0.00 +x -1.42 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 72+delik 0+hayalet 0; band isin ikisi 504 sadece gorsel 0 sadece carp 0; ust isin ikisi 1008 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.04 [p10 -0.08 p90 0.00] hat 72+delik 0+hayalet 0; band isin ikisi 504 sadece gorsel 0 sadece carp 0; ust isin ikisi 1008 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 126 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 126 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 504 sadece gorsel 178 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-14.00, 7.88, 0.04) boyut=(28.00, 15.75, 0.08) -> (28.00, 15.75, 0.08) m
+   BoxCollider     ~/S_B1_Dogu_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 15.89, 28.00) -> (2.40, 15.89, 28.00) m
+   BoxCollider     ~/S_B1_Dogu_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.74, 0.30) -> (0.60, 15.74, 0.30) m
+   BoxCollider     ~/S_B1_Dogu_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.74, 0.30) -> (0.60, 15.74, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (28.00, 16.19, 4.42) m, kutu (28.00, 15.75, 0.08) m, fark (0.00, -0.44, -4.34) m, merkez farki (0.00, 0.22, -0.75) m
+   yerel cerceve [S_B1_Dogu_Kutle]: gorsel boyut (4.42, 16.19, 28.00) m, kutu (2.40, 15.89, 28.00) m, fark (-2.02, -0.30, 0.00) m, merkez farki (-1.01, -0.15, 0.00) m
+   yerel cerceve [S_B1_Dogu_Kapak_0]: gorsel boyut (4.42, 16.19, 28.00) m, kutu (0.60, 15.74, 0.30) m, fark (-3.82, -0.45, -27.70) m, merkez farki (0.47, -0.22, 13.85) m
+   yerel cerceve [S_B1_Dogu_Kapak_1]: gorsel boyut (4.42, 16.19, 28.00) m, kutu (0.60, 15.74, 0.30) m, fark (-3.82, -0.45, -27.70) m, merkez farki (0.47, -0.22, -13.85) m
+   ! tepe: noktalarin %26'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_Dogu_3  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 114 renderer 83904 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (84.88, 0.00, -6.00) max (90.30, 16.08, 18.00) boyut (5.42, 16.08, 24.00)
+                  carp.  min (86.30, 0.00, -6.00) max (90.30, 16.08, 18.00) boyut (4.00, 16.08, 24.00)  yuz farki -x -1.42 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.02 [p10 -0.06 p90 0.14] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 868 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 868 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 558 sadece gorsel 135 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 7.88, 0.04) boyut=(24.00, 15.75, 0.08) -> (24.00, 15.75, 0.08) m
+   BoxCollider     ~/S_Dogu_3_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 15.78, 24.00) -> (3.40, 15.78, 24.00) m
+   BoxCollider     ~/S_Dogu_3_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.63, 0.30) -> (0.60, 15.63, 0.30) m
+   BoxCollider     ~/S_Dogu_3_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 15.63, 0.30) -> (0.60, 15.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 16.08, 5.42) m, kutu (24.00, 15.75, 0.08) m, fark (0.00, -0.33, -5.34) m, merkez farki (0.00, 0.16, -1.25) m
+   yerel cerceve [S_Dogu_3_Kutle]: gorsel boyut (5.42, 16.08, 24.00) m, kutu (3.40, 15.78, 24.00) m, fark (-2.02, -0.30, 0.00) m, merkez farki (1.01, -0.15, 0.00) m
+   yerel cerceve [S_Dogu_3_Kapak_0]: gorsel boyut (5.42, 16.08, 24.00) m, kutu (0.60, 15.63, 0.30) m, fark (-4.82, -0.45, -23.70) m, merkez farki (-0.97, -0.23, -11.85) m
+   yerel cerceve [S_Dogu_3_Kapak_1]: gorsel boyut (5.42, 16.08, 24.00) m, kutu (0.60, 15.63, 0.30) m, fark (-4.82, -0.45, -23.70) m, merkez farki (-0.97, -0.23, 11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_Kuzey_1  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 98 renderer 43227 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-52.00, 0.00, 74.37) max (-28.00, 16.08, 78.70) boyut (24.00, 16.08, 4.33)
+                  carp.  min (-52.00, 0.00, 74.70) max (-28.00, 16.08, 78.70) boyut (24.00, 16.08, 4.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.33 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 854 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 854 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 549 sadece gorsel 98 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 7.88, 0.04) boyut=(24.00, 15.75, 0.08) -> (24.00, 15.75, 0.08) m
+   BoxCollider     ~/S_Kuzey_1_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(24.00, 15.78, 3.40) -> (24.00, 15.78, 3.40) m
+   BoxCollider     ~/S_Kuzey_1_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.63, 0.60) -> (0.30, 15.63, 0.60) m
+   BoxCollider     ~/S_Kuzey_1_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.63, 0.60) -> (0.30, 15.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 16.08, 4.33) m, kutu (24.00, 15.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.79) m
+   yerel cerceve [S_Kuzey_1_Kutle]: gorsel boyut (24.00, 16.08, 4.33) m, kutu (24.00, 15.78, 3.40) m, fark (0.00, -0.30, -0.93) m, merkez farki (0.00, -0.15, 0.47) m
+   yerel cerceve [S_Kuzey_1_Kapak_0]: gorsel boyut (24.00, 16.08, 4.33) m, kutu (0.30, 15.63, 0.60) m, fark (-23.70, -0.45, -3.73) m, merkez farki (11.85, -0.22, -1.51) m
+   yerel cerceve [S_Kuzey_1_Kapak_1]: gorsel boyut (24.00, 16.08, 4.33) m, kutu (0.30, 15.63, 0.60) m, fark (-23.70, -0.45, -3.73) m, merkez farki (-11.85, -0.22, -1.51) m
+-- [ev] Sehir_Dolgu/Binalar/S_Kuzey_4  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 86 renderer 36682 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (20.00, 0.00, 74.37) max (44.00, 13.08, 78.70) boyut (24.00, 13.08, 4.33)
+                  carp.  min (20.00, 0.00, 74.70) max (44.00, 13.08, 78.70) boyut (24.00, 13.08, 4.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.33 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 549 sadece gorsel 103 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.38, 0.04) boyut=(24.00, 12.75, 0.08) -> (24.00, 12.75, 0.08) m
+   BoxCollider     ~/S_Kuzey_4_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(24.00, 12.78, 3.40) -> (24.00, 12.78, 3.40) m
+   BoxCollider     ~/S_Kuzey_4_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   BoxCollider     ~/S_Kuzey_4_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (24.00, 12.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.79) m
+   yerel cerceve [S_Kuzey_4_Kutle]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (24.00, 12.78, 3.40) m, fark (0.00, -0.30, -0.93) m, merkez farki (0.00, -0.15, 0.47) m
+   yerel cerceve [S_Kuzey_4_Kapak_0]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (0.30, 12.63, 0.60) m, fark (-23.70, -0.45, -3.73) m, merkez farki (11.85, -0.22, -1.51) m
+   yerel cerceve [S_Kuzey_4_Kapak_1]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (0.30, 12.63, 0.60) m, fark (-23.70, -0.45, -3.73) m, merkez farki (-11.85, -0.22, -1.51) m
+-- [ev] Sehir_Dolgu/Binalar/S_Kuzey_6  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 90 renderer 49240 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (65.00, 0.00, 74.37) max (86.00, 16.08, 78.70) boyut (21.00, 16.08, 4.33)
+                  carp.  min (65.00, 0.00, 74.70) max (86.00, 16.08, 78.70) boyut (21.00, 16.08, 4.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.33 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 154 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan -0.02 [p10 -0.06 p90 0.00] hat 54+delik 0+hayalet 0; band isin ikisi 378 sadece gorsel 0 sadece carp 0; ust isin ikisi 756 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 54+delik 0+hayalet 0; band isin ikisi 378 sadece gorsel 0 sadece carp 0; ust isin ikisi 756 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 486 sadece gorsel 92 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-10.50, 7.88, 0.04) boyut=(21.00, 15.75, 0.08) -> (21.00, 15.75, 0.08) m
+   BoxCollider     ~/S_Kuzey_6_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(21.00, 15.78, 3.40) -> (21.00, 15.78, 3.40) m
+   BoxCollider     ~/S_Kuzey_6_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.63, 0.60) -> (0.30, 15.63, 0.60) m
+   BoxCollider     ~/S_Kuzey_6_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.63, 0.60) -> (0.30, 15.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (21.00, 16.08, 4.33) m, kutu (21.00, 15.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.79) m
+   yerel cerceve [S_Kuzey_6_Kutle]: gorsel boyut (21.00, 16.08, 4.33) m, kutu (21.00, 15.78, 3.40) m, fark (0.00, -0.30, -0.93) m, merkez farki (0.00, -0.15, 0.47) m
+   yerel cerceve [S_Kuzey_6_Kapak_0]: gorsel boyut (21.00, 16.08, 4.33) m, kutu (0.30, 15.63, 0.60) m, fark (-20.70, -0.45, -3.73) m, merkez farki (10.35, -0.22, -1.51) m
+   yerel cerceve [S_Kuzey_6_Kapak_1]: gorsel boyut (21.00, 16.08, 4.33) m, kutu (0.30, 15.63, 0.60) m, fark (-20.70, -0.45, -3.73) m, merkez farki (-10.35, -0.22, -1.51) m
+-- [ev] Sehir_Dolgu/Binalar/S_Dogu_1  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 86 renderer 36682 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (85.97, 0.00, -54.00) max (90.30, 13.08, -30.00) boyut (4.33, 13.08, 24.00)
+                  carp.  min (86.30, 0.00, -54.00) max (90.30, 13.08, -30.00) boyut (4.00, 13.08, 24.00)  yuz farki -x -0.33 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 549 sadece gorsel 103 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.38, 0.04) boyut=(24.00, 12.75, 0.08) -> (24.00, 12.75, 0.08) m
+   BoxCollider     ~/S_Dogu_1_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 12.78, 24.00) -> (3.40, 12.78, 24.00) m
+   BoxCollider     ~/S_Dogu_1_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_Dogu_1_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (24.00, 12.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.80) m
+   yerel cerceve [S_Dogu_1_Kutle]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (3.40, 12.78, 24.00) m, fark (-0.93, -0.30, 0.00) m, merkez farki (0.47, -0.15, 0.00) m
+   yerel cerceve [S_Dogu_1_Kapak_0]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -23.70) m, merkez farki (-1.51, -0.22, -11.85) m
+   yerel cerceve [S_Dogu_1_Kapak_1]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -23.70) m, merkez farki (-1.51, -0.22, 11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_Dogu_5  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 86 renderer 34660 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (85.97, 0.00, 42.00) max (90.30, 13.08, 66.00) boyut (4.33, 13.08, 24.00)
+                  carp.  min (86.30, 0.00, 42.00) max (90.30, 13.08, 66.00) boyut (4.00, 13.08, 24.00)  yuz farki -x -0.33 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.02 [p10 -0.03 p90 0.15] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 549 sadece gorsel 97 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.38, 0.04) boyut=(24.00, 12.75, 0.08) -> (24.00, 12.75, 0.08) m
+   BoxCollider     ~/S_Dogu_5_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 12.78, 24.00) -> (3.40, 12.78, 24.00) m
+   BoxCollider     ~/S_Dogu_5_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_Dogu_5_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (24.00, 12.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.80) m
+   yerel cerceve [S_Dogu_5_Kutle]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (3.40, 12.78, 24.00) m, fark (-0.93, -0.30, 0.00) m, merkez farki (0.47, -0.15, 0.00) m
+   yerel cerceve [S_Dogu_5_Kapak_0]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -23.70) m, merkez farki (-1.51, -0.22, -11.85) m
+   yerel cerceve [S_Dogu_5_Kapak_1]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -23.70) m, merkez farki (-1.51, -0.22, 11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_Bati_1  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 87 renderer 38249 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-57.40, 0.00, -62.00) max (-53.07, 13.08, -38.00) boyut (4.33, 13.08, 24.00)
+                  carp.  min (-57.40, 0.00, -62.00) max (-53.40, 13.08, -38.00) boyut (4.00, 13.08, 24.00)  yuz farki -x 0.00 +x -0.33 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 558 sadece gorsel 107 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.38, 0.04) boyut=(24.00, 12.75, 0.08) -> (24.00, 12.75, 0.08) m
+   BoxCollider     ~/S_Bati_1_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 12.78, 24.00) -> (3.40, 12.78, 24.00) m
+   BoxCollider     ~/S_Bati_1_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_Bati_1_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 13.08, 4.33) m, kutu (24.00, 12.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.80) m
+   yerel cerceve [S_Bati_1_Kutle]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (3.40, 12.78, 24.00) m, fark (-0.93, -0.30, 0.00) m, merkez farki (-0.46, -0.15, 0.00) m
+   yerel cerceve [S_Bati_1_Kapak_0]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -23.70) m, merkez farki (1.51, -0.22, 11.85) m
+   yerel cerceve [S_Bati_1_Kapak_1]: gorsel boyut (4.33, 13.08, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -23.70) m, merkez farki (1.51, -0.22, -11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_Bati_5  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 77 renderer 30696 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-57.40, 0.00, 34.00) max (-53.07, 13.08, 56.00) boyut (4.33, 13.08, 22.00)
+                  carp.  min (-57.40, 0.00, 34.00) max (-53.40, 13.08, 56.00) boyut (4.00, 13.08, 22.00)  yuz farki -x 0.00 +x -0.33 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 56+delik 0+hayalet 0; band isin ikisi 392 sadece gorsel 0 sadece carp 0; ust isin ikisi 616 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 56+delik 0+hayalet 0; band isin ikisi 392 sadece gorsel 0 sadece carp 0; ust isin ikisi 616 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 0+hayalet 0; band isin ikisi 77 sadece gorsel 0 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 504 sadece gorsel 86 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-11.00, 6.38, 0.04) boyut=(22.00, 12.75, 0.08) -> (22.00, 12.75, 0.08) m
+   BoxCollider     ~/S_Bati_5_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 12.78, 22.00) -> (3.40, 12.78, 22.00) m
+   BoxCollider     ~/S_Bati_5_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_Bati_5_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (22.00, 13.08, 4.33) m, kutu (22.00, 12.75, 0.08) m, fark (0.00, -0.33, -4.25) m, merkez farki (0.00, 0.16, -1.80) m
+   yerel cerceve [S_Bati_5_Kutle]: gorsel boyut (4.33, 13.08, 22.00) m, kutu (3.40, 12.78, 22.00) m, fark (-0.93, -0.30, 0.00) m, merkez farki (-0.47, -0.15, 0.00) m
+   yerel cerceve [S_Bati_5_Kapak_0]: gorsel boyut (4.33, 13.08, 22.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -21.70) m, merkez farki (1.51, -0.22, 10.85) m
+   yerel cerceve [S_Bati_5_Kapak_1]: gorsel boyut (4.33, 13.08, 22.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.73, -0.45, -21.70) m, merkez farki (1.51, -0.22, -10.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_BatiCukur_Bati  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,27; gorsel 54 renderer 25354 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-56.40, 0.00, -80.00) max (-53.07, 10.02, -62.00) boyut (3.33, 10.02, 18.00)
+                  carp.  min (-56.40, 0.00, -80.00) max (-53.40, 10.02, -62.00) boyut (3.00, 10.02, 18.00)  yuz farki -x 0.00 +x -0.33 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 45+delik 0+hayalet 1; band isin ikisi 315 sadece gorsel 0 sadece carp 7; ust isin ikisi 361 medyan 0.00 sadece gorsel 0 sadece carp 7
+   +x  durma medyan -0.02 [p10 -0.06 p90 0.14] hat 46+delik 0+hayalet 0; band isin ikisi 322 sadece gorsel 0 sadece carp 0; ust isin ikisi 368 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 72 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 72 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 317 sadece gorsel 91 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-9.00, 4.88, 0.04) boyut=(18.00, 9.75, 0.08) -> (18.00, 9.75, 0.08) m
+   BoxCollider     ~/S_BatiCukur_Bati_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 9.72, 17.50) -> (2.40, 9.72, 17.50) m
+   BoxCollider     ~/S_BatiCukur_Bati_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 9.57, 0.30) -> (0.60, 9.57, 0.30) m
+   BoxCollider     ~/S_BatiCukur_Bati_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 9.57, 0.30) -> (0.60, 9.57, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (18.00, 10.02, 3.33) m, kutu (18.00, 9.75, 0.08) m, fark (0.00, -0.27, -3.25) m, merkez farki (0.00, 0.14, -1.29) m
+   yerel cerceve [S_BatiCukur_Bati_Kutle]: gorsel boyut (3.33, 10.02, 18.00) m, kutu (2.40, 9.72, 17.50) m, fark (-0.93, -0.30, -0.50) m, merkez farki (-0.47, -0.15, 0.25) m
+   yerel cerceve [S_BatiCukur_Bati_Kapak_0]: gorsel boyut (3.33, 10.02, 18.00) m, kutu (0.60, 9.57, 0.30) m, fark (-2.73, -0.45, -17.70) m, merkez farki (1.01, -0.22, 8.85) m
+   yerel cerceve [S_BatiCukur_Bati_Kapak_1]: gorsel boyut (3.33, 10.02, 18.00) m, kutu (0.60, 9.57, 0.30) m, fark (-2.73, -0.45, -17.70) m, merkez farki (1.01, -0.22, -8.35) m
+   ! tepe: noktalarin %22'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_OrtaCimen_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 1,04; gorsel 30 renderer 13736 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (3.20, 0.00, -82.60) max (13.40, 10.02, -79.27) boyut (10.20, 10.02, 3.33)
+                  carp.  min (3.20, 0.00, -82.60) max (13.40, 10.02, -79.60) boyut (10.20, 10.02, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z -0.33
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 63 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 63 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 27+delik 0+hayalet 0; band isin ikisi 189 sadece gorsel 0 sadece carp 0; ust isin ikisi 189 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 -0.16 p90 0.00] hat 27+delik 0+hayalet 0; band isin ikisi 189 sadece gorsel 0 sadece carp 0; ust isin ikisi 189 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 193 sadece gorsel 48 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-5.10, 4.88, 0.04) boyut=(10.20, 9.75, 0.08) -> (10.20, 9.75, 0.08) m
+   BoxCollider     ~/S_OrtaCimen_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(10.20, 9.72, 2.40) -> (10.20, 9.72, 2.40) m
+   BoxCollider     ~/S_OrtaCimen_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.57, 0.60) -> (0.30, 9.57, 0.60) m
+   BoxCollider     ~/S_OrtaCimen_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.57, 0.60) -> (0.30, 9.57, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (10.20, 10.02, 3.33) m, kutu (10.20, 9.75, 0.08) m, fark (0.00, -0.27, -3.25) m, merkez farki (0.00, 0.14, -1.29) m
+   yerel cerceve [S_OrtaCimen_Guney_Kutle]: gorsel boyut (10.20, 10.02, 3.33) m, kutu (10.20, 9.72, 2.40) m, fark (0.00, -0.30, -0.93) m, merkez farki (0.00, -0.15, -0.47) m
+   yerel cerceve [S_OrtaCimen_Guney_Kapak_0]: gorsel boyut (10.20, 10.02, 3.33) m, kutu (0.30, 9.57, 0.60) m, fark (-9.90, -0.45, -2.73) m, merkez farki (-4.95, -0.22, 1.01) m
+   yerel cerceve [S_OrtaCimen_Guney_Kapak_1]: gorsel boyut (10.20, 10.02, 3.33) m, kutu (0.30, 9.57, 0.60) m, fark (-9.90, -0.45, -2.73) m, merkez farki (4.95, -0.22, 1.01) m
+-- [ev] Sehir_Dolgu/Binalar/S_KO_Bati  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 77 renderer 33937 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (24.67, 0.00, 37.00) max (28.00, 13.19, 58.60) boyut (3.33, 13.19, 21.60)
+                  carp.  min (25.00, 0.00, 37.00) max (28.00, 13.19, 58.60) boyut (3.00, 13.19, 21.60)  yuz farki -x -0.33 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.04 [p10 -0.08 p90 0.00] hat 55+delik 0+hayalet 0; band isin ikisi 385 sadece gorsel 0 sadece carp 0; ust isin ikisi 605 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 55+delik 0+hayalet 0; band isin ikisi 385 sadece gorsel 0 sadece carp 0; ust isin ikisi 605 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 385 sadece gorsel 108 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-10.80, 6.38, 0.04) boyut=(21.60, 12.75, 0.08) -> (21.60, 12.75, 0.08) m
+   BoxCollider     ~/S_KO_Bati_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 12.89, 21.60) -> (2.40, 12.89, 21.60) m
+   BoxCollider     ~/S_KO_Bati_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.74, 0.30) -> (0.60, 12.74, 0.30) m
+   BoxCollider     ~/S_KO_Bati_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.74, 0.30) -> (0.60, 12.74, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (21.60, 13.19, 3.33) m, kutu (21.60, 12.75, 0.08) m, fark (0.00, -0.44, -3.25) m, merkez farki (0.00, 0.22, -1.29) m
+   yerel cerceve [S_KO_Bati_Kutle]: gorsel boyut (3.33, 13.19, 21.60) m, kutu (2.40, 12.89, 21.60) m, fark (-0.93, -0.30, 0.00) m, merkez farki (0.47, -0.15, 0.00) m
+   yerel cerceve [S_KO_Bati_Kapak_0]: gorsel boyut (3.33, 13.19, 21.60) m, kutu (0.60, 12.74, 0.30) m, fark (-2.73, -0.45, -21.30) m, merkez farki (-1.02, -0.22, -10.65) m
+   yerel cerceve [S_KO_Bati_Kapak_1]: gorsel boyut (3.33, 13.19, 21.60) m, kutu (0.60, 12.74, 0.30) m, fark (-2.73, -0.45, -21.30) m, merkez farki (-1.01, -0.22, 10.65) m
+   ! tepe: noktalarin %22'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_KO_Kuzey  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 125 renderer 65921 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (25.00, 0.00, 55.60) max (61.00, 13.19, 58.93) boyut (36.00, 13.19, 3.33)
+                  carp.  min (25.00, 0.00, 55.60) max (61.00, 13.19, 58.60) boyut (36.00, 13.19, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z -0.33
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 90+delik 0+hayalet 1; band isin ikisi 630 sadece gorsel 0 sadece carp 7; ust isin ikisi 991 medyan 0.00 sadece gorsel 0 sadece carp 10
+   +z  durma medyan -0.04 [p10 -0.08 p90 -0.01] hat 91+delik 0+hayalet 0; band isin ikisi 637 sadece gorsel 0 sadece carp 0; ust isin ikisi 1001 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 562 sadece gorsel 161 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-18.00, 6.38, 0.04) boyut=(36.00, 12.75, 0.08) -> (36.00, 12.75, 0.08) m
+   BoxCollider     ~/S_KO_Kuzey_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(35.00, 12.89, 2.40) -> (35.00, 12.89, 2.40) m
+   BoxCollider     ~/S_KO_Kuzey_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.74, 0.60) -> (0.30, 12.74, 0.60) m
+   BoxCollider     ~/S_KO_Kuzey_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.74, 0.60) -> (0.30, 12.74, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (36.00, 13.19, 3.33) m, kutu (36.00, 12.75, 0.08) m, fark (0.00, -0.44, -3.25) m, merkez farki (0.00, 0.22, -1.30) m
+   yerel cerceve [S_KO_Kuzey_Kutle]: gorsel boyut (36.00, 13.19, 3.33) m, kutu (35.00, 12.89, 2.40) m, fark (-1.00, -0.30, -0.93) m, merkez farki (-0.50, -0.15, -0.46) m
+   yerel cerceve [S_KO_Kuzey_Kapak_0]: gorsel boyut (36.00, 13.19, 3.33) m, kutu (0.30, 12.74, 0.60) m, fark (-35.70, -0.45, -2.73) m, merkez farki (-17.85, -0.22, 1.02) m
+   yerel cerceve [S_KO_Kuzey_Kapak_1]: gorsel boyut (36.00, 13.19, 3.33) m, kutu (0.30, 12.74, 0.60) m, fark (-35.70, -0.45, -2.73) m, merkez farki (16.85, -0.22, 1.02) m
+   ! tepe: noktalarin %22'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_KO_Dogu  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 74 renderer 28973 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (57.00, 0.00, 37.00) max (60.33, 13.08, 58.60) boyut (3.33, 13.08, 21.60)
+                  carp.  min (57.00, 0.00, 37.00) max (60.00, 13.08, 58.60) boyut (3.00, 13.08, 21.60)  yuz farki -x 0.00 +x -0.33 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 55+delik 0+hayalet 0; band isin ikisi 385 sadece gorsel 0 sadece carp 0; ust isin ikisi 605 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 55+delik 0+hayalet 0; band isin ikisi 385 sadece gorsel 0 sadece carp 0; ust isin ikisi 605 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 385 sadece gorsel 108 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-10.80, 6.38, 0.04) boyut=(21.60, 12.75, 0.08) -> (21.60, 12.75, 0.08) m
+   BoxCollider     ~/S_KO_Dogu_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 12.78, 21.60) -> (2.40, 12.78, 21.60) m
+   BoxCollider     ~/S_KO_Dogu_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_KO_Dogu_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (21.60, 13.08, 3.33) m, kutu (21.60, 12.75, 0.08) m, fark (0.00, -0.33, -3.25) m, merkez farki (0.00, 0.16, -1.30) m
+   yerel cerceve [S_KO_Dogu_Kutle]: gorsel boyut (3.33, 13.08, 21.60) m, kutu (2.40, 12.78, 21.60) m, fark (-0.93, -0.30, 0.00) m, merkez farki (-0.47, -0.15, 0.00) m
+   yerel cerceve [S_KO_Dogu_Kapak_0]: gorsel boyut (3.33, 13.08, 21.60) m, kutu (0.60, 12.63, 0.30) m, fark (-2.73, -0.45, -21.30) m, merkez farki (1.01, -0.22, 10.65) m
+   yerel cerceve [S_KO_Dogu_Kapak_1]: gorsel boyut (3.33, 13.08, 21.60) m, kutu (0.60, 12.63, 0.30) m, fark (-2.73, -0.45, -21.30) m, merkez farki (1.01, -0.22, -10.65) m
+   ! tepe: noktalarin %22'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_KD_Bati  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 56 renderer 23600 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (62.67, 0.00, 59.00) max (66.00, 13.08, 74.70) boyut (3.33, 13.08, 15.70)
+                  carp.  min (63.00, 0.00, 59.00) max (66.00, 13.08, 74.70) boyut (3.00, 13.08, 15.70)  yuz farki -x -0.33 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 41+delik 0+hayalet 0; band isin ikisi 287 sadece gorsel 0 sadece carp 0; ust isin ikisi 451 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 41+delik 0+hayalet 0; band isin ikisi 287 sadece gorsel 0 sadece carp 0; ust isin ikisi 451 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 287 sadece gorsel 80 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-7.85, 6.38, 0.04) boyut=(15.70, 12.75, 0.08) -> (15.70, 12.75, 0.08) m
+   BoxCollider     ~/S_KD_Bati_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(2.40, 12.78, 15.70) -> (2.40, 12.78, 15.70) m
+   BoxCollider     ~/S_KD_Bati_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_KD_Bati_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (15.70, 13.08, 3.33) m, kutu (15.70, 12.75, 0.08) m, fark (0.00, -0.33, -3.25) m, merkez farki (0.00, 0.16, -1.29) m
+   yerel cerceve [S_KD_Bati_Kutle]: gorsel boyut (3.33, 13.08, 15.70) m, kutu (2.40, 12.78, 15.70) m, fark (-0.93, -0.30, 0.00) m, merkez farki (0.47, -0.15, 0.00) m
+   yerel cerceve [S_KD_Bati_Kapak_0]: gorsel boyut (3.33, 13.08, 15.70) m, kutu (0.60, 12.63, 0.30) m, fark (-2.73, -0.45, -15.40) m, merkez farki (-1.01, -0.22, -7.70) m
+   yerel cerceve [S_KD_Bati_Kapak_1]: gorsel boyut (3.33, 13.08, 15.70) m, kutu (0.60, 12.63, 0.30) m, fark (-2.73, -0.45, -15.40) m, merkez farki (-1.01, -0.22, 7.70) m
+   ! tepe: noktalarin %22'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_B1_Kuzey  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 83 renderer 41092 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-53.00, 0.00, 42.00) max (-28.00, 13.08, 45.33) boyut (25.00, 13.08, 3.33)
+                  carp.  min (-53.00, 0.00, 42.00) max (-28.00, 13.08, 45.00) boyut (25.00, 13.08, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z -0.33
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 9+delik 0+hayalet 0; band isin ikisi 63 sadece gorsel 0 sadece carp 0; ust isin ikisi 99 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 64+delik 0+hayalet 0; band isin ikisi 448 sadece gorsel 0 sadece carp 0; ust isin ikisi 704 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan -0.02 [p10 -0.06 p90 0.15] hat 64+delik 0+hayalet 0; band isin ikisi 448 sadece gorsel 0 sadece carp 0; ust isin ikisi 704 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 448 sadece gorsel 124 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.50, 6.38, 0.04) boyut=(25.00, 12.75, 0.08) -> (25.00, 12.75, 0.08) m
+   BoxCollider     ~/S_B1_Kuzey_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(25.00, 12.78, 2.40) -> (25.00, 12.78, 2.40) m
+   BoxCollider     ~/S_B1_Kuzey_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   BoxCollider     ~/S_B1_Kuzey_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (25.00, 13.08, 3.33) m, kutu (25.00, 12.75, 0.08) m, fark (0.00, -0.33, -3.25) m, merkez farki (0.00, 0.16, -1.30) m
+   yerel cerceve [S_B1_Kuzey_Kutle]: gorsel boyut (25.00, 13.08, 3.33) m, kutu (25.00, 12.78, 2.40) m, fark (0.00, -0.30, -0.93) m, merkez farki (0.00, -0.15, -0.46) m
+   yerel cerceve [S_B1_Kuzey_Kapak_0]: gorsel boyut (25.00, 13.08, 3.33) m, kutu (0.30, 12.63, 0.60) m, fark (-24.70, -0.45, -2.73) m, merkez farki (-12.35, -0.22, 1.02) m
+   yerel cerceve [S_B1_Kuzey_Kapak_1]: gorsel boyut (25.00, 13.08, 3.33) m, kutu (0.30, 12.63, 0.60) m, fark (-24.70, -0.45, -2.73) m, merkez farki (12.35, -0.22, 1.02) m
+   ! tepe: noktalarin %22'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_Kuzey_5  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 63 renderer 19949 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (44.00, 0.00, 74.57) max (65.00, 9.78, 78.70) boyut (21.00, 9.78, 4.13)
+                  carp.  min (44.00, 0.00, 74.70) max (65.00, 9.78, 78.70) boyut (21.00, 9.78, 4.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.30 [p10 -0.10 p90 0.30] hat 54+delik 0+hayalet 0; band isin ikisi 378 sadece gorsel 0 sadece carp 0; ust isin ikisi 432 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 54+delik 0+hayalet 0; band isin ikisi 378 sadece gorsel 0 sadece carp 0; ust isin ikisi 432 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 540 sadece gorsel 91 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-10.50, 4.66, 0.04) boyut=(21.00, 9.32, 0.08) -> (21.00, 9.32, 0.08) m
+   BoxCollider     ~/S_Kuzey_5_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(21.00, 9.78, 3.40) -> (21.00, 9.78, 3.40) m
+   BoxCollider     ~/S_Kuzey_5_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.63, 0.60) -> (0.30, 9.63, 0.60) m
+   BoxCollider     ~/S_Kuzey_5_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.63, 0.60) -> (0.30, 9.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (21.00, 9.78, 4.13) m, kutu (21.00, 9.32, 0.08) m, fark (0.00, -0.46, -4.05) m, merkez farki (0.00, 0.10, -1.90) m
+   yerel cerceve [S_Kuzey_5_Kutle]: gorsel boyut (21.00, 9.78, 4.13) m, kutu (21.00, 9.78, 3.40) m, fark (0.00, 0.00, -0.73) m, merkez farki (0.00, 0.00, 0.37) m
+   yerel cerceve [S_Kuzey_5_Kapak_0]: gorsel boyut (21.00, 9.78, 4.13) m, kutu (0.30, 9.63, 0.60) m, fark (-20.70, -0.15, -3.53) m, merkez farki (10.35, -0.08, -1.62) m
+   yerel cerceve [S_Kuzey_5_Kapak_1]: gorsel boyut (21.00, 9.78, 4.13) m, kutu (0.30, 9.63, 0.60) m, fark (-20.70, -0.15, -3.53) m, merkez farki (-10.35, -0.08, -1.62) m
+   ! -z yani: carpistirici gorselden 0,30 m ONDE (gorunmez duvar, medyan)
+-- [ev] Sehir_Dolgu/Binalar/S_DoguCukur_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,27; gorsel 39 renderer 11535 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (49.80, 0.00, -82.60) max (61.80, 9.72, -79.47) boyut (12.00, 9.72, 3.13)
+                  carp.  min (49.80, 0.00, -82.60) max (61.80, 9.72, -79.60) boyut (12.00, 9.72, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z -0.13
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 64 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 64 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 28+delik 0+hayalet 4; band isin ikisi 196 sadece gorsel 0 sadece carp 28; ust isin ikisi 228 medyan 0.00 sadece gorsel 0 sadece carp 28
+   +z  durma medyan 0.30 [p10 -0.10 p90 0.30] hat 32+delik 0+hayalet 0; band isin ikisi 224 sadece gorsel 0 sadece carp 0; ust isin ikisi 256 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 197 sadece gorsel 50 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-6.00, 4.66, 0.04) boyut=(12.00, 9.32, 0.08) -> (12.00, 9.32, 0.08) m
+   BoxCollider     ~/S_DoguCukur_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(10.60, 9.72, 2.40) -> (10.60, 9.72, 2.40) m
+   BoxCollider     ~/S_DoguCukur_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.57, 0.60) -> (0.30, 9.57, 0.60) m
+   BoxCollider     ~/S_DoguCukur_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.57, 0.60) -> (0.30, 9.57, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (12.00, 9.72, 3.13) m, kutu (12.00, 9.32, 0.08) m, fark (0.00, -0.40, -3.05) m, merkez farki (0.00, 0.07, -1.39) m
+   yerel cerceve [S_DoguCukur_Guney_Kutle]: gorsel boyut (12.00, 9.72, 3.13) m, kutu (10.60, 9.72, 2.40) m, fark (-1.40, 0.00, -0.73) m, merkez farki (-0.70, 0.00, -0.36) m
+   yerel cerceve [S_DoguCukur_Guney_Kapak_0]: gorsel boyut (12.00, 9.72, 3.13) m, kutu (0.30, 9.57, 0.60) m, fark (-11.70, -0.15, -2.53) m, merkez farki (-5.85, -0.07, 1.11) m
+   yerel cerceve [S_DoguCukur_Guney_Kapak_1]: gorsel boyut (12.00, 9.72, 3.13) m, kutu (0.30, 9.57, 0.60) m, fark (-11.70, -0.15, -2.53) m, merkez farki (4.45, -0.07, 1.11) m
+   ! +z yani: carpistirici gorselden 0,30 m ONDE (gorunmez duvar, medyan)
+   ! tepe: noktalarin %20'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_Dogu_4  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 89 renderer 28571 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (86.17, 0.00, 18.00) max (90.30, 12.78, 42.00) boyut (4.13, 12.78, 24.00)
+                  carp.  min (86.30, 0.00, 18.00) max (90.30, 12.78, 42.00) boyut (4.00, 12.78, 24.00)  yuz farki -x -0.13 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.30 [p10 -0.10 p90 0.30] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 620 sadece gorsel 100 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.16, 0.04) boyut=(24.00, 12.32, 0.08) -> (24.00, 12.32, 0.08) m
+   BoxCollider     ~/S_Dogu_4_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 12.78, 24.00) -> (3.40, 12.78, 24.00) m
+   BoxCollider     ~/S_Dogu_4_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_Dogu_4_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 12.78, 4.13) m, kutu (24.00, 12.32, 0.08) m, fark (0.00, -0.46, -4.05) m, merkez farki (0.00, 0.10, -1.90) m
+   yerel cerceve [S_Dogu_4_Kutle]: gorsel boyut (4.13, 12.78, 24.00) m, kutu (3.40, 12.78, 24.00) m, fark (-0.73, 0.00, 0.00) m, merkez farki (0.37, 0.00, 0.00) m
+   yerel cerceve [S_Dogu_4_Kapak_0]: gorsel boyut (4.13, 12.78, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (-1.62, -0.08, -11.85) m
+   yerel cerceve [S_Dogu_4_Kapak_1]: gorsel boyut (4.13, 12.78, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (-1.61, -0.08, 11.85) m
+   ! -x yani: carpistirici gorselden 0,30 m ONDE (gorunmez duvar, medyan)
+-- [ev] Sehir_Dolgu/Binalar/S_D1_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,44; gorsel 104 renderer 34393 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (62.00, 0.00, 22.87) max (86.00, 15.89, 26.00) boyut (24.00, 15.89, 3.13)
+                  carp.  min (62.00, 0.00, 23.00) max (86.00, 15.89, 26.00) boyut (24.00, 15.89, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 112 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 112 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.30 [p10 -0.10 p90 0.30] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 854 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 59+delik 0+hayalet 2; band isin ikisi 413 sadece gorsel 0 sadece carp 14; ust isin ikisi 828 medyan 0.00 sadece gorsel 0 sadece carp 26
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 414 sadece gorsel 94 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 7.66, 0.04) boyut=(24.00, 15.32, 0.08) -> (24.00, 15.32, 0.08) m
+   BoxCollider     ~/S_D1_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(23.00, 15.89, 2.40) -> (23.00, 15.89, 2.40) m
+   BoxCollider     ~/S_D1_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.74, 0.60) -> (0.30, 15.74, 0.60) m
+   BoxCollider     ~/S_D1_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 15.74, 0.60) -> (0.30, 15.74, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 15.89, 3.13) m, kutu (24.00, 15.32, 0.08) m, fark (0.00, -0.57, -3.05) m, merkez farki (0.00, 0.15, -1.40) m
+   yerel cerceve [S_D1_Guney_Kutle]: gorsel boyut (24.00, 15.89, 3.13) m, kutu (23.00, 15.89, 2.40) m, fark (-1.00, 0.00, -0.73) m, merkez farki (0.50, 0.00, 0.36) m
+   yerel cerceve [S_D1_Guney_Kapak_0]: gorsel boyut (24.00, 15.89, 3.13) m, kutu (0.30, 15.74, 0.60) m, fark (-23.70, -0.15, -2.53) m, merkez farki (11.85, -0.07, -1.12) m
+   yerel cerceve [S_D1_Guney_Kapak_1]: gorsel boyut (24.00, 15.89, 3.13) m, kutu (0.30, 15.74, 0.60) m, fark (-23.70, -0.15, -2.53) m, merkez farki (-10.85, -0.07, -1.12) m
+   ! -z yani: carpistirici gorselden 0,30 m ONDE (gorunmez duvar, medyan)
+-- [ev] Sehir_Dolgu/Binalar/S_Market_Bati  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 57 renderer 13618 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-29.48, 0.00, 36.00) max (-28.15, 6.78, 60.00) boyut (1.33, 6.78, 24.00)
+                  carp.  min (-29.35, 0.00, 36.00) max (-28.15, 6.78, 60.00) boyut (1.20, 6.78, 24.00)  yuz farki -x -0.13 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.30 [p10 -0.10 p90 0.30] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 305 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 305 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 30 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 30 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 124 sadece gorsel 96 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 3.16, 0.04) boyut=(24.00, 6.32, 0.08) -> (24.00, 6.32, 0.08) m
+   BoxCollider     ~/S_Market_Bati_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 6.78, 23.80) -> (0.60, 6.78, 23.80) m
+   BoxCollider     ~/S_Market_Bati_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 6.63, 0.30) -> (0.60, 6.63, 0.30) m
+   BoxCollider     ~/S_Market_Bati_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 6.63, 0.30) -> (0.60, 6.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 6.78, 1.33) m, kutu (24.00, 6.32, 0.08) m, fark (0.00, -0.46, -1.25) m, merkez farki (0.00, 0.10, -0.50) m
+   yerel cerceve [S_Market_Bati_Kutle]: gorsel boyut (1.33, 6.78, 24.00) m, kutu (0.60, 6.78, 23.80) m, fark (-0.73, 0.00, -0.20) m, merkez farki (0.37, 0.00, -0.10) m
+   yerel cerceve [S_Market_Bati_Kapak_0]: gorsel boyut (1.33, 6.78, 24.00) m, kutu (0.60, 6.63, 0.30) m, fark (-0.73, -0.15, -23.70) m, merkez farki (-0.21, -0.07, -11.85) m
+   yerel cerceve [S_Market_Bati_Kapak_1]: gorsel boyut (1.33, 6.78, 24.00) m, kutu (0.60, 6.63, 0.30) m, fark (-0.73, -0.15, -23.70) m, merkez farki (-0.21, -0.07, 11.65) m
+   ! -x yani: carpistirici gorselden 0,30 m ONDE (gorunmez duvar, medyan)
+   ! tepe: noktalarin %44'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_B1_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,44; gorsel 92 renderer 30443 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-53.00, 0.00, 16.87) max (-28.00, 12.89, 20.00) boyut (25.00, 12.89, 3.13)
+                  carp.  min (-53.00, 0.00, 17.00) max (-28.00, 12.89, 20.00) boyut (25.00, 12.89, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.30 [p10 -0.10 p90 0.30] hat 64+delik 0+hayalet 0; band isin ikisi 448 sadece gorsel 0 sadece carp 0; ust isin ikisi 704 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 64+delik 0+hayalet 0; band isin ikisi 448 sadece gorsel 0 sadece carp 0; ust isin ikisi 704 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 448 sadece gorsel 98 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.50, 6.16, 0.04) boyut=(25.00, 12.32, 0.08) -> (25.00, 12.32, 0.08) m
+   BoxCollider     ~/S_B1_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(25.00, 12.89, 2.40) -> (25.00, 12.89, 2.40) m
+   BoxCollider     ~/S_B1_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.74, 0.60) -> (0.30, 12.74, 0.60) m
+   BoxCollider     ~/S_B1_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.74, 0.60) -> (0.30, 12.74, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (25.00, 12.89, 3.13) m, kutu (25.00, 12.32, 0.08) m, fark (0.00, -0.57, -3.05) m, merkez farki (0.00, 0.15, -1.40) m
+   yerel cerceve [S_B1_Guney_Kutle]: gorsel boyut (25.00, 12.89, 3.13) m, kutu (25.00, 12.89, 2.40) m, fark (0.00, 0.00, -0.73) m, merkez farki (0.00, 0.00, 0.36) m
+   yerel cerceve [S_B1_Guney_Kapak_0]: gorsel boyut (25.00, 12.89, 3.13) m, kutu (0.30, 12.74, 0.60) m, fark (-24.70, -0.15, -2.53) m, merkez farki (12.35, -0.08, -1.12) m
+   yerel cerceve [S_B1_Guney_Kapak_1]: gorsel boyut (25.00, 12.89, 3.13) m, kutu (0.30, 12.74, 0.60) m, fark (-24.70, -0.15, -2.53) m, merkez farki (-12.35, -0.08, -1.12) m
+   ! -z yani: carpistirici gorselden 0,30 m ONDE (gorunmez duvar, medyan)
+-- [ev] Sehir_Dolgu/Binalar/S_Bati_4  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 83 renderer 55599 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-57.40, 0.00, 10.00) max (-53.27, 12.78, 34.00) boyut (4.13, 12.78, 24.00)
+                  carp.  min (-57.40, 0.00, 10.00) max (-53.40, 12.78, 34.00) boyut (4.00, 12.78, 24.00)  yuz farki -x 0.00 +x -0.13 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.26 [p10 -0.10 p90 0.30] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 620 sadece gorsel 100 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.16, 0.04) boyut=(24.00, 12.32, 0.08) -> (24.00, 12.32, 0.08) m
+   BoxCollider     ~/S_Bati_4_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 12.78, 24.00) -> (3.40, 12.78, 24.00) m
+   BoxCollider     ~/S_Bati_4_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   BoxCollider     ~/S_Bati_4_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 12.63, 0.30) -> (0.60, 12.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 12.78, 4.13) m, kutu (24.00, 12.32, 0.08) m, fark (0.00, -0.46, -4.05) m, merkez farki (0.00, 0.10, -1.89) m
+   yerel cerceve [S_Bati_4_Kutle]: gorsel boyut (4.13, 12.78, 24.00) m, kutu (3.40, 12.78, 24.00) m, fark (-0.73, 0.00, 0.00) m, merkez farki (-0.36, 0.00, 0.00) m
+   yerel cerceve [S_Bati_4_Kapak_0]: gorsel boyut (4.13, 12.78, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (1.61, -0.08, 11.85) m
+   yerel cerceve [S_Bati_4_Kapak_1]: gorsel boyut (4.13, 12.78, 24.00) m, kutu (0.60, 12.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (1.61, -0.08, -11.85) m
+   ! +x yani: carpistirici gorselden 0,26 m ONDE (gorunmez duvar, medyan)
+-- [ev] Sehir_Dolgu/Binalar/S_Kuzey_2  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 95 renderer 24533 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-28.00, 0.00, 74.57) max (-4.00, 12.78, 78.70) boyut (24.00, 12.78, 4.13)
+                  carp.  min (-28.00, 0.00, 74.70) max (-4.00, 12.78, 78.70) boyut (24.00, 12.78, 4.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 121 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan -0.10 [p10 -0.10 p90 0.30] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 682 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 620 sadece gorsel 81 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.16, 0.04) boyut=(24.00, 12.32, 0.08) -> (24.00, 12.32, 0.08) m
+   BoxCollider     ~/S_Kuzey_2_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(24.00, 12.78, 3.40) -> (24.00, 12.78, 3.40) m
+   BoxCollider     ~/S_Kuzey_2_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   BoxCollider     ~/S_Kuzey_2_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 12.78, 4.13) m, kutu (24.00, 12.32, 0.08) m, fark (0.00, -0.46, -4.05) m, merkez farki (0.00, 0.10, -1.90) m
+   yerel cerceve [S_Kuzey_2_Kutle]: gorsel boyut (24.00, 12.78, 4.13) m, kutu (24.00, 12.78, 3.40) m, fark (0.00, 0.00, -0.73) m, merkez farki (0.00, 0.00, 0.37) m
+   yerel cerceve [S_Kuzey_2_Kapak_0]: gorsel boyut (24.00, 12.78, 4.13) m, kutu (0.30, 12.63, 0.60) m, fark (-23.70, -0.15, -3.53) m, merkez farki (11.85, -0.08, -1.62) m
+   yerel cerceve [S_Kuzey_2_Kapak_1]: gorsel boyut (24.00, 12.78, 4.13) m, kutu (0.30, 12.63, 0.60) m, fark (-23.70, -0.15, -3.53) m, merkez farki (-11.85, -0.08, -1.62) m
+-- [ev] Sehir_Dolgu/Binalar/S_Dogu_2  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,20; gorsel 81 renderer 23789 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (86.17, 0.00, -30.00) max (90.30, 9.78, -6.00) boyut (4.13, 9.78, 24.00)
+                  carp.  min (86.30, 0.00, -30.00) max (90.30, 9.78, -6.00) boyut (4.00, 9.78, 24.00)  yuz farki -x -0.13 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan -0.03 [p10 -0.10 p90 0.31] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 496 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 496 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 1 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 2 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 1 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 2 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 620 sadece gorsel 91 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 4.66, 0.04) boyut=(24.00, 9.32, 0.08) -> (24.00, 9.32, 0.08) m
+   BoxCollider     ~/S_Dogu_2_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 9.78, 24.00) -> (3.40, 9.78, 24.00) m
+   BoxCollider     ~/S_Dogu_2_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 9.63, 0.30) -> (0.60, 9.63, 0.30) m
+   BoxCollider     ~/S_Dogu_2_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 9.63, 0.30) -> (0.60, 9.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 9.78, 4.13) m, kutu (24.00, 9.32, 0.08) m, fark (0.00, -0.46, -4.05) m, merkez farki (0.00, 0.10, -1.90) m
+   yerel cerceve [S_Dogu_2_Kutle]: gorsel boyut (4.13, 9.78, 24.00) m, kutu (3.40, 9.78, 24.00) m, fark (-0.73, 0.00, 0.00) m, merkez farki (0.37, 0.00, 0.00) m
+   yerel cerceve [S_Dogu_2_Kapak_0]: gorsel boyut (4.13, 9.78, 24.00) m, kutu (0.60, 9.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (-1.62, -0.07, -11.85) m
+   yerel cerceve [S_Dogu_2_Kapak_1]: gorsel boyut (4.13, 9.78, 24.00) m, kutu (0.60, 9.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (-1.61, -0.07, 11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_Bati_2  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 81 renderer 18507 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-57.40, 0.00, -38.00) max (-53.27, 9.78, -14.00) boyut (4.13, 9.78, 24.00)
+                  carp.  min (-57.40, 0.00, -38.00) max (-53.40, 9.78, -14.00) boyut (4.00, 9.78, 24.00)  yuz farki -x 0.00 +x -0.13 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 496 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan -0.10 [p10 -0.10 p90 0.17] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 496 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 11+delik 1+hayalet 0; band isin ikisi 77 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 620 sadece gorsel 75 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 4.66, 0.04) boyut=(24.00, 9.32, 0.08) -> (24.00, 9.32, 0.08) m
+   BoxCollider     ~/S_Bati_2_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(3.40, 9.78, 24.00) -> (3.40, 9.78, 24.00) m
+   BoxCollider     ~/S_Bati_2_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 9.63, 0.30) -> (0.60, 9.63, 0.30) m
+   BoxCollider     ~/S_Bati_2_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 9.63, 0.30) -> (0.60, 9.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 9.78, 4.13) m, kutu (24.00, 9.32, 0.08) m, fark (0.00, -0.46, -4.05) m, merkez farki (0.00, 0.10, -1.90) m
+   yerel cerceve [S_Bati_2_Kutle]: gorsel boyut (4.13, 9.78, 24.00) m, kutu (3.40, 9.78, 24.00) m, fark (-0.73, 0.00, 0.00) m, merkez farki (-0.36, 0.00, 0.00) m
+   yerel cerceve [S_Bati_2_Kapak_0]: gorsel boyut (4.13, 9.78, 24.00) m, kutu (0.60, 9.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (1.61, -0.07, 11.85) m
+   yerel cerceve [S_Bati_2_Kapak_1]: gorsel boyut (4.13, 9.78, 24.00) m, kutu (0.60, 9.63, 0.30) m, fark (-3.53, -0.15, -23.70) m, merkez farki (1.61, -0.07, -11.85) m
+-- [ev] Sehir_Dolgu/Binalar/S_Market_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 37 renderer 7702 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-30.00, 0.00, 35.47) max (-15.00, 6.78, 36.80) boyut (15.00, 6.78, 1.33)
+                  carp.  min (-30.00, 0.00, 35.60) max (-15.00, 6.78, 36.80) boyut (15.00, 6.78, 1.20)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 30 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 30 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan -0.10 [p10 -0.10 p90 0.30] hat 39+delik 0+hayalet 0; band isin ikisi 273 sadece gorsel 0 sadece carp 0; ust isin ikisi 195 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 37+delik 0+hayalet 2; band isin ikisi 259 sadece gorsel 0 sadece carp 14; ust isin ikisi 187 medyan 0.00 sadece gorsel 0 sadece carp 8
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 78 sadece gorsel 55 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-7.50, 3.16, 0.04) boyut=(15.00, 6.32, 0.08) -> (15.00, 6.32, 0.08) m
+   BoxCollider     ~/S_Market_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(14.20, 6.78, 0.60) -> (14.20, 6.78, 0.60) m
+   BoxCollider     ~/S_Market_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 6.63, 0.60) -> (0.30, 6.63, 0.60) m
+   BoxCollider     ~/S_Market_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 6.63, 0.60) -> (0.30, 6.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (15.00, 6.78, 1.33) m, kutu (15.00, 6.32, 0.08) m, fark (0.00, -0.46, -1.25) m, merkez farki (0.00, 0.10, -0.50) m
+   yerel cerceve [S_Market_Guney_Kutle]: gorsel boyut (15.00, 6.78, 1.33) m, kutu (14.20, 6.78, 0.60) m, fark (-0.80, 0.00, -0.73) m, merkez farki (0.40, 0.00, 0.36) m
+   yerel cerceve [S_Market_Guney_Kapak_0]: gorsel boyut (15.00, 6.78, 1.33) m, kutu (0.30, 6.63, 0.60) m, fark (-14.70, -0.15, -0.73) m, merkez farki (7.35, -0.07, -0.22) m
+   yerel cerceve [S_Market_Guney_Kapak_1]: gorsel boyut (15.00, 6.78, 1.33) m, kutu (0.30, 6.63, 0.60) m, fark (-14.70, -0.15, -0.73) m, merkez farki (-6.55, -0.07, -0.22) m
+   ! tepe: noktalarin %41'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_Market_Kuzey  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 36 renderer 8134 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-29.20, 0.00, 58.95) max (-14.20, 6.89, 60.28) boyut (15.00, 6.89, 1.33)
+                  carp.  min (-29.20, 0.00, 58.95) max (-14.20, 6.89, 60.15) boyut (15.00, 6.89, 1.20)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z -0.13
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 30 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 30 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 37+delik 0+hayalet 2; band isin ikisi 259 sadece gorsel 0 sadece carp 14; ust isin ikisi 187 medyan 0.00 sadece gorsel 0 sadece carp 8
+   +z  durma medyan 0.00 [p10 -0.10 p90 0.00] hat 39+delik 0+hayalet 0; band isin ikisi 273 sadece gorsel 0 sadece carp 0; ust isin ikisi 195 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 78 sadece gorsel 63 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-7.50, 3.16, 0.04) boyut=(15.00, 6.32, 0.08) -> (15.00, 6.32, 0.08) m
+   BoxCollider     ~/S_Market_Kuzey_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(14.20, 6.89, 0.60) -> (14.20, 6.89, 0.60) m
+   BoxCollider     ~/S_Market_Kuzey_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 6.74, 0.60) -> (0.30, 6.74, 0.60) m
+   BoxCollider     ~/S_Market_Kuzey_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 6.74, 0.60) -> (0.30, 6.74, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (15.00, 6.89, 1.33) m, kutu (15.00, 6.32, 0.08) m, fark (0.00, -0.57, -1.25) m, merkez farki (0.00, 0.15, -0.50) m
+   yerel cerceve [S_Market_Kuzey_Kutle]: gorsel boyut (15.00, 6.89, 1.33) m, kutu (14.20, 6.89, 0.60) m, fark (-0.80, 0.00, -0.73) m, merkez farki (-0.40, 0.00, -0.36) m
+   yerel cerceve [S_Market_Kuzey_Kapak_0]: gorsel boyut (15.00, 6.89, 1.33) m, kutu (0.30, 6.74, 0.60) m, fark (-14.70, -0.15, -0.73) m, merkez farki (-7.35, -0.07, 0.22) m
+   yerel cerceve [S_Market_Kuzey_Kapak_1]: gorsel boyut (15.00, 6.89, 1.33) m, kutu (0.30, 6.74, 0.60) m, fark (-14.70, -0.15, -0.73) m, merkez farki (6.55, -0.07, 0.22) m
+   ! tepe: noktalarin %45'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_KO_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 127 renderer 45460 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (24.00, 0.00, 36.87) max (60.00, 12.89, 40.00) boyut (36.00, 12.89, 3.13)
+                  carp.  min (24.00, 0.00, 37.00) max (60.00, 12.89, 40.00) boyut (36.00, 12.89, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.00 [p10 -0.10 p90 0.00] hat 92+delik 0+hayalet 0; band isin ikisi 644 sadece gorsel 0 sadece carp 0; ust isin ikisi 1012 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 91+delik 0+hayalet 1; band isin ikisi 637 sadece gorsel 0 sadece carp 7; ust isin ikisi 1002 medyan 0.00 sadece gorsel 0 sadece carp 10
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 561 sadece gorsel 129 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-18.00, 6.16, 0.04) boyut=(36.00, 12.32, 0.08) -> (36.00, 12.32, 0.08) m
+   BoxCollider     ~/S_KO_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(35.00, 12.89, 2.40) -> (35.00, 12.89, 2.40) m
+   BoxCollider     ~/S_KO_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.74, 0.60) -> (0.30, 12.74, 0.60) m
+   BoxCollider     ~/S_KO_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.74, 0.60) -> (0.30, 12.74, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (36.00, 12.89, 3.13) m, kutu (36.00, 12.32, 0.08) m, fark (0.00, -0.57, -3.05) m, merkez farki (0.00, 0.15, -1.40) m
+   yerel cerceve [S_KO_Guney_Kutle]: gorsel boyut (36.00, 12.89, 3.13) m, kutu (35.00, 12.89, 2.40) m, fark (-1.00, 0.00, -0.73) m, merkez farki (0.50, 0.00, 0.36) m
+   yerel cerceve [S_KO_Guney_Kapak_0]: gorsel boyut (36.00, 12.89, 3.13) m, kutu (0.30, 12.74, 0.60) m, fark (-35.70, -0.15, -2.53) m, merkez farki (17.85, -0.08, -1.12) m
+   yerel cerceve [S_KO_Guney_Kapak_1]: gorsel boyut (36.00, 12.89, 3.13) m, kutu (0.30, 12.74, 0.60) m, fark (-35.70, -0.15, -2.53) m, merkez farki (-16.85, -0.08, -1.12) m
+-- [ev] Sehir_Dolgu/Binalar/S_KD_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 93 renderer 22870 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (62.00, 0.00, 58.87) max (86.00, 12.78, 62.00) boyut (24.00, 12.78, 3.13)
+                  carp.  min (62.00, 0.00, 59.00) max (86.00, 12.78, 62.00) boyut (24.00, 12.78, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z -0.13 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 88 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan -0.10 [p10 -0.10 p90 0.30] hat 61+delik 0+hayalet 0; band isin ikisi 427 sadece gorsel 0 sadece carp 0; ust isin ikisi 671 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 59+delik 0+hayalet 2; band isin ikisi 413 sadece gorsel 0 sadece carp 14; ust isin ikisi 651 medyan 0.00 sadece gorsel 0 sadece carp 20
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 414 sadece gorsel 84 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 6.16, 0.04) boyut=(24.00, 12.32, 0.08) -> (24.00, 12.32, 0.08) m
+   BoxCollider     ~/S_KD_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(23.00, 12.78, 2.40) -> (23.00, 12.78, 2.40) m
+   BoxCollider     ~/S_KD_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   BoxCollider     ~/S_KD_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 12.63, 0.60) -> (0.30, 12.63, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 12.78, 3.13) m, kutu (24.00, 12.32, 0.08) m, fark (0.00, -0.46, -3.05) m, merkez farki (0.00, 0.10, -1.40) m
+   yerel cerceve [S_KD_Guney_Kutle]: gorsel boyut (24.00, 12.78, 3.13) m, kutu (23.00, 12.78, 2.40) m, fark (-1.00, 0.00, -0.73) m, merkez farki (0.50, 0.00, 0.36) m
+   yerel cerceve [S_KD_Guney_Kapak_0]: gorsel boyut (24.00, 12.78, 3.13) m, kutu (0.30, 12.63, 0.60) m, fark (-23.70, -0.15, -2.53) m, merkez farki (11.85, -0.07, -1.12) m
+   yerel cerceve [S_KD_Guney_Kapak_1]: gorsel boyut (24.00, 12.78, 3.13) m, kutu (0.30, 12.63, 0.60) m, fark (-23.70, -0.15, -2.53) m, merkez farki (-10.85, -0.07, -1.12) m
+-- [ev] Sehir_Dolgu/Binalar/S_Market_Dogu  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,44; gorsel 60 renderer 12398 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-15.90, 0.00, 35.80) max (-14.57, 6.78, 59.80) boyut (1.33, 6.78, 24.00)
+                  carp.  min (-15.90, 0.00, 35.80) max (-14.70, 6.78, 59.80) boyut (1.20, 6.78, 24.00)  yuz farki -x 0.00 +x -0.13 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 310 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.09 [p10 -0.10 p90 0.31] hat 62+delik 0+hayalet 0; band isin ikisi 434 sadece gorsel 0 sadece carp 0; ust isin ikisi 310 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 27 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 6+delik 0+hayalet 0; band isin ikisi 42 sadece gorsel 0 sadece carp 0; ust isin ikisi 27 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 126 sadece gorsel 93 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-12.00, 3.16, 0.04) boyut=(24.00, 6.32, 0.08) -> (24.00, 6.32, 0.08) m
+   BoxCollider     ~/S_Market_Dogu_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 6.78, 23.80) -> (0.60, 6.78, 23.80) m
+   BoxCollider     ~/S_Market_Dogu_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 6.63, 0.30) -> (0.60, 6.63, 0.30) m
+   BoxCollider     ~/S_Market_Dogu_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.60, 6.63, 0.30) -> (0.60, 6.63, 0.30) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (24.00, 6.78, 1.33) m, kutu (24.00, 6.32, 0.08) m, fark (0.00, -0.46, -1.25) m, merkez farki (0.00, 0.10, -0.50) m
+   yerel cerceve [S_Market_Dogu_Kutle]: gorsel boyut (1.33, 6.78, 24.00) m, kutu (0.60, 6.78, 23.80) m, fark (-0.73, 0.00, -0.20) m, merkez farki (-0.37, 0.00, 0.10) m
+   yerel cerceve [S_Market_Dogu_Kapak_0]: gorsel boyut (1.33, 6.78, 24.00) m, kutu (0.60, 6.63, 0.30) m, fark (-0.73, -0.15, -23.70) m, merkez farki (0.21, -0.07, 11.85) m
+   yerel cerceve [S_Market_Dogu_Kapak_1]: gorsel boyut (1.33, 6.78, 24.00) m, kutu (0.60, 6.63, 0.30) m, fark (-0.73, -0.15, -23.70) m, merkez farki (0.21, -0.07, -11.65) m
+   ! tepe: noktalarin %42'inde yukaridan carpistirici yok
+-- [ev] Sehir_Dolgu/Binalar/S_BatiCukur_Guney  (uretilen cephe binasi (BinaKur); Binalar grubunun cocugu)
+   konum (0.00, 0.00, 0.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,27; gorsel 44 renderer 27361 ucgen; carpistirici 4 (etkin 4)
+   yaw cercevesi: gorsel min (-53.00, 0.00, -82.60) max (-38.00, 9.72, -79.47) boyut (15.00, 9.72, 3.13)
+                  carp.  min (-53.00, 0.00, -82.60) max (-38.00, 9.72, -79.60) boyut (15.00, 9.72, 3.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z -0.13
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 64 medyan 0.00 sadece gorsel 1 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 8+delik 1+hayalet 0; band isin ikisi 56 sadece gorsel 2 sadece carp 0; ust isin ikisi 64 medyan 0.00 sadece gorsel 1 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 37+delik 0+hayalet 2; band isin ikisi 259 sadece gorsel 0 sadece carp 14; ust isin ikisi 298 medyan 0.00 sadece gorsel 0 sadece carp 14
+   +z  durma medyan -0.10 [p10 -0.10 p90 0.30] hat 39+delik 0+hayalet 0; band isin ikisi 273 sadece gorsel 0 sadece carp 0; ust isin ikisi 312 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 261 sadece gorsel 55 sadece carp 0
+   BoxCollider     ~/Cephe/Cephe_YuzeyKolayi  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(-7.50, 4.66, 0.04) boyut=(15.00, 9.32, 0.08) -> (15.00, 9.32, 0.08) m
+   BoxCollider     ~/S_BatiCukur_Guney_Kutle  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(14.00, 9.72, 2.40) -> (14.00, 9.72, 2.40) m
+   BoxCollider     ~/S_BatiCukur_Guney_Kapak_0  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.57, 0.60) -> (0.30, 9.57, 0.60) m
+   BoxCollider     ~/S_BatiCukur_Guney_Kapak_1  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(0.30, 9.57, 0.60) -> (0.30, 9.57, 0.60) m
+   yerel cerceve [Cephe_YuzeyKolayi]: gorsel boyut (15.00, 9.72, 3.13) m, kutu (15.00, 9.32, 0.08) m, fark (0.00, -0.40, -3.05) m, merkez farki (0.00, 0.07, -1.39) m
+   yerel cerceve [S_BatiCukur_Guney_Kutle]: gorsel boyut (15.00, 9.72, 3.13) m, kutu (14.00, 9.72, 2.40) m, fark (-1.00, 0.00, -0.73) m, merkez farki (-0.50, 0.00, -0.36) m
+   yerel cerceve [S_BatiCukur_Guney_Kapak_0]: gorsel boyut (15.00, 9.72, 3.13) m, kutu (0.30, 9.57, 0.60) m, fark (-14.70, -0.15, -2.53) m, merkez farki (-7.35, -0.07, 1.11) m
+   yerel cerceve [S_BatiCukur_Guney_Kapak_1]: gorsel boyut (15.00, 9.72, 3.13) m, kutu (0.30, 9.57, 0.60) m, fark (-14.70, -0.15, -2.53) m, merkez farki (6.35, -0.07, 1.11) m
+-- [ev] Sehir_Dolgu/Binalar/Blok_KuzeyDogu  (uretilen blok (Kutu); Binalar grubunun cocugu)
+   konum (74.65, 6.19, 66.85) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 1 renderer 10 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-11.65, -6.59, -7.85) max (11.65, 6.59, 7.85) boyut (23.30, 13.18, 15.70)
+                  carp.  min (-11.65, -6.59, -7.85) max (11.65, 6.59, 7.85) boyut (23.30, 13.18, 15.70)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 41+delik 0+hayalet 0; band isin ikisi 287 sadece gorsel 0 sadece carp 0; ust isin ikisi 451 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 41+delik 0+hayalet 0; band isin ikisi 287 sadece gorsel 0 sadece carp 0; ust isin ikisi 451 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 60+delik 0+hayalet 0; band isin ikisi 420 sadece gorsel 0 sadece carp 0; ust isin ikisi 660 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 60+delik 0+hayalet 0; band isin ikisi 420 sadece gorsel 0 sadece carp 0; ust isin ikisi 660 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 2460 sadece gorsel 0 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(23.30, 13.18, 15.70) -> (23.30, 13.18, 15.70) m
+   yerel cerceve [Blok_KuzeyDogu]: gorsel boyut (23.30, 13.18, 15.70) m, kutu (23.30, 13.18, 15.70) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+-- [ev] Sehir_Dolgu/Binalar/Blok_Bati  (uretilen blok (Kutu); Binalar grubunun cocugu)
+   konum (-40.70, 7.74, 31.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 1 renderer 10 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-12.70, -8.14, -14.00) max (12.70, 8.14, 14.00) boyut (25.40, 16.29, 28.00)
+                  carp.  min (-12.70, -8.14, -14.00) max (12.70, 8.14, 14.00) boyut (25.40, 16.29, 28.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 71+delik 0+hayalet 0; band isin ikisi 497 sadece gorsel 0 sadece carp 0; ust isin ikisi 994 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 71+delik 0+hayalet 0; band isin ikisi 497 sadece gorsel 0 sadece carp 0; ust isin ikisi 994 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 65+delik 0+hayalet 0; band isin ikisi 455 sadece gorsel 0 sadece carp 0; ust isin ikisi 910 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 65+delik 0+hayalet 0; band isin ikisi 455 sadece gorsel 0 sadece carp 0; ust isin ikisi 910 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 4615 sadece gorsel 0 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(25.40, 16.29, 28.00) -> (25.40, 16.29, 28.00) m
+   yerel cerceve [Blok_Bati]: gorsel boyut (25.40, 16.29, 28.00) m, kutu (25.40, 16.29, 28.00) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+-- [ev] Sehir_Dolgu/Binalar/Blok_KuzeyBati  (uretilen blok (Kutu); Binalar grubunun cocugu)
+   konum (-55.70, 7.68, 65.65) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,17; gorsel 1 renderer 10 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-2.30, -8.08, -9.65) max (2.30, 8.08, 9.65) boyut (4.60, 16.15, 19.30)
+                  carp.  min (-2.30, -8.08, -9.65) max (2.30, 8.08, 9.65) boyut (4.60, 16.15, 19.30)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 50+delik 0+hayalet 0; band isin ikisi 350 sadece gorsel 0 sadece carp 0; ust isin ikisi 700 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 50+delik 0+hayalet 0; band isin ikisi 350 sadece gorsel 0 sadece carp 0; ust isin ikisi 700 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 13+delik 0+hayalet 0; band isin ikisi 91 sadece gorsel 0 sadece carp 0; ust isin ikisi 182 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 13+delik 0+hayalet 0; band isin ikisi 91 sadece gorsel 0 sadece carp 0; ust isin ikisi 182 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 650 sadece gorsel 0 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(4.60, 16.15, 19.30) -> (4.60, 16.15, 19.30) m
+   yerel cerceve [Blok_KuzeyBati]: gorsel boyut (4.60, 16.15, 19.30) m, kutu (4.60, 16.15, 19.30) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+-- [ev] Sehir_Dolgu/Binalar/Blok_KuzeyOrta  (uretilen blok (Kutu); Binalar grubunun cocugu)
+   konum (42.50, 6.24, 47.80) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 1 renderer 10 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-17.50, -6.64, -10.80) max (17.50, 6.64, 10.80) boyut (35.00, 13.29, 21.60)
+                  carp.  min (-17.50, -6.64, -10.80) max (17.50, 6.64, 10.80) boyut (35.00, 13.29, 21.60)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 55+delik 0+hayalet 0; band isin ikisi 385 sadece gorsel 0 sadece carp 0; ust isin ikisi 605 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 55+delik 0+hayalet 0; band isin ikisi 385 sadece gorsel 0 sadece carp 0; ust isin ikisi 605 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 89+delik 0+hayalet 0; band isin ikisi 623 sadece gorsel 0 sadece carp 0; ust isin ikisi 979 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 89+delik 0+hayalet 0; band isin ikisi 623 sadece gorsel 0 sadece carp 0; ust isin ikisi 979 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 4455 sadece gorsel 0 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(35.00, 13.29, 21.60) -> (35.00, 13.29, 21.60) m
+   yerel cerceve [Blok_KuzeyOrta]: gorsel boyut (35.00, 13.29, 21.60) m, kutu (35.00, 13.29, 21.60) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+-- [ev] Sehir_Dolgu/Binalar/Blok_Dogu  (uretilen blok (Kutu); Binalar grubunun cocugu)
+   konum (74.65, 7.74, 33.00) yaw 0,0 olcek (1.00, 1.00, 1.00) zemin y 0,33; gorsel 1 renderer 10 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-11.65, -8.14, -10.00) max (11.65, 8.14, 10.00) boyut (23.30, 16.29, 20.00)
+                  carp.  min (-11.65, -8.14, -10.00) max (11.65, 8.14, 10.00) boyut (23.30, 16.29, 20.00)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 51+delik 0+hayalet 0; band isin ikisi 357 sadece gorsel 0 sadece carp 0; ust isin ikisi 714 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 51+delik 0+hayalet 0; band isin ikisi 357 sadece gorsel 0 sadece carp 0; ust isin ikisi 714 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 60+delik 0+hayalet 0; band isin ikisi 420 sadece gorsel 0 sadece carp 0; ust isin ikisi 840 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 60+delik 0+hayalet 0; band isin ikisi 420 sadece gorsel 0 sadece carp 0; ust isin ikisi 840 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 3060 sadece gorsel 0 sadece carp 0
+   BoxCollider     ~  acik=True tetik=False katman=0 olcek=(1.00, 1.00, 1.00) merkez=(0.00, 0.00, 0.00) boyut=(23.30, 16.29, 20.00) -> (23.30, 16.29, 20.00) m
+   yerel cerceve [Blok_Dogu]: gorsel boyut (23.30, 16.29, 20.00) m, kutu (23.30, 16.29, 20.00) m, fark (0.00, 0.00, 0.00) m, merkez farki (0.00, 0.00, 0.00) m
+-- [ev] Çevre_Elemanları/Gas_station_A  (POLYGON city pack; mesh Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Gas_station_A.fbx)
+   konum (-23.05, 0.33, 57.70) yaw 90,0 olcek (148.68, 200.50, 200.00) zemin y 0,44; gorsel 1 renderer 8913 ucgen; carpistirici 1 (etkin 1)
+   yaw cercevesi: gorsel min (-2.14, 0.00, -6.01) max (21.78, 11.37, 37.83) boyut (23.92, 11.37, 43.85)
+                  carp.  min (-2.14, 0.00, -6.01) max (21.78, 11.37, 37.83) boyut (23.92, 11.37, 43.85)  yuz farki -x 0.00 +x 0.00 -y 0.00 +y 0.00 -z 0.00 +z 0.00
+   -x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 43+delik 0+hayalet 0; band isin ikisi 278 sadece gorsel 0 sadece carp 0; ust isin ikisi 348 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +x  durma medyan 0.00 [p10 0.00 p90 0.00] hat 43+delik 0+hayalet 0; band isin ikisi 278 sadece gorsel 0 sadece carp 0; ust isin ikisi 348 medyan 0.00 sadece gorsel 0 sadece carp 0
+   -z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 423 sadece gorsel 0 sadece carp 0; ust isin ikisi 413 medyan 0.00 sadece gorsel 0 sadece carp 0
+   +z  durma medyan 0.00 [p10 0.00 p90 0.00] hat 61+delik 0+hayalet 0; band isin ikisi 423 sadece gorsel 0 sadece carp 0; ust isin ikisi 413 medyan 0.00 sadece gorsel 0 sadece carp 0
+   tepe   fark medyan 0.00 [p10 0.00 p90 0.00] ikisi 4055 sadece gorsel 0 sadece carp 0
+   MeshCollider    ~  acik=True tetik=False katman=0 olcek=(148.68, 200.50, 200.00) mesh=Cube (15574 kose) Assets/POLYGON city pack/Meshes,textures/Shops_FBX/Gas_station_A.fbx convex=False
+
+== Cakisma: nokta / dinamik esya ev-araba carpistiricisinin icinde mi
+   34 nokta: 0 cakisiyor; dinamik esya cakismasi 0
+
+== Adi ev/araba gibi olup sayilmayanlar:
+   Çevre_Elemanları/Building_LevelModularShell_Mid  []
+   Çevre_Elemanları/Bus stop prefab  []

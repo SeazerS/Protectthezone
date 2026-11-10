@@ -184,6 +184,8 @@ public class GameManager : MonoBehaviour
         Cursor.visible = false;
 
         if (FindObjectOfType<ElFeneri>() == null) gameObject.AddComponent<ElFeneri>();
+        // balta 5. silah: sahnelere dokunmadan Resources'tan (BombaAtici silahları SilahKoku'na taşımadan önce)
+        BaltaEkle();
         if (GetComponent<BombaAtici>() == null) gameObject.AddComponent<BombaAtici>();
         silahDegistirme = GetComponent<SilahDegistirme>();
         if (silahDegistirme == null) silahDegistirme = gameObject.AddComponent<SilahDegistirme>();
@@ -253,6 +255,27 @@ public class GameManager : MonoBehaviour
     }
 
     float tekerBekleme;
+
+    void BaltaEkle()
+    {
+        if (Weapons == null || Weapons.Length == 0) return;
+        foreach (GameObject w in Weapons) if (w != null && w.GetComponent<Balta>() != null) return;
+        var kalip = Resources.Load<GameObject>("Balta");
+        if (kalip == null) return;
+        // kollar pompalınınkiyle aynı: onun yerine ve ölçüsüne
+        GameObject ornek = System.Array.Find(Weapons, w => w != null && w.GetComponent<Pompalı>() != null);
+        if (ornek == null) ornek = System.Array.Find(Weapons, w => w != null);
+        var go = Instantiate(kalip, ornek.transform.parent, false);
+        go.name = "Balta";
+        go.transform.localPosition = ornek.transform.localPosition;
+        go.transform.localRotation = ornek.transform.localRotation;
+        go.transform.localScale = ornek.transform.localScale;
+        var balta = go.GetComponent<Balta>();
+        balta.silahAktif = false;
+        balta.Bagla(ornek.GetComponent<SilahTemel>());
+        var liste = new List<GameObject>(Weapons) { go };
+        Weapons = liste.ToArray();
+    }
 
     int SeciliSilah()
     {
@@ -440,7 +463,7 @@ public class GameManager : MonoBehaviour
             else hud.Duyur(dalga, ad, uyariVar ? stage.duyuru : "", ek, duyuruSuresi, index == Stages.Length - 1);
             // ilk oyunlarda kontroller alt şeritte
             if (ilkDuyuru)
-                GeriBildirimHUD.IpucuGoster("Kontroller", "", "WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  R şarjör  ·  T bomba  ·  Y kit  ·  E kutu  ·  F fener", 2, 9f);
+                GeriBildirimHUD.IpucuGoster("Kontroller", "", "WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  5 balta  ·  R şarjör  ·  T bomba  ·  Y kit  ·  E kutu  ·  F fener", 2, 9f);
             // komuta telsizi: dalgayı anons eder; dalga geçişinde önce "temizlendi" satırı bitsin; yankı geldiyse onu da söyler
             float sesGecikmesi = dalgaGecisi ? Mathf.Max(0f, bekleme - 2.2f) : 0.6f;
             Seslendirme.Soyle(gorev ? "baslangic" : "dalga_" + Mathf.Clamp(index + 1, 1, 5), Seslendirme.Yuksek, sesGecikmesi);

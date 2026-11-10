@@ -104,6 +104,9 @@ public static partial class KarantinaSahne
         KutuNoktalari.SahneyiDagit(sahne);
         L("Kutu noktalari haritaya esit dagitildi (KutuNoktalari)");
 
+        // ev ve araçlar görünen mesh'e göre çarpıştırıcı alsın, eski kutular geri gelmesin
+        foreach (var s in SehirCarpistirici.Duzelt(sahne)) L(s);
+
         EditorSceneManager.MarkSceneDirty(sahne);
         EditorSceneManager.SaveScene(sahne);
         AssetDatabase.SaveAssets();

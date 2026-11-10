@@ -239,3 +239,50 @@ SESLENDIRME / MAGNUM / FENER (09.11, geri alma: _Yedek_Kod\OKU.txt madde 50):
       huzmeGucu 24 (sahnedeki eski "parlaklik: 45" artik okunmuyor). HUD satiri bomba panelinin kopyasi (GostergeKur), ilk gece ipucu.
    Settings\*_PipelineAsset.asset: ek isiklar her kalitede piksel basina; nesne basina sinir 6/5/4/3/2/2 (fener + yayilma + lamba sigsin).
 
+
+SESLENDIRME 2. TUR (09.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 51):
+   Klipler artik Windows sesi DEGIL: komuta = Piper tr_TR-dfki (sinirsel), spiker = Meta MMS-TTS Turkce. Ikisi de TICARI OLMAYAN lisans
+      (CC BY-NC-SA / CC BY-NC): oyun satilirsa 27 klip degistirilmeli. Uretim araclari _Yedek_Kod\Arac_09_11_seslendirme2\ (modeller indir.py ile).
+   Metin degistirmek: satirlar.py (metin = alt yazi) -> uret2.py (adaylar, Whisper ile secim) -> isle2.py --hepsi (islenmis halden secim +
+      son denetim) -> wav'lari Resources\Seslendirme'ye kopyala (meta'lara dokunma) -> altyazi_yaz.py Seslendirme.cs'i gunceller.
+   Tek kelimelik anons YAZMA: iki model de baglamsiz tek kelimeyi bozuyor (olculdu); kisa ifade kullan ("Bu bir katliam!").
+
+
+BALTA (09.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 52):
+   Script\Silahlar\Balta.cs: 5. silah (SilahTemel'den). Sol tik hafif savurma (sagdan / soldan sirayla), sag tik ustten agir darbe.
+      Hasar, isabet yayi, zamanlama dosyanin basindaki Darbe tanimlarinda (Sagdan / Soldan / Ustten). Sahnelerde YOK: GameManager.BaltaEkle
+      oyun basinda Resources\Balta.prefab'i silah listesinin sonuna ekler.
+   Script\Silahlar\BaltaKollari.cs: kollar + IK, darbelerin anahtar pozlari (kavrama noktasi, sap ve agiz yonu SilahKoku uzayinda).
+   Editor\BaltaKurulum.cs: Oyun > Balta > Kur (BlenderKaynak\balta_cikti -> Model\Balta + Resources\Balta.prefab), Sesleri bagla.
+   Model kaynagi BlenderKaynak\balta_*.py + dovme_desen.py; sesler Audio\Uretilen\balta_*.wav (uretici _Yedek_Kod\Arac_09_11_balta\ses).
+   2. bicim (10.11, madde 53): sekil / dovme / tutus kullanicinin S2 ekran goruntusune gore (ozgun desen, doku kopyalanmadi). Bekleme
+      pozu BaltaKollari.Bosta; bas parmak kurulumda sapa sarilir (BaltaKurulum.BasParmagiSar). Modeli degistirince: blender -b -P
+      BlenderKaynak\balta_uret.py -- BlenderKaynak\balta_cikti tam  ->  Oyun > Balta > Kur.
+   3. bicim (10.11 gece, madde 55): el kafanin 13 cm altindan tutar (balta_cizgi.KAFA_TABAN), yumruk ekranda gorunur, sol yumruk gardda
+      (BaltaKollari.SolBosta). Hasar 34 / 110. Anahtarlar KAMERA uzayinda (KameradanIce). Boyut / poz kullanicinin oyun ici goruntusune
+      gore ikinci kez kuculduldu (madde 55b): bilezik 5.8 cm, fit araci _Yedek_Kod\Arac_10_11_balta3\tutus_ara2.py + bosta_yaz.py.
+
+
+ELDIVEN (10.11, geri alma: _Yedek_Kod\OKU.txt madde 55b):
+   Editor\EldivenKurulum.cs: Oyun > Eldiven > Kur. Kol derisi dokusu kemik agirliklarina gore SADECE elde boyanir (siyah deri sirt,
+      kumas parmak, acik deri avuc, dikis; kol deri kalir, madde 55c) -> Model\Eldiven\; FPS-AK47 / Magnum / Pompali / Sniper / Balta prefablarinin kol malzemesi.
+      Renkler Boya() icinde; yeniden boyayip tum silahlara takmak icin ayni menu. Balta kurulumu da bu malzemeyi kullanir.
+
+
+SEHIR EV / ARABA CARPISTIRICILARI (10.11, geri alma: _Yedek_Kod\OKU.txt madde 53):
+   Editor\Harita\SehirCarpistirici.cs: Oyun > Sehir Haritasi > Carpistiricilari duzelt. Houses_Pack evleri gorunen mesh'e MeshCollider,
+      araclar (Simple Vehicle Pack + covered_car) tekerlek + govde dilimleri (convex; Scenes\SampleScene\Mesh\Carpistirici\). Ayni sahnede
+      tekrar calistirmak zararsiz ("degisiklik yok"). Sehir Haritasi > Duzenle bunu sonunda kendisi cagirir.
+   Editor\Harita\CarpistiriciTarama.cs: olcum (-executeMethod CarpistiriciTarama.Batch -ctSahne <sahne> -ctOut <klasor>): collider ile
+      gorunen mesh arasindaki fark raporu. Yeni ev / arac modeli eklersen once bununla bak.
+
+
+SESLENDIRME 3. TUR (10.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 54):
+   27 klip artik Chatterbox Multilingual (MIT) ile gercek insan referans sesinden (FLEURS tr, CC BY 4.0 -> kunyede atif) uretildi; ekran
+      kartinda calisir (ROCm). Kod / metin / meta degismedi, sadece Resources\Seslendirme\*.wav. Her klip iki ayri Whisper ile harf hatasiz.
+   Metin degistirmek / satir eklemek: _Yedek_Kod\Arac_10_11_seslendirme3\satirlar3.py -> uret3.py -> asr_gpu.py -> sec3.py --gpu-yazi ->
+      isle3.py -> son_sec.py -> dogrula_son.py (kurulum ve tuzaklar OKU madde 54) -> wav'lari Resources\Seslendirme'ye kopyala,
+      Seslendirme.cs Altyazilar'a metni yaz. Kisa ifade kurali hala gecerli (tek kelime yazma).
+   4. TUR (10.11 sabah, madde 56): ayni model, DRAMATIK okuma: stil referanslari (Arac_10_11_seslendirme4\referans\stil_*.wav), adaylar
+      iki Whisper kapisindan gecip drama puaniyla (perde araligi / inis-cikis / enerji) secilir; komuta artik dar telsiz bandi degil temiz
+      ses + kisa telsiz tiki, spiker salon + ikizleme. Yeni satir icin bu tur zinciri (Arac_10_11_seslendirme4\KULLANIM.txt) kullanilir.

@@ -1,0 +1,1002 @@
+{
+ "baslangic": {
+  "karakter": "komuta",
+  "metin": "Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse, bölge düşer. Hattı tut, asker.",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse bölge düşer. Hattı tut asler.",
+    "hata": 0.012,
+    "lp": -0.052,
+    "unlem": false,
+    "sure": 7.64,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse bölge düşer. Hattı tut asker.",
+    "hata": 0.0,
+    "lp": -0.021,
+    "unlem": false,
+    "sure": 7.86,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse bölge düşer. Hattı tut asker.",
+    "hata": 0.0,
+    "lp": -0.017,
+    "unlem": false,
+    "sure": 8.0,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse bölge düşer. Hatta tut asker.",
+    "hata": 0.012,
+    "lp": -0.03,
+    "unlem": false,
+    "sure": 7.75,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "dalga_1": {
+  "karakter": "komuta",
+  "metin": "Birinci dalga. İlk temas. Savunma hattını tut.",
+  "secilen": 3,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "1. Dalga İlk temas: Savunma hattını tut",
+    "hata": 0.0,
+    "lp": -0.268,
+    "unlem": false,
+    "sure": 4.38,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "1. Dalga İlk temas Savunma hattını tut.",
+    "hata": 0.0,
+    "lp": -0.307,
+    "unlem": false,
+    "sure": 4.39,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "1. Dalga İlk temas: Savunma hattını tut.",
+    "hata": 0.0,
+    "lp": -0.32,
+    "unlem": false,
+    "sure": 4.38,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Birinci dalga. İlk temas. Savunma hattını tut.",
+    "hata": 0.0,
+    "lp": -0.156,
+    "unlem": false,
+    "sure": 4.33,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "dalga_2": {
+  "karakter": "komuta",
+  "metin": "İkinci dalga. Karantina ihlali. Daha kalabalıklar, daha hızlılar.",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "İkinci dalga. Karantina ihlali. Daha kalabalıklar, daha hızlılar.",
+    "hata": 0.0,
+    "lp": -0.071,
+    "unlem": false,
+    "sure": 5.43,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "İkinci dalga. Karantina ihlali. Daha kalabalıklar, daha hızlılar.",
+    "hata": 0.0,
+    "lp": -0.057,
+    "unlem": false,
+    "sure": 5.73,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "İkinci dalga. Karantina ihlali. Daha kalabalıklar, daha hızlılar.",
+    "hata": 0.0,
+    "lp": -0.066,
+    "unlem": false,
+    "sure": 5.19,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "İkinci dalga. Karantina ihlali. Daha kalabalıklar, daha hızlılar.",
+    "hata": 0.0,
+    "lp": -0.075,
+    "unlem": false,
+    "sure": 5.27,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "dalga_3": {
+  "karakter": "komuta",
+  "metin": "Üçüncü dalga. Parazit salgını. Koşucular geliyor, önce onları indir.",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Üçüncü dalga, parazit salgını. Koşucular geliyor, önce onları indir.",
+    "hata": 0.0,
+    "lp": -0.079,
+    "unlem": false,
+    "sure": 5.28,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Üçüncü dalga. Parazit salgını. Koşucular geliyor. Önce onları indir.",
+    "hata": 0.0,
+    "lp": -0.067,
+    "unlem": false,
+    "sure": 5.13,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Üçüncü dalga. Parazit salgını. Koşucular geliyor. Önce onları indir.",
+    "hata": 0.0,
+    "lp": -0.07,
+    "unlem": false,
+    "sure": 5.36,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Üçüncü dalga. Parazit salgını. Koşucular geliyor. Önce onları indir.",
+    "hata": 0.0,
+    "lp": -0.076,
+    "unlem": false,
+    "sure": 5.26,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "dalga_4": {
+  "karakter": "komuta",
+  "metin": "Dördüncü dalga. Kızıl alarm. Dev zombi geliyor, bombanı hazırla.",
+  "secilen": 4,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "4. Dalga Kızıl alan Dev zombi geliyor, bombanı hazırla.",
+    "hata": 0.033,
+    "lp": -0.23,
+    "unlem": false,
+    "sure": 4.9,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "4. Dalga Kızıl Alarm Dev zombi geliyor bombanı hazırla.",
+    "hata": 0.0,
+    "lp": -0.162,
+    "unlem": false,
+    "sure": 5.13,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "4. Dalga Kızıl Alarm Dev zombi geliyor, bombanı hazırla.",
+    "hata": 0.0,
+    "lp": -0.219,
+    "unlem": false,
+    "sure": 4.87,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Dördüncü dalga. Kızıl alan. Dev zombi geliyor, bombanı hazırla.",
+    "hata": 0.033,
+    "lp": -0.128,
+    "unlem": false,
+    "sure": 5.05,
+    "model": "piper",
+    "tohum": 10
+   },
+   {
+    "n": 4,
+    "yazi": "4. Dalga Kızıl Alarm Dev zombi geliyor, bombanı hazırla.",
+    "hata": 0.0,
+    "lp": -0.146,
+    "unlem": false,
+    "sure": 4.99,
+    "model": "piper",
+    "tohum": 11
+   },
+   {
+    "n": 5,
+    "yazi": "4. Dalga Kızıl Alarm Dev zombi geliyor, bombanı hazırla.",
+    "hata": 0.0,
+    "lp": -0.162,
+    "unlem": false,
+    "sure": 5.22,
+    "model": "piper",
+    "tohum": 12
+   }
+  ],
+  "sr": 22050
+ },
+ "dalga_5": {
+  "karakter": "komuta",
+  "metin": "Son dalga. Cellat sahada. Her şeyini ver, asker.",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Son dalga. Cellat sahada. Her şeyini ver asker.",
+    "hata": 0.0,
+    "lp": -0.166,
+    "unlem": false,
+    "sure": 4.92,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Son dalga. Cellat sahada. Her şeyini ver asker.",
+    "hata": 0.0,
+    "lp": -0.165,
+    "unlem": false,
+    "sure": 5.1,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Son dalga. Cellat sahada. Her şey nivar asgar.",
+    "hata": 0.114,
+    "lp": -0.274,
+    "unlem": false,
+    "sure": 4.92,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Son dalga. Cellat sahada. Her şeyini var asker.",
+    "hata": 0.023,
+    "lp": -0.185,
+    "unlem": false,
+    "sure": 5.13,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "temiz_1": {
+  "karakter": "komuta",
+  "metin": "Dalga temizlendi. Nefes al, kutuları topla.",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+    "hata": 0.0,
+    "lp": -0.043,
+    "unlem": false,
+    "sure": 3.67,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+    "hata": 0.0,
+    "lp": -0.029,
+    "unlem": false,
+    "sure": 3.68,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+    "hata": 0.0,
+    "lp": -0.029,
+    "unlem": false,
+    "sure": 3.64,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Dalga temizlendi. Nefes al, kutuları topla.",
+    "hata": 0.0,
+    "lp": -0.041,
+    "unlem": false,
+    "sure": 3.71,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "temiz_2": {
+  "karakter": "komuta",
+  "metin": "Bölge temiz. İyi iş. Hazırlan, sıradaki geliyor.",
+  "secilen": 3,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Bölge tenis. İyi iş. Hazırlan sıradaki geliyor.",
+    "hata": 0.045,
+    "lp": -0.1,
+    "unlem": false,
+    "sure": 4.21,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Bölge temiz. İyi iş. Hazırlan sıradaki geliyor.",
+    "hata": 0.0,
+    "lp": -0.082,
+    "unlem": false,
+    "sure": 4.23,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Bölge tenis. İyi iş. Hazırlan sıradaki geliyor.",
+    "hata": 0.045,
+    "lp": -0.084,
+    "unlem": false,
+    "sure": 4.26,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Bölge temiz. İyi iş. Hazırlan sıradaki geliyor.",
+    "hata": 0.0,
+    "lp": -0.075,
+    "unlem": false,
+    "sure": 4.18,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "temiz_3": {
+  "karakter": "komuta",
+  "metin": "Ortalık sakin. Mermini say, savunmayı onar.",
+  "secilen": 0,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Ortalık sakin. Mermini say, savunmayı onar.",
+    "hata": 0.0,
+    "lp": -0.123,
+    "unlem": false,
+    "sure": 3.5,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Ortalık sakin. Mermini say, savunmayı onar.",
+    "hata": 0.0,
+    "lp": -0.138,
+    "unlem": false,
+    "sure": 3.64,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Ortalık sakin, mermin sayh savunmayı onar.",
+    "hata": 0.05,
+    "lp": -0.137,
+    "unlem": false,
+    "sure": 3.47,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Ortalık sakin, mermini say savunmayı onar.",
+    "hata": 0.0,
+    "lp": -0.16,
+    "unlem": false,
+    "sure": 3.49,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "savunma_kritik": {
+  "karakter": "komuta",
+  "metin": "Savunma kritik! Jeneratörü onar, hemen!",
+  "secilen": 3,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Savunma PİTİK. Jeneratörü onar, henüz.",
+    "hata": 0.139,
+    "lp": -0.408,
+    "unlem": true,
+    "sure": 2.92,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Savunma kritik. Jeneratörü onar HEMF.",
+    "hata": 0.056,
+    "lp": -0.318,
+    "unlem": false,
+    "sure": 2.94,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Savunma Piltik. Jeneratörü Onar, Helmet.",
+    "hata": 0.139,
+    "lp": -0.421,
+    "unlem": true,
+    "sure": 2.9,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Savunma kritik. Jeneratörü onar hemen.",
+    "hata": 0.0,
+    "lp": -0.114,
+    "unlem": false,
+    "sure": 2.92,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "savunma_onarildi": {
+  "karakter": "komuta",
+  "metin": "Savunma onarıldı. Devam et.",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Savunma onarıldı. Devam et.",
+    "hata": 0.0,
+    "lp": -0.109,
+    "unlem": false,
+    "sure": 2.47,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Savunma onarıldı. Devam et.",
+    "hata": 0.0,
+    "lp": -0.117,
+    "unlem": false,
+    "sure": 2.49,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Savunma onarıldı. Devam et.",
+    "hata": 0.0,
+    "lp": -0.074,
+    "unlem": false,
+    "sure": 2.39,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Savunma onarıldı. Devam et.",
+    "hata": 0.0,
+    "lp": -0.088,
+    "unlem": false,
+    "sure": 2.44,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "boss_ofke": {
+  "karakter": "komuta",
+  "metin": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Dikkat, cellat öftelendi. Daha sert vuruyor.",
+    "hata": 0.024,
+    "lp": -0.114,
+    "unlem": true,
+    "sure": 3.56,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Dikkat! Cellat ıftelendi. Daha sert vuruyor.",
+    "hata": 0.049,
+    "lp": -0.147,
+    "unlem": false,
+    "sure": 3.81,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+    "hata": 0.0,
+    "lp": -0.079,
+    "unlem": true,
+    "sure": 3.77,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Dikkat! Cellat öfkelendi. Daha sert vuruyor.",
+    "hata": 0.0,
+    "lp": -0.082,
+    "unlem": false,
+    "sure": 3.74,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "boss_songuc": {
+  "karakter": "komuta",
+  "metin": "Cellat çıldırdı! Son gücünü topluyor. Durdur onu!",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+    "hata": 0.0,
+    "lp": -0.032,
+    "unlem": true,
+    "sure": 4.52,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+    "hata": 0.0,
+    "lp": -0.045,
+    "unlem": false,
+    "sure": 3.99,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Cellat çıldırdı. Son gücünü topluyor. Durdur onu.",
+    "hata": 0.0,
+    "lp": -0.03,
+    "unlem": true,
+    "sure": 4.05,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Ceylat çıldırdı. Son gücünü topluyor. Durdur onu.",
+    "hata": 0.022,
+    "lp": -0.069,
+    "unlem": false,
+    "sure": 3.98,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "boss_suru": {
+  "karakter": "komuta",
+  "metin": "Sürü çağırdı. Arkanı kolla!",
+  "secilen": 3,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Sürü çağırdı. Arkanı kolda.",
+    "hata": 0.04,
+    "lp": -0.093,
+    "unlem": true,
+    "sure": 2.24,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Sürü çağırdı. Arkanı kolda.",
+    "hata": 0.04,
+    "lp": -0.081,
+    "unlem": false,
+    "sure": 2.32,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Sürü çağırdı. Arkanı kollu.",
+    "hata": 0.04,
+    "lp": -0.11,
+    "unlem": true,
+    "sure": 2.38,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Sürü çağırdı. Arkanı kolla.",
+    "hata": 0.0,
+    "lp": -0.075,
+    "unlem": false,
+    "sure": 2.37,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "boss_yenildi": {
+  "karakter": "komuta",
+  "metin": "Cellat yere düştü. Başardın, asker.",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Cellat yere düştü. Başardın asker.",
+    "hata": 0.0,
+    "lp": -0.101,
+    "unlem": false,
+    "sure": 3.26,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Cellat yere düştü. Başardın asker.",
+    "hata": 0.0,
+    "lp": -0.056,
+    "unlem": false,
+    "sure": 3.3,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Cellat yere düştü. Başardın asker.",
+    "hata": 0.0,
+    "lp": -0.11,
+    "unlem": false,
+    "sure": 3.28,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Cellat yere düştü. Başardın asker.",
+    "hata": 0.0,
+    "lp": -0.113,
+    "unlem": false,
+    "sure": 3.21,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "yanki_dogus": {
+  "karakter": "komuta",
+  "metin": "Yankı protokolü devrede. Önceki halin sahada, yanında savaşıyor.",
+  "secilen": 2,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Yankı protokolü devredi. Önceki halin sahada yanında savaşıyor.",
+    "hata": 0.016,
+    "lp": -0.045,
+    "unlem": false,
+    "sure": 4.74,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Yankı protokolü devrede. Önceki halin sağda yanında savaşıyor.",
+    "hata": 0.033,
+    "lp": -0.121,
+    "unlem": false,
+    "sure": 4.74,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Yankı protokolü devrede. Önceki halin sahada yanında savaşıyor.",
+    "hata": 0.0,
+    "lp": -0.098,
+    "unlem": false,
+    "sure": 4.76,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Yankı protokolü devredi. Önceki halin sahada yanında savaşıyor.",
+    "hata": 0.016,
+    "lp": -0.031,
+    "unlem": false,
+    "sure": 4.72,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "yanki_kayip": {
+  "karakter": "komuta",
+  "metin": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+  "secilen": 0,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+    "hata": 0.0,
+    "lp": -0.005,
+    "unlem": false,
+    "sure": 5.88,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+    "hata": 0.0,
+    "lp": -0.005,
+    "unlem": false,
+    "sure": 5.96,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+    "hata": 0.0,
+    "lp": -0.008,
+    "unlem": false,
+    "sure": 5.92,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+    "hata": 0.0,
+    "lp": -0.009,
+    "unlem": false,
+    "sure": 5.93,
+    "model": "piper",
+    "tohum": 10
+   },
+   {
+    "n": 4,
+    "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+    "hata": 0.0,
+    "lp": -0.02,
+    "unlem": false,
+    "sure": 5.93,
+    "model": "piper",
+    "tohum": 11
+   },
+   {
+    "n": 5,
+    "yazi": "Kayıp yankı geri döndü. Kaybettiğin deneme seninle. Bu sefer daha iyisini kaydet.",
+    "hata": 0.0,
+    "lp": -0.007,
+    "unlem": false,
+    "sure": 5.95,
+    "model": "piper",
+    "tohum": 12
+   }
+  ],
+  "sr": 22050
+ },
+ "yanki_rezonans": {
+  "karakter": "komuta",
+  "metin": "Rezonans kuruldu. Yankın güçlendi.",
+  "secilen": 0,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Rezonans kuruldu. Yankın güçlendi.",
+    "hata": 0.0,
+    "lp": -0.012,
+    "unlem": false,
+    "sure": 2.91,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Rezonans kuruldu. Yankın güçlendi.",
+    "hata": 0.0,
+    "lp": -0.018,
+    "unlem": false,
+    "sure": 2.97,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Rezonans kuruldu. Yankın güçlendi.",
+    "hata": 0.0,
+    "lp": -0.02,
+    "unlem": false,
+    "sure": 2.8,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Rezonans kuruldu. Yankın güçlendi.",
+    "hata": 0.0,
+    "lp": -0.013,
+    "unlem": false,
+    "sure": 2.91,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "kaybettin": {
+  "karakter": "komuta",
+  "metin": "Savunma düştü. Bölge kaybedildi.",
+  "secilen": 1,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Savunma düştü. Bölge kaybedildi.",
+    "hata": 0.0,
+    "lp": -0.033,
+    "unlem": false,
+    "sure": 3.29,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Savunma düştü. Bölge kaybedildi.",
+    "hata": 0.0,
+    "lp": -0.022,
+    "unlem": false,
+    "sure": 3.26,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Savunma düştü. Bölge kaybedildi.",
+    "hata": 0.0,
+    "lp": -0.025,
+    "unlem": false,
+    "sure": 3.31,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Savunma düştü. Bölge kaybedildi.",
+    "hata": 0.0,
+    "lp": -0.022,
+    "unlem": false,
+    "sure": 3.24,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ },
+ "kazandin": {
+  "karakter": "komuta",
+  "metin": "Bölge temizlendi. Harika iş, asker. Komuta çıkıyor.",
+  "secilen": 0,
+  "adaylar": [
+   {
+    "n": 0,
+    "yazi": "Bölge temizlendi. Harika iş asker. Komuta çıkıyor.",
+    "hata": 0.0,
+    "lp": -0.031,
+    "unlem": false,
+    "sure": 5.4,
+    "model": "piper",
+    "tohum": 7
+   },
+   {
+    "n": 1,
+    "yazi": "Bölge temizlendi. ''Harika iş asker. Komuta çıkıyor.",
+    "hata": 0.0,
+    "lp": -0.135,
+    "unlem": false,
+    "sure": 4.95,
+    "model": "piper",
+    "tohum": 8
+   },
+   {
+    "n": 2,
+    "yazi": "Bölge temizlendi. Harika iş asker. Komuta çıkıyor.",
+    "hata": 0.0,
+    "lp": -0.044,
+    "unlem": false,
+    "sure": 5.44,
+    "model": "piper",
+    "tohum": 9
+   },
+   {
+    "n": 3,
+    "yazi": "Bölge temizlendi. Harika iş asker. Komuta çıkıyor.",
+    "hata": 0.0,
+    "lp": -0.061,
+    "unlem": false,
+    "sure": 4.99,
+    "model": "piper",
+    "tohum": 10
+   }
+  ],
+  "sr": 22050
+ }
+}

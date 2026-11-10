@@ -1,0 +1,62 @@
+[k18 t0,60]   >> seslendirme: baslangic
+[k40 t1,30] TAMAM seslendirme klipleri yuklendi (27), eksik: 
+[k40 t1,30] toplam seslendirme 101,8 sn; magnum gumleme var
+[k40 t1,30] kalite Ultra, ek isiklar PerPixel x6
+[k40 t1,30] TAMAM ek isiklar piksel basina (fener gorunur)
+[k80 t2,63] TAMAM ilk dalgada 'baslangic' soylendi: baslangic
+[k80 t2,63] sahnedeki yankilar:  | kayitli dalga sayisi 0
+[k80 t2,63] alt yazi: <color=#6FE3FF><b>KOMUTA</b></color>    Komuta konuşuyor. Sürü yaklaşıyor. Jeneratörler düşerse, bölge düşer. Hattı tut, asker. alfa 1
+[k82 t2,73]   >> seslendirme: seri_cifte
+[k152 t5,07]   >> seslendirme: seri_uclu
+[k218 t7,27]   >> seslendirme: seri_katliam
+[k280 t9,30] TAMAM seri spikeri sirayla: seri_cifte,seri_uclu,seri_katliam
+[k290 t9,67]   >> seslendirme: seri_durdurulamaz
+[k362 t12,03] TAMAM ikinci spiker satiri dustu: seri_durdurulamaz
+[k362 t12,07]   >> seslendirme: savunma_kritik
+[k365 t12,13] TAMAM savunma kritik hemen soylendi (nefes payi beklemeden): savunma_kritik
+[k410 t13,63] TAMAM alt yazi gorunur (alfa 1,00)
+[k466 t15,53]   >> seslendirme: savunma_onarildi
+[k548 t18,23] TAMAM savunma onarildi soylendi: savunma_kritik,savunma_onarildi
+[k571 t19,03]   >> seslendirme: temiz_2
+[k588 t19,57] TAMAM dalga bitince once temizlendi satiri: temiz_2
+[k714 t23,80]   >> seslendirme: dalga_2
+[k895 t29,83]   >> seslendirme: yanki_dogus
+[k1056 t35,20]   >> seslendirme: yanki_rezonans
+[k1151 t38,33] sahnedeki yankilar: 
+[k1151 t38,33] TAMAM temizlendi -> dalga anonsu -> yanki dogusu: temiz_2,dalga_2,yanki_dogus,yanki_rezonans
+[k1151 t38,33] TAMAM rezonans satiri dogus anonsundan sonra: temiz_2,dalga_2,yanki_dogus,yanki_rezonans
+[k1161 t38,70]   >> seslendirme: dalga_3
+[k1171 t39,03]   >> seslendirme: kaybettin
+[k1174 t39,10] TAMAM acil satir calani kesti: dalga_3,kaybettin
+[k1285 t42,83]   >> seslendirme: kafadan
+[k1345 t44,80] TAMAM bekleme suresinde tekrar yok: kafadan
+[k1355 t45,13] magnum: kafa carpani 3, guc 60, aralik 0,5, tepme dikey 3,4 fov 2,4, vurus savrulma 20 kafaDurdurma 0,05
+[k1355 t45,13] TAMAM prefab degerleri yeni
+[k1355 t45,13] bel pozu: konum (0.086, -1.625, 0.263) euler (0.0, 0.0, 0.0) namlu ekseni (0.000, 0.058, 0.998) tambur (0.240, -0.117, 0.828)
+[k1355 t45,13] magnum parcalari: aim_back(Mesh) z-0,106 ust+0,060 | barel(Mesh) z+0,138 ust+0,050 | button(Mesh) z-0,096 ust+0,037 | chamber(Mesh) z-0,039 ust+0,034 | popper(Mesh) z+0,033 ust+0,018 | Kovan(Mesh) z-0,066 ust-0,011 | Kovan(Mesh) z-0,066 ust+0,006 | Kovan(Mesh) z-0,066 ust+0,024 | Kovan(Mesh) z-0,066 ust-0,011 | Kovan(Mesh) z-0,066 ust+0,006 | Kovan(Mesh) z-0,066 ust+0,024 | slide_open(Mesh) z+0,013 ust+0,010 | hammer(Mesh) z-0,150 ust+0,041 | handle(Mesh) z-0,149 ust-0,042 | mainbody(Mesh) z-0,041 ust+0,054 | nuts(Mesh) z-0,042 ust+0,039 | trigger(Mesh) z-0,062 ust-0,046 | MagnumAtesMuzzleEfekt (ParticleSystem) z+52,647 ust-2,675 | male01Mesh(SkinnedMesh) z-0,161 ust+0,219 | Alev(ParticleSystem) z+52,647 ust-2,675 | Bas(ParticleSystem) z+52,647 ust-2,675 | Kivilcim(ParticleSystem) z+52,647 ust-2,675 | Duman(ParticleSystem) z+52,647 ust-2,675 | YanAlev0(ParticleSystem) z+52,647 ust-2,675 | YanAlev1(ParticleSystem) z+52,647 ust-2,675 | Halka(ParticleSystem) z+52,647 ust-2,675
+[k1371 t45,67] TAMAM nisan: oran 1,00, zoom 1,20, sensor 20,00 (taban 24,00)
+[k1371 t45,67] TAMAM nisanda nisangah gizli
+[k1371 t45,67] TAMAM nisanda namlu kameraya paralel, arpacik goz hizasinda: eksen (0.000, 0.000, 1.000), tambur (0.000, -0.069, 0.878), goz hizasi 0,070 (modelden), kok (-0.154, -1.543, 0.227) euler (3.3, 0.0, 0.0)
+[k1380 t45,97] TAMAM nisanda kafadan tek atis oldurdu: can 160 -> -20, oldu True
+[k1402 t46,67] TAMAM nisandan cikinca kamera eski: sensor 24,00 zoom 1,00
+[k1402 t46,67] TAMAM silah bele dondu: fark 0,0059 (bekleme animasyonu payi)
+[k1402 t46,67] TAMAM nisangah geri geldi
+[k1411 t46,97] TAMAM mermi delip gecti: on 60, arka 36 (beklenen %60)
+[k1411 t46,97] TAMAM tek tik araligi 0,50 sn
+[k1434 t47,74] TAMAM basili tutusun ilk atisi normal: yelpaze False, hasar 60
+[k1437 t47,84] TAMAM yelpaze 1: sayi 1, aralik 0,22 (beklenen 0,23), hasar 51 (x0,85)
+[k1440 t47,94] TAMAM yelpaze 2: sayi 2
+[k1451 t48,30] TAMAM son mermide sayi turuncu
+[k1451 t48,30] TAMAM son mermi hasari 84 (beklenen 84)
+[k1454 t48,40] TAMAM tambur bosalinca sayi rengi normale dondu
+[k1464 t48,74] TAMAM ElFeneri var
+[k1480 t49,27] gece: saat 23,6, gece agirligi 1,00
+[k1480 t49,27] TAMAM HUD'da Fener_Panel var: KAPALI|F @(0.00, 144.00)
+[k1480 t49,27] TAMAM gece fener ipucu gosterildi
+[k1494 t49,74] TAMAM huzme duvari aydinlatti, 4 m'de patlamiyor: ekran ortasi parlaklik 0,242 -> 0,870
+[k1494 t49,74] fener kamerasi MainCamera @(0.00, 2.26, -53.50) (oyun kam MainCamera @(0.00, 2.26, -53.50)); isik @(0.07, 2.19, -52.64) ileri (-0.05, 0.01, 1.00) kam ileri (-0.05, 0.01, 1.00); duvara 3,15 m; isin TestDuvari 3,05 m
+[k1494 t49,74] isik: tip Spot mod Auto bake Realtime mask -1 katman 1 golge Soft menzil 45; duvar Universal Render Pipeline/Lit katman 1; sahnede 25 etkin ek isik; kam pp True renderer UniversalRenderer
+[k1494 t49,74] TAMAM fener acik: ana 24,0, yayilma 3,4, aci 46/100
+[k1494 t49,74] TAMAM gosterge ACIK yaziyor
+[k1502 t50,00] TAMAM fener kapandi: etkin False
+[k1503 t50,04] BITTI hata=0

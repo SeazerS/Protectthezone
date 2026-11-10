@@ -1,0 +1,12 @@
+﻿NOKTALAR: {'kafa': [0.0, 0.154, 0.0], 'onUc': [0.0, 0.267, 0.042], 'altUc': [0.0, 0.122, 0.022], 'diken': [0.0, 0.082, -0.095], 'sapUcu': [0.0, 0.21, 0.0], 'bilezikAlt': [0.0, 0.125, 0.0], 'topuz': [0.0, -0.184, -0.008]}
+hata 0.0085  yaw -18.5 pitch -5.1 roll -6.2  kafa derinlik 0.474
+sap [-0.317  0.945 -0.084] agiz [-0.943 -0.324 -0.08 ] kavrama [ 0.208 -0.134  0.487] bilek erisim 0.233 kol 0.595
+  onUc       ekran (0.640,0.187)  hedef (0.613, 0.157)
+  sapUcu     ekran (0.733,0.310)  hedef (0.733, 0.29)
+  kafa       ekran (0.759,0.465)  hedef (0.754, 0.472)
+  diken      ekran (0.930,0.571)  hedef (0.924, 0.59)
+  altUc      ekran (0.741,0.574)  hedef (0.724, 0.558)
+  bilezikAlt ekran (0.773,0.545)  hedef (0.765, 0.578)
+  topuz      ekran (0.920,1.333)  hedef -
+  el         ekran (0.830,0.877)  hedef (0.896, 0.891)   derinlik 0.487
+C#: new Anahtar(0f, new Vector3(0.208f, -0.134f, 0.487f), new Vector3(-0.317f, 0.945f, -0.084f), new Vector3(-0.943f, -0.324f, -0.080f), new Vector3(1f, -1f, -0.3f))

@@ -9,7 +9,7 @@ public class YankiProtokolu : MonoBehaviour
 {
     public class Kare { public float t; public Vector3 konum; public float yaw, pitch; public int silah; }
     // verilen: o atışın zombilere gerçekten verdiği hasar (ıskalanan atış 0: yankı da ıskalar)
-    public class Atis { public float t; public Vector3 yon; public float hasar, menzil, verilen; public int sacma, silah, kare; }
+    public class Atis { public float t; public Vector3 yon; public float hasar, menzil, verilen; public int sacma, silah, kare; public bool yakin; }
     public class Bomba { public float t; public Vector3 konum, hiz; }
 
     public class Kayit
@@ -206,24 +206,26 @@ public class YankiProtokolu : MonoBehaviour
         if (simdiki == null || kam == null) return;
         int silah = -1;
         if (gm != null) for (int i = 0; i < gm.Weapons.Length; i++) if (gm.Weapons[i] == s.gameObject) silah = i;
+        bool yakin = s is Balta;
         simdiki.atislar.Add(new Atis
         {
             t = Time.time - kayitBas,
             yon = kam.transform.forward,
             hasar = s.power,
-            menzil = Mathf.Max(30f, s.menzil),
+            menzil = yakin ? 2.8f : Mathf.Max(30f, s.menzil),
             sacma = s is Pompalı p ? p.SonSacma : 1,
             silah = silah,
             kare = Time.frameCount,
+            yakin = yakin,
         });
     }
 
-    // isabet aynı karede, tetikten hemen sonra geliyor (saçmalar ve delip geçen mermi toplanır)
+    // isabet aynı karede, tetikten hemen sonra geliyor (saçmalar ve delip geçen mermi toplanır); balta savuruş boyunca
     void IsabetKaydet(SilahTemel s, Dusman d, bool kafa, bool oldu, bool bagisik, float mesafe, float hasar)
     {
         if (simdiki == null || simdiki.atislar.Count == 0) return;
         Atis son = simdiki.atislar[simdiki.atislar.Count - 1];
-        if (son.kare == Time.frameCount) son.verilen += hasar;
+        if (son.kare == Time.frameCount || (son.yakin && s is Balta && Time.time - kayitBas - son.t < 0.45f)) son.verilen += hasar;
     }
 
     void SarjorKaydet(SilahTemel s)

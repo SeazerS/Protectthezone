@@ -26,14 +26,15 @@ public class Yanki : MonoBehaviour
 
     // silah: oyundaki silah modellerinin hologram kopyası
     Transform silahKok, namlu;
-    readonly GameObject[] silahlar = new GameObject[4];
+    readonly GameObject[] silahlar = new GameObject[5];
     int aktifSilah = -1;
-    static readonly float[] HedefBoy = { 0.88f, 0.95f, 0.28f, 1.15f };   // keleş, pompalı, magnum, sniper (m)
-    readonly float[] namluY = new float[4];   // namlu hattı model merkezinin ne kadar üstünde (şarjör merkezi aşağı çekiyor)
+    static readonly float[] HedefBoy = { 0.88f, 0.95f, 0.28f, 1.15f, 0.6f };   // keleş, pompalı, magnum, sniper, balta (m)
+    readonly float[] namluY = new float[5];   // namlu hattı model merkezinin ne kadar üstünde (şarjör merkezi aşağı çekiyor)
+    float baltaSavurma = -10f;
 
     // silah hologramları sahnenin ilk dalgasında (silahlar dinlenirken) bir kez çıkarılıyor; şarjör / silah değiştirme anının pozu kalmasın
     static GameObject[] sablonlar;
-    static readonly float[] sablonNamluY = new float[4];
+    static readonly float[] sablonNamluY = new float[5];
     static GameManager sablonGm;
 
     LineRenderer iz, halka, isin, bag, dogusHalkasi;
@@ -245,7 +246,7 @@ public class Yanki : MonoBehaviour
         if (gm == null || (sablonGm == gm && sablonlar != null)) return;
         StatikKur();
         sablonGm = gm;
-        sablonlar = new GameObject[4];
+        sablonlar = new GameObject[5];
         var kok = new GameObject("YankiSilahSablonlari");
         kok.SetActive(false);
         Transform kamera = gm.benimCam != null ? gm.benimCam.transform : null;
@@ -254,6 +255,8 @@ public class Yanki : MonoBehaviour
         {
             var w = gm.Weapons[i];
             if (w == null) continue;
+            // balta kendi uzayında, gerçek boyda (sap y, ağız z, kavrama kökte)
+            if (w.GetComponent<Balta>() != null) { sablonlar[i] = BaltaSablonu(w, kok.transform, i); continue; }
             Transform referans = silahKoku != null && w.transform.IsChildOf(silahKoku) ? silahKoku
                 : kamera != null && w.transform.IsChildOf(kamera) ? kamera : w.transform;
             var model = new GameObject("Model" + i);
@@ -294,6 +297,24 @@ public class Yanki : MonoBehaviour
             sablonNamluY[i] = sinir.size.y * 0.25f * olcek;
             sablonlar[i] = model;
         }
+    }
+
+    static GameObject BaltaSablonu(GameObject w, Transform kok, int i)
+    {
+        var kollar = w.GetComponent<BaltaKollari>();
+        MeshFilter mf = kollar != null && kollar.balta != null ? kollar.balta.GetComponent<MeshFilter>() : w.GetComponentInChildren<MeshFilter>(true);
+        if (mf == null || mf.sharedMesh == null) return null;
+        var model = new GameObject("Model" + i);
+        model.transform.SetParent(kok, false);
+        var p = new GameObject("Ic");
+        p.transform.SetParent(model.transform, false);
+        p.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+        var pr = p.AddComponent<MeshRenderer>();
+        pr.sharedMaterial = duzMalzeme;
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        pr.receiveShadows = false;
+        sablonNamluY[i] = 0f;
+        return model;
     }
 
     void SilahKur()
@@ -571,7 +592,7 @@ public class Yanki : MonoBehaviour
         if (i == aktifSilah) return;
         aktifSilah = i;
         for (int k = 0; k < silahlar.Length; k++) if (silahlar[k] != null) silahlar[k].SetActive(k == i);
-        float boy = HedefBoy[Mathf.Clamp(i, 0, 3)];
+        float boy = HedefBoy[Mathf.Clamp(i, 0, HedefBoy.Length - 1)];
         namlu.localPosition = new Vector3(0f, 0.02f, boy * 0.5f);
     }
 
@@ -598,7 +619,8 @@ public class Yanki : MonoBehaviour
         bool firlatiyor = Time.time - firlatmaBas < 0.55f;
         bool sarjor = Time.time < sarjorBitis;
         bool tabanca = aktifSilah == 2;
-        bool tufek = !tabanca && !firlatiyor;
+        bool balta = aktifSilah == 4;
+        bool tufek = !tabanca && !balta && !firlatiyor;
 
         Vector3 duz = Vector3.ProjectOnPlane(nisan, Vector3.up);
         duz = duz.sqrMagnitude > 1e-4f ? duz.normalized : transform.forward;
@@ -642,7 +664,15 @@ public class Yanki : MonoBehaviour
             ? omuzHatti + nisanYon * new Vector3(0f, 0.02f - hat, 0.5f)
             : sagOmuz + gi * 0.05f - gs * 0.1f + Vector3.up * 0.09f + nisan * (boy * 0.5f) - nisanYon * Vector3.up * hat;
         silahKok.gameObject.SetActive(!firlatiyor);
-        SilahYerlestir(silahYeri, nisan, sarjor);
+        if (balta)
+        {
+            // balta sağ elde, sap öne yatık; kayıttaki savuruşta arkadan öne iner
+            float sv = Mathf.Clamp01((Time.time - baltaSavurma) / 0.3f);
+            float aci = sv < 1f ? Mathf.Lerp(-80f, 90f, sv * sv * (3f - 2f * sv)) : 25f;
+            silahYeri = sagOmuz + duz * 0.3f - Vector3.up * 0.2f + gs * 0.02f;
+            silahKok.SetPositionAndRotation(silahYeri, Quaternion.AngleAxis(aci, gs) * Quaternion.LookRotation(duz, Vector3.up));
+        }
+        else SilahYerlestir(silahYeri, nisan, sarjor);
 
         // eller silahta: sağ el kabzada, sol el kundakta (uzun silahta da omuzdan yetişeceği yerde)
         Vector3 sp = silahKok.position;
@@ -650,7 +680,12 @@ public class Yanki : MonoBehaviour
         float dipcik = -boy * 0.5f;
         Vector3 sagHedef = tabanca ? sp + sr * new Vector3(0f, hat - 0.1f, -0.075f) : sp + sr * new Vector3(0f, hat - 0.11f, dipcik + 0.29f);
         Vector3 solHedef = tabanca ? sp + sr * new Vector3(-0.03f, hat - 0.125f, -0.06f) : sp + sr * new Vector3(0f, hat - 0.075f, dipcik + Mathf.Min(0.64f * boy, 0.52f));
-        if (sarjor) solHedef = sp + sr * new Vector3(0f, hat - 0.22f, (tabanca ? -0.07f : 0.03f) + 0.03f * Mathf.Sin(Time.time * 9f));
+        if (balta)
+        {
+            sagHedef = sp;
+            solHedef = solOmuz + govdeYon * new Vector3(-0.05f, -0.5f, 0.12f);
+        }
+        if (sarjor && !balta) solHedef = sp + sr * new Vector3(0f, hat - 0.22f, (tabanca ? -0.07f : 0.03f) + 0.03f * Mathf.Sin(Time.time * 9f));
         if (firlatiyor)
         {
             // bomba atışı: kol arkadan öne savruluyor
@@ -740,7 +775,8 @@ public class Yanki : MonoBehaviour
     {
         Vector3 goz = transform.position + Vector3.up * 1.5f;
         Dusman hedef = null;
-        float enIyi = Mathf.Cos(32f * Mathf.Deg2Rad);
+        // balta: yakındaki geniş yaydan biri
+        float enIyi = Mathf.Cos((a.yakin ? 70f : 32f) * Mathf.Deg2Rad);
         Vector3 hedefNokta = Vector3.zero;
         if (a.verilen > 0f) foreach (var d in Dusman.Hepsi)
         {
@@ -779,6 +815,14 @@ public class Yanki : MonoBehaviour
 
         hedefYon = (son - goz).normalized;
         hedefBitis = Time.time + 0.35f;
+        if (a.yakin)
+        {
+            // baltada iz ve namlu ışığı yok, hologram balta iner
+            baltaSavurma = Time.time;
+            parlama.intensity = 1.2f;
+            AtesSesi(a);
+            return;
+        }
         tepme = 1f;
         iz.SetPosition(0, namlu.position);
         iz.SetPosition(1, son);

@@ -130,6 +130,7 @@ public class SilahDegistirme : MonoBehaviour
         if (s is Sniper) return 1.3f;
         if (s is Pompalı) return 1.15f;
         if (s is Magnum) return 0.85f;
+        if (s is Balta) return 0.8f;
         return 1f;
     }
 

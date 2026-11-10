@@ -84,6 +84,17 @@ public class SesKutuphanesi : ScriptableObject
     public AudioClip surguAc;
     public AudioClip surguKapa;
 
+    [Header("Balta (2B, ete isabet 3B de)")]
+    public AudioClip[] baltaSavur;
+    public AudioClip baltaAgirSavur;
+    public AudioClip[] baltaEt;
+    [Tooltip("Agir darbede ve kafaya isabette ete ek kemik citirtisi.")]
+    public AudioClip baltaKemik;
+    [Tooltip("Duvara / sert yuzeye carpinca.")]
+    public AudioClip[] baltaDuvar;
+    [Tooltip("Balta ele alinirken.")]
+    public AudioClip baltaCek;
+
     [Header("Oyuncu")]
     public AudioClip[] adimlar;
     public AudioClip inis;

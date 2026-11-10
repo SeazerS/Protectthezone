@@ -1491,3 +1491,241 @@ Ne degisti:
       - AkisTest (tam akis): TAMAM (menu -> Karantina giris -> 1-2 -> 3'te kaybet -> TEKRAR -> 3-5 + boss -> zafer -> ANA MENU -> Sehir -> 1-2 -> ANA MENU -> Sehir tekrar -> 1); log'da hata / uyari 0, sadece bilinen "giristen 10 sn sonra GirisSahnesi" batch yan etkisi.
       ELLE OYNANMADI, SESLER DINLENMEDI.
 
+
+51) once_09_11_seslendirme2\   (seslendirme yeniden: robotik Windows sesi yerine sinirsel ses modelleri, gerilimli metinler) - 09.11.2026 gece
+   Klasorde ONCEKI hali (madde 50'nin Tolga sesleri): Resources\Seslendirme\*.wav (27) ve Script\Ses\Seslendirme.cs.
+      Geri almak: klasordekileri yerine koy (meta'lar degismedi, GUID ayni).
+   ISTEK: "Konusan kisi robot gibi konusuyor, kelimeleri duzgun soyleyemiyor, combo'da kelimeleri bile soyleyemiyor. Gerilim ses tonu olmali,
+      cok hassas ve duzgun ayarlanmali, hata yapma."
+   NEDEN: (1) bilgisayardaki tek Turkce ses (Microsoft Tolga, OneCore) eski nesil, robotik; (2) benim isleme zincirim (dar bant, sert doygunluk,
+      23-41 ms tarak yankisi) metalik yapip daha da bozuyordu. Nesnel olcum: Whisper large-v3-turbo eski klipleri "Cifte" -> "Iftir",
+      "Uclu" -> "Ve", "Tek kisilik ordu" -> "Tekkiylik Ordu", "Jeneratoru onar" -> "General Leonar" diye yaziyordu.
+   YENI SESLER (ikisi de bilgisayarda onnxruntime ile, internet / hoparlor yok):
+      - KOMUTA (telsizdeki komutan): Piper tr_TR-dfki-medium (VITS, derin erkek sesi, perde ortasi ~104 Hz). Piper espeak fonemi istiyor;
+        espeak yok -> espeak-ng Turkce kurallari (tr_rules / tr_list / ph_turkish) elle aktarildi: tr_fonem.py (unlu alofonlari, c/g/l/r/ğ,
+        cift unsuz, vurgu + vurgusuz ekler, islev kelimeleri). Simgeler olcumle dogrulandi (kapali hecede ü = "ø" en iyi okunan).
+      - SPIKER (seri sunucusu): Meta MMS-TTS Turkce (VITS, harf tabanli, daha hareketli erkek sesi, 85-165 Hz). Iki karakter iki ayri ses.
+      LISANS: dfki verisi CC BY-NC-SA 4.0, MMS CC-BY-NC 4.0 -> TICARI OLMAYAN kullanim (portfolyo tamam). Oyun satilacaksa bu 27 klip
+      lisansli bir ses / seslendirme sanatcisiyla degistirilmeli.
+   METINLER (alt yazi = soylenen; tablo: satirlar.py): tek kelimelik anonslar iki modelde de bozuluyordu -> kisa ifadeler: "Cifte darbe!",
+      "Uclu seri!", "Bu bir katliam!", "Artik durdurulamaz!", "Tek kisilik ordu!", "Tam kafadan!", "Uzak atis!". Komuta: kisa telsiz
+      cumleleri ("Komuta konusuyor. Suru yaklasiyor. Jeneratorler duserse, bolge duser. Hatti tut, asker." vb.). Degisenler (olcumle):
+      "Cifte vurus" (son ş dusuyordu, 0/4) -> "Cifte darbe"; "Balkabagi dev" (4/4 bozuk) -> "Dev zombi geliyor"; "Kayip yanki sahada"
+      ("sağda" duyuluyordu) -> "Kayip yanki geri dondu".
+   SECIM: her satir 4-6 deneme (farkli tohum; unlemli / noktali), her deneme ISLENMIS haliyle Whisper'a verildi; harf hatasi en dusuk,
+      tanima guveni en yuksek olan secildi. Son klipler: 27/27 klip islenmis haliyle harf hatasi 0 (toplam 101.8 sn).
+      DNSMOS sinyal kalitesi (SIG, 1-5): oyundaki komuta 3.38 -> 3.49, spiker 3.06 -> 3.52 (en kotu spiker 2.56 -> 3.37); ham ses Tolga 3.28 / 2.86 ->
+      Piper 3.55 / MMS 3.50. Karsilastirma: Arac_09_11_seslendirme2\olcum\karsilastirma.txt
+   ISLEME (isle2.py): komuta = hafif telsiz (200 Hz - 6 kHz, iki kat yumusak sikistirma, az doygunluk, -40 dB tasiyici, kisa squelch);
+      spiker = netlik + kisa salon yankisi (-18 dB, 0.7 sn; daha fazlasi "Cifte darbe"yi "Cift edar be" yapiyordu, olculdu).
+      Seviye: komuta -14, spiker -13 dB etkin RMS (eski -12; efektler -15/-17), tepe -1 dB ileriyi goren sinirlayici (kirpma yok).
+      Gerilim: hiz satira gore (acil satirlar %10-12 hizli, kaybettin / son dalga yavas), cumle arasi bosluklar satira gore.
+   ARACLAR (_Yedek_Kod\Arac_09_11_seslendirme2\): indir.py (model adresleri; modeller ~1.3 GB, arsivlenmedi), tr_fonem.py, sentez.py,
+      asr.py (Whisper ile yaziya dokme + harf hata orani), satirlar.py (METINLER + hiz + bosluk), uret2.py (adaylar + secim),
+      isle2.py (--hepsi: islenmis halden secim), altyazi_yaz.py (Seslendirme.cs alt yazilarini satirlar.py'den yazar), olcum ciktilari.
+      Satir degistirmek: satirlar.py -> uret2.py <klasor> mms 4 <ad> -> isle2.py --hepsi <cikti> <secim.json ...> -> wav'lari
+      Resources\Seslendirme'ye kopyala -> altyazi_yaz.py.
+   DOGRULAMA: OzellikTest (kopya, ses kapali) hata 0: 27 klip yuklendi, seri sirasi, spiker dusmesi, acil kesme,
+      temiz -> dalga -> yanki sirasi, alt yazi gorunur. Editor PlayerPrefs test oncesine geri alindi.
+      SESLER DINLENMEDI (film kurali): dogruluk Whisper ile, denge seviye olcumuyle. Kulakla son kontrol kullanicida.
+
+
+
+52) once_09_11_balta\   (balta: 5. silah, sol tik savurma / sag tik agir darbe, siyah dovmeli kara balta) - 09.11.2026 gece
+   Klasorde ONCEKI hali: SilahTemel.cs, GameManager.cs, SilahDegistirme.cs, Parcalanma.cs, GeriBildirimHUD.cs, Yanki.cs, YankiProtokolu.cs,
+      SesKutuphanesi.cs + SesKutuphanesi.asset, OyunMenuKurulumu.cs, AnaMenu.unity (KanEfekti.cs, DengeKurulum.cs, VurusTepkisi.cs, Dusman.cs
+      tedbiren alindi, DEGISMEDI).
+      Geri almak: bu dosyalari yerine koy + yenileri meta'lariyla sil: Script\Silahlar\Balta.cs, BaltaKollari.cs, Editor\BaltaKurulum.cs,
+      Resources\Balta.prefab, Model\Balta\ (klasor), Audio\Uretilen\balta_*.wav (11).
+   ISTEK: "oyuna balta eklemek istiyorum, fps oyunlarindaki bicak gibi (Son Silah 2); mermi yerine arada kullanilabilsin; iki farkli vurus
+      stili, biri sol tik biri sag tik; balta ustasi olunca baltanin sekli siyah, dovmeli oluyordu - sekil olarak oyle bir sey olmali."
+   MODEL (dis varlik yok, kodla): BlenderKaynak\balta_cizgi.py (olculer), dovme_desen.py (kabile dovmesi -> desen\balta_dovme.png),
+      balta_model.py (geometri + malzemeler), balta_uret.py (blender -b -P BlenderKaynak/balta_uret.py -- <cikti> tam). Cikti
+      BlenderKaynak\balta_cikti\ (OBJ + 2048 dokular + onizleme png). Sakalli kafa: karartilmis siyah celik, oyulmus gumus kabile dovmesi
+      (cerceve, alev, penceler, mizrak ucu), parlak bilenmis agiz; koyu ceviz sap, siyah deri helis sargi, demir topuz / yan seritler /
+      percinler. S2 Son Silah'taki baltanin gorseli internette yok (oyun 2015'te kapandi): kullanicinin tarifinden OZGUN tasarim.
+   UNITY: Editor\BaltaKurulum.cs (Oyun > Balta > Kur / Sesleri bagla): OBJ'ler tek mesh (Model\Balta\KaraBalta.asset), URP malzeme,
+      pompalinin kollari (sahnedeki kavrama pozu, isaret parmagi tetikten alinip kapatilir), balta sag yumruga -> Resources\Balta.prefab.
+      GameManager.BaltaEkle: sahnelere DOKUNMADAN oyun basinda Resources'tan 5. silah (5 tusu, tekerlek, SilahDegistirme animasyonu).
+   BALTA.CS (SilahTemel'den): sol tik = hizli savurma (sagdan sola; basili tutunca / sirayla soldan saga, 40 hasar, kafa x1.6, tek savurusta
+      3 zombiye kadar 1 / 0.75 / 0.55). Sag tik = ustten agir darbe (130, kafa x2, 2 hedef, sendeletir, oldurunce zaman bir an agirlasir).
+      Isabet: gorunen savurusla ayni yayda kameradan kure supurmesi (3 derecede bir isin), gorunen govdede kemik / kafa karari, yara + kan,
+      uzuv tepkisi, sendeleme, isabette balta bir an saplanir, kamera vurusu. Yakin duvara carparsa kivilcim + cin, balta geri seker.
+      Mermi yok: sag alttaki mermi paneli (Canvas/Panel) balta eldeyken gizli. E (kutu) ve Y (kit) baltada da calisir.
+   BALTAKOLLARI.CS: animatorsuz anahtar pozlar + iki kemikli IK (bomba kollariyla ayni dil). Pozlar ekrandaki yere gore tasarlandi:
+      Arac_09_11_balta\poz\poz.py (kafanin ekrandaki yeri + derinlik + sap / agiz yonu -> kavrama noktasi, omuz erisimi; plan5.json son hali).
+   DIGER: Parcalanma.KafaKes: balta kafayi patlatmaz, boyundan keser (agir darbede her zaman, hafifte %35); hafif darbe oldurunce vurdugu
+      uzvu %45 keser. HUD oldurme yazisi "BALTA  KAFADAN". Yanki: savuruslar kaydedilir, yanki hologram balta tutar, kayittaki savurusta
+      yakindaki zombiye vurur. Kontrol ipucu + Nasil Oynanir "5 balta" (AnaMenu.unity'de 4 yazi satiri dogrudan degisti, OyunMenuKurulumu ayni).
+   SESLER (numpy, kodla; Arac_09_11_balta\ses): balta_savur_1-3, balta_agir_savur, balta_et_1-3, balta_kemik, balta_duvar_1-2, balta_cek.
+      AudioSet siniflandiricisi (AST, onnx; sadece dogrulama) ile 1. sirada: savurma "Whoosh", kemik "Crack", duvar "Clang", cekme
+      "Zipper/Scrape", ete isabet "Slap, smack" (islak ses siniflandiricida secilmiyor: dinleyince bakilmali).
+   TUZAKLAR: kollar sahnedeki pompalinin 1.12 olcegini aliyor (balta %12 buyuk cikiyordu -> calisma aninda gercek boya ve kavrama olcusu
+      calisma aninda); bilek kemigi (lowerarm_r.001) Game_engine'in cocugu, koku bilek ekleminden 4.5 cm ayrik -> el eklem etrafinda
+      dondurulmeli (yoksa balta 5 cm kayiyor); kurulumda nesne silindikten sonra konum okumak 0 veriyordu. Bakis ekseninde inen agir darbede
+      kafa arkadan cizgi gibi -> capraz inis. Pompalinin sol eli acik duruyor: agir darbe tek el, sol kol gizli (ust kol olcegi).
+   DOGRULAMA (kopya, ses kapali): BaltaTest hata 0 (5 silah, gorunur, hafif 40 hasar, agir kafaya: oldu + kafa kesildi, tek savurus 3 zombi,
+      duvardan sekme, silah degistirme, yanki kaydi + sablon). OzellikTest regresyon hata 0. Gercek projede on ice aktarma derleme hatasiz.
+      Editor PlayerPrefs test oncesine geri alindi. ELLE OYNANMADI, SESLER DINLENMEDI.
+   AYAR: hasar / zamanlama Balta.cs basindaki Darbe tanimlari (Sagdan / Soldan / Ustten); pozlar BaltaKollari.cs; parlaklik BaltaKurulum
+      (yeniden kur: Oyun > Balta > Kur, kaynak BlenderKaynak\balta_cikti).
+
+
+
+53) once_10_11_balta2\ + once_10_11_carpistirici\   (balta 2. bicim: referans resme gore sekil / dovme / tutus; Sehir ev + araba carpistiricilari) - 10.11.2026
+   ISTEK: (S2 baltasinin ekran goruntusuyle) "baltanin sekli ve ucunun kivrimligi, dovmeler bu sekilde olmali. Ayni sekilde tutus sekli de
+      bu sekilde olmali. SampleScene sahnesinde ev ve arabalarin collider'inda sorun var, buyukluk olarak onlari da ayarla."
+   BALTA - once_10_11_balta2\ ONCEKI hali (ilk bicim): Balta.prefab, Model_Balta\ (KaraBalta.asset, Balta_Malzeme.mat, 3 doku), Script\
+      (Balta.cs, BaltaKollari.cs, BaltaKurulum.cs), BlenderKaynak\ (+ balta_cikti\). Geri almak: hepsini yerine koy (meta'lar ayni).
+      Not: eski balta_cizgi.py uzerine yazilmadan once yedeklenemedi, yedekteki yeniden olusturuldu.
+   YENI SEKIL (kodla, dis doku yok): hilal agiz + yukari kivrik ust uc, arkada diken, bilezik, sap ust ucu bilezikten tasar, beyaz bez sargi
+      + deri kavrama + topuz. Dovme: koyu celik uzerinde siyah kabile kivrimlari (agiz boyunca alev, spiraller, dikenler; bilezikte spiral
+      gobek; dikende geri uzanan kivrim), gumus kenar cizgisi (dovme_desen.py -> desen\balta_dovme.png). Referans resmin dokusu
+      KOPYALANMADI: ayni tarzda ozgun desen.
+   TUTUS: BaltaKollari.Bosta referans goruntudeki ekran noktalarina oturtuldu (Arac_10_11_balta2\tutus_ara.py, hata 0.0019): sap sag alttan
+      sola-yukari, kafa ekranin sag ustunde, agiz sola-yukari, diken saga. Agir darbenin kaldirma anahtarlari (t 0.28 / 0.345) buyuyen kafa
+      kameraya girmesin diye yukari-ileri alindi (izleri_bak.py). Bas parmak pompalida disari acikti (agir darbenin kaldirisinda kameraya
+      yakin gorunuyordu) -> BaltaKurulum.BasParmagiSar: ucu isaret-orta parmagin orta bogumlarinin ustune (0.5 mm), eklemler sap ekseninin
+      3.3-3.8 cm disindan dolanir (Arac_10_11_balta2\resim\bas_parmak_once / sonra).
+   CARPISTIRICI - once_10_11_carpistirici\ ONCEKI hali: SampleScene.unity (MD5 08861AC24132F602913AF2DF2452293E), Editor\Harita\SehirSahne.cs.
+      Geri almak: ikisini yerine koy + Editor\Harita\SehirCarpistirici.cs, CarpistiriciTarama.cs ve Scenes\SampleScene\Mesh\Carpistirici\
+      klasorunu meta'lariyla sil.
+   NEDEN: kutular elle eklenmis, modellere hic uymuyordu. Simple Vehicle Pack prefablarinda collider yok; sahnedeki kutular modeller arasi
+      kopyalanmis (dar, onu / arkasi delik; Car_2 / Car_3'te size.x 1 kalmis; otobus kutusu 0.5-0.9 m one kaymis = gorunmez duvar).
+      Houses_Pack evlerinde tek kutu (y 100, merkez 0: yarisi yer altinda, 5 m'de bitiyor; L / U planli avlular 2.3-5.4 m gorunmez duvar).
+   DUZELTME: Editor\Harita\SehirCarpistirici.cs (Oyun > Sehir Haritasi > Carpistiricilari duzelt; batch -executeMethod
+      SehirCarpistirici.DuzeltBatch). Evler: gorunen mesh'lere convex olmayan MeshCollider. Araclar: tekerlek / kucuk parcalara kendi
+      mesh'inden convex, govde boyuna 2-10 dilim (her biri convex); dilimler Scenes\SampleScene\Mesh\Carpistirici\ (10 asset, modele gore
+      ortak). 60 eski kutu silindi. House_1'in eski kutusu GD kosedeki sinir boslugunu da kapatiyordu -> Cevre_Elemanlari/
+      WALL_GuneyDogu_Kapama (gorunmez kutu, sadece bosluk varsa). SehirSahne (Duzenle) sonunda da Duzelt cagriliyor: harita yeniden
+      duzenlenince eski kutular geri gelmez. Katman / etiket / static / NavMesh / occlusion / cephe yuzey kolaylari DEGISMEDI.
+   OLCUM (kopya, ses kapali; Arac_10_11_carpistirici): oyuncu kapsulu ile gorunen yuzey arasi bosluk, araclar -0.46 / -0.05 / +0.91 m ->
+      0.00 / 0.02 / 0.05 m (min / medyan / maks); evler medyan 0.39 / maks 2.72 m -> 0.02 / 0.05 m. Gorunmez duvar 37 + 31 -> 0,
+      ice girme 102 -> 0. Yurunebilir alan BFS: bosluk 0, dusme 0, kapanan yol yok (avlular acildi). Kosup ziplayip araca cikma 79/195 -> 9/198
+      (sadece otobus burnu). Win64 derlemesinde isin sonuclari editorle ayni. Sahne kaydi 14 bileseni normallestirdi (TMP renk alanlari,
+      ElFeneri parlaklik -> huzmeGucu): davranis ayni.
+   KALAN (rapor): 7 fabrika cephesinde yuzey kolayi giris kapisindan 0.30 m onde; yangin merdiveni / korniş (bas ustu) carpistiricisiz;
+      Houses_Pack modellerinin lod_0/1/2'si ayni anda ciziliyor (LODGroup yok). Karantina'ya dokunulmadi.
+   DOGRULAMA: BaltaTest hata 0 (yeni modelle, kopya); gercek projede ice aktarma derleme hatasiz (error CS 0). ELLE OYNANMADI.
+
+
+
+54) once_10_11_seslendirme3\   (seslendirme 3. tur: gercek insan sesinden klonlanmis sinirsel seslendirme, 27 klip) - 10.11.2026 gece
+   ISTEK: "seslendirme hala robot gibi geliyor. Son Silah 2'deki gibi yap. Bot gibi konusuyor." (2. turun Piper / MMS klipleri de kabul gormedi)
+   Klasorde ONCEKI hali: Seslendirme\ (27 wav, 2. tur) + Script\Ses\Seslendirme.cs (DEGISMEDI, tedbiren). Geri almak: wav'lari
+      Resources\Seslendirme'ye geri koy (meta'lar ayni, dokunma). Metinler ayni oldugu icin Seslendirme.cs ve alt yazilar degismedi.
+   YONTEM: Chatterbox Multilingual (Resemble AI, MIT lisans; sinirsel, referans sese gore konusur) -> ekran kartinda (RX 7900 XT, ROCm 7.2.1
+      PyTorch; islemcide satir basi 60-80 sn surdugu icin). Referans sesler FLEURS tr_tr (Google, CC BY 4.0; gercek insan okumasi):
+      komuta = derin erkek (3490740693686601995, ~95 Hz), spiker = daha hareketli erkek (2763534492260984085, ~120 Hz). Referanslar
+      Arac_10_11_seslendirme3\referans\komuta.wav / spiker.wav.
+   SECIM (dinlemeden, olculerek): satir basi 8 aday (duygu 0.55-1.1, cfg 0.3-0.5, iki sicaklik; savunma_kritik +12, savunma_onarildi +8)
+      -> Whisper large-v3-turbo (ekran karti) harf hatasi 0 olanlar -> puan: DNSMOS kalite + tanima guveni + perde canliligi - AudioSet
+      "Speech synthesizer" olasiligi - nefes / tuhaf ses - asiri hiz/yavaslik -> en iyi 3'u oyun klibine islenir (komuta: hafif telsiz,
+      spiker: salon; isle2 zinciri, telsiz yumusatildi) -> islenmis hal Whisper (GPU) ile yeniden denetlenir -> ayrica eski ONNX Whisper
+      ile de: 3 satirda iki model anlasmayinca ikisinde de tutan adaya gecildi. 27/27 klip iki modelde de harf hatasi 0.
+   OLCUM (ESKI 2. tur -> YENI): AudioSet "sentezleyici" olasiligi ort 0.146 -> 0.018 (gercek insan FLEURS 0.022); perde yayilimi 4.2 -> 6.9
+      yarim ton (daha canli); DNSMOS SIG 3.50 -> 3.48, OVR 3.08 -> 2.79 (telsiz rengi + coskulu okuma OVR'yi dusurur, bilincli).
+   DOGRULAMA (kopya, ses kapali): OzellikTest hata 0 (27 klip yuklendi, toplam 88 sn, sira / kesme / tekrar kurallari). Gercek projede ice
+      aktarma hatasiz (error CS 0, 27 wav yeniden alindi). Editor PlayerPrefs geri alindi. SESLER DINLENMEDI (film kurali): kulakla son
+      kontrol kullanicida. Chatterbox her klibe duyulmayan Perth filigrani koyar (Resemble'in isareti; oyun icin sorun degil).
+   LISANS: model MIT (ticari serbest; 2. turdaki NC sorunu kalkti). Referans sesler CC BY 4.0: oyun yayinlanirsa kunyede "FLEURS (Google)"
+      atfi yeterli. Ses klonlama: referanslar anonim veri seti konusmacilari, gercek bir kisiyi taklit yok.
+   ARAC (Arac_10_11_seslendirme3): satirlar3.py (metin + duygu ayarlari) -> uret3.py (adaylar, GPU) -> asr_gpu.py (Whisper GPU yazi) ->
+      sec3.py --gpu-yazi (DNSMOS / AST / perde) -> isle3.py (puan + islem, ilk 3) -> son_sec.py (islenmis denetim + secim) -> dogrula_son.py
+      (son kontrol, aday degistirme). Kurulum: Python 3.12 venv, repo.radeon.com rocm-rel-7.2.1 torch/torchaudio wheel'leri,
+      chatterbox-tts==0.1.7 --no-deps + bagimliliklar (tts_rocm_paketler.txt), setuptools<81 (perth pkg_resources istiyor);
+      modeller HF_HOME'a iner (~3.5 GB). Yeni satir: satirlar3._TABLO'ya ekle, Seslendirme.cs Altyazilar'a metni yaz, zinciri calistir.
+   TUZAKLAR: Python lower() "İ"yi "i + nokta" yapiyor (model icinde) -> metin once Turkce kucultulur (tr_kucuk). Acil tonda "jeneratörü"
+      sik sik "yeneratörü" cikiyor -> daha sakin aday (duygu 0.75) gerekti. Model bazen cumle arasina nefes / fazla hece koyuyor (AST nefes
+      cezasi + Whisper eler). Tek model denetimi yetmedi: GPU Whisper'in gectigi 3 klibi ONNX Whisper reddetti -> ikisi birden sart.
+      FLEURS wav'lari 32 bit kayan nokta (wave modulu okumaz). Whisper islemcide (onnx int8) klip basi ~70 sn; GPU'da 8'li parti saniyeler.
+      Ayni anda 3 uretim sureci GPU'ya sigiyor (2.2 GB / surec); Whisper ile ayni anda calisinca GPU bolusumu ikisini de yavaslatir.
+
+
+
+55) once_10_11_balta3\   (balta 3. bicim: S2 ekran goruntusundeki el / tutus duzeni, kisa kavrama, ince hilal agiz, eldiven, hasar) - 10.11.2026 gece
+   ISTEK: (ikinci S2 ekran goruntusu) "fotograftaki ellerin ve tutusun duzeniyle senin yaptigin dogru degil; tam olarak bu gorsele gore yap,
+      baltayi da ona gore ayarla: sekli, pozisyonu, vurus stilleri. Baltanin gucunu de biraz dusur."
+   Klasorde ONCEKI hali (2. bicim): BlenderKaynak\ (py + balta_cikti), Model_Balta\, Balta.prefab, Script\ (Balta.cs, BaltaKollari.cs,
+      BaltaKurulum.cs, Yanki.cs). Geri almak: hepsini yerine koy, Model\Balta\Balta_Eldiven_Renk.png ve Balta_Kol_Malzeme.mat'i (meta ile) sil.
+   ASIL BULGU: referansta el kafanin HEMEN altindan tutuyor (bilezik dibi yumrugun ~13 cm ustunde, sargi 4 bant); bizde el kafadan 40 cm
+      asagidaydi, bu yuzden 40 derece gorusle yumruk ve kafa ayni anda ekrana sigmiyordu (fit hatasi 0.037, sap one yatiyordu). Geometri
+      kavrama noktasina gore yeniden kuruldu (balta_cizgi.KAFA_TABAN = 0.13), sapin kalani yumrugun 19 cm altina uzaniyor. Fit hatasi 0.0044:
+      yumruk ekranda (0.88, 0.88), kafa (0.78, 0.47), uc (0.58, 0.16) = referans.
+   SEKIL: iri bilezik (9.5 cm), ince hilal agiz (ucu geri kivrik, 1.05 bilezik boyu yukari), duz hancer diken, bilezikten tasan genis tahta bas,
+      sapin tamami acik bez sargi (deri kavrama kalkti); celik acik mavi-gri, dovme SIYAH kalin kivrimlar (bilezikte yogun, agiz kokunde),
+      gumus kenar cizgisi silik. Ilk denemedeki uzun "tuy" alevi yaprak izlenimi veriyordu, bilezik altindaki gobek alindi.
+   ELLER: BaltaKollari.SolBosta: sol yumruk ekranin sol altinda gard pozunda (sag eli %25 izler), sapi tutmuyorken de gorunur (eskiden gizliydi).
+      NOT: referanstaki sol el aslinda izleyen oyuncunun keskin nisanci tufegini tutuyor; ayni ekran yerine yumruk konuldu.
+      BaltaKurulum.SolYumruk: sag parmak donusleri sola kopyalanir (aynali kemikler). Eldiven(): kol derisinin dokusu kopyalanip el /
+      parmak / bilek agirlikli ucgenler siyah deri, onkol / ustkol koyu lacivert kumas boyanir (derinin kirisiklik golgesi korunur) ->
+      Model\Balta\Balta_Eldiven_Renk.png + Balta_Kol_Malzeme.mat, SADECE baltanin kollarinda (diger silahlar ciplak el).
+   VURUSLAR: kafanin ekrandaki yolu ayni kaldi; kavrama noktalari sap boyunca 25.9 cm kaydirildi (Arac_10_11_balta3\anahtar_kaydir.py),
+      erisimi asan Soldan 0.075 anahtari yaklastirildi, agir darbenin bitis anahtari (0.64) kafa ekranda kalacak sekilde yukari alindi.
+   HASAR: hafif 40 -> 34, agir 130 -> 110 (Balta.cs Darbe tanimlari).
+   DOGRULAMA (kopya, ses kapali): BaltaTest hata 0 (5 silah, hafif govde 34, agir kafaya oldu + kafa kesildi, tek savurusta 3 zombi, duvardan
+      sekme, silah degistirme, Yanki kaydi 7 savurus / sablon); kare kare seritler Arac_10_11_balta3\resim. Gercek projede ice aktarma
+      derleme hatasiz. Editor PlayerPrefs geri alindi. ELLE OYNANMADI.
+   TUZAKLAR: 40 derece dikey gorusle 44 cm sap + el ayni anda sigmaz; S2 goruntusu ucuncu sahis izleyici kamerasi, oranlar bilezik boyuna gore
+      okundu (1 bilezik = 160 px). Blender tam pisirme 66 sn (eskiden bilinmiyordu, iterasyon ucuz). Eldiven boyasi cok koyu olunca golgede
+      dumduz siyah blok oluyor: taban 64/255 + kirisiklik carpani 0.25+1.35*lum, parlaklik 0.68.
+
+   --- 55b) ikinci tur (10.11 sabah): kullanici oyun ici ekran goruntusu gonderdi: "balta boyle durmuyor, dedigim sekilde ayarla, boyutunu
+      biraz kucult; eldivenleri diger silahlara da entegre et, detay ver". Yedek: once_10_11_eldiven\ (4 silah prefabinin onceki hali +
+      kaldirilan Balta_Eldiven_Renk.png / Balta_Kol_Malzeme.mat).
+   BOYUT: referanstaki yumruk (~10 cm) ekranin %26'si -> derinlik ~0.5 m; o derinlikte bilezik 5.8 cm (eskiden 9.5), agiz ucu sap
+      eksenine gore 4 cm onde / 11 cm yukarida (referans noktalarindan geri hesap: uc one degil yukari, pence gibi geri kivrik),
+      diken 9.5 cm geri / 7 cm asagi, sap 2.8 cm kalin. Kafanin tamami balta_cizgi.py'de (KAFA_TABAN 0.125, BILEZIK_BOY 0.058);
+      dovme kalinliklari bilezik boyuyla olceklenir (dovme_desen.O), spiral ortasindaki nokta kalkti (goz gibi okunuyordu).
+   POZ: anahtarlar artik KAMERA uzayinda (BaltaKollari.KameradanIce: GameManager.benimCam -> silah koku); sahneden sahneye silah koku
+      kaymasi pozu bozmaz (iki sahnede kavrama birebir ayni olculdu). Bosta, 2.png ekran noktalarina fit (tutus_ara2.py: sap goruntu
+      duzleminde |pitch|<=8, agiz kameraya donuk |roll|<=15, derinlik onceligi 0.52, yumruk agirligi 0.8; hata 0.0085) ve fit cikti
+      bosta_yaz.py ile koda yazilir. Pompali kollarinin lossy olcegi 11.2 (1.12 degil): balta lossy 1'e cekiliyor, sorun yok.
+   ELDIVEN (tum silahlar): Editor\EldivenKurulum.cs, Oyun > Eldiven > Kur: Pompali prefabindaki kol derisi (FPS-AK47.fbx, tek ag, tek
+      doku) kopyalanip kemik agirliklarina gore boyanir -> Model\Eldiven\Eldiven_Renk.png + Eldiven_Kol_Malzeme.mat; FPS-AK47 / Magnum /
+      Pompali / Sniper / Balta prefablarinin kol SMR malzemesi degistirilir (sahnelerde kol malzemesi override'i yok, orneklere yansir).
+      Detay: sirt siyah deri, parmaklar gri kumas (orgu gurultusu), bogum pedleri acik gri, AVUC tarafi acik kahve deri (avuc yonu bind
+      pozundaki el / isaret / serce duzleminin bas parmak tarafi), eklem sinirlarinda dikis cizgisi (iki en buyuk kemik agirligi esit),
+      bilek manset, onkol / ustkol lacivert kumas. Derinin kirisiklik golgesi korunur. Unity acik oldugu icin gercek projede batch
+      calismadi: 4 silah prefabinda deri malzeme basvurusu (guid 233591175e...) metin olarak eldiven malzemesine cevrildi.
+   DOGRULAMA (kopya): BaltaTest hata 0 (hafif 34, agir kafaya 220 oldu + kesildi, 3 hedef, sekme, degistirme, Yanki), EldivenTest ile 5
+      silahin karesi (Arac_10_11_balta3\resim\eldiven1_silahlar.png), referansla yan yana b7_ozet.png. ELLE OYNANMADI; eldiven detaylari
+      karanlik sahne isiginda zor seciliyor, dokunun kendisi dogru (eldiven_doku). PlayerPrefs geri alinmadi (kullanicinin Unity'si acik).
+
+   --- 55c) ucuncu tur (10.11 sabah): "eldiven cok kotu, vucudu da siyah yapmissin, sadece ele eldiven; baltanin tutusu yanlis: sivri
+      kismi ekrana dik, arka tarafi oyunun icine bakacak". Kol / beden boyasi KALDIRILDI (EldivenKurulum sadece el + bilek manseti boyar,
+      onkol deri), eldiven tonlari acildi (sirt 74, parmak kumasi 108, bogum pedi 128, dikis 165; renkler Boya() icinde). Balta bekleme
+      pozunda agiz 80 derece sap etrafinda dondurulup ONE (oyunun icine, ekrana dik) cevrildi, diken oyuncuya dogru: BaltaKollari.Bosta
+      agiz vektoru (-0.265, -0.003, 0.964); ters istenirse (diken one) vektoru -1 ile carp. Darbe anahtarlari ayni; kare: Arac_10_11_balta3\
+      resim\b8_agiz_one_eldiven_sadece_el.png. BaltaTest / EldivenTest kopyada hatasiz. Gercek projeye Eldiven_Renk.png + Balta.prefab
+      + BaltaKollari.cs; Unity acik oldugu icin batch yok.
+
+
+
+56) once_10_11_seslendirme4\   (seslendirme 4. tur: dramatik okuma, S2 spikeri gibi vurgu / inis-cikis) - 10.11.2026 sabah
+   ISTEK: "ayarladigin sesler hala bot gibi. Son Silah'ta adam oldurdugunde / combo yaptiginda cikan sesler gibi olmali: vurgu, ses tonu,
+      inisler cikislar, duz olmamali, gerilim vermeli." (3. turun duz Chatterbox klipleri de reddedildi)
+   Klasorde ONCEKI hali: Seslendirme\ (27 wav, 3. tur). Geri almak: Resources\Seslendirme'ye geri koy (meta'lar ayni). Kod / metin degismedi.
+   TESHIS: 3. tur secimi "temiz + sakin" okumayi odullendiriyordu (DNSMOS + dusuk sentez olasiligi), FLEURS referanslari haber okumasi gibi
+      duz, telsiz bant daraltmasi sesi inceltiyordu.
+   YONTEM (ayni model, Chatterbox Multilingual, ekran karti): (1) stil onyuklemesi: 7 FLEURS erkek konusmacidan duygu 1.3-2.0 ile 84
+      dramatik ornek uretildi, en anlasilir + en hareketli olanlar birlestirilip yeni STIL REFERANSLARI yapildi (spiker: 6071440811869381993
+      konusmacisi, komuta: 10631721429274599277; Arac_10_11_seslendirme4\referans\stil_*.wav). (2) satir basi 12-24 aday (duygu 0.7-1.6, cfg
+      0.2-0.4, noktalama cesitleri; kelimeler alt yaziyla ayni), toplam 576. (3) kapi: HF Whisper (GPU) VE eski ONNX Whisper harf hatasi 0
+      + AST sentezleyici < 0.10 + nefes/tuhaf ses < 0.25 -> kalanlar DRAMA puaniyla siralanir (perde std / aralik / yon degisimi / enerji
+      araligi; spiker 7-14 harf/sn bandi). (4) isleme isle4.py: spiker = %5 yavaslatma + hizli sikistirma + hafif doygunluk + ikizleme
+      (18 ms, -9 dB) + salon 1.4 s (-14 dB); komuta = telsiz bant daraltmasi YOK, temiz yakin ses (HP 90, 3 kHz +3 dB, sikistirma, kucuk
+      oda -20 dB) + basta/sonda kisa telsiz tiki. Seviyeler 3. turla ayni (-13 / -14 dB).
+   OLCUM (27 klip ortalamasi, 2. tur -> 3. tur -> 4. TUR): perde std 3.35 -> 4.20 -> 6.46 yarim ton; perde araligi p90-p10 8.3 -> 9.7 ->
+      16.0 yt; yon degisimi 1.08 -> 1.07 -> 1.48 /sn; enerji araligi 22.6 -> 24.5 -> 26.1 dB; AST sentezleyici 0.146 -> 0.018 -> 0.017
+      (gercek insan 0.022). 27/27 iki Whisper'da harf hatasi 0. Toplam 112 sn (3. tur 88 sn: komuta satirlari daha agir okunuyor),
+      spiker klipleri 1.9-2.4 sn. Tablo: Arac_10_11_seslendirme4\olcum\ozet_tablo.md, rapor.json.
+   DOGRULAMA: OzellikTest (kopya, ses kapali) hata 0 (27 klip yuklendi, sira / kesme / tekrar kurallari). Gercek projede ice aktarma
+      derleme hatasiz. SESLER DINLENMEDI: tini / tempo karari kullanicida. Alternatif derin spiker referansi hazir
+      (stil_derin_B, 3490740693686601995; secim puaninda kaybetti).
+   TUZAKLAR: tek Whisper yetmez (GPU'nun gecirdigi 3 islenmis aday ONNX'te dustu, tersi de oldu) -> ikisi birden; duygu >= 1.6
+      anlasilirligi hizla bozuyor ("Sss...", uydurma hece), gecenlerin cogu 0.7-1.3; ilk spiker secimi 2-3 kelimeyi 3-4 sn'ye yayan
+      okumalari seciyordu (kuyrugu kilitler) -> hiz bandi + sure cezasi; Whisper + uretim ayni anda GPU'yu yari hiza dusurur;
+      PowerShell gorevini durdurmak uretim sureclerini de oldurur (kaldigi yerden devam eder, yarim dosya kalmaz).
+   ARAC: Arac_10_11_seslendirme4\ (satirlar4 -> stil_uret / stil_sec / ref_birlestir -> uret4 -> olcum4 / drama -> sec4 -> isle4 ->
+      son_sec4 -> onnx_kontrol; KULLANIM.txt). Kurulum 3. turla ayni (madde 54: tts_rocm venv, Chatterbox, HF_HOME modelleri).

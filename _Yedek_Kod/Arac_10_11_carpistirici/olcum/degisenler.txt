@@ -1,0 +1,261 @@
+SampleScene (Sehir) ev / araba carpistirici duzeltmesi - degisen GameObject'ler
+uretim: SehirCarpistirici.DuzeltBatch, orijinal sahneden temiz calisma (X:\proje_kopya), ikinci calisma: "degisiklik yok"
+sahne MD5 once 08861AC24132F602913AF2DF2452293E, sonra 6519E72A4A084AB790B7EE34E5B454B6
+
+kok nesne: 31  (Houses_Pack 3, Simple Vehicle Pack 16, covered_car 11, sinir 1)
+eklenen MeshCollider: ev ic bukey 9 (3 ev x lod_0/1/2), arac govde dilimi 165 (convex, kokte), tekerlek/kucuk parca 108 (convex, kendi render mesh'i)
+silinen eski BoxCollider: 60 (hepsi sahnede elle eklenmis "added component")
+yeni varlik: 10 dosya Assets/Scenes/SampleScene/Mesh/Carpistirici/*.asset (+ .meta, + klasor .meta) - govde dilim mesh'leri (okunur, sadece carpisma)
+yeni nesne: Çevre_Elemanları/WALL_GuneyDogu_Kapama (gorunmez BoxCollider; dogu WALL'u guney WALL'una uzatir)
+baska degisiklik: yok. Kaydederken Unity 14 MonoBehaviour'u normallestirdi (13 TextMeshPro: m_fontColor32 / m_TextStyleHashCode,
+  1 ElFeneri: eski 'parlaklik: 45' yerine 'huzmeGucu: 24' + yeni alanlar varsayilanla) - davranis ayni, her kayitta olur.
+NavMesh / occlusion / isik / malzeme / render mesh'i: dokunulmadi.
+
+isaretler: + eklendi, - silindi, * varlik yazildi, x kapatildi
+
+﻿Çevre_Elemanları/Bus_2 (1)  [arac, Simple Vehicle Pack] konum (3.300, 0.319, 7.040)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2 (1)/Object019 mesh Object019
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2 (1)/Object020 mesh Object020
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2 (1)/Object021 mesh Object021
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2 (1)/Object022 mesh Object022
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Bus_2.asset (9 dilim)
+  + 9 MeshCollider (convex, boyuna 9 dilim, Bus_2.asset) Çevre_Elemanları/Bus_2 (1)
+  - BoxCollider Çevre_Elemanları/Bus_2 (1) merkez (-0.033, 0.561, -0.083) boyut (1.288, 1.193, 3.819) (dunya (5.152, 4.771, 15.274) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Bus_1 (1)  [arac, Simple Vehicle Pack] konum (-15.600, 0.319, 7.190)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1 (1)/Object019 mesh Object019
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1 (1)/Object020 mesh Object020
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1 (1)/Object021 mesh Object021
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1 (1)/Object022 mesh Object022
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Bus_1.asset (9 dilim)
+  + 9 MeshCollider (convex, boyuna 9 dilim, Bus_1.asset) Çevre_Elemanları/Bus_1 (1)
+  - BoxCollider Çevre_Elemanları/Bus_1 (1) merkez (-0.020, 0.561, -0.047) boyut (1.235, 1.193, 3.933) (dunya (4.940, 4.771, 15.730) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Bus_1  [arac, Simple Vehicle Pack] konum (-40.520, 0.319, -16.070)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1/Object019 mesh Object019
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1/Object020 mesh Object020
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1/Object021 mesh Object021
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_1/Object022 mesh Object022
+  + 9 MeshCollider (convex, boyuna 9 dilim, Bus_1.asset) Çevre_Elemanları/Bus_1
+  - BoxCollider Çevre_Elemanları/Bus_1 merkez (-0.033, 0.561, -0.083) boyut (1.288, 1.193, 3.819) (dunya (5.152, 4.771, 15.274) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Bus_2  [arac, Simple Vehicle Pack] konum (37.160, 2.470, 29.610)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2/Object019 mesh Object019
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2/Object020 mesh Object020
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2/Object021 mesh Object021
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Bus_2/Object022 mesh Object022
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Bus_2_ozel.asset (9 dilim)
+  + 9 MeshCollider (convex, boyuna 9 dilim, Bus_2_ozel.asset) Çevre_Elemanları/Bus_2
+  - BoxCollider Çevre_Elemanları/Bus_2 merkez (-0.033, 0.561, -0.083) boyut (1.288, 1.193, 3.819) (dunya (5.152, 4.771, 15.274) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_3 (1)  [arac, Simple Vehicle Pack] konum (35.730, 0.319, -38.680)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3 (1)/Object004 mesh Object004
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3 (1)/Object006 mesh Object006
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3 (1)/Object007 mesh Object007
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3 (1)/Object008 mesh Object008
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Car_3.asset (9 dilim)
+  + 9 MeshCollider (convex, boyuna 9 dilim, Car_3.asset) Çevre_Elemanları/Car_3 (1)
+  - BoxCollider Çevre_Elemanları/Car_3 (1) merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_3 (1) merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_3 (1) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_3 (1) merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_3  [arac, Simple Vehicle Pack] konum (22.400, 0.319, -34.600)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3/Object004 mesh Object004
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3/Object006 mesh Object006
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3/Object007 mesh Object007
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_3/Object008 mesh Object008
+  + 9 MeshCollider (convex, boyuna 9 dilim, Car_3.asset) Çevre_Elemanları/Car_3
+  - BoxCollider Çevre_Elemanları/Car_3 merkez (0.000, 0.351, 0.025) boyut (1.000, 0.751, 2.406) (dunya (3.000, 2.254, 7.217) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Taxi (1)  [arac, Simple Vehicle Pack] konum (55.020, 0.319, -28.990)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (1)/Object005 mesh Object005
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (1)/Object015 mesh Object015
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (1)/Object016 mesh Object016
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (1)/Object017 mesh Object017
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Taxi.asset (10 dilim)
+  + 10 MeshCollider (convex, boyuna 10 dilim, Taxi.asset) Çevre_Elemanları/Taxi (1)
+  - BoxCollider Çevre_Elemanları/Taxi (1) merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Taxi (1) merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Taxi (1) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Taxi (1) merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Taxi (2)  [arac, Simple Vehicle Pack] konum (55.020, 0.319, -49.930)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (2)/Object005 mesh Object005
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (2)/Object015 mesh Object015
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (2)/Object016 mesh Object016
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Taxi (2)/Object017 mesh Object017
+  + 10 MeshCollider (convex, boyuna 10 dilim, Taxi.asset) Çevre_Elemanları/Taxi (2)
+  - BoxCollider Çevre_Elemanları/Taxi (2) merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Taxi (2) merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Taxi (2) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Taxi (2) merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Police_car  [arac, Simple Vehicle Pack] konum (76.740, 0.319, -3.831)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Police_car/Object005 mesh Object005
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Police_car/Object015 mesh Object015
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Police_car/Object016 mesh Object016
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Police_car/Object017 mesh Object017
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Police_car.asset (10 dilim)
+  + 10 MeshCollider (convex, boyuna 10 dilim, Police_car.asset) Çevre_Elemanları/Police_car
+  - BoxCollider Çevre_Elemanları/Police_car merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Police_car merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Police_car merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Police_car merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_4  [arac, Simple Vehicle Pack] konum (-14.360, 0.319, -30.260)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4/Object004 mesh Object004
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4/Object006 mesh Object006
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4/Object007 mesh Object007
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4/Object008 mesh Object008
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Car_4.asset (9 dilim)
+  + 9 MeshCollider (convex, boyuna 9 dilim, Car_4.asset) Çevre_Elemanları/Car_4
+  - BoxCollider Çevre_Elemanları/Car_4 merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_4 (1)  [arac, Simple Vehicle Pack] konum (37.140, 0.319, 7.060)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (1)/Object004 mesh Object004
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (1)/Object006 mesh Object006
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (1)/Object007 mesh Object007
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (1)/Object008 mesh Object008
+  + 9 MeshCollider (convex, boyuna 9 dilim, Car_4.asset) Çevre_Elemanları/Car_4 (1)
+  - BoxCollider Çevre_Elemanları/Car_4 (1) merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 (1) merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 (1) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 (1) merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_4 (2)  [arac, Simple Vehicle Pack] konum (6.090, 0.319, 51.140)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (2)/Object004 mesh Object004
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (2)/Object006 mesh Object006
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (2)/Object007 mesh Object007
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_4 (2)/Object008 mesh Object008
+  + 9 MeshCollider (convex, boyuna 9 dilim, Car_4.asset) Çevre_Elemanları/Car_4 (2)
+  - BoxCollider Çevre_Elemanları/Car_4 (2) merkez (-0.004, 0.221, -0.031) boyut (0.835, 0.445, 1.061) (dunya (2.506, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 (2) merkez (0.017, 0.501, -0.104) boyut (0.776, 0.202, 0.915) (dunya (2.327, 0.606, 2.746) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 (2) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_4 (2) merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_1  [arac, Simple Vehicle Pack] konum (-7.300, 0.319, -38.610)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1/Object011 mesh Object011
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1/Object012 mesh Object012
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1/Object013 mesh Object013
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1/Object014 mesh Object014
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Car_1.asset (8 dilim)
+  + 8 MeshCollider (convex, boyuna 8 dilim, Car_1.asset) Çevre_Elemanları/Car_1
+  - BoxCollider Çevre_Elemanları/Car_1 merkez (0.007, 0.221, -0.031) boyut (0.884, 0.445, 1.061) (dunya (2.651, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_1 merkez (0.017, 0.501, -0.315) boyut (0.776, 0.202, 1.208) (dunya (2.327, 0.606, 3.623) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_1 merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_1 merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_1 (1)  [arac, Simple Vehicle Pack] konum (-6.750, 0.319, 12.590)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1 (1)/Object011 mesh Object011
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1 (1)/Object012 mesh Object012
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1 (1)/Object013 mesh Object013
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_1 (1)/Object014 mesh Object014
+  + 8 MeshCollider (convex, boyuna 8 dilim, Car_1.asset) Çevre_Elemanları/Car_1 (1)
+  - BoxCollider Çevre_Elemanları/Car_1 (1) merkez (0.007, 0.221, -0.031) boyut (0.884, 0.445, 1.061) (dunya (2.651, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_1 (1) merkez (0.017, 0.501, -0.315) boyut (0.776, 0.202, 1.208) (dunya (2.327, 0.606, 3.623) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_1 (1) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_1 (1) merkez (-0.004, 0.195, 0.847) boyut (0.835, 0.392, 0.634) (dunya (2.506, 1.176, 1.903) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_2 (1)  [arac, Simple Vehicle Pack] konum (56.190, 0.319, -1.870)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2 (1)/Object011 mesh Object011
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2 (1)/Object012 mesh Object012
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2 (1)/Object013 mesh Object013
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2 (1)/Object014 mesh Object014
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/Car_2.asset (8 dilim)
+  + 8 MeshCollider (convex, boyuna 8 dilim, Car_2.asset) Çevre_Elemanları/Car_2 (1)
+  - BoxCollider Çevre_Elemanları/Car_2 (1) merkez (0.007, 0.221, -0.031) boyut (0.884, 0.445, 1.061) (dunya (2.651, 1.336, 3.182) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_2 (1) merkez (0.017, 0.501, -0.315) boyut (0.776, 0.202, 1.208) (dunya (2.327, 0.606, 3.623) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_2 (1) merkez (-0.001, 0.221, -0.846) boyut (0.830, 0.445, 0.563) (dunya (2.491, 1.336, 1.688) m) (elle konmus eski carpistirici)
+  - BoxCollider Çevre_Elemanları/Car_2 (1) merkez (-0.004, 0.195, 0.798) boyut (0.835, 0.392, 0.537) (dunya (2.506, 1.176, 1.610) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/Car_2  [arac, Simple Vehicle Pack] konum (4.930, 0.319, -38.200)
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2/Object011 mesh Object011
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2/Object012 mesh Object012
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2/Object013 mesh Object013
+  + MeshCollider (convex, kendi mesh'i) Çevre_Elemanları/Car_2/Object014 mesh Object014
+  + 8 MeshCollider (convex, boyuna 8 dilim, Car_2.asset) Çevre_Elemanları/Car_2
+  - BoxCollider Çevre_Elemanları/Car_2 merkez (0.000, 0.351, 0.025) boyut (1.000, 0.751, 2.406) (dunya (3.000, 2.254, 7.217) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/House_1  [ev, Houses_Pack] konum (73.912, 0.000, -65.247)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_1/House_1_lod_0 mesh House_1_lod_0 (7163 ucgen)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_1/House_1_lod_1 mesh House_1_lod_1 (4333 ucgen)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_1/House_1_lod_2 mesh House_1_lod_2 (1180 ucgen)
+  - BoxCollider Çevre_Elemanları/House_1 merkez (-0.100, 0.000, -24.800) boyut (304.700, 100.000, 329.000) (dunya (26.561, 10.000, 25.745) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/House_3  [ev, Houses_Pack] konum (-17.306, 0.000, -71.139)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_3/House_3_lod_0 mesh House_3_lod_0 (4267 ucgen)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_3/House_3_lod_1 mesh House_3_lod_1 (3259 ucgen)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_3/House_3_lod_2 mesh House_3_lod_2 (535 ucgen)
+  - BoxCollider Çevre_Elemanları/House_3 merkez (-5.471, 0.000, -8.521) boyut (459.060, 100.000, 217.043) (dunya (40.017, 10.000, 16.984) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/House_4  [ev, Houses_Pack] konum (30.919, 0.000, -71.891)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_4/House_4_lod_0 mesh House_4_lod_0 (5073 ucgen)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_4/House_4_lod_1 mesh House_4_lod_1 (3057 ucgen)
+  + MeshCollider (ic bukey) Çevre_Elemanları/House_4/House_4_lod_2 mesh House_4_lod_2 (1032 ucgen)
+  - BoxCollider Çevre_Elemanları/House_4 merkez (4.400, 52.770, -12.570) boyut (411.410, 100.000, 200.000) (dunya (35.864, 10.000, 15.650) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (-3.000, 0.170, -59.000)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  * carpisma mesh'i Assets/Scenes/SampleScene/Mesh/Carpistirici/covered_car.asset (2 dilim)
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (22.578, 0.439, 6.611)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (32.638, 0.199, -9.586)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (51.106, 0.199, 2.766)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (25.458, 0.199, 11.741)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (-15.271, 0.199, -22.733)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (-8.758, 0.233, 16.677)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (42.928, 0.199, 4.637)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (13.678, 0.199, -38.921)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (54.792, 0.199, 10.080)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (30.625, 0.199, 5.357)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Çevre_Elemanları/WALL_GuneyDogu_Kapama  [sinir]
+  + gorunmez sinir kutusu (dogu duvari guney duvarina uzatildi) merkez (87.084, 5.490, -68.151) boyut (0.872, 10.384, 25.055)

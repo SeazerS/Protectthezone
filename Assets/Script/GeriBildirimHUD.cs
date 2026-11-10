@@ -519,7 +519,7 @@ public class GeriBildirimHUD : MonoBehaviour
         isaretZamani = Time.unscaledTime;
         isaretKaresi = Time.frameCount;
         VurusSesi(oncelik, kafa, agirlik);
-        if (oldu && dusman != null) SilahlaOldurme(dusman, kafa, mesafe);
+        if (oldu && dusman != null) SilahlaOldurme(dusman, kafa, mesafe, silah is Balta);
     }
 
     void VurusSesi(int oncelik, bool kafa, float agirlik)
@@ -567,11 +567,12 @@ public class GeriBildirimHUD : MonoBehaviour
     }
 
     // tek mermiyle iki zombi (delip geçen sniper, saçma) aynı karede: ikincisi ÇİFTE yazar
-    void SilahlaOldurme(Dusman d, bool kafa, float mesafe)
+    void SilahlaOldurme(Dusman d, bool kafa, float mesafe, bool balta = false)
     {
         karedeOlen = oldurmeKaresi == Time.frameCount ? karedeOlen + 1 : 1;
         oldurmeKaresi = Time.frameCount;
-        string metin = "<size=135%><b>" + Mathf.RoundToInt(mesafe) + "</b></size><size=70%> m</size>";
+        // baltada metre yazmanın anlamı yok
+        string metin = balta ? "<size=120%><b>BALTA</b></size>" : "<size=135%><b>" + Mathf.RoundToInt(mesafe) + "</b></size><size=70%> m</size>";
         if (kafa) metin += "   <b>KAFADAN</b>";
         if (karedeOlen == 2) metin += "   ÇİFTE";
         else if (karedeOlen == 3) metin += "   ÜÇLÜ";

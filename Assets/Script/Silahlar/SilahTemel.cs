@@ -199,6 +199,13 @@ public abstract class SilahTemel : MonoBehaviour
             SarjorDegistirBaslat();
         }
 
+        OrtakGirdi(durdu);
+        EkGirdi(durdu);
+    }
+
+    // E kutu, Y kit: her silahta aynı (balta da kullanıyor)
+    protected void OrtakGirdi(bool durdu)
+    {
         if (Input.GetKeyDown(KeyCode.E) && !durdu)
         {
             if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out RaycastHit hit, 5))
@@ -214,8 +221,6 @@ public abstract class SilahTemel : MonoBehaviour
                 audioManager.ErrorSound();
             }
         }
-
-        EkGirdi(durdu);
     }
 
     protected virtual void EkGirdi(bool durdu) { }
@@ -456,11 +461,21 @@ public abstract class SilahTemel : MonoBehaviour
         if (silahAktif) YaziGuncelle();
     }
 
-    void YaziGuncelle()
+    protected virtual void YaziGuncelle()
     {
         ToplamMermi.text = toplamMermi.ToString();
         KalanMermi.text = kalanMermi.ToString();
     }
+
+    // yakın dövüş (balta) de aynı olayları yaysın: hud, hasar sayısı, seri, yankı kaydı
+    protected void IsabetBildir(Dusman d, Vector3 nokta, bool kafa, bool oldu, bool bagisik, float mesafe, float hasar)
+    {
+        DusmanaIsabet?.Invoke(kafa, oldu);
+        Vuruldu?.Invoke(this, d, kafa, oldu, bagisik, mesafe, bagisik ? 0f : hasar);
+        HasarVerildi?.Invoke(d, nokta, bagisik ? 0f : hasar, kafa, oldu);
+    }
+
+    protected void AtesBildir() => AtesEdildi?.Invoke(this);
 
     public virtual void SarjorSound()
     {
