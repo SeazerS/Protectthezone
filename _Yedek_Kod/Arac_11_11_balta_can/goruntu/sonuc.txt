@@ -1,0 +1,35 @@
+[k40 t1,30] TAMAM GameManager.Balta = son silah
+[k40 t1,30] TAMAM can dolu baslar (100/100), asinma 2/4/1/3, kutu %30
+[k64 t2,10] TAMAM balta elde: can paneli acik
+[k64 t2,10] TAMAM mermi sayilari gizli
+[k64 t2,10] TAMAM can yazisi %100: %100
+[k64 t2,10] TAMAM baltadan once keles (0)
+[k110 t3,63] TAMAM agir isabet: 1 isabet, can 100 -> 96 (-4)
+[k110 t3,63] TAMAM panel guncel: %96
+[k133 t4,40] TAMAM hafif isabet: 1 isabet, can 96 -> 94 (-2)
+[k155 t5,13] TAMAM bosa savurus can yemez (94 -> 94)
+[k188 t6,23] TAMAM tek savurusta 2 zombi: can -3 (beklenen -3)
+[k193 t6,40] duvar Cephe_YuzeyKolayi 34,8 m -> 0.85 m
+[k202 t6,70] TAMAM duvar: can 91 -> 88 (-3)
+[k215 t7,13] TAMAM %38 yazisi: %38
+[k258 t8,57] TAMAM can 3 -> 1, kirik degil
+[k266 t8,83] TAMAM son isabette kirildi (can 0, olay 1)
+[k266 t8,83] TAMAM HUD: <color=#FFAF1F><b>BALTA</b></color>    KIRILDI  ·  mermi kutusu onarır
+[k266 t8,83] TAMAM panel: KIRIK
+[k266 t8,83] TAMAM kirildigi savurus bitene kadar elde
+[k297 t9,87] TAMAM kirilinca keles'e donuldu
+[k297 t9,87] TAMAM mermi sayilari geri geldi, can paneli kapandi
+[k317 t10,53] TAMAM kirik balta secilemedi (4)
+[k317 t10,53] TAMAM uyari: <color=#FFAF1F><b>BALTA</b></color>    KIRIK  ·  mermi kutusu onarır
+[k317 t10,53] TAMAM tekerlek kirik baltayi atlar (KirikBaltaMi)
+[k421 t14,00] kutu: Magnum
+[k421 t14,00] TAMAM Magnum yedegi dolu
+[k421 t14,00] TAMAM balta dolu + yedek dolu: kutu yerde kaldi
+[k421 t14,00] TAMAM yedek dolu ama balta kirik: kutu alindi
+[k421 t14,00] TAMAM kutu onardi: can 30 (%30)
+[k421 t14,00] TAMAM HUD: <color=#FFAF1F><b>BALTA</b></color>    ONARILDI  ·  %30
+[k435 t14,47] TAMAM onarilan balta secildi
+[k435 t14,47] TAMAM panel %30: %30
+[k449 t14,93] TAMAM magnuma gecis: mermi sayilari geri
+[k449 t14,93] TAMAM baltadanOnce baltaya gecerken yazildi (0)
+[k450 t14,97] BITTI hata=0

@@ -1,0 +1,31 @@
+SESLENDIRME 5. TUR ARACLARI (derin ses + kisa spiker) - 11.11.2026
+
+Ortam: tts_rocm venv (Chatterbox Multilingual + torch rocm + librosa + praat-parselmouth + onnxruntime), HF_HOME=scratchpad\hf,
+       PYTHONIOENCODING=utf-8. Bu turda HER SEY venv python ile calisir (3. / 4. turda islemci adimlari sistem python'uyla idi).
+       Hicbir betik ses calmaz. Araclar 4. turdan kopyalandi: satirlar5 / uret4 / olcum4 / sec4 / son_sec4 / onnx_kontrol / drama / stil_uret / stil_sec.
+
+Zincir:
+ 1. stil_uret.py <cikti> <parca> <parca_say> <ref.wav ...>   derin konusmacilardan (9440..., 2801..., 3490..., 2763...) yuksek duyguyla ornekler
+ 2. stil_sec.py  <stil klasoru> <referans klasoru>           en dramatik anlasilir konusmaci -> stil_spiker.wav / stil_komuta.wav
+                                                              (bu tur: spiker 9440291734787576132 ~98 Hz, komuta 3490740693686601995 ~94 Hz) -> stil5_*.wav
+ 3. uret4.py     <aday> <parca> <parca_say> [--ek n --sadece-ek --n0 12 ad]   satirlar5 x ayarlar (spiker 20, komuta 12) aday uretir
+ 4. olcum4.py    <aday> [ad]                                  Whisper (GPU) hata + drama olculeri
+ 5. sec4.py      <aday> <parca> <parca_say> [ad]              AST "Speech synthesizer" + nefes + DNSMOS
+ 6. isle5.py     <aday> <cikti> [--ilk n] [ad ..]             DERINLESTIRME (derin.py: Praat "Change gender", perde medyani hedefe, bicimlendirici orani, sure korunur)
+                                                              + spiker / komuta zinciri; spikerde derin hal perde / hareket olarak denetlenir (tutarsizsa aday elenir)
+ 7. son_sec4.py  <cikti> [ad:n ..] [--sadece a,b]             islenmis adaylar Whisper (GPU) ile dogrulanir -> son klip
+ 8. onnx_kontrol.py <cikti> [ad ..]                           ikinci denetim (ONNX Whisper)
+ 9. drama.py / degerlendir.py                                 ozet olcum
+
+Olcu (27 klip): spiker perde medyani ~135 -> ~96 Hz (derinlestirme oncesi efektsiz olcum), komuta ~137 -> ~115 Hz; perde hareketi p90-p10 spikerde 11-20 yt,
+komutada 6-28 yt; AST sentezleyici 0.017 (4. tur) -> 0.046 (gercek insan 0.022, Piper 0.146); 27/27 iki Whisper'da harf hatasi 0; toplam 107.7 sn;
+spiker klipleri 1.3-2.0 sn (4. turda 1.9-2.4).
+
+TUZAKLAR
+ - Referansi tek basina derinlestirmek (ornekleme hizi) perdeyi az indiriyor ve anlasilirligi dusuruyor; cikti derinlestirmesi (PSOLA) daha guvenilir.
+ - Yuksek duygu perdeyi yukseltiyor (haykiran okuma 150-290 Hz); bunu 9 yarim ton indirmek PSOLA'yi bozuyor -> ham perde cezasi + derin hal denetimi.
+ - Praat "Change gender" perde hareketi carpani > 1.3 kararsiz (--undefined-- hatasi, perdesiz cikti); 1.0 kullanildi.
+ - Efektli (yanki + ikizleme + salon) spiker klibinde pyin perde olcumu sacmalar (60 / 399 Hz): perdeyi EFEKTSIZ derin halde olc (derin_kontrol.py).
+ - PowerShell'de "... | Select-Object -First 1" python'u yarida oldurur: rapor.json yazilirken kesilip bozuldu. Ciktiyi Out-String ile al.
+ - Whisper (GPU) gecen aday ONNX'te dusebilir (seri_uclu "Üçünü", boss_suru "Şunu"): ikisi birden gerekli; son_sec4 "ad:n" ile baska aday zorlanir.
+ - Uretim sirasinda Unity testi calistirmak uretimi yarilara dusuruyor.

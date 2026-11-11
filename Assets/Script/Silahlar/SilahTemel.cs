@@ -385,10 +385,13 @@ public abstract class SilahTemel : MonoBehaviour
         MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
         if (kutu != null)
         {
-            // yedeği dolu silahın kutusu yerde kalsın (kit / bomba gibi), boşa gitmesin
-            if (gameManager.MermiDolu(kutu.Olusan_Silah)) return;
+            // yedeği dolu silahın kutusu yerde kalsın (kit / bomba gibi), boşa gitmesin; balta yıpranmışsa onarmak için alınır
+            Balta balta = gameManager.Balta;
+            bool baltaYipranmis = balta != null && balta.CanOrani < 0.999f;
+            if (gameManager.MermiDolu(kutu.Olusan_Silah) && !baltaYipranmis) return;
             MermiAlmaSesi.Play();
             gameManager.MermiEkle(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
+            if (balta != null) balta.KutuIleOnar();
             mermiPoint.NoktaSil(kutu.noktasi);
             Topla(kutu.gameObject);
             return;

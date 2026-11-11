@@ -20,6 +20,8 @@ public static class Zorluk
         public int[] bossCagri = { 3, 4, 0 };
         // yankı gücü (oyuncunun isabetli atışının payı), dalga geçişi onarımı
         public float yanki = 0.33f, onarim = 1f;
+        // balta hasar çarpanı (mermisiz silah: kolayda daha keskin, zorda daha kör)
+        public float balta = 1f;
     }
 
     // 04.11 akşam: kullanıcı ZOR'u "çok rahat" geçti -> hepsi sertleşti (eski ZOR ≈ yeni KOLAY-ORTA arası); sayılar _Yedek_Kod\Arac_04_11_zorluk\sim
@@ -31,7 +33,7 @@ public static class Zorluk
             adet = 0.8f, gucluAdet = 0.75f, dogumAraligi = 1.2f, azamiCanli = 0.9f, can = 0.85f, hiz = 0.97f, hasar = 0.8f,
             kutuMermi = 1.25f, kutuAraligi = 0.85f, kitAraligi = 0.8f, kitOnarimi = 1.25f, bombaAraligi = 0.8f,
             baslangicBomba = 1, bossCan = 0.7f, bossBomba = 1.4f, devBomba = 1.1f, bossCagri = new[] { 1, 2, 0 },
-            yanki = 0.45f, onarim = 1.3f,
+            yanki = 0.45f, onarim = 1.3f, balta = 1.25f,
         },
         new Ayar
         {
@@ -43,7 +45,7 @@ public static class Zorluk
             adet = 1.25f, gucluAdet = 1.35f, dogumAraligi = 0.8f, azamiCanli = 1.3f, can = 1.15f, hiz = 1.08f, hasar = 1.25f,
             kutuMermi = 0.8f, kutuAraligi = 1.2f, kitAraligi = 1.3f, kitOnarimi = 0.8f, bombaAraligi = 1.3f,
             baslangicMermi = 0.8f, bossCan = 1.35f, bossBomba = 0.8f, bossCagri = new[] { 5, 6, 2 },
-            yanki = 0.25f, onarim = 0.6f,
+            yanki = 0.25f, onarim = 0.6f, balta = 0.85f,
         },
     };
 

@@ -562,7 +562,6 @@ public class Yanki : MonoBehaviour
     {
         rezonansSoylendi = true;
         rezonansSoyleBekliyor = false;
-        Seslendirme.Soyle("yanki_rezonans", Seslendirme.Normal, 0f, 30f);
     }
 
     // en yakın savunma noktası yankıyı yansıtıyor: jeneratör zayıfsa ışın da kesik kesik

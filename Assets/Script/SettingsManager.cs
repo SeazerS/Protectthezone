@@ -83,16 +83,13 @@ public class SettingsManager : MonoBehaviour
         if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
     }
 
-    // sahnede ayrı satır yok: fare hassasiyeti satırı kopyalanıp altına ekleniyor, panel bir satır uzuyor
-    void DurbunSatiriKur()
+    // satırı kopyalayıp hemen altına koyar: üst kenar yerinde kalsın diye panel yarım satır iner, içindekiler yarım satır çıkar, alttakiler bir satır iner
+    RectTransform SatirCogalt(RectTransform satir, string ad)
     {
-        if (durbunSlider != null || sensitivitySlider == null) return;
-        RectTransform satir = sensitivitySlider.transform.parent as RectTransform;
         RectTransform panel = satir != null ? satir.parent as RectTransform : null;
-        if (panel == null) return;
+        if (panel == null) return null;
         const float aralik = 66f;
         float satirY = satir.anchoredPosition.y;
-        // üst kenar yerinde kalsın: panel yarım satır iner, içindekiler yarım satır çıkar, alttakiler bir satır iner
         panel.sizeDelta += new Vector2(0f, aralik);
         panel.anchoredPosition -= new Vector2(0f, aralik * 0.5f);
         foreach (Transform t in panel)
@@ -104,9 +101,18 @@ public class SettingsManager : MonoBehaviour
             c.anchoredPosition = new Vector2(c.anchoredPosition.x, y);
         }
         RectTransform yeni = Instantiate(satir, panel);
-        yeni.name = "DurbunHassasiyeti";
+        yeni.name = ad;
         yeni.SetSiblingIndex(satir.GetSiblingIndex() + 1);
         yeni.anchoredPosition = new Vector2(satir.anchoredPosition.x, satir.anchoredPosition.y - aralik);
+        return yeni;
+    }
+
+    // sahnede ayrı satır yok: fare hassasiyeti satırı kopyalanıp altına ekleniyor, panel bir satır uzuyor
+    void DurbunSatiriKur()
+    {
+        if (durbunSlider != null || sensitivitySlider == null) return;
+        RectTransform yeni = SatirCogalt(sensitivitySlider.transform.parent as RectTransform, "DurbunHassasiyeti");
+        if (yeni == null) return;
         durbunSlider = yeni.GetComponentInChildren<Slider>(true);
         TextMeshProUGUI yazi = yeni.GetComponentInChildren<TextMeshProUGUI>(true);
         if (yazi != null) yazi.text = "Dürbün Hassasiyeti";

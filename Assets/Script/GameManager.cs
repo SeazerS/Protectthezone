@@ -237,9 +237,12 @@ public class GameManager : MonoBehaviour
             if (teker != 0f && Weapons.Length > 1 && Time.unscaledTime >= tekerBekleme)
             {
                 tekerBekleme = Time.unscaledTime + 0.12f;
-                // değiştirme sürerken art arda çevrilirse hedeften devam
+                // değiştirme sürerken art arda çevrilirse hedeften devam; kırık balta atlanır
                 int simdiki = silahDegistirme != null ? silahDegistirme.Hedef : SeciliSilah();
-                WeaponsChanged((simdiki + (teker < 0f ? 1 : -1) + Weapons.Length) % Weapons.Length);
+                int adim = teker < 0f ? 1 : -1;
+                int yeni = (simdiki + adim + Weapons.Length) % Weapons.Length;
+                if (KirikBaltaMi(yeni)) yeni = (yeni + adim + Weapons.Length) % Weapons.Length;
+                WeaponsChanged(yeni);
             }
         }
 
@@ -256,10 +259,23 @@ public class GameManager : MonoBehaviour
 
     float tekerBekleme;
 
+    // balta 5. silah (Resources'tan eklenir); canı var, kırılınca seçilemez
+    public Balta Balta { get; private set; }
+    int baltadanOnce;
+
+    bool KirikBaltaMi(int i) => i >= 0 && i < Weapons.Length && Weapons[i] != null && Weapons[i].TryGetComponent(out Balta b) && b.Kirik;
+
+    // balta kırıldı: ondan önce eldeki silaha dön
+    public void KirikBaltayiBirak()
+    {
+        int hedef = baltadanOnce >= 0 && baltadanOnce < Weapons.Length && !KirikBaltaMi(baltadanOnce) ? baltadanOnce : 0;
+        WeaponsChanged(hedef);
+    }
+
     void BaltaEkle()
     {
         if (Weapons == null || Weapons.Length == 0) return;
-        foreach (GameObject w in Weapons) if (w != null && w.GetComponent<Balta>() != null) return;
+        foreach (GameObject w in Weapons) if (w != null && w.TryGetComponent(out Balta mevcut)) { Balta = mevcut; return; }
         var kalip = Resources.Load<GameObject>("Balta");
         if (kalip == null) return;
         // kollar pompalınınkiyle aynı: onun yerine ve ölçüsüne
@@ -273,6 +289,7 @@ public class GameManager : MonoBehaviour
         var balta = go.GetComponent<Balta>();
         balta.silahAktif = false;
         balta.Bagla(ornek.GetComponent<SilahTemel>());
+        Balta = balta;
         var liste = new List<GameObject>(Weapons) { go };
         Weapons = liste.ToArray();
     }
@@ -296,6 +313,10 @@ public class GameManager : MonoBehaviour
     // eldeki silah aşağı iner, alttayken yenisine geçilir, yenisi kalkar (SilahDegistirme)
     void WeaponsChanged(int num)
     {
+        // kırık balta seçilemez
+        if (KirikBaltaMi(num)) { Weapons[num].GetComponent<Balta>().KirikUyari(); return; }
+        int simdiki = SeciliSilah();
+        if (num >= 0 && num < Weapons.Length && Weapons[num] != null && Weapons[num].GetComponent<Balta>() != null && simdiki != num) baltadanOnce = simdiki;
         if (silahDegistirme != null && silahDegistirme.isActiveAndEnabled)
         {
             silahDegistirme.Degistir(num);
@@ -464,10 +485,6 @@ public class GameManager : MonoBehaviour
             // ilk oyunlarda kontroller alt şeritte
             if (ilkDuyuru)
                 GeriBildirimHUD.IpucuGoster("Kontroller", "", "WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  5 balta  ·  R şarjör  ·  T bomba  ·  Y kit  ·  E kutu  ·  F fener", 2, 9f);
-            // komuta telsizi: dalgayı anons eder; dalga geçişinde önce "temizlendi" satırı bitsin; yankı geldiyse onu da söyler
-            float sesGecikmesi = dalgaGecisi ? Mathf.Max(0f, bekleme - 2.2f) : 0.6f;
-            Seslendirme.Soyle(gorev ? "baslangic" : "dalga_" + Mathf.Clamp(index + 1, 1, 5), Seslendirme.Yuksek, sesGecikmesi);
-            if (yankiSayisi > 0) Seslendirme.Soyle(yanki.SonYankiKayip ? "yanki_kayip" : "yanki_dogus", Seslendirme.Normal, sesGecikmesi + 0.5f);
             ilkDuyuru = false;
             // ilk oyunlarda yankıyı kısa kartlarla anlat
             if (yankiAnlatimi != null) yankiAnlatimi.DalgaBasladi(index, yankiSayisi, yanki.SonYankiKayip, duyuruSuresi);
@@ -557,7 +574,6 @@ public class GameManager : MonoBehaviour
 
             if (currentStageIndex < Stages.Length - 1)
             {
-                Seslendirme.Soyle("temiz_" + Random.Range(1, 4), Seslendirme.Normal, 0.8f);
                 currentStageIndex++;
                 savedStageIndex = currentStageIndex;
                 LoadStage(currentStageIndex, asamaArasiBekleme, true);
@@ -721,21 +737,17 @@ public class GameManager : MonoBehaviour
 
     public void HealHealtBar(float healPower)
     {
-        float onceki = AttackHeal;
         HealtBar.fillAmount = Mathf.Clamp01(HealtBar.fillAmount + healPower);
         AttackHeal = HealtBar.fillAmount;
         HealthCounter.text = Kaynaklar.Ekle(Kaynaklar.Saglik, -1).ToString();
-        if (onceki < alarmEsigi && AttackHeal >= alarmEsigi) Seslendirme.Soyle("savunma_onarildi", Seslendirme.Normal, 0.3f, 20f);
         AlarmGuncelle();
     }
 
     public void AttackHealtBar(float dusmanPower)
     {
-        float onceki = AttackHeal;
         HealtBar.fillAmount -= dusmanPower;
         AttackHeal = HealtBar.fillAmount;
         if (hud != null) hud.HasarAl();
-        if (onceki >= alarmEsigi && AttackHeal < alarmEsigi && AttackHeal > 0f) Seslendirme.Soyle("savunma_kritik", Seslendirme.Acil, 0f, 25f);
 
         if (AttackHeal <= 0)
         {
@@ -763,7 +775,6 @@ public class GameManager : MonoBehaviour
         if (oyunBittiMi) return;
         oyunBittiMi = true;
         kaybedildi = true;
-        Seslendirme.Soyle("kaybettin", Seslendirme.Acil);
         // kaybedilen deneme, tekrarında kırmızı "kayıp yankı" olarak yanında
         if (yanki != null) yanki.Kaybedildi();
 
@@ -857,8 +868,6 @@ public class GameManager : MonoBehaviour
         oyunBittiMi = true;
         savedStageIndex = 0;
         if (yanki != null) yanki.Bitti();
-        // boss "yenildi" satırı varsa onu bekler (oyun saati durduğu için gecikmesiz)
-        Seslendirme.Soyle("kazandin", Seslendirme.Yuksek);
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -940,7 +949,6 @@ public class GameManager : MonoBehaviour
             return;
         }
         if (alarmKaynagi != null) alarmKaynagi.Stop();
-        Seslendirme.Sustur();
         // duraklatıp menüye dönülen koşunun öldürme / dalga kaydı kaybolmasın
         PlayerPrefs.Save();
         YeniOyunHazirla();

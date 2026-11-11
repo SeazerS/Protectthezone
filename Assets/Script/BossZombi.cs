@@ -136,7 +136,6 @@ public class BossZombi : MonoBehaviour
         if (asama == 2 && cagri != null && cagri.Length > 2 && cagri[2] > 0 && cagriAraligi > 0f) sonrakiCagri = Time.time + cagriAraligi;
         if (GameManager.Instance != null) GameManager.Instance.SuruCagir(adet, asama == 2);
         if (asama == 2 && animator != null && !string.IsNullOrEmpty(darbeTetikleyici)) animator.SetTrigger(darbeTetikleyici);
-        Seslendirme.Soyle(asama == 1 ? "boss_ofke" : "boss_songuc", Seslendirme.Yuksek);
         if (hud == null) return;
         string baslik = asama == 1 ? bossAdi + " ÖFKELENDİ" : bossAdi + " SON GÜCÜNÜ TOPLUYOR";
         string alt = (asama == 1 ? "Daha hızlı ve sert vuruyor" : "Çıldırdı: durmadan vuruyor") + (adet > 0 ? "  ·  sürüsünü çağırdı: " + adet + " zombi" : "");
@@ -151,7 +150,6 @@ public class BossZombi : MonoBehaviour
         int adet = cagri != null && cagri.Length > 2 ? cagri[2] : 0;
         if (adet <= 0 || GameManager.Instance == null) return;
         GameManager.Instance.SuruCagir(adet, true);
-        Seslendirme.Soyle("boss_suru", Seslendirme.Normal, 0f, 10f);
         if (hud != null) hud.Duyur("UYARI", bossAdi + " SÜRÜ ÇAĞIRDI", adet + " zombi daha geliyor", "", 1.6f, true);
     }
 
@@ -253,7 +251,6 @@ public class BossZombi : MonoBehaviour
         if (hud == null) return;
         hud.BossBariGizle();
         bool yenildi = dusman.heal <= 0f;
-        if (yenildi) Seslendirme.Soyle("boss_yenildi", Seslendirme.Normal);
         hud.Duyur("BOSS", yenildi ? bossAdi + " YENİLDİ!" : bossAdi + " SAVUNMAYI EZDİ!", "", "", 3f, !yenildi);
     }
 }

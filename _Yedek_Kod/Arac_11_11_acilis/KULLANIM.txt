@@ -1,0 +1,26 @@
+﻿Arac_11_11_acilis (acilis girisi: unity logosundan sonra, ana menuden once ~15 sn acil durum yayini)
+
+KOD:   Assets\Script\AcilisGirisi.cs (tek dosya, tuvali kodla kurar; AnaMenu.Start'tan cagrilir). Resources\Acilis\acilis_ses.wav + tik_0..2.wav.
+SES:   python ses_uret.py <cikti klasoru>   (numpy; zincir: drone, kalp atisi, uzak siren, telsiz cizirtisi, acil yayin tonu 853+960 Hz, iki darbe, yukselis, final boom)
+       spektrogram.py ile yapi kontrol edilir (acilis_spektrogram.png). SESLER DINLENMEDI; seviye: genel RMS -19.4 dBFS, tepe -1.8 dBFS (menu muzigi gibi).
+ZAMAN: AcilisGirisi.cs ust sabitleri (TBaslik 1.3, TSatir 2.4/4.1/5.8/7.7, TKes 10.6, TKelime1 11.5, TKelime2 12.5, TBoom 14.0, TMenu 14.9, Cizirti[], AtimBas/AtimAra0/AtimAra1/Dub)
+       ses_uret.py ustundeki sabitlerle AYNI olmali. Birini degistirince ikisini de degistir, sesi yeniden uret.
+YAZI:  SatirZaman / SatirMetin (AcilisGirisi.cs). Font Russo One TR (dinamik atlas; Turkce karakterler gorselden dogrulandi).
+TEST:  AcilisTest.cs (SADECE KOPYADA, Assets\Editor; ses kapali): -atMod tam (kare kare), atla, batch; -atAz 1 (az kare), -atBoyut 1920x1080.
+       Girisi gostermek icin "-acilisGoster" ver; batch'te verilmezse giris kendiliginden atlanir (eski menu testleri etkilenmesin).
+       Goruntu icin kameraya RT verilip kokteki Overlay tuvaller ScreenSpaceCamera'ya cevrilir (UiTarama gibi); nesneler UI katmaninda olmali (yoksa kamera maskesi cizmez).
+KURAL: bir oturumda bir kez (static gosterildi; RuntimeInitializeOnLoad ile sifirlanir), herhangi bir tusa basinca atlanir (0.6 sn sonra), oyundan ana menuye donunce tekrar oynamaz.
+
+VIDEO (masaustu protectsplash.mp4): AcilisTest -atMod video (kopyada, -acilisGoster, -atBoyut 1920x1080) her kareyi f_0000.jpg.. + zaman.txt olarak yazar (captureFramerate 30);
+       video_ses.py <kare klasoru> <wav>: giris sesi + daktilo tus sesleri (oyundaki formul) + 14.9 sn'de menu muzigi girisi (AAC icin wav);
+       kodlama: ffmpeg (pip install --target <klasor> imageio-ffmpeg ile gelen exe; sistemde ffmpeg yok):
+       ffmpeg -framerate 30 -i f_%04d.jpg -i ses.wav -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 20 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -movflags +faststart -shortest cikti.mp4
+       Sonuc 20.1 sn, 1920x1080, 30 fps, 85.7 MB (gren bit hizini sisiriyor). Ses oyundaki mixer'dan degil benim miksimden (tahmini seviye).
+2. SURUM (11.11, "biraz daha gerilim ver"; OKU madde 59b) - v2\ klasoru:
+  kamera_hazirla.py <menu_arkaplan.png> <cikti>: menu arka planindan 3 guvenlik kamerasi kesiti (gece kamerasi, dusuk cozunurluk) -> Resources\Acilis\kamera_1..3.png
+  ses_uret2.py <zombi kayitlari (wav)> <cikti>: v1 + uyumsuz gerilim katmani + hareket algilayici bipleri + OYUNUN KENDI zombi kayitlari
+     (Audio\Enemy\Normal.mp3 / Scream.mp3 / michael_t_p_l-zombie-uttering...mp3 -> ffmpeg ile wav'a cevrilip verilir; jenerator_vurus_1/2.wav) + kesilmeden sonra
+     sessizlik + karanlikta tek kalp atisi. Zaman sabitleri AcilisGirisi.cs ile AYNI (TKes 10.9, kameralar 5.1 / 9.0 / 11.6, bip formulu 0.09+0.81*(d/140)^1.1).
+  video_ses2.py <kare klasoru> <wav> <ses klasoru>: video icin ses miksi (5 satir, guc kesilince tus sesi durur, menu muzigi 16.3 sn).
+  TEST TUZAGI: batch'te Screen 4:3; tuval Overlay iken kod en-boy oranini 4:3 hesaplar -> AcilisTest artik tuvalleri basta kalici olarak RT boyunda
+     ScreenSpaceCamera'ya alir (KanvasCevir). Yoksa kamera goruntusu yatayda sisik / yerlesim kayik cikar (oyunda sorun yok).

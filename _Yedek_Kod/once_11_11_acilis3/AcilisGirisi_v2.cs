@@ -1,0 +1,791 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using Random = UnityEngine.Random;
+
+// oyun açılınca (unity logosundan sonra) ana menüden önce ~16 sn gerilimli "acil durum yayını": telsiz çıtırtısı, daktilo satırları,
+// güvenlik kamerası görüntüleri, yaklaşan hareket algılayıcı, hızlanan kalp, güç kesilmesi, BÖLGEYİ KORU. Bir tuşla atlanır, oturumda bir kez.
+public class AcilisGirisi : MonoBehaviour
+{
+    // çizelge (sn); ses (Resources/Acilis/acilis_ses) aynı anlara göre üretildi: _Yedek_Kod\Arac_11_11_acilis\ses_uret2.py
+    const float TBaslik = 1.3f, TTakip = 7.5f, TSonKirmizi = 8.6f, TKes = 10.9f, TYalnizAtim = 12.3f, TKelime1 = 12.9f, TKelime2 = 13.9f, TBoom = 15.4f, TMenu = 16.3f;
+    static readonly float[] TSatir = { 2.4f, 4f, 6f, 7.9f, 9.68f };
+    // çıtırtı / bozulma anları (başlangıç, süre); sonuncusu güç kesilmesi
+    static readonly Vector2[] Cizirti =
+    {
+        new Vector2(3.3f, .14f), new Vector2(5.05f, .1f), new Vector2(5.82f, .1f), new Vector2(7.4f, .12f), new Vector2(8.95f, .08f),
+        new Vector2(9.47f, .1f), new Vector2(10.25f, .12f), new Vector2(10.6f, .1f), new Vector2(10.75f, .15f)
+    };
+    // güvenlik kamerası: başlangıç, bitiş, resim, yakınlaşma; sonuncusu karanlıkta bir anlık
+    static readonly Vector4[] Kameralar = { new Vector4(5.1f, 5.85f, 0f, 0.07f), new Vector4(9f, 9.5f, 1f, 0.09f), new Vector4(11.6f, 11.74f, 2f, 0.05f) };
+    static readonly string[] KameraAdi = { "KAM 04  ·  GÜNEY GİRİŞİ", "KAM 02  ·  SAVUNMA HATTI", "KAM 02  ·  SAVUNMA HATTI" };
+    static readonly int[] KameraSaati = { 3 * 3600 + 58 * 60 + 41, 4 * 3600 + 10 * 60 + 52, 4 * 3600 + 12 * 60 + 30 };
+    // kalp atışı: ilk atım, aralık (yavaştan hızlıya), lub-dub farkı
+    const float AtimBas = 2f, AtimAra0 = 1.3f, AtimAra1 = 0.55f, Dub = 0.24f;
+    // hareket algılayıcı: mesafe kesilmeye kadar 140 m'den 12 m'ye iner, bip aralığı mesafeyle kısalır
+    const float TakipUzak = 140f, TakipYakin = 12f;
+    const float YazmaHizi = 34f;
+    const float BaslikY = 290f, CizgiY = 250f, TakipY = -262f;
+
+    const string SatirOn = "> ", SatirAra = "   ";
+    static readonly string[] SatirZaman = { "03:47", "03:52", "04:01", "04:09", "04:12" };
+    static readonly string[] SatirMetin =
+    {
+        "KARANTİNA ÇEVRESİ İHLAL EDİLDİ", "DIŞ HATLAR ÇEVRİMDIŞI", "SON YÖNERGE: ENERJİ HATLARINI KORUYUN", "TAKVİYE YOK.",
+        // güç kesilince yarıda kalır
+        "HAREKET: SAVUNMA HATTINA 20 METRE"
+    };
+    const string BaslikMetni = "ACİL DURUM YAYIN SİSTEMİ";
+    const string BozukHarfler = "#%/?=+0123456789";
+
+    static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF);
+    static readonly Color Soluk = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
+    static readonly Color Celik = new Color32(0xEA, 0xF0, 0xF5, 0xFF);
+    static readonly Color Kirmizi = new Color32(0xFF, 0x40, 0x33, 0xFF);
+
+    static bool gosterildi;
+    static AcilisGirisi etkin;
+    public static bool Calisiyor => etkin != null && !etkin.gecis;
+    public static Canvas Tuval => etkin != null ? etkin.tuval : null;
+    public static float Zamani => etkin != null ? etkin.gecenSure : -1f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Sifirla() { gosterildi = false; etkin = null; }
+
+    // oyun otomasyonu (batch) girişi atlar, -acilisGoster ile açılır
+    static bool Atlanmali()
+    {
+        if (gosterildi) return true;
+        return Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), "-acilisGoster") < 0;
+    }
+
+    // girişi başlatır; bitince (ya da hiç oynamayacaksa hemen) bitince çağrılır
+    public static void Baslat(TMP_FontAsset font, Action bitince)
+    {
+        if (Atlanmali()) { bitince?.Invoke(); return; }
+        gosterildi = true;
+        var go = new GameObject("AcilisGirisi", typeof(RectTransform));
+        go.AddComponent<AcilisGirisi>().Kur(font, bitince);
+    }
+
+    public static void Atla() { if (etkin != null) etkin.Gec(true); }
+
+    // ---------------- durum ----------------
+    TMP_FontAsset font;
+    Action bitince;
+    Canvas tuval;
+    RectTransform kok, metin, logKok, kameraKok, takipKok;
+    CanvasGroup metinGrubu, efektGrubu;
+    Image zemin, alarm, kenar, bayrak, cizgi, kayitNokta, takipNokta, kamNokta;
+    RawImage gren, tarama, kamResim;
+    TextMeshProUGUI baslik, sinyalYazi, zamanKodu, kayitYazi, atlaYazi, kelime1, kelime2, takipYazi, mesafeYazi, kamAdYazi, kamCanliYazi, kamSaatYazi;
+    readonly TextMeshProUGUI[] baslikHayalet = new TextMeshProUGUI[2], k1Hayalet = new TextMeshProUGUI[2], k2Hayalet = new TextMeshProUGUI[2];
+    readonly TextMeshProUGUI[] satirlar = new TextMeshProUGUI[5];
+    readonly int[] satirSayac = { -1, -1, -1, -1, -1 };
+    readonly bool[] satirImlec = new bool[5], satirKirmizi = new bool[5];
+    readonly Image[] cubuklar = new Image[4], yirtiklar = new Image[4], takipBolme = new Image[24], kamKose = new Image[8];
+    readonly Texture2D[] kamDokular = new Texture2D[3];
+    AudioSource ses, tikKaynagi, menuMuzik;
+    AudioClip[] tikler;
+    float menuSesi;
+    readonly List<float> atimlar = new List<float>(), bipler = new List<float>();
+
+    bool basladi, gecis, menuyeGecildi, atlandi, navAcikti, baslikBozuk;
+    float bas, gecisBas, gecenSure, grenSonra, cubukSonra, sarsinti, canliGenislik;
+    float solX = -760f;
+    Vector2 kelimeKonum1, kelimeKonum2;
+
+    static Sprite kenarSprite, daire;
+    static Texture2D grenDokusu, taramaDokusu;
+
+    static float Mesafe(float t) => TakipUzak * Mathf.Exp(-Mathf.Log(TakipUzak / TakipYakin) / (TKes - TTakip) * Mathf.Max(0f, t - TTakip));
+    static float SatirY(int i) => 160f - i * 78f;
+
+    void Kur(TMP_FontAsset f, Action b)
+    {
+        font = f;
+        bitince = b;
+        etkin = this;
+
+        // atım ve bip çizelgeleri (ses dosyasıyla aynı formül)
+        for (float ta = AtimBas; ta < TKes - 0.25f; ta += Mathf.Lerp(AtimAra0, AtimAra1, Mathf.Clamp01((ta - AtimBas) / (TKes - AtimBas)))) atimlar.Add(ta);
+        for (float tb = TTakip; tb < TKes - 0.03f; tb += 0.09f + 0.81f * Mathf.Pow(Mesafe(tb) / TakipUzak, 1.1f)) bipler.Add(tb);
+
+        tuval = gameObject.AddComponent<Canvas>();
+        tuval.renderMode = RenderMode.ScreenSpaceOverlay;
+        tuval.sortingOrder = 5000;
+        var olcek = gameObject.AddComponent<CanvasScaler>();
+        olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        olcek.referenceResolution = new Vector2(1920f, 1080f);
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        olcek.matchWidthOrHeight = 0.5f;
+        gameObject.AddComponent<GraphicRaycaster>();
+        kok = (RectTransform)transform;
+
+        zemin = Resim(kok, "Zemin", Color.black, null);
+        KameraKur();
+        alarm = Resim(kok, "Alarm", new Color(0.85f, 0.05f, 0.03f, 0f), KenarSpritesi());
+
+        var mg = new GameObject("Metin", typeof(RectTransform));
+        metin = (RectTransform)mg.transform;
+        metin.SetParent(kok, false);
+        Doldur(metin);
+        metinGrubu = mg.AddComponent<CanvasGroup>();
+        metinGrubu.blocksRaycasts = false;
+        MetinKur();
+
+        var eg = new GameObject("Efekt", typeof(RectTransform));
+        var er = (RectTransform)eg.transform;
+        er.SetParent(kok, false);
+        Doldur(er);
+        efektGrubu = eg.AddComponent<CanvasGroup>();
+        efektGrubu.blocksRaycasts = false;
+        kenar = Resim(er, "Kenar", new Color(0f, 0f, 0f, 0.95f), KenarSpritesi());
+        for (int i = 0; i < yirtiklar.Length; i++) yirtiklar[i] = Resim(er, "Yirtik" + i, new Color(1f, 1f, 1f, 0f), null);
+        tarama = new GameObject("Tarama", typeof(RectTransform)).AddComponent<RawImage>();
+        tarama.transform.SetParent(er, false);
+        Doldur(tarama.rectTransform);
+        tarama.texture = TaramaDokusu();
+        tarama.raycastTarget = false;
+        gren = new GameObject("Gren", typeof(RectTransform)).AddComponent<RawImage>();
+        gren.transform.SetParent(er, false);
+        Doldur(gren.rectTransform);
+        gren.texture = GrenDokusu();
+        gren.color = new Color(1f, 1f, 1f, 0.03f);
+        gren.raycastTarget = false;
+        bayrak = Resim(er, "Bayrak", new Color(1f, 0.96f, 0.9f, 0f), null);
+
+        // zemin tıklamayı yutsun (altındaki menü düğmeleri çalışmasın)
+        zemin.raycastTarget = true;
+        // hepsi UI katmanında (kamera maskesi UI'yi çizmeyen sahnede de görünsün)
+        foreach (var tr in GetComponentsInChildren<Transform>(true)) tr.gameObject.layer = 5;
+
+        // sesler
+        var k = SesKutuphanesi.Al();
+        ses = gameObject.AddComponent<AudioSource>();
+        ses.playOnAwake = false;
+        ses.spatialBlend = 0f;
+        ses.clip = Resources.Load<AudioClip>("Acilis/acilis_ses");
+        ses.volume = 0.9f;
+        if (k != null) ses.outputAudioMixerGroup = k.muzikGrubu;
+        tikKaynagi = gameObject.AddComponent<AudioSource>();
+        tikKaynagi.playOnAwake = false;
+        tikKaynagi.spatialBlend = 0f;
+        if (k != null) tikKaynagi.outputAudioMixerGroup = k.efektGrubu;
+        tikler = new[] { Resources.Load<AudioClip>("Acilis/tik_0"), Resources.Load<AudioClip>("Acilis/tik_1"), Resources.Load<AudioClip>("Acilis/tik_2") };
+
+        // menü müziği giriş bitince baştan başlasın
+        foreach (var a in FindObjectsOfType<AudioSource>(true))
+        {
+            if (a == ses || a == tikKaynagi || a.clip == null || a.clip.name != "menu_muzik") continue;
+            menuMuzik = a;
+            menuSesi = a.volume;
+            a.Stop();
+            break;
+        }
+        Cursor.visible = false;
+        // atlama tuşu (enter / boşluk) alttaki menü düğmesine gitmesin
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null) { navAcikti = es.sendNavigationEvents; es.sendNavigationEvents = false; es.SetSelectedGameObject(null); }
+        Yerlestir();
+        Zaman(0f);
+    }
+
+    // ---------------- kurulum ----------------
+    // güvenlik kamerası: görüntü + köşe çerçevesi + kamera adı / CANLI / saat
+    void KameraKur()
+    {
+        var kg = new GameObject("Kamera", typeof(RectTransform));
+        kameraKok = (RectTransform)kg.transform;
+        kameraKok.SetParent(kok, false);
+        Doldur(kameraKok);
+        kamResim = new GameObject("Goruntu", typeof(RectTransform)).AddComponent<RawImage>();
+        kamResim.transform.SetParent(kameraKok, false);
+        Doldur(kamResim.rectTransform);
+        kamResim.raycastTarget = false;
+        for (int i = 0; i < kamDokular.Length; i++) kamDokular[i] = Resources.Load<Texture2D>("Acilis/kamera_" + (i + 1));
+        for (int i = 0; i < kamKose.Length; i++) kamKose[i] = Resim(kameraKok, "Kose" + i, new Color(0.92f, 1f, 0.94f, 0.8f), null);
+        kamAdYazi = Yazi(kameraKok, "KameraAdi", "", 26f, new Color(0.9f, 1f, 0.92f, 0.95f), TextAlignmentOptions.TopLeft, 6f);
+        kamCanliYazi = Yazi(kameraKok, "Canli", "CANLI", 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0.95f), TextAlignmentOptions.TopRight, 6f);
+        kamNokta = Resim(kameraKok, "CanliNokta", Kirmizi, BasitDaire());
+        kamSaatYazi = Yazi(kameraKok, "KameraSaati", "", 26f, new Color(0.9f, 1f, 0.92f, 0.95f), TextAlignmentOptions.BottomLeft, 5f);
+        canliGenislik = kamCanliYazi.GetPreferredValues("CANLI").x;
+        kameraKok.gameObject.SetActive(false);
+    }
+
+    void MetinKur()
+    {
+        // kesilmeden önceki her şey (yayın yazıları, kayıt göstergesi, hareket algılayıcı) tek kökte; kesilince topluca kapanır
+        var lg = new GameObject("Log", typeof(RectTransform));
+        logKok = (RectTransform)lg.transform;
+        logKok.SetParent(metin, false);
+        Doldur(logKok);
+
+        baslik = Yazi(logKok, "Baslik", BaslikMetni, 30f, new Color(Amber.r, Amber.g, Amber.b, 0f), TextAlignmentOptions.MidlineLeft, 14f);
+        for (int i = 0; i < 2; i++)
+            baslikHayalet[i] = Yazi(logKok, "BaslikHayalet" + i, BaslikMetni, 30f, i == 0 ? new Color(1f, 0.15f, 0.1f, 0f) : new Color(0.1f, 0.85f, 1f, 0f), TextAlignmentOptions.MidlineLeft, 14f);
+        // hayaletler başlığın altında kalsın
+        foreach (var h in baslikHayalet) h.transform.SetSiblingIndex(baslik.transform.GetSiblingIndex());
+        cizgi = Resim(logKok, "Cizgi", new Color(Amber.r, Amber.g, Amber.b, 0.55f), null);
+
+        for (int i = 0; i < satirlar.Length; i++)
+            satirlar[i] = Yazi(logKok, "Satir" + i, "", 36f, Color.white, TextAlignmentOptions.MidlineLeft, 4f);
+
+        sinyalYazi = Yazi(logKok, "Sinyal", "SİNYAL ZAYIF", 22f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomLeft, 6f);
+        for (int i = 0; i < cubuklar.Length; i++) cubuklar[i] = Resim(logKok, "Cubuk" + i, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), null);
+        zamanKodu = Yazi(logKok, "ZamanKodu", "", 26f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.TopRight, 5f);
+        kayitYazi = Yazi(logKok, "Kayit", "KAYIT", 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), TextAlignmentOptions.TopLeft, 6f);
+        kayitNokta = Resim(logKok, "KayitNokta", new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), BasitDaire());
+        atlaYazi = Yazi(logKok, "Atla", "ATLAMAK İÇİN BİR TUŞA BASIN", 20f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomRight, 5f);
+
+        // hareket algılayıcı: kırmızı nokta + HAREKET ALGILANDI + mesafe, altında yaklaştıkça dolan 24 bölme
+        var tg = new GameObject("Takip", typeof(RectTransform));
+        takipKok = (RectTransform)tg.transform;
+        takipKok.SetParent(logKok, false);
+        takipKok.anchorMin = takipKok.anchorMax = new Vector2(0.5f, 0.5f);
+        takipKok.pivot = new Vector2(0f, 0.5f);
+        takipKok.sizeDelta = new Vector2(672f, 80f);
+        var sol = new Vector2(0f, 0.5f);
+        takipNokta = Resim(takipKok, "Nokta", Kirmizi, BasitDaire());
+        Dizilis(takipNokta.rectTransform, sol, sol, new Vector2(0f, 20f), new Vector2(16f, 16f));
+        takipYazi = Yazi(takipKok, "Etiket", "HAREKET ALGILANDI", 24f, Kirmizi, TextAlignmentOptions.MidlineLeft, 8f);
+        Dizilis(takipYazi.rectTransform, sol, sol, new Vector2(28f, 20f), new Vector2(420f, 34f));
+        mesafeYazi = Yazi(takipKok, "Mesafe", "", 24f, Celik, TextAlignmentOptions.MidlineRight, 6f);
+        Dizilis(mesafeYazi.rectTransform, sol, new Vector2(1f, 0.5f), new Vector2(672f, 20f), new Vector2(300f, 34f));
+        for (int i = 0; i < takipBolme.Length; i++)
+        {
+            takipBolme[i] = Resim(takipKok, "Bolme" + i, new Color(Soluk.r, Soluk.g, Soluk.b, 0.12f), null);
+            Dizilis(takipBolme[i].rectTransform, sol, sol, new Vector2(i * 28f, -22f), new Vector2(22f, 12f));
+        }
+        takipKok.gameObject.SetActive(false);
+
+        kelime1 = Yazi(metin, "Kelime1", "BÖLGEYİ", 170f, new Color(Celik.r, Celik.g, Celik.b, 0f), TextAlignmentOptions.Center, 6f);
+        kelime2 = Yazi(metin, "Kelime2", "KORU.", 170f, new Color(1f, 0.29f, 0.18f, 0f), TextAlignmentOptions.Center, 6f);
+        for (int i = 0; i < 2; i++)
+        {
+            Color c = i == 0 ? new Color(1f, 0.1f, 0.05f, 0f) : new Color(0.1f, 0.85f, 1f, 0f);
+            k1Hayalet[i] = Yazi(metin, "K1Hayalet" + i, kelime1.text, 170f, c, TextAlignmentOptions.Center, 6f);
+            k2Hayalet[i] = Yazi(metin, "K2Hayalet" + i, kelime2.text, 170f, c, TextAlignmentOptions.Center, 6f);
+            k1Hayalet[i].transform.SetSiblingIndex(kelime1.transform.GetSiblingIndex());
+            k2Hayalet[i].transform.SetSiblingIndex(kelime2.transform.GetSiblingIndex());
+        }
+        // iki kelime yan yana, ortalı
+        float w1 = kelime1.GetPreferredValues(kelime1.text).x, w2 = kelime2.GetPreferredValues(kelime2.text).x, aralik = 46f;
+        float top = w1 + aralik + w2;
+        kelimeKonum1 = new Vector2(-top * 0.5f + w1 * 0.5f, 0f);
+        kelimeKonum2 = new Vector2(top * 0.5f - w2 * 0.5f, 0f);
+        kelime1.rectTransform.anchoredPosition = kelimeKonum1;
+        kelime2.rectTransform.anchoredPosition = kelimeKonum2;
+        kelime1.gameObject.SetActive(false); kelime2.gameObject.SetActive(false);
+        foreach (var h in k1Hayalet) h.gameObject.SetActive(false);
+        foreach (var h in k2Hayalet) h.gameObject.SetActive(false);
+    }
+
+    TextMeshProUGUI Yazi(Transform ust, string ad, string metni, float boyut, Color renk, TextAlignmentOptions hiza, float aralik)
+    {
+        var go = new GameObject(ad, typeof(RectTransform));
+        go.transform.SetParent(ust, false);
+        var t = go.AddComponent<TextMeshProUGUI>();
+        if (font != null) t.font = font;
+        t.text = metni;
+        t.fontSize = boyut;
+        t.color = renk;
+        t.alignment = hiza;
+        t.characterSpacing = aralik;
+        t.enableWordWrapping = false;
+        t.overflowMode = TextOverflowModes.Overflow;
+        t.richText = true;
+        t.raycastTarget = false;
+        var rt = t.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(1500f, boyut * 1.5f);
+        return t;
+    }
+
+    static Image Resim(Transform ust, string ad, Color renk, Sprite sprite)
+    {
+        var go = new GameObject(ad, typeof(RectTransform));
+        go.transform.SetParent(ust, false);
+        var im = go.AddComponent<Image>();
+        im.sprite = sprite;
+        im.color = renk;
+        im.raycastTarget = false;
+        if (sprite != null || ad == "Zemin" || ad == "Bayrak") Doldur((RectTransform)go.transform);
+        return im;
+    }
+
+    static void Doldur(RectTransform r)
+    {
+        r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;
+        r.offsetMin = r.offsetMax = Vector2.zero;
+    }
+
+    static void Dizilis(RectTransform r, Vector2 capa, Vector2 pivot, Vector2 konum, Vector2 boyut)
+    {
+        r.anchorMin = r.anchorMax = capa;
+        r.pivot = pivot;
+        r.anchoredPosition = konum;
+        r.sizeDelta = boyut;
+    }
+
+    // ekran oranı / pencere değişse de kenar boşluğu sabit
+    void Yerlestir()
+    {
+        float yarim = kok.rect.width * 0.5f;
+        solX = -Mathf.Min(760f, yarim - 90f);
+        float genis = Mathf.Min(1520f, yarim * 2f - 180f);
+        var orta = new Vector2(0.5f, 0.5f);
+        var solOrta = new Vector2(0f, 0.5f);
+        Dizilis(baslik.rectTransform, orta, solOrta, new Vector2(solX, BaslikY), new Vector2(1200f, 46f));
+        for (int i = 0; i < 2; i++) baslikHayalet[i].rectTransform.pivot = solOrta;
+        Dizilis(cizgi.rectTransform, orta, solOrta, new Vector2(solX, CizgiY), new Vector2(genis, 2f));
+        for (int i = 0; i < satirlar.Length; i++)
+            Dizilis(satirlar[i].rectTransform, orta, solOrta, new Vector2(solX, SatirY(i)), new Vector2(1400f, 54f));
+        takipKok.anchoredPosition = new Vector2(solX, TakipY);
+        Dizilis(kayitNokta.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -56f), new Vector2(20f, 20f));
+        Dizilis(kayitYazi.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(92f, -50f), new Vector2(300f, 36f));
+        Dizilis(zamanKodu.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-60f, -50f), new Vector2(500f, 36f));
+        Dizilis(sinyalYazi.rectTransform, Vector2.zero, Vector2.zero, new Vector2(60f, 48f), new Vector2(360f, 30f));
+        for (int i = 0; i < cubuklar.Length; i++)
+            Dizilis(cubuklar[i].rectTransform, Vector2.zero, Vector2.zero, new Vector2(292f + i * 9f, 52f), new Vector2(5f, 6f + i * 4f));
+        Dizilis(atlaYazi.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-60f, 44f), new Vector2(600f, 30f));
+
+        // kamera çerçevesi: dört köşe, yazılar köşelerin içinde
+        const float m = 70f, uz = 70f, kal = 3f;
+        Vector2[] capalar = { new Vector2(0f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(1f, 0f) };
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 c = capalar[i];
+            Vector2 yon = new Vector2(c.x < 0.5f ? 1f : -1f, c.y < 0.5f ? 1f : -1f);
+            Dizilis(kamKose[i * 2].rectTransform, c, c, new Vector2(m * yon.x, m * yon.y), new Vector2(uz, kal));
+            Dizilis(kamKose[i * 2 + 1].rectTransform, c, c, new Vector2(m * yon.x, m * yon.y), new Vector2(kal, uz));
+        }
+        Dizilis(kamAdYazi.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(m + 24f, -m - 18f), new Vector2(900f, 36f));
+        Dizilis(kamCanliYazi.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-m - 24f, -m - 18f), new Vector2(300f, 36f));
+        Dizilis(kamNokta.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-m - 24f - canliGenislik - 14f, -m - 24f), new Vector2(18f, 18f));
+        Dizilis(kamSaatYazi.rectTransform, Vector2.zero, Vector2.zero, new Vector2(m + 24f, m + 18f), new Vector2(900f, 36f));
+    }
+
+    // ---------------- zaman ----------------
+    void Update()
+    {
+        if (!basladi)
+        {
+            basladi = true;
+            bas = Time.time;
+            if (ses != null && ses.clip != null) ses.Play();
+            return;
+        }
+        gecenSure = Time.time - bas;
+        Yerlestir();
+        if (gecis) { GecisGuncelle(); return; }
+        if (!menuyeGecildi && gecenSure > 0.6f && Input.anyKeyDown) { Gec(true); return; }
+        Zaman(gecenSure);
+        if (gecenSure >= TMenu) Gec(false);
+    }
+
+    static float Yumusak(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+
+    static string Saat(int sn) => (sn / 3600 % 24).ToString("00") + ":" + (sn / 60 % 60).ToString("00") + ":" + (sn % 60).ToString("00");
+
+    void Zaman(float t)
+    {
+        // çıtırtı / bozulma yoğunluğu
+        float cz = 0f;
+        for (int k = 0; k < Cizirti.Length; k++)
+            if (t >= Cizirti[k].x && t < Cizirti[k].x + Cizirti[k].y) cz = k == Cizirti.Length - 1 ? 1.5f : 1f;
+
+        // güvenlik kamerası (yayın o an kameraya geçer)
+        int kam = -1;
+        float ku = 0f;
+        bool kamGecis = false;
+        for (int k = 0; k < Kameralar.Length; k++)
+        {
+            Vector4 K = Kameralar[k];
+            if (t >= K.x && t < K.y) { kam = k; ku = (t - K.x) / (K.y - K.x); }
+            if (Mathf.Abs(t - K.x) < 0.06f || Mathf.Abs(t - K.y) < 0.06f) kamGecis = true;
+        }
+        KameraGuncelle(t, kam, ku);
+
+        bool once = t < TKes;
+        bool yaziVar = once && kam < 0;
+        bool kelimeler = t >= TKelime1 && t < TBoom + 0.02f;
+        metinGrubu.gameObject.SetActive(yaziVar || kelimeler);
+        if (logKok.gameObject.activeSelf != once) logKok.gameObject.SetActive(once);
+
+        // gerilim: kalp atışı nabzı, kamera yavaşça içeri iter, vinyet daralır
+        float u = Yumusak((t - 2f) / (TKes - 2f));
+        float nabiz = 0f;
+        if (once)
+            foreach (float b in atimlar)
+            {
+                if (t >= b) nabiz += Mathf.Exp(-(t - b) / 0.11f);
+                if (t >= b + Dub) nabiz += 0.65f * Mathf.Exp(-(t - b - Dub) / 0.10f);
+            }
+        float yalniz = 0f;
+        if (t >= TYalnizAtim) yalniz += Mathf.Exp(-(t - TYalnizAtim) / 0.13f);
+        if (t >= TYalnizAtim + Dub) yalniz += 0.65f * Mathf.Exp(-(t - TYalnizAtim - Dub) / 0.12f);
+        metin.localScale = Vector3.one * (once ? 1f + 0.045f * u : 1f);
+        kenar.rectTransform.localScale = Vector3.one * (once ? Mathf.Lerp(1.3f, 1f, u) : 1f);
+
+        // metin grubu: titreme + sarsıntı (sona doğru kalp atışında)
+        float titre = Mathf.PerlinNoise(t * 31f, 1.7f) > 0.87f ? 0.45f : 0f;
+        metinGrubu.alpha = Mathf.Clamp01(1f - titre - cz * Random.Range(0f, 0.65f));
+        if (once) sarsinti = Mathf.Max(sarsinti, nabiz * 5f * Yumusak((t - 7f) / (TKes - 7f)));
+        float sarsin = sarsinti > 0.01f ? sarsinti : 0f;
+        sarsinti = Mathf.Max(0f, sarsinti - Time.deltaTime * 60f);
+        metin.anchoredPosition = sarsin > 0f ? new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * sarsin : Vector2.zero;
+
+        // güç kesilmeden hemen önce harfler bozulur
+        float bozuk = once ? 0.3f * Yumusak((t - (TKes - 0.5f)) / 0.5f) : 0f;
+
+        // başlık + çizgi
+        float ba = Mathf.Clamp01((t - TBaslik) / 0.25f);
+        if (once)
+        {
+            baslik.color = new Color(Amber.r, Amber.g, Amber.b, 0.92f * ba);
+            if (bozuk > 0f) { baslik.text = Boz(BaslikMetni, bozuk); baslikBozuk = true; }
+            else if (baslikBozuk) { baslik.text = BaslikMetni; baslikBozuk = false; }
+            for (int i = 0; i < 2; i++)
+            {
+                var h = baslikHayalet[i];
+                float o = (i == 0 ? -1f : 1f) * (3f + 9f * cz);
+                h.rectTransform.anchoredPosition = new Vector2(solX + o, BaslikY);
+                h.color = new Color(h.color.r, h.color.g, h.color.b, cz > 0f ? 0.55f * ba : 0f);
+            }
+            cizgi.rectTransform.localScale = new Vector3(Yumusak((t - TBaslik - 0.1f) / 0.6f), 1f, 1f);
+        }
+
+        // kayıt göstergesi, zaman kodu, sinyal
+        float kr = Mathf.Clamp01((t - TBaslik) / 0.2f);
+        bool nokta = Mathf.Repeat(t, 1.2f) < 0.7f;
+        kayitNokta.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, nokta ? 0.95f * kr : 0.12f * kr);
+        kayitYazi.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0.8f * kr);
+        zamanKodu.color = new Color(0.72f, 0.78f, 0.85f, 0.95f * kr);
+        zamanKodu.text = Saat(3 * 3600 + 46 * 60 + 58 + Mathf.FloorToInt(t)) + ":" + Mathf.FloorToInt(Mathf.Repeat(t, 1f) * 24f).ToString("00");
+        sinyalYazi.color = new Color(Soluk.r, Soluk.g, Soluk.b, (Mathf.Repeat(t, 2.4f) < 1.7f ? 0.7f : 0.25f) * kr);
+        if (t >= cubukSonra)
+        {
+            cubukSonra = t + 0.16f;
+            for (int i = 0; i < cubuklar.Length; i++)
+            {
+                float h = Random.value < 0.35f ? 5f : 6f + Random.Range(0f, 1f) * (i + 1) * 5f;
+                cubuklar[i].rectTransform.sizeDelta = new Vector2(5f, Mathf.Min(h, 6f + i * 4f + 4f));
+                cubuklar[i].color = new Color(Soluk.r, Soluk.g, Soluk.b, (i < 2 ? 0.75f : (Random.value < 0.5f ? 0.65f : 0.15f)) * kr);
+            }
+        }
+        atlaYazi.color = new Color(Soluk.r, Soluk.g, Soluk.b, 0.42f * Yumusak((t - 2.2f) / 0.8f));
+
+        // daktilo satırları
+        int aktif = -1;
+        for (int i = 0; i < satirlar.Length; i++) if (t >= TSatir[i]) aktif = i;
+        bool imlec = Mathf.Repeat(t, 0.5f) < 0.3f;
+        for (int i = 0; i < satirlar.Length; i++)
+        {
+            if (t < TSatir[i] || !once) continue;
+            string tam = SatirOn + SatirZaman[i] + SatirAra + SatirMetin[i];
+            int n = Mathf.Min(tam.Length, Mathf.FloorToInt((t - TSatir[i]) * YazmaHizi) + 1);
+            bool kirmizi = i == 3 && t >= TSonKirmizi;
+            // imleç sadece son yazılan satırda; yazarken hep açık, bitince yanıp söner
+            bool imlecBu = i == aktif && (imlec || n < tam.Length);
+            // tuş sesi: yeni harf yazıldıkça
+            if (n > satirSayac[i] && satirSayac[i] >= 0 && tam[n - 1] != ' ') Tik();
+            if (n != satirSayac[i] || imlecBu != satirImlec[i] || kirmizi != satirKirmizi[i] || bozuk > 0f)
+            {
+                satirSayac[i] = n; satirImlec[i] = imlecBu; satirKirmizi[i] = kirmizi;
+                satirlar[i].text = Satirla(tam, i, n, kirmizi, imlecBu, bozuk);
+            }
+            // çıtırtıda satır yana kayar
+            float kayma = cz > 0f && Random.value < 0.6f ? Random.Range(-1f, 1f) * 26f * cz : 0f;
+            satirlar[i].rectTransform.anchoredPosition = new Vector2(solX + kayma, SatirY(i));
+        }
+
+        TakipGuncelle(t, once);
+
+        // kelimeler
+        KelimeGuncelle(kelime1, k1Hayalet, kelimeKonum1, t - TKelime1, t >= TKelime1 && t < TBoom + 0.02f, 1.55f);
+        KelimeGuncelle(kelime2, k2Hayalet, kelimeKonum2, t - TKelime2, t >= TKelime2 && t < TBoom + 0.02f, 1.7f);
+        if (t >= TKelime1 && t - Time.deltaTime < TKelime1) sarsinti = 26f;
+        if (t >= TKelime2 && t - Time.deltaTime < TKelime2) sarsinti = 38f;
+        if (t >= TKelime2 && t < TBoom) sarsinti = Mathf.Max(sarsinti, 1f + 6f * Mathf.Pow((t - TKelime2) / (TBoom - TKelime2), 2f));
+
+        // final patlaması: tek, çok kısa hafif parlama, sonra siyah
+        bayrak.color = new Color(1f, 0.96f, 0.9f, t >= TBoom ? 0.09f * Mathf.Exp(-(t - TBoom) / 0.045f) : 0f);
+
+        // kırmızı alarm: kalp atışıyla; kesilmeden sonra karanlıkta tek atım
+        float al;
+        if (once) al = 0.04f + 0.16f * u + nabiz * (0.22f + 0.18f * u);
+        else if (t < TKelime1) al = 0.4f * yalniz;
+        else
+        {
+            al = 0.08f + 0.5f * Mathf.Exp(-(t - TKelime1) / 0.25f);
+            if (t >= TKelime2) al += 0.5f * Mathf.Exp(-(t - TKelime2) / 0.25f) + 0.3f * Mathf.Pow(Mathf.Clamp01((t - TKelime2) / (TBoom - TKelime2)), 2f);
+        }
+        if (t >= TBoom) al = 0f;
+        if (kam >= 0) al *= 0.5f;
+        alarm.color = new Color(0.85f, 0.05f, 0.03f, Mathf.Clamp01(al));
+
+        // gren (kamera geçişinde kar), tarama çizgileri, yırtık şeritler
+        float grenYogun = 0.032f + 0.06f * cz + (!once && t < TKelime1 ? 0.02f : 0f) + (kam >= 0 ? 0.05f : 0f);
+        if (kamGecis) grenYogun = Mathf.Max(grenYogun, 0.5f);
+        gren.color = new Color(1f, 1f, 1f, grenYogun);
+        if (t >= grenSonra)
+        {
+            grenSonra = t + 1f / 14f;
+            gren.uvRect = new Rect(Random.value, Random.value, kok.rect.width / 230f * (Random.value < 0.5f ? 1f : -1f), kok.rect.height / 230f * (Random.value < 0.5f ? 1f : -1f));
+        }
+        tarama.uvRect = new Rect(0f, Mathf.Repeat(t * 0.03f, 1f), 1f, kok.rect.height / 4f);
+        tarama.color = new Color(1f, 1f, 1f, (kam >= 0 ? 1f : 0.8f) + (kam >= 0 ? 0f : 0.2f * Mathf.PerlinNoise(t * 7f, 0.2f)));
+        for (int i = 0; i < yirtiklar.Length; i++)
+        {
+            var y = yirtiklar[i];
+            if (cz <= 0f) { y.color = new Color(1f, 1f, 1f, 0f); continue; }
+            var rt = y.rectTransform;
+            rt.anchorMin = new Vector2(0f, 0.5f); rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(0f, Random.Range(2f, 11f));
+            rt.anchoredPosition = new Vector2(0f, Random.Range(-480f, 480f));
+            y.color = Random.value < 0.35f ? new Color(Amber.r, Amber.g, Amber.b, Random.Range(0.08f, 0.16f)) : new Color(1f, 1f, 1f, Random.Range(0.04f, 0.11f));
+        }
+    }
+
+    // güvenlik kamerası: yavaş yakınlaşma, ara ara dikey kayma / yatay titreme, ışık oynaması
+    void KameraGuncelle(float t, int kam, float ku)
+    {
+        bool acik = kam >= 0;
+        if (kameraKok.gameObject.activeSelf != acik) kameraKok.gameObject.SetActive(acik);
+        if (!acik) return;
+        Vector4 K = Kameralar[kam];
+        kamResim.texture = kamDokular[(int)K.z];
+        float w = 0.94f - K.w * ku;
+        float oran = kok.rect.width / Mathf.Max(1f, kok.rect.height), resimOrani = 16f / 9f;
+        float uw = w, uh = w;
+        if (oran < resimOrani) uw = w * oran / resimOrani; else uh = w * resimOrani / oran;
+        float jx = Random.value < 0.12f ? Random.Range(-0.012f, 0.012f) : 0f;
+        float jy = Random.value < 0.06f ? Random.Range(-0.025f, 0.025f) : 0f;
+        kamResim.uvRect = new Rect(0.5f - uw * 0.5f + jx, 0.5f - uh * 0.5f + jy, uw, uh);
+        float parlak = 0.82f + 0.18f * Mathf.PerlinNoise(t * 17f, 4.2f);
+        kamResim.color = new Color(parlak, parlak, parlak, kam == 2 ? 0.6f : 1f);
+        kamAdYazi.text = KameraAdi[kam];
+        kamSaatYazi.text = "KAYIT  " + Saat(KameraSaati[kam] + Mathf.FloorToInt(t - K.x));
+        kamNokta.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, Mathf.Repeat(t, 0.8f) < 0.5f ? 0.95f : 0.15f);
+    }
+
+    // hareket algılayıcı: her bipte nokta ve bölmeler parlar, yaklaştıkça bölmeler dolar ve kızarır
+    void TakipGuncelle(float t, bool once)
+    {
+        bool acik = once && t >= TTakip;
+        if (takipKok.gameObject.activeSelf != acik) takipKok.gameObject.SetActive(acik);
+        if (!acik) return;
+        float d = Mesafe(t);
+        float gir = Mathf.Clamp01((t - TTakip) / 0.25f) * (t < TTakip + 0.3f && Mathf.Repeat(t * 11f, 1f) > 0.6f ? 0.3f : 1f);
+        float bip = 0f;
+        foreach (float b in bipler) if (t >= b) bip = Mathf.Exp(-(t - b) / 0.09f);
+        takipNokta.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, (0.25f + 0.75f * bip) * gir);
+        takipYazi.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, (0.65f + 0.35f * bip) * gir);
+        mesafeYazi.text = "MESAFE  " + Mathf.CeilToInt(d) + " M";
+        Color mr = d < 40f ? Kirmizi : Celik;
+        mesafeYazi.color = new Color(mr.r, mr.g, mr.b, 0.92f * gir);
+        int dolu = Mathf.Clamp(Mathf.RoundToInt(takipBolme.Length * (1f - (d - TakipYakin) / (TakipUzak - TakipYakin))), 1, takipBolme.Length);
+        for (int i = 0; i < takipBolme.Length; i++)
+        {
+            bool on = i < dolu;
+            Color c = on ? (i >= 16 ? Kirmizi : Amber) : Soluk;
+            takipBolme[i].color = new Color(c.r, c.g, c.b, (on ? 0.55f + 0.45f * bip : 0.12f) * gir);
+        }
+    }
+
+    static string Boz(string s, float oran)
+    {
+        var c = s.ToCharArray();
+        for (int k = 0; k < c.Length; k++)
+            if (c[k] != ' ' && Random.value < oran) c[k] = BozukHarfler[Random.Range(0, BozukHarfler.Length)];
+        return new string(c);
+    }
+
+    string Satirla(string tam, int i, int n, bool kirmizi, bool imlec, float bozuk)
+    {
+        string gor = tam.Substring(0, n);
+        if (bozuk > 0f) gor = Boz(gor, bozuk);
+        var sb = new StringBuilder();
+        int a = SatirOn.Length, b = a + SatirZaman[i].Length + SatirAra.Length;
+        Ekle(sb, gor, 0, Mathf.Min(n, a), "B0832A");
+        Ekle(sb, gor, a, Mathf.Min(n, b), "8E9BA9");
+        Ekle(sb, gor, b, n, kirmizi ? "FF4033" : "EAF0F5");
+        if (imlec) sb.Append("<color=#FFAF1F>_</color>");
+        return sb.ToString();
+    }
+
+    static void Ekle(StringBuilder sb, string s, int bas, int son, string renk)
+    {
+        if (son <= bas) return;
+        sb.Append("<color=#").Append(renk).Append('>').Append(s, bas, son - bas).Append("</color>");
+    }
+
+    // vuruşla gelir: büyükten oturur, kırmızı / mavi hayalet ayrılıp kapanır
+    void KelimeGuncelle(TextMeshProUGUI k, TextMeshProUGUI[] hayalet, Vector2 konum, float s, bool var, float baslangicOlcek)
+    {
+        if (k.gameObject.activeSelf != var)
+        {
+            k.gameObject.SetActive(var);
+            foreach (var h in hayalet) h.gameObject.SetActive(var);
+        }
+        if (!var) return;
+        float u = Yumusak(s / 0.16f);
+        float olcek = Mathf.Lerp(baslangicOlcek, 1f, u * u * (3f - 2f * u));
+        Color ana = new Color(k.color.r, k.color.g, k.color.b, Mathf.Clamp01(s / 0.04f));
+        k.color = ana;
+        k.rectTransform.localScale = Vector3.one * olcek;
+        float ayr = 4f + 26f * Mathf.Exp(-s * 5f);
+        float hayaletAlfa = 0.55f * Mathf.Exp(-s * 2.4f) + (Mathf.Repeat(s * 0.9f, 3f) < 0.1f ? 0.18f : 0f);
+        for (int i = 0; i < 2; i++)
+        {
+            hayalet[i].rectTransform.anchoredPosition = konum + new Vector2((i == 0 ? -1f : 1f) * ayr, 0f);
+            hayalet[i].rectTransform.localScale = Vector3.one * olcek;
+            hayalet[i].color = new Color(hayalet[i].color.r, hayalet[i].color.g, hayalet[i].color.b, hayaletAlfa * ana.a);
+        }
+    }
+
+    void Tik()
+    {
+        if (tikKaynagi == null || tikler == null) return;
+        var c = tikler[Random.Range(0, tikler.Length)];
+        if (c == null) return;
+        tikKaynagi.pitch = Random.Range(0.93f, 1.1f);
+        tikKaynagi.PlayOneShot(c, Random.Range(0.28f, 0.4f));
+    }
+
+    // ---------------- geçiş ----------------
+    // menüye: başlık animasyonu şimdi başlar, müzik yavaşça girer, siyah çekilir
+    void Gec(bool atla)
+    {
+        if (menuyeGecildi) return;
+        menuyeGecildi = true;
+        atlandi = atla;
+        gecis = true;
+        gecisBas = Time.time;
+        Cursor.visible = true;
+        bitince?.Invoke();
+        bitince = null;
+        if (menuMuzik != null)
+        {
+            menuMuzik.volume = 0f;
+            menuMuzik.Play();
+        }
+        if (atla)
+        {
+            // yarıda kesilen sesler hızla kısılır
+            metinGrubu.gameObject.SetActive(false);
+            kameraKok.gameObject.SetActive(false);
+            alarm.color = new Color(0.85f, 0.05f, 0.03f, 0f);
+            bayrak.color = new Color(1f, 1f, 1f, 0f);
+        }
+    }
+
+    void GecisGuncelle()
+    {
+        float s = Time.time - gecisBas;
+        float sure = atlandi ? 0.6f : 1.5f;
+        float u = Mathf.Clamp01(s / sure);
+        zemin.color = new Color(0f, 0f, 0f, 1f - Yumusak(u));
+        efektGrubu.alpha = 1f - Yumusak(u * 1.15f);
+        if (atlandi && ses != null) ses.volume = 0.9f * (1f - Yumusak(s / 0.4f));
+        if (menuMuzik != null) menuMuzik.volume = menuSesi * Yumusak(s / (atlandi ? 1.5f : 3.5f));
+        // atlama tuşunun aynı karedeki gönderme olayı bitsin, sonra düğme gezinmesi geri gelsin
+        if (s > 0.3f) NavGeriVer();
+        if (u >= 1f)
+        {
+            // görüntü bitti; müziğin girişi ve patlamanın ses kuyruğu kendi sönümünde bitsin (atlanınca zaten kısıldı)
+            tuval.enabled = false;
+            bool muzikTamam = menuMuzik == null || s >= (atlandi ? 1.5f : 3.5f);
+            if (muzikTamam && (ses == null || atlandi || !ses.isPlaying)) Destroy(gameObject);
+        }
+    }
+
+    void NavGeriVer()
+    {
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null) es.sendNavigationEvents = navAcikti || es.sendNavigationEvents;
+        navAcikti = false;
+    }
+
+    void OnDestroy()
+    {
+        NavGeriVer();
+        if (etkin == this) etkin = null;
+        Cursor.visible = true;
+    }
+
+    // ---------------- üretilen görseller ----------------
+    // kenarları koyu, ortası şeffaf (vinyet); renk Image.color ile
+    static Sprite KenarSpritesi()
+    {
+        if (kenarSprite != null) return kenarSprite;
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float a = Yumusak((Mathf.Sqrt(dx * dx + dy * dy) - 0.45f) / 0.95f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        tex.SetPixels32(px);
+        tex.Apply(false, true);
+        kenarSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        return kenarSprite;
+    }
+
+    static Sprite BasitDaire()
+    {
+        if (daire != null) return daire;
+        const int n = 32;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float a = Mathf.Clamp01((1f - Mathf.Sqrt(dx * dx + dy * dy)) * 8f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        tex.SetPixels32(px);
+        tex.Apply(false, true);
+        daire = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        return daire;
+    }
+
+    // film gürültüsü: koyu ağırlıklı gri; uvRect her karede kaydırılır
+    static Texture2D GrenDokusu()
+    {
+        if (grenDokusu != null) return grenDokusu;
+        const int n = 256;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+        var px = new Color32[n * n];
+        var r = new System.Random(7);
+        for (int i = 0; i < px.Length; i++)
+        {
+            byte b = (byte)Mathf.RoundToInt(Mathf.Pow((float)r.NextDouble(), 2.6f) * 255f);
+            px[i] = new Color32(b, b, b, 255);
+        }
+        tex.SetPixels32(px);
+        tex.Apply(false, true);
+        grenDokusu = tex;
+        return tex;
+    }
+
+    // 4 piksellik tarama çizgisi deseni
+    static Texture2D TaramaDokusu()
+    {
+        if (taramaDokusu != null) return taramaDokusu;
+        var tex = new Texture2D(1, 4, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+        tex.SetPixels32(new[] { new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 46), new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 0) });
+        tex.Apply(false, true);
+        taramaDokusu = tex;
+        return tex;
+    }
+}

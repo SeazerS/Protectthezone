@@ -1729,3 +1729,227 @@ Ne degisti:
       PowerShell gorevini durdurmak uretim sureclerini de oldurur (kaldigi yerden devam eder, yarim dosya kalmaz).
    ARAC: Arac_10_11_seslendirme4\ (satirlar4 -> stil_uret / stil_sec / ref_birlestir -> uret4 -> olcum4 / drama -> sec4 -> isle4 ->
       son_sec4 -> onnx_kontrol; KULLANIM.txt). Kurulum 3. turla ayni (madde 54: tts_rocm venv, Chatterbox, HF_HOME modelleri).
+
+
+57) once_10_11_eldiven2\ + once_10_11_seslendirme5\   (kol rengi + kombo takilmasi + ayar satiri + seslendirme 5. tur) - 11.11.2026 gece
+   ISTEK: "vucudu eski haline getir, hala siyah gozukuyor kollar, sadece ellere eldiven ekle. Ses tonunu da degistir, hala ayni ses tonuyla
+      devam ediyorsun, beğenmedim. Combo sisteminde bir konusuyor bir konusmuyor, takiliyor. Ya dediklerimi yap ya da bunlari kaldiralim."
+   A) ELDIVEN / KOL. KOK NEDEN: EldivenKurulum.Malzeme() boyanacak dokuyu prefabdaki malzemeden aliyordu. Prefablar artik eldiven malzemesini
+      tasidigi icin boya HEP eski boyanin ustune yapiliyordu; ilk turlardan kalan lacivert ust kol / kol (doku UV adalari) hic silinmiyordu
+      (55c'de "kol boyasi kaldirildi" kodda dogruydu ama doku dosyasinda etkisizdi, b8 karesindeki kara kol bunun isaretiydi).
+      DUZELTME: DeriMalYol sabiti (young_lightskinned_male_diffuse2.mat) -> boya hep orijinal deriden; yeni doku orijinalden sadece %3.2
+      farkli (yalniz eller), kol / beden orijinal ten. Eldiven_Renk.png kopyada uretildi, gercek projeye kopyalandi (meta ayni, guid ayni).
+      Yedek: once_10_11_eldiven2\Eldiven_Renk.png (lacivert kollu bozuk doku). Kareler: Arac_10_11_balta3\resim\eldiven2_*.png (AK, balta).
+      TUZAK: EldivenKurulum batch'i -nographics ile calisirsa Graphics.Blit bos doku verir (gri doku) -> -nographics KULLANMA.
+   B) KOMBO TAKILMASI. NEDEN: seri sesleri Dusuk onceliktiydi; calan klip varken ya da son klipten 0.35 sn icinde DUSUYORDU; klipler 2.0-2.4 sn
+      oldugu icin hizli seride cogu dusuyordu; ayni klip 2.5 sn beklemeye tabiydi; kafadan satiri %35 rastgeleydi.
+      DUZELTME (Seslendirme.cs + GeriBildirimHUD.cs): spiker kendi kanalinda (2 AudioSource; eskisi ~70 ms'de sonerek susar).
+      Seslendirme.Duyur(ad): hemen calar, calan duyuruyu keser, HIC dusmez (SeriArttir her yeni basamakta cagirir). Ek satirlar (kafadan /
+      uzak atis, Dusuk) sadece kanal bossa ve komuta konusmuyorsa calar (kuyrukta bayatlamaz); kafadan artik rastgele degil, 8 sn bekleme.
+      Komuta, spiker konusurken %35'e kisilir (acil uyari kisilmaz). Test (OzellikTest, kopya): ardisik basamaklar cifte / uclu / katliam sirayla,
+      durdurulamaz + ordu ikisi de soylendi (ordu ilkini keser), ek satir kanal doluyken dustu, ayni basamak tekrar soylendi: hepsi TAMAM, hata 0.
+   C) AYAR. Ayarlar'a "Seslendirme" onay kutusu (SettingsManager.SeslendirmeSatiriKur: tam ekran satiri kopyalanir, panel bir satir uzar,
+      SatirCogalt ortak yardimcisi dürbün satirini da yapar; Kaydet / Varsayilana don / Kapat bagli; PlayerPrefs "Seslendirme").
+      UiTarama (4 ekran orani, ana menu + Karantina ayar paneli): yeni satirla ilgili bulgu YOK. Kareler Arac_11_11_seslendirme5\resim\.
+      Sesler beğenilmezse oyuncu kendisi kapatabilir.
+   D) SESLENDIRME 5. TUR. NEDEN: 2. / 3. / 4. turlarin hepsi 120-139 Hz perdede (yuksek duygu perdeyi yukseltiyor) ve ayni konusmaci ailesi:
+      "ayni ses tonu". YONTEM: yeni, daha derin konusmacilar (spiker 9440291734787576132, komuta 3490740693686601995; stil referansi 48 ornekten)
+      + 380 aday (spiker 20, komuta 12 / satir) + Whisper (GPU) + AST / DNSMOS + CIKTI DERINLESTIRMESI (Praat PSOLA "Change gender": perde
+      medyani spiker 98 Hz / komuta 110 Hz, bicimlendirici 0.90 / 0.95, sure korunur) + ayni isleme zinciri (spiker: tok alt, sert sikistirma,
+      doygunluk, ikizleme 14 ms + yanki 85 ms + kisa salon, kuyruk 0.6 sn; komuta: temiz yakin ses + kisa telsiz tiki) + iki Whisper kapisi.
+      Spiker satirlari kisa: "Çifte öldürme!", "Üçlü öldürme!", "Bu bir katliam!", "Artık durdurulamaz!", "Tek kişilik ordu!", "Tam kafadan!",
+      "Uzak atış!" (klipler 1.3-2.0 sn; 4. turda 1.9-2.4). Komuta metinleri / alt yazilar AYNI. Klip adlari ayni (meta'lar degismedi).
+   OLCUM (efektsiz derin hal): spiker perde medyani ~135 -> ~96 Hz, komuta ~137 -> ~115 Hz; perde hareketi p90-p10 spikerde 11-20 yt, komutada 6-28 yt;
+      AST sentezleyici 0.017 (4. tur) -> 0.046 (gercek insan 0.022, Piper 0.146): derin + efektli hal biraz daha islenmis; 27/27 iki Whisper'da
+      harf hatasi 0; toplam 107.7 sn. DIKKAT: efektli spiker klibinde pyin perde olcumu sacmaliyor (60 / 399 Hz), perde efektsiz olculur.
+   DOGRULAMA: OzellikTest (kopya, ses kapali) hata 0; UiTarama bulgu yok (Karantina 1 eski bulgu: jenerator yazisi / can sayaci 14x4 px); gercek proje
+      batch ice aktarma exit 0, error CS 0 (Unity kapaliydi); editor PlayerPrefs test oncesine dondu (kontrol 0 fark). SESLER DINLENMEDI, elle oynanmadi.
+   GERI ALMA: once_10_11_seslendirme5\ (4. tur 27 klip + eski Seslendirme.cs + GeriBildirimHUD.cs): klipleri Resources\Seslendirme'ye geri koy, iki .cs'i
+      geri koy. SettingsManager.cs'in eski hali yedeklenmedi: SeslendirmeSatiriKur / SeslendirmeUygula cagrilarini ve alanlarini sil (kucuk ekleme).
+   ARAC: Arac_11_11_seslendirme5\ (KULLANIM_5.txt: zincir, olcu tanimlari, tuzaklar; satirlar5, isle5, derin, probe, referans\stil5_*.wav).
+
+
+58) once_11_11_denge_balta\   (balta denge sistemine baglandi: zorluk carpani + iri hedef carpani + tablo)  - 11.11.2026 gece
+   ISTEK: "Oyuna simdi yeni bir silah olarak balta eklendigi icin oyunun dengesini zorluk gibi derecelerini iyi ayarlaman lazim."
+   BULGU: balta DengeKurulum'da yoktu (tablo / zorluk / mermi kutusu dort atesli silahi biliyordu; mermi kutusu, baslangic mermisi, azami yedek
+      zaten 4 elemanli, baltaya dokunmuyor = sorun yok). Zombiler oyuncuya degil savunma noktasina vurur, yani oyuncu risksiz; balta mermisiz.
+      Bu yuzden once OLCTUM: sim6.py (sim5 + balta; oyuncu profilleri iyi / usta / elit / orta / zayif; politika yok / karma / baltaci / sadece balta;
+      menzil 2 m varyanti; gucu x0.7 ... x2.2 duyarlilik). SONUC (guncel ORTA / KOLAY / ZOR sayilariyla, 200-400 oyun):
+        - baltasiz ile "ates + balta karma" sonucu pratikte AYNI (orta dalgalarda +5-10 puan, dev / boss dalgasinda eksi); balta ates silahlarindan zayif.
+        - sadece balta (silahsiz, sadece bomba): ORTA / ZOR'da 1-2. dalgayi gecemiyor, KOLAY'da elit 3-4. dalgaya kadar; yani tek basina tasimiyor.
+        - gucu x2.2'ye cikarsa bile oyunu bozmuyor -> tasiyan bir sey yok, buyuk yeniden dengeleme gerekmedi. Parcalanma sadece gorsel (can degistirmez),
+          sendeleme duvardaki zombinin vurusunu kesmez (sendeleme sadece yuruyusu yavaslatir) -> gizli bir "kilitleme" acigi yok.
+   DEGISIKLIK (kucuk, olcumle uyumlu):
+      Zorluk.cs      : Ayar.balta (KOLAY 1.25 / ORTA 1 / ZOR 0.85) - balta hasar carpani zorluga gore.
+      Balta.cs       : yeni alan irilereCarpani (0.6): bombaHasari > 0 olan zombilere (dev, boss) hasar x0.6; ZombiVur'da hasar = darbe x hasarCarpani
+                       x Zorluk.balta x iri carpan. Darbe hasarlari (34 / 110, kafa x1.6 / x2) ve savurma zamanlari DEGISMEDI.
+      DengeKurulum   : BaltaHasarCarpani 1.0, BaltaIriCarpani 0.6 -> Resources\Balta.prefab'a yazar (BaltaPrefabi); Denge_Tablosu.txt'ye balta satirlari
+                       (kac vurusta oldurur, zorluk satiri); yeni menu "Oyun > Denge > Sadece balta + tablo (sahnelere dokunmaz)", batch -dengeSadeceBalta.
+      Dalga / mermi / kutu / zombi sayilari DEGISMEDI (sim: balta bunlari kaydirmiyor; ORTA zaten agir).
+   DOGRULAMA: BaltaDengeTest (kopya, ses kapali, Play modu): her zorlukta hafif darbe govde hasari 42.5 / 34.0 / 28.9, dev'e 25.5 / 20.4 / 17.3 (x0.6),
+      agir darbe kafa 220: hepsi TAMAM, hata 0; kopyada ve gercek projede DengeKurulum.UygulaBatch -dengeSadeceBalta exit 0, error CS 0, Balta.prefab'da
+      sadece irilereCarpani satiri eklendi; editor PlayerPrefs test oncesine dondu (fark 0). ELLE OYNANMADI.
+   UYARI: sim mutlak degerde kullaniciyi kucumsuyor (madde 44); balta sonuclari sadece "tasimiyor / bozmuyor" yonunde guvenilir. Elle oynayinca
+      balta cok guclu / zayif gelirse: Zorluk.cs > balta (zorluga gore) ya da DengeKurulum.BaltaHasarCarpani -> Oyun > Denge > Sadece balta + tablo.
+   GERI ALMA: once_11_11_denge_balta\ (Balta.cs, Zorluk.cs, DengeKurulum.cs, Balta.prefab, Denge_Tablosu.txt'in eski halleri) geri koy.
+   ARAC: Arac_11_11_denge_balta\ (sim\sim6.py + cfg_uret.py + ozet.py: python cfg_uret.py cfg.json; python sim6.py cfg.json 300 > sonuc.txt;
+      python ozet.py sonuc.txt; BaltaDengeTest.cs + test_olustur.py: kopyadaki BaltaTest.cs'ten uretir; sonuclar sonuc_*.txt, BaltaDengeTest_sonuc.txt).
+
+59) once_11_11_acilis\   (acilis girisi: unity logosundan sonra, ana menuden once gerilimli "acil durum yayini")  - 11.11.2026 gece
+   ISTEK: "Oyunu build aldiktan sonra cikan unity simgesinden sonra olusan ekrana bir giris kismi eklemeni istiyorum. Gerilim ve atmosfere uygun
+      olmali. Sonra test ederiz."
+   AKIS: Unity logosu -> AnaMenu (build'deki ilk sahne). Sahne dosyasina DOKUNULMADI: AnaMenu.Start'ta MenuBasligi.Kur yerine
+      AcilisGirisi.Baslat(font, () => MenuBasligi.Kur(anaPanel)). Giris bitince (ya da atlaninca) menu basligi / ZONE animasyonu o anda baslar,
+      menu muzigi baştan ve yumusakca girer (giris sirasinda Stop; AnaMenu'deki menu_muzik AudioSource'u bulunup).
+   GIRIS (~15 sn, AcilisGirisi.cs, hepsi kodla, tuval Overlay sira 5000): siyahtan ince film greni + tarama cizgisi + vinyet; 1.3 sn acil yayin tonu
+      + "ACIL DURUM YAYIN SISTEMI" + KAYIT / zaman kodu; dort daktilo satiri (03:47 KARANTINA CEVRESI IHLAL EDILDI / 03:52 DIS HATLAR CEVRIMDISI /
+      04:01 SON YONERGE: ENERJI HATLARINI KORUYUN / 04:09 TAKVIYE YOK. kirmizi), tus sesli; cizirti anlarinda satir kaymasi + hayalet renk + yirtik seritler;
+      kirmizi alarm vinyeti KALP ATISIYLA (yavastan hizliya); 10.6 sn guc kesilir (her sey silinir, ~0.9 sn siyah), 11.5 "BÖLGEYİ", 12.5 "KORU." (vurus +
+      sarsinti), 14.0 final patlamasi + siyah, 14.9 menu belirir. Herhangi bir tus 0.6 sn'den sonra atlatir (yumusak 0.6 sn geciş). Bir oturumda BIR KEZ
+      (oyundan ana menuye donunce tekrar oynamaz). Batch'te kendiliginden atlanir (-acilisGoster ile acilir) -> eski menu testleri etkilenmez.
+   SES: Resources\Acilis\acilis_ses.wav (18 sn) + tik_0..2.wav; python ile uretildi (ses_uret.py): alcak drone, kalp, uzak siren, telsiz cizirtisi,
+      853+960 Hz yayin tonu, iki darbe + yukselis + final boom (salon yankisi). Zaman cizelgesi kodla AYNI (iki dosyada sabitler). Ana ses muzik grubuna,
+      tuş sesleri efekt grubuna bagli. SESLER DINLENMEDI; seviye: genel RMS -19.4 dBFS, tepe -1.8 dBFS (menu muzigi -19 dBFS), spektrogramla yapi dogrulandi.
+   TUZAKLAR: kodla olusan UI nesneleri Default katmaninda olur -> kamera maskesi UI'yi cizmeyen sahnede test resminde gorunmez (hepsi UI katmanina alindi);
+      gren hafif olmali (ilk hali TV karincasi gibi, alfa 0.1 -> 0.03); tam ekran beyaz parlama gri ekran verir (patlamada sadece cok hafif); eski log yazilari
+      kelime vurusunda arkada kalmisti (kesilince log koku kapanir); atlama tusu (enter / bosluk) alttaki menu dugmesini tetiklemesin diye giris boyunca
+      EventSystem gezinmesi kapali; giris nesnesi, menu muzigi girisi bitmeden yok olursa ses yarida kalir (nesne muzik bitince yok olur).
+      Fotosensitivite: flas yok, tek ve cok hafif patlama parlamasi, alarm nabzi ~1 Hz.
+   DOGRULAMA (kopya, ses kapali, Play modu): AcilisTest tam akis (27 kare, 1920x1080) 17 TAMAM hata 0: satirlar tamam yazildi, son satir kirmizi, giris
+      sirasinda menu basligi yok / bitince 1, tuval kaldirildi, menu muzigi sesi 0.50'ye geri geldi, ikinci cagri tekrar oynatmadi; 1280x1024 / 2560x1080 /
+      1366x768 kareleri tasma yok; atla modu (Atla() dogrudan cagrildi) ve batch modu TAMAM; gercek projede batch ice aktarma exit 0, error CS 0, editor
+      PlayerPrefs test oncesine dondu. BUILD ALINMADI, gercek tus basma / ses / unity logosundan gecis hissi DENENMEDI.
+   GERI ALMA: once_11_11_acilis\AnaMenu.cs'i geri koy (giris hic cagrilmaz), istersen AcilisGirisi.cs + Resources\Acilis'i sil.
+   ARAC: Arac_11_11_acilis\ (KULLANIM.txt, ses_uret.py, spektrogram.py, AcilisTest.cs, test sonuclari, resim\ kareler).
+59b) once_11_11_acilis2\   (acilis girisi 2. surum: daha gerilimli)  - 11.11.2026 gece
+   ISTEK: "Biraz daha gerilim ver" (masaustundeki protectsplash.mp4'u izledikten sonra).
+   EKLENENLER (AcilisGirisi.cs yeniden yazildi; atlama / oturumda bir kez / batch'te atlama / gezinme kapatma ayni):
+     - GUVENLIK KAMERASI kesitleri: 5.1-5.85 KAM 04 GUNEY GIRISI (genis, suru + ates), 9.0-9.5 KAM 02 SAVUNMA HATTI (yakin), 11.6-11.74 karanlikta
+       bir anlik yakin zombi yuzu (karli gecislerle, kose cercevesi, CANLI, KAYIT saati, yavas yakinlasma, dikey kayma). Resimler menu_arkaplan.png'den
+       (kamera_hazirla.py, gece kamerasi monokrom) -> Resources\Acilis\kamera_1..3.png.
+     - HAREKET ALGILAYICI (7.5 sn): MESAFE 140 m -> 12 m (ustel), 24 bolme dolar ve kizarir, bip araligi mesafeyle kisalir (11 bip, 0.9 -> 0.17 sn).
+     - 5. satir "04:12 HAREKET: SAVUNMA HATTINA 20 METRE" guc kesilince YARIDA kalir ("...20 MET"); son 0.5 sn butun yazilar harf harf bozulur.
+     - kalp 1.3 -> 0.55 sn hizlanir, sona dogru kalp atisinda sarsinti; yazilar yavasca ice itilir (x1.045), vinyet daralir.
+     - kesilmeden sonra tam sessizlik + karanlikta tek kalp atisi (12.3, kirmizi nabiz), sonra BOLGEYI 12.9 / KORU. 13.9 / patlama 15.4 / menu 16.3.
+   SES (ses_uret2.py): uyumsuz yaylı benzeri gerilim katmani (yari ton + triton, suzgeci acilir), bipler, OYUNUN KENDI zombi kayitlari (Normal inleme,
+      Scream ciglik, dev/boss sesi) kamerada telsizden, ortamda uzaktan yankili; bariyere uzak vuruslar (jenerator_vurus) giderek yakin. 19.5 sn, RMS -19.5,
+      tepe -1.5 dBFS. SESLER DINLENMEDI (spektrogramla yapi dogrulandi).
+   DOGRULAMA (kopya, ses kapali): AcilisTest tam 26 TAMAM hata 0 (kamera acik / yazilar gizli, algilayici, kirmizi satir, son satir yarida kesildi, guc
+      kesilince bos ekran, anlik kamera, menu basligi ancak 16.3'te, muzik geri geliyor, bir kez kurali); 1280x1024 / 2560x1080 / 1366x768 kareleri, atla, batch
+      TAMAM; gercek proje ice aktarma exit 0, error CS 0; editor PlayerPrefs geri. Masaustu protectsplash.mp4 yenisiyle degisti (21.5 sn); v1 video scratchpad'de.
+   GERI ALMA: once_11_11_acilis2\ (v1 AcilisGirisi.cs + v1 acilis_ses.wav) geri koy, Resources\Acilis\kamera_*.png sil (v1 onlari kullanmaz).
+   ARAC: Arac_11_11_acilis\v2\ (KULLANIM.txt'te 2. surum bolumu).
+
+59c) once_11_11_acilis3\   (acilis girisi 3. surum: KORKU)  - 11.11.2026 gece
+   ISTEK: "Splash screeni daha gerilim ve korku olarak yap ve text yazilarini da ona gore ayarla."
+   YAZILAR: baslik "ACIL DURUM YAYINI · SON KAYIT"; satirlar 03:47 KARANTINA CITI YIKILDI / 03:52 NOBETCILERDEN SES GELMIYOR / 04:01 ISIKLARI
+      SONDURMEYIN. KARANLIKTA GORUYORLAR / 04:09 TAKVIYE GELMEYECEK. (kirmizi) / 04:12 SESIMIZI DUYUYORLAR. SAKIN SES C... (guc kesilince yarida).
+   YENI: cizirti anlarinda satir bir an kirmizi "KAC / HEPSI OLDU / ARKANA BAKMA / BURADALAR / SENI GORUYORLAR" olur; 7.0 sn kameranin onunden
+      koca karanlik bir golge gecer (sarsinti + hisirti); 2. kamera artik kameraya bakan kadin zombi (yakinlasarak); guc kesilince ZIFIRI karanlik
+      (gren de soner), kirmizi "BENI DUYAN VAR MI?" yazilir, 11.6 sn ANI YUZ (gece kamerasinda, yuzun goz / agiz bosluklari yerel kontrastla acik;
+      yuz_hazirla.py) + korku vurusu; BOLGEYI KORU. agir agir ekrana yaklasir, isik gidip gelir gibi titrer, KORU. kan kirmizisi.
+   SES (ses_uret3.py, 2. surum + korku): saklanan birinin hizlanan / titreyen nefesi, tersine calinmis uzak zombi inlemesi, golge hisirtisi,
+      kesilmede her sey BIRDEN susar (kesilme oncesi yanki kuyruklari dahil kesilir: karanlik -36 dBFS), kulak cinlamasi + tutulan nefes + ani
+      soluk, yuzde uyumsuz yigin + ciglik + sub (tepe -1 dBFS; 35 dB sicrama). Genel RMS -18 dBFS. SESLER DINLENMEDI.
+   DOGRULAMA (kopya, ses kapali): AcilisTest tam 29 TAMAM hata 0 (golge, karanlikta satir, ani yuz dahil), 5:4 / 21:9 / 1366x768 / atla / batch TAMAM;
+      gercek proje ice aktarma exit 0, error CS 0. Masaustu protectsplash.mp4 = 3. surum (21.5 sn); 2. surum video scratchpad acilis2\protectsplash_v2.mp4.
+   NOT: bu turun basinda AcilisGirisi.cs'i 2. surum yedeklenmeden degistirmistim; 2. surum konusmadaki tam metinden once_11_11_acilis3\AcilisGirisi_v2.cs
+      olarak geri yazildi (1. surum de orada).
+   GERI ALMA: once_11_11_acilis3\ (AcilisGirisi_v2.cs / _v1.cs, acilis_ses_v2.wav, kamera_2/3.png). ARAC: Arac_11_11_acilis\v3\.
+
+60) once_11_11_seslendirme6\   (seslendirme 6. tur: robotluk kaldirildi, yeni sesler, Wolfteam / S2 uslubu replikler)  - 11.11.2026 gece
+   ISTEK: "Seslendiren kisinin sesini degistir; hala robot gibi konusuyor, vurgulari hic yok. Wolfteam ve Son Silah 2 seslerini referans alip
+      konusmalari degistirip oyuna uyarla." Kullanici yolu secti: "yerelde yeni yontemle dene" (kendi sesi / ElevenLabs / kaldirma secenekleri sunuldu).
+      Wolfteam / S2 spikerlerinin sesi KLONLANMADI (gercek kisiler, telifli kayit): sadece uslup referansi.
+   TESHIS (5. tur): 14 ms ikizleme (robot tinisi) + 9 yarim ton PSOLA derinlestirme + sert sikistirma / doygunluk + SENTETIK stil referansindan klonlama.
+   YONTEM: ayni model, referans dogrudan GERCEK insan (FLEURS tr, CC BY 4.0) - spiker 4291337565285354907, komuta 912553367335493934 (yeni kisiler,
+      5. tura benzerlik 0.66 / 0.69); perde kaydirma / ikizleme / doygunluk YOK; tek yumusak sikistirma + kisa oda; adaylar VURGU olcusuyle (hece tepe
+      farki, perde sicramasi, keskin giris) secildi; spikerde ifade sonundaki model copu kesildi (1.1-1.7 sn).
+   REPLIKLER: komuta metinleri yeniden yazildi (kisa, emir kipi, telsiz aciliyeti: "Merkez konusuyor! Suru siniri gecti! ...", "Son dalga! Cellat sahada!
+      Geri adim yok, asker!" ...) ve Seslendirme.Altyazilar ayni metne guncellendi; spiker kelimeleri ekrandaki seri yazisiyla ayni kaldi, sadece
+      "kafadan" = "Kafadan vurus!" (eski "Tam kafadan" modelde 28 adayda 2 dogruydu). Klip adlari ayni (meta degismedi).
+   OLCUM: 27/27 iki ayri whisper'da harf hatasi 0; AST "sentezleyici" ort 0.003 (5. tur 0.046, gercek insan 0.022); ham perde spiker ~127 Hz, komuta medyan
+      134 Hz (bagirarak; 5. turun 96 / 115 Hz'i perde kaydirmayla yapay elde edilmisti); seviye ayni (~-16 dBFS RMS); toplam 103.5 sn.
+   DOGRULAMA: OzellikTest (kopya, ses kapali) hata 0 (27 klip yuklendi, seri duyurulari sirayla); gercek proje ice aktarma exit 0, error CS 0;
+      editor PlayerPrefs test oncesine dondu. SESLER DINLENMEDI, elle oynanmadi.
+   GERI ALMA: once_11_11_seslendirme6\Seslendirme\*.wav (5. tur 27 klip) -> Resources\Seslendirme; Seslendirme.cs geri (sadece altyazilar degisti).
+   ARAC: Arac_11_11_seslendirme6\ (KULLANIM_6.txt).
+
+61) once_11_11_balta_can\   (balta cani + seslendirme kaldirildi + duz eldiven)  - 11.11.2026 aksam
+   ISTEK: "baltaya can ekle. Her vurusta can azalsin. Seslendirmeleri kaldir. Eldiveni degistir. Daha duz ve detaya uygun guzel birsey yap."
+   BALTA CANI (Balta.cs, GameManager.cs, SilahTemel.cs, DengeKurulum.cs):
+      - can 100; zombi isabeti -2 (sag tik -4), ayni savurustaki her ek zombi -1, duvar / sert yuzey -3, itilen esya -1 (savurusta esya basina
+        bir kez; yay boyunca her isin adiminda tekrar ayniyordu). Bosa savurus can yemez. ~50 sol tik / 25 sag tik isabette kirilir.
+      - 0'da: catirti + sarsinti + "BALTA KIRILDI · mermi kutusu onarir"; kiran savurus biter, sonra baltadan once eldeki silaha donulur
+        (GameManager.KirikBaltayiBirak / baltadanOnce). Kirikken 5 tusu reddedilir (hata sesi + "KIRIK"), tekerlek atlar.
+      - Her mermi kutusu baltayi %30 onarir ("ONARILDI" / "BILENDI"). Balta yipranmissa yedegi dolu silahin kutusu da alinir (onarim icin);
+        balta dolu + yedek dolu ise kutu eskisi gibi yerde kalir.
+      - Balta eldeyken sag alttaki mermi kutusunda "BALTA  %..", altinda can cubugu (amber, %50 alti kirmiziya doner, KIRIK kirmizi);
+        silah degisince mermi sayilari geri gelir. %30 kayan noktadan "%31" yaziyordu -> yuvarlama.
+      - Sayilar DengeKurulum.cs (BaltaCan, Balta*Asinma, BaltaKutuOnarimi) -> Oyun > Denge > "Sadece balta + tablo" prefaba + Denge_Tablosu'na yazar
+        (gercek projede batch ile calistirildi).
+   SESLENDIRME KALDIRILDI: Script\Ses\Seslendirme.cs (+meta) ve Resources\Seslendirme\ (27 klip + meta) silindi; GameManager / BossZombi / Yanki /
+      GeriBildirimHUD cagrilari, GeriBildirimHUD alt yazi seridi, Ayarlar > Seslendirme satiri / tercihi kaldirildi. Ekrandaki yazilar ayni.
+   ELDIVEN (EldivenKurulum.cs, Model\Eldiven\Eldiven_Renk.png + Eldiven_Kol_Malzeme.mat):
+      - eski: deri sirt + kumas desenli parmak + gri bogum pedleri + acik kahve avuc + acik dikisler. Yeni: DUZ koyu gri-siyah (72,71,74), avuc
+        biraz acik ve sicak (92,87,82) yumusak gecisli, desen yok; derinin kirisik golgesi hafif kaliyor (%55). Parlaklik 0.6 -> 0.45 (mat deri).
+      - bitis: kemik agirligina gore kesmek bilekte yirtik / tirtikli kenar veriyordu -> kol ekseninde bilekten on kol boyunun %17'si yukarida
+        duz cizgi + %8'lik koyu manset seridi, kenar 1 piksel yumusak.
+      - UV adalarinin disina 8 piksel eldiven rengi tasirildi: yakindan bakista parmak yanlarinda ince deri cizgisi (mip sizmasi) vardi.
+   DOGRULAMA (kopya, ses kapali): BaltaCanTest 32 TAMAM hata 0 (agir / hafif / bos / 2 zombi / duvar asinmasi, kirilma ani, HUD, keles'e donus,
+      kirik secilemez, tekerlek, kutu: dolu+dolu yerde kalir, kirikken alinir %30, panel); EldivenTest 5 silah + 16 yakin kare; gercek projede
+      DengeKurulum batch exit 0, error CS 0, Seslendirme referansi 0; editor PlayerPrefs test oncesine dondu. ELLE OYNANMADI.
+   GERI ALMA: once_11_11_balta_can\ -> Balta.cs, GameManager.cs, SilahTemel.cs, BossZombi.cs, GeriBildirimHUD.cs, SettingsManager.cs, Yanki.cs,
+      DengeKurulum.cs, EldivenKurulum.cs, Balta.prefab (Resources), Denge_Tablosu.txt (Data), Eldiven_Renk.png + Eldiven_Kol_Malzeme.mat (Model\Eldiven);
+      seslendirme icin ayrica Seslendirme.cs(+meta) -> Script\Ses\, Resources_Seslendirme\ -> Resources\Seslendirme\ (+ Resources_Seslendirme.meta
+      -> Resources\Seslendirme.meta). Sadece eldiveni geri almak: png + mat + EldivenKurulum.cs yeter.
+   ARAC: Arac_11_11_balta_can\ (BaltaCanTest.cs, EldivenTest.cs yakin cekimli, OzellikTest.cs seslendirmesiz; goruntu\ test kareleri).
+62) Arac_11_11_tanitim\   (portfolyo tanitim videosu: masaustu ptzongosterim.mp4, ~61 sn)  - 11.11.2026 gece
+   ISTEK: "Oyun ici en bastan itibaren kurulusuyla ve en son ki halinin ufak oynanisiyla ilgili video hazirla... ortalama 1 dakikalik... masaustune ptzongosterim"
+   OYUN KODU DEGISMEDI. Her sey kopyada (ses kapali) kaydedildi, gercek projeye dokunulmadi.
+   AKIS (61 sn, 1920x1080 30 fps, h264 crf 19 + aac): acilis yayini kesitleri (protectsplash.mp4'ten, kendi sesiyle) -> menu basligi -> Harita Sec +
+      ZOR + yukleme -> Karantina giris sinematigi (4 kesit) -> Sehir girisi (boss simsek + "SEHRIN SON ISIGI" patlama) -> oynanis Karantina:
+      dalga karti, keles (4 zombi), pompali + cift namlu (CIFTE/UCLU serisi), magnum nisan, sniper durbunu, balta hafif/agir, bomba, CELLAT boss +
+      bomba -> Sehir gece: fener + keles + parazit -> kapanis karti (PROTECT THE ZONE / UNITY C# URP). Yazi kartlari: Russo One, menu renkleri.
+   KAYIT: TanitimCek.cs (SADECE KOPYADA Assets\Editor; -tcMod menu|karantina|sehir -tcOut <klasor>): 30 fps kare kare JPEG + zaman.txt +
+      olaylar.txt (kare|tip|detay: seg / ates / vurus / oldu / havuz (SesCalar havuzundaki bitisler[] degisince = calan klip; ses kapaliyken
+      isPlaying hep false) / bomba / silah / fener / ui). Oynanis: yumusak bakis (BakisGuncelle, 220 derece/sn), zombiler kameraya dogru yurusun
+      diye DusmanBelirtec'e kameranin onunde "TanitimYem" nesnesi; remainingEnemy 34 (999 yazinca HUD'da 998 goruntu kirliligi);
+      Sniper.kameraMaskesi |= UI (durbun maskeyi basa sariyordu); Sehir'de Saat 0.6 + gunSistemi kapali (giristen sonra gunduz oluyordu).
+   KURGU: kurgu.py <tanitim klasoru> <mp4> [-sadeceSes]: EDL (kaynak, bas, son, gecis, kart) -> kurgu\f_%05d.jpg (capraz gecis 9 kare,
+      kart 0.35 sn gecis) + ses miksi: splash sesi senkron, giris muzigi senkron (giris_muzik / _sehir), menu_muzik 8. sn'den, oynanista sentetik
+      dron + nabiz (104 bpm), olaylardan sfx (3B kazanc = v*min/d), AK = Taramalises (silahSesi.Play, havuzda yok), Death.mp3 olumde,
+      zombi homurtusu rastgele; seviye: yuzde 99.9 tepe 0.8 + tanh yumusak sinirlayici (tek patlama tum miksi 17 dB kismasin). kart_uret.py kartlar.
+   DOGRULAMA: kontak sayfalari resim\ (sheet_*.jpg); son mp4'ten kare dokumu (son_kontrol). SES DINLENMEDI (seviye tablosuyla bakildi: rms -17 dBFS).
+      Editor PlayerPrefs (mermi, kit, zorluk, toplam oldurme) kayit oncesine dondu (fark 0). X: kaldirildi.
+   TEKRAR URETMEK: kopyada TanitimCek 3 mod -> tanitim\{menu,karantina2,sehir2}; ffmpeg ile protectsplash.mp4 -> splash\f_%05d.jpg + ses.wav;
+      kart_uret.py kartlar; kurgu.py. Dosya 150 MB (gren bit hizini sisiriyor); kucuk istenirse crf 23.
+
+62b) Arac_11_11_tanitim\surec\   (GELISTIRME SURECI montaji = masaustu ptzongosterim.mp4, ~40 sn; oynanis kurgusu ptzongosterim_oynanis.mp4 olarak kaldi)  - 11.11.2026 gece
+   ISTEK: "ilk cevre mimarisinden zombilerin eklenmesi, dizayn, kodlarin eklenmesi, testler, atmosfer... ufak ufak kareler birlestirilmis 30-50 sn".
+   KAYNAK: masaustu eylul kayitlari (VIDEO.mp4 08.09 gri kutu prototip, VIDEO2.mp4 ilk dusuk poligonlu sehir / Unity editoru, Reload.mp4 11.09) +
+      _Yedek_KarantinaSokagi\onizleme (28.10) + _Yedek_Kod\Arac_* / once_* klasorlerindeki tarihli test / tasarim kareleri (29.10 - 11.11) +
+      gercek kod (Dusman.cs, Balta.cs, GameManager.cs) yazilma animasyonu + BaltaCanTest sonuc.txt gunlugu + karantina2 son kare.
+   BOLUMLER (sol altta tarih + asama etiketi): 08.09 ILK PROTOTIP -> 28.10 CEVRE MIMARISI -> 30.10 ZOMBILER -> 31.10 TASARIM -> KOD -> TESTLER
+      -> 01.11 ATMOSFER -> 11.11 SON HALI. Kesit basina 0.5-0.9 sn (OLCEK 0.86), 4 karelik karisim, hafif yakinlasma, bulanik doldurma.
+   ARAC: surec.py <mp4> (liste L icinde; ("resim", yol, sn, odak, kirp)), sayfa.py (klasorden etiketli kontak sayfasi), kesif\ (butun kaynak sayfalari).
+      Ses: menu_muzik 8. sn'den + kesmelerde ui_uzerine tiki. SES DINLENMEDI. agar.io kayitlari (zelko/easy/fail/temur/AI) oyunla ilgisiz, kullanilmadi.
+
+62c) surec2.py  (surec montaji 2. surum = masaustu ptzongosterim.mp4, 40 sn)  - 12.11.2026 gece
+   ISTEK: "son halinden daha az kare, malzeme/doku detayina girme, keles sikma / yerden mermi alma / evrilme gibi ufak oynanis kareleri ekle,
+      yavas basla sonra hizlan, arkaya gerilim veren uyumlu ses".
+   DEGISEN: doku/UV/desen kareleri cikti; kesitler 2.6 sn'den 0.4 sn'e dogru kisaliyor (yavas -> hizli); araya OYNANIS bolumu: keles sikma +
+      sarjor, yerden mermi kutusu alma (yesil isinli kutu), silah degistirme, pompali / cift namlu / balta / bomba / boss (karantina2 ve yeni
+      klipler3 kayitlari). Muzik SENTETIK (surec2.py icinde): dron + alcak gurultu (ilerledikce acilir), nabiz araligi kesit suresine bagli
+      (uzun kesit yavas, kisa kesit hizli = kesmelere oturur), bolum baslarinda derin vurus, son 6 sn yukselis, sonda tek vurus; oynanis
+      kliplerinde oyunun kendi sesleri (olaylar.txt: Taramalises, Sarjordoldurma, MermiAlma, silah_degistir, havuz). SES DINLENMEDI (rms -18 dBFS,
+      seviye egrisi 0.04 -> 0.29 artan).
+   KLIP KAYDI: TanitimCek -tcMod klipler (giris atlanir): sarjor, mermi kutusu (gm.AmmoBox.OlusanObje 3.2 m ileri; jeneratorlerin onune koyunca
+      oyuncu takiliyordu, 1.6 m'de KutuTemasi ile alinir), silah degistirme 1-2-3-0, kosu. Kayit tanitim\klipler3, olaylar_klipler.txt.
+
+62d) 12.11 gece - surec videosu 4. surum (ptzongosterim.mp4, 48 sn): "baslangic ve bitis guzel olsun, oyun ici klonumuzu goster, muzik cok daha derin olsun"
+   - Acilis karti (PROTECT THE / ZONE harf araligi daralarak belirir, amber cizgi, 'GELISTIRME SURECI - EYLUL-KASIM 2026') ve kapanis karti (ayni baslik + UNITY C# URP satiri); zemin KarantinaSokagi 08_geri_bakis_gece bulanik/koyu (menu karesi kullanilmadi: oyunun kendi basligi ve dugmeler gorunuyordu).
+   - KLON = Yanki Protokolu hologrami. TanitimCek.cs'e (kopya, Arac_11_11_tanitim) -tcMod yanki eklendi: elle kurulan YankiProtokolu.Kayit (3.5 m ileri solda dogar, 4 sn yurur, zombilere 15 atis) + Yanki.Olustur; REZONANS yazisi, mavi halka, 'YANKI - DALGA 1' etiketi kayitta. Yeni bolum 'YANKI PROTOKOLU - KLONUN' (3 kesit, KOD bolumunde de Yanki.cs).
+   - Kesit sureleri artik VURUS sayisi: her bolumun bpm'i var (56 -> 124), kesmeler vurus izgarasina tam oturur (harmanli gecisler 4 kare uzun uretilir ki kaymasin; kisa mp4 son kareyle doldurulur).
+   - Muzik (surec3.py): faz surekli sub dron (D1/F1/G1/A1/Bb1 bolum basina kok kayar) + minor akor dokusu (detune ikizler, kesmeye dogru kabarir) + kalp atisi (lub-dub, sonra kick + yarim vurus tom + ceyrek tik) + bolum basi derin vurus (oncesinde ters kabarma) + boss kesitinde 4.2 sn yukselis + kapanista tek vurus; FFT evrisimli sentetik yanki (reverb) sadece doku/sfx katmaninda; orta bant tonlari kucuk hoparlor icin eklendi. Olcum: ses_kontrol.py (bant enerjisi, saniyelik rms, darbe zamanlari). SES DINLENMEDI.
+   - Araclar: _Yedek_Kod\Arac_11_11_tanitim\surec\surec3.py, ses_kontrol.py; kaynak kareler scratchpad\tanitim\yanki (394 kare). PlayerPrefs geri verildi (fark 0), X: kaldirildi.

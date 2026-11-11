@@ -58,6 +58,11 @@ Zombi vuruslari (02.11, madde 33): iki animasyon - Saldiri (Animasyon\Ortak\Zomb
    Dusman > Ikinci Vurus Orani (0.5). Animatorleri yeniden kurmak: Oyun > Bakim (29.10) > Zombi vurus durumlari (iki vurus).
 Balkabagi dev bombasi: DengeKurulum.cs > Zombiler (800 hasar, tek bombada olmez); savunmaya ulasirsa %15 (hasar 0.15);
    5. dalgada 2 dev (Asamalar 5. satir adet son sayi). Olcum: _Yedek_Kod\Arac_31_10_his\denge\calistir.py (simulasyon, OKU madde 27)
+BALTA DENGESI (11.11, OKU madde 58): darbe hasarlari Script\Silahlar\Balta.cs (sol tik 34 / sag tik 110); hepsinin carpani + dev / boss carpani
+   DengeKurulum.cs (BaltaHasarCarpani, BaltaIriCarpani) -> Oyun > Denge > "Sadece balta + tablo" (sahnelere dokunmaz; Uygula da yazar);
+   zorluk carpani Script\Zorluk.cs > balta (KOLAY 1.25 / ORTA 1 / ZOR 0.85). Olcum: _Yedek_Kod\Arac_11_11_denge_balta\sim\sim6.py.
+   BALTA CANI (11.11, OKU madde 61): DengeKurulum.cs BaltaCan 100, isabet basina -2 (sag tik -4, ayni savurustaki ek zombi -1, duvar -3,
+   esya -1), her mermi kutusu +%30 (BaltaKutuOnarimi) -> ayni "Sadece balta + tablo" menusu prefaba yazar.
 YANKI PROTOKOLU (her dalga kaydedilir, bir sonraki dalgada tek hologram olarak savasir): Script\Yanki\
    Ac / kapat: sahnedeki GameManager > Yanki Protokolu.  Guc: YankiProtokolu.HasarCarpani (0.35).  Hangi kayit: YankiProtokolu.DalgaBasladi.
    Manken olculeri / silah tutusu: Yanki.cs LateUpdate (namlu hatti namluY, eller kabza / kundak).
@@ -226,12 +231,10 @@ PERFORMANS NOTLARI
 - Kodda: kare basina cop uretimi (SavunmaIsaretleri lambda), kutu secimindeki gecici liste uretimi (MermiPoint) kaldirildi.
 
 SESLENDIRME / MAGNUM / FENER (09.11, geri alma: _Yedek_Kod\OKU.txt madde 50):
-   Script\Ses\Seslendirme.cs: komuta telsizi + seri spikeri kuyrugu. Seslendirme.Soyle(ad, oncelik, gecikme, bekleme); klipler
-      Resources\Seslendirme\<ad>.wav, alt yazi metinleri ayni dosyada (Altyazilar). Oncelik: Dusuk (spiker, yer yoksa duser) / Normal / Yuksek /
-      Acil (calani keser). Seslendirme.Kapali ile susar. Yeni satir: wav uret (_Yedek_Kod\Arac_09_11_seslendirme\seslendirme_uret.ps1 metin
-      tablosuna ekle + seslendirme_isle.py), Resources\Seslendirme\'e koy, Altyazilar'a metni yaz, Soyle(...) cagir. SESLER HENUZ DINLENMEDI.
-   Cagrilar: GameManager (dalga / temiz / savunma / kaybettin / kazandin), BossZombi (ofke, son guc, suru, yenildi), Yanki (rezonans),
-      GeriBildirimHUD (seri basamaklari, kafadan, uzak atis). Alt yazi seridi: GeriBildirimHUD.Altyazi (alt orta, duraklatmada gizli).
+   SESLENDIRME 11.11'DE OYUNDAN KALDIRILDI (OKU madde 61): Script\Ses\Seslendirme.cs, Resources\Seslendirme\ (27 klip), alt yazi seridi,
+      Ayarlar > Seslendirme satiri ve GameManager / BossZombi / Yanki / GeriBildirimHUD cagrilari yok. Ekrandaki yazilar (dalga duyurusu, seri,
+      boss evreleri) aynen duruyor. Geri getirmek: _Yedek_Kod\once_11_11_balta_can\ (Seslendirme.cs + Resources_Seslendirme\ + bu 5 dosyanin eski hali).
+      Asagidaki SESLENDIRME 2.-6. TUR bolumleri sadece geri getirilirse diye duruyor.
    Script\Silahlar\Magnum.cs: nisan (sag tik) = SilahTemel.EkPoz kancasi + Sniper.ZoomOrani; hiza modelden (aim_back / aim_front tepesi);
       yelpaze (tetik basili), delme (DelenAtis), son mermi carpanlari. Sayilar prefab'da "Nisan / Yelpaze / Delip gecme" basliklarinda;
       tepme sayilari yine prefab tepme blogunda. Gumleme: Audio\Uretilen\magnum_gumleme.wav (SesKutuphanesi.magnumGumleme).
@@ -261,12 +264,20 @@ BALTA (09.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 52):
    3. bicim (10.11 gece, madde 55): el kafanin 13 cm altindan tutar (balta_cizgi.KAFA_TABAN), yumruk ekranda gorunur, sol yumruk gardda
       (BaltaKollari.SolBosta). Hasar 34 / 110. Anahtarlar KAMERA uzayinda (KameradanIce). Boyut / poz kullanicinin oyun ici goruntusune
       gore ikinci kez kuculduldu (madde 55b): bilezik 5.8 cm, fit araci _Yedek_Kod\Arac_10_11_balta3\tutus_ara2.py + bosta_yaz.py.
+   CAN (11.11, madde 61): Balta.Asin her isabette (ZombiVur / DuvarVur / EsyaIt), 0'da kirilir: savurus biter, GameManager.KirikBaltayiBirak
+      baltadan onceki silaha doner; kirikken 5 / tekerlek secmez (GameManager.KirikBaltaMi, uyari). SilahTemel.KutuTemasi her mermi kutusunda
+      Balta.KutuIleOnar (balta yipranmissa yedegi dolu silahin kutusu da alinir). Balta eldeyken sag alttaki mermi kutusunda sayilar yerine
+      "BALTA %.." + cubuk (Balta.CanPaneli, Panel altina BaltaCani). Sayilar prefab'da "Dayaniklilik (can)" basliginda (DengeKurulum yazar).
 
 
 ELDIVEN (10.11, geri alma: _Yedek_Kod\OKU.txt madde 55b):
-   Editor\EldivenKurulum.cs: Oyun > Eldiven > Kur. Kol derisi dokusu kemik agirliklarina gore SADECE elde boyanir (siyah deri sirt,
-      kumas parmak, acik deri avuc, dikis; kol deri kalir, madde 55c) -> Model\Eldiven\; FPS-AK47 / Magnum / Pompali / Sniper / Balta prefablarinin kol malzemesi.
-      Renkler Boya() icinde; yeniden boyayip tum silahlara takmak icin ayni menu. Balta kurulumu da bu malzemeyi kullanir.
+   Editor\EldivenKurulum.cs: Oyun > Eldiven > Kur. Kol derisi dokusu boyanir -> Model\Eldiven\; FPS-AK47 / Magnum / Pompali / Sniper / Balta
+      prefablarinin kol malzemesi. 11.11 (madde 61) = SU ANKI: DUZ koyu eldiven (tek renk sirt + parmak, biraz acik avuc, desen / dikis / ped yok),
+      bilekte kol ekseninde duz manset cizgisi (Kesim, MansetBoyu; kenar 1 piksel yumusak), UV bosluklarina 8 piksel tasma (uzaktan parmak
+      kenarinda deri cizgisi kalmasin). Renk / parlaklik dosyanin basindaki sabitlerde (SirtRengi, AvucRengi, MansetRengi, Parlaklik).
+      Yeniden boyayip tum silahlara takmak icin ayni menu. Balta kurulumu da bu malzemeyi kullanir. Eski desenli eldiven: once_11_11_balta_can\.
+      Boya hep ORIJINAL deriden yapilir (DeriMalYol; madde 57: prefabdaki eldiven malzemesinden okununca eski lacivert kol boyasi silinmiyordu).
+      Batch'te -nographics KULLANMA (doku bos / gri cikar).
 
 
 SEHIR EV / ARABA CARPISTIRICILARI (10.11, geri alma: _Yedek_Kod\OKU.txt madde 53):
@@ -286,3 +297,16 @@ SESLENDIRME 3. TUR (10.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 54):
    4. TUR (10.11 sabah, madde 56): ayni model, DRAMATIK okuma: stil referanslari (Arac_10_11_seslendirme4\referans\stil_*.wav), adaylar
       iki Whisper kapisindan gecip drama puaniyla (perde araligi / inis-cikis / enerji) secilir; komuta artik dar telsiz bandi degil temiz
       ses + kisa telsiz tiki, spiker salon + ikizleme. Yeni satir icin bu tur zinciri (Arac_10_11_seslendirme4\KULLANIM.txt) kullanilir.
+   5. TUR (11.11 gece, madde 57): DERIN ses: yeni konusmacilar + cikti derinlestirmesi (Praat PSOLA, spiker ~98 Hz, komuta ~110 Hz), spiker
+      satirlari kisa ("Çifte öldürme!" ...). Yeni satir icin Arac_11_11_seslendirme5\KULLANIM_5.txt (hepsi venv python ile).
+   Seri duyurusu (madde 57): Seslendirme.Duyur(ad) kendi kanalinda hemen calar, calani keser, hic dusmez; ek satirlar (kafadan / uzak atis)
+      sadece kanal bossa. Ayarlar > Seslendirme onay kutusu sesleri kapatir (SettingsManager.SeslendirmeSatiriKur).
+   6. TUR (11.11 gece, madde 60) = SU ANKI: yeni konusmacilar (gercek insan referansindan dogrudan klon), perde kaydirma / ikizleme YOK (5. turun
+      robotlugunun kaynagi), vurgu olcusuyle secim, Wolfteam / S2 uslubu komuta replikleri (Altyazilar ayni metin). Yeni satir icin
+      _Yedek_Kod\Arac_11_11_seslendirme6\KULLANIM_6.txt (satirlar6 -> uret6 -> olcum6 -> sec6 -> isle6 -> son_sec6 -> onnx_kontrol).
+ACILIS GIRISI (11.11, OKU madde 59): unity logosundan sonra ana menuden once ~15 sn "acil durum yayini" (Script\AcilisGirisi.cs, AnaMenu.Start cagirir;
+   sesler Resources\Acilis). Bir tusla atlanir, bir oturumda bir kez, batch'te atlanir. Yazi: AcilisGirisi.SatirMetin; zaman cizelgesi AcilisGirisi.cs ust
+   sabitleri ile _Yedek_Kod\Arac_11_11_acilis\v3\ses_uret3.py (2. surumun ses_uret2.py'sini kullanir) AYNI olmali (sesi yeniden uret). Kapatmak:
+   AnaMenu.Start'taki AcilisGirisi.Baslat satirini MenuBasligi.Kur(anaPanel) yap. 2. surum (madde 59b): guvenlik kamerasi kesitleri, hareket
+   algilayici, yarida kesilen son satir, oyunun kendi zombi kayitlari. 3. surum (madde 59c) = SU ANKI, KORKU: korku yazilari, cizirtida hayalet
+   kelimeler, onden gecen golge, zifiri karanlikta "BENI DUYAN VAR MI?" + ani yuz (kamera_3.png = yuz_hazirla.py).

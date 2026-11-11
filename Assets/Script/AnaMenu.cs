@@ -46,8 +46,8 @@ public class AnaMenu : MonoBehaviour
         Cursor.visible = true;
         // nasıl oynanır'a yankı protokolü sayfası
         YankiMenuSayfasi.Kur(nasilPanel);
-        // başlık: PROTECT THE / dev ZONE, çarparak iner
-        MenuBasligi.Kur(anaPanel);
+        // açılış girişi (unity logosundan sonra, oturumda bir kez); başlık: PROTECT THE / dev ZONE, çarparak iner (giriş bitince)
+        AcilisGirisi.Baslat(enIyiYazi != null ? enIyiYazi.font : null, () => MenuBasligi.Kur(anaPanel));
         // arka plan: ateş, lambalar, kıvılcım, kül, duman
         MenuArkaPlan.Kur(arkaPlan);
         Goster(anaPanel);

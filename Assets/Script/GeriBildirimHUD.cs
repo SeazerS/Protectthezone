@@ -152,7 +152,6 @@ public class GeriBildirimHUD : MonoBehaviour
         SeriKur(ustKatman, font);
         VurguKur(ustKatman, font);
         IpucuKur(ustKatman, font);
-        AltyaziKur(ustKatman, font);
         // en üstte: nişangahın ve dürbünün altında kalmasın
         IsaretKur(ustKatman);
     }
@@ -583,9 +582,6 @@ public class GeriBildirimHUD : MonoBehaviour
         EtiketGoster(tepe, metin, renk);
         if (kafa) HalkaGoster(tepe - Vector3.up * 0.3f);
         SeriArttir(1);
-        // spiker: arada uzak atış / kafadan
-        if (mesafe >= 60f) Seslendirme.Soyle("uzak_atis", Seslendirme.Dusuk, 0f, 12f);
-        else if (kafa && Random.value < 0.35f) Seslendirme.Soyle("kafadan", Seslendirme.Dusuk, 0f, 9f);
     }
 
     // bomba / varil: patlamanın yerinde tek yazı, seriye hepsi sayılır
@@ -700,53 +696,6 @@ public class GeriBildirimHUD : MonoBehaviour
             c.a = (1f - u) * 0.9f;
             h.resim.color = c;
         }
-    }
-
-    // alt yazı: telsizden konuşan komutanın sözleri (ipucu şeridinin üstünde)
-    RectTransform altyaziKok;
-    CanvasGroup altyaziGrup;
-    TextMeshProUGUI altyaziYazi;
-    float altyaziBas = -10f, altyaziSure;
-
-    void AltyaziKur(RectTransform ust, TMP_FontAsset font)
-    {
-        altyaziKok = YeniObje("Altyazi", ust);
-        altyaziKok.anchorMin = altyaziKok.anchorMax = new Vector2(0.5f, 0f);
-        altyaziKok.pivot = new Vector2(0.5f, 0f);
-        altyaziKok.anchoredPosition = new Vector2(0f, 186f);
-        altyaziKok.sizeDelta = new Vector2(1400f, 44f);
-        altyaziGrup = altyaziKok.gameObject.AddComponent<CanvasGroup>();
-        altyaziGrup.alpha = 0f;
-        altyaziGrup.blocksRaycasts = false;
-        altyaziGrup.interactable = false;
-        Image z = altyaziKok.gameObject.AddComponent<Image>();
-        z.sprite = SeritSprite();
-        z.color = new Color(0f, 0f, 0f, 0.5f);
-        z.raycastTarget = false;
-        altyaziYazi = YeniYazi("Yazi", altyaziKok, font, 22f, Vector2.zero, new Vector2(1400f, 44f));
-        altyaziYazi.enableWordWrapping = false;
-        altyaziYazi.characterSpacing = 2f;
-        altyaziYazi.color = Metin;
-        altyaziYazi.outlineWidth = 0.2f;
-        altyaziYazi.outlineColor = new Color32(0, 0, 0, 210);
-    }
-
-    public void Altyazi(string metin, float sure)
-    {
-        if (altyaziYazi == null) return;
-        altyaziYazi.text = "<color=#6FE3FF><b>KOMUTA</b></color>    " + metin;
-        altyaziYazi.ForceMeshUpdate();
-        altyaziKok.sizeDelta = new Vector2(Mathf.Clamp(altyaziYazi.preferredWidth + 120f, 500f, 1700f), 44f);
-        altyaziBas = Time.unscaledTime;
-        altyaziSure = sure;
-    }
-
-    void AltyaziGuncelle()
-    {
-        if (altyaziGrup == null) return;
-        float t = Time.unscaledTime - altyaziBas;
-        if (t >= altyaziSure || GameManager.isGamePaused) { altyaziGrup.alpha = 0f; return; }
-        altyaziGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.2f), Mathf.Clamp01((altyaziSure - t) / 0.4f));
     }
 
     // alt ortada kısa ipucu (tuş + açıklama): her biri ilk birkaç oyunda, oturumda bir kez
@@ -907,14 +856,8 @@ public class GeriBildirimHUD : MonoBehaviour
         seriAd.text = ad;
         seriSayi.text = "×" + seri;
         seriVurus = Time.time;
-        if (yeniBasamak)
-        {
-            VurguGoster(ad, seri, basamak);
-            Seslendirme.Soyle(SeriSesleri[Mathf.Clamp(basamak, 0, SeriSesleri.Length - 1)], Seslendirme.Dusuk, 0f, 2.5f);
-        }
+        if (yeniBasamak) VurguGoster(ad, seri, basamak);
     }
-
-    static readonly string[] SeriSesleri = { "seri_cifte", "seri_uclu", "seri_katliam", "seri_durdurulamaz", "seri_ordu" };
 
     // oyun biterken açık seri de sayılsın
     public void SeriyiBitir()
@@ -1053,7 +996,6 @@ public class GeriBildirimHUD : MonoBehaviour
         SeriGuncelle();
         VurguGuncelle();
         IpucuGuncelle();
-        AltyaziGuncelle();
 
         if (hasarAlfa > 0f)
         {

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // kara balta: sol tık hızlı savurma (sağdan / soldan sırayla), sağ tık iki elle üstten ağır darbe; mermi yok
 public class Balta : SilahTemel
@@ -63,8 +65,18 @@ public class Balta : SilahTemel
     static readonly Darbe Sekme = new Darbe { ad = "sekme", iz = BaltaKollari.Sekme, sure = 0.42f, zincirAni = 0.3f, girdiAni = 0.12f, vurusBas = 9f, vurusSon = 9f };
 
     [Header("Balta")]
-    [Tooltip("Butun darbelerin hasar carpani (denge).")]
+    [Tooltip("Butun darbelerin hasar carpani (denge: DengeKurulum yazar; zorluk carpani ayrica Zorluk.balta).")]
     public float hasarCarpani = 1f;
+    [Tooltip("Bombayla oldurulen iri zombilere (dev, boss) hasar carpani (denge: DengeKurulum yazar).")]
+    public float irilereCarpani = 0.6f;
+
+    [Header("Dayaniklilik (can)")]
+    [Tooltip("Baltanin cani: her isabette azalir, 0'da kirilir; mermi kutusu onarir (denge: DengeKurulum yazar).")]
+    public float azamiCan = 100f;
+    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya.")]
+    public float hafifAsinma = 2f, agirAsinma = 4f, ekHedefAsinma = 1f, duvarAsinma = 3f, esyaAsinma = 1f;
+    [Tooltip("Mermi kutusu alininca onarim (azami canin orani).")]
+    public float kutuOnarimi = 0.3f;
     [Tooltip("Sesler (SesKutuphanesi'nden de gelir).")]
     [Range(0f, 1f)] public float sesSeviyesi = 0.9f;
 
@@ -77,9 +89,19 @@ public class Balta : SilahTemel
     Istek istek;
     float istekZamani;
     readonly List<Dusman> vurulanlar = new List<Dusman>();
+    readonly List<Rigidbody> itilenler = new List<Rigidbody>();
     bool duvarVurdu;
     readonly RaycastHit[] tampon = new RaycastHit[24];
     static int maske = -1;
+
+    // can: ilk kullanımda doluyor (yeniden başlatınca sahne yeniden yüklendiği için tekrar dolu)
+    float can = -1f;
+    bool birakildi;
+    float uyariSonra;
+    public float Can { get { if (can < 0f) can = azamiCan; return can; } }
+    public float CanOrani => azamiCan > 0f ? Mathf.Clamp01(Can / azamiCan) : 0f;
+    public bool Kirik => Can <= 0f;
+    public static event System.Action<Balta> Kirildi;
 
     // ağır darbe parçalanma kuralında (Parcalanma) bakılıyor
     public bool AgirMi { get; private set; }
@@ -139,7 +161,8 @@ public class Balta : SilahTemel
     {
         base.SilahaGec();
         Sifirla();
-        MermiPaneli(false);
+        birakildi = false;
+        CanPaneli(true);
         var k = SesKutuphanesi.Al();
         if (k != null) SesCalar.Cal2B(k.baltaCek, 0.7f * sesSeviyesi);
     }
@@ -149,15 +172,131 @@ public class Balta : SilahTemel
         bool eldeydi = silahAktif;
         Sifirla();
         base.SilahiBirak();
-        if (eldeydi) MermiPaneli(true);
+        if (eldeydi) CanPaneli(false);
     }
 
-    // baltada mermi yok: sağ alttaki mermi paneli (Kalan_Mermi / Toplam_Mermi'nin kutusu) gizli
-    void MermiPaneli(bool acik)
+    // ---------------- dayanıklılık ----------------
+    void Asin(float miktar)
+    {
+        if (miktar <= 0f || Kirik) return;
+        can = Mathf.Max(0f, Can - miktar);
+        CanYaz();
+        if (can > 0f) return;
+        // kırıldı: çatırtı, sarsıntı, uyarı; savuruş bitince eldeki silaha dönülür
+        var k = SesKutuphanesi.Al();
+        if (k != null)
+        {
+            SesCalar.Cal2B(k.baltaKemik, 0.9f * sesSeviyesi);
+            SesCalar.Cal2B(SesKutuphanesi.Rastgele(k.baltaDuvar), 0.8f * sesSeviyesi);
+        }
+        if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.Titret(1.4f, 1.2f);
+        GeriBildirimHUD.Bildir("BALTA", "KIRILDI  ·  mermi kutusu onarır", 3.5f);
+        Kirildi?.Invoke(this);
+    }
+
+    // mermi kutusu alınınca
+    public void KutuIleOnar() => Onar(kutuOnarimi);
+
+    public void Onar(float oran)
+    {
+        if (oran <= 0f || Can >= azamiCan) return;
+        bool kirikti = Kirik;
+        can = Mathf.Min(azamiCan, Can + azamiCan * oran);
+        CanYaz();
+        GeriBildirimHUD.Bildir("BALTA", (kirikti ? "ONARILDI" : "BİLENDİ") + "  ·  %" + Mathf.RoundToInt(CanOrani * 100f), 2.5f);
+    }
+
+    // kırıkken seçmeye / savurmaya çalışınca
+    public void KirikUyari()
+    {
+        if (Time.unscaledTime < uyariSonra) return;
+        uyariSonra = Time.unscaledTime + 0.6f;
+        if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
+        GeriBildirimHUD.Bildir("BALTA", "KIRIK  ·  mermi kutusu onarır", 2.5f);
+    }
+
+    // sağ alttaki mermi kutusunda (Kalan_Mermi / Slash / Toplam_Mermi) balta elindeyken sayılar yerine can çubuğu
+    RectTransform canKok;
+    Image canDolgu;
+    TextMeshProUGUI canYazi;
+    readonly List<GameObject> gizlenen = new List<GameObject>();
+    static readonly Color CanAmber = new Color32(0xFF, 0xAF, 0x1F, 0xFF), CanKirmizi = new Color32(0xFF, 0x40, 0x33, 0xFF), CanSoluk = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
+
+    void CanPaneli(bool balta)
     {
         Transform panel = KalanMermi != null ? KalanMermi.transform.parent : null;
         if (panel == null || panel.GetComponent<Canvas>() != null) return;
-        if (panel.gameObject.activeSelf != acik) panel.gameObject.SetActive(acik);
+        if (balta)
+        {
+            if (!panel.gameObject.activeSelf) panel.gameObject.SetActive(true);
+            if (canKok == null) CanPaneliKur((RectTransform)panel);
+            gizlenen.Clear();
+            foreach (Transform c in panel)
+            {
+                if (c == canKok || c.name == "Cerceve" || !c.gameObject.activeSelf) continue;
+                c.gameObject.SetActive(false);
+                gizlenen.Add(c.gameObject);
+            }
+            canKok.gameObject.SetActive(true);
+            CanYaz();
+        }
+        else
+        {
+            if (canKok != null) canKok.gameObject.SetActive(false);
+            foreach (var g in gizlenen) if (g != null) g.SetActive(true);
+            gizlenen.Clear();
+        }
+    }
+
+    void CanPaneliKur(RectTransform panel)
+    {
+        canKok = new GameObject("BaltaCani", typeof(RectTransform)).GetComponent<RectTransform>();
+        canKok.SetParent(panel, false);
+        canKok.anchorMin = Vector2.zero; canKok.anchorMax = Vector2.one;
+        // soldaki turuncu vurgu çizgisinin sağından başlasın (mermi sayıları gibi)
+        canKok.offsetMin = new Vector2(44f, 12f); canKok.offsetMax = new Vector2(-18f, -10f);
+        TMP_FontAsset font = KalanMermi.font;
+        var etiket = Yazi(canKok, "Etiket", "BALTA", font, 15f, CanSoluk, TextAlignmentOptions.TopLeft);
+        etiket.characterSpacing = 6f;
+        canYazi = Yazi(canKok, "Yuzde", "%100", font, Mathf.Max(24f, KalanMermi.fontSize * 0.8f), Color.white, TextAlignmentOptions.TopRight);
+        var zemin = new GameObject("Cubuk", typeof(RectTransform)).AddComponent<Image>();
+        zemin.rectTransform.SetParent(canKok, false);
+        zemin.rectTransform.anchorMin = new Vector2(0f, 0f); zemin.rectTransform.anchorMax = new Vector2(1f, 0f);
+        zemin.rectTransform.pivot = new Vector2(0.5f, 0f);
+        zemin.rectTransform.sizeDelta = new Vector2(0f, 6f);
+        zemin.color = new Color(1f, 1f, 1f, 0.12f);
+        zemin.raycastTarget = false;
+        canDolgu = new GameObject("Dolgu", typeof(RectTransform)).AddComponent<Image>();
+        canDolgu.rectTransform.SetParent(zemin.rectTransform, false);
+        canDolgu.rectTransform.anchorMin = Vector2.zero; canDolgu.rectTransform.anchorMax = Vector2.one;
+        canDolgu.rectTransform.offsetMin = canDolgu.rectTransform.offsetMax = Vector2.zero;
+        canDolgu.rectTransform.pivot = new Vector2(0f, 0.5f);
+        canDolgu.raycastTarget = false;
+        foreach (var tr in canKok.GetComponentsInChildren<Transform>(true)) tr.gameObject.layer = panel.gameObject.layer;
+    }
+
+    static TextMeshProUGUI Yazi(Transform ust, string ad, string metin, TMP_FontAsset font, float boyut, Color renk, TextAlignmentOptions hiza)
+    {
+        var t = new GameObject(ad, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        t.rectTransform.SetParent(ust, false);
+        t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
+        t.rectTransform.offsetMin = new Vector2(0f, 8f); t.rectTransform.offsetMax = Vector2.zero;
+        if (font != null) t.font = font;
+        t.text = metin; t.fontSize = boyut; t.color = renk; t.alignment = hiza;
+        t.enableWordWrapping = false; t.raycastTarget = false;
+        return t;
+    }
+
+    void CanYaz()
+    {
+        if (canKok == null || !canKok.gameObject.activeInHierarchy) return;
+        float o = CanOrani;
+        Color renk = Kirik ? CanKirmizi : o < 0.25f ? CanKirmizi : o < 0.5f ? Color.Lerp(CanKirmizi, CanAmber, (o - 0.25f) / 0.25f) : CanAmber;
+        // kırık değilken %0 görünmesin (0.3f * 100 tavana yuvarlanınca 31 çıkıyordu)
+        canYazi.text = Kirik ? "KIRIK" : "%" + Mathf.Clamp(Mathf.RoundToInt(o * 100f), 1, 100);
+        canYazi.color = Kirik ? CanKirmizi : Color.white;
+        canDolgu.rectTransform.anchorMax = new Vector2(Mathf.Max(0.001f, o), 1f);
+        canDolgu.color = renk;
     }
 
     void Sifirla()
@@ -182,6 +321,19 @@ public class Balta : SilahTemel
             // bomba / silah değiştirme başladı: savuruş yarıda kalsın
             if (darbe != null && BombaAtici.Mesgul) darbe = null;
             istek = Istek.Yok;
+            return;
+        }
+
+        // kırık: süren savuruş biter, sonra baltadan önceki silaha dönülür; tekrar savurmaya çalışırsa uyarı
+        if (Kirik && darbe == null)
+        {
+            istek = Istek.Yok;
+            if (!birakildi)
+            {
+                birakildi = true;
+                if (GameManager.Instance != null) GameManager.Instance.KirikBaltayiBirak();
+            }
+            else if (Input.GetKeyDown(KeyCode.Mouse0) || Input.GetKeyDown(KeyCode.Mouse1)) KirikUyari();
             return;
         }
 
@@ -236,6 +388,7 @@ public class Balta : SilahTemel
         duvarVurdu = false;
         donmaBitis = 0f;
         vurulanlar.Clear();
+        itilenler.Clear();
         if (kollar != null) kollar.Karistir(yeni.agir ? 0.1f : 0.07f);
 
         // ağır darbede kaldırırken bakış hafif yukarı
@@ -322,6 +475,8 @@ public class Balta : SilahTemel
     {
         vurulanlar.Add(dusman);
         int sira = vurulanlar.Count - 1;
+        // her isabette can azalır; aynı savuruştaki ek zombiler daha az
+        Asin(sira == 0 ? (d.agir ? agirAsinma : hafifAsinma) : ekHedefAsinma);
         float pay = d.agir ? (sira == 0 ? 1f : 0.5f) : (sira == 0 ? 1f : sira == 1 ? 0.75f : 0.55f);
         Vector3 nokta = h.distance > 0f ? h.point : h.collider.ClosestPoint(kaynak);
         Vector3 hedefYon = (nokta - kaynak).sqrMagnitude > 1e-4f ? (nokta - kaynak).normalized : yon;
@@ -341,7 +496,9 @@ public class Balta : SilahTemel
         // kesik yönü: savuruşun ekrandaki gidişi (yanal) + biraz ileri
         Vector3 kesikYonu = KesikYonu(d, yon);
         bool bagisik = dusman.zararGormezMi;
-        float hasar = d.hasar * hasarCarpani * pay * (kafa ? d.kafaCarpani : 1f);
+        // zorluk + iri hedef (dev / boss bomba ister, balta kesmez)
+        float denge = hasarCarpani * Zorluk.Simdiki.balta * (dusman.bombaHasari > 0f ? irilereCarpani : 1f);
+        float hasar = d.hasar * denge * pay * (kafa ? d.kafaCarpani : 1f);
         power = hasar;
 
         if (!KanEfekti.Isabet(dusman, nokta, normal, kemik, kesikYonu, d.agir ? 160f : 90f, false) && KanEfekct != null)
@@ -420,6 +577,8 @@ public class Balta : SilahTemel
 
     void EsyaIt(RaycastHit h, Vector3 yon, Darbe d)
     {
+        // aynı savuruşta aynı eşya bir kez aşındırır (yay boyunca her ışın adımında çarpıyor)
+        if (!itilenler.Contains(h.rigidbody)) { itilenler.Add(h.rigidbody); Asin(esyaAsinma); }
         float itme = d.agir ? 9f : 5f;
         h.rigidbody.AddForceAtPosition((KesikYonu(d, yon) + Vector3.up * 0.2f).normalized * itme, h.point, ForceMode.Impulse);
         var k = SesKutuphanesi.Al();
@@ -430,6 +589,7 @@ public class Balta : SilahTemel
     void DuvarVur(RaycastHit h, Vector3 yon, Darbe d)
     {
         duvarVurdu = true;
+        Asin(duvarAsinma);
         SilahEfektleri.IsabetOynat(h, Quaternion.LookRotation(h.normal), Mermiİzi, 0.2f);
         PatlayanVaril varil = h.collider.GetComponentInParent<PatlayanVaril>();
         if (varil != null) varil.Hasar(d.hasar * 0.5f, h.point);

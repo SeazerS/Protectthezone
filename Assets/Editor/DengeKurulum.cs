@@ -46,6 +46,13 @@ public static class DengeKurulum
     const int BaslangicSaglikKiti = 1, BaslangicBomba = 2, AzamiSaglikKiti = 3, AzamiBomba = 5;
     const float GeceCan = 1.15f, GeceHiz = 1.10f;
 
+    // balta (5. silah, mermisiz): darbe hasarları Script/Silahlar/Balta.cs'te (sol tık 34, sağ tık 110, kafa x1.6 / x2); buradaki çarpan hepsine,
+    // iri çarpanı bombayla ölen dev + bossa; zorluk çarpanı Script/Zorluk.cs. 11.11 sim: balta ateşli silahlardan zayıf, geç dalgayı tek başına taşımıyor
+    const string BaltaYolu = "Assets/Resources/Balta.prefab";
+    const float BaltaHasarCarpani = 1.0f, BaltaIriCarpani = 0.6f;
+    // balta canı: her isabette azalır, 0'da kırılır (seçilemez), her mermi kutusu %30 onarır
+    const float BaltaCan = 100f, BaltaHafifAsinma = 2f, BaltaAgirAsinma = 4f, BaltaEkHedefAsinma = 1f, BaltaDuvarAsinma = 3f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.3f;
+
     class Asama
     {
         public int[] adet;
@@ -100,15 +107,32 @@ public static class DengeKurulum
         AssetDatabase.Refresh();
     }
 
+    [MenuItem("Oyun/Denge/Sadece balta + tablo (sahnelere dokunmaz)")]
+    public static void SadeceBaltaMenu()
+    {
+        SadeceBalta();
+    }
+
+    // sahnelere / zombilere / dalgalara dokunmadan: balta prefabı + tablo
+    public static void SadeceBalta()
+    {
+        log.Clear();
+        BaltaPrefabi();
+        TabloyuYaz();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+    }
+
     public static void UygulaBatch()
     {
         var a = Environment.GetCommandLineArgs();
         int i = Array.IndexOf(a, "-dengeOut");
         string cikti = i >= 0 && i + 1 < a.Length ? a[i + 1] : "DengeRapor";
+        bool sadeceBalta = Array.IndexOf(a, "-dengeSadeceBalta") >= 0;
         Directory.CreateDirectory(cikti);
         try
         {
-            Uygula();
+            if (sadeceBalta) SadeceBalta(); else Uygula();
             File.WriteAllText(Path.Combine(cikti, "denge_log.txt"), log.ToString(), Encoding.UTF8);
             EditorApplication.Exit(0);
         }
@@ -125,10 +149,32 @@ public static class DengeKurulum
         ZombiPrefablari();
         Asamalari();
         SilahPrefablari();
+        BaltaPrefabi();
         Sahneleri();
         TabloyuYaz();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+    }
+
+    static void BaltaPrefabi()
+    {
+        var p = AssetDatabase.LoadAssetAtPath<GameObject>(BaltaYolu);
+        var b = p != null ? p.GetComponent<Balta>() : null;
+        if (b == null) { L("balta prefabi yok, atlandi: " + BaltaYolu); return; }
+        var so = new SerializedObject(b);
+        so.FindProperty("hasarCarpani").floatValue = BaltaHasarCarpani;
+        so.FindProperty("irilereCarpani").floatValue = BaltaIriCarpani;
+        so.FindProperty("azamiCan").floatValue = BaltaCan;
+        so.FindProperty("hafifAsinma").floatValue = BaltaHafifAsinma;
+        so.FindProperty("agirAsinma").floatValue = BaltaAgirAsinma;
+        so.FindProperty("ekHedefAsinma").floatValue = BaltaEkHedefAsinma;
+        so.FindProperty("duvarAsinma").floatValue = BaltaDuvarAsinma;
+        so.FindProperty("esyaAsinma").floatValue = BaltaEsyaAsinma;
+        so.FindProperty("kutuOnarimi").floatValue = BaltaKutuOnarimi;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(p);
+        L($"balta: hasar x{BaltaHasarCarpani.ToString(C)} (hafif {Balta.Sagdan.hasar}, agir {Balta.Ustten.hasar}), iri hedef x{BaltaIriCarpani.ToString(C)}, " +
+          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma:0}, agir -{BaltaAgirAsinma:0}, ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), kutu +%{BaltaKutuOnarimi * 100f:0}");
     }
 
     static GameObject Prefab(string ad)
@@ -210,6 +256,10 @@ public static class DengeKurulum
     }
 
     static float Yuvarla(float f) => Mathf.Round(f * 100f) / 100f;
+
+    // ORTA'da bir zombiyi kaç balta vuruşu (gövde, tek hedef) öldürür
+    static int BaltaVurus(float can, bool iri, bool agir) =>
+        Mathf.CeilToInt(can / ((agir ? Balta.Ustten.hasar : Balta.Sagdan.hasar) * BaltaHasarCarpani * (iri ? BaltaIriCarpani : 1f)));
 
     static void SilahPrefablari()
     {
@@ -321,6 +371,13 @@ public static class DengeKurulum
             var w = Silahlar[i];
             sb.AppendLine($"  {w.ad,-9} {w.guc,5}   {w.sarjor,4}   {w.baslangic,6}     {w.kutu,4}   {w.azami,5}         {notlar[i]}");
         }
+        sb.AppendLine($"  Balta      sol tik {Balta.Sagdan.hasar * BaltaHasarCarpani:0} / sag tik {Balta.Ustten.hasar * BaltaHasarCarpani:0} (kafa x{Balta.Sagdan.kafaCarpani.ToString(C)} / x{Balta.Ustten.kafaCarpani.ToString(C)}), " +
+                      $"mermisiz, menzil {Balta.Sagdan.menzil.ToString(C)} / {Balta.Ustten.menzil.ToString(C)} m, bir savurusta {Balta.Sagdan.azamiHedef} / {Balta.Ustten.azamiHedef} zombi (ikincisi daha az hasar);");
+        sb.AppendLine($"             dev + boss x{BaltaIriCarpani.ToString(C)} (bomba ister); zorluk KOLAY x{Zorluk.Al(Zorluk.Seviye.Kolay).balta.ToString(C)} / ORTA x{Zorluk.Al(Zorluk.Seviye.Orta).balta.ToString(C)} / ZOR x{Zorluk.Al(Zorluk.Seviye.Zor).balta.ToString(C)};");
+        sb.AppendLine($"             can {BaltaCan:0}: her isabet -{BaltaHafifAsinma:0} (sag tik -{BaltaAgirAsinma:0}, ayni savurustaki ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), " +
+                      $"~{Mathf.FloorToInt(BaltaCan / BaltaHafifAsinma)} sol tik / {Mathf.FloorToInt(BaltaCan / BaltaAgirAsinma)} sag tik isabette kirilir; her mermi kutusu +%{BaltaKutuOnarimi * 100f:0} onarir.");
+        sb.AppendLine("             11.11 simulasyonu: balta ates silahlarindan zayif; tek basina ORTA / ZOR'da 1-2. dalgayi gecmez, ates silahlariyla birlikte sonucu pek degistirmez");
+        sb.AppendLine("             (orta dalgalarda biraz yardim, dev / boss dalgasinda yuk) -> dalga, mermi ve kutu sayilari bu yuzden degismedi.");
         sb.AppendLine($"  Bomba: baslangic {BaslangicBomba}, elde en fazla {AzamiBomba}; 5 m icindeki normal zombileri oldurur, balkabagi deve {Zombiler[5].bomba}, bossa {Boss.bomba} hasar verir.");
         sb.AppendLine($"  Saglik kiti: baslangic {BaslangicSaglikKiti}, elde en fazla {AzamiSaglikKiti}; iyilestirme orani dalgaya gore (%{Asamalar[0].iyilesme * 100f:0} -> %{Asamalar[Asamalar.Length - 1].iyilesme * 100f:0}).");
         sb.AppendLine($"  Dalga gecisi: savunma cubugu TAM dolmaz; cubuk %{DusukCanEsigi * 100f:0}'in altindaysa +%{AsamaIyilesmeDusukCan * 100f:0}, degilse +%{AsamaIyilesmeNormal * 100f:0} eklenir (ilk dalgada ve kaybedince tekrar oynarken dolu baslar).");
@@ -347,9 +404,9 @@ public static class DengeKurulum
                 var z = Zombiler[k];
                 float c = z.can * can, h = z.hasar * hasar;
                 toplamCan += a.adet[k] * c; toplamHasar += a.adet[k] * h;
-                sb.AppendLine($"      {a.adet[k],2} x {z.ad,-28} can {c,6:0}  hasar %{h * 100f,4:0.0}  (keles {Mathf.CeilToInt(c / 20f)} mermi)");
+                sb.AppendLine($"      {a.adet[k],2} x {z.ad,-28} can {c,6:0}  hasar %{h * 100f,4:0.0}  (keles {Mathf.CeilToInt(c / 20f)} mermi, balta {BaltaVurus(c, z.bomba > 0f, false)} / {BaltaVurus(c, z.bomba > 0f, true)} vurus)");
             }
-            if (a.boss) { sb.AppendLine($"       1 x {Boss.ad,-28} can {Boss.can,6:0}  hasar %{Boss.hasar * 100f,4:0.0} / yumruk (1.6 sn)  bomba {Boss.bomba}"); toplamCan += Boss.can; }
+            if (a.boss) { sb.AppendLine($"       1 x {Boss.ad,-28} can {Boss.can,6:0}  hasar %{Boss.hasar * 100f,4:0.0} / yumruk (1.6 sn)  bomba {Boss.bomba}  (balta {BaltaVurus(Boss.can, true, false)} / {BaltaVurus(Boss.can, true, true)} vurus)"); toplamCan += Boss.can; }
             sb.AppendLine($"      toplam can {toplamCan:0} (~{toplamCan / 20f:0} keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %{toplamHasar / toplam * 100f:0.0} " +
                           $"-> 10 sn basibos kalan zombi ~%{toplamHasar / toplam * 100f * 6f:0} dusurur");
             sb.AppendLine($"      dogum suresi ~{Mathf.CeilToInt((float)toplam / a.grup) * a.aralik:0} sn; mermi kutusu {a.mermiAralik.ToString(C)} sn, miktar x{a.kutuCarpani.ToString(C)} " +
@@ -384,6 +441,7 @@ public static class DengeKurulum
         sb.AppendLine($"  {"boss cagrisi (%50 / %25 / 15 sn)",-34}{S(z => z.bossCagri[0] + " / " + z.bossCagri[1] + " / " + (z.bossCagri.Length > 2 ? z.bossCagri[2] : 0))}");
         sb.AppendLine($"  {"yanki gucu",-34}{S(z => "%" + (z.yanki * 100f).ToString("0", C))}");
         sb.AppendLine($"  {"dalga gecisi onarimi",-34}{S(z => X(z.onarim))}");
+        sb.AppendLine($"  {"balta hasar carpani",-34}{S(z => X(z.balta))}");
         File.WriteAllText(TabloYolu, sb.ToString(), new UTF8Encoding(false));
         L("tablo yazildi: " + TabloYolu);
     }

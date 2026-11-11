@@ -1,0 +1,26 @@
+﻿SESLENDIRME 6. TUR ARACLARI (11.11, "hala robot gibi, vurgu yok, sesi degistir; Wolfteam / Son Silah 2 referans") - OKU madde 60
+
+TESHIS (5. tur neden robottu): (1) spiker zincirinde 14 ms ikizleme = tarak suzgec, klasik metalik "robot" tinisi; (2) PSOLA ile 9 yarim ton perde
+indirme (derinlestirme) + cift sert sikistirma + doygunluk; (3) referans GERCEK insan degil modelin kendi ciktisi (stil5_*.wav) -> sentetikten klonlama.
+YENI YONTEM: ayni model (Chatterbox Multilingual, MIT, ekran karti) ama referans dogrudan GERCEK insan kaydi (FLEURS tr, CC BY 4.0), yeni konusmacilar,
+perde kaydirma / ikizleme / doygunluk YOK, tek yumusak sikistirma + kisa oda (isle6.py), adaylar VURGU olcusuyle secilir (vurgu.py), spikerde ifade
+sonundaki model cop'u kesilir (ifade_sonu: 0.2 sn sessizlik). Wolfteam / S2 sadece USLUP referansi (kisa, bagiran, emir kipi); onlarin sesi / kaydi kullanilmadi.
+
+Ortam: scratchpad tts_rocm venv (Chatterbox + torch rocm + librosa + onnxruntime), HF_HOME=scratchpad\hf, HF_HUB_OFFLINE=1, PYTHONIOENCODING=utf-8.
+Zincir:
+ 1. ref_tara6.py <cikti.json>               FLEURS dev ERKEK kayitlari: perde, aralik, vurgu, temizlik, ses kimligi (eski referanslara benzerlik)
+    ref_liste.py <ref_tara.json>             derin (85-128 Hz) + eskiye benzemeyen (<0.78) + temiz adaylar
+ 2. probe6.py <cikti> <ref_id ...>           her referansla 3 spiker + 2 komuta deneme, whisper + vurgu, referanslar arasi benzerlik matrisi
+    SECILEN: spiker 4291337565285354907, komuta 912553367335493934 (birbirine benzerlik 0.67; 5. tura 0.66 / 0.69)
+ 3. uret6.py <aday> <parca> <parca_say> --ref spiker=<id> --ref komuta=<id> [--ek k] [ad ...]   (3 paralel surec ~25 dk / 278 aday)
+ 4. olcum6.py <aday> [ad]                     whisper (GPU) harf hatasi + drama + vurgu -> olcum.json (puan = vurgu.puan)
+    hata_yeniden.py <aday>                    kayitli yazilardan hatayi yeniden hesapla (normallestirme degisince; ornek "3'lu" = "uclu")
+ 5. sec6.py <aday> <parca> <parca_say> [ad]   AudioSet AST "Speech synthesizer" + nefes + DNSMOS (hatasizlara)
+ 6. isle6.py <aday> <cikti> [--ilk n] [ad]    hafif zincir; spikerde ifade_sonu kesimi
+ 7. son_sec6.py <cikti> [ad:n] [--sadece a,b] islenmis hali whisper (GPU) ile dogrula -> son klip
+ 8. onnx_kontrol.py <cikti> [ad]              ikinci, bagimsiz whisper (ONNX); iki_whisper.py <cikti> <ad> "<metin>" adaylari yan yana karsilastirir
+SONUC: 27/27 iki whisper'da hatasiz; AST sentez ort 0.003 (5. tur 0.046, gercek insan FLEURS 0.022); ham perde spiker ~127 Hz, komuta medyan 134 Hz
+  (bagirarak okuma; derinlik konusmacinin tinisindan, perde kaydirma yok); spiker klipleri 1.1-1.7 sn; toplam 103.5 sn. SESLER DINLENMEDI.
+TUZAKLAR: "Tam kafadan" modelde zor (28 adayda 2 dogru, "kapidan / kapatin") -> oyunda "Kafadan vurus!" (ekrandaki KAFADAN ile uyumlu; kafadan_b);
+  "Uclu" hizli soylenince whisper "3." yaziyor (ONNX) -> fazla aday + iki whisper birden; model ifadeden sonra bazen anlamsiz hece / tekrar ekliyor
+  (uzak_atis 4.1 sn -> 1.1 sn); yankili klipte pyin perdesi oktav sapitir (perdeyi ham adaydan oku: ham_perde.py); Unity testi uretimle ayni anda GPU'yu yavaslatir.

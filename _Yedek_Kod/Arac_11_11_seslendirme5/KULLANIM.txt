@@ -1,0 +1,21 @@
+SESLENDIRME 4. TUR ARACLARI (dramatik / vurgulu okuma) - 10.11.2026
+
+Ortam: tts_rocm venv (Chatterbox Multilingual + torch rocm + librosa; HF_HOME=scratchpad\hf, PYTHONIOENCODING=utf-8),
+       islemci betikleri sistem python'u ile (python -I; onnxruntime, numpy). Hicbir betik ses calmaz.
+
+Zincir (siraya gore):
+ 1. stil_uret.py  <stil> <parca> <parca_say> <ref.wav ...>   FLEURS konusmacilarindan yuksek duyguyla (ex 1.3-2.0) dramatik ornekler.
+ 2. stil_sec.py   <stil> <referans>                           ornekleri olcer (Whisper GPU, drama, AST sentez), en dramatik anlasilir
+                                                              konusmacinin orneklerini 6-10 sn birlestirir -> referans\stil_spiker.wav / stil_komuta.wav
+ 3. uret4.py      <aday> <parca> <parca_say> [--ek n] [ad..]  satirlar4.SATIRLAR x 12 ayar (ex / cfg / sicaklik / vurgulu noktalama) aday uretir
+ 4. olcum4.py     <aday> [ad..]                               Whisper large-v3-turbo (GPU) yazi + harf hatasi + drama.olc -> olcum.json
+ 5. sec4.py       <aday> <parca> <parca_say> [ad..]           hatasizlara AST "Speech synthesizer" / nefes + DNSMOS (islemci)
+ 6. isle4.py      <aday> <cikti> [ad..]                       hata 0, sentez < 0.10, nefes < 0.25 olanlar drama puaniyla siralanir; ilk 3 islenir
+                                                              (spiker: %5 yavas + ikizleme + salon; komuta: temiz yakin ses + kucuk oda + kisa telsiz tiki)
+ 7. son_sec4.py   <cikti> [ad:n ..]                           islenmis adaylar Whisper (GPU) ile dogrulanir, ilk tutan son klip olur -> rapor.json
+ 8. onnx_kontrol.py <cikti> [ad..]                            ikinci denetim: eski ONNX Whisper; tutmayan varsa son_sec4'e ad:n ile baska aday ver
+ 9. drama.py <etiket> <kalip..> [--json x]                    tur karsilastirmasi; ozet4.py tablo basar.
+
+Olcu tanimlari (drama.py): pyin f0 (60-400 Hz) -> yarim ton; f0_std_st, f0_aralik_st (p90-p10), degisim_st_sn (sesli saniyede |delta|),
+  yon_degisim_sn (>= 2 yt cikintili tepe + cukur / konusma suresi), enerji_aralik_db (50 ms RMS p95-p10, konusma kareleri), hiz (harf/sn).
+Kelimeler alt yazi metniyle ayni tutulur (satirlar4._TABLO); sadece noktalama (vurgu) degisir.
