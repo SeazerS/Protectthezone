@@ -17,6 +17,10 @@ public class SokakLambasi : MonoBehaviour
     public bool hepYanik;
     // dışarıdan söndürme / titretme (giriş sahnesindeki karartma), 1 = dokunma
     [System.NonSerialized] public float disCarpan = 1f;
+    // jeneratör şebekesi (ElektrikSebekesi): savunma düştükçe 0'a iner, onarılınca 1
+    [System.NonSerialized] public float sebekeCarpani = 1f;
+    // şu an ne kadar yanıyor (0-1)
+    public float Parlaklik { get; private set; }
     [Tooltip("Lambanin aydinlattigi alan kameradan bu kadar (m) uzaktaysa isik soner, son 15 m'de yumusakca kisilir; ampul parlamasi kalir. 0 = hep yanar.")]
     public float isikMesafesi = 45f;
     // test icin kapatilabilir
@@ -61,7 +65,8 @@ public class SokakLambasi : MonoBehaviour
         float gece = hepYanik ? 1f : (gun != null ? gun.GeceAgirligi : 1f);
         float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(yanmaEsigi - 0.15f, yanmaEsigi + 0.15f, gece));
         if (titrek && k > 0f) k *= Titreme();
-        k *= Mathf.Max(0f, disCarpan);
+        k *= Mathf.Max(0f, disCarpan) * Mathf.Max(0f, sebekeCarpani);
+        Parlaklik = k;
         Sesler(k);
 
         for (int i = 0; i < isiklar.Length; i++)
@@ -114,6 +119,32 @@ public class SokakLambasi : MonoBehaviour
         }
         float uzak = Vector3.Distance(kamera.position, l.transform.position) - l.range;
         return Mathf.Clamp01(Mathf.InverseLerp(isikMesafesi, isikMesafesi - 15f, uzak));
+    }
+
+    // ampulün yeri: ışık varsa o, yoksa parlayan parçanın ortası, o da yoksa direğin tepesi (şebeke kablosu buraya bağlanır)
+    public Vector3 AmpulNoktasi
+    {
+        get
+        {
+            if (isiklar != null) foreach (Light l in isiklar) if (l != null) return l.transform.position + Vector3.up * 0.12f;
+            if (parlayanlar != null) foreach (Renderer r in parlayanlar) if (r != null) return r.bounds.center;
+            var rs = GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return transform.position + Vector3.up * 3f;
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            return new Vector3(b.center.x, b.max.y - 0.2f, b.center.z);
+        }
+    }
+
+    // projektör / jeneratöre bağlı ışık: şebekede en son söner
+    public bool Projektor
+    {
+        get
+        {
+            if (hepYanik) return true;
+            if (isiklar != null) foreach (Light l in isiklar) if (l != null && l.type == LightType.Spot) return true;
+            return false;
+        }
     }
 
     float Titreme()

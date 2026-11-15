@@ -13,6 +13,12 @@ public class BossZombi : MonoBehaviour
     [Tooltip("Giris animasyonu boyunca yerinde durma suresi (saniye).")]
     public float girisSuresi = 2.8f;
 
+    [Header("Giris Sinematigi (BossGirisi)")]
+    [Tooltip("Ad kartinda adin altindaki unvan.")]
+    public string unvan = "KARANTİNANIN İNFAZCISI";
+    [Tooltip("Yakin cekimde soyledigi soz. Ses Resources/BossGirisi/boss_soz; yaziyi degistirirsen ses ayni kalir.")]
+    public string soz = "SON IŞIK DA SÖNECEK.";
+
     [Header("Darbe Tepkisi")]
     [Tooltip("Bu kadar hasar birikince ust govde geri savrulur (Darbe trigger'i).")]
     public float darbeEsigi = 350f;
@@ -74,11 +80,14 @@ public class BossZombi : MonoBehaviour
         }
 
         if (GameManager.Instance != null) hud = GameManager.Instance.Hud;
-        if (hud != null)
-        {
-            hud.BossBariGoster(bossAdi);
-            hud.Duyur("UYARI", bossAdi + " GELDİ!", "Bombayla ve ağır silahla vur", "", 3f, true);
-        }
+
+        // hava kararır, sis kızarır; sinematik gece inince başlar
+        BossAtmosferi.Baslat(dusman);
+
+        // kamera boss'u gösterir; duyuru, can barı ve yürüyüş sinematiğin sonunda
+        if (BossGirisi.Hazirla(this, SinematikBitti)) return;
+
+        Duyur();
         SesKutuphanesi kutuphane = SesKutuphanesi.Al();
         if (kutuphane != null) SesCalar.Cal2B(kutuphane.bossGeliyor, 0.9f);
 
@@ -86,6 +95,33 @@ public class BossZombi : MonoBehaviour
         {
             StartCoroutine(Giris());
         }
+    }
+
+    void Duyur()
+    {
+        if (hud == null) return;
+        hud.BossBariGoster(bossAdi);
+        hud.Duyur("UYARI", bossAdi + " GELDİ!", "Bombayla ve ağır silahla vur", "", 3f, true);
+    }
+
+    void SinematikBitti()
+    {
+        if (this == null || dusman == null) return;
+        Duyur();
+        if (!dusman.OlduMu) StartCoroutine(SerbestBirak());
+    }
+
+    // giriş / kükreme bitmeden yürümesin (kayarak gelmesin)
+    IEnumerator SerbestBirak()
+    {
+        float sinir = Time.time + 3f;
+        while (!dusman.OlduMu && animator != null && Time.time < sinir)
+        {
+            AnimatorStateInfo d = animator.GetCurrentAnimatorStateInfo(0);
+            if (!d.IsName("Intro") && !d.IsName("Roar") && !animator.IsInTransition(0)) break;
+            yield return null;
+        }
+        if (!dusman.OlduMu && !dusman.SaldiriyorMu) dusman.Durdur(false);
     }
 
     // giriş animasyonu bitene kadar yerinde bekliyor
@@ -110,46 +146,56 @@ public class BossZombi : MonoBehaviour
         }
     }
 
-    // yarıda ÖFKE (CiglikliKosucu kükretir, koşturur; burada yumruk hızlanır ve sertleşir, sürü çağırır), çeyrekte SON GÜÇ
-    // (daha da hızlı / sert, bir daha çağırır; ZOR'da 15 sn'de bir yine). Sayılar zorluğa göre.
+    // dört evre (14.11 gece, "boss çok kolay ölüyor"): %75 YARALANDI (sürü çağırır, düzenli çağrı başlar), %50 ÖFKE (CiglikliKosucu
+    // kükretir, koşturur; yumruk hızlanır ve sertleşir, çağırır), %25 SON GÜÇ (daha da hızlı / sert, çağırır, düzenli çağrı bir fazla).
+    // Sayılar ve çağrı aralığı zorluğa göre (Zorluk.bossCagri / bossCagriAraligi).
     [Header("Ofke")]
     [Tooltip("Can yarinin / ceyregin altina inince yumruk animasyonu bu kadar hizlanir.")]
     public float ofkeHizi = 1.25f, sonGucHizi = 1.5f;
     [Tooltip("Yumruk hasari carpani (yarida / ceyrekte).")]
     public float ofkeHasari = 1.3f, sonGucHasari = 1.6f;
-    [Tooltip("Son evrede bu kadar saniyede bir yeniden suru cagirir (zorlugun 3. sayisi kadar; 0 = yok).")]
-    public float cagriAraligi = 15f;
+    [Tooltip("Yaralandiktan sonra bu kadar saniyede bir suru cagirir; zorlukta aralik varsa (Zorluk.bossCagriAraligi) o kullanilir.")]
+    public float cagriAraligi = 30f;
     int cagriAsamasi;
     float tabanHasar = -1f, sonrakiCagri = -1f;
+    public int Evre => cagriAsamasi;
+
+    float CagriAraligi() { float a = Zorluk.Simdiki.bossCagriAraligi; return a > 0f ? a : cagriAraligi; }
+    static int DuzenliAdet() { int[] c = Zorluk.Simdiki.bossCagri; return c != null && c.Length > 3 ? c[3] : 0; }
 
     void SuruKontrol(float oran)
     {
-        int asama = oran < 0.25f ? 2 : oran < 0.5f ? 1 : 0;
+        int asama = oran < 0.25f ? 3 : oran < 0.5f ? 2 : oran < 0.75f ? 1 : 0;
         if (asama <= cagriAsamasi) return;
         int[] cagri = Zorluk.Simdiki.bossCagri;
         int adet = 0;
         for (int i = cagriAsamasi; i < asama; i++) adet += cagri != null && i < cagri.Length ? cagri[i] : 0;
         cagriAsamasi = asama;
         if (tabanHasar < 0f) tabanHasar = dusman.dusmanPower;
-        dusman.dusmanPower = tabanHasar * (asama == 1 ? ofkeHasari : sonGucHasari);
-        dusman.SaldiriHiziAyarla(asama == 1 ? ofkeHizi : sonGucHizi);
-        if (asama == 2 && cagri != null && cagri.Length > 2 && cagri[2] > 0 && cagriAraligi > 0f) sonrakiCagri = Time.time + cagriAraligi;
-        if (GameManager.Instance != null) GameManager.Instance.SuruCagir(adet, asama == 2);
-        if (asama == 2 && animator != null && !string.IsNullOrEmpty(darbeTetikleyici)) animator.SetTrigger(darbeTetikleyici);
+        if (asama >= 2)
+        {
+            dusman.dusmanPower = tabanHasar * (asama == 2 ? ofkeHasari : sonGucHasari);
+            dusman.SaldiriHiziAyarla(asama == 2 ? ofkeHizi : sonGucHizi);
+        }
+        // yaralandıktan sonra düzenli çağrı
+        if (sonrakiCagri < 0f && DuzenliAdet() > 0 && CagriAraligi() > 0f) sonrakiCagri = Time.time + CagriAraligi();
+        if (GameManager.Instance != null) GameManager.Instance.SuruCagir(adet, asama == 3);
+        if (asama >= 2 && animator != null && !string.IsNullOrEmpty(darbeTetikleyici)) animator.SetTrigger(darbeTetikleyici);
         if (hud == null) return;
-        string baslik = asama == 1 ? bossAdi + " ÖFKELENDİ" : bossAdi + " SON GÜCÜNÜ TOPLUYOR";
-        string alt = (asama == 1 ? "Daha hızlı ve sert vuruyor" : "Çıldırdı: durmadan vuruyor") + (adet > 0 ? "  ·  sürüsünü çağırdı: " + adet + " zombi" : "");
+        hud.BossEvre(asama);
+        string baslik = asama == 1 ? bossAdi + " YARALANDI" : asama == 2 ? bossAdi + " ÖFKELENDİ" : bossAdi + " SON GÜCÜNÜ TOPLUYOR";
+        string alt = (asama == 1 ? "Sürüsü peşinden geliyor" : asama == 2 ? "Daha hızlı ve sert vuruyor" : "Çıldırdı: durmadan vuruyor")
+                     + (adet > 0 ? "  ·  sürüsünü çağırdı: " + adet + " zombi" : "");
         hud.Duyur("UYARI", baslik, alt, "", 2.5f, true);
     }
 
     void Update()
     {
         if (sonrakiCagri < 0f || dusman == null || dusman.OlduMu || Time.time < sonrakiCagri) return;
-        sonrakiCagri = Time.time + cagriAraligi;
-        int[] cagri = Zorluk.Simdiki.bossCagri;
-        int adet = cagri != null && cagri.Length > 2 ? cagri[2] : 0;
+        sonrakiCagri = Time.time + CagriAraligi();
+        int adet = DuzenliAdet() + (cagriAsamasi >= 3 ? 1 : 0);
         if (adet <= 0 || GameManager.Instance == null) return;
-        GameManager.Instance.SuruCagir(adet, true);
+        GameManager.Instance.SuruCagir(adet, cagriAsamasi >= 3);
         if (hud != null) hud.Duyur("UYARI", bossAdi + " SÜRÜ ÇAĞIRDI", adet + " zombi daha geliyor", "", 1.6f, true);
     }
 
@@ -186,6 +232,7 @@ public class BossZombi : MonoBehaviour
         if (ayak != null) Toz(ayak.position, 8);
         SesCal(adimKlibi, 0.85f, 1.1f, 0.8f);
         Sars(adimSarsintisi, 0.15f);
+        if (BossGirisi.Aktif != null) BossGirisi.Aktif.Darbe(0.2f);
     }
 
     public void YereVur()
@@ -194,6 +241,7 @@ public class BossZombi : MonoBehaviour
         Toz(yumruklar, 60);
         SesCal(darbeKlibi, 0.8f, 0.9f, 1f);
         Sars(sarsintiGucu * 1.4f, 0.45f);
+        if (BossGirisi.Aktif != null) BossGirisi.Aktif.Darbe(1f, yumruklar);
     }
 
     public void Dusus()

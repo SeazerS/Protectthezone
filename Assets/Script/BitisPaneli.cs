@@ -11,14 +11,17 @@ public class BitisPaneli : MonoBehaviour
     static readonly Color Kirmizi = new Color32(0xFF, 0x5A, 0x4A, 0xFF);
     static readonly Color Zemin = new Color(0.05f, 0.065f, 0.085f, 0.92f);
 
-    class Kutu { public RectTransform kok; public TextMeshProUGUI deger; public int hedef; public bool sure, sayi; public string sabit; }
+    class Kutu { public RectTransform kok; public TextMeshProUGUI deger; public int hedef; public bool sure, sayi, yuzde; public string sabit; }
+    class Kor { public RectTransform rt; public Image im; public float hiz, salinim, faz, boy; }
 
     GameManager gm;
     CanvasGroup grup;
     RectTransform band, ayirac;
     TextMeshProUGUI etiket, altBilgi;
     HarfSlam baslik;
-    readonly Kutu[] kutular = new Kutu[4];
+    Image parlama;
+    readonly System.Collections.Generic.List<Kor> korlar = new System.Collections.Generic.List<Kor>();
+    readonly Kutu[] kutular = new Kutu[5];
     readonly RectTransform[] dugmeler = new RectTransform[3];
     readonly float[] dugmeY = new float[3];
     float bas = -1f;
@@ -27,9 +30,9 @@ public class BitisPaneli : MonoBehaviour
 
     static BitisPaneli etkin;
 
-    // true: panel kuruldu ve gösterildi (false dönerse eski panel kullanılır)
+    // true: panel kuruldu ve gösterildi (false dönerse eski panel kullanılır); savunma >= 0: kazanınca beşinci kutu (jeneratör canı %)
     public static bool Goster(GameManager gm, bool kazandi, int dalga, int dalgaSayisi, int oldurme, int sureSn, int enUzunSeri,
-                              string rekorEtiketi, string rekorDegeri, bool yeniRekor)
+                              string rekorEtiketi, string rekorDegeri, bool yeniRekor, int savunma = -1, string ekDuyuru = null)
     {
         if (gm == null || gm.EnemyCounter == null) return false;
         Canvas canvas = gm.EnemyCounter.canvas != null ? gm.EnemyCounter.canvas.rootCanvas : null;
@@ -42,9 +45,13 @@ public class BitisPaneli : MonoBehaviour
         kok.anchorMin = Vector2.zero; kok.anchorMax = Vector2.one; kok.offsetMin = kok.offsetMax = Vector2.zero;
         etkin = kok.gameObject.AddComponent<BitisPaneli>();
         etkin.gm = gm;
-        etkin.Kur(kazandi, dalga, dalgaSayisi, oldurme, sureSn, enUzunSeri, rekorEtiketi, rekorDegeri, yeniRekor);
+        etkin.ekDuyuru = ekDuyuru;
+        etkin.Kur(kazandi, dalga, dalgaSayisi, oldurme, sureSn, enUzunSeri, rekorEtiketi, rekorDegeri, yeniRekor, savunma);
         return true;
     }
+
+    // alt bilgide "BÖLGE GÜVENDE" yerine (örn. yeni bölüm açıldı)
+    string ekDuyuru;
 
     static string HaritaAdi(string sahne)
     {
@@ -56,7 +63,7 @@ public class BitisPaneli : MonoBehaviour
         }
     }
 
-    void Kur(bool kazandi, int dalga, int dalgaSayisi, int oldurme, int sureSn, int enUzunSeri, string rekorEtiketi, string rekorDegeri, bool yeniRekor)
+    void Kur(bool kazandi, int dalga, int dalgaSayisi, int oldurme, int sureSn, int enUzunSeri, string rekorEtiketi, string rekorDegeri, bool yeniRekor, int savunma)
     {
         TMP_FontAsset font = gm.EnemyCounter.font;
         renk = kazandi ? Amber : Kirmizi;
@@ -70,6 +77,15 @@ public class BitisPaneli : MonoBehaviour
         Image vinyet = Resim("Vinyet", rt, VinyetSprite(), new Color(0f, 0f, 0f, 0.75f));
         Ger(vinyet.rectTransform);
 
+        // zaferde: başlığın arkasında sıcak parıltı, yukarı süzülen korlar (14.11 gece)
+        if (kazandi)
+        {
+            parlama = Resim("Parlama", rt, ParlamaSprite(), new Color(Amber.r, Amber.g, Amber.b, 0f));
+            parlama.rectTransform.anchoredPosition = new Vector2(0f, 236f);
+            parlama.rectTransform.sizeDelta = new Vector2(1700f, 520f);
+            KorlariKur(rt);
+        }
+
         // başlığın arkasından geçen eğik bant
         band = Resim("Band", rt, null, new Color(renk.r, renk.g, renk.b, 0.14f)).rectTransform;
         band.anchorMin = band.anchorMax = new Vector2(0.5f, 0.5f);
@@ -77,8 +93,8 @@ public class BitisPaneli : MonoBehaviour
         band.anchoredPosition = new Vector2(-700f, 236f);
         band.localRotation = Quaternion.Euler(0f, 0f, -2.5f);
 
-        etiket = Yazi("Etiket", rt, kazandi ? "KAZANDIN" : "KAYBETTİN", font, 24f, renk, new Vector2(0f, 326f), new Vector2(800f, 32f));
-        etiket.characterSpacing = 16f;
+        etiket = Yazi("Etiket", rt, kazandi ? "ZAFER" : "KAYBETTİN", font, kazandi ? 30f : 24f, renk, new Vector2(0f, 328f), new Vector2(800f, 36f));
+        etiket.characterSpacing = kazandi ? 24f : 16f;
         etiket.fontStyle = FontStyles.Bold;
 
         TextMeshProUGUI b = Yazi("Baslik", rt, "", font, 92f, Color.white, new Vector2(0f, 240f), new Vector2(1500f, 110f));
@@ -94,7 +110,10 @@ public class BitisPaneli : MonoBehaviour
         baslikMetni = kazandi ? "BÖLGE TEMİZLENDİ" : "SAVUNMA DÜŞTÜ";
 
         string harita = HaritaAdi(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-        altBilgi = Yazi("AltBilgi", rt, harita + "   ·   " + Zorluk.Simdiki.ad + "   ·   DALGA " + dalga + " / " + dalgaSayisi, font, 22f, Soluk, new Vector2(0f, 168f), new Vector2(1200f, 30f));
+        string alt = kazandi ? harita + "   ·   " + Zorluk.Simdiki.ad + "   ·   " + dalgaSayisi + " DALGA TEMİZLENDİ   ·   "
+                               + (string.IsNullOrEmpty(ekDuyuru) ? "BÖLGE GÜVENDE" : "<color=#FFAF1F>" + ekDuyuru + "</color>")
+                             : harita + "   ·   " + Zorluk.Simdiki.ad + "   ·   DALGA " + dalga + " / " + dalgaSayisi;
+        altBilgi = Yazi("AltBilgi", rt, alt, font, 22f, Soluk, new Vector2(0f, 168f), new Vector2(1400f, 30f));
         altBilgi.characterSpacing = 6f;
 
         ayirac = Resim("Ayirac", rt, null, new Color(1f, 1f, 1f, 0.16f)).rectTransform;
@@ -102,11 +121,14 @@ public class BitisPaneli : MonoBehaviour
         ayirac.anchoredPosition = new Vector2(0f, 132f);
         ayirac.sizeDelta = new Vector2(0f, 1f);
 
-        // dört kutu: öldürülen, süre, en uzun seri, rekor
-        kutular[0] = KutuKur(rt, font, 0, "ÖLDÜRÜLEN DÜŞMAN", oldurme, false, null, false);
-        kutular[1] = KutuKur(rt, font, 1, "SÜRE", sureSn, true, null, false);
-        kutular[2] = KutuKur(rt, font, 2, "EN UZUN SERİ", enUzunSeri, false, enUzunSeri >= 2 ? null : "YOK", false);
-        kutular[3] = KutuKur(rt, font, 3, rekorEtiketi, 0, false, rekorDegeri, yeniRekor);
+        // kutular: öldürülen, süre, en uzun seri, (zaferde savunma), rekor
+        bool bes = savunma >= 0;
+        float ilkX = bes ? -450f : -375f, adim = bes ? 225f : 250f, genislik = bes ? 212f : 230f;
+        kutular[0] = KutuKur(rt, font, 0, "ÖLDÜRÜLEN DÜŞMAN", oldurme, false, null, false, ilkX, adim, genislik);
+        kutular[1] = KutuKur(rt, font, 1, "SÜRE", sureSn, true, null, false, ilkX, adim, genislik);
+        kutular[2] = KutuKur(rt, font, 2, "EN UZUN SERİ", enUzunSeri, false, enUzunSeri >= 2 ? null : "YOK", false, ilkX, adim, genislik);
+        if (bes) kutular[3] = KutuKur(rt, font, 3, "SAVUNMA", savunma, false, null, false, ilkX, adim, genislik, true);
+        kutular[bes ? 4 : 3] = KutuKur(rt, font, bes ? 4 : 3, rekorEtiketi, 0, false, rekorDegeri, yeniRekor, ilkX, adim, genislik);
 
         // kutuların altında: bu koşuda yankıların yaptığı (oyunun kendi mekaniği, ayrı satır)
         if (YankiProtokolu.KosuYanki > 0)
@@ -144,13 +166,13 @@ public class BitisPaneli : MonoBehaviour
     string baslikMetni;
     TextMeshProUGUI yankiSatiri;
 
-    Kutu KutuKur(RectTransform ust, TMP_FontAsset font, int i, string ad, int deger, bool sure, string sabit, bool rekor)
+    Kutu KutuKur(RectTransform ust, TMP_FontAsset font, int i, string ad, int deger, bool sure, string sabit, bool rekor, float ilkX, float adim, float genislik, bool yuzde = false)
     {
-        var k = new Kutu { hedef = deger, sure = sure, sabit = sabit, sayi = sabit == null };
+        var k = new Kutu { hedef = deger, sure = sure, sabit = sabit, sayi = sabit == null, yuzde = yuzde };
         k.kok = Resim("Kutu" + i, ust, YuvarlakKutu(), Zemin).rectTransform;
         k.kok.anchorMin = k.kok.anchorMax = new Vector2(0.5f, 0.5f);
-        k.kok.anchoredPosition = new Vector2(-375f + i * 250f, 36f);
-        k.kok.sizeDelta = new Vector2(230f, 118f);
+        k.kok.anchoredPosition = new Vector2(ilkX + i * adim, 36f);
+        k.kok.sizeDelta = new Vector2(genislik, 118f);
         Image cerceve = Resim("Cerceve", k.kok, YuvarlakCerceve(), new Color(1f, 1f, 1f, rekor ? 0.55f : 0.12f));
         if (rekor) cerceve.color = new Color(Amber.r, Amber.g, Amber.b, 0.7f);
         Ger(cerceve.rectTransform);
@@ -242,9 +264,10 @@ public class BitisPaneli : MonoBehaviour
             else
             {
                 int v = Mathf.RoundToInt(k.hedef * s);
-                k.deger.text = k.sure ? Rekorlar.SureYazisi(v) : (i == 2 ? "×" + v : Rekorlar.Sayi(v));
+                k.deger.text = k.sure ? Rekorlar.SureYazisi(v) : k.yuzde ? "%" + v : (i == 2 ? "×" + v : Rekorlar.Sayi(v));
             }
         }
+        ZaferSusleri(t);
         if (yankiSatiri != null) Alfa(yankiSatiri, Mathf.Clamp01((t - 1.15f) / 0.35f));
         for (int i = 0; i < dugmeler.Length; i++)
         {
@@ -254,6 +277,48 @@ public class BitisPaneli : MonoBehaviour
             if (cg == null) cg = dugmeler[i].gameObject.AddComponent<CanvasGroup>();
             cg.alpha = p;
             cg.interactable = cg.blocksRaycasts = p > 0.9f;
+        }
+    }
+
+    // zafer süsleri: parıltı nefes alır, korlar yukarı süzülür (zaman durmuşken de, unscaled)
+    void KorlariKur(RectTransform ust)
+    {
+        for (int i = 0; i < 44; i++)
+        {
+            var k = new Kor();
+            k.im = Resim("Kor" + i, ust, KorSprite(), Amber);
+            k.rt = k.im.rectTransform;
+            k.boy = Random.Range(5f, 13f);
+            k.rt.sizeDelta = new Vector2(k.boy, k.boy);
+            k.hiz = Random.Range(28f, 80f);
+            k.salinim = Random.Range(14f, 40f);
+            k.faz = Random.Range(0f, 6.28f);
+            k.rt.anchoredPosition = new Vector2(Random.Range(-920f, 920f), Random.Range(-620f, 560f));
+            korlar.Add(k);
+        }
+    }
+
+    void ZaferSusleri(float t)
+    {
+        float dt = Time.unscaledDeltaTime;
+        if (parlama != null)
+        {
+            float a = (0.16f + 0.05f * Mathf.Sin(t * 2.1f)) * Mathf.Clamp01((t - 0.2f) / 0.8f);
+            parlama.color = new Color(Amber.r, Amber.g, Amber.b, a);
+            float o = 1f + 0.03f * Mathf.Sin(t * 1.7f);
+            parlama.rectTransform.localScale = new Vector3(o, o, 1f);
+        }
+        foreach (Kor k in korlar)
+        {
+            Vector2 p = k.rt.anchoredPosition;
+            p.y += k.hiz * dt;
+            p.x += Mathf.Sin(t * 1.3f + k.faz) * k.salinim * dt;
+            if (p.y > 600f) { p.y = -620f; p.x = Random.Range(-920f, 920f); }
+            k.rt.anchoredPosition = p;
+            // alttan ve üstten doğru solar, orta bantta parlak
+            float u = Mathf.InverseLerp(-620f, 600f, p.y);
+            float alfa = Mathf.Sin(u * Mathf.PI) * (0.35f + 0.45f * (0.5f + 0.5f * Mathf.Sin(t * 3f + k.faz))) * Mathf.Clamp01(t / 1.2f);
+            k.im.color = new Color(1f, Mathf.Lerp(0.6f, 0.85f, u), Mathf.Lerp(0.1f, 0.35f, u), alfa);
         }
     }
 
@@ -306,7 +371,39 @@ public class BitisPaneli : MonoBehaviour
         return y;
     }
 
-    static Sprite kutu, cerceveSprite, vinyet;
+    static Sprite kutu, cerceveSprite, vinyet, kor, parlamaSprite;
+
+    // yumuşak kenarlı nokta (kor) ve geniş sıcak parıltı
+    static Sprite KorSprite()
+    {
+        if (kor != null) return kor;
+        kor = Yumusak2B(24, 0.25f, "BitisKor");
+        return kor;
+    }
+
+    static Sprite ParlamaSprite()
+    {
+        if (parlamaSprite != null) return parlamaSprite;
+        parlamaSprite = Yumusak2B(96, 0f, "BitisParlama");
+        return parlamaSprite;
+    }
+
+    static Sprite Yumusak2B(int n, float sertIc, string ad)
+    {
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = 1f - Mathf.SmoothStep(sertIc, 1f, d);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+        tex.Apply();
+        var s = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        s.name = ad;
+        return s;
+    }
 
     // köşeleri yuvarlak dolu kutu (9 dilim)
     static Sprite YuvarlakKutu()

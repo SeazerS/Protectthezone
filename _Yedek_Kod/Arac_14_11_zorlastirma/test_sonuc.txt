@@ -1,0 +1,18 @@
+[k57 t1,9 u1,5] boss can 12000 (12000 olmali), bar %100 / EVRE 1 / 4, kalan 500; boss girisi oynuyor mu False
+[k65 t2,1 u1,6] %74: kalan 502 (+2 olmali, 2), evre 1 (1), bar %74 / EVRE 2 / 4  ·  YARALI
+[k75 t2,5 u2,1] %49: kalan 505 (+3, 3), evre 2 (2), bar %49 / EVRE 3 / 4  ·  ÖFKE
+[k235 t7,8 u2,8] %24: kalan 509 (+4, 4), evre 3 (3), bar %24 / EVRE 4 / 4  ·  SON GÜÇ; 30 sn bekleniyor (duzenli cagri 2+1)
+[k1165 t38,8 u6,5] 30 sn sonra: kalan 512 (+3, 3)
+[k2065 t68,8 u10,0] 60 sn sonra: kalan 515 (+3 daha, 3)
+[k2066 t68,8 u10,1] balta 50 -> kutu alindi -> 50 (50 kalmali, kutuOnarimi 0); kirilma sansi 0,06, zorluk carpani 1
+[k2066 t68,8 u10,1] balta 30 candan 2'lik vurusla: ortalama 12,4 vurusta kirildi (asinmayla 15), 26/60 erken kirildi
+[k2074 t69,1 u10,2] son zombi olduruldu: zafer sahnesi True, zaman 0,30, bakis yaw 180 egim 2
+[k2097 t69,3 u10,3] u+0,2: sahne True, zaman 0,30, hud alfa 0,42, yaw 166 egim 9, panel False, duraklama False
+[k2207 t70,4 u11,1] u+0,9: sahne True, zaman 0,30, hud alfa 0,00, yaw 150 egim 17, panel False, duraklama False
+[k2365 t72,0 u11,8] u+1,6: sahne True, zaman 0,30, hud alfa 0,00, yaw 150 egim 17, panel False, duraklama False
+[k2626 t74,6 u12,6] u+2,4: sahne True, zaman 0,30, hud alfa 0,00, yaw 150 egim 17, panel False, duraklama False
+[k2955 t83,5 u13,8] u+3,6: sahne True, zaman 1,00, hud alfa 0,00, yaw 150 egim 17, panel False, duraklama False
+[k3182 t91,1 u14,7] u+4,5: sahne True, zaman 1,00, hud alfa 0,00, yaw 150 egim 17, panel False, duraklama False
+[k3410 t93,3 u15,6] u+5,4: sahne False, zaman 0,00, hud alfa 1,00, yaw 150 egim 17, panel True, duraklama True
+[k3922 t93,3 u17,0] u+6,8: sahne False, zaman 0,00, hud alfa 1,00, yaw 150 egim 17, panel True, duraklama True
+[k3922 t93,3 u17,0] BITTI hata=0

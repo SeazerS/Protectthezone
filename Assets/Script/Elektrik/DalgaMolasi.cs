@@ -1,0 +1,223 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// dalga arası mola: üstte geri sayım (sonraki dalganın adı, kalan süre, akan çizgi), altında ne yapılacağı; son 5 sn kızıl + tik;
+// ENTER ile hemen başlatılır (GameManager.EnemySpawnTime bakıyor)
+public class DalgaMolasi : MonoBehaviour
+{
+    public static DalgaMolasi Aktif { get; private set; }
+
+    static readonly Color Amber = new Color(1f, 0.69f, 0.12f), Kirmizi = new Color(1f, 0.33f, 0.26f), Metin = new Color(0.918f, 0.941f, 0.961f);
+    const float UstY = -118f, KartAltiY = -356f;
+
+    RectTransform kok, dolgu;
+    CanvasGroup grup;
+    Image zemin, dolguResim, cizgiZemin;
+    TextMeshProUGUI baslik, sayac, alt;
+    DuyuruKarti kart;
+    float bitis = -1f, sure = 1f, alfa, pop;
+    int sonSaniye = -1;
+    bool atla, acik, bossDalgasi;
+    static AudioClip[] tikler;
+    static bool tikArandi;
+
+    public bool Acik => acik;
+    public float Kalan => acik ? Mathf.Max(0f, bitis - Time.time) : 0f;
+
+    public static void Baslat(float sure, int dalgaNo, string ad, bool boss)
+    {
+        if (Aktif == null) Kur();
+        if (Aktif == null) return;
+        Aktif.Ac(sure, dalgaNo, ad, boss);
+    }
+
+    // GameManager: dalga gerçekten başlayınca (süre doldu ya da atlandı)
+    public static void Bitti()
+    {
+        if (Aktif != null && Aktif.acik) Aktif.Kapat();
+    }
+
+    public static bool AtlaIstendi()
+    {
+        if (Aktif == null || !Aktif.acik) return false;
+        if (Aktif.atla) { Aktif.atla = false; return true; }
+        return false;
+    }
+
+    static void Kur()
+    {
+        var hud = GameObject.Find("GeriBildirimDuyuru");
+        if (hud == null) return;
+        var rt = new GameObject("DalgaMolasi", typeof(RectTransform)).GetComponent<RectTransform>();
+        rt.gameObject.layer = hud.layer;
+        rt.SetParent(hud.transform, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, UstY);
+        rt.sizeDelta = new Vector2(640f, 104f);
+        var m = rt.gameObject.AddComponent<DalgaMolasi>();
+        m.kok = rt;
+        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+        var gm = GameManager.Instance;
+        if (gm != null && gm.EnemyCounter != null) font = gm.EnemyCounter.font;
+        m.Yap(font);
+    }
+
+    void Awake() { Aktif = this; }
+    void OnDestroy() { if (Aktif == this) Aktif = null; }
+
+    void Yap(TMP_FontAsset font)
+    {
+        grup = gameObject.AddComponent<CanvasGroup>();
+        grup.alpha = 0f;
+        grup.blocksRaycasts = false;
+        grup.interactable = false;
+        zemin = gameObject.AddComponent<Image>();
+        zemin.sprite = Serit();
+        zemin.color = new Color(0f, 0f, 0f, 0.6f);
+        zemin.raycastTarget = false;
+
+        baslik = Yazi("Baslik", font, 21f, new Vector2(0f, -9f), new Vector2(620f, 26f));
+        baslik.characterSpacing = 6f;
+        baslik.color = Amber;
+        sayac = Yazi("Sayac", font, 46f, new Vector2(0f, -34f), new Vector2(620f, 52f));
+        sayac.fontStyle = FontStyles.Bold;
+        sayac.characterSpacing = 4f;
+        sayac.color = Metin;
+        alt = Yazi("Alt", font, 18f, new Vector2(0f, -82f), new Vector2(620f, 22f));
+        alt.characterSpacing = 2f;
+        alt.color = new Color(0.72f, 0.76f, 0.8f);
+
+        var cz = new GameObject("Cizgi", typeof(RectTransform)).GetComponent<RectTransform>();
+        cz.gameObject.layer = gameObject.layer;
+        cz.SetParent(kok, false);
+        cz.anchorMin = new Vector2(0.5f, 1f); cz.anchorMax = new Vector2(0.5f, 1f); cz.pivot = new Vector2(0.5f, 1f);
+        cz.anchoredPosition = new Vector2(0f, -76f);
+        cz.sizeDelta = new Vector2(520f, 3f);
+        cizgiZemin = cz.gameObject.AddComponent<Image>();
+        cizgiZemin.color = new Color(1f, 1f, 1f, 0.16f);
+        cizgiZemin.raycastTarget = false;
+        dolgu = new GameObject("Dolgu", typeof(RectTransform)).GetComponent<RectTransform>();
+        dolgu.gameObject.layer = gameObject.layer;
+        dolgu.SetParent(cz, false);
+        dolgu.anchorMin = Vector2.zero; dolgu.anchorMax = Vector2.one; dolgu.pivot = new Vector2(0.5f, 0.5f);
+        dolgu.offsetMin = dolgu.offsetMax = Vector2.zero;
+        dolguResim = dolgu.gameObject.AddComponent<Image>();
+        dolguResim.color = Amber;
+        dolguResim.raycastTarget = false;
+    }
+
+    TextMeshProUGUI Yazi(string ad, TMP_FontAsset font, float boy, Vector2 konum, Vector2 alan)
+    {
+        var rt = new GameObject(ad, typeof(RectTransform)).GetComponent<RectTransform>();
+        rt.gameObject.layer = gameObject.layer;
+        rt.SetParent(kok, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = konum;
+        rt.sizeDelta = alan;
+        var y = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        if (font != null) y.font = font;
+        y.fontSize = boy;
+        y.alignment = TextAlignmentOptions.Center;
+        y.enableWordWrapping = false;
+        y.raycastTarget = false;
+        y.outlineWidth = 0.18f;
+        y.outlineColor = new Color32(0, 0, 0, 200);
+        return y;
+    }
+
+    static Sprite serit;
+    static Sprite Serit()
+    {
+        if (serit != null) return serit;
+        const int g = 128, y = 16;
+        var tex = new Texture2D(g, y, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int j = 0; j < y; j++)
+            for (int i = 0; i < g; i++)
+            {
+                float ux = Mathf.Abs((i + 0.5f) / g * 2f - 1f);
+                float a = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.6f, 1f, ux));
+                tex.SetPixel(i, j, new Color(1f, 1f, 1f, a));
+            }
+        tex.Apply();
+        serit = Sprite.Create(tex, new Rect(0, 0, g, y), new Vector2(0.5f, 0.5f), 100f);
+        serit.name = "MolaSeridi";
+        return serit;
+    }
+
+    void Ac(float s, int dalgaNo, string ad, bool boss)
+    {
+        sure = Mathf.Max(1f, s);
+        bitis = Time.time + sure;
+        acik = true;
+        atla = false;
+        bossDalgasi = boss;
+        sonSaniye = -1;
+        pop = 1f;
+        baslik.text = "SONRAKİ DALGA  ·  " + dalgaNo + (string.IsNullOrEmpty(ad) ? "" : "  ·  " + ad);
+        baslik.color = boss ? Kirmizi : Amber;
+        dolguResim.color = boss ? Kirmizi : Amber;
+        alt.text = "MERMİ TOPLA   ·   JENERATÖRLERİ ONAR (<b>E</b>)   ·   <b>ENTER</b> hemen başlat";
+    }
+
+    void Kapat()
+    {
+        acik = false;
+        bitis = -1f;
+    }
+
+    void Update()
+    {
+        if (!acik)
+        {
+            alfa = Mathf.MoveTowards(alfa, 0f, Time.unscaledDeltaTime * 3f);
+            grup.alpha = alfa;
+            return;
+        }
+        bool gizli = GameManager.isGamePaused || GirisSahnesi.Oynuyor || BossGirisi.Oynuyor;
+        if (!gizli && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))) atla = true;
+
+        float kalan = Mathf.Max(0f, bitis - Time.time);
+        int sn = Mathf.CeilToInt(kalan);
+        bool son = kalan <= 5.05f;
+        if (sn != sonSaniye)
+        {
+            sonSaniye = sn;
+            sayac.text = (sn / 60) + ":" + (sn % 60).ToString("00");
+            if (son && sn > 0) { pop = 1f; Tik(sn); }
+        }
+        Color c = son ? Kirmizi : Metin;
+        sayac.color = c;
+        float p = 1f + 0.22f * pop * pop;
+        sayac.rectTransform.localScale = new Vector3(p, p, 1f);
+        pop = Mathf.MoveTowards(pop, 0f, Time.unscaledDeltaTime * 3f);
+        dolgu.anchorMax = new Vector2(Mathf.Clamp01(kalan / sure), 1f);
+        if (son) dolguResim.color = Kirmizi;
+
+        alfa = Mathf.MoveTowards(alfa, gizli ? 0f : 1f, Time.unscaledDeltaTime * 4f);
+        grup.alpha = alfa;
+        // dalga kartı açıkken onun altına
+        if (kart == null) kart = FindObjectOfType<DuyuruKarti>();
+        float y = kart != null && kart.Acik && !kart.Gizli ? KartAltiY : UstY;
+        kok.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(kok.anchoredPosition.y, y, Time.unscaledDeltaTime * 900f));
+    }
+
+    void Tik(int sn)
+    {
+        if (!tikArandi)
+        {
+            tikArandi = true;
+            var l = new System.Collections.Generic.List<AudioClip>();
+            for (int i = 0; i < 3; i++) { var k = Resources.Load<AudioClip>("Acilis/tik_" + i); if (k != null) l.Add(k); }
+            tikler = l.ToArray();
+        }
+        if (tikler == null || tikler.Length == 0) return;
+        var s = SesCalar.Cal2B(tikler[sn % tikler.Length], 0.5f);
+        if (s != null) s.pitch = 1f + (5 - sn) * 0.04f;
+    }
+
+    // test
+    public void TestAtla() { atla = true; }
+}

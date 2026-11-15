@@ -1,0 +1,32 @@
+[k45 t1,5] saat 23:23 gece agirligi 1,00
+[k45 t1,5] sebeke: 35/35 tuketici, kablo 19; onarim True; kollar False; zorluk ORTA mola 24 onarim %30 3,2 sn
+[k45 t1,5] oyuncu (8.0, 0.4, -68.5); jeneratorler AttackPoint(2.5, 1.1, -60.4) AttackPoint2(13.5, 1.2, -60.4)
+[k85 t2,8] baslangic: bar %100 sebeke 35/35 yanan lamba 35/35 | A:hasar%0/can%100/lamba15/15 (hedef 15) B:hasar%0/can%100/lamba20/20 (hedef 20)
+[k101 t3,3] baslangic yanki sahada 0, kayit True
+[k175 t5,8] A'ya 0.30 hasar: bar %70 sebeke 26/35 yanan lamba 26/35 | A:hasar%30/can%40/lamba6/15 (hedef 6) B:hasar%0/can%100/lamba20/20 (hedef 20)
+[k250 t8,3] B'ye 0.15 hasar: bar %55 sebeke 20/35 yanan lamba 20/35 | A:hasar%30/can%40/lamba6/15 (hedef 6) B:hasar%15/can%70/lamba14/20 (hedef 14)
+[k325 t10,8] A'ya 0.30 daha: bar %25 sebeke 14/35 yanan lamba 14/35 | A:hasar%60/can%0/lamba0/15 (hedef 0) B:hasar%15/can%70/lamba14/20 (hedef 14)
+[k382 t12,7] onarim basladi True; bar once %25
+[k386 t12,8] onarim t0,13 kol 0,13 onarilan +%1 bar %26 A hasar %59 silahMesgul True hareketKilidi True
+[k391 t13,0] onarim t0,30 kol 0,30 onarilan +%3 bar %28 A hasar %57 silahMesgul True hareketKilidi True
+[k396 t13,2] onarim t0,47 kol 0,45 onarilan +%4 bar %29 A hasar %56 silahMesgul True hareketKilidi True
+[k401 t13,3] onarim t0,63 kol 0,62 onarilan +%6 bar %31 A hasar %54 silahMesgul True hareketKilidi True
+[k406 t13,5] onarim t0,80 kol 0,78 onarilan +%8 bar %33 A hasar %52 silahMesgul True hareketKilidi True
+[k412 t13,7] onarim t1,00 kol 0,98 onarilan +%9 bar %34 A hasar %51 silahMesgul True hareketKilidi True
+[k420 t14,0] onarim t1,27 kol 0,45 onarilan +%12 bar %37 A hasar %48 silahMesgul True hareketKilidi True
+[k428 t14,2] onarim t1,53 kol 0,72 onarilan +%14 bar %39 A hasar %46 silahMesgul True hareketKilidi True
+[k440 t14,6] onarim t1,93 kol 1,12 onarilan +%18 bar %43 A hasar %42 silahMesgul True hareketKilidi True
+[k455 t15,1] onarim t2,43 kol 0,82 onarilan +%23 bar %48 A hasar %37 silahMesgul True hareketKilidi True
+[k470 t15,6] onarim t2,93 kol 0,52 onarilan +%27 bar %53 A hasar %32 silahMesgul True hareketKilidi True
+[k477 t15,9] onarim t3,17 kol 0,75 onarilan +%30 bar %55 A hasar %30 silahMesgul True hareketKilidi True
+[k490 t16,3] onarim bitti: bar %25 -> %55; bar %55 sebeke 20/35 yanan lamba 20/35 | A:hasar%30/can%40/lamba6/15 (hedef 6) B:hasar%15/can%70/lamba14/20 (hedef 14)
+[k550 t18,3] onarimdan 2 sn sonra: bar %55 sebeke 20/35 yanan lamba 20/35 | A:hasar%30/can%40/lamba6/15 (hedef 6) B:hasar%15/can%70/lamba14/20 (hedef 14)
+[k580 t19,3] ikinci onarim denemesi A (sogumada olmali) basladi mi: False
+[k600 t20,0] B onarimi basladi True (B hasar %15); bar %55 sebeke 20/35 yanan lamba 20/35 | A:hasar%30/can%40/lamba6/15 (hedef 6) B:hasar%15/can%70/lamba14/20 (hedef 14)
+[k660 t22,0] B onarimi bitti: bar %70 sebeke 26/35 yanan lamba 25/35 | A:hasar%30/can%40/lamba6/15 (hedef 6) B:hasar%0/can%100/lamba20/20 (hedef 20)
+[k690 t23,0] mola acik True kalan 23,0; yanki sahada 0, kayit False (molada yanki OLMAMALI, kayit DURMALI)
+[k910 t30,3] mola 8 sn: acik True kalan 15,7; yanki sahada 0, kayit False
+[k922 t30,7] ENTER sonrasi: mola acik False dalgaBaslangic 30,4 simdi 30,7; yanki sahada 1, kayit True (dalga basladi: yanki sahada, kayit suruyor)
+[k982 t32,7] zombiler dogdu mu: 0
+[k982 t32,7] son: bar %80 sebeke 29/35 yanan lamba 29/35 | A:hasar%20/can%60/lamba9/15 (hedef 9) B:hasar%0/can%100/lamba20/20 (hedef 20); yanki sahada 1, kayit True
+[k982 t32,7] BITTI hata=0

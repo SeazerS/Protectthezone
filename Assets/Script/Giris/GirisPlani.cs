@@ -112,7 +112,7 @@ public class GirisPlani
         switch (SceneManager.GetActiveScene().name)
         {
             case "KarantinaSokagi": return Karantina();
-            case "SampleScene": return Sehir();
+            case "SampleScene": return Sehir(gm);
         }
         return null;
     }
@@ -198,7 +198,7 @@ public class GirisPlani
         p.yazilar = new[]
         {
             new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "JENERATÖRLER", aciklama = "KARANTİNANIN SON ENERJİSİ" },
-            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "KARANTİNA SOKAĞI", alt = "KUZEY KONTROL NOKTASI" },
+            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "KARANTİNA SOKAĞI", alt = "BÖLÜM 1  ·  KUZEY KONTROL NOKTASI" },
             new Yazi { bas = 10.1f, son = 12.3f, tur = YaziTuru.Vurgu, ust = "ONLAR DURMUYOR." },
             // son çekimde, araba patlarken
             new Yazi { bas = 16.2f, son = 19.0f, tur = YaziTuru.Vurgu, ust = "GERİ ÇEKİLMEK YOK." },
@@ -207,8 +207,25 @@ public class GirisPlani
     }
 
     // ------------------------------------------------------------------ ŞEHİR: karartma
+    // plan batı trafosu eski çukurdayken (-45.81, 1.10, -70.16) yazıldı; trafo taşınınca her şey onunla birlikte kayar
+    static readonly Vector3 SehirEskiTrafo = new Vector3(-45.81f, 1.10f, -70.16f);
+
+    static void Kaydir(GirisPlani p, Vector3 d)
+    {
+        if (d.sqrMagnitude < 0.01f) return;
+        foreach (Aktor a in p.aktorler) a.bas += new Vector2(d.x, d.z);
+        foreach (Isik i in p.isiklar) { i.konum += d; i.hedef0 += d; i.hedef1 += d; }
+        foreach (Olay o in p.olaylar) if (o.tur != OlayTuru.Simsek) o.konum += d;
+        foreach (Cekim c in p.cekimler)
+        {
+            // aktörü izleyen çekimin konumu ona göre, kaydırma yok
+            if (c.konumTakip < 0) { c.k0 += d; c.k1 += d; }
+            if (c.takip < 0) { c.b0 += d; c.b1 += d; }
+        }
+    }
+
     // fırtına: şimşekler kalabalığı gösterir, lambalar patlayıp söner, dev zombi, trafo çöker
-    static GirisPlani Sehir()
+    static GirisPlani Sehir(GameManager gm)
     {
         var p = new GirisPlani
         {
@@ -281,11 +298,13 @@ public class GirisPlani
         p.yazilar = new[]
         {
             new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "TRAFOLAR", aciklama = "ŞEHRİN SON ENERJİ HATTI" },
-            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "ŞEHİR MERKEZİ", alt = "FIRTINA UYARISI" },
+            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "ŞEHİR MERKEZİ", alt = "BÖLÜM 2  ·  FIRTINA UYARISI" },
             new Yazi { bas = 8.6f, son = 11.8f, tur = YaziTuru.Vurgu, ust = "IŞIKLAR SÖNÜYOR." },
             // trafo patlamadan hemen önce söner, ardından karanlık
             new Yazi { bas = 15.8f, son = 18.3f, tur = YaziTuru.Vurgu, ust = "ŞEHRİN SON IŞIĞI." },
         };
+        if (gm != null && gm.EnemyAttackPoint != null && gm.EnemyAttackPoint.Length > 0 && gm.EnemyAttackPoint[0] != null)
+            Kaydir(p, gm.EnemyAttackPoint[0].transform.position - SehirEskiTrafo);
         return p;
     }
 }

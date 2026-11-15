@@ -1,0 +1,17 @@
+[k45 t1,5] gece-gunduz: bir gun 2 dk, baslangic 20,4, gun 6-19: gunduz 13 saat = 65 sn, gece 11 saat = 55 sn, saatDursun True
+[k45 t1,5] roller: AttackPoint=A/IŞIK, AttackPoint2=B/İKMAL
+[k45 t1,5] sniper sapma: kalcadan durarak 4,0, kalcadan yururken 7,0, durbunde 0,15 derece; 30 m'de kalcadan +-2,10 m
+[k45 t1,5] kutu araliklari (dalga 1): mermi 26 sn, kit 45 sn, bomba 48 sn; balta kutu onarimi %15
+[k145 t4,8] baslangic: bar %100 A(isik) can %100 B(ikmal) can %100 lamba 35 ikmalHizi 1,00 haberlesme True kutuIsareti 0 dusmanYazisi '18'
+[k205 t6,8] B'ye 0.30: bar %70 A(isik) can %100 B(ikmal) can %40 lamba 35 ikmalHizi 0,58 haberlesme True kutuIsareti 1 dusmanYazisi '18' (lamba degismemeli, hiz dusmeli)
+[k265 t8,8] B'ye +0.12 (can %16): bar %58 A(isik) can %100 B(ikmal) can %16 lamba 35 ikmalHizi 0,41 haberlesme False kutuIsareti 0 dusmanYazisi '?' (haberlesme KESIK olmali)
+[k275 t9,1] mermi kutusu alindi, kalan sure 3,1 sn
+[k335 t11,1] 2 sn sonra kalan 2,2 sn (tam hizda 24 olurdu, hiz 0,41)
+[k360 t12,0] B onarimi basladi True
+[k468 t15,6] B onarildi: bar %88 A(isik) can %100 B(ikmal) can %76 lamba 35 ikmalHizi 0,83 haberlesme True kutuIsareti 1 dusmanYazisi '18'
+[k543 t18,1] A'ya 0.30: bar %58 A(isik) can %40 B(ikmal) can %76 lamba 21 ikmalHizi 0,83 haberlesme True kutuIsareti 1 dusmanYazisi '18' (lamba azalmali, ikmal hizi 1 olmali)
+[k573 t19,1] dalga gecisi: bar %58 -> %58 (AYNI kalmali); bar %58 A(isik) can %40 B(ikmal) can %76 lamba 15 ikmalHizi 0,83 haberlesme True kutuIsareti 1 dusmanYazisi '26'
+[k583 t19,4] balta cani 37 yapildi, TEKRAR OYNA (KosuSuruyor True)
+[k584 t19,4] gece-gunduz: bir gun 2 dk, baslangic 20,4, gun 6-19: gunduz 13 saat = 65 sn, gece 11 saat = 55 sn, saatDursun True
+[k674 t22,4] yeniden yuklendi: balta cani 37 (37 olmali), bar %100 (yeni sahne, 100)
+[k675 t22,5] BITTI hata=0

@@ -1,0 +1,24 @@
+BOSS GIRISI GUCLENDIRME (13.11) - OKU madde 67
+
+OYUNDA (Assets/Script/BossGirisi.cs, BossZombi.cs, Giris/GirisArayuzu.cs; sesler Resources/BossGirisi):
+  akis (sinematik saati, sn): 0 karar -> 0.25 genis cekim + giris animasyonu -> ~1.0 YERE VURUS (BossZombi.YereVur -> Darbe(1, yumruklar))
+  -> +0.18 BUYUK AD (GirisArayuzu.DevAd: CELLAT harf harf carpar) -> 3.6 yakin cekim (gozler yanar) -> 4.2 soz -> kukreme -> cikis
+  yere vurus: Isabet_Beton x4.2 (koyu) + jenerator kivilcimi + iki sok dalgasi halkasi (namlu_halka_Ek) + yagmurda su sicramasi
+             + catlak (KursunIzi_Beton kopyasi, kodla cizilen doku, yerde kalir) + darbe isigi + mercek bukulmesi + yakin simsek
+  lambalar: 60 m icindeki SokakLambasi (projektorler haric) titrer, 17 m icindekiler vurusta kivilcimla patlar, kukremede hepsi soner,
+            devirden sonra 3.4 sn icinde titreyerek geri yanar (disCarpan). Bitir/OnDestroy hepsini 1'e dondurur.
+  gozler: EB_Goz alt agi MaterialPropertyBlock ile kizil isima (parlaklik 0, cok parlak verilirse ton esleme beyaz yapiyor),
+          ustunde parilti parcaciklari + kucuk kizil isik; dovuste 0.4 siddetle kizil kalir.
+  kafa: yuzun gercek onu (dogarken kafa uzayinda saklanir) kameraya cevrilir (giris pozunda kafa egik, gozler gorunmuyordu);
+        yakin cekim kamerasi goz hizasinda.
+  sesler: boss_yukselis (vurusta biter, olay zamani klipten), boss_vurgu (ad), boss_gumleme (vurus + kukreme), boss_lamba,
+          boss_ugultu + boss_kalp (yakin cekim)  <- boss_efekt_ses.py (numpy, ses calmaz)
+  BossGirisi.SesOlayi: kayit araci sesleri olay dosyasina yazar (fragman miksi).
+
+TEST (kopya, ses kapali): TanitimCek -tcMod bossSehir|boss -tcNokta i -tcArayuzKamerasi [-tcHudsuz] [-tcAtlaGizle] [-tcAtla kare] [-tcOyunSonu kare]
+  -tcArayuzKamerasi: oyun yazilari ayri kamerayla (alan derinligi bulandirmasin; tuval koku katman 5 olmali)
+  BossDurum satirinda "lamba sonuk n/32". BossYuzCek.cs: boss yuzunu onden ceker, goz malzemesini boyar.
+
+FRAGMAN: fragman.py kapanisi BF2 = tanitim\bossf_yeni (Sehir 0. nokta, 1080p, -tcHudsuz -tcArayuzKamerasi -tcAtlaGizle);
+  sesler "bossses" olaylarindan kap_zaman() ile yerlesir. Sadece kapanis: fragman.py <cikti> -sadece boss_oncesi,boss_vurus,boss_soz,boss_kukreme,son
+  son miksteki soz iki whisper'da hatasiz.

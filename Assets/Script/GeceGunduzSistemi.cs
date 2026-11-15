@@ -14,6 +14,8 @@ public class GeceGunduzSistemi : MonoBehaviour
     [Tooltip("Bir tam gunun (24 saat) gercek dakika cinsinden suresi.")]
     public float gununSuresi = 15f;
     public float baslangicSaati = 8f;
+    [Tooltip("Saat ilerlemez, hava hep baslangic saatinde kalir (Sehir: YagmurluHava acar).")]
+    public bool saatDursun;
     [Tooltip("Gunesin ufuktan ciktigi saat.")]
     public float gunDogumu = 6f;
     [Tooltip("Gunesin ufuktan battigi saat.")]
@@ -99,6 +101,10 @@ public class GeceGunduzSistemi : MonoBehaviour
     public float GeceAgirligi { get; private set; }
     public bool GeceMi => GeceAgirligi > 0.5f;
 
+    // hep akşam olan haritada zombinin gece gücü ayrı (-1 = gerçek gece ağırlığı)
+    [System.NonSerialized] public float zombiGecesi = -1f;
+    public float ZombiGecesi => zombiGecesi >= 0f ? zombiGecesi : GeceAgirligi;
+
     void Start()
     {
         mevcutSaat = Mathf.Repeat(baslangicSaati, 24f);
@@ -122,7 +128,7 @@ public class GeceGunduzSistemi : MonoBehaviour
     void Update()
     {
         // giriş sahnesi sürerken saat ilerlemesin
-        if (!GirisSahnesi.Oynuyor) mevcutSaat += (24f / gunSuresiSaniye) * Time.deltaTime;
+        if (!GirisSahnesi.Oynuyor && !saatDursun) mevcutSaat += (24f / gunSuresiSaniye) * Time.deltaTime;
         if (mevcutSaat >= 24f) mevcutSaat -= 24f;
 
         bulutRotasyonu = Mathf.Repeat(bulutRotasyonu + bulutHizi * Time.deltaTime, 360f);

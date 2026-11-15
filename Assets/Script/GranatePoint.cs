@@ -14,6 +14,8 @@ public class GranatePoint : MonoBehaviour
 
     // yerdeki bomba kutusu (ekran işareti buna bakıyor), alınınca null
     public GameObject AktifKutu { get; private set; }
+    // sonraki bombaya kalan (sn), -1 = beklemiyor; ikmal hattı zayıfsa yavaş akar
+    public float KalanSure { get; private set; } = -1f;
 
     public bool GranateBoxtaken
     {
@@ -39,7 +41,14 @@ public class GranatePoint : MonoBehaviour
     IEnumerator SpawnAfterDelay()
     {
         waitingToSpawn = true;
-        yield return new WaitForSeconds(GranatetBoxTime);
+        float kalan = GranatetBoxTime;
+        while (kalan > 0f)
+        {
+            kalan -= Time.deltaTime * SavunmaNoktasi.IkmalHizi;
+            KalanSure = kalan;
+            yield return null;
+        }
+        KalanSure = -1f;
 
         int index = secici.Sec(GranateBoxPoint, null);
         if (index < 0) index = Random.Range(0, GranateBoxPoint.Length);

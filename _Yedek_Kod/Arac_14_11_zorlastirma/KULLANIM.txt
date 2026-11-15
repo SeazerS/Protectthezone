@@ -1,0 +1,16 @@
+﻿ZORLASTIRMA TURU (14.11 gece) - OKU madde 79
+
+TurGTest.cs (sadece kopyada, ses kapali) -tgOut <klasor>: 5. dalga + boss 12 m onde; %74 / %49 / %24 hasar -> cagri sayilari, evre, bar yazisi;
+  30 ve 60 sn sonra duzenli cagri; balta: kutu onarimi yok, 30 candan 60 deneme ortalama kac vurusta kirildi; son zombi oldurulur ->
+  zafer sahnesi kareleri (u+0.2 ... u+6.8): zaman olcegi, hud alfa, bakis, panel. DIKKAT: currentStageIndex de son dalga yapilmali
+  (yoksa son zombi dalga gecisi sayilir); boss OFKE kukremesinde ~4 sn zarar gormez, %24 hasarini bekleyip ver.
+butce.py: kaba hasar / ikmal butcesi (eski / yeni tablo; oran eski 3.2 -> yeni 1.5, son dalga 1.18).
+zafer_ses.py <klasor>: Resources/Zafer/zafer_vurus.wav + zafer_sting.wav (numpy).
+kutu_sayisi.py <sahne...>: sahne dosyasinda MermiPoint.maxBoxCount -> 2 (Unity acikken Uygula yerine metin yamasi).
+denge_log.txt: DengeKurulum.UygulaBatch ciktisi (kopyada; Stage_1..5, zombi prefablari, Balta.prefab, Denge_Tablosu.txt oradan aktarildi).
+Test PlayerPrefs'e yazar (Zorluk, rekor, kaynaklar) -> prefs\geri3.py ile geri alindi.
+
+MADDE 81 EKI: BolumTest.cs -btOut <klasor> [-btSadeceMenu]: AnaMenu'de Karantina zaferini sifirlar (PlayerPrefs!), kilitli kart / kilitli
+  secim / acilinca YENI karelerini kendi kamerasiyla alir (menu kamerasi batch'te siyah), HaritaSec ile Sehir'i yukler (buyuk sahne,
+  uzun bekle), 6 dalgayi listeler, giris sinematigi bitince KARARTMA'yi verir (sinematik surerken sebeke kesmez), sonraki dalgayi
+  yukleyip geri gelisi olcer. stages_yama.py <sahne> <guid...>: GameManager.Stages dizisini metinle degistirir.

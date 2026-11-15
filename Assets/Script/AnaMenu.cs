@@ -54,16 +54,20 @@ public class AnaMenu : MonoBehaviour
         if (enIyiYazi != null) enIyiYazi.text = ToplamSatiri();
         ZorlukSecici();
         HaritaRozetleri();
+        HaritaKartlari();
         KontrolMetinleri();
         SurumYazisi();
     }
 
-    // kontroller sayfasında sağ tık: sniper dürbünü + pompalının çift namlusu
+    // kontroller sayfasında sağ tık: sniper dürbünü + pompalının çift namlusu; dalga sayısı bölüme göre
     void KontrolMetinleri()
     {
         if (nasilPanel == null) return;
         foreach (var t in nasilPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
             if (t.text == "Nişan al (Sniper)") t.text = "Dürbün (Sniper) · Çift namlu";
+            else if (t.text.StartsWith("5 dalgayı temizle.")) t.text = t.text.Replace("5 dalgayı temizle.", "Dalgaları temizle (Bölüm 1: 5, Bölüm 2: 6; Şehir, Karantina temizlenince açılır).");
+        }
     }
 
     // sağ altta sürüm ve ekran görüntüsü tuşu
@@ -241,6 +245,139 @@ public class AnaMenu : MonoBehaviour
         }
     }
 
+    // bölüm 2 (Şehir) Karantina temizlenince açılır (14.11 sabah)
+    static bool SehirAcik => Rekorlar.Temizlendi("KarantinaSokagi");
+    RectTransform kilit;
+    float kilitSarsinti = -1f;
+    bool kartlarKuruldu;
+
+    // kartlar canlı güvenlik kamerası gibi oynar, açıklamalar gerilimli; BÖLÜM çipleri, Şehir kilidi / YENİ rozeti
+    void HaritaKartlari()
+    {
+        if (haritaPanel == null) return;
+        Transform karantina = haritaPanel.transform.Find("Kart_Karantina"), sehir = haritaPanel.transform.Find("Kart_Sehir");
+        bool acik = SehirAcik;
+        KartAciklamasi(karantina, "Sürü kuzeyden barikata dayandı.\nKontrol noktasındaki iki jeneratörü koru.");
+        KartAciklamasi(sehir, acik ? "Yağmur hiç dinmedi, ışıklar birer birer sönüyor.\nİki trafoyu koru. Altı dalga, üçüncüsünde şebeke çöker."
+                                   : "Kilitli. Karantina Sokağı'nı temizleyince açılır.");
+        if (!kartlarKuruldu)
+        {
+            kartlarKuruldu = true;
+            HaritaKartiAtmosfer.Kur(karantina, HaritaKartiAtmosfer.Tur.Karantina, "KAM 02 · KONTROL NOKTASI", 0.6f);
+            HaritaKartiAtmosfer.Kur(sehir, HaritaKartiAtmosfer.Tur.Sehir, "KAM 07 · ŞEHİR MERKEZİ", 20.4f);
+            BolumCipi(karantina, "BÖLÜM 1");
+            BolumCipi(sehir, "BÖLÜM 2");
+        }
+        if (kilit != null) { Destroy(kilit.gameObject); kilit = null; }
+        Transform eskiYeni = sehir != null ? sehir.Find("Yeni") : null;
+        if (eskiYeni != null) Destroy(eskiYeni.gameObject);
+        if (!acik) KilitKur(sehir);
+        else if (PlayerPrefs.GetInt("SehirKartiGoruldu", 0) == 0) YeniRozeti(sehir);
+    }
+
+    // resmin sol üstünde küçük kehribar çip
+    static void BolumCipi(Transform kart, string metin)
+    {
+        RectTransform resim = kart != null ? kart.Find("Resim") as RectTransform : null;
+        if (resim == null) return;
+        Sprite s = kart.TryGetComponent(out Image ki) ? ki.sprite : null;
+        TMP_FontAsset font = kart.Find("Isim")?.GetComponent<TextMeshProUGUI>()?.font;
+        // sağ altta (sol üstte kamera etiketi, sol altta rekor rozeti var)
+        var cip = Cip(resim, "Bolum", metin, s, font, Amber, new Color(0.1f, 0.07f, 0.02f), new Vector2(1f, 0f), new Vector2(-12f, 12f));
+        cip.SetAsLastSibling();
+    }
+
+    static void YeniRozeti(Transform kart)
+    {
+        RectTransform resim = kart != null ? kart.Find("Resim") as RectTransform : null;
+        if (resim == null) return;
+        Sprite s = kart.TryGetComponent(out Image ki) ? ki.sprite : null;
+        TMP_FontAsset font = kart.Find("Isim")?.GetComponent<TextMeshProUGUI>()?.font;
+        // kamera saatinin altında
+        var cip = Cip(resim, "Yeni", "YENİ", s, font, new Color32(0x7F, 0xD9, 0x9A, 0xFF), new Color(0.03f, 0.1f, 0.05f), new Vector2(1f, 1f), new Vector2(-12f, -44f));
+        cip.SetParent(kart, true);
+        cip.SetAsLastSibling();
+    }
+
+    static RectTransform Cip(RectTransform ust, string ad, string metin, Sprite s, TMP_FontAsset font, Color zemin, Color yaziRengi, Vector2 kose, Vector2 ofset)
+    {
+        var rt = new GameObject(ad, typeof(RectTransform)).GetComponent<RectTransform>();
+        rt.SetParent(ust, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = kose;
+        rt.anchoredPosition = ofset;
+        rt.sizeDelta = new Vector2(16f + metin.Length * 11f, 28f);
+        var im = rt.gameObject.AddComponent<Image>();
+        if (s != null) { im.sprite = s; im.type = Image.Type.Sliced; im.pixelsPerUnitMultiplier = 2.5f; }
+        im.color = zemin;
+        im.raycastTarget = false;
+        var y = MenuYazisi(rt, "Yazi", metin, font, 14f, yaziRengi, Vector2.zero, rt.sizeDelta, TextAlignmentOptions.Center);
+        y.fontStyle = FontStyles.Bold;
+        y.characterSpacing = 5f;
+        return rt;
+    }
+
+    // kilit: resmin üstünde karartma, asma kilit (gövde + kelepçe), KİLİTLİ ve açılma şartı
+    void KilitKur(Transform kart)
+    {
+        RectTransform resim = kart != null ? kart.Find("Resim") as RectTransform : null;
+        if (resim == null) return;
+        Sprite dolu = kart.TryGetComponent(out Image ki) ? ki.sprite : null;
+        Sprite cerceve = kart.Find("Cerceve")?.GetComponent<Image>()?.sprite;
+        TMP_FontAsset font = kart.Find("Isim")?.GetComponent<TextMeshProUGUI>()?.font;
+
+        kilit = new GameObject("Kilit", typeof(RectTransform)).GetComponent<RectTransform>();
+        kilit.SetParent(resim, false);
+        kilit.anchorMin = Vector2.zero; kilit.anchorMax = Vector2.one; kilit.offsetMin = kilit.offsetMax = Vector2.zero;
+        kilit.SetAsLastSibling();
+        var veil = kilit.gameObject.AddComponent<Image>();
+        veil.color = new Color(0f, 0f, 0f, 0.74f);
+        veil.raycastTarget = false;
+
+        // kelepçe (çerçeve sprite'ı) ve gövde (dolu sprite)
+        var kelepce = new GameObject("Kelepce", typeof(RectTransform)).GetComponent<RectTransform>();
+        kelepce.SetParent(kilit, false);
+        kelepce.anchorMin = kelepce.anchorMax = new Vector2(0.5f, 0.5f);
+        kelepce.anchoredPosition = new Vector2(0f, 52f);
+        kelepce.sizeDelta = new Vector2(34f, 38f);
+        var ki2 = kelepce.gameObject.AddComponent<Image>();
+        if (cerceve != null) { ki2.sprite = cerceve; ki2.type = Image.Type.Sliced; ki2.pixelsPerUnitMultiplier = 1.2f; }
+        ki2.color = Amber; ki2.raycastTarget = false;
+        var govde = new GameObject("Govde", typeof(RectTransform)).GetComponent<RectTransform>();
+        govde.SetParent(kilit, false);
+        govde.anchorMin = govde.anchorMax = new Vector2(0.5f, 0.5f);
+        govde.anchoredPosition = new Vector2(0f, 24f);
+        govde.sizeDelta = new Vector2(50f, 40f);
+        var gi = govde.gameObject.AddComponent<Image>();
+        if (dolu != null) { gi.sprite = dolu; gi.type = Image.Type.Sliced; gi.pixelsPerUnitMultiplier = 2.5f; }
+        gi.color = Amber; gi.raycastTarget = false;
+        var delik = new GameObject("Delik", typeof(RectTransform)).GetComponent<RectTransform>();
+        delik.SetParent(govde, false);
+        delik.anchorMin = delik.anchorMax = new Vector2(0.5f, 0.5f);
+        delik.anchoredPosition = new Vector2(0f, -2f);
+        delik.sizeDelta = new Vector2(8f, 14f);
+        var di = delik.gameObject.AddComponent<Image>();
+        di.color = new Color(0.1f, 0.07f, 0.02f); di.raycastTarget = false;
+
+        var baslik = MenuYazisi(kilit, "Baslik", "KİLİTLİ", font, 28f, Color.white, new Vector2(0f, -22f), new Vector2(400f, 36f), TextAlignmentOptions.Center);
+        baslik.fontStyle = FontStyles.Bold;
+        baslik.characterSpacing = 12f;
+        var sart = MenuYazisi(kilit, "Sart", "Karantina Sokağı'nı temizle", font, 16f, new Color32(0xEA, 0xF0, 0xF5, 0xC8), new Vector2(0f, -54f), new Vector2(460f, 24f), TextAlignmentOptions.Center);
+        sart.characterSpacing = 3f;
+    }
+
+    // kilitli karta tıklanınca: hata sesi, kilit sarsılır
+    void KilitUyari()
+    {
+        if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
+        kilitSarsinti = Time.unscaledTime;
+    }
+
+    static void KartAciklamasi(Transform kart, string metin)
+    {
+        Transform t = kart != null ? kart.Find("Aciklama") : null;
+        if (t != null && t.TryGetComponent(out TextMeshProUGUI yazi)) yazi.text = metin;
+    }
+
     static string RozetMetni(string sahne)
     {
         if (Rekorlar.Zafer(sahne) > 0)
@@ -259,6 +396,12 @@ public class AnaMenu : MonoBehaviour
             float t = 0.5f - 0.5f * Mathf.Cos(Time.unscaledTime / Mathf.Max(1f, yakinlasmaSuresi) * 2f * Mathf.PI);
             arkaPlan.localScale = Vector3.one * (1f + yakinlasma * t);
             arkaPlan.anchoredPosition = new Vector2(Mathf.Sin(Time.unscaledTime * 0.05f) * 18f, 0f);
+        }
+        if (kilitSarsinti >= 0f && kilit != null)
+        {
+            float s = Time.unscaledTime - kilitSarsinti;
+            if (s < 0.45f) kilit.anchoredPosition = new Vector2(Mathf.Sin(s * 55f) * 9f * (1f - s / 0.45f), 0f);
+            else { kilit.anchoredPosition = Vector2.zero; kilitSarsinti = -1f; }
         }
         if (Input.GetKeyDown(KeyCode.Escape) && !yukleniyor && anaPanel != null && !anaPanel.activeSelf)
         {
@@ -280,6 +423,9 @@ public class AnaMenu : MonoBehaviour
     public void HaritaSec(string sahne)
     {
         if (yukleniyor) return;
+        // bölüm 2 kilitli
+        if (sahne == "SampleScene" && !SehirAcik) { KilitUyari(); return; }
+        if (sahne == "SampleScene") PlayerPrefs.SetInt("SehirKartiGoruldu", 1);
         if (!Application.CanStreamedLevelBeLoaded(sahne))
         {
             Debug.LogWarning("Sahne '" + sahne + "' Build Settings'te yok (Oyun > Menu ve Savunma > Hepsini kur).");

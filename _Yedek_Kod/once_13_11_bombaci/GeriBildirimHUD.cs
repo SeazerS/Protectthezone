@@ -1,0 +1,1069 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// hitmarker, hasar flaşı, ortadaki duyuru yazısı; sahnede elle kurmaya gerek yok
+public class GeriBildirimHUD : MonoBehaviour
+{
+    public Color normalIsabetRengi = Color.white;
+    public Color kafaIsabetRengi = new Color(1f, 0.69f, 0.13f);
+    public Color oldurmeRengi = new Color(1f, 0.35f, 0.30f);
+    public Color hasarFlasRengi = new Color(0.9f, 0.1f, 0.08f, 0.6f);
+
+    static readonly Color Metin = new Color(0.918f, 0.941f, 0.961f);
+
+    [Tooltip("Vurus sesleri (tik / kafa / oldurme) acik mi ve ses seviyeleri.")]
+    public bool vurusSesleri = true;
+    [Range(0f, 1f)] public float tikSesi = 0.3f;
+    [Range(0f, 1f)] public float kafaSesi = 0.45f;
+    [Range(0f, 1f)] public float oldurmeSesi = 0.5f;
+
+    Image hasarFlasi;
+    // yankı doğunca / rezonansa girince kenarlardan mavi nabız
+    Image yankiFlasi;
+    float yankiFlasAlfa;
+    TextMeshProUGUI duyuru;
+
+    public Color bagisikRengi = new Color(0.6f, 0.6f, 0.6f);
+
+    // vuruş işareti: ortada dört çapraz çizgi, kafada ortada elmas
+    RectTransform isaret;
+    Image[] isaretCizgileri;
+    Image kafaNoktasi;
+    float isaretZamani = -10f, isaretAgirligi, isaretSuresi;
+    Color isaretRengi;
+    bool isaretOldurme, isaretKafa, isaretGorunur;
+    int isaretKaresi = -1, isaretOnceligi, sesKaresi = -1, sesOnceligi;
+    // art arda kafa vuruşu: çın sesi her seferinde biraz tizleşiyor
+    int kafaSerisi;
+    float sonKafa = -10f, sonTik = -10f;
+    // öldürme tok'u ağır silahta atış gümlemesinin altında kalmasın diye biraz gecikiyor
+    AudioClip bekleyenKlip;
+    float bekleyenZaman = -1f, bekleyenSes, bekleyenPerde = 1f;
+
+    // öldürünce zombinin yanında "33 m  KAFADAN" (bütün silahlar, bomba ve varil de): çarparak iner, altından çizgi çıkar, yükselip söner
+    class Etiket { public RectTransform kok, cizgi; public TextMeshProUGUI yazi; public Image cizgiResim; public Vector3 dunya; public Color renk; public float bas = -10f, genislik; public bool acik; }
+    // kafadan: vuruş yerinde açılan halka
+    class Halka { public RectTransform rt; public Image resim; public Vector3 dunya; public float bas = -10f; public bool acik; }
+    const int EtiketSayisi = 8, HalkaSayisi = 4;
+    const float EtiketOmru = 1.4f, HalkaOmru = 0.45f;
+    readonly Etiket[] etiketler = new Etiket[EtiketSayisi];
+    readonly Halka[] halkalar = new Halka[HalkaSayisi];
+    RectTransform etiketKatmani;
+    Canvas kokCanvas;
+    int oldurmeKaresi = -1, karedeOlen;
+
+    // seri: 3.5 sn içinde bir sonraki öldürme seriyi sürdürür
+    const float SeriPenceresi = 3.5f;
+    static readonly (int adet, string ad)[] SeriAdlari = { (2, "ÇİFTE"), (3, "ÜÇLÜ"), (5, "KATLİAM"), (8, "DURDURULAMAZ"), (12, "TEK KİŞİLİK ORDU") };
+    RectTransform seriKok, seriDolgu;
+    TextMeshProUGUI seriSayi, seriAd;
+    CanvasGroup seriGrup;
+    int seri;
+    float seriBitis = -1f, seriVurus = -10f, seriSonme = -1f;
+    // yeni basamakta ortada büyük vurgu: harfler çarparak iner, iki yandan şerit kayar, altında ×N
+    RectTransform vurguKok, vurguSol, vurguSag;
+    HarfSlam vurguSlam;
+    TextMeshProUGUI vurguSayi;
+    CanvasGroup vurguGrup;
+    float vurguBas = -10f, vurguGenislik;
+    // seri vurgusu kısa, yankı rezonans yazısı biraz daha uzun kalıyor
+    float vurguOmru = 1.25f;
+
+    static GeriBildirimHUD etkin;
+
+    GameObject bossKok;
+    RectTransform bossDolgu;
+    TextMeshProUGUI bossYazi;
+
+    float hasarAlfa;
+    float duyuruBitis;
+
+    public static GeriBildirimHUD Olustur(TextMeshProUGUI ornekYazi)
+    {
+        Canvas canvas = ornekYazi != null ? ornekYazi.canvas : Object.FindObjectOfType<Canvas>();
+        if (canvas == null) return null;
+        canvas = canvas.rootCanvas;
+
+        RectTransform kok = YeniObje("GeriBildirimHUD", canvas.transform);
+        TamEkran(kok);
+        kok.SetAsFirstSibling();
+
+        RectTransform ustKatman = YeniObje("GeriBildirimDuyuru", canvas.transform);
+        TamEkran(ustKatman);
+        ustKatman.SetAsLastSibling();
+
+        GeriBildirimHUD hud = kok.gameObject.AddComponent<GeriBildirimHUD>();
+        hud.kokCanvas = canvas;
+        hud.Kur(kok, ustKatman, ornekYazi != null ? ornekYazi.font : TMP_Settings.defaultFontAsset);
+        etkin = hud;
+        return hud;
+    }
+
+    void Kur(RectTransform kok, RectTransform ustKatman, TMP_FontAsset font)
+    {
+        RectTransform flas = YeniObje("HasarFlasi", kok);
+        TamEkran(flas);
+        hasarFlasi = flas.gameObject.AddComponent<Image>();
+        hasarFlasi.sprite = VinyetSprite();
+        hasarFlasi.raycastTarget = false;
+        hasarFlasi.color = Color.clear;
+        RectTransform yf = YeniObje("YankiFlasi", kok);
+        TamEkran(yf);
+        yankiFlasi = yf.gameObject.AddComponent<Image>();
+        yankiFlasi.sprite = VinyetSprite();
+        yankiFlasi.raycastTarget = false;
+        yankiFlasi.color = Color.clear;
+
+        SavunmaIsaretleri.Kur(kok, font);
+        // mermi, kit ve bomba kutularının işaretleri (iki haritada da)
+        KutuIsaretleri.Kur(kok, font);
+        // vurulan zombinin üstünde hasar sayısı ve can çubuğu
+        HasarSayilari.Kur(kok, font, kokCanvas);
+
+        RectTransform zrt = YeniObje("DuyuruZemin", ustKatman);
+        zrt.anchorMin = zrt.anchorMax = new Vector2(0.5f, 1f);
+        zrt.pivot = new Vector2(0.5f, 1f);
+        zrt.anchoredPosition = new Vector2(0f, -112f);
+        zrt.sizeDelta = new Vector2(1500f, 196f);
+        duyuruZemin = zrt.gameObject.AddComponent<Image>();
+        duyuruZemin.sprite = SeritSprite();
+        duyuruZemin.raycastTarget = false;
+        duyuruZemin.color = Color.clear;
+
+        duyuru = YeniYazi("Duyuru", ustKatman, font, 72f, Vector2.zero, new Vector2(1400f, 160f));
+        RectTransform drt = duyuru.rectTransform;
+        drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 1f);
+        drt.pivot = new Vector2(0.5f, 1f);
+        drt.anchoredPosition = new Vector2(0f, -130f);
+        duyuru.characterSpacing = 12f;
+        duyuru.enableWordWrapping = false;
+        duyuru.enableAutoSizing = true;
+        duyuru.fontSizeMin = 40f;
+        duyuru.fontSizeMax = 72f;
+        duyuru.outlineWidth = 0.18f;
+        duyuru.outlineColor = new Color32(0, 0, 0, 190);
+        duyuru.color = Color.clear;
+        // yeni duyuru kartı (malzemesi yoksa eski tek yazı kalır)
+        kart = DuyuruKarti.Olustur(ustKatman, font, SeritSprite());
+
+        BossBariKur(ustKatman, font);
+        EtiketleriKur(ustKatman, font);
+        SeriKur(ustKatman, font);
+        VurguKur(ustKatman, font);
+        IpucuKur(ustKatman, font);
+        // en üstte: nişangahın ve dürbünün altında kalmasın
+        IsaretKur(ustKatman);
+    }
+
+    void EtiketleriKur(RectTransform ust, TMP_FontAsset font)
+    {
+        etiketKatmani = YeniObje("OldurmeEtiketleri", ust);
+        TamEkran(etiketKatmani);
+        for (int i = 0; i < HalkaSayisi; i++)
+        {
+            RectTransform rt = YeniObje("Halka" + i, etiketKatmani);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(64f, 64f);
+            Image im = rt.gameObject.AddComponent<Image>();
+            im.sprite = HalkaSprite();
+            im.raycastTarget = false;
+            rt.gameObject.SetActive(false);
+            halkalar[i] = new Halka { rt = rt, resim = im };
+        }
+        for (int i = 0; i < EtiketSayisi; i++)
+        {
+            RectTransform kok = YeniObje("Etiket" + i, etiketKatmani);
+            kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 0.5f);
+            kok.pivot = new Vector2(0f, 0.5f);
+            kok.sizeDelta = new Vector2(460f, 44f);
+            TextMeshProUGUI y = YeniYazi("Yazi", kok, font, 30f, Vector2.zero, new Vector2(460f, 44f));
+            y.rectTransform.anchorMin = y.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            y.rectTransform.pivot = new Vector2(0f, 0.5f);
+            y.alignment = TextAlignmentOptions.MidlineLeft;
+            y.enableWordWrapping = false;
+            y.characterSpacing = 5f;
+            y.outlineWidth = 0.25f;
+            y.outlineColor = new Color32(0, 0, 0, 220);
+            RectTransform cz = YeniObje("Cizgi", kok);
+            cz.anchorMin = cz.anchorMax = new Vector2(0f, 0.5f);
+            cz.pivot = new Vector2(0f, 0.5f);
+            cz.anchoredPosition = new Vector2(2f, -17f);
+            cz.sizeDelta = new Vector2(0f, 3f);
+            Image czr = cz.gameObject.AddComponent<Image>();
+            czr.raycastTarget = false;
+            kok.gameObject.SetActive(false);
+            etiketler[i] = new Etiket { kok = kok, yazi = y, cizgi = cz, cizgiResim = czr };
+        }
+    }
+
+    static Sprite halka;
+    // kafadan öldürmede vuruş yerinde açılan yumuşak kenarlı halka
+    static Sprite HalkaSprite()
+    {
+        if (halka != null) return halka;
+        const int n = 64;
+        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(1f - Mathf.Abs(r - 0.8f) / 0.1f);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+        tex.Apply();
+        halka = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        halka.name = "KafaHalkasi";
+        return halka;
+    }
+
+    // seri yeni basamağa çıkınca ortada büyük vurgu
+    void VurguKur(RectTransform ust, TMP_FontAsset font)
+    {
+        vurguKok = YeniObje("SeriVurgusu", ust);
+        vurguKok.anchorMin = vurguKok.anchorMax = new Vector2(0.5f, 0.5f);
+        vurguKok.anchoredPosition = new Vector2(0f, -178f);
+        vurguKok.sizeDelta = new Vector2(1200f, 120f);
+        vurguGrup = vurguKok.gameObject.AddComponent<CanvasGroup>();
+        vurguGrup.alpha = 0f;
+        vurguGrup.blocksRaycasts = false;
+        vurguGrup.interactable = false;
+
+        TextMeshProUGUI ad = YeniYazi("Ad", vurguKok, font, 60f, new Vector2(0f, 12f), new Vector2(1200f, 76f));
+        ad.fontStyle = FontStyles.Bold;
+        ad.characterSpacing = 16f;
+        ad.enableWordWrapping = false;
+        ad.outlineWidth = 0.22f;
+        ad.outlineColor = new Color32(0, 0, 0, 230);
+        vurguSlam = ad.gameObject.AddComponent<HarfSlam>();
+        vurguSlam.ust = new Color32(255, 228, 150, 255);
+        vurguSlam.alt = new Color32(255, 150, 40, 255);
+        vurguSlam.gecikme = 0.022f;
+        vurguSlam.inis = 0.15f;
+
+        vurguSayi = YeniYazi("Sayi", vurguKok, font, 28f, new Vector2(0f, -36f), new Vector2(1100f, 36f));
+        vurguSayi.enableWordWrapping = false;
+        vurguSayi.characterSpacing = 8f;
+        vurguSayi.color = Metin;
+        vurguSayi.outlineWidth = 0.2f;
+        vurguSayi.outlineColor = new Color32(0, 0, 0, 220);
+
+        vurguSol = VurguSeridi("Sol", MenuBasligi.Serit(true));
+        vurguSag = VurguSeridi("Sag", MenuBasligi.Serit(false));
+    }
+
+    RectTransform VurguSeridi(string ad, Sprite s)
+    {
+        RectTransform rt = YeniObje("Serit" + ad, vurguKok);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(120f, 10f);
+        rt.anchoredPosition = new Vector2(0f, 12f);
+        Image im = rt.gameObject.AddComponent<Image>();
+        im.sprite = s;
+        im.color = kafaIsabetRengi;
+        im.raycastTarget = false;
+        return rt;
+    }
+
+    // nişangahın sağ altında (öldürme yazısı hedefin sağ üstüne çıkıyor): küçük ad, büyük ×N, altında akan süre çizgisi
+    void SeriKur(RectTransform ust, TMP_FontAsset font)
+    {
+        seriKok = YeniObje("Seri", ust);
+        seriKok.anchorMin = seriKok.anchorMax = new Vector2(0.5f, 0.5f);
+        seriKok.pivot = new Vector2(0f, 0.5f);
+        seriKok.anchoredPosition = new Vector2(150f, -96f);
+        seriKok.sizeDelta = new Vector2(260f, 80f);
+        seriGrup = seriKok.gameObject.AddComponent<CanvasGroup>();
+        seriGrup.alpha = 0f;
+        seriGrup.blocksRaycasts = false;
+        seriGrup.interactable = false;
+
+        seriAd = YeniYazi("Ad", seriKok, font, 16f, Vector2.zero, new Vector2(260f, 22f));
+        Sola(seriAd.rectTransform, new Vector2(0f, 24f));
+        seriAd.alignment = TextAlignmentOptions.MidlineLeft;
+        seriAd.characterSpacing = 8f;
+        seriAd.color = Metin;
+        seriAd.outlineWidth = 0.2f;
+        seriAd.outlineColor = new Color32(0, 0, 0, 200);
+
+        seriSayi = YeniYazi("Sayi", seriKok, font, 50f, Vector2.zero, new Vector2(260f, 52f));
+        Sola(seriSayi.rectTransform, new Vector2(-2f, -6f));
+        seriSayi.alignment = TextAlignmentOptions.MidlineLeft;
+        seriSayi.fontStyle = FontStyles.Bold;
+        seriSayi.color = kafaIsabetRengi;
+        seriSayi.outlineWidth = 0.22f;
+        seriSayi.outlineColor = new Color32(0, 0, 0, 210);
+
+        RectTransform zemin = YeniObje("Sure", seriKok);
+        Sola(zemin, new Vector2(0f, -34f));
+        zemin.sizeDelta = new Vector2(96f, 3f);
+        Image zr = zemin.gameObject.AddComponent<Image>();
+        zr.color = new Color(1f, 1f, 1f, 0.18f);
+        zr.raycastTarget = false;
+        seriDolgu = YeniObje("Dolgu", zemin);
+        seriDolgu.anchorMin = Vector2.zero;
+        seriDolgu.anchorMax = Vector2.one;
+        seriDolgu.pivot = new Vector2(0f, 0.5f);
+        seriDolgu.offsetMin = seriDolgu.offsetMax = Vector2.zero;
+        Image dr = seriDolgu.gameObject.AddComponent<Image>();
+        dr.color = kafaIsabetRengi;
+        dr.raycastTarget = false;
+    }
+
+    static void Sola(RectTransform rt, Vector2 konum)
+    {
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.anchoredPosition = konum;
+    }
+
+    void IsaretKur(RectTransform ust)
+    {
+        isaret = YeniObje("IsabetIsareti", ust);
+        isaret.anchorMin = isaret.anchorMax = new Vector2(0.5f, 0.5f);
+        isaret.sizeDelta = Vector2.zero;
+        isaretCizgileri = new Image[4];
+        for (int i = 0; i < 4; i++)
+        {
+            RectTransform c = YeniObje("Cizgi" + i, isaret);
+            c.anchorMin = c.anchorMax = new Vector2(0.5f, 0.5f);
+            c.pivot = new Vector2(0.5f, 0f);
+            c.localRotation = Quaternion.Euler(0f, 0f, 45f + 90f * i);
+            Image img = c.gameObject.AddComponent<Image>();
+            img.raycastTarget = false;
+            img.color = Color.clear;
+            Outline kenar = c.gameObject.AddComponent<Outline>();
+            kenar.effectColor = new Color(0f, 0f, 0f, 0.55f);
+            kenar.effectDistance = new Vector2(1f, -1f);
+            isaretCizgileri[i] = img;
+        }
+        RectTransform nokta = YeniObje("KafaNoktasi", isaret);
+        nokta.anchorMin = nokta.anchorMax = new Vector2(0.5f, 0.5f);
+        nokta.sizeDelta = new Vector2(5f, 5f);
+        nokta.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        kafaNoktasi = nokta.gameObject.AddComponent<Image>();
+        kafaNoktasi.raycastTarget = false;
+        kafaNoktasi.color = Color.clear;
+    }
+
+    // boss can barı en üstte
+    void BossBariKur(RectTransform ust, TMP_FontAsset font)
+    {
+        RectTransform kok = YeniObje("BossBari", ust);
+        kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 1f);
+        kok.pivot = new Vector2(0.5f, 1f);
+        kok.anchoredPosition = new Vector2(0f, -28f);
+        kok.sizeDelta = new Vector2(640f, 64f);
+        bossKok = kok.gameObject;
+
+        bossYazi = YeniYazi("BossAdi", kok, font, 26f, Vector2.zero, new Vector2(640f, 34f));
+        RectTransform yrt = bossYazi.rectTransform;
+        yrt.anchorMin = yrt.anchorMax = new Vector2(0.5f, 1f);
+        yrt.pivot = new Vector2(0.5f, 1f);
+        yrt.anchoredPosition = Vector2.zero;
+        bossYazi.characterSpacing = 8f;
+        bossYazi.color = Metin;
+
+        RectTransform cerceve = YeniObje("Cerceve", kok);
+        cerceve.anchorMin = new Vector2(0f, 0f);
+        cerceve.anchorMax = new Vector2(1f, 0f);
+        cerceve.pivot = new Vector2(0.5f, 0f);
+        cerceve.sizeDelta = new Vector2(0f, 20f);
+        cerceve.anchoredPosition = new Vector2(0f, 4f);
+        Image cerceveResim = cerceve.gameObject.AddComponent<Image>();
+        cerceveResim.color = new Color(1f, 1f, 1f, 0.22f);
+        cerceveResim.raycastTarget = false;
+
+        RectTransform zemin = YeniObje("Zemin", cerceve);
+        zemin.anchorMin = Vector2.zero;
+        zemin.anchorMax = Vector2.one;
+        zemin.offsetMin = new Vector2(1f, 1f);
+        zemin.offsetMax = new Vector2(-1f, -1f);
+        Image zeminResim = zemin.gameObject.AddComponent<Image>();
+        zeminResim.color = new Color(0.04f, 0.06f, 0.08f, 0.9f);
+        zeminResim.raycastTarget = false;
+
+        bossDolgu = YeniObje("Dolgu", zemin);
+        bossDolgu.anchorMin = new Vector2(0f, 0f);
+        bossDolgu.anchorMax = new Vector2(1f, 1f);
+        bossDolgu.pivot = new Vector2(0f, 0.5f);
+        bossDolgu.offsetMin = new Vector2(3f, 3f);
+        bossDolgu.offsetMax = new Vector2(-3f, -3f);
+        Image dolguResim = bossDolgu.gameObject.AddComponent<Image>();
+        dolguResim.color = new Color(1f, 0.35f, 0.30f);
+        dolguResim.raycastTarget = false;
+
+        // boss yarıda ve çeyrekte sürüsünü çağırıyor: çubukta iki çentik
+        foreach (float x in new[] { 0.5f, 0.25f })
+        {
+            RectTransform centik = YeniObje("Centik", zemin);
+            centik.anchorMin = new Vector2(x, 0f);
+            centik.anchorMax = new Vector2(x, 1f);
+            centik.sizeDelta = new Vector2(2f, 6f);
+            Image cr = centik.gameObject.AddComponent<Image>();
+            cr.color = new Color(0.04f, 0.06f, 0.08f, 0.85f);
+            cr.raycastTarget = false;
+        }
+
+        bossKok.SetActive(false);
+    }
+
+    static Sprite serit;
+    static Sprite SeritSprite()
+    {
+        if (serit != null) return serit;
+        const int g = 128, y = 32;
+        Texture2D tex = new Texture2D(g, y, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        for (int j = 0; j < y; j++)
+        {
+            for (int i = 0; i < g; i++)
+            {
+                float ux = Mathf.Abs((i + 0.5f) / g * 2f - 1f);
+                float uy = Mathf.Abs((j + 0.5f) / y * 2f - 1f);
+                float a = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.55f, 1f, ux)) * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.45f, 1f, uy));
+                tex.SetPixel(i, j, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+        serit = Sprite.Create(tex, new Rect(0, 0, g, y), new Vector2(0.5f, 0.5f), 100f);
+        serit.name = "DuyuruSeridi";
+        return serit;
+    }
+
+    static Sprite vinyet;
+    static Sprite VinyetSprite()
+    {
+        if (vinyet != null) return vinyet;
+        const int n = 128;
+        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f;
+                float dy = (y + 0.5f) / n * 2f - 1f;
+                float uzaklik = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.25f, uzaklik));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+        vinyet = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        vinyet.name = "HasarVinyeti";
+        return vinyet;
+    }
+
+    public void BossBariGoster(string ad)
+    {
+        if (bossKok == null) return;
+        bossYazi.text = ad;
+        BossCanGuncelle(1f);
+        bossBariAcik = true;
+        bossKok.SetActive(!GameManager.isGamePaused);
+    }
+
+    bool bossBariAcik;
+
+    public void BossCanGuncelle(float oran)
+    {
+        if (bossDolgu == null) return;
+        Vector2 ust = bossDolgu.anchorMax;
+        ust.x = Mathf.Clamp01(oran);
+        bossDolgu.anchorMax = ust;
+    }
+
+    public void BossBariGizle()
+    {
+        bossBariAcik = false;
+        if (bossKok != null) bossKok.SetActive(false);
+    }
+
+    void OnEnable()
+    {
+        SilahTemel.Vuruldu += Isabet;
+    }
+
+    void OnDisable()
+    {
+        SilahTemel.Vuruldu -= Isabet;
+    }
+
+    void OnDestroy()
+    {
+        if (etkin == this) etkin = null;
+    }
+
+    // saçmada aynı karede birkaç isabet: en güçlüsü (öldürme > kafa > gövde) kalıyor
+    void Isabet(SilahTemel silah, Dusman dusman, bool kafa, bool oldu, bool bagisik, float mesafe, float hasar)
+    {
+        // dokunulmaza kafadan girse de hasar yok: gri kalsın, çın çalmasın
+        if (bagisik) kafa = false;
+        float agirlik = silah != null && silah.Vurus != null ? silah.Vurus.isaretAgirligi : 0.3f;
+        int oncelik = oldu ? 3 : kafa ? 2 : bagisik ? 0 : 1;
+        bool ayniKare = isaretKaresi == Time.frameCount;
+        if (!ayniKare || oncelik >= isaretOnceligi)
+        {
+            isaretRengi = oldu ? oldurmeRengi : kafa ? kafaIsabetRengi : bagisik ? bagisikRengi : normalIsabetRengi;
+            isaretOldurme = oldu;
+            isaretKafa = kafa;
+            isaretOnceligi = oncelik;
+            if (!ayniKare) isaret.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-6f, 6f));
+        }
+        isaretAgirligi = ayniKare ? Mathf.Max(isaretAgirligi, agirlik) : agirlik;
+        isaretSuresi = 0.22f + 0.2f * isaretAgirligi + (isaretOldurme ? 0.15f : 0f);
+        isaretZamani = Time.unscaledTime;
+        isaretKaresi = Time.frameCount;
+        VurusSesi(oncelik, kafa, agirlik);
+        if (oldu && dusman != null) SilahlaOldurme(dusman, kafa, mesafe, silah is Balta);
+    }
+
+    void VurusSesi(int oncelik, bool kafa, float agirlik)
+    {
+        if (!vurusSesleri) return;
+        if (sesKaresi == Time.frameCount && oncelik <= sesOnceligi) return;
+        SesKutuphanesi k = SesKutuphanesi.Al();
+        if (k == null) return;
+        bool hafif = agirlik < 0.4f;
+        // keleşte her mermide tık ve çın olmasın: kısık ve seyrek
+        if (hafif && oncelik == 1 && Time.unscaledTime - sonTik < 0.18f) return;
+        if (hafif && oncelik == 2 && Time.unscaledTime - sonKafa < 0.25f) return;
+        sesKaresi = Time.frameCount;
+        sesOnceligi = oncelik;
+        if (kafa)
+        {
+            kafaSerisi = Time.unscaledTime - sonKafa < 1.5f ? kafaSerisi + 1 : 0;
+            sonKafa = Time.unscaledTime;
+        }
+        else if (oncelik >= 1) kafaSerisi = 0;
+
+        if (oncelik == 0)
+        {
+            // dokunulmaz (çığlık atan): boğuk tok
+            AudioSource b = SesCalar.Cal2B(k.vurusTik, tikSesi * 0.8f);
+            if (b != null) b.pitch = 0.55f;
+            return;
+        }
+        float tikSes = tikSesi * (hafif ? 0.55f : 1f);
+        AudioSource tik = SesCalar.Cal2B(k.vurusTik, oncelik == 3 ? tikSes * 0.8f : tikSes);
+        if (tik != null) tik.pitch = Random.Range(0.97f, 1.03f);
+        sonTik = Time.unscaledTime;
+        if (kafa)
+        {
+            AudioSource cin = SesCalar.Cal2B(k.vurusKafa, kafaSesi * (hafif ? 0.6f : 1f));
+            if (cin != null) cin.pitch = Mathf.Min(1.26f, 1f + 0.06f * kafaSerisi);
+        }
+        if (oncelik == 3)
+        {
+            bekleyenKlip = k.vurusOldurme;
+            bekleyenSes = oldurmeSesi;
+            bekleyenPerde = Random.Range(0.97f, 1.03f);
+            bekleyenZaman = Time.unscaledTime + (hafif ? 0f : 0.06f);
+        }
+    }
+
+    // tek mermiyle iki zombi (delip geçen sniper, saçma) aynı karede: ikincisi ÇİFTE yazar
+    void SilahlaOldurme(Dusman d, bool kafa, float mesafe, bool balta = false)
+    {
+        karedeOlen = oldurmeKaresi == Time.frameCount ? karedeOlen + 1 : 1;
+        oldurmeKaresi = Time.frameCount;
+        // baltada metre yazmanın anlamı yok
+        string metin = balta ? "<size=120%><b>BALTA</b></size>" : "<size=135%><b>" + Mathf.RoundToInt(mesafe) + "</b></size><size=70%> m</size>";
+        if (kafa) metin += "   <b>KAFADAN</b>";
+        if (karedeOlen == 2) metin += "   ÇİFTE";
+        else if (karedeOlen == 3) metin += "   ÜÇLÜ";
+        else if (karedeOlen > 3) metin += "   ×" + karedeOlen;
+        if (mesafe >= 60f) metin = "<size=70%>UZAK ATIŞ</size>   " + metin;
+        Color renk = karedeOlen >= 2 ? oldurmeRengi : kafa ? kafaIsabetRengi : Metin;
+        Vector3 tepe = d.KafaUstu;
+        EtiketGoster(tepe, metin, renk);
+        if (kafa) HalkaGoster(tepe - Vector3.up * 0.3f);
+        SeriArttir(1);
+    }
+
+    // bomba / varil: patlamanın yerinde tek yazı, seriye hepsi sayılır
+    public static void PatlamaOldurmesi(Vector3 nokta, int olen, string ad)
+    {
+        if (etkin == null || olen <= 0) return;
+        // ateş topunun üstünde okunsun
+        etkin.EtiketGoster(nokta + Vector3.up * 2.4f, "<b>" + ad + "</b>" + (olen >= 2 ? "  <size=135%><b>×" + olen + "</b></size>" : ""), etkin.kafaIsabetRengi);
+        etkin.SeriArttir(olen);
+    }
+
+    void EtiketGoster(Vector3 dunya, string metin, Color renk)
+    {
+        // boşta olan yoksa en eskisi
+        Etiket e = etiketler[0];
+        foreach (Etiket x in etiketler)
+        {
+            if (!x.acik) { e = x; break; }
+            if (x.bas < e.bas) e = x;
+        }
+        e.acik = true;
+        e.bas = Time.unscaledTime;
+        e.dunya = dunya;
+        e.renk = renk;
+        e.yazi.text = metin;
+        e.yazi.color = renk;
+        e.kok.gameObject.SetActive(true);
+        e.yazi.ForceMeshUpdate();
+        e.genislik = Mathf.Max(40f, e.yazi.preferredWidth);
+        e.cizgiResim.color = renk;
+        EtiketYerlestir(e, 0f);
+    }
+
+    void HalkaGoster(Vector3 dunya)
+    {
+        Halka h = halkalar[0];
+        foreach (Halka x in halkalar)
+        {
+            if (!x.acik) { h = x; break; }
+            if (x.bas < h.bas) h = x;
+        }
+        h.acik = true;
+        h.bas = Time.unscaledTime;
+        h.dunya = dunya;
+        h.rt.gameObject.SetActive(true);
+    }
+
+    // dünyadaki noktanın tuvaldeki yeri; kameranın arkasındaysa false
+    bool Ekranda(Vector3 dunya, out Vector2 yerel)
+    {
+        yerel = Vector2.zero;
+        Camera kam = GameManager.Instance != null && GameManager.Instance.benimCam != null ? GameManager.Instance.benimCam : Camera.main;
+        if (kam == null) return false;
+        Vector3 ekran = kam.WorldToScreenPoint(dunya);
+        if (ekran.z <= 0.1f) return false;
+        Camera uiKam = kokCanvas != null && kokCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? kokCanvas.worldCamera : null;
+        return RectTransformUtility.ScreenPointToLocalPointInRectangle(etiketKatmani, ekran, uiKam, out yerel);
+    }
+
+    // zombinin sağ üstüne çarparak iner (beyaz parlar, rengine döner), altından çizgi uzar, yavaşça yükselip söner
+    void EtiketYerlestir(Etiket e, float gecen)
+    {
+        bool gorunur = Ekranda(e.dunya, out Vector2 yerel) && !GameManager.isGamePaused;
+        e.yazi.enabled = gorunur;
+        e.cizgiResim.enabled = gorunur;
+        if (!gorunur) return;
+        float yukselme = 44f * (1f - Mathf.Pow(1f - Mathf.Clamp01(gecen / EtiketOmru), 2f));
+        e.kok.anchoredPosition = yerel + new Vector2(26f, 20f + yukselme);
+        float u = Mathf.Clamp01(gecen / 0.16f);
+        float pop = 1f + 1.3f * Mathf.Pow(1f - u, 2.2f) - 0.1f * Mathf.Sin(u * Mathf.PI);
+        e.kok.localScale = new Vector3(pop, pop, 1f);
+        float alfa = Mathf.Clamp01((EtiketOmru - gecen) / 0.35f);
+        Color c = Color.Lerp(Color.white, e.renk, Mathf.Clamp01((gecen - 0.06f) / 0.16f));
+        c.a = alfa;
+        e.yazi.color = c;
+        float cizgi = Mathf.Clamp01((gecen - 0.05f) / 0.22f);
+        cizgi = 1f - (1f - cizgi) * (1f - cizgi);
+        e.cizgi.sizeDelta = new Vector2(e.genislik * cizgi, 3f);
+        Color cc = e.renk;
+        cc.a = alfa * 0.9f;
+        e.cizgiResim.color = cc;
+    }
+
+    void EtiketleriGuncelle()
+    {
+        foreach (Etiket e in etiketler)
+        {
+            if (e == null || !e.acik) continue;
+            float gecen = Time.unscaledTime - e.bas;
+            if (gecen >= EtiketOmru)
+            {
+                e.acik = false;
+                e.kok.gameObject.SetActive(false);
+                continue;
+            }
+            EtiketYerlestir(e, gecen);
+        }
+        foreach (Halka h in halkalar)
+        {
+            if (h == null || !h.acik) continue;
+            float gecen = Time.unscaledTime - h.bas;
+            if (gecen >= HalkaOmru) { h.acik = false; h.rt.gameObject.SetActive(false); continue; }
+            Vector2 yerel = Vector2.zero;
+            bool gorunur = !GameManager.isGamePaused && Ekranda(h.dunya, out yerel);
+            h.resim.enabled = gorunur;
+            if (!gorunur) continue;
+            float u = gecen / HalkaOmru;
+            h.rt.anchoredPosition = yerel;
+            float boy = Mathf.Lerp(18f, 96f, 1f - (1f - u) * (1f - u));
+            h.rt.sizeDelta = new Vector2(boy, boy);
+            Color c = kafaIsabetRengi;
+            c.a = (1f - u) * 0.9f;
+            h.resim.color = c;
+        }
+    }
+
+    // alt ortada kısa ipucu (tuş + açıklama): her biri ilk birkaç oyunda, oturumda bir kez
+    RectTransform ipucuKok;
+    CanvasGroup ipucuGrup;
+    TextMeshProUGUI ipucuYazi;
+    float ipucuBas = -10f, ipucuSure;
+    static readonly System.Collections.Generic.HashSet<string> gosterilenIpuclari = new System.Collections.Generic.HashSet<string>();
+
+    void IpucuKur(RectTransform ust, TMP_FontAsset font)
+    {
+        ipucuKok = YeniObje("Ipucu", ust);
+        ipucuKok.anchorMin = ipucuKok.anchorMax = new Vector2(0.5f, 0f);
+        ipucuKok.pivot = new Vector2(0.5f, 0f);
+        ipucuKok.anchoredPosition = new Vector2(0f, 128f);
+        ipucuKok.sizeDelta = new Vector2(1100f, 46f);
+        ipucuGrup = ipucuKok.gameObject.AddComponent<CanvasGroup>();
+        ipucuGrup.alpha = 0f;
+        ipucuGrup.blocksRaycasts = false;
+        ipucuGrup.interactable = false;
+        Image z = ipucuKok.gameObject.AddComponent<Image>();
+        z.sprite = SeritSprite();
+        z.color = new Color(0f, 0f, 0f, 0.62f);
+        z.raycastTarget = false;
+        ipucuYazi = YeniYazi("Yazi", ipucuKok, font, 21f, Vector2.zero, new Vector2(1100f, 46f));
+        ipucuYazi.enableWordWrapping = false;
+        ipucuYazi.characterSpacing = 3f;
+        ipucuYazi.color = Metin;
+        ipucuYazi.outlineWidth = 0.18f;
+        ipucuYazi.outlineColor = new Color32(0, 0, 0, 200);
+    }
+
+    // anahtar: PlayerPrefs sayacı ("Ipucu_" + anahtar), azami: kaç oyunda gösterilsin
+    public static void IpucuGoster(string anahtar, string tus, string metin, int azami, float sure = 5f)
+    {
+        if (etkin == null || etkin.ipucuYazi == null || gosterilenIpuclari.Contains(anahtar)) return;
+        string k = "Ipucu_" + anahtar;
+        int n = PlayerPrefs.GetInt(k, 0);
+        if (n >= azami) return;
+        gosterilenIpuclari.Add(anahtar);
+        PlayerPrefs.SetInt(k, n + 1);
+        etkin.ipucuYazi.text = (string.IsNullOrEmpty(tus) ? "" : "<color=#FFAF1F><b>" + tus + "</b></color>    ") + metin;
+        etkin.ipucuYazi.ForceMeshUpdate();
+        etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
+        etkin.ipucuBas = Time.unscaledTime;
+        etkin.ipucuSure = sure;
+    }
+
+    // sayaçsız kısa bildirim (ekran görüntüsü vb.)
+    public static void Bildir(string tus, string metin, float sure = 2.5f)
+    {
+        if (etkin == null || etkin.ipucuYazi == null) return;
+        etkin.ipucuYazi.text = "<color=#FFAF1F><b>" + tus + "</b></color>    " + metin;
+        etkin.ipucuYazi.ForceMeshUpdate();
+        etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
+        etkin.ipucuBas = Time.unscaledTime;
+        etkin.ipucuSure = sure;
+    }
+
+    void IpucuGuncelle()
+    {
+        if (ipucuGrup == null) return;
+        float t = Time.unscaledTime - ipucuBas;
+        if (t >= ipucuSure || GameManager.isGamePaused)
+        {
+            ipucuGrup.alpha = 0f;
+            // duraklatmada süre işlemesin
+            if (GameManager.isGamePaused && t < ipucuSure) ipucuBas += Time.unscaledDeltaTime;
+            return;
+        }
+        ipucuGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.25f), Mathf.Clamp01((ipucuSure - t) / 0.5f));
+        ipucuKok.anchoredPosition = new Vector2(0f, 128f - 12f * (1f - Mathf.Clamp01(t / 0.25f)));
+    }
+
+    // yankı protokolü: mavi kenar nabzı, zombinin üstünde YANKI yazısı, ortada REZONANS vurgusu
+    public void YankiFlas(float guc = 1f) => yankiFlasAlfa = Mathf.Max(yankiFlasAlfa, guc);
+
+    public void YankiEtiket(Vector3 dunya, string metin, Color renk) => EtiketGoster(dunya, metin, renk);
+
+    public void YankiVurgu(string ad, string alt)
+    {
+        if (vurguSlam == null) return;
+        VurguRenk(new Color32(214, 248, 255, 255), new Color32(60, 190, 255, 255), new Color(0.44f, 0.89f, 1f));
+        vurguOmru = 2.2f;
+        vurguBas = Time.unscaledTime;
+        vurguSlam.Oynat(ad);
+        vurguSayi.text = alt;
+        vurguGrup.alpha = 1f;
+        TextMeshProUGUI y = vurguSlam.GetComponent<TextMeshProUGUI>();
+        y.ForceMeshUpdate();
+        vurguGenislik = y.preferredWidth;
+        VurguGuncelle();
+    }
+
+    void VurguRenk(Color32 ust, Color32 alt, Color serit)
+    {
+        vurguSlam.ust = ust;
+        vurguSlam.alt = alt;
+        vurguSol.GetComponent<Image>().color = serit;
+        vurguSag.GetComponent<Image>().color = serit;
+    }
+
+    void VurguGoster(string ad, int sayi, int basamak)
+    {
+        VurguRenk(new Color32(255, 228, 150, 255), new Color32(255, 150, 40, 255), kafaIsabetRengi);
+        vurguOmru = 1.25f;
+        vurguBas = Time.unscaledTime;
+        vurguSlam.Oynat(ad);
+        vurguSayi.text = "×" + sayi;
+        vurguGrup.alpha = 1f;
+        TextMeshProUGUI y = vurguSlam.GetComponent<TextMeshProUGUI>();
+        y.ForceMeshUpdate();
+        vurguGenislik = y.preferredWidth;
+        VurguGuncelle();
+        if (!vurusSesleri) return;
+        SesKutuphanesi k = SesKutuphanesi.Al();
+        if (k == null) return;
+        AudioSource s = SesCalar.Cal2B(k.seriBasamak != null ? k.seriBasamak : k.vurusKafa, k.seriBasamak != null ? 0.75f : kafaSesi * 0.8f);
+        if (s != null) s.pitch = 0.94f + 0.06f * basamak;
+    }
+
+    // şeritler iki yandan yazıya kayar, ×N zıplar, sonunda hepsi söner
+    void VurguGuncelle()
+    {
+        if (vurguGrup == null || vurguBas < 0f) return;
+        float t = Time.unscaledTime - vurguBas;
+        if (t >= vurguOmru || GameManager.isGamePaused)
+        {
+            vurguGrup.alpha = 0f;
+            if (t >= vurguOmru) vurguBas = -10f;
+            return;
+        }
+        vurguGrup.alpha = Mathf.Min(Mathf.Clamp01(t / 0.08f), Mathf.Clamp01((vurguOmru - t) / 0.25f));
+        float u = Mathf.Clamp01(t / 0.32f);
+        u = 1f - (1f - u) * (1f - u) * (1f - u);
+        float x = Mathf.Lerp(vurguGenislik * 0.5f + 260f, vurguGenislik * 0.5f + 42f, u);
+        vurguSol.anchoredPosition = new Vector2(-x, 12f);
+        vurguSag.anchoredPosition = new Vector2(x, 12f);
+        float pop = 1f + 0.5f * Mathf.Pow(1f - Mathf.Clamp01((t - 0.2f) / 0.18f), 2f);
+        vurguSayi.rectTransform.localScale = t < 0.2f ? Vector3.zero : new Vector3(pop, pop, 1f);
+        vurguSlam.alfa = 1f;
+    }
+
+    void SeriArttir(int n)
+    {
+        int onceki = seri;
+        seri += n;
+        // oyun saati: duraklatmada kendiliğinden durur
+        seriBitis = Time.time + SeriPenceresi;
+        seriSonme = -1f;
+        if (seri < 2) return;
+        // yeni basamağa çıkınca büyüyüp oturur, tiz bir çın
+        string ad = "SERİ";
+        int basamak = -1;
+        for (int i = 0; i < SeriAdlari.Length; i++)
+            if (seri >= SeriAdlari[i].adet) { ad = SeriAdlari[i].ad; basamak = i; }
+        bool yeniBasamak = basamak >= 0 && onceki < SeriAdlari[basamak].adet;
+        seriAd.text = ad;
+        seriSayi.text = "×" + seri;
+        seriVurus = Time.time;
+        if (yeniBasamak) VurguGoster(ad, seri, basamak);
+    }
+
+    // oyun biterken açık seri de sayılsın
+    public void SeriyiBitir()
+    {
+        if (seri >= 2) GameManager.SeriBitti(seri);
+        seri = 0;
+        seriBitis = -1f;
+        if (seriGrup != null) seriGrup.alpha = 0f;
+    }
+
+    void SeriGuncelle()
+    {
+        if (seriGrup == null) return;
+        float simdi = Time.time;
+        if (GameManager.isGamePaused)
+        {
+            seriGrup.alpha = 0f;
+            return;
+        }
+        if (seriBitis > 0f && simdi >= seriBitis)
+        {
+            if (seri >= 2) GameManager.SeriBitti(seri);
+            seri = 0;
+            seriBitis = -1f;
+            seriSonme = simdi;
+        }
+        if (seri >= 2)
+        {
+            seriGrup.alpha = 1f;
+            float kalan = Mathf.Clamp01((seriBitis - simdi) / SeriPenceresi);
+            Vector2 ust = seriDolgu.anchorMax;
+            ust.x = kalan;
+            seriDolgu.anchorMax = ust;
+            float pop = 1f + 0.35f * (1f - Mathf.Clamp01((simdi - seriVurus) / 0.15f));
+            seriSayi.rectTransform.localScale = new Vector3(pop, pop, 1f);
+        }
+        else seriGrup.alpha = seriSonme > 0f ? Mathf.Clamp01(1f - (simdi - seriSonme) / 0.4f) : 0f;
+    }
+
+    void IsaretGuncelle()
+    {
+        if (bekleyenZaman > 0f && Time.unscaledTime >= bekleyenZaman)
+        {
+            AudioSource tok = SesCalar.Cal2B(bekleyenKlip, bekleyenSes);
+            if (tok != null) tok.pitch = bekleyenPerde;
+            bekleyenZaman = -1f;
+        }
+
+        float gecen = Time.unscaledTime - isaretZamani;
+        // duraklatma menüsünün üstünde kalmasın
+        if (gecen >= isaretSuresi || GameManager.isGamePaused)
+        {
+            if (isaretGorunur)
+            {
+                foreach (Image c in isaretCizgileri) c.color = Color.clear;
+                kafaNoktasi.color = Color.clear;
+                isaretGorunur = false;
+            }
+            return;
+        }
+        isaretGorunur = true;
+        float w = isaretAgirligi;
+        // ilk 70 ms dışarıdan içeri oturuyor; öldürünce yavaşça açılıyor
+        float pop = 1f - Mathf.Clamp01(gecen / 0.07f);
+        float acilma = isaretOldurme ? 10f * Mathf.Clamp01(gecen / isaretSuresi) : 0f;
+        float bosluk = 9f + 5f * w + 7f * pop * (0.6f + w) + acilma;
+        float boy = (9f + 9f * w) * (isaretOldurme ? 1.35f : 1f);
+        float kalinlik = 2f + 1.5f * w + (isaretOldurme ? 1f : 0f);
+        float alfa = gecen < 0.06f ? 1f : 1f - (gecen - 0.06f) / Mathf.Max(0.01f, isaretSuresi - 0.06f);
+        Color renk = isaretRengi;
+        renk.a = alfa;
+        for (int i = 0; i < 4; i++)
+        {
+            float a = (45f + 90f * i) * Mathf.Deg2Rad;
+            RectTransform rt = isaretCizgileri[i].rectTransform;
+            rt.anchoredPosition = new Vector2(-Mathf.Sin(a), Mathf.Cos(a)) * bosluk;
+            rt.sizeDelta = new Vector2(kalinlik, boy * (isaretKafa ? 1.25f : 1f));
+            isaretCizgileri[i].color = renk;
+        }
+        Color nokta = kafaIsabetRengi;
+        nokta.a = isaretKafa ? alfa : 0f;
+        kafaNoktasi.color = nokta;
+    }
+
+    public void HasarAl()
+    {
+        hasarAlfa = 1f;
+    }
+
+    DuyuruKarti kart;
+
+    // etiket (küçük, üstte), başlık (büyük), açıklama, ek satırlar; tehlike: kırmızı
+    public void Duyur(string etiket, string baslik, string alt, string ek, float sure, bool tehlike = false)
+    {
+        if (kart != null)
+        {
+            kart.Goster(etiket, baslik, alt, ek, sure, tehlike ? DuyuruKarti.Tur.Tehlike : DuyuruKarti.Tur.Normal);
+            return;
+        }
+        string m = baslik;
+        if (!string.IsNullOrEmpty(alt)) m += "\n<size=40%>" + alt + "</size>";
+        if (!string.IsNullOrEmpty(ek)) m += "\n<size=38%>" + ek + "</size>";
+        EskiDuyuru(m, sure);
+    }
+
+    public void Duyur(string metin, float sure)
+    {
+        if (kart != null)
+        {
+            string[] s = (metin ?? "").Split('\n');
+            string Temiz(string x) => System.Text.RegularExpressions.Regex.Replace(x, "</?size[^>]*>", "");
+            kart.Goster("", Temiz(s[0]), s.Length > 1 ? Temiz(s[1]) : "", s.Length > 2 ? Temiz(string.Join("\n", s, 2, s.Length - 2)) : "", sure, DuyuruKarti.Tur.Normal);
+            return;
+        }
+        EskiDuyuru(metin, sure);
+    }
+
+    void EskiDuyuru(string metin, float sure)
+    {
+        duyuru.text = metin;
+        duyuruBitis = Time.unscaledTime + sure;
+        duyuru.color = Color.white;
+        duyuruZemin.rectTransform.sizeDelta = new Vector2(1500f, metin.Contains("\n") ? 196f : 120f);
+        duyuruZemin.color = new Color(0f, 0f, 0f, ZeminAlfa);
+    }
+
+    const float ZeminAlfa = 0.55f;
+    Image duyuruZemin;
+
+    void Update()
+    {
+        float dt = Time.unscaledDeltaTime;
+
+        if (isaretCizgileri != null) IsaretGuncelle();
+        EtiketleriGuncelle();
+        SeriGuncelle();
+        VurguGuncelle();
+        IpucuGuncelle();
+
+        if (hasarAlfa > 0f)
+        {
+            hasarAlfa = Mathf.Max(0f, hasarAlfa - dt * 2f);
+            Color c = hasarFlasRengi;
+            c.a *= hasarAlfa;
+            hasarFlasi.color = c;
+        }
+
+        if (yankiFlasAlfa > 0f)
+        {
+            yankiFlasAlfa = Mathf.Max(0f, yankiFlasAlfa - dt * 0.9f);
+            float a = GameManager.isGamePaused ? 0f : 0.55f * yankiFlasAlfa * yankiFlasAlfa;
+            yankiFlasi.color = new Color(0.35f, 0.85f, 1f, a);
+        }
+
+        // duraklatma / oyun sonu panelinin arkasından taşmasın
+        bool gizli = GameManager.isGamePaused;
+        if (kart != null) kart.Gizli = gizli;
+        if (duyuru.enabled == gizli)
+        {
+            duyuru.enabled = !gizli;
+            duyuruZemin.enabled = !gizli;
+        }
+        // duraklatmada duyuru süresi akmasın, boss barı da panelin üstüne çıkmasın
+        if (gizli) duyuruBitis += dt;
+        bool bossGorunur = bossBariAcik && !gizli;
+        if (bossKok != null && bossKok.activeSelf != bossGorunur) bossKok.SetActive(bossGorunur);
+
+        if (duyuru.color.a > 0f)
+        {
+            float kalan = duyuruBitis - Time.unscaledTime;
+            Color c = duyuru.color;
+            c.a = Mathf.Clamp01(kalan / 0.5f);
+            duyuru.color = c;
+            duyuruZemin.color = new Color(0f, 0f, 0f, ZeminAlfa * c.a);
+        }
+    }
+
+    static RectTransform YeniObje(string ad, Transform ust)
+    {
+        GameObject go = new GameObject(ad, typeof(RectTransform));
+        go.layer = ust.gameObject.layer;
+        RectTransform rt = (RectTransform)go.transform;
+        rt.SetParent(ust, false);
+        return rt;
+    }
+
+    static void TamEkran(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+    }
+
+    static TextMeshProUGUI YeniYazi(string ad, Transform ust, TMP_FontAsset font, float boyut, Vector2 konum, Vector2 alan)
+    {
+        RectTransform rt = YeniObje(ad, ust);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = konum;
+        rt.sizeDelta = alan;
+
+        TextMeshProUGUI yazi = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        if (font != null) yazi.font = font;
+        yazi.fontSize = boyut;
+        yazi.alignment = TextAlignmentOptions.Center;
+        yazi.raycastTarget = false;
+        return yazi;
+    }
+}

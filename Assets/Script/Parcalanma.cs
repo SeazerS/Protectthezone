@@ -72,6 +72,9 @@ public class Parcalanma : MonoBehaviour
     // 8 StarterAssets oyuncu kapsülünün (adsız) katmanı, karışmasın
     public const int IsabetKatmani = 9;
     static bool katmanAyarli;
+    // kafa ve göğüs kutuları (13.11 gece: öne eğik yürüyüşte / savuruşta kafa kapsülün dışında kalıyordu, mermi kafanın içinden
+    // geçiyordu). test için kapatılabilir
+    public static bool kafaKutusu = true;
 
     void IsabetKutulari()
     {
@@ -89,6 +92,76 @@ public class Parcalanma : MonoBehaviour
             // önkol eli, baldır ayağı da kapsasın
             Kutu(alt[i], uc[i].position, (kol ? 0.065f : 0.08f) * olcek, kol ? 0.1f : 0.06f);
         }
+        if (!kafaKutusu) return;
+        // kafa: derinin kafa kemiğine bağlı köşelerinin kemik uzayındaki kutusu (poz bağımsız); göğüs: omuz / kol / kafa hariç
+        KemikKutusu(kafa, t => t == kafa || t.IsChildOf(kafa), 0.45f, 0.03f, "IsabetKutusu_Kafa");
+        var an = GetComponent<Animator>();
+        Transform gogus = an != null ? (an.GetBoneTransform(HumanBodyBones.UpperChest) ?? an.GetBoneTransform(HumanBodyBones.Chest)) : null;
+        if (gogus != null)
+            KemikKutusu(gogus, t => (t == gogus || t.IsChildOf(gogus)) && !t.IsChildOf(kafa) && t != kafa
+                                    && !KolMu(t), 0.5f, 0.02f, "IsabetKutusu_Gogus");
+    }
+
+    bool KolMu(Transform t)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            if (omuz[i] != null && (t == omuz[i] || t.IsChildOf(omuz[i]))) return true;
+            if (ust[i] != null && (t == ust[i] || t.IsChildOf(ust[i]))) return true;
+        }
+        return false;
+    }
+
+    // verilen kemiğe (ağırlıkla) bağlı deri köşelerinin kemik uzayındaki sınır kutusu -> kemiğin çocuğu BoxCollider (dünya ölçüsünde)
+    void KemikKutusu(Transform kemik, System.Func<Transform, bool> ait, float enAzAgirlik, float pay, string ad)
+    {
+        if (kemik == null) return;
+        Bounds b = default;
+        bool var = false;
+        var bake = new Mesh();
+        var pts = new List<Vector3>();
+        Quaternion ters = Quaternion.Inverse(kemik.rotation);
+        foreach (var r in deriler)
+        {
+            Mesh m = r != null ? r.sharedMesh : null;
+            if (m == null) continue;
+            var w = m.boneWeights;
+            Transform[] kemikler = r.bones;
+            if (w == null || w.Length != m.vertexCount || kemikler == null) continue;
+            var secili = new bool[kemikler.Length];
+            bool herhangi = false;
+            for (int i = 0; i < kemikler.Length; i++) { secili[i] = kemikler[i] != null && ait(kemikler[i]); herhangi |= secili[i]; }
+            if (!herhangi) continue;
+            r.BakeMesh(bake);
+            bake.GetVertices(pts);
+            if (pts.Count != w.Length) continue;
+            // 1.2 ölçekli deri tuzağı (DusmanYuzeyi): hangi matris doğru
+            bool? olcekli = DusmanYuzeyi.OlcekliMi(r, pts);
+            Matrix4x4 M = (olcekli ?? true) ? r.transform.localToWorldMatrix : Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one);
+            for (int i = 0; i < w.Length; i++)
+            {
+                float a = 0f;
+                if (w[i].boneIndex0 < secili.Length && secili[w[i].boneIndex0]) a += w[i].weight0;
+                if (w[i].boneIndex1 < secili.Length && secili[w[i].boneIndex1]) a += w[i].weight1;
+                if (w[i].boneIndex2 < secili.Length && secili[w[i].boneIndex2]) a += w[i].weight2;
+                if (w[i].boneIndex3 < secili.Length && secili[w[i].boneIndex3]) a += w[i].weight3;
+                if (a < enAzAgirlik) continue;
+                Vector3 yerel = ters * (M.MultiplyPoint3x4(pts[i]) - kemik.position);
+                if (!var) { b = new Bounds(yerel, Vector3.zero); var = true; }
+                else b.Encapsulate(yerel);
+            }
+        }
+        Destroy(bake);
+        if (!var || b.size.magnitude < 0.05f) return;
+        var g = new GameObject(ad);
+        g.layer = IsabetKatmani;
+        g.transform.SetPositionAndRotation(kemik.position + kemik.rotation * b.center, kemik.rotation);
+        g.transform.SetParent(kemik, true);
+        Vector3 ls = kemik.lossyScale;
+        g.transform.localScale = new Vector3(1f / Mathf.Max(1e-5f, Mathf.Abs(ls.x)), 1f / Mathf.Max(1e-5f, Mathf.Abs(ls.y)), 1f / Mathf.Max(1e-5f, Mathf.Abs(ls.z)));
+        var bc = g.AddComponent<BoxCollider>();
+        bc.center = Vector3.zero;
+        bc.size = b.size + Vector3.one * (2f * pay);
     }
 
     static void Kutu(Transform kemik, Vector3 uc, float r, float uzat)

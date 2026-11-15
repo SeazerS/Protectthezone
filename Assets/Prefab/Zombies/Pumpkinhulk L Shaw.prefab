@@ -1836,6 +1836,7 @@ GameObject:
   - component: {fileID: 873092650346098415}
   - component: {fileID: 7278686891568722872}
   - component: {fileID: 4140301248395896108}
+  - component: {fileID: 4897633378526897845}
   m_Layer: 0
   m_Name: Pumpkinhulk L Shaw
   m_TagString: Dusman
@@ -1895,13 +1896,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heal: 1500
   dusmanPower: 0.15
-  bombaHasari: 700
+  bombaHasari: 850
   hedefteSaldirir: 0
   saldiriBoolu: Saldiri
   vurusTetikleyici: Vur
+  vurusArasi: 0.25
   vurusMesafesi: 0.45
   azamiYaklasmaSuresi: 3
   vurusAni: 0.6
+  ikinciVurusAni: 0.85
+  ikinciVurusOrani: 0.5
+  ozelVurusSuresi: 2.038
+  ozelVurusAni: 1.185
   minHizCarpani: 1
   maxHizCarpani: 1.2
   hedefRastgeleYaricap: 1.5
@@ -2188,6 +2194,20 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4897633378526897845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7057389811268219381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 896ea9d3b60241eab851a2a851c38b9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sarsintiMenzili: 14
+  sesSeviyesi: 0.55
 --- !u!1 &7072298938755480289
 GameObject:
   m_ObjectHideFlags: 0

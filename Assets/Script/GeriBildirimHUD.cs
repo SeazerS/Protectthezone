@@ -349,28 +349,58 @@ public class GeriBildirimHUD : MonoBehaviour
     }
 
     // boss can barı en üstte
+    // 14.11 gece: boss barı büyüdü (900 px), dört evre (%75 / %50 / %25 çentikleri), sağda EVRE, solda yüzde, hasar izi (beyaz iz
+    // yavaşça iner), evre ilerledikçe rengi koyulaşır, son evrede nabız
+    RectTransform bossIz;
+    TextMeshProUGUI bossEvre, bossYuzde;
+    Image bossDolguResim;
+    float bossOran = 1f, bossIzOran = 1f;
+    int bossEvreNo;
+    static readonly Color[] EvreRenkleri =
+    {
+        new Color(1f, 0.38f, 0.32f), new Color(1f, 0.30f, 0.24f), new Color(0.95f, 0.20f, 0.18f), new Color(0.80f, 0.08f, 0.12f),
+    };
+
     void BossBariKur(RectTransform ust, TMP_FontAsset font)
     {
         RectTransform kok = YeniObje("BossBari", ust);
         kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 1f);
         kok.pivot = new Vector2(0.5f, 1f);
-        kok.anchoredPosition = new Vector2(0f, -28f);
-        kok.sizeDelta = new Vector2(640f, 64f);
+        kok.anchoredPosition = new Vector2(0f, -26f);
+        kok.sizeDelta = new Vector2(900f, 76f);
         bossKok = kok.gameObject;
 
-        bossYazi = YeniYazi("BossAdi", kok, font, 26f, Vector2.zero, new Vector2(640f, 34f));
+        bossYazi = YeniYazi("BossAdi", kok, font, 30f, Vector2.zero, new Vector2(900f, 38f));
         RectTransform yrt = bossYazi.rectTransform;
         yrt.anchorMin = yrt.anchorMax = new Vector2(0.5f, 1f);
         yrt.pivot = new Vector2(0.5f, 1f);
         yrt.anchoredPosition = Vector2.zero;
-        bossYazi.characterSpacing = 8f;
+        bossYazi.characterSpacing = 10f;
         bossYazi.color = Metin;
+
+        bossYuzde = YeniYazi("Yuzde", kok, font, 17f, Vector2.zero, new Vector2(140f, 24f));
+        RectTransform yzrt = bossYuzde.rectTransform;
+        yzrt.anchorMin = yzrt.anchorMax = new Vector2(0f, 1f);
+        yzrt.pivot = new Vector2(0f, 1f);
+        yzrt.anchoredPosition = new Vector2(2f, -10f);
+        bossYuzde.alignment = TextAlignmentOptions.MidlineLeft;
+        bossYuzde.characterSpacing = 4f;
+        bossYuzde.color = new Color(0.918f, 0.941f, 0.961f, 0.8f);
+
+        bossEvre = YeniYazi("Evre", kok, font, 17f, Vector2.zero, new Vector2(220f, 24f));
+        RectTransform ert = bossEvre.rectTransform;
+        ert.anchorMin = ert.anchorMax = new Vector2(1f, 1f);
+        ert.pivot = new Vector2(1f, 1f);
+        ert.anchoredPosition = new Vector2(-2f, -10f);
+        bossEvre.alignment = TextAlignmentOptions.MidlineRight;
+        bossEvre.characterSpacing = 4f;
+        bossEvre.color = new Color(0.918f, 0.941f, 0.961f, 0.8f);
 
         RectTransform cerceve = YeniObje("Cerceve", kok);
         cerceve.anchorMin = new Vector2(0f, 0f);
         cerceve.anchorMax = new Vector2(1f, 0f);
         cerceve.pivot = new Vector2(0.5f, 0f);
-        cerceve.sizeDelta = new Vector2(0f, 20f);
+        cerceve.sizeDelta = new Vector2(0f, 26f);
         cerceve.anchoredPosition = new Vector2(0f, 4f);
         Image cerceveResim = cerceve.gameObject.AddComponent<Image>();
         cerceveResim.color = new Color(1f, 1f, 1f, 0.22f);
@@ -385,29 +415,65 @@ public class GeriBildirimHUD : MonoBehaviour
         zeminResim.color = new Color(0.04f, 0.06f, 0.08f, 0.9f);
         zeminResim.raycastTarget = false;
 
+        // hasar izi: dolgunun altında beyaz, hedefe yavaş iner
+        bossIz = YeniObje("Iz", zemin);
+        bossIz.anchorMin = new Vector2(0f, 0f);
+        bossIz.anchorMax = new Vector2(1f, 1f);
+        bossIz.pivot = new Vector2(0f, 0.5f);
+        bossIz.offsetMin = new Vector2(3f, 3f);
+        bossIz.offsetMax = new Vector2(-3f, -3f);
+        Image izResim = bossIz.gameObject.AddComponent<Image>();
+        izResim.color = new Color(1f, 0.92f, 0.85f, 0.75f);
+        izResim.raycastTarget = false;
+
         bossDolgu = YeniObje("Dolgu", zemin);
         bossDolgu.anchorMin = new Vector2(0f, 0f);
         bossDolgu.anchorMax = new Vector2(1f, 1f);
         bossDolgu.pivot = new Vector2(0f, 0.5f);
         bossDolgu.offsetMin = new Vector2(3f, 3f);
         bossDolgu.offsetMax = new Vector2(-3f, -3f);
-        Image dolguResim = bossDolgu.gameObject.AddComponent<Image>();
-        dolguResim.color = new Color(1f, 0.35f, 0.30f);
-        dolguResim.raycastTarget = false;
+        bossDolguResim = bossDolgu.gameObject.AddComponent<Image>();
+        bossDolguResim.color = EvreRenkleri[0];
+        bossDolguResim.raycastTarget = false;
 
-        // boss yarıda ve çeyrekte sürüsünü çağırıyor: çubukta iki çentik
-        foreach (float x in new[] { 0.5f, 0.25f })
+        // %75 / %50 / %25: evre çentikleri
+        foreach (float x in new[] { 0.75f, 0.5f, 0.25f })
         {
             RectTransform centik = YeniObje("Centik", zemin);
             centik.anchorMin = new Vector2(x, 0f);
             centik.anchorMax = new Vector2(x, 1f);
-            centik.sizeDelta = new Vector2(2f, 6f);
+            centik.sizeDelta = new Vector2(3f, 8f);
             Image cr = centik.gameObject.AddComponent<Image>();
-            cr.color = new Color(0.04f, 0.06f, 0.08f, 0.85f);
+            cr.color = new Color(0.04f, 0.06f, 0.08f, 0.9f);
             cr.raycastTarget = false;
         }
 
         bossKok.SetActive(false);
+    }
+
+    // evre: 0 tam, 1 yaralı, 2 öfke, 3 son güç (BossZombi)
+    public void BossEvre(int evre)
+    {
+        bossEvreNo = Mathf.Clamp(evre, 0, 3);
+        if (bossEvre != null) bossEvre.text = "EVRE " + (bossEvreNo + 1) + " / 4" + (bossEvreNo == 1 ? "  ·  YARALI" : bossEvreNo == 2 ? "  ·  ÖFKE" : bossEvreNo == 3 ? "  ·  SON GÜÇ" : "");
+        if (bossDolguResim != null) bossDolguResim.color = EvreRenkleri[bossEvreNo];
+    }
+
+    // hasar izi yavaşça iner, son evrede nabız
+    void BossIzGuncelle(float dt)
+    {
+        if (bossIz == null || !bossBariAcik) return;
+        if (bossIzOran > bossOran) bossIzOran = Mathf.Max(bossOran, bossIzOran - dt * Mathf.Max(0.08f, (bossIzOran - bossOran) * 2.2f));
+        else bossIzOran = bossOran;
+        Vector2 ust = bossIz.anchorMax;
+        ust.x = Mathf.Clamp01(bossIzOran);
+        bossIz.anchorMax = ust;
+        if (bossDolguResim != null && bossEvreNo >= 3)
+        {
+            Color c = EvreRenkleri[3];
+            float n = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
+            bossDolguResim.color = Color.Lerp(c, new Color(1f, 0.45f, 0.35f), n * 0.5f);
+        }
     }
 
     static Sprite serit;
@@ -461,6 +527,8 @@ public class GeriBildirimHUD : MonoBehaviour
     {
         if (bossKok == null) return;
         bossYazi.text = ad;
+        bossIzOran = 1f;
+        BossEvre(0);
         BossCanGuncelle(1f);
         bossBariAcik = true;
         bossKok.SetActive(!GameManager.isGamePaused);
@@ -471,9 +539,11 @@ public class GeriBildirimHUD : MonoBehaviour
     public void BossCanGuncelle(float oran)
     {
         if (bossDolgu == null) return;
+        bossOran = Mathf.Clamp01(oran);
         Vector2 ust = bossDolgu.anchorMax;
-        ust.x = Mathf.Clamp01(oran);
+        ust.x = bossOran;
         bossDolgu.anchorMax = ust;
+        if (bossYuzde != null) bossYuzde.text = "%" + Mathf.CeilToInt(bossOran * 100f);
     }
 
     public void BossBariGizle()
@@ -591,6 +661,12 @@ public class GeriBildirimHUD : MonoBehaviour
         // ateş topunun üstünde okunsun
         etkin.EtiketGoster(nokta + Vector3.up * 2.4f, "<b>" + ad + "</b>" + (olen >= 2 ? "  <size=135%><b>×" + olen + "</b></size>" : ""), etkin.kafaIsabetRengi);
         etkin.SeriArttir(olen);
+    }
+
+    // dünyadaki bir noktanın üstünde kısa yazı (bombacının "PİM ÇEKİLDİ"si)
+    public static void DunyaYazisi(Vector3 dunya, string metin, Color renk)
+    {
+        if (etkin != null) etkin.EtiketGoster(dunya, metin, renk);
     }
 
     void EtiketGoster(Vector3 dunya, string metin, Color renk)
@@ -996,6 +1072,7 @@ public class GeriBildirimHUD : MonoBehaviour
         SeriGuncelle();
         VurguGuncelle();
         IpucuGuncelle();
+        BossIzGuncelle(dt);
 
         if (hasarAlfa > 0f)
         {
@@ -1012,8 +1089,8 @@ public class GeriBildirimHUD : MonoBehaviour
             yankiFlasi.color = new Color(0.35f, 0.85f, 1f, a);
         }
 
-        // duraklatma / oyun sonu panelinin arkasından taşmasın
-        bool gizli = GameManager.isGamePaused;
+        // duraklatma / oyun sonu panelinin arkasından taşmasın; zafer sahnesinde de yok
+        bool gizli = GameManager.isGamePaused || ZaferSahnesi.Aktif;
         if (kart != null) kart.Gizli = gizli;
         if (duyuru.enabled == gizli)
         {

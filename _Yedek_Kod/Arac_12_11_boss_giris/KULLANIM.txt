@@ -1,0 +1,20 @@
+BOSS GIRISI (12.11) - OKU madde 65
+
+OYUNDA: Assets/Script/BossGirisi.cs (BossZombi.Start -> BossGirisi.Hazirla). Sesler Assets/Resources/BossGirisi:
+  boss_soz.wav (soz), boss_soz_zarf.txt (cene acikligi, 60 Hz), boss_kukreme.wav, boss_darbe.wav.
+  Yazilar BossZombi alanlarinda: bossAdi (CELLAT), unvan, soz. Sozu degistirirsen sesi de yeniden uret (asagida).
+
+SES URETIMI (scratchpad tts_rocm venv, ekran karti; ses calmaz):
+  1. soz_uret.py <aday>           chatterbox, GERCEK insan referansi (FLEURS derin erkek 9440291734787576132 / 3490740693686601995), 40 aday
+  2. olc.py <aday>                whisper (gpu) harf hatasi + sure + perde; onnx_olc.py ikinci whisper
+  3. ses_isle.py <aday.wav> <cikti> [--sadece soz|kukreme|darbe]
+       soz: PSOLA bicim 0.84 / ~66 Hz + alt katman (0.74 / 46 Hz, 900 Hz alti) + hirilti + govde + sikistirma + yanki (kuruya gore -13 dB)
+       kukreme: oyunun Scream + zombie uttering sesleri yavaslatilip katmanlanir; darbe: sentetik gumleme + moloz
+  4. secilen: derin94_duraksa_e35_c30_s23 ("son isik da... sonecek", duraksamali, 65 Hz) -> ses\secilen_ham_aday.wav
+  DERS: ilk isleme yankiyi fazla islak verdi (wet x6), whisper sozu cozemedi; yanki kuru enerjisine gore olceklenince hata 0.
+  Islenmis soz iki whisper'da hatasiz. SES DINLENMEDI.
+
+TEST: kopyada TanitimCek -tcMod boss | bossSehir [-tcNokta i,j] [-tcAtla kare] [-tcOyunSonu kare] [-tcHudsuz] [-tcGece] [-tcYazisiz]
+  her dogma noktasinda boss koyar, sinematik raporu (cekim yeri / aci / cene), teshis (kameradan yuz/gogus/kalcaya engel), durum (zaman,
+  duraklatma, brain, fov, silah, tuval alfa, boss hizi) yazar. sayfa_boss.py ile kontak sayfasi (SEG=basla).
+  -tcYazisiz icin kopyadaki BossGirisi'ne YaziGizle bayragi eklendi (BossGirisi_kopya_YaziGizle.cs; gercek projede YOK).

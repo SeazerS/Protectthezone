@@ -399,15 +399,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90bc79fd6a8e6a24d811e90e9c4f1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  heal: 6000
-  dusmanPower: 0.05
-  bombaHasari: 450
+  heal: 11000
+  dusmanPower: 0.035
+  bombaHasari: 600
   hedefteSaldirir: 1
   saldiriBoolu: Saldiri
   vurusTetikleyici: Vur
+  vurusArasi: 0.25
   vurusMesafesi: 0.45
   azamiYaklasmaSuresi: 3
   vurusAni: 0.6
+  ikinciVurusAni: 0.85
+  ikinciVurusOrani: 0.5
+  ozelVurusSuresi: 0
+  ozelVurusAni: 0
   minHizCarpani: 0.95
   maxHizCarpani: 1.05
   hedefRastgeleYaricap: 0.3
@@ -709,6 +714,7 @@ MonoBehaviour:
   esikYuzde: 0.5
   kosmaHizCarpani: 2
   kosmaBoolu: Kos
+  kosuKlibiAnimHizi: 0
   ciglikSesi: {fileID: 5715224383337196826}
   ciglikTetikleyici: Ciglik
   azamiCiglikSuresi: 3
@@ -727,7 +733,9 @@ MonoBehaviour:
   bossAdi: CELLAT
   girisTetikleyici: Giris
   girisSuresi: 2.8
-  darbeEsigi: 350
+  unvan: "KARANT\u0130NANIN \u0130NFAZCISI"
+  soz: "SON I\u015EIK DA S\xD6NECEK."
+  darbeEsigi: 800
   darbeTetikleyici: Darbe
   sarsintiGucu: 0.12
   sarsintiMenzili: 30
@@ -736,6 +744,11 @@ MonoBehaviour:
   adimKlibi: {fileID: 8300000, guid: 5e67deccf403d7c48a36f98632ab030e, type: 3}
   darbeKlibi: {fileID: 8300000, guid: 48326d835cda39744a236d544748d4ce, type: 3}
   toz: {fileID: 6247710579446607184}
+  ofkeHizi: 1.25
+  sonGucHizi: 1.5
+  ofkeHasari: 1.3
+  sonGucHasari: 1.6
+  cagriAraligi: 15
 --- !u!82 &5842549303100521219
 AudioSource:
   m_ObjectHideFlags: 0

@@ -13,11 +13,13 @@ using Object = UnityEngine.Object;
 // mermi / kit / bomba noktalarını haritaya eşit dağıt (Oyun > Harita > Kutu noktalarini dagit)
 public static class KutuNoktalari
 {
-    class Harita { public string sahne; public int mermi, saglik, bomba; public float mermiEnAz, mermiEnFazla; }
+    class Harita { public string sahne; public int mermi, saglik, bomba; public float mermiEnAz, mermiEnFazla; public Vector2 orta, ortaYari, kitOrta, kitYari; }
     static readonly Harita[] Haritalar =
     {
-        // Şehir geniş: mermiler başlangıca 95 m'den uzak olmasın
-        new Harita { sahne = "Assets/Scenes/SampleScene.unity",     mermi = 14, saglik = 8, bomba = 7, mermiEnFazla = 95f },
+        // Şehir: jeneratörler güneydeki avluda (13.11 akşam), kutular onların çevresinde - kaldırım, oval yolun güneyi, otoparkın alt yarısı.
+        // eskiden harita ortasına / her yere dağılıyordu, kit 145 m uzağa düşebiliyordu
+        new Harita { sahne = "Assets/Scenes/SampleScene.unity",     mermi = 12, saglik = 7, bomba = 6, mermiEnAz = 12f, orta = new Vector2(8f, -40f), ortaYari = new Vector2(44f, 26f),
+                     kitOrta = new Vector2(8f, -36f), kitYari = new Vector2(52f, 32f) },
         // Karantina dar, mermiye çok kolay ulaşılıyordu: en az 20 m uzakta
         new Harita { sahne = "Assets/Scenes/KarantinaSokagi.unity", mermi = 10, saglik = 6, bomba = 5, mermiEnAz = 20f },
     };
@@ -113,7 +115,20 @@ public static class KutuNoktalari
         int[] adet = { h.mermi, h.saglik, h.bomba };
         Func<int, Vector3, bool> uygun = (t, p) =>
         {
-            if (t != 0) return true;
+            if (t == 1)
+            {
+                if (h.kitYari.x <= 0f) return true;
+                float kx = (p.x - h.kitOrta.x) / h.kitYari.x, kz = (p.z - h.kitOrta.y) / h.kitYari.y;
+                // kit de üssün içine düşmesin
+                return kx * kx + kz * kz <= 1f && (h.mermiEnAz <= 0f || Yatay(p, baslangic) >= h.mermiEnAz);
+            }
+            if (h.ortaYari.x > 0f)
+            {
+                float ex = (p.x - h.orta.x) / h.ortaYari.x, ez = (p.z - h.orta.y) / h.ortaYari.y;
+                if (ex * ex + ez * ez > 1f) return false;
+            }
+            // bomba da üssün dibine düşmesin (Şehir); Karantina'da sadece mermi
+            if (t == 2 && h.kitYari.x <= 0f) return true;
             float d = Yatay(p, baslangic);
             return (h.mermiEnAz <= 0f || d >= h.mermiEnAz) && (h.mermiEnFazla <= 0f || d <= h.mermiEnFazla);
         };
@@ -123,6 +138,13 @@ public static class KutuNoktalari
         Rapor(yeni, adaylar);
         L($"mermi noktalarinin baslangica uzakligi: eski ort. {eski[0].Average(p => Yatay(p, baslangic)):F0} m (en yakin {eski[0].Min(p => Yatay(p, baslangic)):F0}, en uzak {eski[0].Max(p => Yatay(p, baslangic)):F0}) -> " +
           $"yeni ort. {yeni[0].Average(p => Yatay(p, baslangic)):F0} m (en yakin {yeni[0].Min(p => Yatay(p, baslangic)):F0}, en uzak {yeni[0].Max(p => Yatay(p, baslangic)):F0})");
+        if (h.ortaYari.x > 0f)
+        {
+            Vector3 o = new Vector3(h.orta.x, 0f, h.orta.y);
+            foreach (int t in new[] { 0, 2 })
+                L($"{TurAdlari[t]} haritanin ortasina uzaklik: eski ort. {eski[t].Average(p => Yatay(p, o)):F0} m (en uzak {eski[t].Max(p => Yatay(p, o)):F0}) -> " +
+                  $"yeni ort. {yeni[t].Average(p => Yatay(p, o)):F0} m (en uzak {yeni[t].Max(p => Yatay(p, o)):F0})");
+        }
 
         for (int t = 0; t < 3; t++)
         {

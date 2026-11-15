@@ -12,20 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3691f343e12c7b040a341dc5dd311087, type: 3}
   m_Name: Stage_1
   m_EditorClassIdentifier: 
-  totalEnemyCount: 18
-  spawnInterval: 3.8
+  totalEnemyCount: 20
+  spawnInterval: 3.6
   enemiesPerSpawn: 1
-  azamiCanli: 13
+  azamiCanli: 14
   canCarpani: 1.1
   hizCarpani: 1.04
   hasarCarpani: 0.47
   turler:
   - prefab: {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
-    adet: 8
+    adet: 10
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
-    adet: 3
+    adet: 4
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
@@ -33,7 +33,7 @@ MonoBehaviour:
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
-    adet: 2
+    adet: 1
     enErkenOran: 0
     guclu: 0
   enemyPrefabs:
@@ -47,8 +47,9 @@ MonoBehaviour:
   bossHasarCarpani: 1
   asamaAdi: "\u0130LK TEMAS"
   duyuru: "S\xFCr\xFC yakla\u015F\u0131yor - savunma hatt\u0131n\u0131 tut"
-  healBoxInterval: 27
-  ammoBoxInterval: 14
-  granateBoxInterval: 31
-  kutuMermi: 33000000050000000d00000004000000
+  karartma: 0
+  healBoxInterval: 56
+  ammoBoxInterval: 30
+  granateBoxInterval: 60
+  kutuMermi: 36000000050000000e00000004000000
   saglikKitiOrani: 0.14

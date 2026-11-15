@@ -12,28 +12,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3691f343e12c7b040a341dc5dd311087, type: 3}
   m_Name: Stage_3
   m_EditorClassIdentifier: 
-  totalEnemyCount: 29
-  spawnInterval: 4.6
+  totalEnemyCount: 34
+  spawnInterval: 4.4
   enemiesPerSpawn: 2
-  azamiCanli: 18
-  canCarpani: 1.28
+  azamiCanli: 20
+  canCarpani: 1.3
   hizCarpani: 1.11
   hasarCarpani: 0.53
   turler:
   - prefab: {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
-    adet: 7
+    adet: 9
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
-    adet: 7
+    adet: 8
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
-    adet: 7
+    adet: 8
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
-    adet: 5
+    adet: 6
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 6782716539383225390, guid: 3bb0db06469a26641b6c78affb0b0176, type: 3}
@@ -52,8 +52,9 @@ MonoBehaviour:
   bossHasarCarpani: 1
   asamaAdi: "PARAZ\u0130T SALGINI"
   duyuru: "Yeni tehdit: Parazitler - \xE7ok h\u0131zl\u0131 ko\u015Farlar"
-  healBoxInterval: 25
-  ammoBoxInterval: 12
-  granateBoxInterval: 26
-  kutuMermi: 43000000070000001100000006000000
+  karartma: 0
+  healBoxInterval: 48
+  ammoBoxInterval: 26
+  granateBoxInterval: 48
+  kutuMermi: 42000000070000001000000006000000
   saglikKitiOrani: 0.15

@@ -59,11 +59,10 @@ public class YankiProtokolu : MonoBehaviour
     readonly List<Isaret> isaretler = new List<Isaret>();
     class Isaret { public RectTransform kok, elmas; public Image elmasResim; public TextMeshProUGUI yazi; }
 
-    // jeneratör zayıfladıkça yankılar da zayıflıyor
+    // ikmal / haberleşme hattı zayıfladıkça yankılar da zayıflıyor (14.11: ortak çubuk değil B jeneratörü)
     public static float Guc()
     {
-        var g = GameManager.Instance;
-        return g != null ? Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(g.AttackHeal)) : 1f;
+        return Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(SavunmaNoktasi.IkmalGucu));
     }
 
     // kayipKalsin: 1. dalgada kaybedip TEKRAR OYNA; o deneme kırmızı yankı olarak dönsün
@@ -99,7 +98,11 @@ public class YankiProtokolu : MonoBehaviour
         BombaAtici.Atildi -= BombaKaydet;
     }
 
-    // GameManager her dalga başında çağırıyor, dönen sayı sahaya çıkan yankı
+    // GameManager dalga yüklenince (molanın başında) çağırıyor: önceki kaydı kapatır, gelecek yankıyı seçer; dönen sayı sahaya
+    // çıkacak yankı. Yankı ve yeni kayıt molada değil, ilk zombiyle (DalgaBaslat) başlar: mola kayıtta yer almaz, yankı dalgayla gelir
+    Kayit bekleyen;
+    int bekleyenDalga;
+
     public int DalgaBasladi(int dalga)
     {
         // silah hologramları: sahnenin ilk dalgasında silahlar daha dinlenirken
@@ -113,18 +116,16 @@ public class YankiProtokolu : MonoBehaviour
         }
         foreach (var y in yankilar) if (y != null) y.Son();
         yankilar.Clear();
-
-        simdiki = new Kayit { dalga = dalga };
-        kayitBas = Time.time;
-        sonrakiKare = 0f;
+        simdiki = null;
+        bekleyenDalga = dalga;
 
         // tek yankı: bir önceki dalga; 1. dalga tekrar oynanıyorsa kaybedilen deneme
         Kayit secilen = kayitlar.TryGetValue(dalga - 1, out var k) ? k
             : kayipKayit != null && kayipKayit.dalga == dalga ? kayipKayit : null;
+        bekleyen = secilen;
         SonOzet = "";
         if (secilen != null)
         {
-            yankilar.Add(Yanki.Olustur(secilen, gm));
             // dalga kartındaki satır: hangi kayıt geldi, ne kadar sürüyor, kaç isabet
             string sure = Sure(secilen.Sure) + " KAYIT";
             SonOzet = secilen.kayip
@@ -133,8 +134,28 @@ public class YankiProtokolu : MonoBehaviour
                   + (secilen.bombalar.Count > 0 ? "  ·  " + secilen.bombalar.Count + " BOMBA" : "");
         }
         SonYankiKayip = secilen != null && secilen.kayip;
-        return yankilar.Count;
+        return secilen != null ? 1 : 0;
     }
+
+    // mola bitti, ilk zombi geliyor: kayıt başlar, seçilen yankı sahaya çıkar
+    public void DalgaBaslat()
+    {
+        if (simdiki == null)
+        {
+            simdiki = new Kayit { dalga = bekleyenDalga };
+            kayitBas = Time.time;
+            sonrakiKare = 0f;
+        }
+        if (bekleyen != null)
+        {
+            yankilar.Add(Yanki.Olustur(bekleyen, gm));
+            bekleyen = null;
+        }
+    }
+
+    // sahada yankı var mı (test)
+    public int YankiSayisi { get { int n = 0; foreach (var y in yankilar) if (y != null && y.Aktif) n++; return n; } }
+    public bool KayitSuruyor => simdiki != null;
 
     // son dalga başında çıkan yankı kaybedilen denemenin mi (kırmızı)
     public bool SonYankiKayip { get; private set; }

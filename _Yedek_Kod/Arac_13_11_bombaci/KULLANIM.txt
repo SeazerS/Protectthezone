@@ -1,0 +1,18 @@
+BOMBACI ASKER (13.11) - OKU madde 68
+
+OYUNDA: Assets/Script/BombaciAsker.cs (Warzombie F Pedroso prefabinda), kurulum Assets/Editor/BombaciKurulum.cs (Oyun > Zombi > Bombaci asker kur):
+  Soldier.controller'a Kos bool + Kos durumu (izci kizin Zombie Run klibi) + IK pass, prefaba BombaciAsker + kukreme (izci kizin cigligi, pes 0.74).
+  akis (sn): can %50 alti -> 0-0.3 sag el gogusteki bombaya uzanir -> 0.3 bomba ele -> 0.52 agizda pimi disler (pim yere duser, PIM CEKILDI yazisi,
+  ilk 3 oyunda alt ipucu) -> 0.62-0.95 kol havaya, avuc one -> kosar (x2.3, kosu klibi 1.15). Jeneratore varinca (Dusman.VuruyorMu) 0.35 sn'de kolu indirip
+  dibine birakir (1.1 sn fitil, savunmaya vurusunun 3 kati, olduruklerini oyuncuya yazmaz). Vurulursa / sag kolu koparsa bomba duser (1.6 sn fitil,
+  yanindakileri goturur, oyuncuya yazilir, BOMBACI xN). Pimi cekmeden olurse patlamaz.
+  patlama: 5.5 m; ic %45 olur, dis 220->70 hasar + sendeleme; dev/boss bomba hasarinin 0.6'si; duvar arkasina gecmez; varil tutusturur;
+  yakin savunma noktasi (en yakini, bir kez) hasar alir.
+  ayarlar: prefabdaki BombaciAsker alanlari (esik, kosu, fitil, hasar katlari); gogus yeri / avuc yonu / parmak kivrimi koddaki sabitler.
+  tuzak: sag el normali (isaret-serce) x (orta parmak) insansi elde elin SIRTINA bakar -> AvucYonu -1; isik bombanin dibinde oldugu icin kepi kizartir -> elde 0.1-0.3.
+
+TEST (sadece kopyada, ses kapali): BombaciTest.cs kopyanin Assets/Editor'una
+  Unity.exe -batchmode -projectPath X:\proje_kopya -executeMethod BombaciTest.Run -btOut <klasor> [-btSahne karantina] [-btIsik] [-btGiris] [-btSenaryo A,B,C,D,E,F]
+  A kalabalikta vurulur, B jeneratore birakir, C kol kopar, D pimsiz olur, E jeneratore vururken esik, F oyuncu kamerasi + arayuz.
+  cikti: <sen>_xxxxx.jpg (+ M<sen> yakin kamera), sonuc.txt, durum.csv. montaj.py / kirp.py temas tablosu.
+  Test PlayerPrefs'e yazar (Ipucu_bombaci, Toplam_Oldurme, mermiler) -> reg export once/sonra + prefs\geri3.py ile geri al.

@@ -2155,9 +2155,14 @@ MonoBehaviour:
   hedefteSaldirir: 0
   saldiriBoolu: Saldiri
   vurusTetikleyici: Vur
+  vurusArasi: 0.25
   vurusMesafesi: 0.45
   azamiYaklasmaSuresi: 3
   vurusAni: 0.6
+  ikinciVurusAni: 0.85
+  ikinciVurusOrani: 0.5
+  ozelVurusSuresi: 0
+  ozelVurusAni: 0
   minHizCarpani: 1
   maxHizCarpani: 1
   hedefRastgeleYaricap: 1.2
@@ -2176,8 +2181,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a24fae2cd60c61f4db549cbf95841324, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  esikYuzde: 0.6
-  kosmaHizCarpani: 2.5
+  esikYuzde: 0.65
+  kosmaHizCarpani: 2.7
   kosmaBoolu: 
   kosuKlibiAnimHizi: 1.25
   ciglikSesi: {fileID: 1818710635118255293}

@@ -1,0 +1,35 @@
+[k40 hazir t1,30] jenerator AttackPoint merkez (-45.81, 1.19, -70.42) hedef AttackPoint (-45.81, 1.10, -70.16); bar 1,000
+[k40 hazir t1,30] asker kalibi Warzombie F Pedroso bombaci=True kukreme=Scream
+[k40 A t1,30] === senaryo A
+[k40 A t1,30] A asker (-45.81, 0.41, -54.16) jenerator uzakligi 16,0
+[k70 A t2,30] A hasar: can 85/189
+[k86 A t2,83] A t0.53 pim=False
+[k136 A t4,50] A olduruluyor; komsular: copzombie_l_actisdato 3,1m, copzombie_l_actisdato 3,3m, Zombiegirl W Kurniawan 2,9m; jenerator 7,9 m
+[k138 A t4,57] A bomba yerde, fitil: 1, kivilcim=True, isik=3,0, asker 2,25 m
+[k178 A t5,90] A bomba yuvarlandi: askere 1,24 m, kivilcim=True, parcacik=12
+[k208 A t6,90] A patladi
+[k248 A t8,23] A sonuc: komsu olen 3/3, oldurme +4, bar 1,000 -> 1,000
+[k249 B t8,27] === senaryo B
+[k249 B t8,27] B asker (-48.68, 0.30, -79.16) jenerator uzakligi 9,5; vuruc 0,100
+[k356 B t11,83] B birakti: jenerator 0,46 m, vuruyor=True, bar 1,000
+[k376 B t12,50] B bomba yeri (-45.63, 0.43, -72.00), jenerator yuzeyine 0,84 m; vuranlar: copzombie_l_actisdato bombaya 0,64 m vuruyor=True, Zombiegirl W Kurniawan bombaya 2,92 m vuruyor=True
+[k413 B t13,73] B patladi
+[k458 B t15,23] B sonuc: asker oldu=True, vuranlar olen 2/2, oldurme +0 (0 olmali), bar 1,000 -> 0,812 (fark 0,188, beklenen ~0,141)
+[k459 C t15,27] === senaryo C
+[k514 C t17,10] C kol kesiliyor, parcalanma=True
+[k516 C t17,17] C bomba dustu
+[k588 C t19,57] C patladi
+[k623 C t20,73] C sonuc: asker oldu=True, oldurme +1
+[k624 D t20,77] === senaryo D
+[k649 D t21,60] D gogus bombasi: mixamorig:Spine2 (-42.42, 2.05, -58.11)
+[k709 D t23,60] D sonuc: fitil 0 (0 olmali), asker oldu=True
+[k710 E t23,63] === senaryo E
+[k753 E t25,07] E vuruyor, esige indiriliyor; bar 0,812
+[k781 E t26,00] E birakti, bar 0,765
+[k838 E t27,90] E patladi
+[k878 E t29,23] E sonuc: asker oldu=True, oldurme +0, bar 0,812 -> 0,624
+[k879 F t29,27] === senaryo F
+[k879 F t29,27] F asker oyuncunun 11,2 m onunde
+[k1046 F t34,83] F patladi
+[k1076 F t35,83] F bitti
+[k1077 F t35,87] BITTI kod=0 hata=0

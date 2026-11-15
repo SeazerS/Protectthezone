@@ -1953,3 +1953,513 @@ Ne degisti:
    - Kesit sureleri artik VURUS sayisi: her bolumun bpm'i var (56 -> 124), kesmeler vurus izgarasina tam oturur (harmanli gecisler 4 kare uzun uretilir ki kaymasin; kisa mp4 son kareyle doldurulur).
    - Muzik (surec3.py): faz surekli sub dron (D1/F1/G1/A1/Bb1 bolum basina kok kayar) + minor akor dokusu (detune ikizler, kesmeye dogru kabarir) + kalp atisi (lub-dub, sonra kick + yarim vurus tom + ceyrek tik) + bolum basi derin vurus (oncesinde ters kabarma) + boss kesitinde 4.2 sn yukselis + kapanista tek vurus; FFT evrisimli sentetik yanki (reverb) sadece doku/sfx katmaninda; orta bant tonlari kucuk hoparlor icin eklendi. Olcum: ses_kontrol.py (bant enerjisi, saniyelik rms, darbe zamanlari). SES DINLENMEDI.
    - Araclar: _Yedek_Kod\Arac_11_11_tanitim\surec\surec3.py, ses_kontrol.py; kaynak kareler scratchpad\tanitim\yanki (394 kare). PlayerPrefs geri verildi (fark 0), X: kaldirildi.
+   62d-ek) 12.11 gece son rotus: kart yazisi TEMMUZ - KASIM 2026 (kullanici: proje Temmuz'da basladi; ilk git kaydi 05.08), ILK PROTOTIP etiketi TEMMUZ 2026. Hatali/tekrar kareler cikti: dosya adi etiketli test izgaralari (zombi_tepki, pence_copzombie, montaj_yara, durbun_atis, sonra_karantina_gece, gece_sehir, sonra_giris_karantina, montaj_menu 8'li logo), HUD once/sonra cifti, iki sarjor klibi, 09_harita_ustten (hac gibi), Reload.mp4 7 sn'deki duraklatma menusu. Yerine: karantina2 keles/magnum klipleri, kirp_yara sol yari, gercek menu kaydi (menu 30..), durbun_yakin sol yari, KS gece kareleri (14_siperler_gece, 11_ates_kontrol_gece, 07_kuzey_garaj_gece). Sonuc 47.4 sn, 40 kesit.
+
+63) 12.11 gece - FRAGMAN (masaustu Fragman.mp4, 69 sn, 2.39:1 serit): kullanici "kusursuz hype fragmani, beklenen oyun hissi" istedi
+   - Yeni cekimler (sadece kopya, ses kapali): TanitimCek -tcMod fragman = giris motoruyla (GirisSahnesi.Ozel + Ciplak: serit/yazi/ATLA ipucu yok) 10 sinematik plan
+     (jenerator lambasi, projektor, zombinin onunde alcak kamera, ciglik yakin, kalabalikta patlama, dev zombi alcak aci, jeneratore yuklenenler, vinc, yuz profili) + GERCEK agir cekim
+     (Time.timeScale pencereleri, captureFramerate ile tam cozunurluk). -tcMod fragman2 = HUD'suz oynanis (CanvasGroup alfa 0): keles, pompali cift namlu (0.2x), magnum, balta agir (0.25x),
+     bomba (fitil sonunda 0.25x), jeneratore saldiri, boss girisi (0.5x), yanki dogusu (0.35x), kosu. Kaynak kareler scratchpad\tanitim\fragman1 (1237) ve fragman2 (1804); olay gunlukleri arsivde.
+   - Kurgu/efekt: fragman.py (Arac_11_11_tanitim\fragman): kesit DSL (V/KART/SIYAH/YUZ/BASLIK), hiz rampasi + ara kare harmani, Ken Burns, sarsinti, flas, glitch (bant kaymasi + rgb ayrimi),
+     kromatik sapma, renk stilleri (gece/gun/sicak/kayit/ham: kontrast, golge teal / isik sicak, doygunluk, vinyet, gren, bloom), 138 px serit, yazi kartlari (Russo One, parlama, olcek/harf araligi animasyonu),
+     baslik (ZONE vurusla gelir, isik suzmesi, kor parcaciklar, slogan BOLGEYI KORU., 2026 PC). Soguk acilis: oyunun acilis yayini kareleri (splash) + KAM 04/02 kayit kareleri + yuz jump-scare.
+     Dusus bolumu 100 bpm izgarasi (kesitler 0.6 sn katlari). -sadece etiket,.. ile tek tek kesit yeniden uretilir (sureler degismeden).
+   - Ses: sentetik fragman muzigi (sub dron, minor pad, pluck motifi re minor, kalp atisi kirilmada, braam (D2 testere yigini, suzgec acilir), vurus (sub+gurultu+metal), riser, whoosh, yayli tremolo,
+     kick/trampet/tik/shaker, sidechain ducking, FFT reverb) + oyun sesleri olaylardan (3B kazanc, agir cekimde pes/uzun, yumusak sinirlayici). SES DINLENMEDI (olcum: ses_kontrol.py, rms -13 dBFS).
+   - Tuzaklar: karantina2/sehir2 giris karelerinde sag altta "BOSLUK ATLA" ipucu var -> o kaynaklar 1.22 kirpma ile; fragman1 fisek plani barikat arkasinda kaldi (kullanilmadi);
+     kart yazisi 2 satirli kartlarda ikinci satir ikinci_bas'tan sonra; yazi katmani onbellegi (yoksa baslik 1 sn/kare). PlayerPrefs geri verildi (fark 0), X: kaldirildi, oyun koduna dokunulmadi.
+
+64) 12.11 gece - ZOMBI VURUS CESITLERI (kullanici: "jeneratore vururken hepsi ayni vuruyor, farkli attack animasyonlari ver"): yedek once_12_11_vurus_cesit (6 controller + Dusman.cs + GirisAktor.cs)
+   - Assets/Editor/VurusCesitKurulum.cs (menu Oyun > Bakim (29.10) > Zombi vurus cesitleri (ayna + hiz)): 6 zombi animatorune Bool Ayna + Float VurusHizi (varsayilan 1) parametresi,
+     Saldiri / Saldiri2 durumlarinda mirrorParameter=Ayna, speedParameter=VurusHizi. Batch ile gercek projeye uygulandi (derleme 0 hata, 12 durum).
+   - Dusman.cs Hedefte(): her vurusta rastgele ayna (sol/sag kol) + tempo 0.85-1.2 (yedek darbe suresi ve vurus suresi carpanla olcekli), vuruslar arasi +0-0.35 sn, ilk vurus oncesi 0-0.45 sn
+     bekleme (birlikte varanlar ayni anda savurmasin). GirisAktor.Vur(): ayni ayna + hiz (DarbeAni / VurusSuresi carpanla), giris sinematigi ve fragman planlari da cesitleniyor.
+   - Geri alma: once_12_11_vurus_cesit'teki dosyalari geri koy (controller'lar dahil). ELLE OYNANMADI; fragman kayitlarinda (fragman1c/2c) gorsel olarak dogrulandi.
+   63-ek) 12.11 gece, kullanici notu: "silah/balta vuruslari asagi egik, bacaklara/yere sikmissin; normal zombiye duz vur" -> TanitimCek (kopya): BakisGuncelle olen zombiyi izlemeyi birakir
+     (dusen govdeyi takip edip yere bakiyordu), egim siniri -6..+10 derece (pitchEnAz/EnCok), BakSabitle() atistan hemen once; pompali/balta hedefi NORMAL zombi (Kosucu = dev govdeli zombiydi),
+     nisan 1.45-1.5 m (kafa-gogus), pompali 4.6 m'de, balta 2.3 m'de; keles kosucusu Parazit(). Jenerator plani kamera yukseltildi (kafalar seritte kesilmesin).
+     Yeni kayitlar fragman1c / fragman2c; fragman.py kaynaklari bunlara bakar, mutlak kare numaralari isaretlere cevrildi (seg:/cekim:/ev: + ofset).
+   63-ek2) 12.11 sabah, kullanici: "videoda bossu gosterme, o surpriz olsun" -> boss kesiti (fragman2c seg:boss) kurgudan cikti. Yerine TanitimCek -tcMod fragman3 (Fragman3Plani):
+     "ONLAR DURMUYOR" plani = kalabalik suru (9 zombi yelpaze 8-18 m, 2 kosucu, parazit, dipte dev), keles, ortada 0.5x agir cekim; kurguda seg:suru+75 2.4 sn (braam + pes Scream, boss_geliyor sesi kalkti).
+     Boss fragmanin baska yerinde yok (karantina2 1304 sniper segmentinde, giris planinda boss yok). Geri istenirse fragman.py'de V(F2,"seg:boss+72",...) satiri arsivdeki eski surumde.
+     Kaynak scratchpad\tanitim\fragman3 (326 kare), olaylar_fragman3.txt + sheet_fragman3_a/b.jpg arsivde. PlayerPrefs geri verildi (fark 0).
+
+65) 12.11 - BOSS GIRISI SINEMATIGI (kullanici: "boss cikinca kamera onu gostersin, bossun soyledigi ufak bir soz, uygun yazilar ve sesler; sonra videoya kesit")
+   yedek once_12_11_boss_giris (BossZombi.cs, CiglikliKosucu.cs, GameManager.cs, GirisArayuzu.cs). YENI: Assets/Script/BossGirisi.cs, Assets/Resources/BossGirisi/ (4 dosya).
+   - Akis: boss dogar (zombiler binalarin icinde doguyor) -> kapidan cikip basinin ustu acik, gogsunun ~1 m cevresi bos olunca VE iki cekim icin de iyi kamera
+     yeri bulununca baslar (vurulursa / 10 sn dolarsa: o an yer yoksa sinematik YOK, eski duyuru + uyari sesi). Dunya 0.2x akar, boss gercek hizinda (animator hizi 1/0.2).
+     0-0.25 sn oyuncu kamerasindan siyaha -> GENIS: alcaktan, onden-yandan 5.3 m, giris animasyonu (yere vurus: sarsinti, kor flasi, boss_darbe + boss_geliyor),
+     ad karti (GirisArayuzu.Gorev, kor rengi): BUYUK TEHDIT / CELLAT / KARANTINANIN INFAZCISI -> 3. sn YAKIN: yuz (kafa+cene koselerinin ortasi), beden donar,
+     kafa kameraya doner, soz "SON IŞIK DA... SÖNECEK." (ses + cene zarfla oynar + GirisArayuzu.Vurgu yazisi, harfler arizali lamba gibi soner) -> kukreme:
+     kamera sarsilarak 1.5 m geri itilir -> siyah -> kamera / arayuz / silah / zaman geri, UYARI CELLAT GELDI + can bari, boss giris/kukreme bitince yurur.
+     BOSLUK / ENTER / ESC / fare = atla. ESC duraklatma sinematikte kapali (GameManager).
+   - Kamera yeri: aci x uzaklik adaylari; zemin (zombiler sayilmaz), bos kure, gorus iki yonden (bina icine dusmesin) + CARPISTIRICISIZ ince duvar / kapi modulleri
+     (wall_door_*, wall_standard_*: fizik isini onlari gormuyordu, kamera ic duvara bakiyordu) Bounds ile; on kapaliysa yan / arka da aranir, boss acik tarafa doner.
+     Bulunamazsa YEDEK (oyuncu gozunden uzun odak) yerine sinematik iptal.
+   - CiglikliKosucu.CiglikBitti: kendi cigligi degilse koşuya gecmiyor (giris kukremesi Roar klibini kullaniyor, olay boss'u 1.8x kosturuyordu).
+   - GirisArayuzu.vurguRengi (varsayilan amber; giris sinematigi ayni).
+   - Test (kopya, ses kapali, TanitimCek -tcMod boss/bossSehir): Karantina 6 + Sehir 2 dogma noktasi, iki tur 16/16 basladi; atla (1.3 ve 3.8 sn) ve oyun sonu
+     taklidinde zaman 1, duraklatma yok, brain acik, fov 40, silah gorunur, tuval alfa 1, boss normal hizda yuruyor (kosuya gecmiyor). Gercek proje batch derleme hatasiz.
+     ELLE OYNANMADI, SESLER DINLENMEDI. Araclar Arac_12_11_boss_giris (KULLANIM.txt).
+   - Ses: soz Chatterbox + gercek insan referansi (FLEURS derin erkek) -> PSOLA/alt katman/hirilti/yanki; iki whisper'da hatasiz. Kukreme oyunun Scream +
+     zombie uttering seslerinden, darbe sentetik.
+   65-ek) FRAGMAN: kullanici "sonra videoda bossun gelisinin ufak kesitini koyariz" -> Fragman.mp4 75 sn: baslik sondukten sonra KAPANIS (oyunun kendi
+     sinematigi, kopyada gece, -tcHudsuz -tcYazisiz, kayit tanitim\bossf_gece3): yere vurus 1.1 sn -> yakin cekim soz 2.3 sn (fragman altyazisi SON IŞIK DA... beyaz,
+     SÖNECEK. kirmizi, sesle es zamanli) -> kukreme 1.5 sn -> siyaha kesme + gumleme. Baslik muzigi kapanistan once biter; soz boyunca islak katman / yanki kisilir
+     (yoksa uyari + braam kuyrugu sozu ortuyordu: son miksten kesilen soz iki whisper'da hatasiz); seviye normalizasyonu kapanistan once olculur.
+
+66) 12.11 gece - SEHIR HEP AKSAM + HEP YAGMUR, HARITA KARTLARI KORKU (kullanici: "harita sec kismindaki haritalarin gorunumunu gerilim ve korku olarak ayarla;
+   SampleScene yagmurlu olsun, devamli yagsin, hava aksam olsun hic gunduz olmasin, isiklandirmayi ona gore ayarla")
+   yedek once_12_11_yagmur (SampleScene.unity, GeceGunduzSistemi.cs, GameManager.cs, BossGirisi.cs, AnaMenu.cs, OyunMenuKurulumu.cs, SehirSahne.cs, harita_*.png)
+   - YENI Assets/Script/Harita/YagmurluHava.cs (GeceGunduz nesnesinde): saat 20:24'te durur (GeceGunduzSistemi.saatDursun), gece ayarlarinin yerine yagmurlu aksam
+     isigi / ortam / sis (0.02) / gok yazilir -> lambalar, fener, giris ayni sistemden calisiyor. Kameranin ustunde dunyada dusen yagmur (3200/sn, Grafik Kalitesi
+     dusukse %45'e kadar az), yere / arabaya / catiya isinla bulunan damla halkalari, 16-40 sn'de bir simsek (cift cakis; isik + ortam + sis + gok, golge acilir)
+     ve 0.2-3.8 sn sonra gok gurultusu, 2B yagmur dongusu. Islak yollar ("Yollar" alti: Islak_Atlas / Islak_Sehir_Zemin, Lit parlak + koyu) sadece gogu ceken
+     bir yansima probuyla karanlik gogu yansitir (eski gece yansimasi islak yolu kar gibi acik gosteriyordu). Lambalar x1.35, kul zerrecikleri ve cirsir bocegi kapali.
+     Giriste yagmur / simsek giris sinematiginin (kendi yagmuru var); bitince bizimki aninda yagiyor, ilk simsek 8-16 sn sonra.
+     Boss yere vurunca (BossGirisi.Darbe) yakin simsek + gok gurultusu.
+   - YENI gok: Karantina/Gokyuzu Yagmur (akan kapali bulut, isigin geldigi ufukta sonuk aksam kizilligi, simsekte bulut ici yanar). Renk: Sehir_YagmurAtmosfer (oncelik 3).
+   - DENGE: gece dogan zombi daha guclu kurali (GameManager, can x1.15 hiz x1.10) hep akşamda hep tam gece olurdu -> GeceGunduzSistemi.ZombiGecesi; Sehir'de
+     YagmurluHava.zombiGeceEtkisi 0.5 (eski gun dongusunun ortalamasi). Tam gece gucu istenirse 1.
+   - Sahneye kuran Assets/Editor/Harita/YagmurKurulum.cs (Oyun > Sehir Haritasi > Yagmurlu aksam kur; SehriDuzenle sonunda da). Kopyada kuruldu, sahne farki
+     sadece kendi parcalari (163 satir), gercek sahne yedekle ayniydi -> kopyadan aktarildi.
+   - MENU: YENI Assets/Script/HaritaKartiAtmosfer.cs (AnaMenu.HaritaKartlari): kart resmi canli guvenlik kamerasi (CANLI + KAM yazisi, yanip sonen kayit noktasi,
+     isleyen saat, tarama cizgisi, gren, vinyet, hafif titreyen isik, yavas kayma); Sehir: egik yagmur + simsek; Karantina: donen kizil alarm isigi + elektrik
+     kesilmesi; ustune gelince sinyal bozulur + resim yakinlasir. Yeni resimler oyundan (kopyada KartCek): Sehir yagmurlu aksamda arabanin tepesinde zombi +
+     kosan parazit; Karantina gecede barikata dayanan suru (kizil alarm isigi). Aciklamalar: "Suru kuzeyden barikata dayandi..." / "Yagmur hic dinmedi,
+     isiklar birer birer sonuyor..." (OyunMenuKurulumu da ayni).
+   - Test (kopya, ses kapali): 9 aci + oyuncu kamerasi, simsek ani, giris sinematigi -> oynanis gecisi (Medium kalitede), boss girisi yagmurda (bossSehir 0:
+     basladi, devir zaman 1, boss yuruyor), menu paneli 5 an. Gercek proje batch derleme hatasiz. PlayerPrefs geri (fark 0).
+     ELLE OYNANMADI, SESLER DINLENMEDI (yagmur / gok gurultusu sadece spektrum). Araclar Arac_12_11_yagmur (KULLANIM.txt).
+   - Geri alma: once_12_11_yagmur'daki dosyalari geri koy + YagmurluHava.cs, HaritaKartiAtmosfer.cs, YagmurKurulum.cs, GokyuzuYagmur.shader,
+     Material/Sehir/{Gokyuzu_Yagmur,Islak_Atlas,Islak_Sehir_Zemin}.mat, Audio/Sehir, Scenes/SampleScene/Sehir_YagmurAtmosfer.asset sil (meta'lariyla).
+
+67) 13.11 gece - BOSS GIRISI GUCLENDIRILDI + FRAGMANA (kullanici: "bossun gelisini biraz daha efektif yap, cok sade duruyor. bunu fragmana da ekle")
+   yedek once_12_11_boss2 (BossGirisi.cs, BossZombi.cs, GirisArayuzu.cs). YENI sesler Resources/BossGirisi: boss_yukselis, boss_vurgu, boss_gumleme,
+   boss_kalp, boss_lamba, boss_ugultu (sentez, Arac_13_11_boss2\boss_efekt_ses.py).
+   - "SON ISIK DA SONECEK": boss gelince 60 m icindeki sokak lambalari titrer, yere vurusta 17 m icindekiler kivilcimla patlayip soner, kukremede
+     geri kalanlar da soner; jenerator projektorleri (savunulan isik) sonmez. Sinematik bitince lambalar 3 sn icinde titreyerek geri yanar.
+   - Yere vurus: buyutulmus mermi isabeti tozu + tas parcalari, jenerator kivilcimi, yerde genisleyen iki sok dalgasi halkasi, yagmurlu haritada su
+     sicramasi, yerde kalan catlak, darbe isigi, kadraj icine carpar + mercek bukulmesi, Sehir'de yakin simsek. Vurusa yukselen gerilim sesi + gumleme.
+   - Ad karti: kose karti yerine ortada buyuk CELLAT (GirisArayuzu.DevAd): harfler sirayla buyukten carparak iner, arkasinda kizil parilti,
+     ustte BUYUK TEHDIT, altta kor cizgi + KARANTINANIN INFAZCISI; braam/vurgu sesi.
+   - Yakin cekim (3.6. sn): gozler kizil yanar (iki kez tekleyip), konusurken hecelerle parlar; kamera goz hizasinda, yavasca yaklasir ve yana yatar;
+     altta ugultu + kalp atisi; kafa yuzun gercek onune gore kameraya doner. Boss dovuste de kizil gozlu kalir.
+   - Kukreme: agizdan buhar, sok halkasi, gumleme, mercek bukulmesi, kisa kizil renk.
+   - Toplam ~8.6 sn (eskisi ~7.5). Atla / oyun sonu yollari ayni.
+   - Test (kopya, ses kapali): Sehir 0, Karantina 0 + 3 basladi; tam / atla (2. sn) / oyun sonu: zaman 1, duraklatma yok, brain acik, fov 40, silah
+     gorunur, tuval alfa 1, boss yuruyor, lamba sonuk 0/32. Gercek proje batch derleme hatasiz. PlayerPrefs geri (fark 0).
+     ELLE OYNANMADI, SESLER DINLENMEDI.
+   - FRAGMAN: Fragman.mp4 76.9 sn; baslik sonrasi kapanis yeni sinematikle (Sehir yagmurlu aksam, oyunun kendi yazilariyla; fragman altyazisi kalkti):
+     vurus + CELLAT 2.7 sn -> yakin cekim soz 2.5 sn -> kukreme 1.7 sn -> siyah. Oyunun sesleri kayittaki olay karelerine gore; son miksteki soz
+     iki whisper'da hatasiz. Kayit araci: TanitimCek -tcArayuzKamerasi (yazilar alan derinliginden etkilenmesin) -tcAtlaGizle. Araclar Arac_13_11_boss2.
+
+68) 13.11 gece - BOMBACI ASKER (kullanici: "cani belli noktaya inince kosan zombi gibi bir zombiye daha farkli bir ozellik ver, ekstradan biseyler olsun")
+   yedek once_13_11_bombaci (GeriBildirimHUD.cs, DengeKurulum.cs, Soldier.controller, Warzombie F Pedroso.prefab, Denge_Tablosu.txt).
+   YENI Assets/Script/BombaciAsker.cs, Assets/Editor/BombaciKurulum.cs (Oyun > Zombi > Bombaci asker kur; kopyada calistirildi, ciktisi aktarildi).
+   - Asker zombisinin (Warzombie) gogsunde el bombasi asili (oyuncunun bomba modeli + pimi). Cani %50'nin altina inince: sag eliyle bombayi alir,
+     agzina goturup pimi DISIYLE ceker (pim yere duser, pim sesi + pes kukreme, basinda kizil "PIM CEKILDI", ilk 3 oyunda altta ipucu), bombayi
+     havaya kaldirir (avuc one, parmaklar bombaya kapali, tapa kizil nabizla parlar) ve jeneratore KOSAR (x2.3, izci kizin kosu klibi).
+   - Vurulursa: bomba elinden duser, yerde kizil yanip sonerek + kivilcimla 1.6 sn sonra patlar; yanindaki zombileri goturur (oyuncuya yazilir,
+     "BOMBACI xN", seriye sayilir). Kosarken sag kolu koparsa da bomba duser. Pimi cekmeden olurse patlamaz (gogusteki bomba cesette kalir).
+   - Jeneratore varirsa: kolunu indirip bombayi dibine birakir, 1.1 sn sonra patlar: savunma cubugu askerin vurusunun 3 kati (1. dalga ~%14,
+     5. dalga ~%18), dibindeki zombiler de olur ama oyuncuya yazilmaz. Vurulup jeneratorun dibinde dusen bomba 1 kat.
+   - Patlama oyuncunun bombasinin efekti / sesi / sarsintisi; 5.5 m, duvar / jenerator arkasina gecmez, varil tutusturur. Yan yana iki savunma
+     noktasi (Karantina) hasari iki kez saymaz.
+   - Kontrolcu: Soldier.controller'a Kos bool + Kos durumu + IK pass (bombayi tutan kol IK). DengeKurulum etiketi "Asker (dayanikli, bombaci)".
+   - Test (kopya, ses kapali; Sehir 6 senaryo + Karantina girisli): kalabalikta vurulma 3/3 komsu oldu, jeneratore birakma bar -0.141 (+ kendi
+     vurusu), vuranlar 2/2 oldu, oldurme +0; kol koparma -> patladi; pimsiz olum -> patlama yok; oyuncu kamerasindan PIM CEKILDI yazisi;
+     giris sinematiginde 4 asker gogus bombali, hata 0. Gercek proje batch derleme hatasiz. PlayerPrefs geri (fark 0).
+     ELLE OYNANMADI, SESLER DINLENMEDI (yeni ses yok: oyunun pim / patlama / izci kiz cigligi sesleri).
+   - Geri alma: once_13_11_bombaci'daki dosyalari geri koy + BombaciAsker.cs, BombaciKurulum.cs sil (meta'lariyla). Araclar Arac_13_11_bombaci.
+
+69) 13.11 gece - KART YAGMURU + SEHIR DOGMA NOKTALARI + KUTULAR ORTADA + SNIPER DOLUM SESI
+   (kullanici: "harita secme yerindeki yagmur alttan yukari gibi; Samplescene'de zombi spawn noktalarini duzgun ayarla; mermi ve bomba ortalara
+   yakin spawn olsun; sniperin mermi doldurma sesini degistir")
+   yedek once_13_11_kutu_dogma (HaritaKartiAtmosfer.cs, KutuNoktalari.cs, SehirSahne.cs, GameManager.cs, SilahTemel.cs, Sniper.cs, SampleScene.unity,
+   KarantinaSokagi.unity - Karantina'ya dokunulmadi).
+   - KART: Sehir kartindaki yagmur dokusu uvRect.y azalarak kayiyordu = damlalar yukari akiyordu -> artiyor.
+   - DOGMA: Sehir'de sadece 2 nokta vardi, ikisi de en kuzeydeki yolun uclarinda (jeneratore 146-160 m, hep tek yon). Simdi 6: kuzey yolun iki ucu,
+     kuzey bina arasi (-11,47), kuzeydogu meydani (82,50), bati serit (-50,-7), dogu serit (85,-28). Hepsi baslangictan / ortadan / jeneratorlerden
+     gorunmez (bati hari: bir jeneratorden), NavMesh kenarindan >=1.2 m, tavansiz. YENI Assets/Editor/Harita/SehirDogmaNoktalari.cs
+     (Oyun > Sehir Haritasi > Zombi dogma noktalari + kutular; SehirSahne de cagiriyor).
+     GameManager.UygunDogmaNoktasi: zombi oyuncuya 22 m'den yakin ya da 45 m icinde gorunen noktadan dogmaz (hepsi oyleyse en uzak); iki harita.
+     Karantina'nin noktalari baslangica 106-152 m, etkilenmez.
+   - KUTULAR: KutuNoktalari'na orta bolge (elips) eklendi; Sehir mermi + bomba (18,-10) cevresinde 52x40 m icinde (oval yol ve ici).
+     Mermi ortaya ort. 55 -> 36 m (en uzak 96 -> 51), bomba 52 -> 30 m (92 -> 44). Saglik kiti her yere dagilir (cevreye itildi).
+   - SNIPER: eski ses Kar98 surgu kaydiydi ve 4.65 sn'lik dolum animasyonunun 3.08. sn'sinde (olay) basliyordu: surgu acilisi sessiz, ses animasyondan
+     tasiyordu. Animasyon olculdu (durum hizi 1.35 -> gercek 3.44 sn): surgu acilir 0.37, tufek yatar 0.5-0.8, mermi basilir 1.6-2.5, surgu kapanir 2.74-2.96.
+     YENI Resources/Silah/sniper_dolum.wav (3.45 sn, oyunun kendi kayitlarindan: kar98 acilis + kovan tingirtisi + mermi tiklari (iki dolum kaydi) +
+     kar98 kapanis + kilit), dolum BASINDA calar (SilahTemel.SarjorSesiBaslat -> Sniper). 3.08 olayi calan sesi yeniden baslatmaz.
+   - Test (kopya, ses kapali, 180 sn Play): 6 noktanin hepsinden dogum; jeneratore varis ort. 53 sn (32-78; eskiden en az ~85); oyuncu bati noktasinin
+     7 m dibindeyken oradan 0 dogum, dogu noktasina 35 m'den bakarken 0 dogum; oyuncunun gordugu / 22 m'den yakin dogum 0; sniper dolumunda klip
+     sniper_dolum, animasyon 3.57 sn. Hata 0. Gercek proje batch derleme hatasiz. PlayerPrefs geri (fark 0). Sahne kopyadan aktarildi (gercek sahne
+     tabanla ayniydi). ELLE OYNANMADI, SNIPER SESI DINLENMEDI (sadece zarf / vurus anlari olculdu).
+   - Geri alma: once_13_11_kutu_dogma'daki dosyalari geri koy + SehirDogmaNoktalari.cs ve Resources/Silah (meta'lariyla) sil. Araclar Arac_13_11_kutu_dogma.
+
+70) 13.11 sabah - A / B BOLGESI + KUTU GORUNUSU + DENGE / ZORLUK (kullanici: "iki jenerator A ve B bolgesi olsun, hasar alanin adi ciksin,
+   orada zombi oldugu belli olsun; spawnlanan objelerin sekillerini ve particle efektlerini guzellestir; dengeyi kontrol et, zorluklari ayarla,
+   kendin deneyerek test et")
+   yedek once_13_11_bolge_kutu (SavunmaNoktasi.cs, SavunmaIsaretleri.cs, Dusman.cs, SilahTemel.cs, GameManager.cs, Zorluk.cs, DengeKurulum.cs,
+   medbox1 / SpawnGranate / Mermiler 1 / pickup-ammo 1 prefablari, SampleScene.unity, KarantinaSokagi.unity).
+   - A / B: savunma noktalari batidan doguya A, B (Sehir: AttackPoint A, AttackPoint2 B; Karantina: Sol A, Sag B), ad "A BOLGESI". Rozette harf;
+     vurulan bolge kizil nabiz atar, yazisi "B BOLGESI  3 ZOMBI"; ustte serit "B BOLGESI SALDIRI ALTINDA . 3 ZOMBI . SAGINDA" (iki bolge:
+     "A VE B BOLGESI ..."; yon: onunde / saginda / solunda / arkanda / yaninda; dalga basindaki gorev karti aciksa onun altina kayar);
+     o bolgeye vuran zombilerin basinda kizil isaret (duvar arkasindan da gorunur); yeni saldirida telsiz uyari sesi (bolge_uyari.wav, sentez).
+   - KUTULAR: buyu halkali eski gorunus yerine kodla modellenmis ikmal kutulari: mermi = uc askeri cephane kutusu (sari bant, sap, mandal) +
+     yerde pirinc kovanlar; kit = kirmizi sert canta, beyaz hac, sap, sargi bezi; bomba = acik sig ahsap sandik, sungerde 3 bomba (bir yuva bos),
+     kapak arkaya dayali. Her birinde renkli isaret fisegi dumani (mermi mavi, kit yesil, bomba turuncu - ekran rozetleriyle ayni), yerde yayilan
+     halka, suzulen zerreler, nabiz atan isaret isigi; doganda 0.9 m'den duser, toz + tok ses; alininca kivilcim + parlama. Yeni: KutuGorseli.cs,
+     Editor/KutuGorselKurulum.cs (Oyun > Kutular), Material/Kutu (dokular, malzemeler, Mesh). Bomba prefabinin koku yan yatikti -> model dikleser.
+   - DENGE BOTU (kopyada, Arac_13_11_bolge_kutu\DengeBot.cs): eski bot Sehir'de kamera isinlanan oyuncuyu izlemedigi icin hic ates etmiyormus
+     (30.10 "Sehir'de bot anlamsiz" bu); duzeltildi, navmesh'te yuruyerek ve yururken ates ederek, bolge uyarisina kosarak oynuyor. 6 matris (~60 oyun):
+     bombaci asker ve Sehir'in yeni dogma noktalari dengeyi belirgin degistirmedi; ana kirilma: jeneratore vuran zombi bari saniyede ~%2 eritiyor,
+     5. dalgada mermi bitiyor; Sehir'de iki bolge 100 m arali, ayni bot Karantina KOLAY'i bitirip Sehir'de 3. dalgada dusuyordu.
+   - AYAR: Zorluk.cs KOLAY gercekten kolay (hasar 0.55, zombi 0.75 / guclu 0.6, dogum 1.3, ayni anda 0.8, can 0.8, mermi kutusu 1.45 + baslangic
+     mermi 1.35, kit 1.4, bomba +2, boss can 0.6 / cagri 1-1-0, dalga onarimi 1.5); ORTA savunma hasari 0.85 (bombaci asker eklendi); ZOR ayni.
+     Sehir haritasi: GameManager.savunmaHasarCarpani 0.6 (YENI alan) + dogumAralikCarpani 1.1 (DengeKurulum.SahneHasarCarpani / SahneDogumCarpani).
+   - SON OLCUM (bot): KOLAY Karantina orta ve iyi oyuncu KAZANDI (bar 0.46); KOLAY Sehir orta / iyi 4. dalga; ORTA Karantina usta 3-5, Sehir usta 1-2;
+     ZOR usta Karantina 2-3, Sehir 1. Bot kullanicidan zayif (04.11 dersi): sadece siralama; Sehir ORTA'yi kullanicinin oynayip soylemesi lazim.
+   - Test: BolgeTest (iki harita, serit / rozet / zombi isareti, hata 0), KutuOnizleme (gece + studyo). Gercek proje batch derleme hatasiz.
+     PlayerPrefs geri (fark 0; bot rekor / zafer / zorluk yazmisti). ELLE OYNANMADI, UYARI SESI DINLENMEDI.
+   - Geri alma: once_13_11_bolge_kutu'daki dosyalari geri koy + KutuGorseli.cs, KutuGorselKurulum.cs, Material/Kutu, Resources/Arayuz (meta'lariyla) sil.
+
+71) 13.11 aksam - HULK YERE VURUS + SNIPER DOLUM SESI + KUTU ISIK SUTUNU + BOSS ATMOSFERI + SNIPER NOKTA NISANGAH (kullanici: "hulk'un attack
+   animasyonu digerlerinden farkli olsun; sniper doldurma sesini duzelt; spawnlanan objelerin yerlerini belirgin yap; boss gelince atmosfer
+   gerilimli olsun, karantinada gunduz boss gelmesin, hava kararsin; sniper elde nisangah nokta olsun")
+   yedek once_13_11_hulk_boss (Sniper.cs, sniper_dolum.wav (v1), Dusman.cs, BossZombi.cs, BossGirisi.cs, GirisAktor.cs, KutuGorseli.cs,
+   KutuIsaretleri.cs, KutuGorselKurulum.cs, Hulk.controller, Pumpkinhulk L Shaw.prefab, Mermiler 1 / medbox1 / SpawnGranate prefablari).
+   - HULK: Mutant Jump Attack klibinden YERINDE yere vurus (Animasyon/Hulk/Hulk_YereVurus.anim, 2.04 sn, darbe 1.19 sn): comelir, iki kolu basin
+     ustune kalkar, iki yumrugu hedefin onune indirir, comelik kalir, dogrulur. Kaynakta 3.6 m one atilma + 3.7 m ziplama vardi: yatay sifir,
+     havadayken bacaklar dik durusa karisiyor, kalca her karede ayak tabani yuruyus cizgisine basacak sekilde olculup oturtuldu (sapma 0, 10 cm siçrama).
+     Kuran: Editor/HulkSaldiriKurulum.cs (Oyun > Zombiler > Hulk yere vurus klibini kur): klip + Hulk.controller (Saldiri ve Saldiri2 bu klip, ayak IK
+     kapali, ayna / tempo duruyor) + prefab (Dusman.ozelVurusSuresi 2.038 / ozelVurusAni 1.185 - YENI alanlar, 0 = eski sabitler; GirisAktor de okur)
+     + YereVurus.cs (yumruklar inince toz halkasi, tok ses boss_darbe tiz, 14 m'ye kadar kamera sarsintisi; klip olayindan, giristeki hulk'ta da).
+   - SNIPER SESI: v1'de keles sarjor tiklari vardi + dolumun sonunda kilit acilinca hemen ates edilirse surgu kapanma sesi atistan sonra caliyordu.
+     v2 (Resources/Silah/sniper_dolum.wav, 3.45 sn): kar98 surgu acilis 0.28 / kovan / tarak + 5 mermi tiki 1.74-2.31 / surgu kapanis 2.68 - animasyon
+     zamanlarina gore; Sniper.AtesEt dolum sesi caliyorsa durduruyor. Araci: Arac_13_11_hulk_boss\sniper_dolum2.py.
+   - KUTULAR: her kutunun ustunde kendi renginde ~8 m dikey isik sutunu (KutuGorseli calisirken kuruyor, prefab degismedi; kameraya 3 m'den yakinken
+     soner, 9 m'de tam), isaret isigi 1.5x / menzil 4.5. HUD isareti buyudu (50), daha opak; yeni kutu 4.5 sn nabiz atar, cevresinden dalga yayilir,
+     yazisi "MERMI · 34 m" / "SAGLIK" / "BOMBA".
+   - BOSS ATMOSFERI (BossAtmosferi.cs, BossZombi.Start'ta): KARANTINA'da boss dogunca saat 4-5 sn'de ileri sarilip 22:30'da DURUR (gunes batar;
+     zaten geceyse sadece durur); boss girisi sinematigi gece cokene kadar bekliyor (BossGirisi.Bekle). Iki haritada: sis koyulasir ve kizillasir,
+     ortam isigi kararir, karantinada ay kizil, global hacim (kizil vinyet - kalp atisiyla nabiz, renk filtresi, kontrast, tane, sapma), alttan
+     ugultu + kalp atisi dongusu (Resources/Atmosfer/boss_gerilim.wav, sentez, muzik grubu, sinematikte kisik, duraklatinca susar), lambalar titrer
+     (boss yaklastikca bozulur), Sehir'de simsek 7-15 sn'de bir. Zombilerin gece gucu boss oncesindeki gibi kalir (denge degismedi). Boss olunce
+     4 sn'de soner, saat yeniden akar (Sehir'de saat yine 20:24'te durur - testte yakalanan hata duzeltildi).
+   - NISANGAH: Sniper eldeyken ortadaki arti yerine koddan uretilen beyaz nokta (ince koyu kenar); birakinca arti geri gelir; durbunde gizlenme ayni.
+   - Test (kopya, ses kapali): HulkOnizleme (3 aci kare kare, yuruyus / vurus ayak tabani olcumu), AtmosferTest (-atSahne; Karantina ogle 13:24 ->
+     22:30 4.2 sn, sinematik geceden sonra basladi, lambalar, sis, hacim, ses seviyesi, olum sonrasi geri donus; Sehir saat sabit; kutu sutunu gunduz /
+     gece; nisangah sprite + kare), hata 0. Gercek proje batch derleme hatasiz (2 kez). PlayerPrefs geri (fark 0).
+     ELLE OYNANMADI, SESLER DINLENMEDI (ugultu ve sniper sesi sadece olculdu).
+   - Geri alma: once_13_11_hulk_boss'taki dosyalari geri koy + BossAtmosferi.cs, YereVurus.cs, Editor/HulkSaldiriKurulum.cs, Animasyon/Hulk/
+     Hulk_YereVurus.anim, Resources/Atmosfer (meta'lariyla) sil. Araclar Arac_13_11_hulk_boss.
+
+72) 13.11 gece - SEHIR JENERATORLERI YAKIN + HARITA DUZENI + YAGMUR (kullanici: "SampleScene'de jeneratorler ayrik, alan genis, kontrol zor;
+   jeneratorler icin uygun yakinlik ve harita duzeni olustur; yagmur yagisini duzgun hale getir")
+   yedek once_13_11_sehir_jen (SampleScene.unity, SehirSahne.cs, SehirDogmaNoktalari.cs, KutuNoktalari.cs, YagmurKurulum.cs, YagmurluHava.cs,
+   GirisEfektleri.cs, GirisPlani.cs, GameManager.cs, DengeKurulum.cs; varlik\: NavMesh / Occlusion / Sehir_Atmosfer / siper mesh'leri).
+   - DUZEN (her sey Editor/Harita/SehirSahne.cs kurucusunda, Oyun > Sehir Haritasi > Duzenle): jeneratorler 100 m arali iki guney koseden
+     guneydeki iki binanin arasindaki avlunun agzina: A (2.5,-60.4), B (13.5,-60.4), 11 m ara, kuzeye bakar - iki kule gibi, arasi 6 m kapi.
+     Oyuncu avlunun icinde (8,-68.5) kuzeye bakar, iki jenerator kapinin iki yaninda gorusunde. Jeneratorlerin arkasindaki dar gecitler
+     govdeye bitisik kum torbasiyla kapali (avluya tek giris kapi), avlu aginda ortasi acik alcak siper, yolda ortasi acik beton bariyer
+     hatti (kuzey kapisi), batida siper araba, lambalar (avlu ici, iki dis kose, kuzey kapisi), projektorler arkadaki bina cephesinde,
+     dis yanda yakit yigini. Govde (Trafo_Govde + dolaplar) NavMesh'ten oyuldu (zombi icinden / arkasindan avluya sizmasin) -> kok
+     tetikleyici 8.4 x 4.9 m (eskisi govdenin 30 cm onune tasiyordu, oyulunca zombi degemiyor, vurmadan bekliyordu).
+     Zombi uc yonden (bati serit, kuzey yol, dogu serit) ayni kapiya gelir; 6 dogma noktasindan yol 77-144 m (eskiden bir jeneratore 53,
+     digerine 183 m). Eski iki kose cukuru bos kaldi.
+   - KUTULAR (KutuNoktalari): Sehir mermi 12 / kit 7 / bomba 6, ussun cevresinde (kaldirim, oval yolun guneyi, otoparkin alt yarisi), hepsi
+     baslangictan en az 12 m: mermi ort. 39 m (13-56); eskiden ort. ~65 m, kit 145 m'ye kadar.
+   - GIRIS SINEMATIGI: Sehir plani eski trafo yerine gore yazilmisti; artik calisirken EnemyAttackPoint[0]'in (A) yerine kaydiriliyor
+     (GirisPlani.Kaydir). Lamba patlamasi icin kurucu kuzey kapisina lamba koyuyor. 10 kare kontrol edildi (acilis trafo, yolu gecen suru,
+     lamba patlamasi, dev yakin cekim, trafoya yuklenen suru) - hepsi yerinde.
+   - YAGMUR: YagmurDamlalari.cs (YENI, oyun + giris ortak): yakin katman 28x28 m yogun ince saydam damla, cati / yere carpinca biter
+     (World collision Low), kameranin 0.35-1.6 m dibinde soner; uzak katman 100x100 m soluk yagmur perdesi (7-16 m'de belirir); simsekte
+     parlar. Eskisi kivilcim malzemesiyle (MetalSparks_Ek, eklemeli) seyrek, parlak cizik gibiydi ve catilarin altinda / yerin icinde
+     yagiyordu. Sicrama halkalari saydam malzemeye gecti.
+   - DENGE: DengeBot yeni duzende (Arac_13_11_sehir_jen\m7_ozet.txt), carpanlar ayni (Sehir hasar 0.6 / dogum 1.1): KOLAY iyi KAZANDI (once 4.
+     dalga), KOLAY orta 5. dalga (once 4), ORTA iyi 3 (once 2), ORTA usta 4 / 4 (once 1-2), ZOR usta 3 (once 1). Karantina ile ayni seviye
+     (ORTA usta 3-5, ZOR 2-3) -> carpanlar degistirilmedi, sadece aciklamalar. Bot kullanicidan zayif: sadece siralama.
+   - KURUCU HATASI: SehirAraclariEskit, asli 02.11 temizliginde cikan malzemeyi (benzin pompasi, I1) her calismada bir kat daha koyultuyordu
+     (_BenzinlikEskimis_BenzinlikEskimis...) -> artik dokunmuyor. Kurucu Karantina ortak malzemelerini ayni icerikle yeniden yaziyor; bu kez
+     sadece icerigi gercekten degisen 11 dosya aktarildi (Grafiti / Kan / Kursun_Delikleri cizim sirasi 3000->3002/3003 farki AKTARILMADI,
+     Karantina'yi etkilemesin; kurucunun yeni urettigi Dukkan_9/10, Kan_4, KumTorbasi sahnede kullanilmiyor, aktarilmadi).
+   - Test (kopya, ses kapali): SehirDuzenTest (uc yonden 7 zombi + hulk: 7'si de jenerator onunden vuruyor, avluya sizan yok; oyuncu gozunden
+     kareler; giris kareleri), HaritaDokum, JenProbe; hata 0. PlayerPrefs geri (fark 0). Gercek projede Unity acikti: batch derleme yok,
+     kodlar kopyada 0 hatayla derlenen surumlerle birebir ayni. ELLE OYNANMADI.
+   - Unity'de SampleScene aciksa "disarida degisti" sorar: Reload secilmeli (yoksa kaydedince eski sahne yeni duzenin ustune yazilir).
+   - Geri alma: once_13_11_sehir_jen'deki kodlari ve varlik\ altindaki dosyalari yerlerine koy (SampleScene.unity dahil) + YagmurDamlalari.cs
+     ve Uretilen\Sehir_Siper_Arka_*.asset (meta'lariyla) sil. Araclar Arac_13_11_sehir_jen (KULLANIM.txt).
+
+73) 13.11 gece - ELEKTRIK SEBEKESI + JENERATOR ONARIMI (E, kollu animasyon) + DALGA ARASI MOLA (kullanici: "iki sahnede elektrikle
+   ilgili aletler olsun, trafo zarar gorunce elektrikleri kesilsin, her zararda elektrik alan obje azalsin; jeneratoru yanina gidip
+   onarma animasyonu, bir kac sn sonra can yenilensin; seviyeler arasi 20-30 sn mola, zorluga gore dussun")
+   yedek once_13_11_elektrik (GameManager, Zorluk, SokakLambasi, SilahTemel, Balta, BombaAtici, SavunmaNoktasi, FirstPersonController,
+   DengeKurulum; dokunulmayan SilahDegistirme / GeriBildirimHUD / SavunmaIsaretleri / ElFeneri de ihtiyaten kopyalandi).
+   - SEBEKE (Script/Elektrik/ElektrikSebekesi.cs, GameManager.Start kurar, sahnelere dokunmadi): sahnedeki butun SokakLambasi'lar
+     (sokak lambalari, duvar fenerleri, guvenlik isiklari, projektorler, park lambalari, garaj ampulu) jeneratore bagli. Sehir 35,
+     Karantina 28 tuketici. Savunma cubugu dustukce acik lamba sayisi = tavan(N x cubuk): jeneratore en uzak once soner (bozuk /
+     titrek lambalar erken, projektorler ve jeneratore bagli isiklar EN SON); sonerken 0.45 sn cizirdayip titrer, ucte biri ampul
+     patlatir (kivilcim + pop sesi); her zombi vurusunda butun lambalar bir an kisilir (voltaj dusmesi). Cubuk yukselince (onarim,
+     kit, dalga gecisi) en yakindan baslayarak 0.3 sn arayla isinma titremesiyle geri gelirler. Trafo ledleri (Sehir): yesil gucle
+     soner, kirmizi %50 altinda yanip soner (%25 altinda hizli). Jeneratorden direklere sarkan KABLOLAR (LineRenderer, en kucuk
+     yayilan agac, 36 m'den uzun / binaya giren kenar yok; Sehir 19, Karantina 13 kablo) hangi lambanin bagli oldugunu gosteriyor.
+     HUD: savunma cubugunun altinda "SEBEKE 23 / 35  12 HAT KESIK"; ilk kesintide ipucu. Giris sinematiginde sebeke sinematigin
+     (karartma / lamba patlamasi SokakLambasi.disCarpan, bizimki sebekeCarpani: ayri carpanlar, carpisma yok). Boss atmosferi /
+     boss girisi titremesi de disCarpan'da, uyumlu.
+   - ONARIM (Script/Elektrik/JeneratorOnarim.cs, GameManager'a eklenir): jeneratorun govdesine 3 m'den yakin + ona bakarken alt
+     ortada istem "E basili tut - A BOLGESI ONAR +%30"; E basili tutulunca silah iner (bomba atisindaki gibi SilahKoku), iki kol
+     gorunur (Resources/TamirKollari.prefab: pompalinin eldivenli kollari + kodla modellenen acik agizli Ingiliz anahtari,
+     Editor/TamirKurulum.cs, Oyun > Tamir > Kollari kur; pozlar JeneratorOnarim.Pozlar, BombaKollari IK'siyle): sol avuc govdeye
+     dayanir, sag el anahtari 0.8 sn'lik dongude sikar (bilek bukumu), her sikmada cirçir + somun sesi, govdede kivilcim, kamera
+     titremesi. Eller jeneratorun yuzeyine dogru uzanir (kucuk Karantina jeneratorunde asagi iner, bakis donunce de ustunde
+     kalir; EllerHedefe). Sure / miktar / bekleme zorluga gore (Zorluk.cs): KOLAY 2.6 sn +%40 / 20 sn bekleme, ORTA 3.2 sn +%30 /
+     30 sn, ZOR 3.8 sn +%22 / 45 sn. Yurume / ziplama / ates / silah degistirme / bomba kilitli, bakis serbest (80 dereceden fazla
+     donulurse, E birakilirsa ya da oyun biterse YARIDA KALIR, ilerleme gider). Bitince GameManager.JeneratorOnar: cubuk +pay,
+     jenerator motoru devir alir (SavunmaNoktasi.Onarildi: ugultu perdesi, beyaz-mavi cakma, kivilcim), onarim_tamam sesi,
+     "A BOLGESI ONARILDI +%30 - sebeke geri geliyor"; ayni jenerator sogurken istem "SOGUYOR 27 sn", cubuk doluyken "SAGLAM".
+     Y ile kit yine her yerden calisiyor (degismedi).
+   - MOLA (Script/Elektrik/DalgaMolasi.cs): dalga bitince sonraki dalganin ilk zombisi KOLAY 30 / ORTA 24 / ZOR 16 sn sonra
+     (Zorluk.dalgaArasi; GameManager.asamaArasiBekleme=6 sahnede duruyor, buyuk olan kullaniliyor). Ustte sayac: "SONRAKI DALGA -
+     2 - KARANTINA IHLALI / 0:16 / MERMI TOPLA - JENERATORLERI ONAR (E) - ENTER hemen baslat"; dalga karti acikken onun altinda,
+     son 5 sn kizil + tik (Acilis/tik_x). ENTER (numpad da) molayi atlar. Dalga karti artik en fazla 7 sn kaliyor (eskiden mola
+     suresi kadar). Ilk dalganin 2 sn'lik baslangici degismedi.
+   - SESLER: Resources/Elektrik/*.wav sentez (Arac_13_11_elektrik\elektrik_ses.py): sebeke_pop (ampul), sebeke_kesinti (role +
+     sonen ugultu), sebeke_donus (role + yukselen ugultu + ping), onarim_anahtar_1-3 (cirçir + somun), onarim_tamam (kapak + role +
+     motor devri + cinlama). SesKutuphanesi'ne alan eklenmedi, Resources.Load ile.
+   - DENGE: DengeKurulum tablosuna mola / onarim satirlari eklendi (Denge_Tablosu.txt bir sonraki "Denge" calistirmasinda
+     yenilenir). Bot (DengeBot onarim bilmiyor, sadece mola etkisi): Arac_13_11_elektrik\m8_ozet.txt.
+   - Test (kopya, ses kapali, ElektrikTest.cs): iki sahnede gece; %100 -> %65 -> %35 -> %10 kesinti sayilari (Sehir 35/23/13/4,
+     Karantina 28/19/10/3), kuzeyden bakista aydinlik / karanlik us kareleri, onarim 12 kare (eller + anahtar, cubuk %10 -> %40),
+     soguma reddi, mola sayaci 1 sn / 8 sn, ENTER atlama -> dalga basladi; hata 0. Gercek projede Unity acikti: batch derleme yok,
+     kodlar kopyada 0 hatayla derlenen surumlerle aynı (hash). ELLE OYNANMADI, SESLER DINLENMEDI.
+   - Tuzaklar: BombaKollari.Uygula govde/bilek alanlarini kullaniyor; pimAni=999 ile pim mantigi kapali. Kopya ile gercek projenin
+     EDITOR PlayerPrefs'i ORTAK: bot zorlugu KOLAY'a cekmisti, testten sonra once_sehirjen2 durumuna geri alindi.
+   - Geri alma: once_13_11_elektrik'teki dosyalari yerine koy + Script/Elektrik klasoru, Editor/TamirKurulum.cs, Resources/
+     TamirKollari.prefab, Resources/Elektrik, Model/Tamir (meta'lariyla) sil. Araclar Arac_13_11_elektrik (KULLANIM.txt).
+   - BOT SONUCU (m8_ozet.txt, mola dahil, onarim yok): KOLAY orta bot 5. dalga (once de 5), ORTA usta bot 4. dalga (once 4 / 4):
+     mola botun sonucunu degistirmedi -> zorluk carpanlarina dokunulmadi. Matrisin kalan 3 oyunu (ORTA usta 2. tohum, ZOR usta,
+     Karantina ORTA usta) zaman yetmedigi icin calistirilmadi.
+
+74) 13.11 gece (2) - JENERATORE OZEL HASAR + AZ AZ ONARIM, YANKI MOLADAN SONRA, ZOMBI KAFA ISABET KUTUSU (kullanici: "hangi
+   jenerator zarar gorduyse onu onaralim, can hepsi dolmasin az az dolsun; yanki protokolu molaya gore ciksin; kafaya siksam da
+   mermi icinden geciyor, collider'lara bak")
+   yedek once_13_11_elektrik2 (SavunmaNoktasi, GameManager, Dusman, BombaciAsker, YankiProtokolu, Parcalanma, SavunmaIsaretleri,
+   Elektrik/JeneratorOnarim, Elektrik/ElektrikSebekesi).
+   - HASAR DEFTERI: SavunmaNoktasi.Hasar (cubugun orani), cubuk = 1 - toplam hasar (GameManager.BarYenile). Zombi vurusu vurdugu
+     noktaya yazilir (Dusman.Vurus / SaldiriVurusu -> AttackHealtBar(hasar, savunma)), bombaci en yakin noktaya; kaynagi belirsiz
+     hasar esit bolunur. Kit (Y) ve dalga gecisi iyilesmesi noktalara hasarlari oraninda dagilir (HasarDagit). KendiCan = 1 - hasar x N:
+     isaret rengi, ariza kivilcimi / tekleme ve SEBEKE artik noktanin kendi sagligina gore (A vurulunca A'nin lambalari soner,
+     B'ninkiler yanik kalir; tuketiciler en yakin jeneratore bagli, ElektrikSebekesi.Hedef(j)). HUD isaretinde "A BOLGESI 10 m - HASAR %30".
+   - ONARIM: sadece hasar almis jenerator (hasar %0.5'ten az -> "SAGLAM", istem yok). E basiliyken cubuk AZ AZ dolar
+     (onarimMiktari / onarimSuresi hizinda: ORTA 3.2 sn'de en cok +%30), sadece o noktanin hasari kadar: hasar %15 ise 1.6 sn'de
+     biter ("SAGLAM +%15"). Birakinca o ana kadar onarilan kalir ("YARIDA KALDI - +%12 kaldi"), soguma onarilan payla orantili
+     (en az 4 sn). Istem: "E basili tut - A BOLGESI ONAR - hasar %60 - en cok +%30"; onarirken "+%12".
+   - YANKI: YankiProtokolu.DalgaBasladi (LoadStage, mola basi) artik sadece onceki kaydi kapatip gelecek yankiyi secer; yanki sahaya
+     cikisi ve yeni kayit DalgaBaslat ile ilk zombiyle (GameManager.EnemySpawnTime, mola bitince / ENTER). Molada KAYIT isigi sonuk,
+     mola kayda girmez, yanki dalgayla gelir.
+   - KAFA KUTUSU (Parcalanma.IsabetKutulari): olcum (KafaTest.cs, 6 zombi turu, yururken + savururken, onden ve 55 derece yandan
+     kafaya 8100 isin): gorunen deri kafayi keserken fizik isini ESKIDEN %95.5 (yuruyus) / %94.4 (savurus) hicbir carpistiriciya
+     degmiyordu - kafa icin kutu yoktu, kapsul kafayi kapsamiyor. Simdi kafa kemigine (deri agirligi >= 0.45 olan koselerin kemik
+     uzayindaki sinir kutusu, poz bagimsiz, +3 cm pay) ve gogus kemigine (omuz / kol / kafa haric, +2 cm) BoxCollider (katman 9,
+     "IsabetKutusu_Kafa" / "_Gogus"; 1.2 olcekli deri tuzagi DusmanYuzeyi.OlcekliMi ile): iskalama 1/3726 ve 0/4374. Kafa karari
+     yine DusmanYuzeyi + VurusTepkisi.KafaMi (degismedi). Parcalanma.kafaKutusu=false eski hal (test).
+   - Test (kopya, ses kapali): KafaTest once/sonra; ElektrikTest: A'ya 0.30 -> A lamba 6/15 B 20/20, B'ye 0.15 -> B 14/20, A'ya 0.30
+     daha -> A can %0 lamba 0/15; A onarimi 3.2 sn'de +%1..+%30 (bar %25 -> %55), A sogumada red, B %15 hasar 1.6 sn'de SAGLAM;
+     molada yanki 0 / kayit yok, ENTER'dan sonra yanki 1 / kayit var; hata 0. Gercek projede Unity acikti: batch derleme yok, kodlar
+     kopyada derlenen surumlerle ayni (hash). PlayerPrefs geri (fark 0). ELLE OYNANMADI.
+   - Geri alma: once_13_11_elektrik2'deki 9 dosyayi yerine koy. Araclar Arac_13_11_elektrik (KafaTest.cs, kafa_sonuc.txt,
+     sehir_sonuc2.txt, jenerator_ozel.jpg).
+
+75) 14.11 gece - OYUN ICI ARAYUZ YENI YUZ + KIT ARTIK E ILE JENERATORDE (kullanici: "oyunun icindeki arayuzu degistir, daha guzel
+   belirgin seyler kullan; ayarlari da guncelle, artik Y ile degil E ile yanina giderek onarim yapiyoruz")
+   yedek once_13_11_hud (GameManager, SilahTemel, Zorluk, KutuIsaretleri, ElektrikSebekesi, JeneratorOnarim, OyunMenuKurulumu,
+   DengeKurulum, AnaMenu.unity).
+   - HUD (Script/Arayuz/HudGorunum.cs, GameManager.Start kurar; sahnelere DOKUNMADI, calisma aninda biçimlendirir; kaldirmak icin
+     Kur cagrisini sil): sol ust savunma paneli 600x126 - amber aksan cizgisi, buyuk yuzde (40), kalin cubuk (%10 centikleri),
+     altinda jenerator basina satir (A / B rozeti, mini cubuk, kendi yuzdesi, saldiri altinda kizil ucgen), en altta SEBEKE satiri.
+     Sag ust dalga paneli 370x106: 54'luk sayilar, amber etiketler, altta dalgada kalan dusman seridi (GameManager.KalanOran). Sag alt
+     mermi paneli 390x124: silah adi (KELES / POMPALI / MAGNUM / SNIPER), 74'luk sarjor sayisi, altinda sarjor pimleri
+     (SilahTemel.SarjordakiMermi / SarjorKapasitesi), son ceyrekte kizil nabiz; balta eldeyken Balta.CanPaneli eskisi gibi (pimler /
+     ad gizli). Sol alt kaynak satirlari 266x62: simge + buyuk sayi + etiket ("ONARIM KITI" anahtar simgesi, "BOMBA", ElFeneri'nin
+     kopyaladigi "EL FENERI") + amber cerceveli tus rozeti (E / T / F). Yazi tipi / sprite'lar sahnedekiler (ek kaynak yok).
+   - KIT: Y kaldirildi (SilahTemel.OrtakGirdi). "Saglik kiti" artik ONARIM KITI: JeneratorOnarim her onarim oturumunda 1 kit harcar
+     (GameManager.OnarimKitiKullan; %2'den az onarip birakilirsa iade), kit yoksa istem "ONARIM KITI YOK - kutulardan topla" + hata sesi.
+     Soguma kaldirildi (Zorluk.onarimBeklemesi 0; kit sinirliyor). Kutu isareti "ONARIM KITI" (KutuIsaretleri). Kontroller ipucu ve
+     DengeKurulum tablosu guncellendi. Stage.saglikKitiOrani / Zorluk.kitOnarimi artik kullanilmiyor (dosyada duruyor).
+   - AYARLAR / MENU: OyunMenuKurulumu NASIL OYNANIR sayfasi: Y satiri yerine "E (basili) - Jeneratorun yaninda: onar (1 kit)", ENTER
+     (molayi atla) satiri, "1 - 5" silah, gorev maddeleri (lambalar soner, E basili tut, mola) ve yukleme ipucu. SadeceMenuBatch ile
+     AnaMenu.unity yeniden uretildi (nesne kumesi eskisiyle ayni + yeni satirlar; eski sahne "1 - 4" yaziyordu) ve aktarildi.
+   - Test (kopya, ses kapali, HudTest.cs): Sehir + Karantina 1920x1080 HUD kareleri (baslangic, A hasarli, pompali / sniper / balta,
+     kitli / kitsiz istem, onarim, mola + fener acik), kit 1 -> 0 ve kitsiz red; hata 0 (hud_yeni.jpg, hud_yeni_tam.jpg,
+     hud_yeni_karantina.jpg). Menu karesi siyah cikti (menu kamerasi), metinler sahne dosyasindan dogrulandi. Gercek projede Unity
+     acikti: batch derleme yok, kodlar kopyada 0 hatayla derlenen surumlerle ayni (hash). PlayerPrefs geri. ELLE OYNANMADI.
+   - Kopyaya ozel DengeBot / AkisTest'teki Y-kit cagrilari kaldirildi (bot onarim yapmiyor).
+   - Geri alma: once_13_11_hud'daki dosyalari yerine koy (AnaMenu.unity dahil) + Script/Arayuz klasorunu (meta'siyla) sil.
+
+76) 14.11 gece - ZORLUK TURU: SNIPER SAPMASI, DALGA GECISINDE CAN SABIT, KUTU SURELERI, A ISIK / B IKMAL, KARANTINA GECESI, BALTA CANI
+   (kullanici: "sniper nisan almadan cok kolay vuruyor; seviye atlayinca jenerator cani artmasin; kutular alininca hemen cikmasin,
+   belli sureleri olsun, alinca sure baslasin; A ve B ayni ise hizmet ediyor, bagimsiz yap; Karantina'da gunduzu kisalt geceyi uzat;
+   balta cani her seviyede yenilenmesin; biraz zorlastiralim, kendine ozgu seyler de yap")
+   yedek once_14_11_zorluk (13 script + varlik\: KarantinaSokagi.unity, Sniper.prefab, Balta.prefab, Stage_1..5.asset).
+   - SNIPER: kalcadan sapma 1.2 -> 4 derece (30 m'de +-2.1 m), yururken ek ceza 1.8 -> 3 (toplam 7); durbunde 0.15 -> 0 ayni
+     (Sniper.cs varsayilanlari + Prefab/Weapons/Sniper.prefab alanlari).
+   - DALGA GECISI: GameManager.LoadStage artik +%10 / +%20 iyilestirmiyor; can olduğu gibi kaliyor (yeni oyunda 100). "SAVUNMA ONARILDI"
+     satiri kalkti. Zorluk.onarim / asamaIyilesme* alanlari kullanilmiyor.
+   - KUTU SURELERI: Stage_1..5 ammo 14-10 -> 26-18 sn, kit 27-20 -> 45-32, bomba 31-17 -> 48-28 (asset metni + DengeKurulum.Asamalar
+     ayni). Sure alindiktan sonra baslar (MermiPoint / Health / GranatePoint kendi sayaci: KalanSure), ilk kutular yine 5 sn arayla
+     gelir (InitialFill). HUD sol altta "IKMAL  MERMI 0:21 - KIT 0:33 - BOMBA 0:36" satiri (bekleyenler).
+   - A ISIK / B IKMAL (SavunmaNoktasi.Gorev, batidan doguya A=IŞIK B=İKMAL, tek jeneratorde ikisi): butun lambalar / projektorler A'ya
+     bagli (ElektrikSebekesi; kablolar yine en yakindan). B = ikmal + haberlesme: B hasar aldikca kutu sayaclari yavas akar
+     (IkmalHizi = 0.3..1, hic durmaz), B cani %30'un altinda haberlesme kesilir: KALAN DUSMAN "?" / "--", kutu isaretleri gelmez,
+     HUD "IKMAL HATTI KESIK - sinyal yok", yanki gucu de B'ye bagli (YankiProtokolu.Guc). Isaretlerde "A BOLGESI - IŞIK",
+     "B BOLGESI - IKMAL"; savunma panelinde cubuklarin icinde IŞIK / İKMAL yazisi. Ortak cubuk ve kaybetme kurali ayni.
+   - KARANTINA GECESI: KarantinaSokagi.unity GeceGunduzSistemi: gun 2 -> 2.4 dk, gun dogumu 6 -> 7, batimi 19 -> 16.5, baslangic
+     8 -> 15.5: gunduz 65 -> 57 sn, gece 55 -> 87 sn; oyun aksama yakin baslar (giris sinematigi zaten gece). Sehir degismedi (hep aksam).
+   - BALTA: kutu onarimi %30 -> %15 (prefab + DengeKurulum); can TEKRAR OYNA'da (kaldigi dalgadan) tasinir (Balta.tasinanCan,
+     GameManager.KosuSuruyor), yeni oyun / zaferde sifirlanir. Dalga icinde zaten yenilenmiyordu.
+   - Test (kopya, ses kapali, ZorlukTest.cs): iki sahnede roller A/IŞIK B/İKMAL; sniper 4 / 7 / 0.15; kutu 26 / 45 / 48; B'ye 0.42 hasar ->
+     lambalar 35/35 kaldi, ikmal hizi 0.41, haberlesme kesik (isaret 0, sayac "?"); kutu alininca sayac yavas akti; B kitle onarildi ->
+     haberlesme geri; A'ya 0.30 -> lamba 35 -> 21 (Karantina 32 -> 17), ikmal etkilenmedi; dalga gecisi bar %58 -> %58; balta 37 ->
+     TEKRAR OYNA -> 37; Karantina gece 87 sn; hata 0. Kareler roller.jpg. ELLE OYNANMADI.
+   - Geri alma: once_14_11_zorluk'taki scriptleri ve varlik\ dosyalarini (sahne, iki prefab, 5 stage) yerine koy.
+
+77) 14.11 gece - POLIS YELEGI + KADIN GOLGESI (kullanici: "yedeklemeleri yapma artik; polis ile kadin zombiye birer ozellik ekle")
+   YEDEK KLASORU YOK (kullanici istemedi); geri alma asagida.
+   - Yeni dosya Script/Zombiler/ZombiOzellikleri.cs (tek dosya): ZombiOzellikleri.Uygula prefab ADINA gore bilesen takar
+     (Dusman.Start, Parcalanma'dan sonra): "copzombie*" -> ZirhliZombi, "Zombiegirl*" -> GolgeZombi. Prefab'lara dokunulmadi;
+     prefab adi degisirse yetenek duser.
+   - POLIS (ZirhliZombi): cevik kuvvet yelegi. Govde isabetinin %70'i yelege gider (60 puan x Zorluk.can), kalan %30 zombiye;
+     kafa / kol / bacak / omuz tam hasar. Yelek isabetinde metal tinisi (isabetMetal) + kivilcim (jeneratorun kivilcimEfekti), ilk
+     isabette kafa ustu "ZIRH" + ipucu ("kafaya ya da kol / bacaga vur"). Yelek bitince "ZIRH KIRILDI": carpmaMetal + elektrik sesi,
+     buyuk kivilcim, Sendele(0.9, 0.25) + Tepki.Dondur; sonra govde de tam hasar alir. Bomba / ates / yanki yelegi asar.
+     Mekanizma: Dusman.HasarSuz(hasar, kemik, kafa, nokta, yakinDovus) -> IHasarSuzgeci bilesenleri; SilahTemel.IsabetIsle ve
+     Balta.ZombiVur cagirir. YENI HASAR KAYNAGI eklenirse HasarSuz'u unutma.
+   - KADIN (GolgeZombi): golge. Deri malzemeleri calisma aninda saydam kopya (URP Lit _Surface 1, ZWrite acik; Yara* / Kan*
+     renderer'lari haric: kani belli olsun). Alfa = enAz (KOLAY 0.3 / ORTA 0.18 / ZOR 0.1) + isik etkisi. Isik olcumu (IsikOlc):
+     nokta / spot lambalar (1-d/r)^2 + spot konisi, siddet x 0.09; gunduz 1-GeceAgirligi; 0.5 altindaki olcumun karesi alinir (uzak
+     lamba parintisi az eder). Fener spot oldugundan tam gosterir. Vurulunca 0.8 sn tam gorunur; 2.5 m'de en az 0.6; olunce en az
+     0.55. Golgede rengi de kararir (0.3..1), alfa < 0.5 iken golge atmaz. Gece ilk ciktiginda ipucu ("fenerle ara"). A (ISIK)
+     jeneratoru sonunce lambalar gidince golge guclenir (ElektrikSebekesi ile dogal bag).
+   - Degisen dosyalar: Dusman.cs (Uygula cagrisi + HasarSuz), Silahlar/SilahTemel.cs (IsabetIsle'de 1 satir), Silahlar/Balta.cs
+     (ZombiVur'da 1 satir); yeni Script/Zombiler/ (meta'siyla).
+   - Test (kopya, ses kapali, ZombiOzellikTest.cs -zoOut): govde 30 -> 9, kafa 30 -> 30, kol 30 -> 30; 3 x 20 govdeyle kirildi, sonra
+     govde 30 -> 30; golge karanlikta alfa 0.27 (olculen isik 0.21), fener 1.00, lamba dibi 1.00; hata 0. Kareler
+     Arac_13_11_elektrik\zombi_*.jpg. Gercek projede batch derleme (Unity kapaliydi): 0 hata, exit 0. ELLE OYNANMADI, SESLER DINLENMEDI.
+   - Geri alma: Script/Zombiler klasorunu (ve Zombiler.meta) sil; Dusman.cs'den "ZombiOzellikleri.Uygula(this)" satiri + HasarSuz
+     metodu, SilahTemel.IsabetIsle ve Balta.ZombiVur'daki "dusman.HasarSuz" satirlari cikar.
+
+78) 14.11 gece - ZORLUK DOGRULAMA (kullanici: "zorluk ayarlarini da dogrula"); yedek klasoru yok.
+   - Kod taramasi: Zorluk.Ayar'in her alani nerede kullaniliyor bakildi. OLU alanlar: kitOnarimi (Y-kit kalkti, madde 75) ve onarim
+     (dalga gecisi iyilesmesi kalkti, madde 76) -> Zorluk.cs'den silindi, DengeKurulum raporundan cikarildi. Golge zombinin
+     KOLAY 0.3 / ORTA 0.18 / ZOR 0.1 degerleri GolgeZombi icinde elle yaziliydi -> Zorluk.Ayar.golge alanina tasindi (tek kaynak).
+     ZirhliZombi.ZirhOrani ZOR'da (60 x 1.15 = 69 puan) 1'e kirpiliyordu -> toplam puana gore (Toplam ozelligi). ZirhliZombi.VarsayilanZirh
+     sabiti; DengeKurulum tablosuna "polis yelegi (puan)" ve "golge zombi en az gorunurluk" satirlari eklendi, Denge_Tablosu.txt
+     kopyada TabloMenu ile yeniden yazilip aktarildi. Hala duran ama kullanilmayan (serileştirilmis, dokunulmadi): GameManager
+     asamaIyilesmeNormal / DusukCan, StageData.saglikKitiOrani (DengeKurulum hala yaziyor, zararsiz).
+   - Sahne: asamaArasiBekleme 6 (iki sahne) < 16 -> mola her zorlukta tablodan (30 / 24 / 16). Rekorlar zorluga gore ayri anahtar.
+     Kayitli zorluk (PlayerPrefs "Zorluk") ORTA.
+   - Olcum (kopya, ses kapali, Editor/ZorlukDogrulaTest.cs -zdSeviye 0/1/2, Sehir, gece agirligi 0.5 sabit):
+       dalga 1 zombi 14 / 18 / 22 (dosya 18), dogum araligi 5.4 / 4.2 / 3.3 sn, ayni anda 10 / 13 / 17;
+       kutular mermi 19.5 / 26 / 31 sn, kit 34 / 45 / 58, bomba 36 / 48 / 62; mola 30 / 24 / 16; onarim +%40 / %30 / %22;
+       yanki %45 / %33 / %25; balta x1.25 / 1 / 0.85; baslangic keles 172 / 120 / 90 mermi, bomba 4 / 2 / 2;
+       polis cani x0.946 / 1.183 / 1.360 (dosya 1.1 x zorluk x gece 1.075), savunma hasari x0.155 / 0.240 / 0.353, yelek 48 / 60 / 69 puan
+       (20'lik govde vurusuyla 4 / 5 / 5'te kirildi); golge 0.3 / 0.18 / 0.1; dev bombasi x1.3 / 1 / 1; dalga 5 zombi 24 / 34 / 44;
+       boss cani 3600 / 6000 / 8100, bomba x1.6 / 1 / 0.8, boss savunma hasari x0.33 / 0.51 / 0.75; hata 0; hiz ZOR'da x1.179 (dosya 1.04 x gece 1.05 x 1.08) birebir (prefab taban hizi 0 oldugundan NavMeshAgent hiziyla olculdu).
+     Hepsi tabloyla birebir. Gercek projede batch derleme (Unity kapaliydi): 0 hata. ELLE OYNANMADI.
+   - Degisen dosyalar: Script/Zorluk.cs, Script/Zombiler/ZombiOzellikleri.cs, Editor/DengeKurulum.cs, Data/Denge_Tablosu.txt.
+   - Geri alma: Zorluk.cs'ye kitOnarimi / onarim alanlarini geri koymak gerekmez (kullanilmiyor); golge alanini kaldirirsan GolgeZombi.Start'a
+     eski uclu ifadeyi yaz.
+
+79) 14.11 gece - ZORLASTIRMA TURU: KUTULAR, DALGALAR, BALTA, BOSS, ZAFER SAHNESI + PANEL, YETENEKLER (kullanici: "ORTA Karantina'yi cok
+   kolay kazandim; kutu dogma surelerini arttir / sayisini azalt (kit, bomba da); balta cani hic artmasin, kullandikca kirilma ihtimali
+   artsin; her dalga daha cok zombi, daha sik dogma; boss cok kolay oluyor, Wolfteam bossu gibi: bar buyusun, daha cok ve sik cagirsin;
+   son zombiden sonra olum animasyonu izlensin, guzel kazanma paneli; polis / kadin / asker guclenebilir; dengeye dikkat"). Yedek klasoru yok.
+   - KABA BUTCE (Arac_14_11_zorlastirma\butce.py): eski tabloda mermi arzi zombi caninin ~3.2 kati (4 kutu, 18-26 sn) -> cok kolay;
+     yeni ~1.5 (2 kutu, 22-32 sn; dalga 1-5: 2.3 / 1.8 / 1.8 / 1.5 / 1.2). Bot karsilastirmasi anlamsiz (bot ORTA 1-2. dalgada kaybediyor).
+   - KUTULAR (DengeKurulum): MermiPoint.maxBoxCount Sehir 3 / Karantina 4 -> 2 (MermiKutuSayisi; Sahneleri yazar; gercek sahneler Unity
+     acik oldugundan metin yamasiyla (kutu_sayisi.py)); mermi araligi 26-18 -> 32/30/28/26/22, kutu icerigi 0.85-1.40 -> 0.85/0.95/1.05/
+     1.25/1.40, kit 45-32 -> 56/52/48/44/40, bomba 48-28 -> 60/54/48/42/32.
+   - DALGALAR: zombi 18/26/29/35/34 -> 20/28/34/43/47 ([10,4,5,1] / [9,7,7,4,1] / [9,8,8,6,3] / [9,10,9,8,5,2] / [10,10,9,9,6,3]);
+     dogma 3.8/3.3/4.6/3.8/3.4 -> 3.6/3.0/4.4/3.8/3.2 (3-5. dalga 2'li), ayni anda 13-22 -> 14/17/20/23/26; can carpani 1.10-1.42 -> 1.10/1.20/
+     1.30/1.38/1.45. Dev bombasi 700 -> 850 (daha cok dev var).
+   - BALTA: kutu onarimi %15 -> 0 (Onar bos; SilahTemel.KutuTemasi'ndaki "yipranmis balta icin kutu al" istisnasi kutuOnarimi>0'a bagli),
+     yeni kirilmaSansi 0.06: her isabette sans x (1 - can orani)^2 x (agir 1.5) x Zorluk.baltaKirilma (KOLAY 0.6 / ORTA 1 / ZOR 1.5); 0'da
+     yine kirilir. Can TEKRAR OYNA'da tasinir, yeni oyunda 100. Yazilar "KIRILDI - bu kosuda onarilmaz". Olcum: 30 candan 2'lik vurusla
+     ortalama 12.4 vurusta kirildi (asinmayla 15), 26/60 erken.
+   - BOSS (CELLAT): can 6000 -> 12000 (KOLAY 7200 / ZOR 16200), yumruk 0.05 -> 0.035 (iki kat uzun yasiyor), bomba 450 -> 600, darbe
+     esigi 350 -> 800. DORT EVRE (BossZombi): %75 YARALANDI (suru + duzenli cagri baslar), %50 OFKE (hizli / sert), %25 SON GUC (daha da,
+     duzenli cagri +1). Zorluk.bossCagri 4 sayi {%75, %50, %25, duzenli}: KOLAY {1,1,2,1} / 45 sn, ORTA {2,3,4,2} / 30 sn, ZOR {4,5,6,3} /
+     18 sn (bossCagriAraligi). HUD bari 640 -> 900 px, uc centik, solda yuzde, sagda "EVRE x / 4 - YARALI / OFKE / SON GUC", beyaz hasar
+     izi yavas iner, son evrede nabiz (GeriBildirimHUD.BossEvre). Olcum: %74 +2, %49 +3, %24 +4, 30 sn'de bir +3; OFKE kukremesinde ~4 sn
+     zarar gormez (CiglikliKosucu), test buna takildi.
+   - ZAFER: GameManager.WinGame sure/rekoru hemen alir, ZaferSahnesi.Baslat (yeni Script/ZaferSahnesi.cs): zaman 0.3 (2.4 sn) sonra 1,
+     bakis son zombiye doner (FirstPersonController.Egim), FOV x0.74, sinema bantlari, vinyet, "SON DUSMAN DUSTU", 1.2 sn'de HarfSlam
+     "ZAFER" + Resources/Zafer/zafer_sting.wav, ilk anda zafer_vurus.wav (numpy, zafer_ses.py); 4.4 sn'de karartma -> ZaferPaneli (zaman
+     0). ZaferSahnesi.Aktif kilidi: FPC bakis + yurume/ziplama (HareketKilitli), SilahTemel elMesgul, BombaAtici T, Balta savurus, HUD
+     gizli, ESC. Son zombi: Dusman.Death -> EnemyCounterUpdate(oldurme, this) -> GameManager.sonOlen.
+     BitisPaneli zaferde: etiket "ZAFER", alt yazi "5 DALGA TEMIZLENDI - BOLGE GUVENDE", BES kutu (SAVUNMA % eklendi; Goster'e savunma
+     parametresi), baslik arkasinda parilti, 44 kor yukari suzulur (unscaled). Kaybetme paneli ayni.
+   - YETENEKLER: polis yelegi 60 -> 80 puan, emme 0.70 -> 0.75; golge en az KOLAY 0.3 / ORTA 0.15 / ZOR 0.08, vurulunca 0.8 -> 0.5 sn
+     gorunur, yakin 0.6 -> 0.5; asker pim esigi %50 -> %60, kosu x2.3 -> x2.6; izci kiz ciglik esigi %60 -> %65, kosu x2.5 -> x2.7
+     (DengeKurulum.ZombiPrefablari yazar).
+   - DengeKurulum TUZAGI: Uygula'da SaveAssets sahnelerden ONCE cagrilmali; OpenScene bellekteki kirli prefabi bosaltiyordu (Balta.prefab
+     kaydedilmiyordu). Duzeltildi.
+   - Test (kopya, ses kapali, TurGTest.cs): boss evreleri / cagri / bar kareleri, balta, zafer sahnesi kareleri (u+0.2 ... u+6.8: zaman
+     0.30 -> 1.00 -> 0, hud alfa 0.42 -> 0 -> 1, bakis 180/2 -> 150/17, panel 5.4 sn'de); hata 0. Kareler Arac_14_11_zorlastirma.
+     Kopyada derleme 0 hata; GERCEK PROJEDE Unity 04:24'te acildi (AnaMenu) -> batch derleme yapilmadi, kodlar kopyayla ayni (hash).
+     Aktarilan: Script (Zorluk, DengeKurulum, Balta, SilahTemel, BombaAtici, BossZombi, GeriBildirimHUD, Dusman, GameManager, BitisPaneli,
+     ZaferSahnesi, ZombiOzellikleri, FirstPersonController), Data/Stage_1..5 + Denge_Tablosu, 7 zombi prefabi, Resources/Balta.prefab,
+     Resources/Zafer/*.wav, iki sahnede maxBoxCount 2. ELLE OYNANMADI, SESLER DINLENMEDI.
+   - PlayerPrefs: testten sonra eski tabanla geri alinca kullanicinin bu arada kazandigi Karantina ORTA rekoru (741 sn), Zafer 2, Toplam
+     Zafer 4, Toplam Oldurme 1270, ipucu sayaclari silinmisti -> elle geri yazildi; yeni taban prefs\kontrol_zorlastirma.reg.
+   - Geri alma: DengeKurulum'daki eski Asamalar / Boss / Balta sabitlerini madde 76-77 degerlerine cevirip Uygula; Zorluk.bossCagri 3'lu;
+     BossZombi SuruKontrol 3 evreye; WinGame'de ZaferSahnesi.Baslat satirini kaldirip ZaferPaneli'ni dogrudan cagir; ZaferSahnesi.cs sil
+     (FPC / SilahTemel / BombaAtici / Balta / HUD / GameManager'daki ZaferSahnesi.Aktif kosullarini cikar).
+
+80) 14.11 sabah - GEVSETME: 3 MERMI KUTUSU, BALTAYA AZICIK KUTU ONARIMI, ORTA YENIDEN (kullanici: "2 yerine 3 mermi kutusu, hicbiri
+   alinmazsa en cok 3; mermi kutusu alirken balta azicik can alsin; zorlugu bir kez daha gozden gecir, ORTA'yi bitiremedim; yine test edecegim").
+   - PlayerPrefs'ten okunan: kullanicinin denemesi 165 oldurme (5 dalga 172 zombi), 5. dalgada pompali 0 ve bomba 0, 3 kit kullanilmamis ->
+     boss / son dalgada mermi bitti. Kaba butce (butce2.py): 3 kutu tek basina orani 1.5 -> 2.0; secilen tablo 2.2 (dalga 1-5: 3.4 / 2.7 /
+     2.7 / 2.2 / 1.8; eski "cok kolay" tablo 3.2'ydi).
+   - DengeKurulum: MermiKutuSayisi 2 -> 3 (Sahneleri yazar; gercek sahneler metin yamasiyla, kutu_sayisi.py), mermi araligi 32/30/28/26/22
+     -> 30/28/26/24/20, kutu icerigi 0.85-1.40 -> 0.90/1.00/1.10/1.30/1.45, son dalga 47 -> 46 ([10,10,9,8,6,3]), boss cani 12000 -> 11000
+     (KOLAY 6600 / ZOR 14850), BaltaKutuOnarimi 0 -> %5. Zorluk: ORTA duzenli boss cagrisi 30 -> 35 sn, ZOR 18 -> 20. Kit / bomba araliklari,
+     dalga 1-4 sayilari, dogma araliklari ayni.
+   - Balta: mermi kutusu %5 onarir (yazilar "mermi kutulari azar azar onarir"); yedegi dolu silahin kutusu artik ancak balta yarinin
+     altindaysa balta icin alinir (SilahTemel.KutuTemasi; %5 icin dolu kutu harcanmasin).
+   - Dogrulama (kopya, ZorlukDogrulaTest ORTA): dalga 1 zombi 20, kutular 30 / 56 / 60 sn, dalga 5 zombi 46, kutular 20 / 40 / 32, boss 11000,
+     bomba x1, cagri 2/3/4/2; balta prefab kutu %5; iki sahnede mermi kutusu 3; hata 0. Aktarilan: Stage_1..5, Denge_Tablosu, Balta.prefab,
+     enes_baba.prefab, iki sahne (maxBoxCount 3), Script (Zorluk, Balta, SilahTemel, DengeKurulum). Gercek projede batch derleme (Unity
+     kapaliydi): 0 hata. ELLE OYNANMADI.
+   - Geri alma: madde 79 degerleri (kutu 2, 32-22 sn, 0.85-1.40, boss 12000, 30/18 sn, balta kutu 0).
+
+81) 14.11 sabah - BOLUM SISTEMI: KARANTINA = BOLUM 1, SEHIR = BOLUM 2 (KILITLI), SEHIR'IN KENDI KURGUSU (kullanici: "Karantina ilk oyun
+   olsun, kazanirsa SampleScene acilsin; ama SampleScene'in kurgusu farkli olmali"). Yedek klasoru yok.
+   - KILIT: Rekorlar.Temizlendi("KarantinaSokagi") (herhangi zorlukta en az bir zafer) -> AnaMenu: Sehir karti kilitliyken resmin
+     ustunde karartma + asma kilit + "KILITLI / Karantina Sokagi'ni temizle", aciklama "Kilitli. ... acilir."; HaritaSec("SampleScene")
+     hata sesi + kilit sarsintisiyla engellenir. Acilinca kartta bir kez "YENI" rozeti (PlayerPrefs SehirKartiGoruldu). Kartlarda
+     "BOLUM 1" / "BOLUM 2" cipleri. Karantina zaferinde panel alt yazisi "YENI BOLUM ACILDI: SEHIR MERKEZI" (bir kez, PlayerPrefs
+     Bolum2Duyuruldu; Sehir'de zafer varsa yok). Giris damgalari "BOLUM 1 - KUZEY KONTROL NOKTASI" / "BOLUM 2 - FIRTINA UYARISI".
+     Menu "5 dalgayi temizle" yazisi calisma aninda "Dalgalari temizle (Bolum 1: 5, Bolum 2: 6; ...)" (AnaMenu.KontrolMetinleri).
+     Kullanicinin kayitli Karantina zaferi (ORTA 2) oldugundan onda Sehir zaten acik gelir.
+   - SEHIR KURGUSU: DengeKurulum.SehirAsamalari -> Assets/Data/Sehir_1..6 (AsamalariYaz dosya yoksa yaratir); SampleScene'in
+     GameManager.Stages dizisi Sehir_1..6 (DengeKurulum.Sahneleri yazar; gercek sahne stages_yama.py ile metin yamasi). 6 dalga, ORTA:
+       1 KARSILAMA 21 [8,5,6,2] aralik 3.4 sinir 14 can 1.10 - "uc yonden geliyorlar"
+       2 CEVIK KUVVET 26 [4,6,12,4] 3.0 / 17 / 1.18 - polis agirlikli
+       3 KARARTMA 30 [6,12,6,4,2] 4.2 (2'li) / 19 / 1.26 - golge agirlikli, SEBEKE COKER (butun lambalar soner, fener sart)
+       4 KAYIP DEVRIYE 36 [6,6,8,12,4] 3.8 / 22 / 1.34 - bombaci asker agirlikli
+       5 KIZIL YAGMUR 40 [8,8,8,8,5,3] 3.6 / 24 / 1.42 - devler
+       6 SON DURAK 47 [10,10,9,9,6,3] 3.2 / 26 / 1.50 - boss surunun %50'si doguncа gelir (surüyle birlikte), kutu 20/38/30
+     Toplam 200 zombi (Karantina 171). Kutu araliklari 30-20 / 56-38 / 60-30, icerik 0.9-1.5. Karantina (Stage_1..5) degismedi.
+   - KARARTMA: StageData.karartma; GameManager dalga basinda (DalgaMolasi.Bitti sonrasi) ElektrikSebekesi.Karartma(true), dalga
+     temizlenince false; ElektrikSebekesi.Hedef karartmada 0 (lambalar 0.14 sn'de bir tek tek soner ~5 sn, bitince 0.3 sn'de bir
+     geri), HUD "SEBEKE COKTU x / n KARARTMA". Giris sinematigi surerken sebeke kesinti yapmaz (eskiden de oyle).
+   - Dogrulama (kopya, BolumTest.cs: AnaMenu -> HaritaSec -> SampleScene): Karantina zaferi 0 iken Sehir karti kilitli (asma kilit, KILITLI,
+     BOLUM cipleri), kilitli secim sahneyi yuklemedi; Zafer_Orta 1 yapilinca kilit kalkti, YENI rozeti; menuden Sehir yuklendi, 6 dalga
+     listesi dogru; giris sinematigi bitince KARARTMA: 8 sn'de 35 lamba -> 0, HUD 'SEBEKE COKTU 0 / 35 KARARTMA', dalga gecince
+     14 sn'de 35/35 geri; hata 0. Kareler Arac_14_11_zorlastirma\bolum_*.jpg. Gercek projede batch derleme (Unity kapaliydi): 0 hata.
+     Aktarilan: Script (AnaMenu, Rekorlar, GameManager, ElektrikSebekesi, StageData, BitisPaneli, GirisPlani, DengeKurulum), Data/Sehir_1..6
+     (+meta), Stage_1..5 (karartma alani), Denge_Tablosu, SampleScene (Stages 6 guid). ELLE OYNANMADI.
+   - Geri alma: SampleScene Stages'i Stage_1..5 guid'lerine dondur (madde 81 oncesi: 363716dd..., 99ca857d..., 114420bc..., 585b3bcc...,
+     e62e3199...), Sehir_*.asset sil, AnaMenu.HaritaSec'teki kilit satirini ve HaritaKartlari'ndaki kilit/cip/rozet cagrilarini cikar.

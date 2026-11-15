@@ -1,0 +1,30 @@
+kaynak 3,70 sn, bag 130, kalca 0,91->2,86, kok 0,916->2,627, k 1,141, yuruyus tabani -0,121
+zemine oturtma, en buyuk sapma: 1,892 0,039 0,001 0,000
+klip Assets/Animasyon/Hulk/Hulk_YereVurus.anim: 2,04 sn, darbe 1,19 sn, insansi True
+durum Saldiri: motion=Hulk_YereVurus, ikOnFeet=false, ayna=Ayna, hiz=VurusHizi
+durum Saldiri2: motion=Hulk_YereVurus, ikOnFeet=false, ayna=Ayna, hiz=VurusHizi
+prefab: ozelVurusSuresi 2,038, ozelVurusAni 1,185, YereVurus eklendi
+dogrulama (animator, Saldiri durumu, kok olcegi 1.9 haric yerel):
+  yuruyus en alt taban -0,121
+  0.00: kalca (0.00,0.82,0.08) taban -0.12 el 1.21 elOn -0.08 kalcaYonu 3
+  0.10: kalca (0.01,0.75,0.02) taban -0.12 el 1.60 elOn -0.16 kalcaYonu 2
+  0.20: kalca (0.01,0.63,-0.04) taban -0.12 el 0.92 elOn 0.20 kalcaYonu 1
+  0.30: kalca (0.01,0.70,-0.03) taban -0.12 el 1.45 elOn 0.55 kalcaYonu 3
+  0.40: kalca (0.02,0.92,0.12) taban -0.09 el 2.11 elOn 0.10 kalcaYonu -2
+  0.50: kalca (0.02,0.95,0.23) taban -0.03 el 1.82 elOn -0.44 kalcaYonu -4
+  0.60: kalca (0.02,1.00,0.27) taban -0.02 el 1.65 elOn -0.53 kalcaYonu -8
+  0.70: kalca (0.03,1.01,0.28) taban -0.02 el 1.66 elOn -0.53 kalcaYonu -8
+  0.80: kalca (0.03,1.00,0.28) taban -0.02 el 1.75 elOn -0.44 kalcaYonu -7
+  0.90: kalca (0.03,0.98,0.27) taban -0.07 el 1.85 elOn -0.24 kalcaYonu -8
+  1.00: kalca (0.02,0.94,0.24) taban -0.12 el 1.92 elOn 0.04 kalcaYonu -6
+  1.10: kalca (-0.01,0.70,0.09) taban -0.12 el 1.55 elOn 0.61 kalcaYonu -2
+  1.20: kalca (-0.02,0.60,0.00) taban -0.12 el 0.62 elOn 0.76 kalcaYonu 1
+  1.30: kalca (0.01,0.70,0.02) taban -0.12 el 0.62 elOn 0.72 kalcaYonu -3
+  1.40: kalca (0.02,0.72,0.03) taban -0.12 el 0.60 elOn 0.68 kalcaYonu -7
+  1.50: kalca (0.01,0.69,0.03) taban -0.12 el 0.62 elOn 0.70 kalcaYonu -5
+  1.60: kalca (-0.03,0.70,0.06) taban -0.12 el 0.75 elOn 0.61 kalcaYonu 4
+  1.70: kalca (-0.01,0.82,0.09) taban -0.12 el 0.97 elOn 0.40 kalcaYonu 5
+  1.80: kalca (0.02,0.87,0.10) taban -0.12 el 0.99 elOn 0.23 kalcaYonu -2
+  1.90: kalca (0.02,0.83,0.07) taban -0.12 el 0.89 elOn 0.14 kalcaYonu 1
+  2.00: kalca (0.01,0.81,0.05) taban -0.12 el 0.82 elOn 0.14 kalcaYonu -1
+  taban en alt -0.121 (yuruyus -0.121), en ust -0.021; kalca en ust 1.01; ellerin en alti 0.59 @ 1.17 sn; kalca yatay kayma en cok 0.21

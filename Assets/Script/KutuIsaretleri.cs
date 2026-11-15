@@ -15,16 +15,21 @@ public class KutuIsaretleri : MonoBehaviour
         public MermiKutusu mermi;
         public Vector2 konum;
         public bool yanKenar, ustKenar;
-        public RectTransform kok, govde, ok;
-        public Image rozet, cerceve, ikon, okResim;
+        public RectTransform kok, govde, ok, dalga;
+        public Image rozet, cerceve, ikon, okResim, dalgaResim;
         public TextMeshProUGUI yazi;
+        public float dogus;
     }
+
+    static readonly string[] Ad = { "MERMİ", "ONARIM KİTİ", "BOMBA" };
+    // yeni kutu: bu kadar saniye işaret nabız atar, adı yazar
+    const float YeniSure = 4.5f;
 
     static readonly Color[] Renk = { new Color(0.45f, 0.80f, 1f), new Color(0.40f, 0.92f, 0.50f), new Color(1f, 0.62f, 0.25f) };
     // silah resimleri koyu, açık zeminde seçiliyor; kit ve bomba simgeleri beyaz, onlara koyu zemin
     static readonly Color AcikZemin = new Color(0.82f, 0.90f, 0.97f, 0.6f);
     static readonly Color KoyuZemin = new Color(0.04f, 0.06f, 0.08f, 0.75f);
-    const float Boy = 44f;
+    const float Boy = 50f;
     const float Kenar = 64f;
     const float YakindaGizle = 5f;
 
@@ -54,7 +59,7 @@ public class KutuIsaretleri : MonoBehaviour
         {
             if (im.sprite == null) continue;
             string ad = im.sprite.name.ToLowerInvariant();
-            if (k.kitSimgesi == null && ad.Contains("medkit")) k.kitSimgesi = im.sprite;
+            if (k.kitSimgesi == null && (ad.Contains("medkit") || ad.Contains("anahtar"))) k.kitSimgesi = im.sprite;
             if (k.bombaSimgesi == null && ad.Contains("grenade")) k.bombaSimgesi = im.sprite;
         }
         return k;
@@ -88,7 +93,8 @@ public class KutuIsaretleri : MonoBehaviour
         if (gm != null && gm.GranateBoxSpawner != null && gm.GranateBoxSpawner.AktifKutu != null) Ekle(Tur.Bomba, gm.GranateBoxSpawner.AktifKutu, null, gorsel);
 
         if (kam == null || !kam.isActiveAndEnabled) kam = Camera.main;
-        bool gizle = kam == null || GameManager.isGamePaused;
+        // ikmal / haberleşme hattı (B) kesikse kutu işaretleri gelmez
+        bool gizle = kam == null || GameManager.isGamePaused || !SavunmaNoktasi.HaberlesmeVar;
         Vector2 yari = alan.rect.size * 0.5f - new Vector2(Kenar, Kenar);
 
         for (int n = isaretler.Count - 1; n >= 0; n--)
@@ -127,7 +133,23 @@ public class KutuIsaretleri : MonoBehaviour
             if (i.ikon.sprite != simge) i.ikon.sprite = simge;
             i.ikon.enabled = simge != null;
 
-            float alfa = disarida ? 0.85f : Mathf.Lerp(0.5f, 0.9f, Mathf.InverseLerp(8f, 30f, uzaklik));
+            // yeni doğan kutu: işaret büyüyüp küçülür, çevresinden dalga yayılır
+            float yas = Time.unscaledTime - i.dogus;
+            float yeni = yas < YeniSure ? 1f - yas / YeniSure : 0f;
+            float nabiz = yeni * (0.5f + 0.5f * Mathf.Sin(yas * Mathf.PI * 2f * 1.4f));
+            i.govde.localScale = Vector3.one * (1f + 0.32f * nabiz);
+            bool dalgaVar = yeni > 0f;
+            if (i.dalga.gameObject.activeSelf != dalgaVar) i.dalga.gameObject.SetActive(dalgaVar);
+            if (dalgaVar)
+            {
+                float u = Mathf.Repeat(yas, 0.9f) / 0.9f;
+                i.dalga.localScale = Vector3.one * Mathf.Lerp(1f, 2.3f, u);
+                Color dc = Renk[(int)i.tur];
+                dc.a = (1f - u) * (1f - u) * Mathf.Min(1f, yeni * 1.6f);
+                i.dalgaResim.color = dc;
+            }
+
+            float alfa = Mathf.Max(yeni, disarida ? 0.9f : Mathf.Lerp(0.7f, 0.95f, Mathf.InverseLerp(8f, 30f, uzaklik)));
             Color c = Renk[(int)i.tur]; c.a = alfa;
             i.cerceve.color = c;
             i.okResim.color = c;
@@ -135,7 +157,7 @@ public class KutuIsaretleri : MonoBehaviour
             Color z = i.tur == Tur.Mermi ? AcikZemin : KoyuZemin;
             i.rozet.color = new Color(z.r, z.g, z.b, z.a * alfa);
             i.yazi.color = new Color(0.92f, 0.94f, 0.96f, alfa);
-            string metin = Mathf.RoundToInt(uzaklik) + " m";
+            string metin = yeni > 0f ? Ad[(int)i.tur] + " · " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
             if (i.yazi.text != metin) i.yazi.text = metin;
         }
         Ayir(yari);
@@ -186,9 +208,11 @@ public class KutuIsaretleri : MonoBehaviour
 
     Isaret Olustur(Tur tur, GameObject hedef, MermiKutusu mermi, SavunmaGorselleri g)
     {
-        var i = new Isaret { tur = tur, hedef = hedef, mermi = mermi };
+        var i = new Isaret { tur = tur, hedef = hedef, mermi = mermi, dogus = Time.unscaledTime };
         i.kok = Obje(tur + "Isareti", alan, Vector2.zero);
         i.govde = Obje("Govde", i.kok, Vector2.zero);
+        i.dalgaResim = Resim("Dalga", i.govde, g.rozetCerceve, Boy, Vector2.zero);
+        i.dalga = i.dalgaResim.rectTransform;
         i.rozet = Resim("Rozet", i.govde, g.rozet, Boy, Vector2.zero);
         i.cerceve = Resim("Cerceve", i.govde, g.rozetCerceve, Boy, Vector2.zero);
         i.ikon = Resim("Simge", i.govde, null, Boy * (tur == Tur.Mermi ? 0.8f : 0.58f), Vector2.zero);
@@ -197,7 +221,7 @@ public class KutuIsaretleri : MonoBehaviour
         i.ok.gameObject.SetActive(false);
 
         var yrt = Obje("Yazi", i.govde, new Vector2(0f, -Boy * 0.5f - 16f));
-        yrt.sizeDelta = new Vector2(160f, 26f);
+        yrt.sizeDelta = new Vector2(230f, 26f);
         i.yazi = yrt.gameObject.AddComponent<TextMeshProUGUI>();
         if (font != null) i.yazi.font = font;
         i.yazi.fontSize = 17f;

@@ -17,7 +17,10 @@ public static class DengeKurulum
     const string ZombiKlasoru = "Assets/Prefab/Zombies/";
     const string TabloYolu = "Assets/Data/Denge_Tablosu.txt";
     static readonly string[] Sahneler = { "Assets/Scenes/SampleScene.unity", "Assets/Scenes/KarantinaSokagi.unity" };
-    static readonly float[] SahneDogumCarpani = { 1f, 1f };
+    // Şehir: zombi üç yönden (batı, kuzey, doğu) tek kapıya geliyor, Karantina'da tek yönden. 13.11 gece jeneratörler 11 m'ye yaklaştı;
+    // bu çarpanlarla bot iki haritada aynı dalgaya ulaşıyor (ORTA usta Şehir 4 / Karantina 3-5, ZOR usta 3 / 2-3), değiştirilmedi
+    static readonly float[] SahneDogumCarpani = { 1.1f, 1f };
+    static readonly float[] SahneHasarCarpani = { 0.6f, 1f };
 
     class Zombi { public string prefab, ad; public float can, hasar, bomba; public float enErken; public Zombi(string p, string a, float c, float h, float b = 0f, float e = 0f) { prefab = p; ad = a; can = c; hasar = h; bomba = b; enErken = e; } }
     // hasar: savunmaya HER VURUŞTA (04.11 akşam: zombi savunmaya varınca ölmüyor, öldürülene kadar ~1.8 sn'de bir vuruyor; dalga çarpanı ~0.5)
@@ -26,14 +29,20 @@ public static class DengeKurulum
         new Zombi("Girlscout T Masuyama",   "Izci kiz (ciglik + kosu)", 80,   0.06f),
         new Zombi("Zombiegirl W Kurniawan", "Kadin (hizli yurur)",      100,  0.08f),
         new Zombi("copzombie_l_actisdato",  "Polis",                    120,  0.08f),
-        new Zombi("Warzombie F Pedroso",    "Asker (dayanikli)",        160,  0.10f),
+        new Zombi("Warzombie F Pedroso",    "Asker (dayanikli, bombaci)", 160,  0.10f),
         new Zombi("Parasite L Starkie",     "Parazit (kosucu)",         300,  0.12f, 0f, 0.2f),
-        // dev tek bombada ölmesin: 5. dalgada 1980 can, iki bomba + ateş; savunmaya ulaşırsa %15 (%25'te 4-5. dalga duvardı)
-        new Zombi("Pumpkinhulk L Shaw",     "Balkabagi dev",            1500, 0.15f, 700f, 0.4f),
+        // dev tek bombada ölmesin: 5. dalgada ~2170 can, iki bomba + ateş; savunmaya ulaşırsa %15 (%25'te 4-5. dalga duvardı)
+        new Zombi("Pumpkinhulk L Shaw",     "Balkabagi dev",            1500, 0.15f, 850f, 0.4f),
     };
     const string BossAdi = "CELLAT";
-    // boss üç bombayla ölüyordu: can 3000 -> 6000, bomba 1000 -> 450; yarıda öfkelenir (hızlı + sert), çeyrekte azar, sürü çağırır (BossZombi)
-    static readonly Zombi Boss = new Zombi("enes_baba", "CELLAT (boss, 1.6 sn'de bir yumruk)", 6000, 0.05f, 450f);
+    // 14.11 gece: kullanıcı "boss çok kolay ölüyor" -> can 6000 -> 12000, yumruk 0.05 -> 0.035 (iki kat uzun yaşıyor), bomba 450 -> 600;
+    // dört evre (%75 yaralanır + sürü, %50 öfke, %25 son güç) ve yaralandıktan sonra düzenli çağrı (BossZombi, sayılar Zorluk.cs)
+    // 14.11 sabah: 12000 ile ORTA bitirilemedi (5. dalgada mermi / bomba bitti) -> 11000, duzenli cagri 30 -> 35 sn
+    static readonly Zombi Boss = new Zombi("enes_baba", "CELLAT (boss, 1.6 sn'de bir yumruk)", 11000, 0.035f, 600f);
+    // bu kadar hasar birikince üst gövde savrulur (eskiden 350: 12000 canda 34 kez duraksıyordu)
+    const float BossDarbeEsigi = 800f;
+    // asker (bombacı) ve izci kız (çığlık + koşu): 14.11 gece biraz güçlendi
+    const float AskerEsik = 0.6f, AskerKosu = 2.6f, IzciEsik = 0.65f, IzciKosu = 2.7f;
 
     class Silah { public string ad; public float guc; public int sarjor, baslangic, kutu, azami; public Silah(string a, float g, int s, int b, int k, int z) { ad = a; guc = g; sarjor = s; baslangic = b; kutu = k; azami = z; } }
     static readonly Silah[] Silahlar =
@@ -50,8 +59,13 @@ public static class DengeKurulum
     // iri çarpanı bombayla ölen dev + bossa; zorluk çarpanı Script/Zorluk.cs. 11.11 sim: balta ateşli silahlardan zayıf, geç dalgayı tek başına taşımıyor
     const string BaltaYolu = "Assets/Resources/Balta.prefab";
     const float BaltaHasarCarpani = 1.0f, BaltaIriCarpani = 0.6f;
-    // balta canı: her isabette azalır, 0'da kırılır (seçilemez), her mermi kutusu %30 onarır
-    const float BaltaCan = 100f, BaltaHafifAsinma = 2f, BaltaAgirAsinma = 4f, BaltaEkHedefAsinma = 1f, BaltaDuvarAsinma = 3f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.3f;
+    // balta canı: her isabette azalır, 0'da kırılır (seçilemez); 14.11 gece: ONARIM YOK (kutu onarımı 0), can TEKRAR OYNA'da taşınır,
+    // yıprandıkça her isabette kırılma şansı (kirilmaSansi x (1 - can)^2, ağır darbe x1.5, zorluk çarpanı Zorluk.baltaKirilma)
+    // 14.11 sabah: kullanıcı "kutu alırken balta azıcık can alsın" -> %5
+    const float BaltaCan = 100f, BaltaHafifAsinma = 2f, BaltaAgirAsinma = 4f, BaltaEkHedefAsinma = 1f, BaltaDuvarAsinma = 3f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.05f, BaltaKirilmaSansi = 0.06f;
+    // haritada aynı anda en fazla bu kadar mermi kutusu (MermiPoint.maxBoxCount; eskiden Şehir 3 / Karantina 4: mermi hiç bitmiyordu;
+    // 14.11 gece 2 ile ORTA bitirilemedi -> 3)
+    const int MermiKutuSayisi = 3;
 
     class Asama
     {
@@ -61,28 +75,60 @@ public static class DengeKurulum
         public float can, hiz, hasar;
         public float mermiAralik, kutuCarpani; public int saglikAralik; public float iyilesme; public int bombaAralik;
         public bool boss; public float bossOran = 1f; public string ad, duyuru;
+        public bool karartma;
     }
     // dalgalar: adı, zombi sayıları, kit oranı, kutu aralıkları. 04.11 akşam: ZOR bile rahat geçildi -> bu ORTA eski ZOR'dan ağır;
     // hasar çarpanı artık VURUŞ BAŞINA (zombi savunmada kalıp öldürülene kadar vuruyor), o yüzden ~0.5
     static readonly Asama[] Asamalar =
     {
-        new Asama { ad = "İLK TEMAS", adet = new[] { 8, 3, 5, 2, 0, 0 }, aralik = 3.8f, grup = 1, sinir = 13, can = 1.10f, hiz = 1.04f, hasar = 0.47f,
-                    mermiAralik = 14f, kutuCarpani = 0.85f, saglikAralik = 27, iyilesme = 0.14f, bombaAralik = 31,
+        // 14.11: kutu araliklari ~2 kat (mermi 14-10 -> 26-18, kit 27-20 -> 45-32, bomba 31-17 -> 48-28): kullanici "alinca hemen cikiyor" dedi;
+        // sure alindiktan sonra baslar, ikmal hatti (B) hasarliysa yavas akar (SavunmaNoktasi.IkmalHizi)
+        // 14.11 gece: kullanici ORTA Karantina'yi "cok kolay" bitirdi -> zombi 18/26/29/35/34 -> 20/28/34/43/47, dogum daha sik, ayni anda
+        // daha cok; mermi kutusu 2'ye indi (MermiKutuSayisi) ve araliklar 32-24 sn, kutu icerigi 0.85-1.25, kit 56-40, bomba 60-36
+        // 14.11 sabah: 2 kutu / 32-22 sn ile ORTA bitirilemedi (5. dalgada pompali ve bomba bitti) -> 3 kutu, mermi 30-20 sn, icerik
+        // 0.9-1.45, son dalga 47 -> 46, boss 11000; kaba butce (Arac_14_11_zorlastirma\butce.py) ikmal / can 1.5 -> 2.2, son dalga 1.2 -> 1.8
+        new Asama { ad = "İLK TEMAS", adet = new[] { 10, 4, 5, 1, 0, 0 }, aralik = 3.6f, grup = 1, sinir = 14, can = 1.10f, hiz = 1.04f, hasar = 0.47f,
+                    mermiAralik = 30f, kutuCarpani = 0.90f, saglikAralik = 56, iyilesme = 0.14f, bombaAralik = 60,
                     duyuru = "Sürü yaklaşıyor - savunma hattını tut" },
-        new Asama { ad = "KARANTİNA İHLALİ", adet = new[] { 7, 6, 7, 5, 1, 0 }, aralik = 3.3f, grup = 1, sinir = 16, can = 1.20f, hiz = 1.08f, hasar = 0.50f,
-                    mermiAralik = 13f, kutuCarpani = 1.00f, saglikAralik = 27, iyilesme = 0.14f, bombaAralik = 29,
+        new Asama { ad = "KARANTİNA İHLALİ", adet = new[] { 9, 7, 7, 4, 1, 0 }, aralik = 3.0f, grup = 1, sinir = 17, can = 1.20f, hiz = 1.08f, hasar = 0.50f,
+                    mermiAralik = 28f, kutuCarpani = 1.00f, saglikAralik = 52, iyilesme = 0.14f, bombaAralik = 54,
                     duyuru = "Daha kalabalıklar ve daha hızlılar" },
-        new Asama { ad = "PARAZİT SALGINI", adet = new[] { 7, 7, 7, 5, 3, 0 }, aralik = 4.6f, grup = 2, sinir = 18, can = 1.28f, hiz = 1.11f, hasar = 0.53f,
-                    mermiAralik = 12f, kutuCarpani = 1.12f, saglikAralik = 25, iyilesme = 0.15f, bombaAralik = 26,
+        new Asama { ad = "PARAZİT SALGINI", adet = new[] { 9, 8, 8, 6, 3, 0 }, aralik = 4.4f, grup = 2, sinir = 20, can = 1.30f, hiz = 1.11f, hasar = 0.53f,
+                    mermiAralik = 26f, kutuCarpani = 1.10f, saglikAralik = 48, iyilesme = 0.15f, bombaAralik = 48,
                     duyuru = "Yeni tehdit: Parazitler - çok hızlı koşarlar" },
-        new Asama { ad = "KIZIL ALARM", adet = new[] { 6, 8, 7, 7, 5, 2 }, aralik = 3.8f, grup = 2, sinir = 20, can = 1.36f, hiz = 1.14f, hasar = 0.56f,
-                    mermiAralik = 11f, kutuCarpani = 1.26f, saglikAralik = 23, iyilesme = 0.15f, bombaAralik = 22,
+        new Asama { ad = "KIZIL ALARM", adet = new[] { 9, 10, 9, 8, 5, 2 }, aralik = 3.8f, grup = 2, sinir = 23, can = 1.38f, hiz = 1.14f, hasar = 0.56f,
+                    mermiAralik = 24f, kutuCarpani = 1.30f, saglikAralik = 44, iyilesme = 0.15f, bombaAralik = 42,
                     duyuru = "Yeni tehdit: Balkabağı dev - el bombası kullan" },
-        new Asama { ad = "SON SAVUNMA", adet = new[] { 5, 7, 7, 7, 5, 3 }, aralik = 3.4f, grup = 2, sinir = 22, can = 1.42f, hiz = 1.17f, hasar = 0.60f,
-                    mermiAralik = 10f, kutuCarpani = 1.40f, saglikAralik = 20, iyilesme = 0.17f, bombaAralik = 17,
+        new Asama { ad = "SON SAVUNMA", adet = new[] { 10, 10, 9, 8, 6, 3 }, aralik = 3.2f, grup = 2, sinir = 26, can = 1.45f, hiz = 1.17f, hasar = 0.60f,
+                    mermiAralik = 20f, kutuCarpani = 1.45f, saglikAralik = 40, iyilesme = 0.17f, bombaAralik = 32,
                     boss = true, bossOran = 1f, duyuru = "SON DALGA: " + BossAdi + " geliyor!" },
     };
-    // dalga geçişinde can artışı
+    // ŞEHİR MERKEZİ = BÖLÜM 2 (14.11 sabah): Karantina temizlenince açılır, kendi kurgusu: 6 dalga, polis / gölge / asker / dev temalı,
+    // 3. dalga KARARTMA (şebeke çöker, fener), son dalgada boss sürünün yarısı doğunca gelir (sürüyle birlikte). Dosyalar Assets/Data/Sehir_1..6
+    static readonly Asama[] SehirAsamalari =
+    {
+        new Asama { ad = "KARŞILAMA", adet = new[] { 8, 5, 6, 2, 0, 0 }, aralik = 3.4f, grup = 1, sinir = 14, can = 1.10f, hiz = 1.04f, hasar = 0.47f,
+                    mermiAralik = 30f, kutuCarpani = 0.90f, saglikAralik = 56, iyilesme = 0.14f, bombaAralik = 60,
+                    duyuru = "Şehir sessiz değil - üç yönden geliyorlar" },
+        new Asama { ad = "ÇEVİK KUVVET", adet = new[] { 4, 6, 12, 4, 0, 0 }, aralik = 3.0f, grup = 1, sinir = 17, can = 1.18f, hiz = 1.07f, hasar = 0.50f,
+                    mermiAralik = 28f, kutuCarpani = 1.00f, saglikAralik = 52, iyilesme = 0.14f, bombaAralik = 54,
+                    duyuru = "Zırhlı polisler: kafaya ya da kol / bacağa vur" },
+        new Asama { ad = "KARARTMA", adet = new[] { 6, 12, 6, 4, 2, 0 }, aralik = 4.2f, grup = 2, sinir = 19, can = 1.26f, hiz = 1.10f, hasar = 0.53f,
+                    mermiAralik = 26f, kutuCarpani = 1.10f, saglikAralik = 48, iyilesme = 0.15f, bombaAralik = 48, karartma = true,
+                    duyuru = "Şebeke çöktü - gölgeler karanlıkta, fenerle ara" },
+        new Asama { ad = "KAYIP DEVRİYE", adet = new[] { 6, 6, 8, 12, 4, 0 }, aralik = 3.8f, grup = 2, sinir = 22, can = 1.34f, hiz = 1.13f, hasar = 0.56f,
+                    mermiAralik = 24f, kutuCarpani = 1.20f, saglikAralik = 44, iyilesme = 0.15f, bombaAralik = 42,
+                    duyuru = "Bombacı askerler: pimi çekeni uzaktan vur" },
+        new Asama { ad = "KIZIL YAĞMUR", adet = new[] { 8, 8, 8, 8, 5, 3 }, aralik = 3.6f, grup = 2, sinir = 24, can = 1.42f, hiz = 1.16f, hasar = 0.58f,
+                    mermiAralik = 22f, kutuCarpani = 1.35f, saglikAralik = 40, iyilesme = 0.16f, bombaAralik = 36,
+                    duyuru = "Devler yağmurda geliyor - bombaları sakla" },
+        new Asama { ad = "SON DURAK", adet = new[] { 10, 10, 9, 9, 6, 3 }, aralik = 3.2f, grup = 2, sinir = 26, can = 1.50f, hiz = 1.18f, hasar = 0.60f,
+                    mermiAralik = 20f, kutuCarpani = 1.50f, saglikAralik = 38, iyilesme = 0.17f, bombaAralik = 30,
+                    boss = true, bossOran = 0.5f, duyuru = "SON DALGA: " + BossAdi + " şehre indi - sürüyle birlikte" },
+    };
+    const string KarantinaAsamaOneki = "Assets/Data/Stage_", SehirAsamaOneki = "Assets/Data/Sehir_";
+
+    // dalga geçişinde can artışı (14.11: GameManager artık uygulamıyor, dalga geçişinde can olduğu gibi kalıyor; alanlar duruyor)
     const float AsamaIyilesmeNormal = 0.10f, AsamaIyilesmeDusukCan = 0.20f, DusukCanEsigi = 0.5f;
 
     static readonly StringBuilder log = new StringBuilder();
@@ -150,6 +196,8 @@ public static class DengeKurulum
         Asamalari();
         SilahPrefablari();
         BaltaPrefabi();
+        // sahneler açılırken bellekteki kirli prefablar boşaltılıyor (balta prefabı kaydedilmiyordu): önce kaydet
+        AssetDatabase.SaveAssets();
         Sahneleri();
         TabloyuYaz();
         AssetDatabase.SaveAssets();
@@ -171,10 +219,11 @@ public static class DengeKurulum
         so.FindProperty("duvarAsinma").floatValue = BaltaDuvarAsinma;
         so.FindProperty("esyaAsinma").floatValue = BaltaEsyaAsinma;
         so.FindProperty("kutuOnarimi").floatValue = BaltaKutuOnarimi;
+        so.FindProperty("kirilmaSansi").floatValue = BaltaKirilmaSansi;
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(p);
         L($"balta: hasar x{BaltaHasarCarpani.ToString(C)} (hafif {Balta.Sagdan.hasar}, agir {Balta.Ustten.hasar}), iri hedef x{BaltaIriCarpani.ToString(C)}, " +
-          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma:0}, agir -{BaltaAgirAsinma:0}, ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), kutu +%{BaltaKutuOnarimi * 100f:0}");
+          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma:0}, agir -{BaltaAgirAsinma:0}, ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), kutu +%{BaltaKutuOnarimi * 100f:0}, kirilma sansi {BaltaKirilmaSansi.ToString(C)}");
     }
 
     static GameObject Prefab(string ad)
@@ -196,6 +245,7 @@ public static class DengeKurulum
             so.FindProperty("dusmanPower").floatValue = z.hasar;
             so.FindProperty("bombaHasari").floatValue = z.bomba;
             so.ApplyModifiedPropertiesWithoutUndo();
+            string ek = "";
             if (z == Boss)
             {
                 var boss = p.GetComponent<BossZombi>();
@@ -203,22 +253,58 @@ public static class DengeKurulum
                 {
                     var bso = new SerializedObject(boss);
                     bso.FindProperty("bossAdi").stringValue = BossAdi;
+                    bso.FindProperty("darbeEsigi").floatValue = BossDarbeEsigi;
                     bso.ApplyModifiedPropertiesWithoutUndo();
+                    ek = $" darbe esigi {BossDarbeEsigi}";
+                }
+            }
+            else
+            {
+                // bombacı asker: pim çekme eşiği + koşu; izci kız: çığlık eşiği + koşu (boss'un kendi kükremesi ayrı, dokunulmaz)
+                var asker = p.GetComponent<BombaciAsker>();
+                if (asker != null)
+                {
+                    var aso = new SerializedObject(asker);
+                    aso.FindProperty("esikYuzde").floatValue = AskerEsik;
+                    aso.FindProperty("kosmaHizCarpani").floatValue = AskerKosu;
+                    aso.ApplyModifiedPropertiesWithoutUndo();
+                    ek += $" bombaci esik {AskerEsik} kosu x{AskerKosu}";
+                }
+                var kosucu = p.GetComponent<CiglikliKosucu>();
+                if (kosucu != null)
+                {
+                    var kso = new SerializedObject(kosucu);
+                    kso.FindProperty("esikYuzde").floatValue = IzciEsik;
+                    kso.FindProperty("kosmaHizCarpani").floatValue = IzciKosu;
+                    kso.ApplyModifiedPropertiesWithoutUndo();
+                    ek += $" ciglik esik {IzciEsik} kosu x{IzciKosu}";
                 }
             }
             EditorUtility.SetDirty(p);
-            L($"zombi {z.prefab}: can {z.can} hasar {z.hasar} bomba {z.bomba}");
+            L($"zombi {z.prefab}: can {z.can} hasar {z.hasar} bomba {z.bomba}{ek}");
         }
     }
 
     static void Asamalari()
     {
-        for (int i = 0; i < Asamalar.Length; i++)
+        AsamalariYaz(Asamalar, KarantinaAsamaOneki, "karantina");
+        AsamalariYaz(SehirAsamalari, SehirAsamaOneki, "sehir");
+    }
+
+    static void AsamalariYaz(Asama[] asamalar, string onek, string etiket)
+    {
+        for (int i = 0; i < asamalar.Length; i++)
         {
-            string yol = "Assets/Data/Stage_" + (i + 1) + ".asset";
+            string yol = onek + (i + 1) + ".asset";
             var s = AssetDatabase.LoadAssetAtPath<StageData>(yol);
-            if (s == null) throw new Exception("Asama yok: " + yol);
-            Asama a = Asamalar[i];
+            if (s == null)
+            {
+                // Şehir dalgaları ilk kez: dosya yoksa yaratılır
+                s = ScriptableObject.CreateInstance<StageData>();
+                AssetDatabase.CreateAsset(s, yol);
+                L("yeni asama dosyasi: " + yol);
+            }
+            Asama a = asamalar[i];
 
             var turler = new List<StageData.TurSayisi>();
             var liste = new List<GameObject>();
@@ -249,9 +335,10 @@ public static class DengeKurulum
             s.granateBoxInterval = a.bombaAralik;
             s.kutuMermi = Silahlar.Select(w => Mathf.Max(1, Mathf.RoundToInt(w.kutu * a.kutuCarpani))).ToArray();
             s.saglikKitiOrani = a.iyilesme;
+            s.karartma = a.karartma;
             EditorUtility.SetDirty(s);
-            L($"asama {i + 1}: {s.totalEnemyCount} zombi [{string.Join(",", a.adet)}] aralik {a.aralik} grup {a.grup} sinir {a.sinir} " +
-              $"can x{s.canCarpani} hiz x{a.hiz} hasar x{s.hasarCarpani} kutu [{string.Join(",", s.kutuMermi)}] boss {a.boss}");
+            L($"{etiket} asama {i + 1}: {s.totalEnemyCount} zombi [{string.Join(",", a.adet)}] aralik {a.aralik} grup {a.grup} sinir {a.sinir} " +
+              $"can x{s.canCarpani} hiz x{a.hiz} hasar x{s.hasarCarpani} kutu [{string.Join(",", s.kutuMermi)}] boss {a.boss} (oran {a.bossOran}) karartma {a.karartma}");
         }
     }
 
@@ -317,6 +404,7 @@ public static class DengeKurulum
             so.FindProperty("geceCanCarpani").floatValue = GeceCan;
             so.FindProperty("geceHizCarpani").floatValue = GeceHiz;
             so.FindProperty("dogumAralikCarpani").floatValue = SahneDogumCarpani[si];
+            so.FindProperty("savunmaHasarCarpani").floatValue = SahneHasarCarpani[si];
             DiziYaz(so.FindProperty("baslangicMermi"), Silahlar.Select(w => w.baslangic).ToArray());
             DiziYaz(so.FindProperty("azamiMermi"), Silahlar.Select(w => w.azami).ToArray());
             so.FindProperty("baslangicSaglikKiti").intValue = BaslangicSaglikKiti;
@@ -326,7 +414,23 @@ public static class DengeKurulum
             so.FindProperty("asamaIyilesmeNormal").floatValue = AsamaIyilesmeNormal;
             so.FindProperty("asamaIyilesmeDusukCan").floatValue = AsamaIyilesmeDusukCan;
             so.FindProperty("dusukCanEsigi").floatValue = DusukCanEsigi;
+            // Şehir (si 0) kendi dalgalarını kullanır (Bölüm 2), Karantina Stage_1..5
+            if (si == 0)
+            {
+                var dizi = so.FindProperty("Stages");
+                dizi.arraySize = SehirAsamalari.Length;
+                for (int i = 0; i < SehirAsamalari.Length; i++)
+                    dizi.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<StageData>(SehirAsamaOneki + (i + 1) + ".asset");
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // aynı anda en fazla kaç mermi kutusu
+            if (gm.AmmoBox != null)
+            {
+                var mso = new SerializedObject(gm.AmmoBox);
+                mso.FindProperty("maxBoxCount").intValue = MermiKutuSayisi;
+                mso.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             int yazilan = 0;
             for (int i = 0; i < gm.Weapons.Length && i < Silahlar.Length; i++)
@@ -340,7 +444,7 @@ public static class DengeKurulum
             }
             EditorSceneManager.MarkSceneDirty(sahne);
             EditorSceneManager.SaveScene(sahne);
-            L($"sahne {yol}: {yazilan} silah, gece can x{GeceCan} hiz x{GeceHiz}, dogum araligi x{SahneDogumCarpani[si]}");
+            L($"sahne {yol}: {yazilan} silah, gece can x{GeceCan} hiz x{GeceHiz}, dogum araligi x{SahneDogumCarpani[si]}, savunma hasari x{SahneHasarCarpani[si]}, mermi kutusu {MermiKutuSayisi}");
         }
         if (!string.IsNullOrEmpty(acik) && acik != Sahneler.Last() && File.Exists(acik)) EditorSceneManager.OpenScene(acik, OpenSceneMode.Single);
     }
@@ -415,6 +519,7 @@ public static class DengeKurulum
         }
         sb.AppendLine();
         sb.AppendLine("HARITA: dogum araligi carpani Sehir (SampleScene) x" + SahneDogumCarpani[0].ToString(C) + ", Karantina Sokagi x" + SahneDogumCarpani[1].ToString(C) + " (GameManager.dogumAralikCarpani).");
+        sb.AppendLine("HARITA: savunmaya vurus hasari Sehir x" + SahneHasarCarpani[0].ToString(C) + " (uc yonden tek kapiya), Karantina x" + SahneHasarCarpani[1].ToString(C) + " (GameManager.savunmaHasarCarpani).");
         sb.AppendLine("Oyun kaybedilince ayni dalga, kaynaklar bastan (baslangic degerleri) ile tekrar oynanir.");
         sb.AppendLine($"BOSS: canin yarisinda OFKE (kukrer, kosar, yumruk x1.25 hiz / x1.3 hasar, suru cagirir), ceyreginde SON GUC (x1.5 / x1.6, bir daha cagirir; " +
                       $"ZOR'da 15 sn'de bir yine). ORTA {Zorluk.Al(Zorluk.Seviye.Orta).bossCagri[0]} + {Zorluk.Al(Zorluk.Seviye.Orta).bossCagri[1]} zombi.");
@@ -433,15 +538,32 @@ public static class DengeKurulum
         sb.AppendLine($"  {"zombi cani / hizi",-34}{S(z => X(z.can) + "/" + X(z.hiz))}");
         sb.AppendLine($"  {"savunmaya hasar",-34}{S(z => X(z.hasar))}");
         sb.AppendLine($"  {"mermi kutusu miktar / aralik",-34}{S(z => X(z.kutuMermi) + "/" + X(z.kutuAraligi))}");
-        sb.AppendLine($"  {"can kiti aralik / onarim",-34}{S(z => X(z.kitAraligi) + "/" + X(z.kitOnarimi))}");
+        sb.AppendLine($"  {"onarim kiti araligi",-34}{S(z => X(z.kitAraligi))}");
         sb.AppendLine($"  {"bomba kutusu araligi",-34}{S(z => X(z.bombaAraligi))}");
         sb.AppendLine($"  {"baslangic mermi / bomba",-34}{S(z => X(z.baslangicMermi) + "/" + (BaslangicBomba + z.baslangicBomba))}");
         sb.AppendLine($"  {"boss cani",-34}{S(z => (Boss.can * z.bossCan).ToString("0", C))}");
         sb.AppendLine($"  {"bombanin bossa / deve hasari",-34}{S(z => (Boss.bomba * z.bossBomba).ToString("0", C) + "/" + (Zombiler[5].bomba * z.devBomba).ToString("0", C))}");
-        sb.AppendLine($"  {"boss cagrisi (%50 / %25 / 15 sn)",-34}{S(z => z.bossCagri[0] + " / " + z.bossCagri[1] + " / " + (z.bossCagri.Length > 2 ? z.bossCagri[2] : 0))}");
+        sb.AppendLine($"  {"boss cagrisi (%75 / %50 / %25)",-34}{S(z => z.bossCagri[0] + " / " + z.bossCagri[1] + " / " + (z.bossCagri.Length > 2 ? z.bossCagri[2] : 0))}");
+        sb.AppendLine($"  {"boss duzenli cagri (adet / sn)",-34}{S(z => (z.bossCagri.Length > 3 ? z.bossCagri[3] : 0) + " / " + z.bossCagriAraligi.ToString("0", C) + "s")}");
         sb.AppendLine($"  {"yanki gucu",-34}{S(z => "%" + (z.yanki * 100f).ToString("0", C))}");
-        sb.AppendLine($"  {"dalga gecisi onarimi",-34}{S(z => X(z.onarim))}");
-        sb.AppendLine($"  {"balta hasar carpani",-34}{S(z => X(z.balta))}");
+        sb.AppendLine($"  {"balta hasar / kirilma carpani",-34}{S(z => X(z.balta) + "/" + X(z.baltaKirilma))}");
+        // 14.11 gece: tür yetenekleri (Zombiler/ZombiOzellikleri.cs)
+        sb.AppendLine($"  {"polis yelegi (puan)",-34}{S(z => (ZirhliZombi.VarsayilanZirh * z.can).ToString("0", C))}");
+        sb.AppendLine($"  {"golge zombi en az gorunurluk",-34}{S(z => z.golge.ToString("0.##", C))}");
+        // 13.11 gece: dalga arasi mola + jenerator onarimi (E, jeneratorun yaninda; ElektrikSebekesi / JeneratorOnarim)
+        sb.AppendLine($"  {"dalga arasi mola (sn)",-34}{S(z => z.dalgaArasi.ToString("0", C))}");
+        sb.AppendLine($"  {"onarim: +cubuk / sure / bekleme",-34}{S(z => "%" + (z.onarimMiktari * 100f).ToString("0", C) + "/" + z.onarimSuresi.ToString("0.#", C) + "s/" + z.onarimBeklemesi.ToString("0", C) + "s")}");
+        sb.AppendLine("  ONARIM: Y ile her yerden kit yok (13.11 gece 3); jeneratorun yaninda E basili = 1 onarim kiti, az az dolar, sadece o jeneratorun hasari kadar.");
+        sb.AppendLine("  SEBEKE: lambalar / projektorler jeneratore bagli; jenerator hasar aldikca onun lambalari uzaktan yakina sirayla soner (projektorler en son), onarilinca geri gelir.");
+        sb.AppendLine();
+        sb.AppendLine("SEHIR MERKEZI = BOLUM 2 (Karantina temizlenince acilir; Sehir_1..6, ORTA; Sehir sahnesinde dogum araligi x1.1, savunma hasari x0.6)");
+        for (int i = 0; i < SehirAsamalari.Length; i++)
+        {
+            var a = SehirAsamalari[i];
+            sb.AppendLine($"  {i + 1}. {a.ad,-14} zombi {a.adet.Sum(),3} [{string.Join(",", a.adet)}] aralik {a.aralik.ToString(C)} grup {a.grup} sinir {a.sinir} " +
+                          $"can x{a.can.ToString(C)} hiz x{a.hiz.ToString(C)} hasar x{a.hasar.ToString(C)} kutu {a.mermiAralik.ToString("0", C)} / {a.saglikAralik} / {a.bombaAralik} sn " +
+                          $"icerik x{a.kutuCarpani.ToString(C)}{(a.karartma ? "  KARARTMA (sebeke coker)" : "")}{(a.boss ? "  BOSS (surunun %" + (a.bossOran * 100f).ToString("0", C) + "'i dogunca)" : "")}");
+        }
         File.WriteAllText(TabloYolu, sb.ToString(), new UTF8Encoding(false));
         L("tablo yazildi: " + TabloYolu);
     }

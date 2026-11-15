@@ -43,6 +43,9 @@ public class GirisAktor : MonoBehaviour
         AudioSource ciglik = ciglikci != null ? ciglikci.ciglikSesi : null;
         NavMeshAgent ajan = o.GetComponent<NavMeshAgent>();
         float r = ajan != null ? ajan.radius * Mathf.Abs(o.transform.lossyScale.x) : 0.35f;
+        // hulk gibi kendi vuruş klibi olanların zamanı Dusman silinmeden alınır
+        Dusman d = o.GetComponent<Dusman>();
+        float ozelSure = d != null ? d.ozelVurusSuresi : 0f, ozelAn = d != null ? d.ozelVurusAni : 0f;
         Sil<CiglikliKosucu>(o);
         Sil<BossZombi>(o);
         Sil<Dusman>(o);
@@ -58,6 +61,8 @@ public class GirisAktor : MonoBehaviour
         a.animator = o.GetComponent<Animator>();
         a.ciglikSesi = ciglik;
         a.yaricap = r;
+        a.ozelSure = ozelSure;
+        a.ozelAn = ozelAn;
         a.YolKur(yol, baslangic);
 
         o.SetActive(true);
@@ -132,25 +137,34 @@ public class GirisAktor : MonoBehaviour
 
     // 0 = iki elle önden vuruş, 1 = pençe (animatörde VurusTuru varsa; yönetmen seçer)
     public int VurusTuru { get; private set; }
+    // her vuruşta tempo ve ayna değişir (VurusCesitKurulum: Ayna / VurusHizi), hepsi aynı kolla aynı anda vurmasın
+    float hizCarpan = 1f;
+    bool aynaVar;
     // darbenin indiği an ve bir vuruşun sürdüğü zaman (sn): pençe savrulup öne atıldığı için uzun
-    public float DarbeAni => VurusTuru == 1 ? 0.85f : 0.5f;
-    public float VurusSuresi => VurusTuru == 1 ? 2.45f : 1.05f;
+    float ozelSure, ozelAn;
+    public float DarbeAni => (ozelAn > 0f ? ozelAn : VurusTuru == 1 ? 0.85f : 0.5f) / hizCarpan;
+    public float VurusSuresi => (ozelSure > 0f ? ozelSure : VurusTuru == 1 ? 2.45f : 1.05f) / hizCarpan;
 
     public void VurusSec(int tur)
     {
         if (animator == null) return;
         foreach (AnimatorControllerParameter p in animator.parameters)
+        {
             if (p.type == AnimatorControllerParameterType.Int && p.name == "VurusTuru")
             {
                 VurusTuru = tur;
                 animator.SetInteger("VurusTuru", tur);
             }
+            if (p.type == AnimatorControllerParameterType.Bool && p.name == "Ayna") aynaVar = true;
+        }
     }
 
     public void Vur()
     {
         if (animator == null || oldu) return;
-        animator.speed = 1f;
+        hizCarpan = Random.Range(0.85f, 1.2f);
+        animator.speed = hizCarpan;
+        if (aynaVar) animator.SetBool("Ayna", Random.value < 0.5f);
         animator.SetTrigger("Vur");
     }
 

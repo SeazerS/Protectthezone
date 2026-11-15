@@ -1,0 +1,23 @@
+SEHIR YAGMURLU AKSAM + HARITA KARTLARI (12.11) - OKU madde 66
+
+OYUNDA: Assets/Script/Harita/YagmurluHava.cs (SampleScene > GeceGunduz nesnesi). Ayarlar inspector'da (saat, isik, ortam, sis, damla, simsek, ses).
+  Sahneye kuran: Assets/Editor/Harita/YagmurKurulum.cs (menu Oyun > Sehir Haritasi > Yagmurlu aksam kur; Sehir Duzenle de en sonda cagirir).
+  DIKKAT: Kur() YagmurluHava'yi silip yeniden ekler -> inspector'da elle yapilan ayarlar koddaki varsayilanlara doner.
+  Gok: Assets/Material/Shader/GokyuzuYagmur.shader + Material/Sehir/Gokyuzu_Yagmur.mat (renkleri YagmurKurulum.GokMalzemesi yazar).
+  Islak yollar: Material/Sehir/Islak_Atlas.mat, Islak_Sehir_Zemin.mat (Lit, parlaklik 0.7/0.68, koyu); oyunda "Yollar" altindaki parcalara takilir, sahnede kuru kalir.
+  Renk: Scenes/SampleScene/Sehir_YagmurAtmosfer.asset (oncelik 3, gece profilinin ustunde).
+  Sesler: Audio/Sehir/yagmur_dongu.wav (26 sn dikissiz), gok_gurultusu_yakin_1..3.wav  <- python/yagmur_ses.py (numpy, ses calmaz).
+
+MENU: Assets/Script/HaritaKartiAtmosfer.cs (AnaMenu.HaritaKartlari kurar). Resimler Assets/Images/Menu/harita_*.png
+  <- kopyada KartCek.cs (-kcPlan sehir1 / karantina3) ile cekildi, python/kart_isle.py ile kirpildi + renk:
+     sehir:     kart_isle.py sehir1_060.png harita_sehir.png 210,0,1800,820 3 1.65
+     karantina: kart_isle.py karantina3_035.png harita_karantina.png - 5 1.3
+  Alternatif kareler kareler\ klasorunde (karantina3_020 = kirmizi alarmsiz, sehir1_simsek = simsek aninda).
+
+TEST (kopya, ses kapali):
+  YagmurOnizle.Run -yoOut <k> [-yoBekle sn] [-yoAcilar A_baslangic,...] [-yoGiris 1] [-yoKalite 0-5]  -> acilardan kare + durum satiri
+  KartPanelCek.Run -kpOut <k>  -> harita sec paneli (simsek / alarm / ustune gelme anlari)
+  TanitimCek -tcMod bossSehir   -> boss girisi yagmurda
+TUZAKLAR: batch'te kamera her kare cizmiyor -> parcacik sistemi "Automatic" ayiklamada durur (AlwaysSimulate); eski gece yansimasi islak yolu kar gibi
+  acik gosteriyordu (yansima sadece gogu ceken problardan; Very Low/Low/Medium'da gercek zamanli prob yok -> eski kup 0.3 guc); kart resmini bir kez python'da,
+  bir kez kartta karartinca resim seciliyor (iki vinyet).

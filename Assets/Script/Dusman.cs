@@ -53,11 +53,15 @@ public class Dusman : MonoBehaviour
     public float ikinciVurusAni = 0.85f;
     [Tooltip("Animator'da VurusTuru varsa zombilerin bu kadari ikinci vurusla (pence) vurur.")]
     [Range(0f, 1f)] public float ikinciVurusOrani = 0.5f;
+    [Tooltip("0 degilse bu zombinin kendi vurus klibi var (Hulk yere vurusu): bir vurusun suresi (sn), iki vurus turunda da.")]
+    public float ozelVurusSuresi = 0f;
+    [Tooltip("Ozel klipte darbenin indigi an (sn).")]
+    public float ozelVurusAni = 0f;
     SavunmaNoktasi savunma;
     bool hedefeGidiyor;
     bool vuruyor;
     bool tekVurusBekliyor;
-    bool vurusAnimasyonuVar;
+    bool vurusAnimasyonuVar, aynaVar, vurusHiziVar;
     // 0 = iki elle önden vuruş, 1 = pençe (Animator'da VurusTuru parametresi varsa)
     int vurusTuru = -1;
     float takilmaSuresi;
@@ -96,6 +100,8 @@ public class Dusman : MonoBehaviour
     }
 
     public bool VuruyorMu => vuruyor;
+    // vurduğu savunma noktası (bölge uyarısı sayıyor)
+    public SavunmaNoktasi Savunma => savunma;
     // >0: ApplyHiz animator hızını buna sabitler (çığlıkçının kendi koşu klibi var)
     [System.NonSerialized] public float sabitAnimHizi;
 
@@ -116,6 +122,8 @@ public class Dusman : MonoBehaviour
         // kol / bacak / kafa kopması (insansı iskelet, boss değil): derileri yara eklenmeden önce tanısın
         if (animator != null && animator.isHuman && GetComponent<BossZombi>() == null && GetComponent<Parcalanma>() == null)
             gameObject.AddComponent<Parcalanma>();
+        // türe özel yetenek (polis yeleği, kadın gölgesi)
+        ZombiOzellikleri.Uygula(this);
 
         dusman.enabled = true;
 
@@ -134,6 +142,9 @@ public class Dusman : MonoBehaviour
                 if (p.type == AnimatorControllerParameterType.Trigger && p.name == vurusTetikleyici) vurusAnimasyonuVar = true;
                 // hepsi aynı vurmasın: zombi başına iki vuruştan biri
                 if (p.type == AnimatorControllerParameterType.Int && p.name == "VurusTuru") vurusTuru = Random.value < ikinciVurusOrani ? 1 : 0;
+                // vuruş çeşidi: ayna (sol/sağ kol) ve tempo (VurusCesitKurulum)
+                if (p.type == AnimatorControllerParameterType.Bool && p.name == "Ayna") aynaVar = true;
+                if (p.type == AnimatorControllerParameterType.Float && p.name == "VurusHizi") vurusHiziVar = true;
             }
         }
 
@@ -368,6 +379,15 @@ public class Dusman : MonoBehaviour
 
     public bool zararGormezMi;
 
+    // silah / balta hasarı türe özel süzgeçten geçer (polis yeleği); bomba, ateş ve yankı doğrudan
+    IHasarSuzgeci[] suzgecler;
+    public float HasarSuz(float hasar, Transform kemik, bool kafa, Vector3 nokta, bool yakinDovus)
+    {
+        if (suzgecler == null) suzgecler = GetComponents<IHasarSuzgeci>();
+        foreach (var s in suzgecler) hasar = s.Suz(hasar, kemik, kafa, nokta, yakinDovus);
+        return hasar;
+    }
+
     public void EnemyHeal(float sılahGucu)
     {
         if (zararGormezMi) return;
@@ -411,7 +431,7 @@ public class Dusman : MonoBehaviour
         if (audioManager != null) audioManager.PlayDeath();
         Oldu?.Invoke();
         if (gameManager == null) gameManager = GameManager.Instance;
-        if (gameManager != null) gameManager.EnemyCounterUpdate(oldurme);
+        if (gameManager != null) gameManager.EnemyCounterUpdate(oldurme, this);
         Destroy(gameObject, 4f);
     }
 
@@ -443,29 +463,37 @@ public class Dusman : MonoBehaviour
 
         vuruyor = true;
         Durdur(true);
+        // birlikte varanlar aynı anda savurmasın
+        float ilkBekleme = Time.time + Random.Range(0f, 0.45f);
+        while (!olduMu && Time.time < ilkBekleme) yield return null;
         while (!olduMu)
         {
             // çığlık atarken (dokunulmaz) vuruş başlamasın
             while (!olduMu && zararGormezMi) yield return null;
             if (olduMu) yield break;
-            // her turda vuruş türü yeniden: hep aynı savurmasın
+            // her turda vuruş türü yeniden: hep aynı savurmasın; ayna ve tempo da her vuruşta değişir
             int tur = vurusTuru >= 0 ? (Random.value < ikinciVurusOrani ? 1 : 0) : -1;
+            float carpan = vurusHiziVar ? Random.Range(0.85f, 1.2f) : 1f;
             if (animator != null)
             {
                 animator.speed = saldiriHizi;
                 if (vurusAnimasyonuVar)
                 {
                     if (tur >= 0) animator.SetInteger("VurusTuru", tur);
+                    if (aynaVar) animator.SetBool("Ayna", Random.value < 0.5f);
+                    if (vurusHiziVar) animator.SetFloat("VurusHizi", carpan);
                     // trigger yerine durumu doğrudan başlat: aynı durumdayken de yeniden oynar
                     animator.CrossFadeInFixedTime(tur == 1 ? "Saldiri2" : "Saldiri", 0.12f, 0, 0f);
                 }
             }
             tekVurusBekliyor = true;
             float bas = Time.time;
-            float yedek = bas + (tur == 1 ? ikinciVurusAni : vurusAni) / saldiriHizi + 0.3f;
+            float ani = ozelVurusAni > 0f ? ozelVurusAni : tur == 1 ? ikinciVurusAni : vurusAni;
+            float yedek = bas + ani / (saldiriHizi * carpan) + 0.3f;
             while (tekVurusBekliyor && !olduMu && Time.time < yedek) yield return null;
             if (tekVurusBekliyor && !olduMu) Vurus();
-            float sure = (tur == 1 ? VurusSuresi1 : VurusSuresi0) / saldiriHizi + vurusArasi;
+            float klip = ozelVurusSuresi > 0f ? ozelVurusSuresi : tur == 1 ? VurusSuresi1 : VurusSuresi0;
+            float sure = klip / (saldiriHizi * carpan) + vurusArasi + Random.Range(0f, 0.35f);
             while (!olduMu && Time.time < bas + sure) yield return null;
         }
     }
@@ -487,7 +515,7 @@ public class Dusman : MonoBehaviour
     void Vurus()
     {
         tekVurusBekliyor = false;
-        gameManager.AttackHealtBar(dusmanPower);
+        gameManager.AttackHealtBar(dusmanPower, savunma);
         if (savunma != null) savunma.Vuruldu(VurusNoktasi(), gameObject);
         Vurdu?.Invoke();
     }
@@ -526,7 +554,7 @@ public class Dusman : MonoBehaviour
             return;
         }
         if (!saldiriyor) return;
-        gameManager.AttackHealtBar(dusmanPower);
+        gameManager.AttackHealtBar(dusmanPower, savunma);
         if (savunma != null) savunma.Vuruldu(VurusNoktasi(), gameObject);
         Vurdu?.Invoke();
     }

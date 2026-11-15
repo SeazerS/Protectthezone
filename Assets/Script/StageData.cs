@@ -56,6 +56,10 @@ public class StageData : ScriptableObject
     [Tooltip("Dalga basinda 'DALGA X'in altinda kucuk yaziyla gosterilir (bos = alt yazi yok).")]
     public string duyuru;
 
+    [Header("Olay")]
+    [Tooltip("Bu dalga boyunca sebeke coker: butun lambalar tek tek soner, dalga bitince geri gelir (Sehir 3. dalga KARARTMA).")]
+    public bool karartma;
+
     [Header("Kutular")]
     [Tooltip("Alinan saglik kitinden bu kadar saniye sonra yenisi dogar.")]
     public int healBoxInterval = 20;

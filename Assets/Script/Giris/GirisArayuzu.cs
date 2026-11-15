@@ -16,6 +16,8 @@ public class GirisArayuzu
     public static float testOrani;
 
     public Canvas tuval;
+    // görev kartının çubuk / etiket rengi (boss girişinde kor)
+    public Color vurguRengi = Amber;
     Image karartma, ust, alt, baslikCizgi, alt3;
     TextMeshProUGUI baslik, altBaslik;
     RectTransform baslikKok;
@@ -36,6 +38,11 @@ public class GirisArayuzu
     // ortadaki vurgu: harfler toplanarak gelir, arızalı lamba gibi söner
     RectTransform vurguKok, vurguCizgi;
     Harfli vurguYazi;
+    // boss adı (ortada): harfler büyükten çarparak iner, arkada kızıl parıltı
+    RectTransform devKok, devCizgi;
+    Image devParilti;
+    Harfli devEtiket, devAd, devUnvan;
+    CanvasGroup devGrup;
     // atla ipucu: tuş kapağı + yazı
     CanvasGroup atlaGrup;
     float zeminAlfa;
@@ -108,6 +115,18 @@ public class GirisArayuzu
         vurguCizgi = Resim("Cizgi", vurguKok, MenuBasligi.Beyaz(), new Vector2(0.5f, 0.5f));
         vurguCizgi.anchoredPosition = new Vector2(0f, -14f);
 
+        // ---- boss adı (ortanın altı)
+        devKok = Kok("DevAd", kok, new Vector2(0.5f, taban + 0.16f));
+        devGrup = devKok.gameObject.AddComponent<CanvasGroup>();
+        devParilti = Panel("Parilti", devKok, new Color(1f, 0.2f, 0.05f, 0f));
+        devParilti.sprite = ParlamaSprite();
+        Yerles(devParilti.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1300f, 380f), new Vector2(0f, 84f));
+        devEtiket = new Harfli(Yazi("Etiket", devKok, font, golge, 26f, 26f, TextAlignmentOptions.Bottom, new Vector2(0f, 182f), new Vector2(0.5f, 0f)));
+        devAd = new Harfli(Yazi("Ad", devKok, font, golge, 158f, 34f, TextAlignmentOptions.Bottom, new Vector2(0f, 14f), new Vector2(0.5f, 0f)));
+        devCizgi = Resim("Cizgi", devKok, MenuBasligi.Serit(false), new Vector2(0.5f, 0.5f));
+        devCizgi.anchoredPosition = new Vector2(0f, 4f);
+        devUnvan = new Harfli(Yazi("Unvan", devKok, font, golge, 27f, 16f, TextAlignmentOptions.Top, new Vector2(0f, -16f), new Vector2(0.5f, 1f)));
+
         // ---- atla ipucu (sağ alt)
         var atla = Kok("Atla", kok, new Vector2(0.965f, taban + 0.035f));
         atlaGrup = atla.gameObject.AddComponent<CanvasGroup>();
@@ -160,6 +179,7 @@ public class GirisArayuzu
         Gorev(null, null, null, -1f, 1f);
         Damga(null, null, null, -1f, 1f);
         Vurgu(null, -1f, 1f);
+        DevAd(null, null, null, -1f, 1f);
         Baslik("", "", 0f, 0f, 0f, 1f);
         Atla(0f);
         YaziZemini(0f);
@@ -168,7 +188,7 @@ public class GirisArayuzu
 
     public void Yok()
     {
-        foreach (Harfli h in new[] { gorevEtiket, gorevAd, gorevAciklama, damgaYer, damgaAyrinti, vurguYazi }) h?.Birak();
+        foreach (Harfli h in new[] { gorevEtiket, gorevAd, gorevAciklama, damgaYer, damgaAyrinti, vurguYazi, devEtiket, devAd, devUnvan }) h?.Birak();
         if (tuval != null) Object.Destroy(tuval.gameObject);
     }
 
@@ -213,10 +233,12 @@ public class GirisArayuzu
         float boy = 132f * Cikis(t / 0.32f);
         var cr = gorevCubuk.rectTransform;
         cr.sizeDelta = new Vector2(5f, boy * Mathf.Lerp(0.3f, 1f, son));
+        gorevCubuk.color = gorevCizgi.GetComponent<Image>().color = gorevElmas.GetComponent<Image>().color = vurguRengi;
 
         gorevEtiket.Metin(etiket ?? "");
         int n = 0;
-        gorevEtiket.Ciz(() => n = Daktilo(gorevEtiket, (t - 0.12f) / 0.45f, Amber, Amber));
+        Color32 vr = vurguRengi;
+        gorevEtiket.Ciz(() => n = Daktilo(gorevEtiket, (t - 0.12f) / 0.45f, vr, vr));
         // etiketten sağa uzayan çizgi + elmas
         float cizgiBas = gorevEtiket.Genislik(n) + 40f;
         float uz = Mathf.Pow(Yumusak((t - 0.35f) / 0.5f), 0.6f);
@@ -276,6 +298,85 @@ public class GirisArayuzu
         float cz = Cikis((t - 0.3f) / 0.7f) * (1f - Yumusak((t - sonme) / 0.5f));
         vurguCizgi.sizeDelta = new Vector2(genislik * 0.42f * cz, 2f);
         vurguCizgi.GetComponent<Image>().color = new Color(Kor.r, Kor.g, Kor.b, 0.9f * cz);
+    }
+
+    // boss adı: üstte daktilo etiket, büyük ad harf harf çarparak iner (ilk harflerde kart sarsılır), altından kor çizgi açılır, unvan belirir
+    public void DevAd(string etiket, string ad, string unvan, float t, float sure)
+    {
+        bool acik = t >= 0f && !string.IsNullOrEmpty(ad);
+        devKok.gameObject.SetActive(acik);
+        if (!acik) return;
+        float son = Yumusak((sure - t) / 0.45f);
+        devGrup.alpha = son;
+        float sars = t < 0.9f ? Mathf.Exp(-t * 5f) : 0f;
+        devKok.anchoredPosition = new Vector2(Mathf.Sin(t * 83f) * 7f * sars, Mathf.Cos(t * 71f) * 5f * sars);
+        zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.4f) * son * 0.85f);
+
+        float p = Cikis(t / 0.55f);
+        devParilti.color = new Color(vurguRengi.r, vurguRengi.g * 0.45f, vurguRengi.b * 0.35f, 0.42f * p * (0.85f + 0.15f * Mathf.Sin(t * 9f)));
+        devParilti.rectTransform.localScale = new Vector3(Mathf.Lerp(0.55f, 1.05f, p), Mathf.Lerp(0.35f, 1f, p), 1f);
+
+        devAd.Metin(ad);
+        Color vr = vurguRengi;
+        devAd.Ciz(() => HarfCarp(devAd, t, vr));
+
+        devEtiket.Metin(etiket ?? "");
+        Color32 vr32 = vurguRengi;
+        devEtiket.Ciz(() => Daktilo(devEtiket, (t - 0.5f) / 0.4f, vr32, vr32));
+
+        float cz = Cikis((t - 0.42f) / 0.5f);
+        devCizgi.sizeDelta = new Vector2(880f * cz, 3f);
+        devCizgi.GetComponent<Image>().color = new Color(vurguRengi.r, vurguRengi.g, vurguRengi.b, 0.95f * cz);
+
+        devUnvan.Metin(unvan ?? "");
+        devUnvan.Ciz(() => Soldur(devUnvan, (t - 0.72f) / 0.45f, Metin, 8f));
+    }
+
+    // harfler sırayla büyükten çarparak iner, inerken beyaz parlar, oturunca çelik; alt kenarı kor
+    static void HarfCarp(Harfli h, float t, Color vurgu)
+    {
+        int toplam = h.Hazirla();
+        if (toplam == 0) return;
+        for (int i = 0; i < h.Sayi; i++)
+        {
+            if (!h.Al(i, out Vector3[] kay, out Vector3[] hedef, out Color32[] renk, out int v, out int sira)) continue;
+            float h0 = sira * 0.07f;
+            float p = Mathf.Clamp01((t - h0) / 0.14f);
+            float e = p * p * p;
+            float sonra = t - h0 - 0.14f;
+            float olcek = Mathf.Lerp(2.6f, 1f, e);
+            if (sonra > 0f) olcek *= 1f - 0.08f * Mathf.Exp(-sonra * 12f) * Mathf.Cos(sonra * 40f);
+            Vector3 merkez = (kay[v] + kay[v + 2]) * 0.5f;
+            float parla = sonra >= 0f ? Mathf.Exp(-sonra * 5f) : 1f;
+            for (int j = 0; j < 4; j++)
+            {
+                hedef[v + j] = merkez + (kay[v + j] - merkez) * olcek + Vector3.up * ((1f - e) * 40f);
+                Color c = j == 1 || j == 2 ? (Color)BeyazUst : (Color)CelikAlt;
+                c = Color.Lerp(c, new Color(1f, 0.95f, 0.85f), parla * 0.9f);
+                if (j == 0 || j == 3) c = Color.Lerp(c, vurgu, 0.3f + 0.4f * parla);
+                c.a = Mathf.Clamp01(p * 3f);
+                renk[v + j] = c;
+            }
+        }
+        h.Yolla();
+    }
+
+    static Sprite parlama;
+    static Sprite ParlamaSprite()
+    {
+        if (parlama != null) return parlama;
+        const int n = 64;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a * a));
+            }
+        tex.Apply();
+        parlama = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        return parlama;
     }
 
     static void VurguHarfleri(Harfli h, string metin, float t, float sure, float genislik)

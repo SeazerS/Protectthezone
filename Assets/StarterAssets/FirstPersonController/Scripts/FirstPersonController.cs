@@ -155,13 +155,17 @@ namespace StarterAssets
 
         // Silah scriptlerinin okuyacagi: yururken/kosarken/zipliyorken true.
         public bool IsMoving => _input.move != Vector2.zero || !Grounded;
+        // onarım ve zafer sahnesinde yürüme / zıplama yok
+        bool HareketKilitli => JeneratorOnarim.HareketKilidi || ZaferSahnesi.Aktif;
+        // bakış eğimi (zafer sahnesi son zombiye çevirir)
+        public float Egim { get => _cinemachineTargetPitch; set => _cinemachineTargetPitch = value; }
 
         private void CameraRotation()
         {
             _rotationVelocity = 0f;
             // if there is an input
             // farede eşik yok: yavaş ince hareketler (dürbünde düzeltme) atılmasın; eşik sadece çubuk kayması için
-            if (_input.look.sqrMagnitude >= (IsCurrentDeviceMouse ? 1e-8f : _threshold))
+            if (!ZaferSahnesi.Aktif && _input.look.sqrMagnitude >= (IsCurrentDeviceMouse ? 1e-8f : _threshold))
             {
                 //Don't multiply mouse input by Time.deltaTime
                 float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
@@ -216,6 +220,8 @@ namespace StarterAssets
             // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
             // if there is no input, set the target speed to 0
             if (_input.move == Vector2.zero) targetSpeed = 0.0f;
+            // jeneratör onarılırken yerinde durur
+            if (HareketKilitli) targetSpeed = 0.0f;
 
             // a reference to the players current horizontal velocity
             // (CharacterController.velocity yerine kendi olctugumuz hiz: disaridan itilme/kayma buraya
@@ -263,7 +269,7 @@ namespace StarterAssets
             Vector3 yatayKayma = transform.position - oncekiKonum;
             yatayKayma.y = 0f;
 
-            float istenenMesafe = _input.move == Vector2.zero ? 0f : _speed * Time.deltaTime;
+            float istenenMesafe = _input.move == Vector2.zero || HareketKilitli ? 0f : _speed * Time.deltaTime;
             float izinliMesafe = istenenMesafe + Mathf.Max(0.002f, istenenMesafe * 0.02f);
             if (yatayKayma.sqrMagnitude > izinliMesafe * izinliMesafe)
             {
@@ -320,7 +326,8 @@ namespace StarterAssets
                     _verticalVelocity = -2f;
                 }
 
-                // Jump
+                // Jump (onarırken zıplanmaz)
+                if (HareketKilitli) _input.jump = false;
                 if (_input.jump && _jumpTimeoutDelta <= 0.0f)
                 {
                     // the square root of H * -2 * G = how much velocity needed to reach desired height

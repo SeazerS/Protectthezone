@@ -1,0 +1,17 @@
+SEHIR DOGMA NOKTALARI + KUTULAR ORTADA + SNIPER DOLUM SESI + KART YAGMURU (13.11) - OKU madde 69
+
+OYUNDA:
+  Assets/Editor/Harita/SehirDogmaNoktalari.cs (Oyun > Sehir Haritasi > Zombi dogma noktalari + kutular): 6 nokta, sonra KutuNoktalari, sahne kaydi.
+    SehirSahne.SehriDuzenle de cagiriyor (kutulardan once). Noktalar dizide (x, z, not); yollar bati / dogu jeneratore.
+  GameManager.UygunDogmaNoktasi: oyuncuya 22 m'den yakin ya da 45 m icinde ekranda + gorus hatti acik nokta secilmez; hepsi oyleyse en uzak.
+  KutuNoktalari: Harita.orta / ortaYari (elips) mermi ve bombaya; Sehir (18,-10) 52x40 m. Kit her yere.
+  Sniper: Resources/Silah/sniper_dolum.wav, SilahTemel.SarjorSesiBaslat -> Sniper.SarjorSesiBaslat (dolum basinda). Durum hizi 1.35: klip saniyesi / 1.35 = gercek.
+  HaritaKartiAtmosfer: yagmur uvRect.y artiyor (eksi isaret yukari yagdiriyordu).
+
+ARACLAR (sadece kopyada, ses kapali):
+  HaritaDokum.cs -hdOut <k> -hdSahne <yol> [-hdGoruntusuz]: noktalar, yol uzunluklari, NavMesh, ustten goruntu (ust.png) -> harita.py ile isaretli harita
+  DogmaAday.cs -daOut <dosya>: NavMesh izgarasinda gizli / acik aday noktalar + yol uzunlugu -> aday.py
+  SniperDolumOlc.cs: dolum animasyonunda parcalarin hareket zamani (sniper_animasyon_olcum.txt)
+  DogmaKutuTest.cs: Play modu (180 sn): dogan nokta sayilari 3 asamada, varis suresi, oyuncunun gordugu dogum; sniper dolum klibi
+  ses_analiz.py <ffmpeg> <cikti> <ses...>: vurus anlari / zarf; sniper_dolum.py <cozulmus wav klasoru> <cikti.wav>: sesi yeniden uret
+  Test PlayerPrefs'e yazar -> prefs\geri3.py ile geri al.

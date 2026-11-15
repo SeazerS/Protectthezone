@@ -71,12 +71,14 @@ public class Balta : SilahTemel
     public float irilereCarpani = 0.6f;
 
     [Header("Dayaniklilik (can)")]
-    [Tooltip("Baltanin cani: her isabette azalir, 0'da kirilir; mermi kutusu onarir (denge: DengeKurulum yazar).")]
+    [Tooltip("Baltanin cani: her isabette azalir, 0'da kirilir; bu kosuda onarilmaz (denge: DengeKurulum yazar).")]
     public float azamiCan = 100f;
     [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya.")]
     public float hafifAsinma = 2f, agirAsinma = 4f, ekHedefAsinma = 1f, duvarAsinma = 3f, esyaAsinma = 1f;
-    [Tooltip("Mermi kutusu alininca onarim (azami canin orani).")]
-    public float kutuOnarimi = 0.3f;
+    [Tooltip("Mermi kutusu alininca onarim (azami canin orani); 14.11: azicik, %5 (denge: DengeKurulum yazar).")]
+    public float kutuOnarimi = 0.05f;
+    [Tooltip("Yipranmis balta her isabette bu sansla aniden kirilir: sans x (1 - can orani)^2, agir darbe x1.5, zorluk carpani (Zorluk.baltaKirilma).")]
+    public float kirilmaSansi = 0.06f;
     [Tooltip("Sesler (SesKutuphanesi'nden de gelir).")]
     [Range(0f, 1f)] public float sesSeviyesi = 0.9f;
 
@@ -94,11 +96,27 @@ public class Balta : SilahTemel
     readonly RaycastHit[] tampon = new RaycastHit[24];
     static int maske = -1;
 
-    // can: ilk kullanımda doluyor (yeniden başlatınca sahne yeniden yüklendiği için tekrar dolu)
+    // can: ilk kullanımda doluyor; koşu sürerken (TEKRAR OYNA, kaldığın dalgadan) sahne yeniden yüklense de kaldığı yerden
+    // (14.11: her seviyede / denemede yenilenmesin). yeni oyun ve zaferde sıfırlanır (GameManager)
     float can = -1f;
+    static float tasinanCan = -1f;
     bool birakildi;
     float uyariSonra;
-    public float Can { get { if (can < 0f) can = azamiCan; return can; } }
+    public float Can
+    {
+        get
+        {
+            if (can < 0f) can = GameManager.KosuSuruyor && tasinanCan >= 0f ? tasinanCan : azamiCan;
+            return can;
+        }
+    }
+
+    public static void CaniSifirla() { tasinanCan = -1f; }
+
+    void OnDestroy()
+    {
+        if (can >= 0f) tasinanCan = can;
+    }
     public float CanOrani => azamiCan > 0f ? Mathf.Clamp01(Can / azamiCan) : 0f;
     public bool Kirik => Can <= 0f;
     public static event System.Action<Balta> Kirildi;
@@ -176,10 +194,16 @@ public class Balta : SilahTemel
     }
 
     // ---------------- dayanıklılık ----------------
-    void Asin(float miktar)
+    void Asin(float miktar, bool agir = false)
     {
         if (miktar <= 0f || Kirik) return;
         can = Mathf.Max(0f, Can - miktar);
+        // yıprandıkça kırılma şansı artar: sıfıra inmeden de kırılabilir
+        if (can > 0f && kirilmaSansi > 0f)
+        {
+            float yipranma = 1f - CanOrani;
+            if (Random.value < kirilmaSansi * yipranma * yipranma * (agir ? 1.5f : 1f) * Zorluk.Simdiki.baltaKirilma) can = 0f;
+        }
         CanYaz();
         if (can > 0f) return;
         // kırıldı: çatırtı, sarsıntı, uyarı; savuruş bitince eldeki silaha dönülür
@@ -190,7 +214,7 @@ public class Balta : SilahTemel
             SesCalar.Cal2B(SesKutuphanesi.Rastgele(k.baltaDuvar), 0.8f * sesSeviyesi);
         }
         if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.Titret(1.4f, 1.2f);
-        GeriBildirimHUD.Bildir("BALTA", "KIRILDI  ·  mermi kutusu onarır", 3.5f);
+        GeriBildirimHUD.Bildir("BALTA", "KIRILDI  ·  mermi kutuları azar azar onarır", 3.5f);
         Kirildi?.Invoke(this);
     }
 
@@ -212,7 +236,7 @@ public class Balta : SilahTemel
         if (Time.unscaledTime < uyariSonra) return;
         uyariSonra = Time.unscaledTime + 0.6f;
         if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
-        GeriBildirimHUD.Bildir("BALTA", "KIRIK  ·  mermi kutusu onarır", 2.5f);
+        GeriBildirimHUD.Bildir("BALTA", "KIRIK  ·  mermi kutuları azar azar onarır", 2.5f);
     }
 
     // sağ alttaki mermi kutusunda (Kalan_Mermi / Slash / Toplam_Mermi) balta elindeyken sayılar yerine can çubuğu
@@ -312,14 +336,14 @@ public class Balta : SilahTemel
     {
         if (!silahAktif) return;
         bool durdu = GameManager.isGamePaused;
-        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul;
+        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul || JeneratorOnarim.Mesgul;
         OrtakGirdi(durdu);
         if (durdu) { istek = Istek.Yok; return; }
 
         if (elMesgul)
         {
-            // bomba / silah değiştirme başladı: savuruş yarıda kalsın
-            if (darbe != null && BombaAtici.Mesgul) darbe = null;
+            // bomba / silah değiştirme / onarım başladı: savuruş yarıda kalsın
+            if (darbe != null && (BombaAtici.Mesgul || JeneratorOnarim.Mesgul || ZaferSahnesi.Aktif)) darbe = null;
             istek = Istek.Yok;
             return;
         }
@@ -476,7 +500,7 @@ public class Balta : SilahTemel
         vurulanlar.Add(dusman);
         int sira = vurulanlar.Count - 1;
         // her isabette can azalır; aynı savuruştaki ek zombiler daha az
-        Asin(sira == 0 ? (d.agir ? agirAsinma : hafifAsinma) : ekHedefAsinma);
+        Asin(sira == 0 ? (d.agir ? agirAsinma : hafifAsinma) : ekHedefAsinma, d.agir);
         float pay = d.agir ? (sira == 0 ? 1f : 0.5f) : (sira == 0 ? 1f : sira == 1 ? 0.75f : 0.55f);
         Vector3 nokta = h.distance > 0f ? h.point : h.collider.ClosestPoint(kaynak);
         Vector3 hedefYon = (nokta - kaynak).sqrMagnitude > 1e-4f ? (nokta - kaynak).normalized : yon;
@@ -499,6 +523,7 @@ public class Balta : SilahTemel
         // zorluk + iri hedef (dev / boss bomba ister, balta kesmez)
         float denge = hasarCarpani * Zorluk.Simdiki.balta * (dusman.bombaHasari > 0f ? irilereCarpani : 1f);
         float hasar = d.hasar * denge * pay * (kafa ? d.kafaCarpani : 1f);
+        hasar = dusman.HasarSuz(hasar, kemik, kafa, nokta, true);
         power = hasar;
 
         if (!KanEfekti.Isabet(dusman, nokta, normal, kemik, kesikYonu, d.agir ? 160f : 90f, false) && KanEfekct != null)

@@ -14,6 +14,8 @@ public class Health : MonoBehaviour
 
     // yerdeki kit kutusu (ekran işareti buna bakıyor), alınınca null
     public GameObject AktifKutu { get; private set; }
+    // sonraki kite kalan (sn), -1 = beklemiyor; ikmal hattı zayıfsa yavaş akar
+    public float KalanSure { get; private set; } = -1f;
 
     public bool healBoxtaken
     {
@@ -39,7 +41,14 @@ public class Health : MonoBehaviour
     IEnumerator SpawnAfterDelay()
     {
         waitingToSpawn = true;
-        yield return new WaitForSeconds(HealtBoxTime);
+        float kalan = HealtBoxTime;
+        while (kalan > 0f)
+        {
+            kalan -= Time.deltaTime * SavunmaNoktasi.IkmalHizi;
+            KalanSure = kalan;
+            yield return null;
+        }
+        KalanSure = -1f;
 
         int index = secici.Sec(HealBoxPoint, null);
         if (index < 0) index = Random.Range(0, HealBoxPoint.Length);

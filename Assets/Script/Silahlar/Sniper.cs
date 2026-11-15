@@ -9,7 +9,8 @@ using StarterAssets;
 public class Sniper : SilahTemel
 {
     [Header("Sekme (Spread)")]
-    public float unscopedSpread = 1.2f;
+    [Tooltip("Durbunsuz (kalcadan) atis sapmasi, derece (14.11: 1.2 -> 4; nisan almadan cok kolay vuruluyordu). 30 m'de +-2 m.")]
+    public float unscopedSpread = 4f;
     [Tooltip("Durbune yeni girmisken sapma; durbun oturunca (durbunOturma sn) sifira iner.")]
     public float scopedSpread = 0.15f;
     public float durbunOturma = 0.35f;
@@ -17,7 +18,7 @@ public class Sniper : SilahTemel
     [Header("Hareket Cezasi")]
     [Tooltip("Baslangic degerleri - Play modunda dene, scope'lu haldeki ceza kapali haline gore ORANTILI olarak daha agir olmali")]
     public FirstPersonController playerController;
-    public float unscopedHareketCezasi = 1.8f;
+    public float unscopedHareketCezasi = 3f;
     public float scopedHareketCezasi = 0.9f;
 
     [Header("Durbun")]
@@ -120,6 +121,18 @@ public class Sniper : SilahTemel
         if (sanal != null) sallanti = sanal.GetCinemachineComponent<CinemachineBasicMultiChannelPerlin>();
         if (sallanti != null) tabanSallanti = sallanti.m_AmplitudeGain;
         DurbunGorseliKur();
+    }
+
+    // dolum sesi animasyonla baştan: sürgü açılır, kovan düşer, mermiler basılır, sürgü kapanır.
+    // eski kar98 sesi 3.08. sn'deki olayda başlıyordu, sürgü açılışı sessiz kalıyordu; olay artık çalan sesi yeniden başlatmaz
+    static AudioClip dolumKlibi;
+
+    protected override void SarjorSesiBaslat()
+    {
+        if (dolumKlibi == null) dolumKlibi = Resources.Load<AudioClip>("Silah/sniper_dolum");
+        if (dolumKlibi == null || sarjorSesi == null || !silahAktif) return;
+        sarjorSesi.clip = dolumKlibi;
+        sarjorSesi.Play();
     }
 
     public override void SilahaGec()
@@ -235,8 +248,49 @@ public class Sniper : SilahTemel
         sallanti.m_AmplitudeGain = Mathf.Lerp(tabanSallanti, durbunde, ZoomEgri);
     }
 
+    // sniper eldeyken ortadaki artı yerine nokta
+    static Sprite noktaResmi;
+    Image nisanResmi;
+    Sprite artiResmi;
+    bool noktaAcik;
+
+    void NoktaUygula(bool ac)
+    {
+        if (ac == noktaAcik || Crosshair == null) return;
+        if (nisanResmi == null)
+        {
+            nisanResmi = Crosshair.GetComponent<Image>();
+            if (nisanResmi == null) return;
+            artiResmi = nisanResmi.sprite;
+        }
+        if (ac && noktaResmi == null) noktaResmi = NoktaUret();
+        nisanResmi.sprite = ac ? noktaResmi : artiResmi;
+        noktaAcik = ac;
+    }
+
+    // beyaz nokta, ince koyu kenar: açık duvarda da seçilsin
+    static Sprite NoktaUret()
+    {
+        const int n = 64;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        var p = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float r = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f));
+                float ic = Mathf.Clamp01(4.2f - r);
+                float dis = Mathf.Clamp01(6.2f - r) * 0.55f;
+                float a = ic + dis * (1f - ic);
+                p[y * n + x] = new Color(ic, ic, ic, a);
+            }
+        t.SetPixels(p);
+        t.Apply();
+        return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+    }
+
     void OnDisable()
     {
+        NoktaUygula(false);
         ZoomOrani = 1f;
         if (sallanti != null && tabanSallanti >= 0f) sallanti.m_AmplitudeGain = tabanSallanti;
     }
@@ -285,6 +339,8 @@ public class Sniper : SilahTemel
 
     public override void AtesEt()
     {
+        // dolumun sonunda kilit açılınca ateş edilirse sürgü kapanma sesi atıştan sonra çalmasın
+        if (sarjorSesi != null && sarjorSesi.isPlaying && sarjorSesi.clip == dolumKlibi) sarjorSesi.Stop();
         AtesBaslat(true);
         atisZamani = Time.time;
         surguAdimi = kalanMermi > 0 ? 0 : 99;
@@ -305,6 +361,13 @@ public class Sniper : SilahTemel
         else currentSpread = unscopedSpread + unscopedHareketCezasi * hareket;
 
         DelenAtis(SapmaliYon(currentSpread));
+    }
+
+    // test: o anki sapma (derece)
+    public float TestSapma(bool scopeAcik, float hareket)
+    {
+        if (scopeAcik) return scopedSpread + scopedHareketCezasi * hareket;
+        return unscopedSpread + unscopedHareketCezasi * hareket;
     }
 
     // tuşa dokununca değil, gerçekten yürürken sapar (havada tam)
@@ -467,6 +530,7 @@ public class Sniper : SilahTemel
     protected override void LateUpdate()
     {
         base.LateUpdate();
+        NoktaUygula(silahAktif);
         if (resim == null) return;
         bool acik = Scope.activeSelf;
         float t = Time.time - golgeZamani;

@@ -1,0 +1,27 @@
+SEHIR JENERATOR DUZENI + YAGMUR (13.11 aksam) - OKU madde 72
+
+OYUNDA / KURUCUDA:
+  Assets/Editor/Harita/SehirSahne.cs (Oyun > Sehir Haritasi > Duzenle): SehirJeneratorleri() ilk adim - EnemyAttackPoint'leri x'e gore
+    SehirJeneratorYerleri'ne tasir (A (2.5,-60.4), B (13.5,-60.4), 11 m ara, guneydeki avlunun agzinda), koku beton taban zemine otursun
+    diye en alcak koseye gore (+0.89), kok tetikleyiciyi (Hedef) 8.4 x 4.9 m yapar (govde NavMesh'ten oyuldugu icin zombi eski kucuk
+    tetikleyiciye degemiyordu). SehirBaslangicUssu: oyuncu (8,-68.5) avlunun icinde kuzeye bakar; jeneratorlerin arkasindaki dar gecitler
+    govdeye bitisik kum torbasiyla kapali (avluya tek giris iki jeneratorun arasi), avlu aginda ortasi acik alcak siper, yolda ortasi
+    acik beton bariyer hatti (kuzey kapisi), lambalar (avlu ici 2, dis koseler 2, kuzey kapisi SehirKapiLambasi (12,-45.3)).
+    SehirNooklari: dis yanda yakit yigini, projektor arkadaki bina cephesinde (GuneyDuvar isini). SehirNavigasyon: Trafo_Govde + Dolap_*
+    NavigationStatic + Not Walkable (beton taban yurunur). SehirAraclariEskit: asli bulunamayan *_Eskimis malzemeyi bir kat daha
+    koyultmuyor (benzin pompasi / I1 her calismada _BenzinlikEskimis_BenzinlikEskimis... oluyordu).
+  KutuNoktalari.cs: Sehir mermi 12 / kit 7 / bomba 6, elips (8,-40) yari (44,26) [kit (8,-36) (52,32)], hepsi baslangictan en az 12 m.
+  GirisPlani.cs: Sehir plani eski trafo yerine (-45.81,1.10,-70.16) gore yazildi; calisirken EnemyAttackPoint[0]'in yerine kaydirilir
+    (aktorler, isiklar, olaylar, aktor izlemeyen cekimler). Lamba patlamasi kuzey kapisi lambasini buluyor (9 m).
+  YagmurDamlalari.cs (YENI): yakin katman (28x28 m, 5200/sn, carpisma World Low - cati / yer, kamera dibinde soner) + uzak perde
+    (100x100 m, 3600/sn, soluk, 7-16 m'de belirir), saydam damla dokusu (namlu_duman_Saydam kopyasi); simsekte parlar.
+    YagmurluHava ve GirisEfektleri bunu kullaniyor (eskisi MetalSparks_Ek ile parlak cizik gibiydi).
+
+ARACLAR (sadece kopyada):
+  JenProbe.cs: bina cephesi / zemin / jenerator prefabi / bolge nesneleri + yakin ust goruntu (X:/jen).
+  HaritaDokum.cs + isaretle.py: ustten harita + jenerator / dogma / kutu isaretleri.
+  SehirDuzenTest.cs -sdOut <klasor> [-sdGiris]: oyuncu gozunden kareler (kuzey/yanlar/asagi/yukari), uc yonden 7 zombi (bati, kuzey,
+    dogu + hulk): vuruyor mu, avluya / jenerator arkasina sizan var mi; -sdGiris ile giris sinematigi kareleri. montaj.py / gm.py montaj.
+  matris.ps1 + m7.txt: DengeBot (Arac_13_11_bolge_kutu) matrisi yeni duzende.
+  matfark.py: kopya ile gercek projedeki dosyalarin icerik farki (kurucu ortak malzemeleri ayni icerikle yeniden yaziyor).
+  Kopyada derleme: TanitimCek.cs kopyaya ozel GirisSahnesi surumu istiyor -> X:\park'a alindi.

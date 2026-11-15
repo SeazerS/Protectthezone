@@ -168,7 +168,7 @@ public abstract class SilahTemel : MonoBehaviour
     {
         if (!silahAktif) return;
         bool durdu = GameManager.isGamePaused;
-        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul;
+        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul || JeneratorOnarim.Mesgul || ZaferSahnesi.Aktif;
 
         bool tetik = Input.GetKey(KeyCode.Mouse0);
         if (AtesTamponu > 0f)
@@ -203,7 +203,7 @@ public abstract class SilahTemel : MonoBehaviour
         EkGirdi(durdu);
     }
 
-    // E kutu, Y kit: her silahta aynı (balta da kullanıyor)
+    // E kutu: her silahta aynı (balta da kullanıyor). kit artık Y ile değil, jeneratörün yanında E ile (JeneratorOnarim)
     protected void OrtakGirdi(bool durdu)
     {
         if (Input.GetKeyDown(KeyCode.E) && !durdu)
@@ -213,15 +213,11 @@ public abstract class SilahTemel : MonoBehaviour
                 KutuTemasi(hit.collider);
             }
         }
-
-        if (Input.GetKeyDown(KeyCode.Y) && !durdu)
-        {
-            if (!gameManager.SaglikKitiKullan())
-            {
-                audioManager.ErrorSound();
-            }
-        }
     }
+
+    // HUD şarjör pimleri
+    public int SarjordakiMermi => kalanMermi;
+    public int SarjorKapasitesi => sarjorMermi;
 
     protected virtual void EkGirdi(bool durdu) { }
 
@@ -359,9 +355,13 @@ public abstract class SilahTemel : MonoBehaviour
             Animatorum.Play("MermiDegistirme", 0, 0f);
             atesEdebilirMi = false;
             if (mekanik != null) mekanik.SarjorBasladi();
+            SarjorSesiBaslat();
             SarjorBasladi?.Invoke(this);
         }
     }
+
+    // dolum sesi animasyonun başında çalsın isteyen silah için (sniper)
+    protected virtual void SarjorSesiBaslat() { }
 
     int sonAtisKaresi = -1;
 
@@ -385,9 +385,9 @@ public abstract class SilahTemel : MonoBehaviour
         MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
         if (kutu != null)
         {
-            // yedeği dolu silahın kutusu yerde kalsın (kit / bomba gibi), boşa gitmesin; balta yıpranmışsa onarmak için alınır
+            // yedeği dolu silahın kutusu yerde kalsın (kit / bomba gibi), boşa gitmesin; kutu az onardığından ancak balta yarıdan azsa onun için alınır
             Balta balta = gameManager.Balta;
-            bool baltaYipranmis = balta != null && balta.CanOrani < 0.999f;
+            bool baltaYipranmis = balta != null && balta.kutuOnarimi > 0f && balta.CanOrani < 0.5f;
             if (gameManager.MermiDolu(kutu.Olusan_Silah) && !baltaYipranmis) return;
             MermiAlmaSesi.Play();
             gameManager.MermiEkle(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
@@ -424,6 +424,7 @@ public abstract class SilahTemel : MonoBehaviour
 
     static void Topla(GameObject obje)
     {
+        KutuGorseli.Alindi(obje);
         obje.SetActive(false);
         Destroy(obje);
     }
@@ -622,6 +623,8 @@ public abstract class SilahTemel : MonoBehaviour
                 bool kafa = kemikKarari ?? hit.point.y >= dusman.GovdeSiniri.max.y - kafaBolgesi;
                 bool bagisik = dusman.zararGormezMi;
                 float hasar = (kafa ? power * kafaCarpani : power) * hasarPayi;
+                // polis yeleği gibi tür süzgeçleri
+                hasar = dusman.HasarSuz(hasar, kemik, kafa, kanNoktasi, false);
                 dusman.EnemyHeal(hasar);
                 bool oldu = dusman.OlduMu;
                 if (oldu) KanEfekti.Olum(dusman, kanNoktasi, yon);

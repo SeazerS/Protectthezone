@@ -1,0 +1,27 @@
+[k45 t1,5] saat 23:23 gece agirligi 1,00
+[k45 t1,5] sebeke: 35/35 tuketici, kablo 19; onarim True; kollar False; zorluk KOLAY mola 30 onarim %40 2,6 sn
+[k45 t1,5] oyuncu (8.0, 0.4, -68.5); jeneratorler AttackPoint(2.5, 1.1, -60.4) AttackPoint2(13.5, 1.2, -60.4)
+[k85 t2,8] baslangic: bar %100 sebeke 35/35 yanan lamba 34/35
+[k175 t5,8] 0.35 hasar: bar %65 sebeke 23/35 yanan lamba 23/35
+[k250 t8,3] 0.65 hasar: bar %35 sebeke 13/35 yanan lamba 13/35
+[k325 t10,8] 0.90 hasar: bar %10 sebeke 4/35 yanan lamba 4/35
+[k382 t12,7] onarim basladi True; bar once %10
+[k386 t12,8] onarim t0,13 kol 0,13 silahMesgul True hareketKilidi True
+[k391 t13,0] onarim t0,30 kol 0,30 silahMesgul True hareketKilidi True
+[k396 t13,2] onarim t0,47 kol 0,45 silahMesgul True hareketKilidi True
+[k401 t13,3] onarim t0,63 kol 0,62 silahMesgul True hareketKilidi True
+[k406 t13,5] onarim t0,80 kol 0,78 silahMesgul True hareketKilidi True
+[k412 t13,7] onarim t1,00 kol 0,98 silahMesgul True hareketKilidi True
+[k420 t14,0] onarim t1,27 kol 0,45 silahMesgul True hareketKilidi True
+[k428 t14,2] onarim t1,53 kol 0,72 silahMesgul True hareketKilidi True
+[k440 t14,6] onarim t1,93 kol 1,12 silahMesgul True hareketKilidi True
+[k455 t15,1] onarim t2,43 kol 0,82 silahMesgul True hareketKilidi True
+[k471 t15,7] onarim bitti: bar %10 -> %50; bar %50 sebeke 6/35 yanan lamba 5/35
+[k531 t17,7] onarimdan 2 sn sonra: bar %50 sebeke 12/35 yanan lamba 10/35
+[k561 t18,7] ikinci onarim denemesi (sogumada olmali) basladi mi: False
+[k596 t19,8] mola acik True kalan 29,0
+[k816 t27,2] mola 8 sn: acik True kalan 21,7
+[k828 t27,6] ENTER sonrasi: mola acik False dalgaBaslangic 27,3 simdi 27,6
+[k888 t29,6] zombiler dogdu mu: 0
+[k888 t29,6] son: bar %80 sebeke 28/35 yanan lamba 28/35
+[k888 t29,6] BITTI hata=0

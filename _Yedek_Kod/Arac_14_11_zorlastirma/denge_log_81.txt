@@ -1,0 +1,32 @@
+﻿zombi Girlscout T Masuyama: can 80 hasar 0,06 bomba 0 ciglik esik 0,65 kosu x2,7
+zombi Zombiegirl W Kurniawan: can 100 hasar 0,08 bomba 0
+zombi copzombie_l_actisdato: can 120 hasar 0,08 bomba 0
+zombi Warzombie F Pedroso: can 160 hasar 0,1 bomba 0 bombaci esik 0,6 kosu x2,6
+zombi Parasite L Starkie: can 300 hasar 0,12 bomba 0
+zombi Pumpkinhulk L Shaw: can 1500 hasar 0,15 bomba 850
+zombi enes_baba: can 11000 hasar 0,035 bomba 600 darbe esigi 800
+karantina asama 1: 20 zombi [10,4,5,1,0,0] aralik 3,6 grup 1 sinir 14 can x1,1 hiz x1,04 hasar x0,47 kutu [54,5,14,4] boss False (oran 1) karartma False
+karantina asama 2: 28 zombi [9,7,7,4,1,0] aralik 3 grup 1 sinir 17 can x1,2 hiz x1,08 hasar x0,5 kutu [60,6,15,5] boss False (oran 1) karartma False
+karantina asama 3: 34 zombi [9,8,8,6,3,0] aralik 4,4 grup 2 sinir 20 can x1,3 hiz x1,11 hasar x0,53 kutu [66,7,16,6] boss False (oran 1) karartma False
+karantina asama 4: 43 zombi [9,10,9,8,5,2] aralik 3,8 grup 2 sinir 23 can x1,38 hiz x1,14 hasar x0,56 kutu [78,8,20,6] boss False (oran 1) karartma False
+karantina asama 5: 46 zombi [10,10,9,8,6,3] aralik 3,2 grup 2 sinir 26 can x1,45 hiz x1,17 hasar x0,6 kutu [87,9,22,7] boss True (oran 1) karartma False
+yeni asama dosyasi: Assets/Data/Sehir_1.asset
+sehir asama 1: 21 zombi [8,5,6,2,0,0] aralik 3,4 grup 1 sinir 14 can x1,1 hiz x1,04 hasar x0,47 kutu [54,5,14,4] boss False (oran 1) karartma False
+yeni asama dosyasi: Assets/Data/Sehir_2.asset
+sehir asama 2: 26 zombi [4,6,12,4,0,0] aralik 3 grup 1 sinir 17 can x1,18 hiz x1,07 hasar x0,5 kutu [60,6,15,5] boss False (oran 1) karartma False
+yeni asama dosyasi: Assets/Data/Sehir_3.asset
+sehir asama 3: 30 zombi [6,12,6,4,2,0] aralik 4,2 grup 2 sinir 19 can x1,26 hiz x1,1 hasar x0,53 kutu [66,7,16,6] boss False (oran 1) karartma True
+yeni asama dosyasi: Assets/Data/Sehir_4.asset
+sehir asama 4: 36 zombi [6,6,8,12,4,0] aralik 3,8 grup 2 sinir 22 can x1,34 hiz x1,13 hasar x0,56 kutu [72,7,18,6] boss False (oran 1) karartma False
+yeni asama dosyasi: Assets/Data/Sehir_5.asset
+sehir asama 5: 40 zombi [8,8,8,8,5,3] aralik 3,6 grup 2 sinir 24 can x1,42 hiz x1,16 hasar x0,58 kutu [81,8,20,7] boss False (oran 1) karartma False
+yeni asama dosyasi: Assets/Data/Sehir_6.asset
+sehir asama 6: 47 zombi [10,10,9,9,6,3] aralik 3,2 grup 2 sinir 26 can x1,5 hiz x1,18 hasar x0,6 kutu [90,9,22,8] boss True (oran 0,5) karartma False
+silah prefabi Assets/Prefab/Weapons/FPS-AK47.prefab: Keles guc 20 sarjor 30
+silah prefabi Assets/Prefab/Weapons/Magnum.prefab: Magnum guc 60 sarjor 6
+silah prefabi Assets/Prefab/Weapons/Pompalı.prefab: Pompali guc 25 sarjor 6
+silah prefabi Assets/Prefab/Weapons/Sniper.prefab: Sniper guc 160 sarjor 5
+balta: hasar x1 (hafif 34, agir 110), iri hedef x0.6, can 100 (hafif -2, agir -4, ek zombi -1, duvar -3), kutu +%5, kirilma sansi 0.06
+sahne Assets/Scenes/SampleScene.unity: 4 silah, gece can x1,15 hiz x1,1, dogum araligi x1,1, savunma hasari x0,6, mermi kutusu 3
+sahne Assets/Scenes/KarantinaSokagi.unity: 4 silah, gece can x1,15 hiz x1,1, dogum araligi x1, savunma hasari x1, mermi kutusu 3
+tablo yazildi: Assets/Data/Denge_Tablosu.txt

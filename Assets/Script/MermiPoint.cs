@@ -14,24 +14,47 @@ public class MermiPoint : MonoBehaviour
     int activeBoxCount;
     readonly KutuNoktaSecici secici = new KutuNoktaSecici();
 
+    // bekleyen kutuların kalan süreleri (HUD ikmal satırı en yakınını gösteriyor); ikmal hattı zayıfsa süre yavaş akar
+    class Bekleyen { public float kalan; }
+    readonly List<Bekleyen> bekleyenler = new List<Bekleyen>();
+    public float KalanSure
+    {
+        get { float en = -1f; foreach (var b in bekleyenler) if (en < 0f || b.kalan < en) en = b.kalan; return en; }
+    }
+    public int AktifKutu => activeBoxCount;
+
     void Start()
     {
         StartCoroutine(InitialFill());
     }
 
+    // ilk kutular çabuk gelsin (asıl aralık alındıktan sonra işler)
     IEnumerator InitialFill()
     {
         for (int i = 0; i < maxBoxCount; i++)
         {
-            yield return new WaitForSeconds(spawnInterval);
+            yield return Bekle(Mathf.Min(spawnInterval, 5f));
             SpawnOneBox();
         }
     }
 
     IEnumerator RespawnAfterDelay()
     {
-        yield return new WaitForSeconds(spawnInterval);
+        yield return Bekle(spawnInterval);
         SpawnOneBox();
+    }
+
+    // alındıktan sonra süre başlar; ikmal hattı hasarlıysa yavaş akar, duraklatmada durur
+    IEnumerator Bekle(float sure)
+    {
+        var b = new Bekleyen { kalan = sure };
+        bekleyenler.Add(b);
+        while (b.kalan > 0f)
+        {
+            b.kalan -= Time.deltaTime * SavunmaNoktasi.IkmalHizi;
+            yield return null;
+        }
+        bekleyenler.Remove(b);
     }
 
     // boş noktalardan en uygununu seç

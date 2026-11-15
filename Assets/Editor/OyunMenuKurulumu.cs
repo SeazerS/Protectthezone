@@ -445,9 +445,9 @@ public static class OyunMenuKurulumu
         menu.anaPanel = ana.gameObject;
 
         var harita = OrtaPanel(kok, "HaritaPanel", "HARİTA SEÇ", font, new Vector2(1240f, 700f));
-        HaritaKarti(harita, "Karantina", "KARANTİNA SOKAĞI", "Terk edilmiş cadde, kuzeyden gelen sürü.\nKontrol noktasındaki iki jeneratörü koru.",
+        HaritaKarti(harita, "Karantina", "KARANTİNA SOKAĞI", "Sürü kuzeyden barikata dayandı.\nKontrol noktasındaki iki jeneratörü koru.",
             MenuKlasor + "/harita_karantina.png", new Vector2(-300f, -10f), font, menu, "KarantinaSokagi");
-        HaritaKarti(harita, "Sehir", "ŞEHİR MERKEZİ", "İlk şehir haritası.\nİki trafoyu koru.",
+        HaritaKarti(harita, "Sehir", "ŞEHİR MERKEZİ", "Yağmur hiç dinmedi, ışıklar birer birer sönüyor.\nİki trafoyu koru.",
             MenuKlasor + "/harita_sehir.png", new Vector2(300f, -10f), font, menu, "SampleScene");
         Dugme(harita, "Geri", "GERİ", font, false, new Vector2(0f, -300f), new Vector2(300f, 58f), menu.Geri, true);
         menu.haritaPanel = harita.gameObject;
@@ -477,7 +477,7 @@ public static class OyunMenuKurulumu
 
         var nasil = OrtaPanel(kok, "NasilPanel", "NASIL OYNANIR", font, new Vector2(1180f, 780f));
         var solTus = new[] { ("W A S D", "Hareket"), ("SHIFT", "Koş (dürbünde: nefes tut)"),("SPACE", "Zıpla"), ("SOL TIK", "Ateş et / balta: savur"), ("SAĞ TIK", "Nişan al / ağır balta"), ("R", "Şarjör değiştir"), ("1 - 5", "Silah seç (5: balta)") };
-        var sagTus = new[] { ("E", "Kutu al (ya da üstüne yürü)"), ("Y", "Can kitiyle savunmayı onar"), ("T", "Bomba (basılı tut: nişan)"), ("F", "El feneri"), ("ESC", "Duraklat") };
+        var sagTus = new[] { ("E", "Kutu al (ya da üstüne yürü)"), ("E (basılı)", "Jeneratörün yanında: onar (1 kit)"), ("T", "Bomba (basılı tut: nişan)"), ("F", "El feneri"), ("ENTER", "Dalga arası molayı atla"), ("ESC", "Duraklat") };
         for (int i = 0; i < solTus.Length; i++) TusSatiri(nasil, solTus[i].Item1, solTus[i].Item2, new Vector2(-520f, 222f - i * 50f), font);
         for (int i = 0; i < sagTus.Length; i++) TusSatiri(nasil, sagTus[i].Item1, sagTus[i].Item2, new Vector2(10f, 222f - i * 50f), font);
 
@@ -488,10 +488,10 @@ public static class OyunMenuKurulumu
         gorevBaslik.characterSpacing = 10f;
         var maddeler = new[]
         {
-            "Zombiler savunma noktalarına (jeneratör, trafo) saldırır.",
-            "Savunma çubuğu sıfırlanırsa kaybedersin. Can kitiyle (Y) onarabilirsin.",
-            "5 dalgayı temizle. Son dalgada boss gelir.",
-            "Dalga aralarında mermi, can kiti ve bomba kutularını topla.",
+            "Zombiler jeneratörlere saldırır; hasar alan jeneratörün lambaları söner.",
+            "Savunma sıfırlanırsa kaybedersin. Hasarlı jeneratörde E basılı tut: 1 kit harcar, az az onarır.",
+            "5 dalgayı temizle. Son dalgada boss gelir. Dalga aralarında mola var (ENTER ile atlanır).",
+            "Molada mermi, onarım kiti ve bomba kutularını topla.",
         };
         for (int i = 0; i < maddeler.Length; i++)
         {
@@ -522,7 +522,7 @@ public static class OyunMenuKurulumu
         dolguResim.fillAmount = 0f;
         dolguResim.color = Amber;
         menu.yuklemeDolgu = dolguResim;
-        YaziOlustur(yuk, "Ipucu", "İpucu: Y tuşu can kitiyle savunmayı onarır. Can kitlerini kritik anlar için sakla.", font, 20f, Soluk,
+        YaziOlustur(yuk, "Ipucu", "İpucu: Hasarlı jeneratörde E'ye basılı tut; her onarım bir kit harcar, kitleri kritik anlara sakla.", font, 20f, Soluk,
             new Vector2(0f, -80f), new Vector2(1100f, 34f), TextAlignmentOptions.Center);
         menu.yuklemePanel = yuk.gameObject;
         yuk.gameObject.SetActive(false);

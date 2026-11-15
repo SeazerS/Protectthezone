@@ -39,27 +39,26 @@ D1, F1, G1, A1, Bb1 = 36.71, 43.65, 49.0, 55.0, 58.27
 L = [
     ("bolum", "", "", None, D1),
     ("kart", "bas", 3.6),
-    ("bolum", "08.09", "İLK PROTOTİP", 56, D1),
+    ("bolum", "TEMMUZ 2026", "İLK PROTOTİP", 56, D1),
     ("video", os.path.join(S, "surec_kaynak", "v1"), 0, 2, None, 1.0),
     ("video", os.path.join(MASA, "VİDEO2.mp4"), 2.2, 2, (0.27, 0.27), 1.6),
-    ("video", os.path.join(MASA, "Reload.mp4"), 7.0, 2, (0.27, 0.27), 1.6),
+    ("video", os.path.join(MASA, "Reload.mp4"), 3.0, 2, (0.27, 0.27), 1.6),     # 7.0'da duraklatma menusu cikiyordu
     ("bolum", "28.10", "ÇEVRE MİMARİSİ", 68, F1),
     ("resim", os.path.join(Y, r"Arac_29_10_aksam\sonuclar\3_SampleScene_oyun.png"), 2, None),
     ("resim", os.path.join(Y, r"Arac_30_10_sehir\goruntu\sonra_baslangic_gunduz.png"), 2, None),
-    ("resim", os.path.join(KS, "09_harita_ustten.png"), 1, None),
+    ("resim", os.path.join(KS, "02_kontrol_ustten_gunduz.png"), 1, None),      # 09_harita_ustten hac gibi gorunuyordu
     ("resim", os.path.join(KS, "03_cadde_orta_gunduz.png"), 1, None),
     ("resim", os.path.join(KS, r"3_tur\14_siperler_gunduz.png"), 1, None),
     ("bolum", "30.10", "ZOMBİLER", 76, D1),
-    ("resim", os.path.join(Y, r"Arac_31_10_his\goruntu\zombi_tepki.png"), 2, (0, 0, 0.5, 0.5)),
-    ("resim", os.path.join(Y, r"Arac_02_11_vurus\goruntu\pence_copzombie.jpg"), 1, (0, 0, 0.5, 0.5)),
-    ("resim", os.path.join(Y, r"Arac_03_11_kan_duyuru\montaj_yara_once.jpg"), 1, (0, 0, 0.5, 0.5)),
-    ("resim", os.path.join(Y, r"Arac_03_11_kan_duyuru\montaj_yara_Girlscout.jpg"), 1, None),
+    # etiketli test izgaralari (zombi_tepki, pence, montaj_yara) cikti: oyun ici klip + tek kare kirpmalar
+    ("video", KAR, "seg:keles+70", 2, None, 1.0),
+    ("resim", os.path.join(Y, r"Arac_03_11_kan_duyuru\kirp_yara_once_sonra.jpg"), 1, (0, 0, 0.5, 1)),
+    ("video", KAR, "seg:magnum+70", 1, None, 1.0),       # magnum nisan, zombiler yakin
     ("resim", os.path.join(Y, r"Arac_04_11_zemin_yazi\resim\sonra_oyun_hulk_yurume_yan.png"), 1, None),
     ("bolum", "31.10", "TASARIM", 84, G1),
-    ("resim", os.path.join(Y, r"Arac_31_10_his\arayuz\once_ui_karantina\1_hud_1920x1080.jpg"), 1, None),
-    ("resim", os.path.join(Y, r"Arac_31_10_his\arayuz\sonra_ui3_karantina\1_hud_1920x1080.jpg"), 1, None),
-    ("resim", os.path.join(Y, r"Arac_03_11_gorsel\montaj_menu.jpg"), 1, None),
-    ("resim", os.path.join(Y, r"Arac_10_11_balta2\resim\bosta_yeni_bicim.png"), 1, None),
+    ("resim", os.path.join(Y, r"Arac_31_10_his\arayuz\sonra_ui3_karantina\1_hud_1920x1080.jpg"), 1, None),   # once/sonra tekrar gibiydi, sadece sonra
+    ("video", os.path.join(S, "menu"), 30, 2, None, 1.0),                                                   # gercek ana menu (8'li logo izgarasi yerine)
+    ("resim", os.path.join(Y, r"Arac_10_11_balta2\resim\bosta_yeni_bicim.png"), 1, (0.3, 0.28, 1, 1)),   # ustteki duyuru karti kirpildi, balta kalsin
     ("bolum", "", "KOD", 84, F1),
     ("kod", os.path.join(P, r"Assets\Script\Dusman.cs"), 6, 19, 2),
     ("kod", os.path.join(P, r"Assets\Script\Yanki\Yanki.cs"), 5, 20, 2),
@@ -68,25 +67,25 @@ L = [
     ("video", YAN, "seg:yanki+88", 2, None, 1.0),         # YANKI - DALGA 1 zombilere yuruyor
     ("video", YAN, "seg:yanki+153", 1, None, 1.0),        # yanki ates ediyor
     ("bolum", "", "OYNANIŞ", 100, G1),
-    ("video", KL, "seg:sarjor+20", 2, None, 1.0),         # keles sikma + sarjor
-    ("video", KL, "ev:sarjor-6", 2, None, 1.0),
+    ("video", KL, "ev:sarjor-22", 2, None, 1.0),          # keles sikma + sarjor (iki ayri klip tekrar gibiydi, tek klip)
     ("video", KL, "ev:kutu_alindi-30", 2, None, 1.0),     # yerden mermi kutusu
     ("video", KL, "seg:silah_degis+2", 2, None, 1.0),     # silah degistirme
-    ("video", KAR, 985, 1, None, 1.0),                    # pompali
+    ("video", KAR, 990, 1, None, 1.0),                    # pompali (atis 992)
     ("video", KAR, 1075, 1, None, 1.0),                   # cift namlu
-    ("video", KAR, 1532, 1, None, 1.0),                   # balta agir
-    ("video", KAR, 1718, 1, None, 1.0),                   # bomba patlama
+    ("video", KAR, 1532, 2, None, 1.0),                   # balta agir
+    ("video", KAR, 1718, 2, None, 1.0),                   # bomba patlama
     ("bolum", "", "TESTLER", 110, A1),
     ("resim", os.path.join(Y, r"Arac_30_10\test_sonuclari\silah\tepme_egrileri.png"), 1, None),
-    ("resim", os.path.join(Y, r"Arac_31_10_his\goruntu\durbun_atis.png"), 1, (0, 0, 0.5, 1)),
+    ("resim", os.path.join(Y, r"Arac_31_10_his\goruntu\durbun_yakin.png"), 1, (0, 0, 0.5, 1)),              # etiketli izgara yerine tek durbun
     ("log", os.path.join(S, r"..\test_11_11_can\can\sonuc.txt"), 2),
     ("resim", os.path.join(Y, r"Arac_10_11_carpistirici\resim_sonra\Bus_1_yan.png"), 1, None),
     ("bolum", "01.11", "ATMOSFER", 124, Bb1),
-    ("resim", os.path.join(KS, "08_geri_bakis_gece.png"), 1, None),
-    ("resim", os.path.join(Y, r"Arac_02_11_ates\goruntu\sonra_karantina_gece.jpg"), 1, (0, 0, 1, 0.45)),
+    # kontak sayfasi gibi izgaralar (sonra_karantina_gece, gece_sehir, sonra_giris) cikti; kart zemini 08_geri_bakis tekrar olmasin diye burada yok
+    ("resim", os.path.join(KS, r"3_tur\14_siperler_gece.png"), 1, None),
+    ("resim", os.path.join(KS, "11_ates_kontrol_gece.png"), 1, None),
     ("resim", os.path.join(Y, r"Arac_03_11_gorsel\giris_1_1,8.jpg"), 1, None),
     ("resim", os.path.join(Y, r"Arac_03_11_gorsel\giris_5_18,0.jpg"), 1, None),
-    ("resim", os.path.join(Y, r"Arac_01_11_giris\gece\goruntu\gece_sehir.jpg"), 1, None),
+    ("resim", os.path.join(KS, "07_kuzey_garaj_gece.png"), 1, None),
     ("resim", os.path.join(Y, r"Arac_11_11_acilis\v3\resim\g_11_65_yuz.png"), 1, None),
     ("video", KAR, 1962, 2, None, 1.0),                   # boss + patlama (son)
     ("bolum", "", "", None, D1),
@@ -200,7 +199,7 @@ def kart_kareleri(tur, sure):
                 d = ImageDraw.Draw(im)
                 gen = int(170 * a3)
                 d.rectangle([W / 2 - gen, H / 2 + 150, W / 2 + gen, H / 2 + 154], fill=AMBER + (int(255 * a3),))
-                golge_yaz(im, (W / 2, H / 2 + 212), "GELİŞTİRME SÜRECİ  ·  EYLÜL – KASIM 2026", font(30), SOLUK, 8, a3)
+                golge_yaz(im, (W / 2, H / 2 + 212), "GELİŞTİRME SÜRECİ  ·  TEMMUZ – KASIM 2026", font(30), SOLUK, 8, a3)
             # karanliktan acilma + sona dogru hafif kararma (ilk kesite gecis)
             genel = min(1.0, t / 0.6)
             if t > sure - 0.5:

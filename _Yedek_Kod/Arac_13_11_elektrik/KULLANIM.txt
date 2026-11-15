@@ -1,0 +1,39 @@
+ELEKTRIK SEBEKESI + JENERATOR ONARIMI + DALGA MOLASI (13.11 gece) - OKU madde 73
+
+OYUNDA:
+  Script/Elektrik/ElektrikSebekesi.cs  : GameManager.Start -> Kur. Sahnedeki SokakLambasi'lari toplar, jeneratore uzakliga gore siralar
+      (uzak once soner, projektor / hepYanik en son), kablo agi (LineRenderer, Prim), trafo ledleri (MaterialPropertyBlock), HUD
+      "SEBEKE x / N". HasarAldi(miktar): vurusta voltaj dusmesi. HemenUygula(): test icin anlik.
+      Ayar: kabloMenzili 70 m, kabloEnUzun 36 m, kablolar true. Lamba carpani SokakLambasi.sebekeCarpani (disCarpan'dan ayri).
+  Script/Elektrik/JeneratorOnarim.cs   : GameManager'a eklenir. menzil 3 m, bakisAcisi 50, iptalAcisi 80. Pozlar tablosu (kamera uzayi,
+      BombaKollari.Poz): 0-0.35 giris, 0.35-1.15 dongu (0.62 sikma ani), 1.15-1.5 cikis. EllerHedefe: eller jeneratorun yuzeyine
+      dogru (kol uzanimi 0.62 m). Zorluk.onarimSuresi / onarimMiktari / onarimBeklemesi. Mesgul / HareketKilidi static.
+      TestBaslat(): istemsiz baslatir (soguma / dolu cubuk reddeder).
+  Script/Elektrik/DalgaMolasi.cs       : GameManager.EnemyCounterUpdate -> Baslat(sure, dalgaNo, ad, boss); EnemySpawnTime AtlaIstendi()
+      (ENTER); Bitti(). Zorluk.dalgaArasi (30 / 24 / 16).
+  Editor/TamirKurulum.cs               : Oyun > Tamir > Kollari kur -> Resources/TamirKollari.prefab (pompali kollari + eldiven +
+      Model/Tamir/TamirAnahtari.asset / .mat). Batch: TamirKurulum.KurBatch.
+  Resources/Elektrik/*.wav             : elektrik_ses.py <klasor> ile uretildi (numpy).
+
+MADDE 74 EKI: hasar jeneratore ozel (SavunmaNoktasi.Hasar / KendiCan / HasarDagit), onarim az az ve sadece hedefin hasari kadar
+  (JeneratorOnarim.oturumOnarilan / oturumSinir), yanki ilk zombiyle (YankiProtokolu.DalgaBaslat), zombi kafa + gogus kutusu
+  (Parcalanma.KemikKutusu; Parcalanma.kafaKutusu=false eski hal). KafaTest.cs -ktOut <klasor>: kafaya giden isinlarin iskalama orani.
+
+MADDE 75 EKI: HUD yeni yuz Script/Arayuz/HudGorunum.cs (calisma aninda; paneller: SavunmaPaneli / DalgaPaneli / MermiPaneli /
+  KaynakSatirlari; olculer kodda). Kit artik E ile jeneratorde (GameManager.OnarimKiti*, JeneratorOnarim kitHarcandi). Menu metinleri
+  OyunMenuKurulumu -> SadeceMenuBatch -menuOut <klasor> (AnaMenu.unity yeniden uretir). HudTest.cs -htOut <klasor> -htSahne <sahne> [-htMenu].
+
+ARACLAR (sadece kopyada):
+  ElektrikTest.cs -etOut <klasor> -etSahne <sahne>: gece, kesinti kademeleri (kuzeyden ve avludan kareler), onarim 12 kare, soguma,
+      mola 1 sn / 8 sn, ENTER atlama. sonuc.txt + jpg.
+  matris.ps1 + m8.txt: DengeBot (Arac_13_11_bolge_kutu) matrisi yeni molayla (bot onarim yapmiyor). Sonuc m8_ozet.txt.
+  montaj (scratchpad montaj_e.py): sebeke_sehir / sebeke_karantina / onarim_sehir / onarim_karantina / mola.jpg.
+  DIKKAT: kopya ile gercek projenin editor PlayerPrefs'i ortak; bot zorlugu degistiriyor -> testten sonra geri al (prefs\geri3.py).
+
+MADDE 77 EKI: ZombiOzellikTest.cs -zoOut <klasor>: polis yelegi (govde / kafa / kol hasari, kirilma dongusu) + kadin golgesi
+  (karanlik, zorla 0.15, fener, lamba dibi). Fener testinde oyuncu zombiye BAKMALI (Bak(157,2)); bakmadan fener olcumu dusuk cikar.
+  Kareler zombi_*.jpg, sonuc zombi_sonuc.txt.
+
+MADDE 78 EKI: ZorlukDogrulaTest.cs -zdOut <klasor> -zdSeviye 0/1/2: PlayerPrefs Zorluk'u ayarlayip Sehir'de dalga / kutu / mola /
+  baslangic / zombi can-hiz-hasar / polis yelegi / golge / dev bombasi / boss degerlerini tabloyla karsilastirir (sonuc.txt).
+  DIKKAT: Zorluk PlayerPrefs'ini degistirir -> sonra geri al (prefs\geri3.py). Sonuclar zorluk_dogrula_0/1/2.txt.

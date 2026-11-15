@@ -162,7 +162,7 @@ public class BombaAtici : MonoBehaviour
 
         if (durum == Durum.Bos)
         {
-            if (Input.GetKeyDown(KeyCode.T) && Time.time >= sonrakiAtis && !SilahDegistirme.Suruyor)
+            if (Input.GetKeyDown(KeyCode.T) && Time.time >= sonrakiAtis && !SilahDegistirme.Suruyor && !JeneratorOnarim.Mesgul && !ZaferSahnesi.Aktif)
             {
                 if (Kaynaklar.Al(Kaynaklar.Bomba) > 0) Baslat();
                 else

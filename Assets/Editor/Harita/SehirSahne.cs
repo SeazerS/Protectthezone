@@ -21,7 +21,13 @@ public static partial class KarantinaSahne
     const string SehirMeshKlasor = SehirSahneKlasor + "/Mesh";
     const string SehirKokAdi = "Sehir_Dolgu";
     static readonly string[] SehirGizlenenler = { "Building_C1_prefab", "Building_D1_prefab", "Building_Q_prefab", "Shop_A_prefab", "Shop_B_prefab", "Supermaket_prefab" };
-    static readonly Vector3 SehirOyuncuBaslangic = new Vector3(8f, 0f, -60f);
+    // oyuncu güneydeki avlunun ağzında, iki jeneratör önünde iki yanda (13.11 akşam: eskiden jeneratörler haritanın iki güney köşesindeydi, 100 m ara)
+    // avlunun içinden kuzeye bakınca iki jeneratör de görüşte (kapının iki yanında, ~34°)
+    static readonly Vector3 SehirOyuncuBaslangic = new Vector3(8f, 0f, -68.5f);
+    // batıdan doğuya A, B (kök; beton taban 7.2 x 3.7 m, gövde kuzeye bakar), 11 m ara: avlunun ağzında iki kule gibi, arası 6 m kapı
+    static readonly Vector2[] SehirJeneratorYerleri = { new Vector2(2.5f, -60.4f), new Vector2(13.5f, -60.4f) };
+    // intro lamba çekimi için kuzey kapısında yol kenarı lambası (GirisPlani kaydırılınca patlayan lamba bu)
+    static readonly Vector2 SehirKapiLambasi = new Vector2(12.0f, -45.3f);
     static Transform sehirDinamik;
     static readonly List<(Vector3 p, Vector3 n, float boy)> sehirCepheler = new List<(Vector3, Vector3, float)>();
 
@@ -85,6 +91,8 @@ public static partial class KarantinaSahne
         L("Kapatilan eski bina: " + kapatilan + " (" + string.Join(", ", SehirGizlenenler) + ")");
         Physics.SyncTransforms();
 
+        // jeneratörler önce yerine: sonra konan eşyalar onların üstüne düşmesin
+        SehirJeneratorleri();
         SehirBinalari();
         SehirAraclariEskit();
         SehirBaslangicUssu();
@@ -100,12 +108,17 @@ public static partial class KarantinaSahne
         SehirSesleri();
         SehirIstatistik();
 
+        // zombiler çevredeki açıklıklardan doğsun (kutular doğma noktalarından uzak durduğu için önce)
+        L(SehirDogmaNoktalari.Kur());
         // NavMesh değişti, kutu noktalarını yeniden dağıt
         KutuNoktalari.SahneyiDagit(sahne);
         L("Kutu noktalari haritaya esit dagitildi (KutuNoktalari)");
 
         // ev ve araçlar görünen mesh'e göre çarpıştırıcı alsın, eski kutular geri gelmesin
         foreach (var s in SehirCarpistirici.Duzelt(sahne)) L(s);
+
+        // hava gündüze dönmesin: hep akşam + yağmur
+        L(YagmurKurulum.Kur());
 
         EditorSceneManager.MarkSceneDirty(sahne);
         EditorSceneManager.SaveScene(sahne);
@@ -584,6 +597,8 @@ public static partial class KarantinaSahne
                 {
                     if (ms[k] == null) continue;
                     var org = OrijinalMalzeme(ms[k]);
+                    // aslı temizlikte projeden çıkmışsa (benzin pompası, I1) zaten eskimiş olanı bir kat daha koyultma
+                    if (org == ms[k] && (org.name.EndsWith("_Eskimis") || org.name.EndsWith("_BenzinlikEskimis"))) continue;
                     if (!degisen.TryGetValue(org, out var yeni)) { yeni = Eskimis(org, benzinlik); degisen[org] = yeni; }
                     ms[k] = yeni;
                 }
@@ -626,38 +641,97 @@ public static partial class KarantinaSahne
         return k;
     }
 
+    // jeneratörler avlunun iki yanında, aralarında 15 m: eskiden haritanın iki güney köşesindeydi, ikisini birden korumak zordu
+    static void SehirJeneratorleri()
+    {
+        var gm = Object.FindObjectOfType<GameManager>();
+        if (gm == null) return;
+        var aps = gm.EnemyAttackPoint.Where(a => a != null).OrderBy(a => a.transform.position.x).ToList();
+        for (int i = 0; i < aps.Count && i < SehirJeneratorYerleri.Length; i++)
+        {
+            Vector2 y = SehirJeneratorYerleri[i];
+            var t = aps[i].transform;
+            // beton taban kökün 0.91 m altında: en alçak köşeye otursun, havada kalmasın
+            float zemin = Mathf.Min(Mathf.Min(SY(y.x - 3.3f, y.y - 1.6f), SY(y.x + 3.3f, y.y - 1.6f)), Mathf.Min(SY(y.x - 3.3f, y.y + 1.6f), SY(y.x + 3.3f, y.y + 1.6f)));
+            t.position = new Vector3(y.x, zemin + 0.89f, y.y);
+            t.rotation = Quaternion.identity;
+            // gövde yürüme ağından oyulunca zombi eski küçük tetikleyiciye değemiyordu: tetikleyici beton tabanı + 0.6 m kaplasın
+            foreach (var bc in aps[i].GetComponents<BoxCollider>())
+            {
+                if (!bc.isTrigger) continue;
+                bc.center = new Vector3(0f, bc.center.y, -0.25f);
+                bc.size = new Vector3(8.4f, bc.size.y, 4.9f);
+                EditorUtility.SetDirty(bc);
+            }
+            EditorUtility.SetDirty(t);
+            L($"Jenerator {aps[i].name}: {t.position.ToString("F2")}");
+        }
+        Physics.SyncTransforms();
+    }
+
+    // jeneratörün arkasındaki bina cephesi (kuzeye bakan duvar)
+    static float GuneyDuvar(float x, float y, float z)
+    {
+        Physics.SyncTransforms();
+        float en = float.PositiveInfinity, sonuc = z - 3.5f;
+        foreach (var h in Physics.RaycastAll(new Vector3(x, y, z), Vector3.back, 12f, ~((1 << 2) | (1 << 8) | (1 << 9)), QueryTriggerInteraction.Ignore))
+        {
+            if (h.collider.GetComponentInParent<SavunmaNoktasi>() != null || h.collider.attachedRigidbody != null || h.distance >= en) continue;
+            if (h.normal.z < 0.6f) continue;
+            en = h.distance;
+            sonuc = h.point.z;
+        }
+        return sonuc;
+    }
+
     static void SehirBaslangicUssu()
     {
         var grp = Alt("BaslangicUssu", grpEsya);
         float bx = SehirOyuncuBaslangic.x, bz = SehirOyuncuBaslangic.z;
-        Siper("Sehir_Siper_On_Bati", SZ(bx - 5.5f, bz + 4.0f), SZ(bx - 1.7f, bz + 3.4f), 4, grp);
-        Siper("Sehir_Siper_On_Dogu", SZ(bx + 1.7f, bz + 3.4f), SZ(bx + 5.5f, bz + 4.0f), 4, grp);
-        Siper("Sehir_Siper_Yan_Bati", SZ(bx - 6.2f, bz + 1.5f), SZ(bx - 6.0f, bz - 1.8f), 3, grp);
-        Siper("Sehir_Siper_Yan_Dogu", SZ(bx + 6.0f, bz - 1.8f), SZ(bx + 6.2f, bz + 1.5f), 3, grp);
-        var s1 = Esya("wooden_military_crate", SZ(bx - 3.2f, bz - 2.4f), 8f, grp);
-        var s2 = Esya("old_military_crate", SZ(bx + 3.0f, bz - 2.6f), -10f, grp, AskeriSandikA);
-        Esya("old_military_crate", SZ(bx + 4.2f, bz - 1.6f), 12f, grp, AskeriSandikB);
-        if (s1 != null) { Esya("ammo_box", new Vector3(bx - 3.4f, Ust(s1), bz - 2.4f), 80f, grp, null, 1f, false); Esya("ammo_box", new Vector3(bx - 2.95f, Ust(s1), bz - 2.3f), 95f, grp, null, 1f, false); }
-        if (s2 != null) Esya("ammo_box", new Vector3(bx + 3.1f, Ust(s2), bz - 2.6f), 10f, grp, null, 1f, false);
-        Esya("wooden_military_crate", SZ(bx - 4.6f, bz - 0.4f), 90f, grp);
-        var soba = Esya("barrel_stove", SZ(bx + 0.4f, bz - 3.0f), 0f, grp);
+        Vector2 ja = SehirJeneratorYerleri[0], jb = SehirJeneratorYerleri[1];
+        float zemin = SY(bx, bz);
+        // jeneratörlerin arkasındaki dar geçitler kum torbasıyla kapalı: avluya sadece iki jeneratörün arasından girilir.
+        // torba gövdenin dış dolabına bitişik (beton taban yürünür, taban kenarına konunca zombi aradan geçiyordu)
+        float duvarA = GuneyDuvar(ja.x - 2.3f, zemin + 1f, ja.y), duvarB = GuneyDuvar(jb.x + 2.3f, zemin + 1f, jb.y);
+        Siper("Sehir_Siper_Arka_Bati", SZ(ja.x - 2.3f, ja.y - 0.2f), SZ(ja.x - 2.3f, duvarA + 0.15f), 4, grp);
+        Siper("Sehir_Siper_Arka_Dogu", SZ(jb.x + 2.3f, duvarB + 0.15f), SZ(jb.x + 2.3f, jb.y - 0.2f), 4, grp);
+        // avlunun ağzında ortası açık alçak siper: oyuncu arkasından kapıyı ve iki jeneratörü tutar
+        float agiz = Mathf.Max(duvarA, duvarB) - 0.6f;
+        Siper("Sehir_Siper_On_Bati", SZ(bx - 4.0f, agiz - 0.1f), SZ(bx - 1.6f, agiz + 0.1f), 3, grp);
+        Siper("Sehir_Siper_On_Dogu", SZ(bx + 1.6f, agiz + 0.1f), SZ(bx + 4.0f, agiz - 0.1f), 3, grp);
+
+        // avlunun içi: cephane, soba, sandıklar
+        var s1 = Esya("wooden_military_crate", SZ(bx - 3.2f, bz - 2.8f), 8f, grp);
+        var s2 = Esya("old_military_crate", SZ(bx + 3.0f, bz - 3.0f), -10f, grp, AskeriSandikA);
+        Esya("old_military_crate", SZ(bx + 4.0f, bz - 1.8f), 12f, grp, AskeriSandikB);
+        if (s1 != null) { Esya("ammo_box", new Vector3(bx - 3.4f, Ust(s1), bz - 2.8f), 80f, grp, null, 1f, false); Esya("ammo_box", new Vector3(bx - 2.95f, Ust(s1), bz - 2.7f), 95f, grp, null, 1f, false); }
+        if (s2 != null) Esya("ammo_box", new Vector3(bx + 3.1f, Ust(s2), bz - 3.0f), 10f, grp, null, 1f, false);
+        Esya("wooden_military_crate", SZ(bx - 4.2f, bz - 1.2f), 90f, grp);
+        var soba = Esya("barrel_stove", SZ(bx + 0.4f, bz - 3.6f), 0f, grp);
         if (soba != null) atesYerleri.Add(soba.transform.position + Vector3.up * 0.86f);
-        SKoy("arac", bx - 11f, bz + 1f, 100f);
-        Esya("Barrel_02", SZ(bx + 5.2f, bz - 3.6f), 0f, grp);
-        foreach (var (x, z, yaw) in new[] { (-9f, 11f, 18f), (-2f, 13f, -12f), (4f, 12f, 80f), (11f, 10.5f, -20f), (18f, 12f, 8f) })
-            SKoy("bariyer", bx + x, bz + z, yaw);
-        foreach (var (x, z, yaw) in new[] { (-7f, 0.5f, 90f), (7f, 0.5f, -90f) })
+        Esya("Barrel_02", SZ(bx + 4.2f, bz - 4.4f), 0f, grp);
+
+        // batı şeridinde siper olan araba, yolun ortasında kuzey kapısını bırakan beton bariyer hattı
+        SKoy("arac", ja.x - 9.5f, ja.y + 1.2f, 95f);
+        foreach (var (x, z, yaw) in new[] { (-9.5f, -49.6f, 4f), (-5.8f, -49.4f, -3f), (-2.1f, -49.5f, 6f), (1.6f, -49.4f, -5f),
+                                            (14.4f, -49.4f, 5f), (18.1f, -49.5f, -6f), (21.8f, -49.4f, 3f), (25.5f, -49.6f, -4f) })
+            SKoy("bariyer", x, z, yaw);
+
+        // lambalar: avlunun içi, iki dış köşe, kuzey kapısı
+        foreach (var (x, z, yaw, guc) in new[] { (bx - 4.6f, bz - 5.6f, 90f, 12f), (bx + 4.6f, bz - 5.6f, -90f, 12f),
+                                                 (ja.x - 5.6f, ja.y + 2.3f, 0f, 14f), (jb.x + 5.6f, jb.y + 2.3f, 0f, 14f),
+                                                 (SehirKapiLambasi.x, SehirKapiLambasi.y, 180f, 14f) })
         {
-            var p = SZ(bx + x, bz + z);
-            if (!Bos(p, 0.3f)) continue;
+            var p = SZ(x, z);
+            if (!Bos(p, 0.3f)) { L($"UYARI: lamba yeri dolu {p.ToString("F1")}"); continue; }
             var lamba = Esya("street_lamp_01", p, yaw, grpIsik);
             if (lamba == null) continue;
             var bc = lamba.GetComponent<BoxCollider>();
             if (bc != null) { bc.size = new Vector3(0.3f, bc.size.y, 0.3f); bc.center = new Vector3(0, bc.size.y * 0.5f, 0); }
-            LambaYap(lamba, 14f, 20f, new Color(1f, 0.77f, 0.5f), false, LightType.Point, false);
+            LambaYap(lamba, guc, 20f, new Color(1f, 0.77f, 0.5f), false, LightType.Point, false);
         }
-        Tabela("Sehir_Tabela_Karantina", mTabela["tabela_karantina"], SZ(bx + 9.5f, bz + 2.5f), (Vector3.back + Vector3.left * 0.6f).normalized, new Vector2(1.35f, 0.84f), 1.15f, grp);
-        L("Baslangic ussu: " + SehirOyuncuBaslangic.ToString("F1") + " (kuzeye bakar)");
+        Tabela("Sehir_Tabela_Karantina", mTabela["tabela_karantina"], SZ(ja.x - 6.2f, ja.y - 1.6f), (Vector3.forward + Vector3.left * 0.6f).normalized, new Vector2(1.35f, 0.84f), 1.15f, grp);
+        L($"Baslangic ussu: {SehirOyuncuBaslangic.ToString("F1")} (kuzeye bakar), arka duvarlar z {duvarA:F2} / {duvarB:F2}");
     }
 
     static void SehirNooklari()
@@ -667,15 +741,15 @@ public static partial class KarantinaSahne
         var grp = Alt("JeneratorKorumalari", grpEsya);
         foreach (var ap in gm.EnemyAttackPoint.Where(a => a != null))
         {
-            Vector3 p = ap.transform.position; p.y = SY(p.x, p.z);
-            float s = p.x < 0f ? 1f : -1f;
-            Siper("Sehir_Siper_Jen_" + (p.x < 0 ? "Bati" : "Dogu") + "_A", SZ(p.x - 3.4f, p.z + 6.5f), SZ(p.x - 2.0f, p.z + 8.4f), 3, grp);
-            Siper("Sehir_Siper_Jen_" + (p.x < 0 ? "Bati" : "Dogu") + "_B", SZ(p.x + 2.0f, p.z + 8.4f), SZ(p.x + 3.4f, p.z + 6.5f), 3, grp);
-            foreach (var (dx, dz, tur) in new[] { (2.8f, 3.0f, "varil"), (-3.2f, 2.0f, "bidon"), (3.6f, 4.4f, "tup"), (-2.6f, 4.8f, "sandik"), (-3.8f, 3.6f, "karton"), (4.4f, 2.0f, "varil") })
-                SKoy(tur, p.x + dx, p.z + dz, R(0, 360));
+            Vector3 p = ap.transform.position; p.y = SY(p.x, p.z + 2.5f);
+            // dış yanda yakıt / yedek parça yığını, aradaki açıklık boş kalsın
+            float dis = p.x < SehirOyuncuBaslangic.x ? -1f : 1f;
+            foreach (var (dx, dz, tur) in new[] { (4.5f, -1.3f, "varil"), (4.3f, 0.5f, "bidon"), (5.1f, -0.3f, "tup"), (4.7f, 1.5f, "karton") })
+                SKoy(tur, p.x + dis * dx, p.z + dz, R(0, 360));
 
-            const float duvarZ = -79.55f;
-            Vector3 mp = new Vector3(p.x, SY(p.x, duvarZ + 1f) + 5.2f, duvarZ);
+            // projektör arkadaki bina cephesinde
+            float duvarZ = GuneyDuvar(p.x, p.y + 5.2f, p.z - 1.5f);
+            Vector3 mp = new Vector3(p.x, p.y + 5.2f, duvarZ);
             var g = DuvaraAs("security_light", mp, Vector3.forward, null, 1.6f, grpIsik);
             if (g != null)
             {
@@ -1031,6 +1105,17 @@ public static partial class KarantinaSahne
             bayrakli++;
         }
         L("NavMesh'e giren nesne: " + bayrakli);
+        // jeneratör gövdesi yürüme ağını keser: zombi içinden / arkasından geçip avluya sızmasın (beton taban yürünür kalır)
+        var gmN = Object.FindObjectOfType<GameManager>();
+        if (gmN != null)
+            foreach (var ap in gmN.EnemyAttackPoint.Where(a => a != null))
+                foreach (var mr in ap.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (!mr.name.StartsWith("Trafo_Govde") && !mr.name.StartsWith("Dolap_")) continue;
+                    GameObjectUtility.SetStaticEditorFlags(mr.gameObject, GameObjectUtility.GetStaticEditorFlags(mr.gameObject) | StaticEditorFlags.NavigationStatic);
+                    GameObjectUtility.SetNavMeshArea(mr.gameObject, 1);
+                    L("NavMesh engeli: " + ap.name + "/" + mr.name);
+                }
         Physics.SyncTransforms();
 #pragma warning disable 618
         UnityEditor.AI.NavMeshBuilder.BuildNavMesh();

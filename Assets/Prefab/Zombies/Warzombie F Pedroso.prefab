@@ -2126,6 +2126,7 @@ GameObject:
   - component: {fileID: 2960336215129855048}
   - component: {fileID: 1854242868366139969}
   - component: {fileID: -4102258484219789047}
+  - component: {fileID: 7311664217732217748}
   m_Layer: 0
   m_Name: Warzombie F Pedroso
   m_TagString: Dusman
@@ -2189,9 +2190,14 @@ MonoBehaviour:
   hedefteSaldirir: 0
   saldiriBoolu: Saldiri
   vurusTetikleyici: Vur
+  vurusArasi: 0.25
   vurusMesafesi: 0.45
   azamiYaklasmaSuresi: 3
   vurusAni: 0.6
+  ikinciVurusAni: 0.85
+  ikinciVurusOrani: 0.5
+  ozelVurusSuresi: 0
+  ozelVurusAni: 0
   minHizCarpani: 1
   maxHizCarpani: 1
   hedefRastgeleYaricap: 1.5
@@ -2478,6 +2484,30 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &7311664217732217748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7991473474222624807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 865f10e932b437045a3b9038b9c58a66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  esikYuzde: 0.6
+  kosmaHizCarpani: 2.6
+  kosuAnimHizi: 1.15
+  kosmaBoolu: Kos
+  bombaBoyu: 0.115
+  patlamaYaricapi: 5.5
+  dusmeFitili: 1.6
+  birakmaFitili: 1.1
+  birakmaHasarKati: 3
+  dusmeHasarKati: 1
+  kukreme: {fileID: 8300000, guid: 686ff82d745a0a34fb5e0a2e80672364, type: 3}
+  kukremePerdesi: 0.74
 --- !u!1 &8046290945335792805
 GameObject:
   m_ObjectHideFlags: 0

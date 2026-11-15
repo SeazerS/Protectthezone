@@ -64,11 +64,14 @@
     <Compile Include="Assets\Script\Rekorlar.cs" />
     <Compile Include="Assets\Script\Ses\SesCalar.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectController.cs" />
+    <Compile Include="Assets\Script\Elektrik\ElektrikSebekesi.cs" />
     <Compile Include="Assets\Script\HasarSayilari.cs" />
     <Compile Include="Assets\Script\MenuArkaPlan.cs" />
     <Compile Include="Assets\Script\ZombiYolu.cs" />
     <Compile Include="Assets\Script\MenuDugmeSesi.cs" />
     <Compile Include="Assets\Script\Silahlar\KanEfekti.cs" />
+    <Compile Include="Assets\Script\Elektrik\JeneratorOnarim.cs" />
+    <Compile Include="Assets\Script\ZaferSahnesi.cs" />
     <Compile Include="Assets\Script\CiglikliKosucu.cs" />
     <Compile Include="Assets\Script\Ses\SesKutuphanesi.cs" />
     <Compile Include="Assets\Script\Giris\GirisVarliklari.cs" />
@@ -92,10 +95,15 @@
     <Compile Include="Assets\Script\Silahlar\KameraTepmesi.cs" />
     <Compile Include="Assets\Script\KutuIsaretleri.cs" />
     <Compile Include="Assets\Script\DuyuruKarti.cs" />
+    <Compile Include="Assets\Script\Elektrik\DalgaMolasi.cs" />
+    <Compile Include="Assets\Script\Zombiler\ZombiOzellikleri.cs" />
+    <Compile Include="Assets\Script\KutuGorseli.cs" />
     <Compile Include="Assets\Script\Silahlar\ZamanDurdurma.cs" />
     <Compile Include="Assets\Script\Giris\GirisAktor.cs" />
     <Compile Include="Assets\Script\BitisPaneli.cs" />
+    <Compile Include="Assets\Script\Arayuz\HudGorunum.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualTouchZone.cs" />
+    <Compile Include="Assets\Script\Harita\YagmurluHava.cs" />
     <Compile Include="Assets\Script\Ses\OyuncuAdimSesi.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Ramps\Runtime\RampAsset.cs" />
     <Compile Include="Assets\Script\Silahlar\NisanYardimi.cs" />
@@ -115,6 +123,7 @@
     <Compile Include="Assets\Script\StageData.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualButton.cs" />
     <Compile Include="Assets\Script\Silahlar\Sniper.cs" />
+    <Compile Include="Assets\Script\YereVurus.cs" />
     <Compile Include="Assets\Script\Etkilesim\EtkilesimAyarlari.cs" />
     <Compile Include="Assets\Script\EfektHavuzu.cs" />
     <Compile Include="Assets\Script\GameManager.cs" />
@@ -126,6 +135,7 @@
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualJoystick.cs" />
     <Compile Include="Assets\Script\MenuBasligi.cs" />
     <Compile Include="Assets\Script\Etkilesim\Yanma.cs" />
+    <Compile Include="Assets\Script\BombaciAsker.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ProximityActivate.cs" />
     <Compile Include="Assets\Script\ParticleTimeOut.cs" />
     <Compile Include="Assets\Script\Silahlar\Pompalı.cs" />
@@ -158,9 +168,13 @@
     <Compile Include="Assets\Script\SavunmaGorselleri.cs" />
     <Compile Include="Assets\Script\Harita\GeceAtmosferi.cs" />
     <Compile Include="Assets\Script\Parcalanma.cs" />
+    <Compile Include="Assets\Script\BossGirisi.cs" />
+    <Compile Include="Assets\Script\Harita\YagmurDamlalari.cs" />
     <Compile Include="Assets\Script\Giris\GirisSahnesi.cs" />
     <Compile Include="Assets\Script\Etkilesim\OyuncuItme.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Scripts\SpawnEffect.cs" />
+    <Compile Include="Assets\Script\BossAtmosferi.cs" />
+    <Compile Include="Assets\Script\HaritaKartiAtmosfer.cs" />
     <Compile Include="Assets\Script\MermiPoint.cs" />
     <Compile Include="Assets\Script\Etkilesim\AtesAlani.cs" />
     <Compile Include="Assets\StarterAssets\InputSystem\StarterAssetsInputs.cs" />
@@ -183,6 +197,7 @@
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader" />
+    <None Include="Assets\Resources\BossGirisi\boss_soz_zarf.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader" />
     <None Include="Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt" />
@@ -192,6 +207,7 @@
     <None Include="Assets\TextMesh Pro\Resources\LineBreaking Leading Characters.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Properties.cginc" />
     <None Include="Assets\Data\Denge_Tablosu.txt" />
+    <None Include="Assets\Material\Shader\GokyuzuYagmur.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Surface.cginc" />
     <None Include="Assets\TextMesh Pro\Resources\LineBreaking Following Characters.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Masking.shader" />

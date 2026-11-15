@@ -520,63 +520,19 @@ public class GirisEfektleri
     Light kivilcimIsigi;
     float kivilcimAni = -10f;
 
-    // fırtına: kameraya bağlı yağmur (dünyada düşer, kamera dönünce damlalar savrulmasın)
+    // fırtına: oyundakiyle aynı yağmur (YagmurDamlalari), kamerayı izler; girişte biraz daha sağanak
     public void Yagmur(Camera kamera)
     {
-        Material kaynak = Resources.Load<Material>("Efektler/Malzeme/MetalSparks_Ek");
-        if (kaynak == null) return;
-        // kıvılcım malzemesi turuncu: damlalar için soğuk renk
-        var m = new Material(kaynak);
-        m.SetColor("_BaseColor", new Color(0.75f, 0.85f, 1f, 1f));
-        m.SetColor("_Color", new Color(0.75f, 0.85f, 1f, 1f));
-        yagmurMalzemesi = m;
-        var g = new GameObject("GirisYagmur");
-        g.transform.SetParent(kamera.transform, false);
-        g.transform.localPosition = new Vector3(0f, 7f, 6f);
-        g.transform.localRotation = Quaternion.identity;
-        var ps = g.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var ana = ps.main;
-        ana.loop = true;
-        ana.duration = 5f;
-        ana.startLifetime = 1.1f;
-        ana.startSpeed = 0f;
-        ana.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.022f);
-        ana.startColor = new Color(0.62f, 0.72f, 0.9f, 0.32f);
-        ana.simulationSpace = ParticleSystemSimulationSpace.World;
-        ana.maxParticles = 4000;
-        ana.prewarm = true;
-        var e = ps.emission;
-        e.rateOverTime = 2600f;
-        var sh = ps.shape;
-        sh.shapeType = ParticleSystemShapeType.Box;
-        sh.scale = new Vector3(22f, 0.2f, 22f);
-        var vel = ps.velocityOverLifetime;
-        vel.enabled = true;
-        vel.space = ParticleSystemSimulationSpace.World;
-        vel.x = new ParticleSystem.MinMaxCurve(-2.2f, -1.6f);
-        vel.y = new ParticleSystem.MinMaxCurve(-15f, -12f);
-        vel.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
-        var r = g.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = m;
-        r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = 0.045f;
-        r.lengthScale = 2f;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ps.Play();
-        yagmur = g;
+        yagmur = YagmurDamlalari.Kur("GirisYagmur", new Vector2(-1.9f, 0f), 1.15f, new Color(0.62f, 0.72f, 0.9f));
+        if (yagmur != null) yagmur.hedef = kamera.transform;
     }
 
-    GameObject yagmur;
-    Material yagmurMalzemesi;
+    YagmurDamlalari yagmur;
 
     // çekim değişince kameranın yeni yerinde de yağmur hemen yağıyor olsun
     public void Kesme()
     {
-        if (yagmur == null) return;
-        var ps = yagmur.GetComponent<ParticleSystem>();
-        ps.Simulate(1.2f, true, false, false);
-        ps.Play();
+        if (yagmur != null) yagmur.Doldur();
     }
 
     // ---------------------------------------------------------------- şimşek
@@ -638,8 +594,7 @@ public class GirisEfektleri
         foreach (GameObject u in uyariLambalari) if (u != null) u.SetActive(true);
         uyariLambalari.Clear();
         Sustur();
-        if (yagmur != null) Object.Destroy(yagmur);
-        if (yagmurMalzemesi != null) Object.Destroy(yagmurMalzemesi);
+        if (yagmur != null) Object.Destroy(yagmur.gameObject);
         if (kok != null) Object.Destroy(kok.gameObject);
         foreach (Patlayan p in patlamalar) if (p.isik != null) Object.Destroy(p.isik.gameObject);
     }

@@ -79,6 +79,8 @@ public class CiglikliKosucu : MonoBehaviour
     // çığlık animasyonunun sonundaki event
     public void CiglikBitti()
     {
+        // boss girişindeki kükreme de bu olayı yolluyor: kendi çığlığımız değilse koşuya geçme
+        if (!tetiklendiMi) return;
         CancelInvoke(nameof(GuvenlikIcinBitir));
         KosuyaGec();
     }

@@ -52,6 +52,10 @@ public static class Rekorlar
 
     public static void Oldurme() => PlayerPrefs.SetInt(ToplamOldurmeAnahtari, ToplamOldurme + 1);
 
+    // herhangi bir zorlukta en az bir zafer (bölüm kilidi: Şehir, Karantina temizlenince açılır)
+    public static bool Temizlendi(string harita) =>
+        Zafer(harita, Zorluk.Seviye.Kolay) + Zafer(harita, Zorluk.Seviye.Orta) + Zafer(harita, Zorluk.Seviye.Zor) > 0;
+
     public static void DalgaGoruldu(string harita, int dalga)
     {
         if (dalga > Dalga(harita)) PlayerPrefs.SetInt(Anahtar(harita, "Dalga"), dalga);

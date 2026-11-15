@@ -33,8 +33,117 @@ public class SavunmaNoktasi : MonoBehaviour
     [Tooltip("Tehlike seridinin govde kenarindan tasma payi (m).")]
     public float zeminPayi = 0.9f;
 
+    [Tooltip("Bolge harfi (A, B..). Bos = calisma aninda batidan doguya sirayla verilir, ad 'A BOLGESI' olur.")]
+    public string harf = "";
+
     public static readonly List<SavunmaNoktasi> Hepsi = new List<SavunmaNoktasi>();
     public float SonVurus { get; private set; } = -100f;
+
+    // iki jeneratör iki ayrı iş (14.11): batıdaki IŞIK HATTI (lambalar, projektörler), doğudaki İKMAL HATTI (kutu ikmali, haberleşme:
+    // düşman sayısı, kutu işaretleri, yankı). Tek jeneratör ikisini de taşır
+    public enum Gorev { Isik, Ikmal }
+    public Gorev gorev;
+    public bool ikiGorev;
+    static bool gorevDagitildi;
+    public string GorevKisa => ikiGorev ? "IŞIK + İKMAL" : gorev == Gorev.Isik ? "IŞIK" : "İKMAL";
+    public string GorevAdi => ikiGorev ? "IŞIK + İKMAL HATTI" : gorev == Gorev.Isik ? "IŞIK HATTI" : "İKMAL HATTI";
+
+    public static void GorevleriDagit()
+    {
+        var liste = new List<SavunmaNoktasi>();
+        foreach (var s in Hepsi) if (s != null) liste.Add(s);
+        if (liste.Count == 0) return;
+        liste.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+        for (int i = 0; i < liste.Count; i++)
+        {
+            liste[i].gorev = i % 2 == 0 ? Gorev.Isik : Gorev.Ikmal;
+            liste[i].ikiGorev = liste.Count == 1;
+        }
+        gorevDagitildi = true;
+    }
+
+    public static SavunmaNoktasi Gorevli(Gorev g)
+    {
+        if (!gorevDagitildi) GorevleriDagit();
+        foreach (var s in Hepsi) if (s != null && (s.ikiGorev || s.gorev == g)) return s;
+        return null;
+    }
+
+    // hattın gücü (0-1): o jeneratörün kendi sağlığı; jeneratör yoksa ortak çubuk
+    static float HatGucu(Gorev g)
+    {
+        var s = Gorevli(g);
+        if (s != null) return s.KendiCan;
+        return GameManager.Instance != null ? Mathf.Clamp01(GameManager.Instance.AttackHeal) : 1f;
+    }
+
+    public static float IsikGucu => HatGucu(Gorev.Isik);
+    public static float IkmalGucu => HatGucu(Gorev.Ikmal);
+    // ikmal hattı zayıfladıkça kutular daha geç gelir (hiç durmaz: en az %30 hız)
+    public static float IkmalHizi => Mathf.Lerp(0.3f, 1f, IkmalGucu);
+    // haberleşme: düşman sayısı / kutu işaretleri / yankı bu hattın altında kesilir
+    public static bool HaberlesmeVar => IkmalGucu >= 0.3f;
+
+    // bu noktanın aldığı hasar (bütün çubuğun oranı): çubuk = 1 - hepsinin toplamı; onarım sadece hasar alanı düzeltir
+    public float Hasar { get; private set; }
+    static int Sayi => Mathf.Max(1, Hepsi.Count);
+    // hasar eşit dağılsaydı çubuk ne olurdu: bu noktanın kendi sağlığı (işaret rengi, arıza efektleri, şebeke)
+    public float KendiCan => Mathf.Clamp01(1f - Hasar * Sayi);
+    public void HasarEkle(float miktar) { if (miktar > 0f) Hasar += miktar; }
+    public float Onar(float miktar)
+    {
+        float e = Mathf.Clamp(miktar, 0f, Hasar);
+        Hasar -= e;
+        return e;
+    }
+
+    public static float ToplamHasar
+    {
+        get { float t = 0f; foreach (var s in Hepsi) if (s != null) t += s.Hasar; return t; }
+    }
+
+    // kit / dalga geçişi gibi genel iyileşme: her nokta hasarı oranında pay alır
+    public static void HasarDagit(float iyilesme)
+    {
+        float toplam = ToplamHasar;
+        if (iyilesme <= 0f || toplam <= 0f) return;
+        float oran = Mathf.Clamp01(iyilesme / toplam);
+        foreach (var s in Hepsi) if (s != null) s.Hasar -= s.Hasar * oran;
+    }
+
+    // kaynağı belli olmayan hasar (bombacı dibinde iki nokta): eşit bölünür
+    public static void HasarBol(float miktar)
+    {
+        foreach (var s in Hepsi) if (s != null) s.HasarEkle(miktar / Sayi);
+    }
+
+    public static void HasarSifirla()
+    {
+        foreach (var s in Hepsi) if (s != null) s.Hasar = 0f;
+    }
+
+    void OnDestroy()
+    {
+        gorevDagitildi = false;
+    }
+    // şu an buna vuran zombi sayısı (SavunmaIsaretleri her kare sayıyor)
+    public int SaldiranSayisi { get; set; }
+
+    // iki ve daha fazla savunma noktası varsa bölge harfi: batıdan doğuya A, B..
+    public static void Harflendir()
+    {
+        var liste = new List<SavunmaNoktasi>();
+        foreach (var s in Hepsi) if (s != null) liste.Add(s);
+        if (liste.Count < 2) return;
+        liste.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+        for (int i = 0; i < liste.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(liste[i].harf)) continue;
+            liste[i].harf = ((char)('A' + i)).ToString();
+            liste[i].ad = liste[i].harf + " BÖLGESİ";
+        }
+        GorevleriDagit();
+    }
 
     float cakma;
     float sonrakiAriza;
@@ -136,6 +245,30 @@ public class SavunmaNoktasi : MonoBehaviour
         cakmaIsigi.enabled = true;
     }
 
+    // onarım sırasında gövdede kıvılcım + kısa ışık (JeneratorOnarim)
+    public void OnarimKivilcimi(Vector3 nokta, float guc)
+    {
+        Vector3 disari = nokta - GovdeSiniri.center;
+        disari.y = 0f;
+        if (disari.sqrMagnitude < 0.0001f) disari = -transform.forward;
+        EfektHavuzu.Oynat(kivilcimEfekti, nokta, Quaternion.LookRotation(disari.normalized + Vector3.up * 0.6f), 0.7f * guc);
+        Cak(nokta + disari.normalized * 0.3f, 0.5f * guc);
+    }
+
+    // onarım bitti: motor bir an yükselir, ışık beyaz-mavi çakar, tekleme biter
+    float canlanmaBitis = -1f;
+
+    public void Onarildi()
+    {
+        canlanmaBitis = Time.time + 1.4f;
+        teklemeBitis = 0f;
+        sonrakiAriza = Time.time + 6f;
+        Bounds b = GovdeSiniri;
+        Cak(new Vector3(b.center.x, b.max.y + 0.2f, b.center.z), 1.3f);
+        if (kivilcimEfekti != null)
+            EfektHavuzu.Oynat(kivilcimEfekti, new Vector3(b.center.x, b.max.y, b.center.z), Quaternion.LookRotation(Vector3.up), 1.2f);
+    }
+
     void Update()
     {
         if (cakma > 0f)
@@ -145,18 +278,20 @@ public class SavunmaNoktasi : MonoBehaviour
             if (cakma <= 0f) cakmaIsigi.enabled = false;
         }
 
-        float bar = GameManager.Instance != null ? GameManager.Instance.AttackHeal : 1f;
-        // can azalınca arıza: kıvılcım ve motor teklemesi
+        // kendi hasarına göre arıza (ortak çubuk değil): vurulan jeneratör kıvılcım saçar, öteki sağlam kalır
+        float bar = Hepsi.Count > 0 ? KendiCan : (GameManager.Instance != null ? GameManager.Instance.AttackHeal : 1f);
         bool arizali = bar > 0f && bar < arizaEsigi;
         LambaGuncelle(arizali);
 
         if (ugultu != null)
         {
             bool tekliyor = Time.time < teklemeBitis;
-            float hedefSes = tekliyor ? ugultuSes * 0.35f : ugultuSes;
-            float hedefPerde = tekliyor ? ugultuPerde * 0.82f : (arizali ? ugultuPerde * 0.94f : ugultuPerde);
+            // onarımdan sonra motor bir an devir alır
+            float canlanma = canlanmaBitis > Time.time ? Mathf.Sin(Mathf.Clamp01((canlanmaBitis - Time.time) / 1.4f) * Mathf.PI) : 0f;
+            float hedefSes = tekliyor ? ugultuSes * 0.35f : ugultuSes * (1f + 0.3f * canlanma);
+            float hedefPerde = tekliyor ? ugultuPerde * 0.82f : (arizali ? ugultuPerde * 0.94f : ugultuPerde) * (1f + 0.22f * canlanma);
             ugultu.volume = Mathf.MoveTowards(ugultu.volume, hedefSes, Time.deltaTime * 3f);
-            ugultu.pitch = Mathf.MoveTowards(ugultu.pitch, hedefPerde, Time.deltaTime * 1.5f);
+            ugultu.pitch = Mathf.MoveTowards(ugultu.pitch, hedefPerde, Time.deltaTime * (canlanma > 0f ? 4f : 1.5f));
         }
 
         if (arizali && Time.time >= sonrakiAriza)

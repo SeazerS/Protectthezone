@@ -1,0 +1,23 @@
+A / B BOLGE + KUTU GORUNUSU + DENGE BOTU (13.11) - OKU madde 70
+
+OYUNDA:
+  A/B: SavunmaNoktasi.harf (bos = Harflendir: batidan doguya A, B; ad "A BOLGESI"), SaldiranSayisi (SavunmaIsaretleri her kare sayar:
+       Dusman.Savunma + VuruyorMu/SaldiriyorMu). SavunmaIsaretleri: rozette harf, saldirida kizil nabiz + "N ZOMBI", ustte serit
+       "A BOLGESI SALDIRI ALTINDA . N ZOMBI . SAGINDA" (gorev karti aciksa altina kayar), vuran zombilerin basinda kizil isaret,
+       yeni saldirida (8 sn sessizlikten sonra) Resources/Arayuz/bolge_uyari.wav (bolge_uyari.py, telsiz iki ton).
+  KUTULAR: Assets/Editor/KutuGorselKurulum.cs (Oyun > Kutular > Kutu gorsellerini kur) -> Mermiler 1 / medbox1 / SpawnGranate prefablari:
+       eski model + buyu halkasi + buyuk isik kapali, KutuGorsel cocugu: kodla model (Material/Kutu: dokular, malzemeler, Mesh/*.asset),
+       isaret fisegi dumani, yer halkasi, zerre, inis tozu, isaret isigi. KutuGorseli.cs: dik + rastgele yon, zemine oturur, dusus + toz +
+       tok ses, isik nabzi; SilahTemel.Topla -> KutuGorseli.Alindi (kivilcim + parlama + isik).
+  DENGE: Zorluk.cs KOLAY (hasar 0.55, adet 0.75 / guclu 0.6, dogum 1.3, mermi 1.45 + baslangic 1.35, kit 1.4, boss can 0.6, cagri 1/1/0,
+       onarim 1.5, bomba +2) / ORTA hasar 0.85 / ZOR ayni. GameManager.savunmaHasarCarpani (yeni) + dogumAralikCarpani:
+       Sehir 0.6 / 1.1, Karantina 1 / 1 (DengeKurulum.SahneHasarCarpani / SahneDogumCarpani).
+
+DENGE BOTU (sadece kopyada, ses kapali): DengeBot.cs (30.10 DengeTest'ten; navmesh'te yurur, yururken ates eder, bolge uyarisina kosar,
+  kutuya sakinken / acilde gider, bomba 3+ kume / ayni jeneratore vuran 2), cizim yok (cullingMask 0, kamera elle oyuncuda: Cinemachine
+  isinlanani izlemiyordu). -dbOut -dbSahne -dbZorluk 0|1|2 -dbIsabet -dbVerim -dbTepki -dbTohum [-dbBombacisiz] [-dbEskiDogma]
+  bir oyun ~30-50 sn. matris.ps1 -Liste mN.txt -Ozet mN_ozet.txt (satir: ad;sahne;zorluk;isabet;verim;tepki;tohum;ekler).
+  Profiller: orta 1.0/0.72/0.45, iyi 1.25/0.85/0.38, usta 1.45/0.92/0.3. BOT KULLANICIDAN ZAYIF: sadece siralama icin.
+  Test PlayerPrefs'e yazar (Zorluk, rekor, zafer, toplam oldurme) -> prefs\geri3.py ile geri al.
+BolgeTest.cs -btOut -btSahne: B'ye 3 zombi, kuzeye / B'ye bakis, iki bolge; oyuncu kamerasindan arayuzlu kare.
+KutuOnizleme.cs -koOut: kutular Sehir gecesinde + studyo isiginda, inis kareleri.
