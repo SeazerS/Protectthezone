@@ -47,7 +47,11 @@ public class GirisArayuzu
     CanvasGroup atlaGrup;
     float zeminAlfa;
 
-    public GirisArayuzu(TMP_FontAsset font)
+    // GirisKartlari (ek katmanlar) görüntü alanını ve başlık kartını buradan alır
+    public float SeritKesri => seritKesri;
+    public RectTransform KartKok => kartKok;
+
+    public GirisArayuzu(TMP_FontAsset font, string baslikAlti = "KARANTİNA BÖLGESİNİ SAVUN")
     {
         var go = new GameObject("GirisArayuzu");
         tuval = go.AddComponent<Canvas>();
@@ -107,7 +111,7 @@ public class GirisArayuzu
         damgaCizgi.GetComponent<Image>().color = new Color(Metin.r, Metin.g, Metin.b, 0.55f);
         imlec = Resim("Imlec", damgaKok, MenuBasligi.Beyaz(), new Vector2(0f, 0f));
         imlec.sizeDelta = new Vector2(16f, 5f);
-        imlec.GetComponent<Image>().color = Amber;
+        imlec.GetComponent<Image>().color = vurguRengi;
 
         // ---- vurgu (ortada, alt şeridin üstünde)
         vurguKok = Kok("Vurgu", kok, new Vector2(0.5f, taban + 0.085f));
@@ -171,7 +175,7 @@ public class GirisArayuzu
             kartGrup = kartKok.gameObject.AddComponent<CanvasGroup>();
             kartGrup.alpha = 0f;
             kartGrup.blocksRaycasts = false;
-            MenuBasligi.Olustur(kartKok, font, "KARANTİNA BÖLGESİNİ SAVUN");
+            MenuBasligi.Olustur(kartKok, font, baslikAlti);
             // kart görününce başlasın (animasyon Start'ta sıfırdan)
             kartKok.gameObject.SetActive(false);
         }
@@ -274,12 +278,12 @@ public class GirisArayuzu
         imlec.anchoredPosition = new Vector2(x, 48f);
         bool yanik = yaz < 1f || (Mathf.Repeat(t, 0.5f) < 0.28f && t < 2.2f);
         var ic = imlec.GetComponent<Image>();
-        ic.color = new Color(Amber.r, Amber.g, Amber.b, t > 0.05f && yanik ? 1f : 0f);
+        ic.color = new Color(vurguRengi.r, vurguRengi.g, vurguRengi.b, t > 0.05f && yanik ? 1f : 0f);
 
         float uz = Cikis((t - 0.85f) / 0.55f);
         damgaCizgi.sizeDelta = new Vector2(Mathf.Max(260f, damgaYer.Genislik(-1) + 40f) * uz, 1.5f);
 
-        string metin = (string.IsNullOrEmpty(saat) ? "" : "<color=#FFAF1F>" + saat + "</color>   ·   ") + (ayrinti ?? "");
+        string metin = (string.IsNullOrEmpty(saat) ? "" : "<color=#" + ColorUtility.ToHtmlStringRGB(vurguRengi) + ">" + saat + "</color>   ·   ") + (ayrinti ?? "");
         damgaAyrinti.Metin(metin);
         damgaAyrinti.Ciz(() => Soldur(damgaAyrinti, (t - 1.05f) / 0.45f, Metin, 8f));
     }

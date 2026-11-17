@@ -56,6 +56,19 @@ public class Yanki : MonoBehaviour
     int rezonansVurgusu;
     bool rezonansSoylendi, rezonansSoyleBekliyor;
 
+    // müdahale (16.11, kullanıcı: "jeneratöre vuran zombi olursa yankı ona dönüp vursun, sonra kaldığı yerden devam etsin; boss gelince
+    // bossa odaklansın"): jeneratöre vuran zombi görüş alanındaysa kayıt durur (duraklama birikir), yankı elindeki silahla kendi
+    // temposunda ona ateş eder, zombi düşünce kayıt kaldığı yerden sürer. boss sahadayken kayıttaki atışlar bossa yönelir, gövde ona döner
+    Dusman mudahale, odak;
+    float duraklama, mudahaleBas, mudahaleSonAtis, mudahaleGorunmez, sonMudahaleBitis = -10f, sonTarama;
+    int mudahaleSilah;
+    static int mudahaleVurgusu;
+    const float MudahaleMenzili = 45f, MudahaleAzami = 12f, MudahaleArasi = 1.5f;
+    public bool Mudahalede => mudahale != null;
+    public Dusman MudahaleHedefi => mudahale;
+    public Dusman Odak => odak;
+    public float Duraklama => duraklama;
+
     static Mesh kure, kapsul, kup;
     static Material duzMalzeme;
 
@@ -64,7 +77,7 @@ public class Yanki : MonoBehaviour
     public bool Kayip => kayit.kayip;
     public int Dalga => kayit.dalga;
     public Color Renk => renk;
-    public float KalanSure => Mathf.Max(0f, kayit.Sure - (Time.time - bas));
+    public float KalanSure => Mathf.Max(0f, kayit.Sure - (Time.time - bas - duraklama));
     public float KalanOran => kayit.Sure > 0f ? Mathf.Clamp01(KalanSure / kayit.Sure) : 0f;
 
     public static Yanki Olustur(YankiProtokolu.Kayit k, GameManager gm)
@@ -447,8 +460,8 @@ public class Yanki : MonoBehaviour
     // oynatma
     void Update()
     {
-        float t = Time.time - bas;
-        if (Aktif && t > kayit.Sure + 0.2f) Son();
+        float t = Time.time - bas - duraklama;
+        if (Aktif && mudahale == null && t > kayit.Sure + 0.2f) Son();
         float sonum = Aktif ? 1f : Mathf.Clamp01(1f - (Time.time - bitis) / 0.9f);
         if (!Aktif && sonum <= 0f && Time.time - bitis > 1.6f) { Destroy(gameObject); return; }
 
@@ -460,8 +473,15 @@ public class Yanki : MonoBehaviour
         float u = b.t > a.t ? Mathf.Clamp01((t - a.t) / (b.t - a.t)) : 0f;
         Vector3 konum = Vector3.Lerp(a.konum, b.konum, u);
         float yaw = Mathf.LerpAngle(a.yaw, b.yaw, u);
+        // müdahalede / boss odağında gövde hedefe döner
+        Dusman bakilan = mudahale != null ? mudahale : OdakGorunur() ? odak : null;
+        if (bakilan != null)
+        {
+            Vector3 hy = bakilan.transform.position - konum;
+            if (hy.sqrMagnitude > 0.01f) yaw = Mathf.MoveTowardsAngle(transform.eulerAngles.y, Mathf.Atan2(hy.x, hy.z) * Mathf.Rad2Deg, 540f * Time.deltaTime);
+        }
         transform.SetPositionAndRotation(konum, Quaternion.Euler(0f, yaw, 0f));
-        SilahSec(a.silah);
+        SilahSec(mudahale != null ? mudahaleSilah : a.silah);
 
         // hız ve hareket yönü (yan yürürken bacaklar da yana adım atsın)
         float dt = Mathf.Max(Time.deltaTime, 0.0001f);
@@ -473,12 +493,13 @@ public class Yanki : MonoBehaviour
         if (anlik > 0.3f) hareketYonu = Vector3.Slerp(hareketYonu, fark.normalized, 1f - Mathf.Exp(-dt * 10f));
         yurumeFaz += dt * (2.2f + hiz * 1.5f);
 
-        // kayıttaki olaylar
+        // kayıttaki olaylar (müdahalede t durduğundan kayıttaki atışlar beklemede kalır)
         if (Aktif)
         {
             while (atisIndeks < kayit.atislar.Count && kayit.atislar[atisIndeks].t <= t) Ates(kayit.atislar[atisIndeks++]);
             while (sarjorIndeks < kayit.sarjorlar.Count && kayit.sarjorlar[sarjorIndeks] <= t) { sarjorIndeks++; sarjorBitis = Time.time + 1.4f; }
             while (bombaIndeks < kayit.bombalar.Count && kayit.bombalar[bombaIndeks].t <= t) BombaAt(kayit.bombalar[bombaIndeks++]);
+            if (!GameManager.isGamePaused) MudahaleGuncelle(dt, konum);
         }
 
         // rezonans: oyuncu yankısının dibinde savaşıyor
@@ -511,7 +532,7 @@ public class Yanki : MonoBehaviour
         parlama.intensity = Mathf.MoveTowards(parlama.intensity, 0f, dt * 60f);
         Color rc = Rezonans ? Color.Lerp(renk, Color.white, 0.45f) : renk;
         halka.startColor = halka.endColor = new Color(rc.r, rc.g, rc.b, (Rezonans ? 0.9f : 0.55f) * sonum * Mathf.Clamp01(t / 0.9f));
-        etiket.text = Rezonans ? "REZONANS" : (kayit.kayip ? "KAYIP YANKI" : "YANKI - DALGA " + (kayit.dalga + 1));
+        etiket.text = mudahale != null ? "MÜDAHALE" : Rezonans ? "REZONANS" : (kayit.kayip ? "KAYIP YANKI" : "YANKI - DALGA " + (kayit.dalga + 1)) + (OdakGorunur() ? " · BOSS" : "");
         etiket.color = new Color(rc.r, rc.g, rc.b, 0.9f * sonum);
 
         DogusHalkasiGuncelle(konum);
@@ -612,7 +633,7 @@ public class Yanki : MonoBehaviour
         if (k.Count == 0) return;
         var a = k[kareIndeks];
         var b = k[Mathf.Min(kareIndeks + 1, k.Count - 1)];
-        float pitch = Mathf.Lerp(a.pitch, b.pitch, b.t > a.t ? Mathf.Clamp01((Time.time - bas - a.t) / (b.t - a.t)) : 0f);
+        float pitch = Mathf.Lerp(a.pitch, b.pitch, b.t > a.t ? Mathf.Clamp01((Time.time - bas - duraklama - a.t) / (b.t - a.t)) : 0f);
         Vector3 bakis = Quaternion.Euler(-pitch, transform.eulerAngles.y, 0f) * Vector3.forward;
         Vector3 nisan = Time.time < hedefBitis ? hedefYon : bakis;
         bool firlatiyor = Time.time - firlatmaBas < 0.55f;
@@ -769,15 +790,127 @@ public class Yanki : MonoBehaviour
         silahKok.SetPositionAndRotation(yer - yon * Vector3.forward * (0.05f * tepme + (sarjor ? 0.12f : 0f)), yon);
     }
 
-    // savaş: kayıttaki atış ıskaladıysa yankı da ıskalar, isabet ettiyse o hasarın payını vurur
-    void Ates(YankiProtokolu.Atis a)
+    // ---------------------------------------------------------------- müdahale / boss odağı
+    bool OdakGorunur()
+    {
+        if (odak == null || odak.OlduMu || BossGirisi.Oynuyor) return false;
+        Vector3 goz = transform.position + Vector3.up * 1.5f;
+        Vector3 f = odak.transform.position + Vector3.up * 1.4f - goz;
+        float m = f.magnitude;
+        return m > 0.5f && m < 80f && Gorunur(goz, f / m, m, odak);
+    }
+
+    // jeneratöre vuran, görünür, en yakın sıradan zombi (boss odakla ayrı)
+    Dusman SaldirganBul(Vector3 goz)
+    {
+        Dusman en = null;
+        float enUzak = MudahaleMenzili;
+        foreach (var d in Dusman.Hepsi)
+        {
+            if (d == null || d.OlduMu || d.zararGormezMi || !(d.VuruyorMu || d.SaldiriyorMu) || d == odak) continue;
+            Vector3 f = d.transform.position + Vector3.up * 1.1f - goz;
+            float m = f.magnitude;
+            if (m >= enUzak || m < 0.5f || !Gorunur(goz, f / m, m, d)) continue;
+            enUzak = m;
+            en = d;
+        }
+        return en;
+    }
+
+    void MudahaleGuncelle(float dt, Vector3 konum)
+    {
+        Vector3 goz = konum + Vector3.up * 1.5f;
+        if (Time.time >= sonTarama)
+        {
+            sonTarama = Time.time + 0.3f;
+            if (odak == null || odak.OlduMu)
+            {
+                odak = null;
+                foreach (var d in Dusman.Hepsi) if (d != null && !d.OlduMu && d.GetComponent<BossZombi>() != null) { odak = d; break; }
+            }
+            if (mudahale == null && Time.time - sonMudahaleBitis >= MudahaleArasi)
+            {
+                var hedef = SaldirganBul(goz);
+                if (hedef != null) MudahaleBaslat(hedef);
+            }
+        }
+        if (mudahale == null) return;
+
+        // kayıt bekler
+        duraklama += dt;
+        Vector3 hp = mudahale.transform.position + Vector3.up * 1.1f;
+        Vector3 fark = hp - goz;
+        float mesafe = fark.magnitude;
+        bool gorunur = mesafe > 0.5f && mesafe < MudahaleMenzili + 8f && Gorunur(goz, fark / mesafe, mesafe, mudahale);
+        mudahaleGorunmez = gorunur ? 0f : mudahaleGorunmez + dt;
+        bool bitti = mudahale.OlduMu || !(mudahale.VuruyorMu || mudahale.SaldiriyorMu) || mudahaleGorunmez > 1.2f || Time.time - mudahaleBas > MudahaleAzami;
+        if (bitti) { MudahaleBitir(); return; }
+
+        // nişan hedefte, kendi silahının temposunda ateş
+        hedefYon = fark / mesafe;
+        hedefBitis = Time.time + 0.1f;
+        if (!gorunur || Time.time < mudahaleSonAtis) return;
+        var s = gm != null && mudahaleSilah < gm.Weapons.Length && gm.Weapons[mudahaleSilah] != null ? gm.Weapons[mudahaleSilah].GetComponent<SilahTemel>() : null;
+        float aralik = s != null ? Mathf.Max(0.09f, s.dısarıdaAtesSıklıgı) : 0.12f;
+        float guc = s != null ? s.power : 20f;
+        int sacma = s is Pompalı ? 6 : 1;
+        mudahaleSonAtis = Time.time + aralik;
+        Ates(new YankiProtokolu.Atis
+        {
+            t = 0f, yon = hedefYon, hasar = guc, menzil = Mathf.Max(30f, s != null ? s.menzil : 30), verilen = guc * sacma,
+            sacma = sacma, silah = mudahaleSilah, yakin = false,
+        }, mudahale);
+    }
+
+    void MudahaleBaslat(Dusman hedef)
+    {
+        mudahale = hedef;
+        mudahaleBas = Time.time;
+        mudahaleGorunmez = 0f;
+        mudahaleSonAtis = Time.time + 0.25f;
+        // baltayla uzaktan vuramaz: keleşe geçer; başka silah elindeyse o
+        mudahaleSilah = aktifSilah < 0 || aktifSilah > 3 ? 0 : aktifSilah;
+        var k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal(k.yankiRezonans, transform.position + Vector3.up * 1.4f, 0.35f, 1.15f, 1.25f, 3f, 40f);
+        if (gm != null && gm.Hud != null)
+        {
+            gm.Hud.YankiFlas(0.5f);
+            if (mudahaleVurgusu++ < 2) gm.Hud.YankiVurgu("MÜDAHALE", "YANKIN JENERATÖRE VURAN ZOMBİYE DÖNDÜ");
+            else gm.Hud.YankiEtiket(transform.position + Vector3.up * 2.3f, "<b>MÜDAHALE</b>", Color.Lerp(renk, Color.white, 0.4f));
+        }
+    }
+
+    void MudahaleBitir()
+    {
+        mudahale = null;
+        sonMudahaleBitis = Time.time;
+        hedefBitis = 0f;
+    }
+
+    // savaş: kayıttaki atış ıskaladıysa yankı da ıskalar, isabet ettiyse o hasarın payını vurur; tercih: müdahale hedefi; boss
+    // sahadaysa ve görünüyorsa kayıttaki isabetli atış ona gider (odak)
+    void Ates(YankiProtokolu.Atis a, Dusman tercih = null)
     {
         Vector3 goz = transform.position + Vector3.up * 1.5f;
+        Vector3 yon = a.yon;
         Dusman hedef = null;
         // balta: yakındaki geniş yaydan biri
         float enIyi = Mathf.Cos((a.yakin ? 70f : 32f) * Mathf.Deg2Rad);
         Vector3 hedefNokta = Vector3.zero;
-        if (a.verilen > 0f) foreach (var d in Dusman.Hepsi)
+        if (tercih == null && !a.yakin && a.verilen > 0f && OdakGorunur())
+        {
+            Vector3 f = odak.transform.position + Vector3.up * 1.4f - goz;
+            if (f.magnitude <= a.menzil) tercih = odak;
+        }
+        if (tercih != null && !tercih.OlduMu && a.verilen > 0f)
+        {
+            Vector3 p = tercih.transform.position + Vector3.up * (tercih == odak ? 1.4f : 1.1f);
+            Vector3 f = p - goz;
+            float m = f.magnitude;
+            // kayıttaki Atis nesnesi değişmesin (TEKRAR OYNA'da aynı kayıt yeniden oynuyor): yön yerel
+            if (m > 0.5f && m <= a.menzil + 8f && Gorunur(goz, f / m, m, tercih)) { hedef = tercih; hedefNokta = p; yon = f / m; }
+        }
+        if (hedef == null && a.verilen > 0f) foreach (var d in Dusman.Hepsi)
         {
             if (d == null || d.OlduMu) continue;
             Vector3 p = d.transform.position + Vector3.up * 1.1f;
@@ -785,7 +918,7 @@ public class Yanki : MonoBehaviour
             float m = f.magnitude;
             if (m > a.menzil || m < 0.5f) continue;
             // kayıttaki yöne yakın olan, eşitse yakındaki
-            float puan = Vector3.Dot(f / m, a.yon) - m * 0.002f;
+            float puan = Vector3.Dot(f / m, yon) - m * 0.002f;
             if (puan <= enIyi || !Gorunur(goz, f / m, m, d)) continue;
             enIyi = puan;
             hedef = d;
@@ -808,8 +941,8 @@ public class Yanki : MonoBehaviour
         }
         else
         {
-            son = Physics.Raycast(goz, a.yon, out RaycastHit h, a.menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                ? h.point : goz + a.yon * a.menzil;
+            son = Physics.Raycast(goz, yon, out RaycastHit h, a.menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? h.point : goz + yon * a.menzil;
         }
 
         hedefYon = (son - goz).normalized;
@@ -844,7 +977,7 @@ public class Yanki : MonoBehaviour
             if (s != null) s.pitch = Random.Range(0.95f, 1.08f);
         }
         if (gm == null || gm.Hud == null) return;
-        string ad = bomba ? "YANKI BOMBASI" : Rezonans ? "REZONANS" : kayit.kayip ? "KAYIP YANKI" : "YANKI";
+        string ad = bomba ? "YANKI BOMBASI" : mudahale != null ? "MÜDAHALE" : Rezonans ? "REZONANS" : kayit.kayip ? "KAYIP YANKI" : "YANKI";
         string metin = "<b>" + ad + "</b>" + (adet >= 2 ? "  <size=135%><b>×" + adet + "</b></size>" : "");
         gm.Hud.YankiEtiket(nokta + (bomba ? Vector3.up * 2.4f : Vector3.zero), metin, Color.Lerp(renk, Color.white, 0.4f));
     }

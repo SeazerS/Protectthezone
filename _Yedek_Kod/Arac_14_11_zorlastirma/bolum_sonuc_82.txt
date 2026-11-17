@@ -1,0 +1,34 @@
+[k71 t2,3] menu kilitli: kilit True (true), bolum cipleri True/True, aciklama 'Kilitli. Karantina Sokağı'nı temizleyince açılır.'
+[k91 t3,0] kilitli secim: sahne hala AnaMenu (AnaMenu olmali), yukleme paneli False (false)
+[k101 t3,3] menu acik: kilit False (false), YENI rozeti True (true), aciklama 'Yağmur hiç dinmedi, ışıklar birer birer sönüyor.
+İki trafoyu koru. Altı dalga, üçüncüsünde şebeke çöker.'
+[k101 t3,3] Sehir secildi, SehirKartiGoruldu 1 (1)
+[k701 t23,3] bekleniyor: sahne AnaMenu, gm False
+[k1301 t43,3] bekleniyor: sahne AnaMenu, gm False
+[k1901 t63,3] bekleniyor: sahne AnaMenu, gm False
+[k2501 t83,3] bekleniyor: sahne AnaMenu, gm False
+[k3101 t103,3] bekleniyor: sahne AnaMenu, gm False
+[k3701 t123,3] bekleniyor: sahne AnaMenu, gm False
+[k4301 t143,3] bekleniyor: sahne AnaMenu, gm False
+[k4901 t163,3] bekleniyor: sahne AnaMenu, gm False
+[k5501 t183,3] bekleniyor: sahne AnaMenu, gm False
+[k6101 t203,3] bekleniyor: sahne AnaMenu, gm False
+[k6701 t223,3] bekleniyor: sahne AnaMenu, gm False
+[k7301 t243,3] bekleniyor: sahne AnaMenu, gm False
+[k7901 t263,3] bekleniyor: sahne AnaMenu, gm False
+[k8501 t283,3] bekleniyor: sahne AnaMenu, gm False
+[k9101 t303,3] bekleniyor: sahne AnaMenu, gm False
+[k9446 t314,8] Sehir yuklendi, dalga sayisi 6 (6), sayac '0'
+[k9446 t314,8]   1. KARŞILAMA: zombi 21 aralik 3,4 grup 1 sinir 14 can x1,1 kutu 30/56/60 karartma False boss False oran 1 | Şehir sessiz değil - üç yönden geliyorlar
+[k9446 t314,8]   2. ÇEVİK KUVVET: zombi 26 aralik 3 grup 1 sinir 17 can x1,18 kutu 28/52/54 karartma False boss False oran 1 | Zırhlı polisler: kafaya ya da kol / bacağa vur
+[k9446 t314,8]   3. KARARTMA: zombi 30 aralik 4,2 grup 2 sinir 19 can x1,26 kutu 26/48/48 karartma True boss False oran 1 | Şebeke çöktü - gölgeler karanlıkta, fenerle ara
+[k9446 t314,8]   4. KAYIP DEVRİYE: zombi 36 aralik 3,8 grup 2 sinir 22 can x1,34 kutu 24/44/42 karartma False boss False oran 1 | Bombacı askerler: pimi çekeni uzaktan vur
+[k9446 t314,8]   5. KIZIL YAĞMUR: zombi 40 aralik 3,6 grup 2 sinir 24 can x1,42 kutu 22/40/36 karartma False boss False oran 1 | Devler yağmurda geliyor - bombaları sakla
+[k9446 t314,8]   6. SON DURAK: zombi 47 aralik 3,2 grup 2 sinir 26 can x1,5 kutu 20/38/30 karartma False boss True oran 0,5 | SON DALGA: CELLAT şehre indi - sürüyle birlikte
+[k9446 t314,8] sebeke: 35/35 acik; giris sinematigi oynuyor True
+[k9701 t323,3] giris oynuyor, bekleniyor
+[k10001 t333,3] giris oynuyor, bekleniyor
+[k10054 t335,1] giris bitti; karartma verildi: True, acik 35/35
+[k10294 t343,1] 8 sn sonra: 0/35 acik (0 olmali), hud '<color=#FF5A4D>ŞEBEKE ÇÖKTÜ</color>  0 / 35  <color=#FF5A4D>KARARTMA</color>'
+[k10714 t357,1] karartma bitti, 14 sn sonra: 35/35 acik (35 olmali)
+[k10714 t357,1] BITTI hata=0

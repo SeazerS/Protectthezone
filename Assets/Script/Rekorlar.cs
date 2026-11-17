@@ -1,13 +1,18 @@
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// harita rekorları (zorluğa göre ayrı) ve toplamlar (PlayerPrefs): ana menü satırı, harita kartı rozeti, oyun sonu paneli
+// harita rekorları (zorluğa göre ayrı) ve toplamlar (PlayerPrefs): ana menü satırı, harita kartı rozeti, oyun sonu paneli, SİCİL
 public static class Rekorlar
 {
     const string ToplamOldurmeAnahtari = "Toplam_Oldurme";
     const string ToplamZaferAnahtari = "Toplam_Zafer";
+    const string ToplamSureAnahtari = "Toplam_Sure";
+    const string SeriAnahtari = "Rekor_Seri";
     const string SurumAnahtari = "RekorSurumu";
+    public const string SonHaritaAnahtari = "SonHarita";
     static readonly string[] Neler = { "Dalga", "Sure", "Zafer" };
+    public static readonly string[] Haritalar = { "KarantinaSokagi", "SampleScene" };
 
     static string Anahtar(string harita, string ne, Zorluk.Seviye z)
     {
@@ -24,7 +29,7 @@ public static class Rekorlar
         if (gecildi) return;
         gecildi = true;
         if (PlayerPrefs.GetInt(SurumAnahtari, 0) >= 2) return;
-        foreach (string harita in new[] { "KarantinaSokagi", "SampleScene" })
+        foreach (string harita in Haritalar)
         {
             foreach (string ne in Neler)
             {
@@ -41,6 +46,10 @@ public static class Rekorlar
 
     public static int ToplamOldurme => PlayerPrefs.GetInt(ToplamOldurmeAnahtari);
     public static int ToplamZafer => PlayerPrefs.GetInt(ToplamZaferAnahtari);
+    // bütün koşuların toplam süresi (sn; 16.11 gece'den beri sayılıyor)
+    public static int ToplamSure => PlayerPrefs.GetInt(ToplamSureAnahtari);
+    // bütün koşulardaki en uzun öldürme serisi
+    public static int EnUzunSeri => PlayerPrefs.GetInt(SeriAnahtari);
     // haritada görülen en ileri dalga
     public static int Dalga(string harita) => PlayerPrefs.GetInt(Anahtar(harita, "Dalga"));
     public static int Dalga(string harita, Zorluk.Seviye z) => PlayerPrefs.GetInt(Anahtar(harita, "Dalga", z));
@@ -51,17 +60,29 @@ public static class Rekorlar
     public static int Zafer(string harita, Zorluk.Seviye z) => PlayerPrefs.GetInt(Anahtar(harita, "Zafer", z));
 
     public static void Oldurme() => PlayerPrefs.SetInt(ToplamOldurmeAnahtari, ToplamOldurme + 1);
+    public static void SureEkle(int sn) { if (sn > 0) PlayerPrefs.SetInt(ToplamSureAnahtari, ToplamSure + sn); }
+    public static void SeriGoruldu(int n) { if (n > EnUzunSeri) PlayerPrefs.SetInt(SeriAnahtari, n); }
 
     // herhangi bir zorlukta en az bir zafer (bölüm kilidi: Şehir, Karantina temizlenince açılır)
-    public static bool Temizlendi(string harita) =>
-        Zafer(harita, Zorluk.Seviye.Kolay) + Zafer(harita, Zorluk.Seviye.Orta) + Zafer(harita, Zorluk.Seviye.Zor) > 0;
+    public static bool Temizlendi(string harita)
+    {
+        for (int i = 0; i < Zorluk.Sayi; i++) if (Zafer(harita, (Zorluk.Seviye)i) > 0) return true;
+        return false;
+    }
 
     public static void DalgaGoruldu(string harita, int dalga)
     {
         if (dalga > Dalga(harita)) PlayerPrefs.SetInt(Anahtar(harita, "Dalga"), dalga);
     }
 
-    // zafer sayılır; süre rekoru kırıldıysa true
+    // ---- nişanlar: ek kuralla kazanılan zafer (Zorluk.Kurallar)
+    static string NisanAnahtari(Zorluk.Kural k) => "Nisan_" + k;
+    public static bool Nisan(Zorluk.Kural k) => PlayerPrefs.GetInt(NisanAnahtari(k), 0) > 0;
+    public static int NisanSayisi { get { int n = 0; foreach (var kb in Zorluk.Kurallar) if (Nisan(kb.kural)) n++; return n; } }
+    // son zaferde ilk kez kazanılan nişanların adları (bitiş paneli)
+    public static readonly List<string> SonKazanilanNisanlar = new List<string>();
+
+    // zafer sayılır; süre rekoru kırıldıysa true. Açık ek kuralların nişanları da burada
     public static bool Kazanildi(string harita, int sn)
     {
         PlayerPrefs.SetInt(Anahtar(harita, "Zafer"), Zafer(harita) + 1);
@@ -69,12 +90,69 @@ public static class Rekorlar
         int eski = Sure(harita);
         bool rekor = sn > 0 && (eski == 0 || sn < eski);
         if (rekor) PlayerPrefs.SetInt(Anahtar(harita, "Sure"), sn);
+        SonKazanilanNisanlar.Clear();
+        foreach (var kb in Zorluk.Kurallar)
+        {
+            if (!Zorluk.KuralAcik(kb.kural) || Nisan(kb.kural)) continue;
+            PlayerPrefs.SetInt(NisanAnahtari(kb.kural), 1);
+            SonKazanilanNisanlar.Add(kb.nisan);
+        }
         PlayerPrefs.Save();
         return rekor;
     }
 
     public static string SureYazisi(int sn) => (sn / 60).ToString("00") + ":" + (sn % 60).ToString("00");
+    // 3 sa 12 dk gibi (sicil toplamı)
+    public static string UzunSure(int sn) => sn >= 3600 ? (sn / 3600) + " sa " + (sn % 3600 / 60) + " dk" : sn >= 60 ? (sn / 60) + " dk " + (sn % 60) + " sn" : sn + " sn";
 
     // 1284 -> "1.284"
     public static string Sayi(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');
+
+    static readonly Color32[] MadalyaRenkleri =
+    {
+        new Color32(0xCD, 0x7F, 0x32, 0xFF), new Color32(0xC8, 0xD0, 0xD8, 0xFF), new Color32(0xFF, 0xC8, 0x3D, 0xFF), new Color32(0xE0, 0x29, 0x4A, 0xFF),
+    };
+    // harita × zorluk madalyası: bronz / gümüş / altın / kızıl
+    public static Color Madalya(Zorluk.Seviye z) => MadalyaRenkleri[Mathf.Clamp((int)z, 0, MadalyaRenkleri.Length - 1)];
+}
+
+// RÜTBE: indirilen zombi + zaferlerden (zorluğa göre ağır) tecrübe; ana menüde rozet, bitiş panelinde "YENİ RÜTBE"
+public static class Rutbe
+{
+    public static readonly (string ad, int esik)[] Basamaklar =
+    {
+        ("ÇAYLAK", 0), ("BEKÇİ", 400), ("NÖBETÇİ", 1000), ("AVCI", 2000), ("GAZİ", 3500), ("KOMUTAN", 5500), ("CELLAT AVCISI", 8000), ("EFSANE", 12000),
+    };
+    // zafer başına tecrübe: KOLAY / ORTA / ZOR / KÂBUS
+    static readonly int[] ZaferPuani = { 100, 250, 500, 900 };
+
+    public static int Tecrube
+    {
+        get
+        {
+            int t = Rekorlar.ToplamOldurme;
+            foreach (string h in Rekorlar.Haritalar)
+                for (int i = 0; i < Zorluk.Sayi; i++) t += Rekorlar.Zafer(h, (Zorluk.Seviye)i) * ZaferPuani[Mathf.Min(i, ZaferPuani.Length - 1)];
+            return t;
+        }
+    }
+
+    public static int Basamak(int tecrube)
+    {
+        int b = 0;
+        for (int i = 0; i < Basamaklar.Length; i++) if (tecrube >= Basamaklar[i].esik) b = i;
+        return b;
+    }
+
+    public static int Simdiki => Basamak(Tecrube);
+    public static string Ad(int basamak) => Basamaklar[Mathf.Clamp(basamak, 0, Basamaklar.Length - 1)].ad;
+    // sonraki basamağın eşiği; en üstteyse -1
+    public static int SonrakiEsik(int basamak) => basamak + 1 < Basamaklar.Length ? Basamaklar[basamak + 1].esik : -1;
+    // bu basamakta ne kadar yol alındı (0-1; en üstte 1)
+    public static float Ilerleme(int tecrube)
+    {
+        int b = Basamak(tecrube), sonraki = SonrakiEsik(b);
+        if (sonraki < 0) return 1f;
+        return Mathf.Clamp01((tecrube - Basamaklar[b].esik) / (float)(sonraki - Basamaklar[b].esik));
+    }
 }

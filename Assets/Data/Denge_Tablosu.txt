@@ -9,7 +9,7 @@ SILAHLAR (dalgadan bagimsiz)
   Sniper      160      5       10        5      25         siradan zombi tek atis
   Balta      sol tik 34 / sag tik 110 (kafa x1.6 / x2), mermisiz, menzil 2.3 / 2.6 m, bir savurusta 3 / 2 zombi (ikincisi daha az hasar);
              dev + boss x0.6 (bomba ister); zorluk KOLAY x1.25 / ORTA x1 / ZOR x0.85;
-             can 100: her isabet -2 (sag tik -4, ayni savurustaki ek zombi -1, duvar -3), ~50 sol tik / 25 sag tik isabette kirilir; her mermi kutusu +%5 onarir.
+             can 100: her isabet -1,5 (sag tik -2,5, ayni savurustaki ek zombi -1, duvar -3), ~66 sol tik / 40 sag tik isabette kirilir; her mermi kutusu +%5 onarir.
              11.11 simulasyonu: balta ates silahlarindan zayif; tek basina ORTA / ZOR'da 1-2. dalgayi gecmez, ates silahlariyla birlikte sonucu pek degistirmez
              (orta dalgalarda biraz yardim, dev / boss dalgasinda yuk) -> dalga, mermi ve kutu sayilari bu yuzden degismedi.
   Bomba: baslangic 2, elde en fazla 5; 5 m icindeki normal zombileri oldurur, balkabagi deve 850, bossa 600 hasar verir.
@@ -79,27 +79,34 @@ BOSS: canin yarisinda OFKE (kukrer, kosar, yumruk x1.25 hiz / x1.3 hasar, suru c
 YANKI: kayittaki atis isabet ettiyse o hasarin payini vurur, iskaladiysa o da iskalar.
 
 ZORLUK (menude Harita Sec ekraninda; carpanlar ORTA'ya gore, Script/Zorluk.cs)
-                                           KOLAY        ORTA         ZOR
-  siradan zombi sayisi                     x0.75          x1       x1.25
-  parazit / dev sayisi                      x0.6          x1       x1.35
-  dogum araligi                             x1.3          x1        x0.8
-  ayni anda en fazla                        x0.8          x1        x1.3
-  zombi cani / hizi                   x0.8/x0.95       x1/x1 x1.15/x1.08
-  savunmaya hasar                          x0.55       x0.85       x1.25
-  mermi kutusu miktar / aralik       x1.45/x0.75       x1/x1   x0.8/x1.2
-  onarim kiti araligi                      x0.75          x1        x1.3
-  bomba kutusu araligi                     x0.75          x1        x1.3
-  baslangic mermi / bomba                x1.35/4        x1/2      x0.8/2
-  boss cani                                 6600       11000       14850
-  bombanin bossa / deve hasari          960/1105     600/850     480/850
-  boss cagrisi (%75 / %50 / %25)       1 / 1 / 2   2 / 3 / 4   4 / 5 / 6
-  boss duzenli cagri (adet / sn)         1 / 45s     2 / 35s     3 / 20s
-  yanki gucu                                 %45         %33         %25
-  balta hasar / kirilma carpani       x1.25/x0.6       x1/x1  x0.85/x1.5
-  polis yelegi (puan)                         64          80          92
-  golge zombi en az gorunurluk               0.3        0.15        0.08
-  dalga arasi mola (sn)                       30          24          16
-  onarim: +cubuk / sure / bekleme    %40/2.6s/0s %30/3.2s/0s %22/3.8s/0s
+                                           KOLAY        ORTA         ZOR       KABUS
+  siradan zombi sayisi                     x0.75          x1       x1.25        x1.4
+  parazit / dev sayisi                      x0.6          x1       x1.35        x1.5
+  dogum araligi                             x1.3          x1        x0.8       x0.75
+  ayni anda en fazla                        x0.8          x1        x1.3        x1.4
+  zombi cani / hizi                   x0.8/x0.95       x1/x1 x1.15/x1.08 x1.25/x1.12
+  savunmaya hasar                          x0.55       x0.85       x1.25        x1.4
+  mermi kutusu miktar / aralik       x1.45/x0.75       x1/x1   x0.8/x1.2  x0.75/x1.3
+  onarim kiti araligi                      x0.75          x1        x1.3        x1.4
+  bomba kutusu araligi                     x0.75          x1        x1.3        x1.4
+  baslangic mermi / bomba                x1.35/4        x1/2      x0.8/2     x0.75/2
+  boss cani                                 6600       11000       14850       16500
+  bombanin bossa / deve hasari          960/1105     600/850     480/850     480/765
+  boss cagrisi (%75 / %50 / %25)       1 / 1 / 2   2 / 3 / 4   4 / 5 / 6   4 / 6 / 7
+  boss duzenli cagri (adet / sn)         1 / 45s     2 / 35s     3 / 20s     3 / 18s
+  yanki gucu                                 %45         %33         %25         %20
+  balta hasar / kirilma carpani       x1.25/x0.6       x1/x1  x0.85/x1.5  x0.8/x1.75
+  polis yelegi (puan)                         64          80          92         100
+  golge zombi en az gorunurluk               0.3        0.15        0.08        0.05
+  dalga arasi mola (sn)                       30          24          16          12
+  onarim: +cubuk / sure / bekleme    %40/2.6s/0s %30/3.2s/0s %22/3.8s/0s   %18/4s/0s
+  jenerator destegi / sure               x1.2/6s    x1.15/5s     x1.1/4s     x1.1/4s
+  sebeke egrisi (lamba = guc^egri)             1           1           1         1.4
+  kafa avi (kafadan olduren atis)              -           -           -    +3 mermi
+  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece); ikmal / can butcesi ZOR'un ~%83'u (butce_zorluk.py), KAFA AVI kafadan olduren atisa mermi iade eder (keles 3, digerleri 1). EK KURALLAR (menude, seviyenin ustune): YALNIZ = yanki protokolu kapali [nisan: YALNIZ KURT]; KITLIK = kutular x1.4 seyrek, x0.7 dolu, baslangic mermi x0.7, 1 bomba eksik [SON KURSUN]; CEVIK SURU = hiz x1.15, dogum x0.85, ayni anda x1.15 [KOSUCU AVCISI]; CAM JENERATOR = savunma hasari x1.5, onarim x0.7 [CAM USTASI]
+  jenerator destegi / sure               x1.2/6s    x1.15/5s     x1.1/4s    x1.08/3s
+  sebeke egrisi (lamba = guc^egri)             1           1           1         1.5
+  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece). EK KURALLAR (menude, seviyenin ustune): YALNIZ = yanki protokolu kapali [nisan: YALNIZ KURT]; KITLIK = kutular x1.4 seyrek, x0.7 dolu, baslangic mermi x0.7, 1 bomba eksik [SON KURSUN]; CEVIK SURU = hiz x1.15, dogum x0.85, ayni anda x1.15 [KOSUCU AVCISI]; CAM JENERATOR = savunma hasari x1.5, onarim x0.7 [CAM USTASI]
   ONARIM: Y ile her yerden kit yok (13.11 gece 3); jeneratorun yaninda E basili = 1 onarim kiti, az az dolar, sadece o jeneratorun hasari kadar.
   SEBEKE: lambalar / projektorler jeneratore bagli; jenerator hasar aldikca onun lambalari uzaktan yakina sirayla soner (projektorler en son), onarilinca geri gelir.
 

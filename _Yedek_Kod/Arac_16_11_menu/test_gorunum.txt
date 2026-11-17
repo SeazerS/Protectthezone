@@ -1,0 +1,36 @@
+[k51 t1,7] MenuDugmesi sayisi: 9 (5 ana + 1 cip + 3 geri = 9)
+[k51 t1,7] Oyna agaci:
+Cerceve (kapali) img a=0,35 ui_chip_stroke
+Govde
+  Golge img a=0,55 MenuDugme_pah14_0_12
+  Hale img a=0,20 MenuDugme_yumusak
+  Levha img a=1,00 MenuDugme_pah14_0_0
+    UstIsik img a=0,30 MenuDugme_gradyan
+    AltGolge img a=0,22 MenuDugme_gradyan
+    UyariCizgileri img a=0,18 MenuDugme_uyari
+    Sekme img a=0,38 -
+    Parilti img a=0,00 MenuDugme_bant
+    BasiliIsik img a=0,00 -
+  Kenar img a=0,80 MenuDugme_pah14_1,5_0
+  Text (TMP)
+  Simge img a=0,85 MenuDugme_oyna
+  Ok img a=0,00 MenuDugme_sevron
+  Numara
+
+[k51 t1,7] HizliBasla agaci:
+Cerceve (kapali) img a=0,14 ui_chip_stroke
+Govde
+  Golge img a=0,55 MenuDugme_pah10_0_12
+  Hale img a=0,00 MenuDugme_yumusak
+  Levha img a=0,90 MenuDugme_pah10_0_0
+    UstIsik img a=0,10 MenuDugme_gradyan
+    AltGolge img a=0,34 MenuDugme_gradyan
+    Sekme img a=0,60 -
+    Parilti img a=0,00 MenuDugme_bant
+    BasiliIsik img a=0,00 -
+  Kenar img a=0,40 MenuDugme_pah10_1,5_0
+  Ucgen img a=1,00 
+  Yazi
+
+[k51 t1,7] arka plan katmanlari: 110 cocuk; gren True, koni True, goz True
+[k491 t16,3] BITTI hata=0

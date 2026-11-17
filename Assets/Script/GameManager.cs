@@ -31,6 +31,8 @@ public class GameManager : MonoBehaviour
     // TEKRAR OYNA kaldığın dalgadan sürdürür: süre ve öldürme bütün denemelerin toplamı (rekor buna göre)
     static float oncekiDenemeler;
     static int oncekiOldurme;
+    // koşu başındaki rütbe basamağı: bitişte yükseldiyse "YENİ RÜTBE" (16.11 gece)
+    static int rutbeBasi = -1;
 
     [Header("Kutular")]
     public Health HealthBox;
@@ -193,6 +195,10 @@ public class GameManager : MonoBehaviour
         if (GetComponent<BombaAtici>() == null) gameObject.AddComponent<BombaAtici>();
         // jeneratörün yanında E: onarım (kollu animasyon)
         if (GetComponent<JeneratorOnarim>() == null) gameObject.AddComponent<JeneratorOnarim>();
+        // jeneratörün dibinde mermiler biraz daha sert (16.11)
+        if (GetComponent<JeneratorDestegi>() == null) gameObject.AddComponent<JeneratorDestegi>();
+        // kâbus: kafadan öldüren atış mermi iade eder (kural yoksa eklenmez)
+        KafaAvi.Kur(this);
         silahDegistirme = GetComponent<SilahDegistirme>();
         if (silahDegistirme == null) silahDegistirme = gameObject.AddComponent<SilahDegistirme>();
         var oyuncu = FindObjectOfType<StarterAssets.FirstPersonController>();
@@ -205,6 +211,8 @@ public class GameManager : MonoBehaviour
         hud = GeriBildirimHUD.Olustur(EnemyCounter);
         // HUD'un yeni yüzü (sahnedeki panelleri çalışma anında biçimlendirir)
         HudGorunum.Kur(this);
+        // silah değiştirirken alt ortada yuva şeridi (17.11)
+        SilahSeridi.Kur(this);
         // lambalar / projektörler jeneratöre bağlı: savunma düştükçe sönerler
         ElektrikSebekesi.Kur(this);
 
@@ -221,6 +229,7 @@ public class GameManager : MonoBehaviour
             yankiAnlatimi = gameObject.AddComponent<YankiAnlatimi>();
         }
 
+        if (rutbeBasi < 0) rutbeBasi = Rutbe.Simdiki;
         currentStageIndex = savedStageIndex;
         if (girisVar) GirisSahnesi.Baslat(this, OyunBaslasin);
         else OyunBaslasin();
@@ -323,6 +332,8 @@ public class GameManager : MonoBehaviour
     // eldeki silah aşağı iner, alttayken yenisine geçilir, yenisi kalkar (SilahDegistirme)
     void WeaponsChanged(int num)
     {
+        // tuşa basıldı: yuva şeridi görünsün (aynı silah ya da kırık balta seçilse de)
+        SilahSeridi.Goster();
         // kırık balta seçilemez
         if (KirikBaltaMi(num)) { Weapons[num].GetComponent<Balta>().KirikUyari(); return; }
         int simdiki = SeciliSilah();
@@ -388,6 +399,16 @@ public class GameManager : MonoBehaviour
     int AzamiMermi(int index)
     {
         return azamiMermi != null && index < azamiMermi.Length && azamiMermi[index] > 0 ? azamiMermi[index] : int.MaxValue;
+    }
+
+    // dolu kutu uyarısı: "300 / 300"
+    public string AzamiMermiYazisi(string silahTuru)
+    {
+        int index = SilahIndeksi(silahTuru);
+        if (index < 0 || index >= Weapons.Length || Weapons[index] == null) return "";
+        SilahTemel silah = Weapons[index].GetComponent<SilahTemel>();
+        int azami = AzamiMermi(index);
+        return silah != null && azami < int.MaxValue ? silah.YedekMermi + " / " + azami : "";
     }
 
     // mermisi azalan silahın kutusu daha sık çıksın; miktar zorluğa göre
@@ -905,10 +926,13 @@ public class GameManager : MonoBehaviour
         if (hud != null) hud.SeriyiBitir();
         string rekorDegeri = Rekorlar.Dalga(Harita).ToString();
         BitisIstatistiginiYaz(GameOverPanel, "EN İYİ DALGA · " + Zorluk.Simdiki.ad, rekorDegeri);
+        // sicil: bu denemenin süresi toplama, rütbe yükseldiyse panelde
+        Rekorlar.SureEkle(Mathf.FloorToInt(KosuSuresi - oncekiDenemeler));
+        string rutbe = RutbeDuyurusu();
         PlayerPrefs.Save();
         // yeni tam ekran kart; kurulamazsa sahnedeki eski panel
         if (!BitisPaneli.Goster(this, false, currentStageIndex + 1, Stages.Length, oncekiOldurme + toplamOldurme, Mathf.FloorToInt(KosuSuresi), enUzunSeri,
-                                "EN İYİ DALGA", rekorDegeri + ". DALGA", dalgaRekoru))
+                                "EN İYİ DALGA", rekorDegeri + ". DALGA", dalgaRekoru, -1, rutbe))
             GameOverPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;
@@ -954,6 +978,16 @@ public class GameManager : MonoBehaviour
     public static void SeriBitti(int n)
     {
         if (n > enUzunSeri) enUzunSeri = n;
+        Rekorlar.SeriGoruldu(n);
+    }
+
+    // koşu başındaki rütbeden yukarı çıkıldıysa bitiş panelinde söylenir (bir kez)
+    static string RutbeDuyurusu()
+    {
+        int simdi = Rutbe.Simdiki;
+        if (rutbeBasi < 0 || simdi <= rutbeBasi) return null;
+        rutbeBasi = simdi;
+        return "YENİ RÜTBE: " + Rutbe.Ad(simdi);
     }
 
     // alt satır kopyalanıp altına eklenir; panelin üst kenarı yerinde kalır, alttakiler bir satır iner
@@ -995,6 +1029,7 @@ public class GameManager : MonoBehaviour
         // süre ve rekor son zombinin düştüğü anda; panel, ölümü izleten kısa zafer sahnesinden sonra (14.11 gece)
         int sure = Mathf.FloorToInt(KosuSuresi);
         bool rekor = Rekorlar.Kazanildi(Harita, sure);
+        Rekorlar.SureEkle(Mathf.FloorToInt(KosuSuresi - oncekiDenemeler));
         if (!ZaferSahnesi.Baslat(this, sonOlen, () => ZaferPaneli(sure, rekor))) ZaferPaneli(sure, rekor);
     }
 
@@ -1014,6 +1049,11 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt("Bolum2Duyuruldu", 1);
             ekDuyuru = "YENİ BÖLÜM AÇILDI: ŞEHİR MERKEZİ";
         }
+        // rütbe yükseldi / ek kural nişanı kazanıldı (sicil)
+        string rutbe = RutbeDuyurusu();
+        if (rutbe != null) ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + rutbe;
+        if (Rekorlar.SonKazanilanNisanlar.Count > 0)
+            ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + "NİŞAN: " + string.Join(", ", Rekorlar.SonKazanilanNisanlar);
         if (!BitisPaneli.Goster(this, true, Stages.Length, Stages.Length, oncekiOldurme + toplamOldurme, sure, enUzunSeri,
                                 "EN İYİ SÜRE", enIyi, rekor, Mathf.RoundToInt(Mathf.Clamp01(AttackHeal) * 100f), ekDuyuru))
             WinPanel.SetActive(true);
@@ -1056,6 +1096,8 @@ public class GameManager : MonoBehaviour
         oncekiOldurme = suruyor ? oncekiOldurme + toplamOldurme : 0;
         if (!suruyor) enUzunSeri = 0;
         if (!suruyor) dalgaRekoru = false;
+        if (!suruyor) rutbeBasi = -1;
+        if (!suruyor) KafaAvi.Sifirla();
         // baştan: balta yeniden dolu; sürüyorsa kaldığı canla
         if (!suruyor) Balta.CaniSifirla();
         // 1. dalgada kaybedip baştan: kaybedilen deneme kırmızı yankı olarak dönsün (kazanınca her şey sıfır)
@@ -1101,6 +1143,8 @@ public class GameManager : MonoBehaviour
         oncekiOldurme = 0;
         enUzunSeri = 0;
         dalgaRekoru = false;
+        rutbeBasi = -1;
+        KafaAvi.Sifirla();
         Balta.CaniSifirla();
         GirisSahnesi.Sifirla();
         YankiProtokolu.Sifirla();

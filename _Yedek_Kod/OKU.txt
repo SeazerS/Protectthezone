@@ -2463,3 +2463,313 @@ Ne degisti:
      (+meta), Stage_1..5 (karartma alani), Denge_Tablosu, SampleScene (Stages 6 guid). ELLE OYNANMADI.
    - Geri alma: SampleScene Stages'i Stage_1..5 guid'lerine dondur (madde 81 oncesi: 363716dd..., 99ca857d..., 114420bc..., 585b3bcc...,
      e62e3199...), Sehir_*.asset sil, AnaMenu.HaritaSec'teki kilit satirini ve HaritaKartlari'ndaki kilit/cip/rozet cagrilarini cikar.
+
+82) 16.11 - YAGMUR AZALTILDI + BOLUM TURU EKSIKLERI (kullanici: "Karantina ilk bolum, yagmurlu bolum kilitli, kazaninca acilsin (hazirdi);
+   yagmuru azalt; son yaptiklarini kontrol et, eksikleri hallet; hayal gucune gore eklemeler yapabilirsin"). Yedek klasoru yok.
+   - YAGMUR (SampleScene YagmurluHava + script varsayilani): damla 3200 -> 1900/sn, damla alfasi 0.30 -> 0.24, yere sicrama 240 -> 140,
+     yagmur sesi 0.45 -> 0.35. Giris sinematigi ayni sistemi kullandigindan orada da azaldi. Menu kartindaki yagmur (HaritaKartiAtmosfer)
+     dokunulmadi. Sahne Unity kapaliyken metin yamasiyla (yagmur_yama.py).
+   - KARARTMA + SIMSEK: karartma dalgasinda simsek araligi 16-40 -> 4-9 sn (YagmurluHava.SikSimsek, ElektrikSebekesi.Karartma cagirir);
+     golgeler bir an gorunur. Dalga bitince eski aralik.
+   - EKSIKLER: yukleme ekrani ipuclari (AnaMenu.Ipuclari) "Y tusu can kiti" diyordu -> E / jenerator; polis yelegi, golge, asker, balta,
+     boss cagrisi, A/B hatlari, mola, KARARTMA ipuclari eklendi (14 ipucu). Harita paneli basligi "HARITA SEC" -> "BOLUM SEC" (calisma
+     aninda). Sehir zaten acikken "YENI BOLUM ACILDI" duyurusu yapilmaz (Bolum2Duyuruldu menude 1 yapilir). Sehir zaferinde panel alt
+     yazisi "SEHIR KURTARILDI - SON BOLUM TAMAMLANDI".
+   - Kontrol edildi, sorun yok: dalga sayaci / mola / bitis paneli Stages.Length'ten (6 dalga), boss %50'de gelis, yanki 6 dalga,
+     NASIL OYNANIR metinleri (E onarim, mola, ENTER), Kontroller ipucu, balta yazilari, Sehir'de intro sirasinda sebeke dokunmuyor.
+   - Dogrulama (kopya, BolumTest.cs): menu kilidi / acilis, menuden Sehir'e gecis, 6 dalga, karartma 8 sn'de 0/35 ve 14 sn'de 35/35 geri;
+     hata 0; yagmur karesi (Arac_14_11_zorlastirma\yagmur_sehir.jpg) eskisine gore seyrek. Gercek projede batch derleme (Unity kapaliydi):
+     0 hata. Aktarilan: Script (YagmurluHava, ElektrikSebekesi, AnaMenu, BitisPaneli), SampleScene (yagmur degerleri). ELLE OYNANMADI.
+   - Geri alma: yagmur_yama.py'deki dort degeri eskiye cevir (3200 / 0.3 / 240 / 0.45), SikSimsek cagrisini kaldir, ipucu listesi eski 6.
+
+83) 16.11 aksam - YANKI MUDAHALESI + JENERATOR DESTEGI + KUTU SESLERI + SEHIR KUCULTME / ISIKLAR + BALTA ASINMASI (kullanici: "jeneratore
+   vuran zombi olursa rezonans (yanki) ona donsun, vursun, kaldigi yerden devam etsin; boss gelince bossa odaklansin; jeneratorun yaninda
+   ates edince mermiler bir tik fazla hasar + efekt (+ sure); kutu alma sesi degissin, bazen gelmiyor, max olunca alinamayan icin ses;
+   SampleScene biraz kuculsun, isiklandirma (sokak lambasi, polis sireni, farlar) jeneratore bagli; balta sag tik can kaybi azalsin").
+   Yedek klasoru yok (madde 61 kurali). Arac: _Yedek_Kod\Arac_16_11_sehir (kutu_ses.py, TurHTest.cs, aktar.ps1, kareler, test_sonuc.txt).
+   - YANKI MUDAHALESI (Yanki.cs): jeneratore vuran (VuruyorMu / SaldiriyorMu) sıradan zombi 45 m icinde ve gorunurdeyse kayit DURUR
+     (duraklama birikir, t = Time.time - bas - duraklama), yanki govdesiyle ona doner, elindeki silahla (balta / yoksa keles) silahin
+     kendi temposunda (dısarıdaAtesSıklıgı) ates eder: hasar silah gucu x Zorluk.yanki x Guc x rezonans (pompali 6 sacma). Zombi dusunce /
+     1.2 sn gorunmez kalinca / 12 sn dolunca biter, 1.5 sn sonra yenisine bakar; kayit kaldigi yerden surer (KalanSure de duraklamayi
+     dusuyor). Etiket "MUDAHALE", ilk iki seferde ortada "MUDAHALE - YANKIN JENERATORE VURAN ZOMBIYE DONDU", sonra zombinin ustunde.
+     BOSS ODAGI: sahada BossZombi varsa ve gorunuyorsa kayittaki ISABETLI atislar ona gider (iskalar yine iskalar), govde bossa doner,
+     etiket "... - BOSS". Ates() kayittaki Atis nesnesini degistirmiyor (TEKRAR OYNA'da kayit yeniden oynuyor).
+   - JENERATOR DESTEGI (Script/Elektrik/JeneratorDestegi.cs, GameManager.Start ekler): govde yuzeyine 6 m yaklasinca acilir, uzaklasinca
+     Zorluk.jeneratorDestekSuresi (KOLAY 6 / ORTA 5 / ZOR 4 sn) surer; carpan Zorluk.jeneratorDestek KOLAY 1.2 / ORTA 1.15 / ZOR 1.1,
+     SilahTemel.IsabetIsle'de mermi hasariyla carpiliyor (balta ve bomba degil). Coken (can 0) jenerator destek vermez. Gorunus: alt
+     ortada cip "JENERATOR DESTEGI +%15 HASAR" (uzaklasinca kalan sn + cizgi), mermi izi ve namlu isigi mavi-beyaz (SilahEfektleri.Iz /
+     NamluEfekti.Oynat renk parametresi), zombide isabet kivilcimi + kisik elektrik citirtisi, jeneratorun cevresinde yerde ince mavi
+     halka (icerdeyken nabiz). Acilista jenerator_destek sesi + ilk 3 oyunda ipucu.
+   - KUTU SESLERI: eski MermiAlmaSesi kaynagi (silah prefabinda, oncelik 128) 32 kanal dolunca yutuluyordu -> SesCalar.Onemli: oncelik 0,
+     2B, PlayOneShot; havuz kaynaklari 96; ProjectSettings/AudioManager m_RealVoiceCount 32 -> 48. Yeni klipler (kutu_ses.py, numpy):
+     kutu_mermi_al (metal kapak + yukselen cin), kutu_kit_al (fermuar + iki nota), kutu_bomba_al (agir kapak + pes cin), kutu_dolu (tok
+     cift vurus + inen ton), jenerator_destek; SesKutuphanesi alanlari + Resources/SesKutuphanesi.asset (meta guid 6a1f3c2e...01-05).
+     DOLU KUTU: alinamayinca kutu_dolu + alt seritte "ALINAMADI - KELES MERMISI DOLU - 300 / 300" / "ONARIM KITI DOLU 3 / 3 - jeneratorde E
+     ile harca" / "BOMBA DOLU 5 / 5 - T ile at" (GameManager.AzamiMermiYazisi); supurme her kare degdigi icin ayni kutu 3 sn'de bir, genel
+     0.4 sn, E'ye basinca hemen.
+   - SEHIR KUCULTME (Editor/Harita/SehirKucultme.cs, SehriDuzenle akisina eklendi): kuzeyde z 24 (x -28..63, Blok_Bati ile Blok_Dogu
+     arasi) ve doguda x 66 (z -80..23) tel cit (Cit, 12 m parcalar, Ignore Raycast: mermi gecer); ZOMBI KAPILARI kuzey x -12 / 50, dogu
+     z 6 / -27 / -48 (4.4 m, iki yanda beton bariyer + devrik lastik): kapida gorunmez duvar (GorunmezDuvar + Gecirgen, NavMesh'e girmez)
+     -> oyuncu gecemez, zombi gecer. x 36'da devrik otobus (Bus_2) kapiyi kapatiyordu -> 50; z -70 cukuru NavMesh'e bagli degildi -> -48.
+     Dogma noktalari (SehirDogmaNoktalari) kapilarin 6.5-8 m disinda; yol uzunluklari 96/117/77/106/82/76 m (eskiden 129-144).
+     Kuzey (z 72) ve dogu (x 84) sokak lambalari artik konmuyor. Oyun alani ~119 x 104 m (eskiden 140 x 155).
+   - ISIKLAR: 13 ek sokak lambasi (otopark kenarlari / orta yollar, 16 / 22 m); POLIS ARABASI (-11.5, -45.2) barikatin batisina tasindi,
+     tepe lambasi: siyah cubuk + kirmizi / mavi cam (Polis_Kirmizi / Polis_Mavi emisyon malzemeleri) + iki nokta isik, AracIsigi (Siren)
+     0.32 sn'de bir kirmizi / mavi cift cakis; usse en yakin 3 arabada FARLAR (Arac_Farlari_1..3: Car_2, Car_1, Car_3; iki spot, 22 / 20 m,
+     ileri = modelin +z'si). Hepsi SokakLambasi -> ElektrikSebekesi'nde (46 tuketici; eskiden 35): yeni alanlar sebekeOnceligi (farlar +12
+     erken soner, siren -8 gec), projektorDegil, kablosuz (araca kablo cekilmez). AracIsigi LateUpdate'te SokakLambasi'nin yazdigi
+     yogunlugu desenle carpiyor. URP: 7 renderer asset Forward -> FORWARD+ (m_RenderingMode 2): nesne basina 4-6 isik siniri kalkti
+     (buyuk zemin Plane'i sadece birkac lambadan isik aliyordu); ozel lit shader yok, sorunsuz.
+   - BALTA: sag tik asinmasi 4 -> 2.5, sol tik 2 -> 1.5 (Balta.cs varsayilani, Balta.prefab, DengeKurulum sabitleri, Denge_Tablosu
+     satiri), agir darbede kirilma payi x1.5 -> x1.25. ~66 sol / 40 sag tik isabette kirilir (eskiden 50 / 25).
+   - Dogrulama (kopya E:\ptz_kopya, ses kapali, TurHTest.cs -thOut; test_sonuc.txt + kareler Arac_16_11_sehir'de): Karantina: jeneratore
+     2.2 m'de destek acik, keles isabeti 23 (20 x 1.15), 22 m uzaklasinca 4.7 sn sayac, 6 sn sonra kapali ve isabet 20; dolu mermi kutusu
+     alinmadi + oncelikli kanal + "KELES MERMISI DOLU 300 / 300", yedek 10 iken alindi; dolu kit alinmadi + "ONARIM KITI DOLU"; yanki
+     mudahalesi: zombi jeneratore vurduktan 0.07 sn sonra basladi, kayit indeksi durdu, 180 canli zombi ~6-7 sn'de dustu, duraklama
+     sabit kaldi, kalan sure dogru; boss odagi: 50 derece sapmis isabetli atis bossa gitti (9.9 hasar). Sehir: 46/46 sebeke, 4 AracIsigi,
+     18 cit parcasi, 5 kapi siniri, 6 dogma noktasinin 12 yolu da PathComplete; jenerator A %42 hasarda sebeke 8/46 ve farlar sondu,
+     onarinca 46/46; oyuncu kuzey kapisinda z 23.4'te durdu, zombi kapidan gecip 25 sn'de z 30 -> -6. hata 0 (tek "hata" test beklentisi:
+     kutu koku alindiktan sonra da aktif kaliyor, eski davranis). Gercek projede batch derleme + ice aktarma (Unity kapaliydi): 0 hata,
+     yeni wav / malzeme / betikler Library'ye alindi.
+     Kopya -> gercek: SampleScene.unity, Scenes/SampleScene/ (NavMesh, occlusion, atmosfer, tente mesh), Material/Sehir/ (polis
+     malzemeleri), Prefab/Harita/Karantina/Uretilen/ (siper mesh'leri) (aktar.ps1); GUID degisen eski dosya yok. PlayerPrefs testten once
+     alinan tabana geri yuklendi (prefs_once_16_11.reg; testin ekledigi Ipucu_JeneratorDestek silindi). ELLE OYNANMADI, sesler dinlenmedi.
+   - Tuzaklar: test ekran goruntusunde Git() ile isinlanan oyuncunun kapsulu bir kare gorunuyor (kamera bir kare geride) - oyunda yok;
+     Bak() sonrasi ates icin 2 kare bekle (Cinemachine); aktar.ps1 UTF-8 BOM'suz kaydedilince "YeniOyun" yolu bozuldu (BOM'lu kaydedildi,
+     -Gercek ile cagir).
+   - Geri alma: Yanki.cs'te MudahaleGuncelle cagrisi + Ates(a, tercih) odak blogu; GameManager.Start'taki AddComponent<JeneratorDestegi>
+     (+ SilahTemel.IsabetIsle carpani); KutuTemasi'nde KutuSesi/DoluUyari -> MermiAlmaSesi.Play(); AudioManager 48 -> 32; renderer
+     m_RenderingMode 2 -> 0; SehriDuzenle'den SehirPolisAraci / SehirKucult / SehirEkLambalari / SehirAracFarlari cagrilarini cikar +
+     SehirDogmaNoktalari eski 6 nokta (madde 69) + SehriDuzenle; balta 2 / 4 / x1.5.
+
+84) 16.11 gece - ZORLUK DUZENI + ANA MENU (kullanici: "zorluk duzeyini ayarla ve ana menu gibi seyleri duzenle; degisiklik / ekleme
+   yapabilirsin, hayal gucunu zorla"). Yedek klasoru yok (madde 61 kurali). Arac: _Yedek_Kod\Arac_16_11_menu (esitle.ps1, calistir.ps1,
+   MenuTest.cs, tablo_kabus.py, geri3.py, prefs_*.reg, test_sonuc.txt, kareler). Sahne dosyasi degismedi: her sey AnaMenu.Start'ta kuruluyor.
+   - ZORLUK (Script/Zorluk.cs): 4. seviye KABUS (adet x1.45 / dev x1.6 / dogum x0.7 / ayni anda x1.5 / can x1.3 / hiz x1.14 / hasar x1.5,
+     kutular x0.7 miktar, x1.35-1.5 aralik, baslangic mermi x0.7 + 1 bomba eksik, boss cani x1.6 (17600), cagri 5/6/8 + 15 sn'de 4, yanki
+     %18, balta x0.75 / kirilma x2, golge 0.04, destek x1.08 / 3 sn, MOLA 8 sn, onarim %15 / 4.2 sn, sebekeEgrisi 1.5 = lamba sayisi
+     guc^1.5: yari hasarda 28 lambanin 10'u). ZOR herhangi bir haritada temizlenince acilir (KabusAcik); kilitliyken Secili ZOR doner.
+     Her seviyenin rengi (KOLAY yesil 7FD99A, ORTA kehribar, ZOR turuncu FF6A3D, KABUS kizil E0294A), ozelKural metni.
+     EK KURALLAR (Zorluk.Kural bayraklari, PlayerPrefs ZorlukKurallar; Simdiki = seviye + kurallar birlesik, onbellekli; Etiket =
+     "KABUS +YALNIZ +KITLIK"): YALNIZ = Yanki Protokolu kapali (YankiProtokolu.DalgaBasladi 0 doner, kayit acilmaz, YankiAnlatimi susar);
+     KITLIK = kutu araliklari x1.4, miktar x0.7, baslangic mermi x0.7, 1 bomba eksik; CEVIK SURU = hiz x1.15, dogum x0.85, ayni anda x1.15;
+     CAM JENERATOR = savunma hasari x1.5, onarim x0.7. Rekorlar yine sayilir; zaferde her acik kural bir NISAN verir (Nisan_<Kural>:
+     YALNIZ KURT, SON KURSUN, KOSUCU AVCISI, CAM USTASI). Olc(): menu olcum cubuklari (ORTA'ya gore 0-5 dilim, log2 x3).
+     Onerilen: hic zafer yoksa KOLAY, yoksa temizlenen en yuksek seviyenin bir ustu. ORTA/KOLAY/ZOR sayilari DEGISMEDI.
+   - SICIL / RUTBE (Script/Rekorlar.cs): Toplam_Sure (her denemenin suresi, 16.11 geceden beri), Rekor_Seri (en uzun seri), nisanlar,
+     Madalya rengi (bronz / gumus / altin / kizil). Rutbe: tecrube = indirilen zombi + zafer KOLAY 100 / ORTA 250 / ZOR 500 / KABUS 900;
+     basamaklar CAYLAK 0, BEKCI 400, NOBETCI 1000, AVCI 2000, GAZI 3500, KOMUTAN 5500, CELLAT AVCISI 8000, EFSANE 12000.
+     GameManager: kosu basinda rutbeBasi, bitiste yukseldiyse panelde "YENI RUTBE: X" (kaybedince de), zaferde "NISAN: ..." (ekDuyuru,
+     yeni bolum duyurusuyla birlesir); BitisPaneli alt satiri Zorluk.Etiket + otomatik kucultme; giris damgasi "BOLUM 1 - ... - KABUS +YALNIZ".
+     Kullanicinin gercek sicili (taban reg): Karantina KOLAY 1 / ORTA 2 / ZOR 1 zafer (ZOR 652 sn), 1887 zombi -> KABUS ACIK, rutbe AVCI
+     (2987 / 3500), onerilen KABUS.
+   - ANA MENU (Script/AnaMenu.cs, calisma aninda): SICIL dugmesi (NASIL OYNANIR'in altina, CIKIS bir sira asagi), sol altta RUTBE blogu
+     (elmas icinde basamak no, ad, tecrube cubugu, "1.970 / 2.000 - SONRAKI: AVCI"), OYNA'nin saginda SON OYUN cipi (son harita + zorluk +
+     kurallar; tiklayinca ayni ayarlarla baslar; PlayerPrefs SonHarita / SonZorluk / SonKurallar), istatistik satirina NISAN sayisi.
+     BOLUM SEC: Govde +150 px, 4 zorluk dugmesi (kilitli KABUS'ta minik asma kilit + soluk yazi, tiklaninca sarsilir + hata sesi + 3 sn
+     "KABUS KILITLI - herhangi bir bolumde ZOR'u temizle"), secilenin ustunde ONERILEN cipi, panel aksan cizgisi seviyenin renginde,
+     6 olcum cubugu (SURU / ZOMBI GUCU / BOSS seviyenin renginde, KAYNAK / YANKI / MOLA-ONARIM mavi; YALNIZ'da "YANKI KAPALI"),
+     2-3 satir aciklama (+ ozel kural + "N ek kural acik"), EK KURALLAR satiri (4 cip, acikken renkli cerceve + elmas; uzerine gelince
+     aciklama satirinda ne yaptigi: MenuIpucu), GERI sagda (450, -336), KABUS'ta panelin ustune kizil nefes; harita kartlarinda rekor
+     rozetinin ustunde 4 madalya yuvasi (temizlenen zorluklar dolu, secili buyuk), TEMIZLENDI yazisi seviyenin renginde.
+     SICIL paneli (HaritaPanel'in Start'ta en basta alinan klonu, Govde 700): harita x zorluk tablosu (madalya + en iyi sure / en ileri
+     dalga / kilitli), NISANLAR (4 cip, kazanilmamis soluk), TOPLAM (zombi, zafer, toplam sure, en uzun seri), RUTBE (elmas, ad, cubuk,
+     basamak listesi, hesap). Yukleme ipuclarina 4 yeni (destek, mudahale, ek kural / kabus, rutbe). YankiMenuSayfasi'na KABUS %18.
+   - DengeKurulum tablosuna KABUS sutunu + jenerator destegi / sebeke egrisi / ek kural satirlari (Denge_Tablosu.txt metin yamasiyla,
+     tablo_kabus.py; Uygula calistirilmadi).
+   - Dogrulama (kopya E:\ptz_kopya, ses kapali, MenuTest.cs; test_sonuc.txt + kareler Arac_16_11_menu'de): ana menu (rutbe NOBETCI 1970/2000,
+     SON OYUN cipi, SICIL), bolum sec: 4 dugme, KABUS kilitli + uyari, ORTA dilimleri 3 3 3 3 3 3, KOLAY 2 2 1 5 4 4, ZOR 4 4 5 2 2 1, KABUS
+     5 4 5 1 1 1, YALNIZ+KITLIK ile 5 4 5 1 0 1; birlesik degerler kutuMermi 0.49 / aralik 1.89 / kit 2.1 / bomba -2 / yanki 0; ZOR zaferi
+     verilince kilit acildi, onerilen KABUS; sicil hucreleri dogru; Karantina KABUS+YALNIZ+KITLIK: dogum araligi 2.52 (3.6 x 0.7), mermi
+     kutusu 56.7, kit 118, bomba kutusu 126, baslangic bomba 0, damga "BOLUM 1 - KUZEY KONTROL NOKTASI - KABUS +YALNIZ +KITLIK", kayit yok /
+     yanki 0, jeneratorler %50'de sebeke 10/28; WinGame -> Zafer_Kabus 1, Nisan_Yalniz / Nisan_Kitlik 1, Toplam_Sure 10, tecrube 3570,
+     panel alt satiri "... KABUS +YALNIZ +KITLIK - 5 DALGA TEMIZLENDI - YENI RUTBE: GAZI - NISAN: YALNIZ KURT, SON KURSUN". hata 0.
+     Gercek projede batch derleme (Unity kapaliydi): 0 hata. PlayerPrefs taban prefs_once_16_11_menu.reg'e birebir geri yuklendi (28 anahtar,
+     kontrol farki 0). ELLE OYNANMADI.
+   - Tuzaklar: menuden haritaya girince giris sinematigi oynar, LoadStage sinematik bitince (test GirisSahnesi.Aktif.Sonlandir ile atladi);
+     kilit uyarisi ipucu / secimle hemen silinmeli (ilk surumde 3 sn kaliyordu); Zorluk.Secili getter KabusAcik icin Rekorlar okur (hot
+     path'te 3 PlayerPrefs okumasi, sorun gorulmedi); 5. seviye eklenirse dugme araligi (-285 + i*190) sigmaz.
+   - Geri alma: Zorluk.Tablo'dan KABUS satiri + Kural/Birlestir blogu (Simdiki -> Tablo[Secili]); AnaMenu.Start'tan SicilPaneliKur /
+     AnaPanelEkleri cagrilari ve ZorlukSecici'nin eski 3 dugmeli hali (madde 44); GameManager'daki Rekorlar.SureEkle / RutbeDuyurusu /
+     rutbeBasi; YankiProtokolu / YankiAnlatimi yankiKapali kontrolleri; ElektrikSebekesi.Hedef'teki Pow; BitisPaneli Zorluk.Etiket -> ad.
+
+84b) 16.11 gece 2 - KABUS DENGESI + KAFA AVI + RUTBE ROZETLERI + AYARLAR (kullanici: "guc dengesini cok iyi ayarla; kabus kazanilabilir
+   olmali ama olasilik dusuk, oraya ozgu sey yapabilirsin; ayarlar panelinde disari tasan yazilar; rutbe gorunumlerini guzellestir").
+   - BUTCE (Arac_16_11_menu\butce_zorluk.py: ikmal / zombi cani orani, zorluk carpanlariyla; sadece siralama icin): KOLAY 5.9, ORTA 2.4,
+     ZOR 1.31, ilk KABUS taslagi 0.86 (ZOR'un %66'si: kazanilamazdi) -> yeni KABUS 1.08 (ZOR'un %83'u), savunma baskisi ORTA x3.1 (ZOR 2.3).
+     KABUS son: adet x1.4, dev x1.5, dogum x0.75, ayni anda x1.4, can x1.25, hiz x1.12, hasar x1.4, kutu x0.75 miktar / x1.3 aralik, kit ve
+     bomba araligi x1.4, baslangic mermi x0.75 (bomba eksik DEGIL), boss cani x1.5 (16500) cagri 4/6/7 + 18 sn'de 3, yanki %20, balta x0.8 /
+     kirilma x1.75, golge 0.05, destek x1.1 / 3.5 sn, MOLA 12 sn, onarim %18 / 4 sn, sebeke egrisi 1.4. Diger seviyeler DEGISMEDI.
+   - KAFA AVI (Script/KafaAvi.cs, GameManager.Start kurar; Zorluk.kafaAvi > 0 olan tek seviye KABUS): kafadan OLDUREN atis mermi iade
+     eder - keles 3, pompali / magnum / sniper 1 (sarjor / 30 orani); balta ve bomba sayilmaz. Zombinin basinda "+3 KAFA AVI" (DunyaYazisi),
+     ilk 3 oyunda ipucu, kisik mermi sesi; bitis panelinde "KAFA AVI N MERMI IADE" (KafaAvi.KosuIade, yanki satiriyla ayni satir).
+     Iade dogrudan SilahTemel.MermiEkle(n, azamiMermi[i]) (GameManager.MermiEkle kutu adi "Keles" bekliyor, silah adi "Taramali" uymuyor).
+   - RUTBE ROZETI (Script/Arayuz/RutbeRozeti.cs, procedural): kalkan levha + kenar, sevronlar (BEKCI 1, NOBETCI 2, AVCI+ 3), yildizlar
+     (GAZI 1, KOMUTAN 2, CELLAT AVCISI 3), CAYLAK tek cizgi, EFSANE beyaz levha + altin yildiz + nefes alan hale; kademe metali bronz /
+     gumus / altin / kizil / beyaz. Ana menu sol alt (56 px), SICIL'de buyuk rozet (66) + 8 basamakli merdiven (iki sira, gecilmeyenler
+     soluk), bitis panelinde rutbe yukselince ZAFER etiketinin ustunde (72).
+   - AYARLAR: AyarTest (menu + Karantina + Sehir ayar panelleri + ESC paneli, 1600x900 / 1280x1024 / 2560x1080) hicbir yazida kutudan /
+     panelden tasma bulmadi; alttaki uc dugme panel kenarina dayaniyordu (236 px, 12 px pay) -> SettingsManager.PaneliSigdir: 217 px,
+     40 px kenar payi, ortali; butun satir yazilari otomatik kuculur (satir atlamaz). Kullanicinin gordugu tasma yeniden uretilemedi:
+     hangi yazi / cozunurluk sorulacak.
+   - KOPYA PLAYERPREFS AYRILDI: esitle.ps1 kopyanin productName'ini "Protect The Zone Kopya" yapiyor -> kopya testleri artik
+     HKCU\...\DefaultCompany\Protect The Zone Kopya anahtarina yazar, kullanicinin rekorlarina dokunmaz (geri alma gerekmez). Bu tur
+     basinda kullanici Unity'de oynuyordu (prefs degismisti: +17 zombi, KOLAY secili, Rekor_Seri 3); eski tabana GERI ALINMADI.
+   - Dogrulama (tur2: MenuTest / KafaAviTest / AyarTest, hata 0): kafadan olduren keles atisi yedek 82 -> 85, govdeden oldurme 0;
+     iade tablosu Taramali 3 / Pompali 1 / Magnum 1 / Sniper 1; KABUS dogum araligi 2.70, mola 12, sebeke %50 hasarda 11/28; menu /
+     sicil / zafer paneli kareleri Arac_16_11_menu'de (000, 009, 012, 020, 030, 031). Gercek proje Unity'de ACIKTI (kullanici menuyu
+     deniyordu): batch derleme yapilmadi, editor kendisi derler; kopyada 0 hata. ELLE OYNANMADI.
+   - Geri alma: Zorluk.Tablo KABUS satiri (madde 84'teki ilk sayilar), kafaAvi = 0 (KafaAvi.Kur hic eklemez), GameManager.Start'taki
+     KafaAvi.Kur; AnaMenu RutbeKur / SicilPaneliKur'da RutbeRozeti yerine eski elmas; BitisPaneli'ndeki RutbeRozeti.Kur ve KAFA AVI
+     satiri; SettingsManager.PaneliSigdir cagrisi.
+
+85) 17.11 - ANA MENU DUGMELERI + ARKA PLAN (kullanici: "ana menu butonlari ve arka planini da guzellestir"). Sahne DEGISMEDI, hepsi kodla.
+   - Script/Arayuz/MenuDugmesi.cs (yeni): MenuDugmesi.Kur(Button, Tur, Simge, sira, font). Tur: Ana (koyu levha), Birincil (OYNA amber),
+     Cip (SON OYUN), Kucuk (Geri). Eski ui_pill zemin gorunmez tiklama alani olur, "Cerceve" cocugu kapanir, Button transition None,
+     MenuDugmeSesi.cerceve = null (ses kalir). Govde (kayan kisim) altinda: Golge (bulanik pah, 12 px), Hale (OYNA nefes alir), Levha
+     (Mask; icinde UstIsik / AltGolge gradyan, OYNA'da sag ucta solan 45 derece uyari cizgileri, sol Sekme, Parilti isik bandi, BasiliIsik),
+     Kenar (1.5 px cerceve), Simge (oyna ucgeni / disli / halka + "?" / kalkan+satir / guc / geri sevronu, hepsi prosedurel), Ok (sagda,
+     sadece uzerindeyken), Numara ("01".."05", levhanin solunda disarida). Pahli levha: 64 px kutu, sol ust + sag alt kose kesik (ana 14,
+     kucuk 10 px), imzali uzaklikla AA, 9 dilim (Sprite.Create border). Uzerine gelince: govde +12 px (kucuk 6), sekme 7 -> 17 px ve amber,
+     kenar amber, yazi aralik +3, simge amber, ok belirir, hale; girince isik bandi gecer; OYNA 5-8 sn'de bir kendi parlar; basinca
+     %2.5 kuculur + kisa flas. Panel her acilista dugmeler soldan suzulur (CanvasGroup, sira x 0.05 sn). AnaMenu.Start sonunda
+     DugmeleriGiydir(): Oyna / Ayarlar / NasilOynanir / Sicil / Cikis + HizliBasla cipi + harita / nasil / sicil panellerinin Geri'si.
+   - MenuArkaPlan.cs eklemeler (Canlandirma alt-canvas'inda, png'ye gore 0-1 noktalar): GokTonu (ustte soguk mavi, sabit), SimsekGok +
+     SimsekTum (14-34 sn'de bir uc cakma, DumanUzak beyazlar, ekran %9 aydinlanir), AtesDumani (atesin ustunde yukselen sutun, uv y kayar,
+     sallanir), SokakKoni / SokakHale / SokakCam (sokak lambasi 0.795, 0.618; perlin titreme + arada vizildayip kisilma), SolHale / SolIsik
+     (sol duvar lambasi 0.205, 0.84), Goz0-3 (polis 0.575/0.563, kadin 0.7475/0.558, cit 0.8575/0.543, dev 0.505/0.541; kizil, nefes alir,
+     arada kirpar; ilk surum 0.013 yaricapla kirmizi top gibiydi -> 0.009), Toz (konide 18 tanecik), Gren (128 px nokta doku, her kare
+     uvRect rastgele, alfa 0.04; sadece arka planda, paneller net). Ilk olculu karede kivilcim / kul / toz yeniden tohumlanir (kurulumda
+     kok boyu sifirdi, parcaciklar bir sure (0,0)'dan basliyordu).
+   - Dogrulama (kopya E:\ptz_kopya, ses kapali; Arac_16_11_menu\calistir_gorunum.ps1 -> MenuGorunumTest.cs, 1920x1080, hata 0): 9
+     MenuDugmesi (5 ana + cip + 3 geri), Oyna agaci beklendigi gibi, arka plan 110 cocuk; kareler: ana menu, AYARLAR uzerinde / basili,
+     OYNA uzerinde, cip uzerinde, simsek (zorlandi), 13 sn sonra, bolum sec + Geri uzerinde, sicil. Kirpmalar k_*.jpg. Arsiv:
+     Arac_16_11_menu\gorunum_*.jpg. Gercek projede Unity kapaliydi ama batch derleme YAPILMADI (kopyada 0 hata; editor acinca derler).
+     ELLE OYNANMADI, fare ile hover hissi ve suzulme animasyonu gozle gorulmedi (kare kare dogru).
+   - Tuzaklar: Mask'li Levha'nin cocuklari levhanin disina tasamaz (sekme pah'a uyar) ama Kenar / Numara / Hale maske DISINDA olmali;
+     govdeye tasinan eski cocuklar (yazi, cip ucgeni) levhadan sonra ciziliyor olmali (SetAsLastSibling); AddComponent'ta OnEnable
+     Giydir'den once gelir (govde null kontrolu); Isik() yaricapi yuksekligi 1080/1920 ile duzeltir (kok 2040x1200, hafif capraz);
+     test kamerasi batch'te siyah oldugu icin canvas'lar ScreenSpaceCamera'ya alinir.
+   - Geri alma: AnaMenu.Start'taki DugmeleriGiydir() cagrisini sil (eski ui_pill + Cerceve aynen durur, MenuDugmesi dosyasi kalabilir);
+     MenuArkaPlan'da "17.11" ile isaretli alanlar (alanlar, Hazirla eklemeleri, Update blogu, KoniSprite / GrenDokusu / TozDogur).
+
+86) 17.11 - SILAH SERIDI (kullanici: "silah degistirirken altta hangi katmanda hangi silah oldugunu gosteren kisim yap").
+   - Script/Arayuz/SilahSeridi.cs (yeni; GameManager.Start'ta HudGorunum'dan sonra SilahSeridi.Kur(this)): ekranin alt ortasinda 5 yuva
+     (168x58, pahli levha MenuDugmesi.Pahli ile): tus rozeti (1-5), silah silueti (prosedurel: keles / pompali / magnum / sniper / balta,
+     96x40 SDF: dondurulmus kutu + daire + dısbukey cokgen birlesimi), ad, sarjor / yedek ("30 / 120"; bos ise kirmizi BOS); baltada mermi
+     yerine can yuzdesi + cubuk, kirikta ad cizili + kirmizi KIRIK + siluet kizil. Hedef yuva (SilahDegistirme.Hedef, degisim surerken
+     bile) amber cerceve + alt serit + %8 buyur + 8 px kalkar, tus rozeti amber dolar. GameManager.WeaponsChanged -> SilahSeridi.Goster()
+     (ayni silah / kirik balta secilse de belirir), hedef degisince kendisi de acilir; 2.6 sn sonra 0.35 sn'de soner (olceksiz zaman,
+     12 px asagi kayarak); duraklatma / giris / boss girisi / zafer / oyun sonu panellerinde gizli (CanvasGroup alfa). Sahne degismedi.
+   - Dogrulama (kopya, ses kapali; Arac_16_11_menu\calistir_serit.ps1 -> SilahSeridiTest.cs Karantina 1920x1080, hata 0): baslangicta
+     gorunmez; 2'ye basinca hedef pompali + belirir; degisim bitince tam gorunur; 5 (balta) hedef; balta cani 0 -> KIRIK, onceki silaha
+     (pompali) donus; 5.3 sn olceksiz sonra sondu; 3 (magnum) ile yeniden; PauseGame'de gizlendi. Kareler serit_*.jpg. Batch'te
+     Time.unscaledDeltaTime gercek zaman (kare sayisindan hizli) -> test kare saymaz, kosul bekler. ELLE OYNANMADI, tekerlek denenmedi
+     (ayni WeaponsChanged yolu).
+   - Geri alma: GameManager.Start'taki SilahSeridi.Kur ve WeaponsChanged'daki SilahSeridi.Goster satirlari.
+
+87) 17.11 - OYUN ICI TARAMA + DUZELTMELER (kullanici: "oyun ici sorunlar veya eksiklikler varsa onlari coz").
+   - TARAMA ARACLARI (Arac_17_11_oyun_ici; kopyada, ses kapali, kopya PlayerPrefs'i ayri): OyunIciTest.cs (calistir_oyunici.ps1, -oiOut):
+     Karantina + Sehir'de 4 yone bakis (16:9) + on / arka (5:4), HUD parcalari / isaret rozetleri / isaret yazilari / silah seridi
+     dikdortgenlerinin BINMESI olcumu (GetWorldCorners, TMP textBounds), serit 5:4 + 16:9, duraklatma, ayarlar, mola, oyun sonu, TEKRAR
+     OYNA, zafer, Sehir. AkisTest.cs (calistir_akis.ps1, -akOut): 9.11 tam akis testinin guncel kodla calisan hali (SaglikKitiKullan ->
+     OnarimKitiKullan + SavunmaNoktasi.Onar, prefs: ORTA + Sehir acik, menude SICIL gezisi); menu -> Karantina (giris, 5 dalga + boss, kaybet,
+     TEKRAR OYNA, zafer) -> Sehir (giris, 2 dalga) -> duraklat + ANA MENU -> Sehir tekrar. SONUC: "BITTI: tamam", hata / istisna 0.
+     Test BULGULARI ve karar: (a) timeScale 0.77 / 5 sn (zafer sahnesi yavas cekimi, bilincli); (b) Sehir'de giristen sonra yagmur
+     parcaciklari caliyor (12.11'den beri kalici atmosfer, bilincli); (c) Sehir yuklenirken covered_car / covered_car_1 convex mesh
+     uyarisi x2 (256 poligon sinirinda kismi hull; statik prop, sadece konsol gurultusu, DOKUNULMADI).
+   - DUZELTMELER (olcumle bulundu, ayni olcumle dogrulandi: binme 0, hata 0):
+     1) SavunmaIsaretleri: kenara sikisan A / B isaretinin YAZISI (isaretin 55 birim altina sarkiyor) sol alttaki IKMAL satirina biniyordu
+        (arkaya / one bakista). Kenar siniri artik asimetrik: AltBosluk 395, UstBosluk 210 (sol / sag Kenar 72 ayni); isaret kose
+        panellerinin (kaynaklar, ikmal satiri, mermi, savunma, dalga) ustune binmez.
+     2) SilahSeridi: dar ekranda (5:4, 1610 birim tuval) mermi paneline degiyordu (14 birim) -> yan paneller icin 460'ar birim pay ayrilir,
+        yer yoksa serit kuculur (0.6 - 1; 5:4'te 0.78, 16:9'da 1).
+     3) BitisPaneli: AYARLAR dugmesi sag ustte dalga panelinin KALAN DUSMAN yazisinin ustune biniyordu (oyun sonu + zafer) ->
+        uc dugmenin altina (0, -190), 170x44.
+     4) HudGorunum: ikmal satiri (IKMAL MERMI .. KIT .. BOMBA ..) Sehir'deki parlak beton duvarin onunde okunmuyordu -> yazinin arkasinda
+        yari saydam koyu zemin (IkmalZemin, genislik yazi boyuna gore). TMP <mark> DENENDI, yaziyi USTTEN ortup soluklastiriyor: kullanma.
+   - Tuzaklar: batch'te Screen 640x480; kamera hedef dokusu kalici DEGILSE (sadece Render icin gecici) tuval dikdortgeni ve isaretler
+     (LateUpdate) 640x480 yerlesimiyle hesaplanir, kare baska boyutta cizilir -> yanlis / celiskili olcum; cozum: cam.targetTexture'i
+     kalici ata, 10 kare bekle, sonra cek (OyunIciTest.Boyut). Sahne yeniden yuklenince Bagla() hedef dokuyu yeni kameraya yeniden atar.
+     SilahSeridi / DalgaMolasi gercek zamanla (unscaled) sonuyor: batch kareleri gercek zamandan hizli, test kosul bekler.
+   - Kopyada derleme 0 hata. Gercek projede batch derleme YAPILMADI (kopya Assets'i ayni, editor acinca derler). ELLE OYNANMADI.
+   - Geri alma: SavunmaIsaretleri AltBosluk / UstBosluk + ustSinir / altSinir (eski: yari.y simetrik); SilahSeridi.Uygula'daki olcek blogu;
+     BitisPaneli'ndeki AYARLAR konumu (eski: anchor (1,1), (-40,-32)); HudGorunum IkmalZemin satirlari.
+
+88) 17.11 - OYUN BASI VIDEOLARI (giris sinematigi) SECILEN MODA GORE + DAHA GUZEL (kullanici: "yaptigin seylere gore modu sectikten sonra oyun
+   basladiginda videolari da guncelle, daha guzel hale getir"). Sure / cekim / muzik zamanlari DEGISMEDI (muzik 19.2 kesme + 21.8 devir kilitli).
+   - Script/Giris/GirisKartlari.cs (yeni; GirisSahnesi.Kur kurar, ArayuzGuncelle surer, giris tuvaliyle yok olur; hata verirse sadece o katman
+     kapanir, giris oynar): sinema seritlerinin arasindaki goruntu alaninda
+       * CANLI KAMERA BANDI sol ust (kirmizi yanip sonen nokta + "KAM 02 · KONTROL NOKTASI", cekim degisince cakar; plan.Cekim.kam) + SAG UST ZAMAN
+         KODU (plan.saat + sahne zamani, "23:46:55:12" son iki hane kare) + VIZOR KOSELERI (4 koseyi ince L isaretleri); bolum secimindeki
+         "CANLI KAM" kartlariyla ayni dil.
+       * OPERATOR KARTI (sag ust, ilk cekimde, gorev kartiyla birlikte): RutbeRozeti + "OPERATOR" + rutbe adi (kademe rengi, daktilo) +
+         ilerleme cubugu + "tecrube / sonraki" + "1.887 ZOMBI · 4 ZAFER" (Rutbe / Rekorlar).
+       * TEHDIT ANALIZI (sag ust, ikinci cekimde, damga ile birlikte): secilen zorlugun adi (rengiyle, KABUS nabiz atar) + 6 olcum cubugu
+         (Zorluk.Olc: SURU / ZOMBI GUCU / BOSS zorluk renginde, KAYNAK / YANKI / MOLA mavi) sirayla dolar; aktif EK KURALLAR cipleri (sarmali)
+         + KABUS'ta "KAFA AVI kafadan oldurme mermi iade eder" (bu iki bolum olcumler dolduktan sonra gelir).
+       * TECHIZAT SERIDI (alt orta, plan.techizatBas / Son: Karantina 12.7-15.5, Sehir 12.2-15.4): bes yuva (SilahSeridi siluetleri
+         SilahSeridi.SiluetAl, ad, sarjor / yedek, baltada can) sirayla gelir + "TECHIZAT · BOMBA n · ONARIM KITI n".
+       * BASLIK ALTI MOD CIPLERI (bitis kartinda): zorluk (rengiyle dolu cip) + aktif ek kurallar; tb > 1.5 sn'de.
+   - Mod rengi: GirisSahnesi.Kur arayuz.vurguRengi = Zorluk.Simdiki.renk -> gorev karti cubugu / elmasi, damga imleci ve saat, kartlar
+     KOLAY yesil / ORTA amber / ZOR turuncu / KABUS kizil (GirisArayuzu Damga artik vurguRengi kullanir).
+   - GirisPlani.ModaUygula (Al sonunda): KABUS = kizila calan bozuk renk (doygunluk -12, kontrast +8, vinyet +0.12, tane +0.06, sicaklik +7,
+     pozlama +0.3, renkFiltresi (1, .84, .84) -> GirisSahnesi.EfektKur ColorAdjustments.colorFilter, Karantina kesme flasi kizil); ZOR biraz sert.
+     VURGU YAZILARI (sadece Karantina; Sehir'dekiler isiklarin zamanina bagli, dokunulmadi): ilk satir KABUS'ta "BU BIR KABUS.";
+     ikinci satir kurala gore: KAFA AVI "KAFAYA NISAN AL." > YALNIZ "BU SEFER YALNIZSIN." > KITLIK "HER MERMI SAYILIR." > CAM JENERATOR
+     "JENERATORLER KIRILGAN." > CEVIK "COK HIZLILAR."; yoksa eski "GERI CEKILMEK YOK.".
+   - HARITAYA OZEL BITIS ALT YAZISI (plan.baslikAlti; GirisArayuzu ctor parametresi): Sehir artik "SEHIR MERKEZINI SAVUN" (eskiden iki haritada da
+     "KARANTINA BOLGESINI SAVUN" yaziyordu).
+   - MenuBasligi yanki satiri moda bagli (hem giris karti hem ana menu basligi): YALNIZ aciksa "YANKI PROTOKOLU KAPALI · bu sefer yalnizsin" (kirmizi),
+     degilse eskisi; saniyede birkac kez bakar.
+   - Dogrulama (kopya, ses kapali; _Yedek_Kod\Arac_17_11_giris\calistir_giris.ps1 -> GirisGorunumTest.cs, 30 fps sabit adim, 1920x1080 / 1280x1024 /
+     2560x1080, uyari / hata 0): Karantina ORTA, KABUS + 4 kural, KOLAY + YALNIZ, ZOR + KITLIK, Sehir ORTA, 5:4 ve 21:9, atlama (6.0 sn'de,
+     kartlar soner, giris 7.7'de biter). Kareler giris_*.jpg. NOT: testte tuval kamera icinde cizildigi icin derinlik alani / vinyet / renk
+     bozulmasi yazilara da biniyor (cekimlerde bulanik gorunur); oyunda tuval Overlay, yazilar net. Muzik / ses dinlenmedi, ELLE OYNANMADI.
+   - Tuzaklar: TMP GetPreferredValues pasif / henuz cizilmemis hiyerarside yanlis (cok kucuk) doner -> cip genisligi YaziGenisligi formulu (harf x
+     (boy x 0.66 + aralik)); canvas kopyada Screen 640x480 oldugundan kamera hedef dokusu KALICI atanmali (OyunIciTest ile ayni tuzak); GirisKartlari
+     kurulamazsa try / catch'le kapanir (yoksa GirisSahnesi.Kur hata verip tum girisi atlatir).
+   - Geri alma: GirisSahnesi'ndeki kartlar satirlari + arayuz.vurguRengi + plan.baslikAlti + colorFilter; GirisPlani.ModaUygula cagrisi (Al) ve
+     techizat / baslikAlti / renkFiltresi / kam alanlari; GirisArayuzu ctor parametresi + SeritKesri / KartKok; MenuBasligi.YankiMetni.
+
+89) 17.11 - AYAR PANELI TASMA + MENU ONIZLEME (kullanici: "Ayarlar sekmesindeki panelin disina tasan yazilari iceri al duzelt. Ayni zamanda ana menu
+   sahnesindeyken yaptigin yeni panelleri game ekraninda oyun baslamadan goremiyorum. Oyun basladiginda gozukuyor. Normal gorebilme imkanim olsun").
+   - KOK NEDEN (ikisi ayni): panel yerlesimleri ve menunun yeni hali oyun BASLARKEN kodla kuruluyor; Unity'de Play'e basmadan Game gorunumunde sahnedeki
+     ESKI hali gorunuyordu. Ayarlar paneli: SettingsManager.Start satir ekliyor (Durbun Hassasiyeti), kalite satirini dizip alt uc dugmeyi iceri aliyor,
+     yazilari kutuya kucultuyor. Sahnede ise panel 640 yuksek, 4 kaydirici, alt uc dugme panelin kenarina yapisik, kaydiricilar en uca dayali.
+   - AYAR PANELI SAHNEYE ISLENDI (AnaMenu / KarantinaSokagi / SampleScene; her birinde panel 640 -> 706, 4 -> 5 kaydirici):
+       * SettingsManager.DuzeniKur() (yeni, public; Start artik bunu cagirir) + VarsayilanlariGoster(). Ikinci cagri hicbir seyi degistirmez (arac kendisi
+         dogrular). DurbunSatiriKur sahnede "DurbunHassasiyeti" satiri varsa ikincisini eklemez (OyunMenuKurulumu yeniden kurulsa da cift satir olmaz);
+         KaliteSatiriDuzenle ikinci cagride kucultulmus boyutu taban almaz; alt uc dugmenin yazisina 16 px ic bosluk (VARSAYILANA DON cerceveye yapisiyordu).
+       * Assets/Editor/AyarPaneliIsle.cs: Oyun > Menu ve Savunma > Ayar panelini sahneye isle (3 sahne); batch AyarPaneliIsle.Batch -apOut <klasor>. Tekrar
+         calistirmak guvenli. Gercek projeye kopyadan alindi (gercek Unity kapaliydi, sahne hash'leri isleme oncesi ayniydi).
+       * Oyundaki yerlesim DEGISMEDI: Play'de panel hiyerarsisi (213 satir: ad / konum / boyut / yazi) isleme oncesi ve sonrasi birebir ayni.
+   - MENU ONIZLEME (Play'siz Game gorunumu): Assets/Editor/MenuOnizleme.cs ([InitializeOnLoad]). AnaMenu sahnesi acikken menu tuvalinin KOPYASI kurulur
+     ("[ONIZLEME - kaydedilmez] Menu", HideFlags.DontSave, asil tuvalin ustunde sortingOrder +100) ve AnaMenu.ArayuzuKur(true) kopyanin ustunde calisir:
+     yeni dugmeler, buyuk ZONE basligi, canli arka plan, rutbe + SON OYUN, bolum sec (zorluk / olcum / ek kurallar / kartlar), sicil, ayarlar, nasil oynanir,
+     yukleme. Sahneye KAYDEDILMEZ, sahneyi kirletmez (kirli: False -> False), asil nesnelere dokunmaz (asil tuval imzasi onizlemeden once / sonra AYNI).
+       * Otomatik: sahne acilinca, Play'den cikinca, kodlar derlenince kurulur; Play'e girerken ve derlemeden once kaldirilir.
+         Oyun > Menu Onizleme > Sahne acilinca otomatik goster (varsayilan ACIK) ile kapanir.
+       * Panel secimi: Oyun > Menu Onizleme > Ana menu / Bolum sec / Sicil / Ayarlar / Nasil oynanir / Yukleme ekrani, Yenile, Kapat, Pencere (dugmeli pencere,
+         Game gorunumunun yanina sabitlenebilir). Asil sahnede bir sey degistirince "Yenile".
+       * Zamana bagli parcalar (dugme girisi, baslik harfleri, arka plan, harita kartlari) Play'siz oturmus durumda donar: SakinDurum() (MenuDugmesi,
+         MenuBasligi, MenuArkaPlan, HaritaKartiAtmosfer). Animasyon Play'de calisir, onizleme tek kare.
+       * Calisma kodu degisiklikleri: AnaMenu.Start -> ArayuzuKur(bool onizleme) (onizlemede AcilisGirisi atlanir, baslik hemen kurulur) + OnizlemePaneli(ad);
+         UiYardim.Yok (Play disinda DestroyImmediate) AnaMenu / RutbeRozeti / MenuBasligi'nda Destroy yerine.
+       * KAPSAM: sadece ANA MENU. Karantina / Sehir sahnelerinde HUD, silah seridi, giris kartlari yine Play'de kuruluyor (onizleme yok; Game gorunumunde
+         sahnedeki eski HUD gorunur).
+   - ONIZLEMEYLE BULUNAN GERCEK TASMALAR (ayni turda duzeltildi, oyunda da vardi):
+       * Nasil oynanir Gorev_3: KontrolMetinleri'nin ekledigi uzun metin panelden ekran kenarina tasiyordu -> metin kisaltildi; Gorev_* / Aciklama_* satirlari
+         kutuya sigana dek kuculur (otomatik boyut, 0.72).
+       * SON OYUN cipi: KABUS + ek kurallarda yazi cipin disina cikiyordu -> cip yaziya gore genisler (52 + harf x 12.3, 360-760 px).
+       * Sicil: "1 ZAFER · en iyi" ve "4. DALGA" yandaki halkaya biniyordu -> kutu 68 px + otomatik boyut, alt yazi "N ZAFER"; "CAM JENERATOR ile zafer" kartin
+         disina cikiyordu -> otomatik boyut (7-10); ayirici cizgi HARITA REKORLARI / TOPLAM basliklarinin ustunden geciyordu -> 17 px yukari.
+   - Dogrulama (kopya, ses kapali, Play'siz duzenleme modu: _Yedek_Kod\Arac_17_11_ayar_onizleme\calistir_tum.ps1): onizleme 6 panel x 2 boyut tasma 0; Oto /
+     ExitingEditMode / derleme sonrasi kalinti temizligi benzetimi tamam; ayar paneli duzenleme modunda 3 sahne tasma 0; Play modu AyarTest 7 boyut x 3 panel
+     tasma 0, hata 0. Kareler onizleme_*.jpg, edit_ayar_once.jpg (eski, tasan) / edit_ayar_sonra.jpg. ELLE BAKILMADI: gercek Unity'de Game gorunumu.
+   - Tuzaklar: duzenleme modunda Destroy calismaz (UiYardim.Yok); Awake / OnEnable / Update calismaz -> SakinDurum(); FindObjectsOfType DontSave nesneleri
+     bulamaz (test: Resources.FindObjectsOfTypeAll); Instantiate kopyayi aktif sahneye koyar -> SceneManager.MoveGameObjectToScene; batch'te overlay tuval
+     render olmaz (test tuvali ScreenSpaceCamera'ya alir); testte kok tuvalin kendi dikdortgeni kameraya gore degisir, imza hesabinda atlanir.
+   - Geri alma: onizleme: Assets/Editor/MenuOnizleme.cs'yi sil (ya da menuden otomatigi kapat). Ayar paneli: 3 sahneyi eski surumden geri yukle (oyunda
+     yerlesimi SettingsManager zaten kurar, gorunen fark yok); isleme oncesi sahneler E:\ptz_out\sahne_once\ (gecici). Tasma duzeltmeleri: AnaMenu
+     KontrolMetinleri / HizliBaslaGoster / SicilPaneliKur + SicilDoldur.

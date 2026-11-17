@@ -75,6 +75,8 @@ public class YankiAnlatimi : MonoBehaviour
     // GameManager her dalga başında çağırıyor; duyuru bu kadar saniye ekranda kalıyor
     public void DalgaBasladi(int dalga, int yankiSayisi, bool kayipYanki, float duyuruSuresi)
     {
+        // YALNIZ kuralında protokol yok, anlatım da yok (sayaç da harcanmasın)
+        if (Zorluk.Simdiki.yankiKapali) return;
         if (!Acik()) return;
         // büyük duyuru bitince: üstüne binmesin
         float gecikme = duyuruSuresi + 0.3f;

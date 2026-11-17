@@ -23,12 +23,13 @@ public class YagmurluHava : MonoBehaviour
 
     [Header("Yagmur")]
     [Tooltip("Saniyede damla (Grafik Kalitesi dusukse azalir).")]
-    public float damlaSayisi = 3200f;
-    public Color damlaRengi = new Color(0.62f, 0.7f, 0.84f, 0.3f);
+    // 16.11: kullanici "yagmuru azalt" -> 3200 -> 1900 damla, daha saydam, sicrama 240 -> 140, ses 0.45 -> 0.35 (sahnede de ayni)
+    public float damlaSayisi = 1900f;
+    public Color damlaRengi = new Color(0.62f, 0.7f, 0.84f, 0.24f);
     [Tooltip("Ruzgarin yatay itisi (x, z) m/sn.")]
     public Vector2 ruzgar = new Vector2(-1.6f, 0.5f);
     [Tooltip("Saniyede kamera cevresinde yere carpan damla halkasi.")]
-    public float sicramaSayisi = 240f;
+    public float sicramaSayisi = 140f;
     [Tooltip("Sokak lambalari yagmurda biraz daha guclu (islak yerde isik golu).")]
     public float lambaCarpani = 1.35f;
 
@@ -48,7 +49,7 @@ public class YagmurluHava : MonoBehaviour
 
     [Header("Ses")]
     public AudioClip yagmurSesi;
-    [Range(0f, 1f)] public float yagmurSes = 0.45f;
+    [Range(0f, 1f)] public float yagmurSes = 0.35f;
 
     GeceGunduzSistemi gun;
     ReflectionProbe gokYansima;
@@ -288,6 +289,26 @@ public class YagmurluHava : MonoBehaviour
             else if (d < 0.19f) f = 0.9f;
             else f = 0.75f * Mathf.Exp(-(d - 0.19f) / 0.22f);
             simsek = f * simsekGuc;
+        }
+    }
+
+    // karartma dalgasında şimşek sıklaşır: gölgeler bir an görünür (ElektrikSebekesi.Karartma çağırır)
+    Vector2 simsekAraligiTaban;
+    bool sikSimsek;
+    public void SikSimsek(bool ac)
+    {
+        if (sikSimsek == ac) return;
+        sikSimsek = ac;
+        if (ac)
+        {
+            simsekAraligiTaban = simsekAraligi;
+            simsekAraligi = new Vector2(4f, 9f);
+            sonrakiSimsek = Mathf.Min(sonrakiSimsek, an + Random.Range(2f, 4f));
+        }
+        else
+        {
+            simsekAraligi = simsekAraligiTaban;
+            sonrakiSimsek = an + Random.Range(simsekAraligi.x, simsekAraligi.y);
         }
     }
 

@@ -413,13 +413,15 @@ public class HudGorunum : MonoBehaviour
         var bomba = Rt(hud, "Bomb_Panel");
         if (kit != null) { kit.anchoredPosition = new Vector2(0f, 76f); Satir(kit, "ONARIM KİTİ", "E", AnahtarSprite()); kitSayi = Tmp(kit, "Health_Counter"); }
         if (bomba != null) { bomba.anchoredPosition = new Vector2(0f, 0f); Satir(bomba, "BOMBA", "T", null); }
-        // ikmal satırı: sonraki kutulara kalan süre (fener satırının üstü)
+        // ikmal satırı: sonraki kutulara kalan süre (fener satırının üstü); arkasında okunurluk zemini (yazıdan önce, altta kalsın)
+        ikmalZemin = Resim("IkmalZemin", hud, null, new Color(0.04f, 0.06f, 0.08f, 0.72f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 230f), new Vector2(10f, 28f));
         ikmalYazi = Yazi("Ikmal", hud, "", 16f, Metin, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(6f, 232f), new Vector2(560f, 24f), 2f);
         ikmalYazi.outlineWidth = 0.2f;
         ikmalYazi.outlineColor = new Color32(0, 0, 0, 200);
     }
 
     TextMeshProUGUI ikmalYazi;
+    Image ikmalZemin;
 
     static string Sn(float s) { int k = Mathf.CeilToInt(Mathf.Max(0f, s)); return (k / 60) + ":" + (k % 60).ToString("00"); }
 
@@ -444,9 +446,15 @@ public class HudGorunum : MonoBehaviour
                 m = "<color=#FFAF1F>İKMAL</color>  " + string.Join("  ·  ", p) + (hiz < 0.99f ? "  <color=#FF5A4D>(yavaş %" + Mathf.RoundToInt(hiz * 100f) + ")</color>" : "");
             }
         }
-        if (ikmalYazi.text != m) ikmalYazi.text = m;
+        if (ikmalYazi.text != m)
+        {
+            ikmalYazi.text = m;
+            // parlak duvarın (Şehir'deki beton) önünde okunmuyordu: yazının arkasında yarı saydam koyu zemin (TMP <mark> yazıyı üstten örtüyor)
+            if (ikmalZemin != null && m.Length > 0) ikmalZemin.rectTransform.sizeDelta = new Vector2(ikmalYazi.GetPreferredValues(m).x + 18f, 28f);
+        }
         bool goster = m.Length > 0 && !GameManager.isGamePaused;
         if (ikmalYazi.enabled != goster) ikmalYazi.enabled = goster;
+        if (ikmalZemin != null && ikmalZemin.enabled != goster) ikmalZemin.enabled = goster;
     }
 
     void Satir(RectTransform satir, string etiket, string tus, Sprite ikonSprite)

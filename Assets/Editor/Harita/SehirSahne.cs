@@ -94,10 +94,16 @@ public static partial class KarantinaSahne
         // jeneratörler önce yerine: sonra konan eşyalar onların üstüne düşmesin
         SehirJeneratorleri();
         SehirBinalari();
+        // polis arabası barikatın yanına (eskitme ve leke ondan sonra: lekesi yeni yerinde)
+        SehirPolisAraci();
         SehirAraclariEskit();
         SehirBaslangicUssu();
+        // 16.11: harita küçüldü (kuzey / doğu tel çit + zombi kapıları), ek lambalar, araç farları (SehirKucultme.cs)
+        SehirKucult();
         SehirNooklari();
         SehirLambalari();
+        SehirEkLambalari();
+        SehirAracFarlari();
         SehirKumeleri();
         SehirBitkileri();
         SehirYamalari();
@@ -785,10 +791,10 @@ public static partial class KarantinaSahne
             eski++;
         }
         int yeni = 0;
+        // 16.11: kuzey (z 72) ve doğu (x 84) hattındaki lambalar çitin dışında kaldı, konmuyor (şebeke sayısı oyun alanını göstersin)
         foreach (var (x, z, yaw) in new[] {
             (-18f, -59.5f, 0f), (-34f, -59.5f, 0f), (30f, -59.5f, 0f), (46f, -59.5f, 0f),
-            (-20f, 72.3f, 180f), (0f, 72.3f, 180f), (20f, 72.3f, 180f), (40f, 72.3f, 180f),
-            (-51.2f, -40f, 90f), (-51.2f, -10f, 90f), (-51.2f, 20f, 90f), (84.1f, -40f, -90f), (84.1f, -5f, -90f), (84.1f, 25f, -90f) })
+            (-51.2f, -40f, 90f), (-51.2f, -10f, 90f), (-51.2f, 20f, 90f) })
         {
             var p = SZ(x, z);
             if (!Bos(p, 0.3f)) continue;
@@ -1165,6 +1171,8 @@ public static partial class KarantinaSahne
         foreach (var sl in cevre.GetComponentsInChildren<SokakLambasi>())
         {
             if (sl.isiklar == null || sl.isiklar.Length == 0 || sl.isiklar[0] == null) continue;
+            // araç farı / siren vızıldamasın
+            if (sl.GetComponent<AracIsigi>() != null) continue;
             var k = DonguSesi(sl.isiklar[0].gameObject, SahneSesi("lamba_vizilti"), 0.25f, 0.8f, 7f);
             if (k != null) { k.playOnAwake = false; sl.vizilti = k; }
             if (sl.titrek) sl.cizirtilar = cizirtilar;

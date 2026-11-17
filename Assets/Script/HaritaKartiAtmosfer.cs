@@ -153,6 +153,12 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerExit(PointerEventData e) => ustunde = false;
 
+    // düzenleyicideki önizleme (Play yok): bir kare ilerlet, efektler yerine otursun
+    public void SakinDurum()
+    {
+        if (kare != null && gren != null && saatYazi != null) Update();
+    }
+
     void OnDisable()
     {
         ustunde = false;

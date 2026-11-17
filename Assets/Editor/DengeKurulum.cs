@@ -60,9 +60,10 @@ public static class DengeKurulum
     const string BaltaYolu = "Assets/Resources/Balta.prefab";
     const float BaltaHasarCarpani = 1.0f, BaltaIriCarpani = 0.6f;
     // balta canı: her isabette azalır, 0'da kırılır (seçilemez); 14.11 gece: ONARIM YOK (kutu onarımı 0), can TEKRAR OYNA'da taşınır,
-    // yıprandıkça her isabette kırılma şansı (kirilmaSansi x (1 - can)^2, ağır darbe x1.5, zorluk çarpanı Zorluk.baltaKirilma)
+    // yıprandıkça her isabette kırılma şansı (kirilmaSansi x (1 - can)^2, ağır darbe x1.25, zorluk çarpanı Zorluk.baltaKirilma)
     // 14.11 sabah: kullanıcı "kutu alırken balta azıcık can alsın" -> %5
-    const float BaltaCan = 100f, BaltaHafifAsinma = 2f, BaltaAgirAsinma = 4f, BaltaEkHedefAsinma = 1f, BaltaDuvarAsinma = 3f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.05f, BaltaKirilmaSansi = 0.06f;
+    // 16.11: kullanıcı "sağ tık vuruşunda giden can azalsın, sol tık da ona göre" -> ağır 4 -> 2.5, hafif 2 -> 1.5
+    const float BaltaCan = 100f, BaltaHafifAsinma = 1.5f, BaltaAgirAsinma = 2.5f, BaltaEkHedefAsinma = 1f, BaltaDuvarAsinma = 3f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.05f, BaltaKirilmaSansi = 0.06f;
     // haritada aynı anda en fazla bu kadar mermi kutusu (MermiPoint.maxBoxCount; eskiden Şehir 3 / Karantina 4: mermi hiç bitmiyordu;
     // 14.11 gece 2 ile ORTA bitirilemedi -> 3)
     const int MermiKutuSayisi = 3;
@@ -223,7 +224,7 @@ public static class DengeKurulum
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(p);
         L($"balta: hasar x{BaltaHasarCarpani.ToString(C)} (hafif {Balta.Sagdan.hasar}, agir {Balta.Ustten.hasar}), iri hedef x{BaltaIriCarpani.ToString(C)}, " +
-          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma:0}, agir -{BaltaAgirAsinma:0}, ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), kutu +%{BaltaKutuOnarimi * 100f:0}, kirilma sansi {BaltaKirilmaSansi.ToString(C)}");
+          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma.ToString(C)}, agir -{BaltaAgirAsinma.ToString(C)}, ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), kutu +%{BaltaKutuOnarimi * 100f:0}, kirilma sansi {BaltaKirilmaSansi.ToString(C)}");
     }
 
     static GameObject Prefab(string ad)
@@ -478,7 +479,7 @@ public static class DengeKurulum
         sb.AppendLine($"  Balta      sol tik {Balta.Sagdan.hasar * BaltaHasarCarpani:0} / sag tik {Balta.Ustten.hasar * BaltaHasarCarpani:0} (kafa x{Balta.Sagdan.kafaCarpani.ToString(C)} / x{Balta.Ustten.kafaCarpani.ToString(C)}), " +
                       $"mermisiz, menzil {Balta.Sagdan.menzil.ToString(C)} / {Balta.Ustten.menzil.ToString(C)} m, bir savurusta {Balta.Sagdan.azamiHedef} / {Balta.Ustten.azamiHedef} zombi (ikincisi daha az hasar);");
         sb.AppendLine($"             dev + boss x{BaltaIriCarpani.ToString(C)} (bomba ister); zorluk KOLAY x{Zorluk.Al(Zorluk.Seviye.Kolay).balta.ToString(C)} / ORTA x{Zorluk.Al(Zorluk.Seviye.Orta).balta.ToString(C)} / ZOR x{Zorluk.Al(Zorluk.Seviye.Zor).balta.ToString(C)};");
-        sb.AppendLine($"             can {BaltaCan:0}: her isabet -{BaltaHafifAsinma:0} (sag tik -{BaltaAgirAsinma:0}, ayni savurustaki ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), " +
+        sb.AppendLine($"             can {BaltaCan:0}: her isabet -{BaltaHafifAsinma.ToString(C)} (sag tik -{BaltaAgirAsinma.ToString(C)}, ayni savurustaki ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), " +
                       $"~{Mathf.FloorToInt(BaltaCan / BaltaHafifAsinma)} sol tik / {Mathf.FloorToInt(BaltaCan / BaltaAgirAsinma)} sag tik isabette kirilir; her mermi kutusu +%{BaltaKutuOnarimi * 100f:0} onarir.");
         sb.AppendLine("             11.11 simulasyonu: balta ates silahlarindan zayif; tek basina ORTA / ZOR'da 1-2. dalgayi gecmez, ates silahlariyla birlikte sonucu pek degistirmez");
         sb.AppendLine("             (orta dalgalarda biraz yardim, dev / boss dalgasinda yuk) -> dalga, mermi ve kutu sayilari bu yuzden degismedi.");
@@ -527,7 +528,7 @@ public static class DengeKurulum
         sb.AppendLine();
         // kolay / zor: yukaridaki her sey ORTA, digerleri bu carpanlarla (Script/Zorluk.cs)
         sb.AppendLine("ZORLUK (menude Harita Sec ekraninda; carpanlar ORTA'ya gore, Script/Zorluk.cs)");
-        var sv = new[] { Zorluk.Seviye.Kolay, Zorluk.Seviye.Orta, Zorluk.Seviye.Zor };
+        var sv = new[] { Zorluk.Seviye.Kolay, Zorluk.Seviye.Orta, Zorluk.Seviye.Zor, Zorluk.Seviye.Kabus };
         string S(Func<Zorluk.Ayar, string> f) => string.Join("", sv.Select(s => $"{f(Zorluk.Al(s)),12}"));
         string X(float f) => "x" + f.ToString("0.##", C);
         sb.AppendLine($"  {"",-34}{S(z => z.ad)}");
@@ -553,6 +554,11 @@ public static class DengeKurulum
         // 13.11 gece: dalga arasi mola + jenerator onarimi (E, jeneratorun yaninda; ElektrikSebekesi / JeneratorOnarim)
         sb.AppendLine($"  {"dalga arasi mola (sn)",-34}{S(z => z.dalgaArasi.ToString("0", C))}");
         sb.AppendLine($"  {"onarim: +cubuk / sure / bekleme",-34}{S(z => "%" + (z.onarimMiktari * 100f).ToString("0", C) + "/" + z.onarimSuresi.ToString("0.#", C) + "s/" + z.onarimBeklemesi.ToString("0", C) + "s")}");
+        sb.AppendLine($"  {"jenerator destegi / sure",-34}{S(z => X(z.jeneratorDestek) + "/" + z.jeneratorDestekSuresi.ToString("0", C) + "s")}");
+        sb.AppendLine($"  {"sebeke egrisi (lamba = guc^egri)",-34}{S(z => z.sebekeEgrisi.ToString("0.##", C))}");
+        sb.AppendLine($"  {"kafa avi (kafadan olduren atis)",-34}{S(z => z.kafaAvi > 0 ? "+" + z.kafaAvi + " mermi" : "-")}");
+        sb.AppendLine("  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece). EK KURALLAR (menude, seviyenin ustune): " +
+                      string.Join("; ", Zorluk.Kurallar.Select(k => k.ad + " = " + k.aciklama + " [nisan: " + k.nisan + "]")));
         sb.AppendLine("  ONARIM: Y ile her yerden kit yok (13.11 gece 3); jeneratorun yaninda E basili = 1 onarim kiti, az az dolar, sadece o jeneratorun hasari kadar.");
         sb.AppendLine("  SEBEKE: lambalar / projektorler jeneratore bagli; jenerator hasar aldikca onun lambalari uzaktan yakina sirayla soner (projektorler en son), onarilinca geri gelir.");
         sb.AppendLine();

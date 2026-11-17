@@ -10,7 +10,8 @@ public static class SilahEfektleri
     static ParticleSystem isabetBeton, isabetMetal, isabetAhsap;
     static bool isabetYuklendi;
 
-    public static void Iz(Vector3 bas, Vector3 son, float hiz = 340f)
+    // renk: jeneratör desteğinde iz mavi-beyaz
+    public static void Iz(Vector3 bas, Vector3 son, float hiz = 340f, Color? renk = null)
     {
         if (iz == null)
         {
@@ -30,6 +31,7 @@ public static class SilahEfektleri
             startLifetime = Mathf.Max(0.02f, (uzunluk - 1.2f) / hiz),
             applyShapeToPosition = false,
         };
+        if (renk.HasValue) e.startColor = renk.Value;
         iz.Emit(e, 1);
     }
 

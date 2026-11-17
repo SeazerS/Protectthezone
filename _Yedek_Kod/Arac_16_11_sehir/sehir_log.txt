@@ -1,0 +1,148 @@
+﻿Kapatilan eski bina: 0 (Building_C1_prefab, Building_D1_prefab, Building_Q_prefab, Shop_A_prefab, Shop_B_prefab, Supermaket_prefab)
+Jenerator AttackPoint: (2.50, 1.06, -60.40)
+Jenerator AttackPoint2: (13.50, 1.22, -60.40)
+Bina cephesi: 35, cephe modulu ~260
+Cephe yuzey carpistiricisi: 35 bina
+Dukkan tabelasi: 8, tente: 4
+Grafiti: 6, afis: 7
+Yanan pencere: 9
+Kuzeybati kose dolgusu: Blok_KuzeyBati + S_Bati_6; cephe yuzey carpistiricisi 1 bina
+Beyaz zemin dolgusu: Plane -> Sehir_Zemin.mat (beton, 143x155 m), 22 yama
+Polis arabasi: (-11.5, 0.2, -45.2) (yukseklik 2,15, boy 7,6 x 6,0)
+Eskitilen arac / benzinlik: 17 nesne, 12 malzeme
+Baslangic ussu: (8.0, 0.0, -68.5) (kuzeye bakar), arka duvarlar z -64,05 / -65,42
+Kucultme: kuzey z 24 (x -28..63), dogu x 66 (z -80..23); 18 cit parcasi, 5 zombi kapisi
+Lamba: 0 park lambasi gece yanar, 6 yeni sokak lambasi
+ek lamba yeri dolu (-16.0, 0.2, -30.0)
+Ek sokak lambasi (16.11): 13
+Arac fari: Car_2 (4.9, 0.3, -38.2) ileri +z
+Arac fari: Car_1 (-7.3, 0.3, -38.6) ileri +z
+Arac fari: Car_3 (22.4, 0.3, -34.6) ileri +z
+Farli arac: 3
+Esya: 39 yuzey-sesli nesne, dinamik 173
+Bitki: 310
+Yer yamasi: 138
+Ates: 4, yanmis arac (47.2, 0.2, 9.2)
+Atmosfer: Karantina gokyuzu / isik / sis / post-processing (Sehir_Atmosfer, Sehir_GeceAtmosfer)
+Oyuncu: NestedParent_Unpack -> (8.00, 0.42, -68.50) (kuzeye bakar)
+Oyuncu: yurume 5.5 m/s, kosu 9 m/s, ayak sesi + el feneri (F)
+NavMesh'e giren nesne: 580
+NavMesh engeli: AttackPoint/Trafo_Govde
+NavMesh engeli: AttackPoint/Dolap_OG
+NavMesh engeli: AttackPoint/Dolap_AG
+NavMesh engeli: AttackPoint2/Trafo_Govde
+NavMesh engeli: AttackPoint2/Dolap_OG
+NavMesh engeli: AttackPoint2/Dolap_AG
+NavMesh: 8727 kose, 3815 ucgen
+Yol Dusman_ÇıkacagıNokta1 -> AttackPoint: PathComplete uzunluk 96 m, hedefe 1,4 m
+Yol Dusman_ÇıkacagıNokta1 -> AttackPoint2: PathComplete uzunluk 97 m, hedefe 1,5 m
+Yol Dusman_ÇıkacagıNokta2 -> AttackPoint: PathComplete uzunluk 130 m, hedefe 1,4 m
+Yol Dusman_ÇıkacagıNokta2 -> AttackPoint2: PathComplete uzunluk 118 m, hedefe 1,5 m
+Yol Dusman_ÇıkacagıNokta3 -> AttackPoint: PathComplete uzunluk 77 m, hedefe 1,4 m
+Yol Dusman_ÇıkacagıNokta3 -> AttackPoint2: PathComplete uzunluk 86 m, hedefe 1,5 m
+Yol Dusman_ÇıkacagıNokta4 -> AttackPoint: PathComplete uzunluk 106 m, hedefe 1,4 m
+Yol Dusman_ÇıkacagıNokta4 -> AttackPoint2: PathComplete uzunluk 93 m, hedefe 1,5 m
+Yol Dusman_ÇıkacagıNokta5 -> AttackPoint: PathComplete uzunluk 82 m, hedefe 1,4 m
+Yol Dusman_ÇıkacagıNokta5 -> AttackPoint2: PathComplete uzunluk 69 m, hedefe 1,5 m
+Yol Dusman_ÇıkacagıNokta6 -> AttackPoint: PathPartial uzunluk 13 m, hedefe 1,4 m
+UYARI: yol TAM DEGIL
+Yol Dusman_ÇıkacagıNokta6 -> AttackPoint2: PathPartial uzunluk 13 m, hedefe 1,5 m
+UYARI: yol TAM DEGIL
+Grup Binalar: 2975 cizici, 1,334,453 ucgen
+Grup Esyalar: 507 cizici, 1,218,095 ucgen
+Grup Isiklar: 35 cizici, 231,900 ucgen
+Grup Bitkiler: 316 cizici, 771,888 ucgen
+Grup Yamalar: 176 cizici, 352 ucgen
+Grup Devrilenler: 250 cizici, 880,341 ucgen
+Isik sayisi: 76
+Dusman_ÇıkacagıNokta1: (-12.00, 0.55, 30.50) kuzey kapi bati (cit z 24, kapi x -12)
+Dusman_ÇıkacagıNokta2: (50.00, 0.70, 30.50) kuzey kapi dogu (cit z 24, kapi x 50; x 36'da devrik otobus)
+Dusman_ÇıkacagıNokta3: (-50.40, 0.47, -6.60) bati serit (cit yok)
+Dusman_ÇıkacagıNokta4: (74.00, 0.62, 6.00) dogu kapi kuzey (cit x 66, kapi z 6)
+Dusman_ÇıkacagıNokta5: (74.00, 0.55, -27.00) dogu kapi orta (cit x 66, kapi z -27)
+Dusman_ÇıkacagıNokta6: (74.00, 0.54, -48.00) dogu kapi guney (cit x 66, kapi z -48, guney cevre yolu)
+GameManager.EnemySpawnPoint = 6 nokta
+
+Kutu noktalari haritaya esit dagitildi (KutuNoktalari)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (-7.000, 0.170, -59.200)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (43.773, 0.199, -0.279)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (8.534, 0.271, 8.310)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (16.903, 0.199, -32.219)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (44.282, 0.529, -10.894)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (21.358, 0.439, -20.996)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (30.352, 0.199, 7.328)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (14.998, 0.199, -27.204)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (-23.367, 0.199, -36.983)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (-6.921, 0.231, -0.882)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Sehir_Dolgu/Esyalar/covered_car  [arac, Poly Haven covered_car (Esya)] konum (47.156, 0.199, 9.183)
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_01 mesh covered_car_wheel_01
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_02 mesh covered_car_wheel_02
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_03 mesh covered_car_wheel_03
+  + MeshCollider (convex, kendi mesh'i) Sehir_Dolgu/Esyalar/covered_car/covered_car_wheel_04 mesh covered_car_wheel_04
+  + 2 MeshCollider (convex, boyuna 2 dilim, covered_car.asset) Sehir_Dolgu/Esyalar/covered_car
+  - BoxCollider Sehir_Dolgu/Esyalar/covered_car merkez (0.000, 0.706, 0.000) boyut (1.789, 1.411, 4.380) (dunya (1.789, 1.411, 4.380) m) (elle konmus eski carpistirici)
+Islak yollar: 94 parca
+Yagmur atmosferi: Assets/Scenes/SampleScene/Sehir_YagmurAtmosfer.asset
+YagmurluHava kuruldu: saat 20,4, sis 0,02, damla 1900
+
+Occlusion culling verisi sahnenin simdiki haline gore yeniden hesaplandi

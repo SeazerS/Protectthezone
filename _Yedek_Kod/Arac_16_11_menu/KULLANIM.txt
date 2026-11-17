@@ -1,0 +1,34 @@
+ZORLUK + ANA MENU TURU (16.11 gece) - OKU madde 84
+
+esitle.ps1 -Gercek (Get-Location).Path   : gercek projeyi kopyaya (E:\ptz_kopya) aynalar (Assets / ProjectSettings / Packages, /MIR),
+                                            kopyada AudioManager m_DisableAudio 1 (testler SESSIZ). Unity KAPALI olmali.
+calistir.ps1 -Gercek (Get-Location).Path [-Esitleme] [-Cikti E:\ptz_out\menu]
+                                          : MenuTest.cs'yi kopyanin Assets\Editor'une koyar, Unity batch (ses kapali) MenuTest.Run;
+                                            sonuc.txt + kareler ciktida. -Esitleme once esitle.ps1'i cagirir.
+MenuTest.cs (sadece kopyada) -mtOut <klasor>: PlayerPrefs'i bilinen bir sicile ayarlar (YAZAR!), ana menu (rutbe / son oyun / SICIL),
+  bolum sec (4 zorluk, kabus kilidi + sarsinti, onerilen cipi, olcum cubuklari, ek kurallar + ipucu), sicil paneli karelerini kendi
+  kamerasiyla alir (menu kamerasi batch'te siyah); Karantina'ya KABUS + YALNIZ + KITLIK ile girer: dogum araligi / kutu araliklari /
+  baslangic bombasi / giris damgasi / yanki kaydi yok / sebeke egrisi (%50 hasarda lamba sayisi) olcer, WinGame'i tetikler, bitis
+  panelinin alt satirini (NISAN / YENI RUTBE) okur.
+geri3.py <once.reg> <simdi.reg> <cikti.reg> <anahtar>: PlayerPrefs'i tabana dondurur (ilk turda kullanildi: prefs_once_16_11_menu.reg).
+  Anahtar: HKEY_CURRENT_USER\Software\Unity\UnityEditor\DefaultCompany\Protect The Zone
+GECE 2 (OKU 84b): esitle.ps1 kopyanin productName'ini "Protect The Zone Kopya" yapar -> kopya testleri AYRI kayit anahtarina yazar,
+  gercek rekorlara dokunmaz, geri alma gerekmez. calistir_hepsi.ps1 -Gercek (Get-Location).Path: esitle + MenuTest + KafaAviTest +
+  AyarTest sirayla (E:\ptz_out\tur2). KafaAviTest.cs -kaOut: KABUS'ta kafadan olduren keles atisi +3 mermi, govdeden 0. AyarTest.cs -atOut:
+  menu / Karantina / Sehir ayar panelleri + ESC paneli, uc ekran oraninda TMP taşma olcumu + kareler. butce_zorluk.py [kafaKesri]:
+  ikmal / can butcesi zorluk carpanlariyla (KABUS tasarimi). tablo_kabus.py: Denge_Tablosu.txt KABUS sutunu (yeniden calistirilabilir).
+17.11 (OKU 85): calistir_gorunum.ps1 -Gercek (Get-Location).Path [-Esitleme] [-Cikti E:\ptz_out\gorunum]: MenuGorunumTest.cs (-mgOut) ana menu
+  dugmelerini (MenuDugmesi: normal / AYARLAR uzerinde / basili / OYNA uzerinde / SON OYUN cipi), arka plan katmanlarini (simsek zorlanir),
+  bolum sec + Geri ve sicil karelerini 1920x1080 ceker; pointer olaylari ExecuteEvents ile. Kirpmalar k_*.jpg (PowerShell System.Drawing).
+17.11 (OKU 86): calistir_serit.ps1 -Gercek (Get-Location).Path [-Esitleme] [-Cikti E:\ptz_out\serit]: SilahSeridiTest.cs (-ssOut) Karantina'da
+  silah degistirip alt ortadaki yuva seridini ceker (kapali / degisirken / pompali / balta / kirik / sonmus / magnum / duraklatma); asamalar
+  kosul bekler (serit olceksiz zamanla soner, batch kareleri gercek zamandan hizli).
+17.11 (OKU 87): Arac_17_11_oyun_ici\calistir_oyunici.ps1 -Gercek (Get-Location).Path [-Esitleme] [-Cikti ...]: OyunIciTest (HUD binme olcumu + kartlar);
+  calistir_akis.ps1: tam oyun akisi (Karantina 5 dalga + boss, kaybet, tekrar, zafer, Sehir; ~25 dk gercek zaman, arka planda calistir).
+17.11 (OKU 88): Arac_17_11_giris\calistir_giris.ps1 -Gercek (Get-Location).Path -Cikti E:\ptz_out\giris\x -Sahne KarantinaSokagi|SampleScene -Zorluk 0..3 -Kural <bayrak 1/2/4/8>
+  [-Zamanlar "1.2,2.8"] [-G 1920 -Y 1080] [-Atla sn] [-Esitleme]: giris sinematigi 30 fps sabit adimla oynar, verilen saniyelerde arayuz dahil kare alir
+  (GirisGorunumTest.cs). Her calisma ~1 dk. Testte tuval kamera icinde cizilir: DOF / vinyet yazilara da biner (oyunda yok).
+17.11 (OKU 89): Arac_17_11_ayar_onizleme\calistir_tum.ps1 -Gercek (Get-Location).Path [-Kok E:\ptz_out\tur17]: esitle + ayar panelini kopyada sahnelere isle +
+  menu onizleme kareleri (6 panel) + ayar paneli duzenleme modu kareleri (3 sahne) + Play modu ayar testi. Tekli: calistir_edit.ps1 -Gercek ... -Sahne
+  Assets/Scenes/AnaMenu.unity -Onizleme -PanelAdi "Ana,Sicil" -Cikti ... [-Boyutlar "1920x1080,1280x720"] [-Esitleme]; PLAY'E GIRMEDEN duzenleme modunda tuvali
+  kamerayla cizer (EditGorunumTest.cs). calistir_isle.ps1: sadece sahnelere isleme. Not: gercek Unity ACIKKEN sahne dosyasini kopyadan geri almayin ("Reload" sorar).

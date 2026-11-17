@@ -63,14 +63,7 @@ public class SettingsManager : MonoBehaviour
         savedFullscreen = PlayerPrefs.GetInt("TamEkran", DEFAULT_FULLSCREEN ? 1 : 0) == 1;
         savedKalite = Mathf.Clamp(PlayerPrefs.GetInt("GrafikKalitesi", varsayilanKalite), 0, QualitySettings.names.Length - 1);
 
-        // sahnedeki kaydırıcı 0-1'di: varsayılan 1 en uçtaydı, artırılamıyordu; 0'da kamera dönmüyordu
-        if (sensitivitySlider != null)
-        {
-            sensitivitySlider.minValue = HASSASIYET_EN_AZ;
-            sensitivitySlider.maxValue = HASSASIYET_EN_COK;
-        }
-        DurbunSatiriKur();
-        KaliteSatiriDuzenle();
+        DuzeniKur();
         UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
         ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
         DurbunUygula(savedDurbun, true);
@@ -81,6 +74,37 @@ public class SettingsManager : MonoBehaviour
         if (sensitivitySlider != null) sensitivitySlider.onValueChanged.AddListener(ApplySensitivity);
         if (durbunSlider != null) durbunSlider.onValueChanged.AddListener(v => DurbunUygula(v, false));
         if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
+    }
+
+    // panelin yerleşimi (dürbün satırı, kalite satırı, alt düğmeler, yazı küçültme). Oyun başlarken de, düzenleyicide
+    // (Oyun > Menü ve Savunma > Ayar panelini sahneye işle) de bu çalışır; ikinci çağrı hiçbir şeyi değiştirmez
+    public void DuzeniKur()
+    {
+        // sahnedeki kaydırıcı 0-1'di: varsayılan 1 en uçtaydı, artırılamıyordu; 0'da kamera dönmüyordu
+        if (sensitivitySlider != null)
+        {
+            sensitivitySlider.minValue = HASSASIYET_EN_AZ;
+            sensitivitySlider.maxValue = HASSASIYET_EN_COK;
+        }
+        DurbunSatiriKur();
+        if (durbunSlider != null)
+        {
+            durbunSlider.minValue = DURBUN_EN_AZ;
+            durbunSlider.maxValue = DURBUN_EN_COK;
+        }
+        KaliteSatiriDuzenle();
+        PaneliSigdir();
+    }
+
+    // sahnede kayıtlı kaydırıcılar varsayılanı göstersin (oyunda kayıtlı ayardan okunur); sadece düzenleyicide işleme sırasında
+    public void VarsayilanlariGoster()
+    {
+        if (masterSlider != null) masterSlider.SetValueWithoutNotify(DEFAULT_VOLUME);
+        if (musicSlider != null) musicSlider.SetValueWithoutNotify(DEFAULT_VOLUME);
+        if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(DEFAULT_VOLUME);
+        if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(DEFAULT_SENSITIVITY);
+        if (durbunSlider != null) durbunSlider.SetValueWithoutNotify(DEFAULT_DURBUN);
+        if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(DEFAULT_FULLSCREEN);
     }
 
     // satırı kopyalayıp hemen altına koyar: üst kenar yerinde kalsın diye panel yarım satır iner, içindekiler yarım satır çıkar, alttakiler bir satır iner
@@ -111,6 +135,10 @@ public class SettingsManager : MonoBehaviour
     void DurbunSatiriKur()
     {
         if (durbunSlider != null || sensitivitySlider == null) return;
+        // sahneye işlenmiş panelde satır zaten var (alanı atanmamış olabilir): ikincisini ekleme
+        Transform panelKok = sensitivitySlider.transform.parent != null ? sensitivitySlider.transform.parent.parent : null;
+        Transform varOlan = panelKok != null ? panelKok.Find("DurbunHassasiyeti") : null;
+        if (varOlan != null) { durbunSlider = varOlan.GetComponentInChildren<Slider>(true); if (durbunSlider != null) return; }
         RectTransform yeni = SatirCogalt(sensitivitySlider.transform.parent as RectTransform, "DurbunHassasiyeti");
         if (yeni == null) return;
         durbunSlider = yeni.GetComponentInChildren<Slider>(true);
@@ -142,10 +170,13 @@ public class SettingsManager : MonoBehaviour
         Ortala(y, (bas + son) * 0.5f);
         kaliteYazi.enableWordWrapping = false;
         kaliteYazi.overflowMode = TextOverflowModes.Overflow;
-        // dil / yazı tipi değişirse sığmayan ad küçülsün
-        kaliteYazi.fontSizeMax = kaliteYazi.fontSize;
-        kaliteYazi.fontSizeMin = kaliteYazi.fontSize * 0.7f;
-        kaliteYazi.enableAutoSizing = true;
+        // dil / yazı tipi değişirse sığmayan ad küçülsün (ikinci çağrıda küçülmüş boyutu taban alma)
+        if (!kaliteYazi.enableAutoSizing)
+        {
+            kaliteYazi.fontSizeMax = kaliteYazi.fontSize;
+            kaliteYazi.fontSizeMin = kaliteYazi.fontSize * 0.7f;
+            kaliteYazi.enableAutoSizing = true;
+        }
     }
 
     static void Ortala(RectTransform r, float x)
@@ -153,6 +184,46 @@ public class SettingsManager : MonoBehaviour
         Vector3 p = r.localPosition;
         p.x = x + (r.pivot.x - 0.5f) * r.rect.width;
         r.localPosition = p;
+    }
+
+    // 16.11 gece: alttaki üç düğme panelin kenarına dayanıyordu, içeri alınıp ortalanır; hiçbir yazı kutusundan taşmasın (otomatik küçülme)
+    void PaneliSigdir()
+    {
+        RectTransform panel = masterSlider != null ? masterSlider.transform.parent.parent as RectTransform : null;
+        if (panel == null) return;
+        float w = panel.rect.width, h = panel.rect.height;
+        const float kenar = 40f, bosluk = 14f;
+        var dugmeler = new System.Collections.Generic.List<RectTransform>();
+        foreach (string ad in new[] { "Default", "Save", "Close" })
+        {
+            RectTransform d = panel.Find(ad) as RectTransform;
+            if (d != null && d.anchorMin == d.anchorMax) dugmeler.Add(d);
+        }
+        if (dugmeler.Count == 3)
+        {
+            float gen = Mathf.Min(dugmeler[0].rect.width, (w - 2f * kenar - 2f * bosluk) / 3f);
+            float y = dugmeler[1].anchoredPosition.y;
+            float altSinir = -h * 0.5f + 30f + dugmeler[1].rect.height * 0.5f;
+            if (y < altSinir) y = altSinir;
+            for (int i = 0; i < 3; i++)
+            {
+                dugmeler[i].sizeDelta = new Vector2(gen, dugmeler[i].sizeDelta.y);
+                dugmeler[i].anchoredPosition = new Vector2((i - 1) * (gen + bosluk), y);
+                // "VARSAYILANA DÖN" çerçeveye yapışmasın: yazı kenarlardan içeride küçülür
+                var yazi = dugmeler[i].GetComponentInChildren<TextMeshProUGUI>(true);
+                if (yazi != null) yazi.margin = new Vector4(16f, 0f, 16f, 0f);
+            }
+        }
+        // satır etiketleri ve düğme yazıları: kutuya sığmayan yazı küçülsün, satır atlamasın
+        foreach (var t in panel.GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            if (t == kaliteYazi || t.enableAutoSizing) continue;
+            t.enableWordWrapping = false;
+            t.overflowMode = TextOverflowModes.Overflow;
+            t.fontSizeMax = t.fontSize;
+            t.fontSizeMin = Mathf.Max(10f, t.fontSize * 0.6f);
+            t.enableAutoSizing = true;
+        }
     }
 
     // 1 = dürbünde zoom oranında düşmüş hassasiyet (ekranda normal görüşle aynı his)

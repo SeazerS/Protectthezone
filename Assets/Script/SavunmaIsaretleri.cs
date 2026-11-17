@@ -26,6 +26,9 @@ public class SavunmaIsaretleri : MonoBehaviour
     static readonly Color RozetZemini = new Color(0.04f, 0.06f, 0.08f, 0.8f);
     const float Boy = 58f;
     const float Kenar = 72f;
+    // 17.11: kenara sıkışan işaret köşedeki HUD panellerinin (sol altta kaynaklar + ikmal satırı, altta silah şeridi, üstte savunma / dalga) üstüne binmesin
+    // alt: işaretin yazısı 55 birim aşağı sarkıyor, ikmal satırı ekranın altından ~300'de bitiyor
+    const float AltBosluk = 395f, UstBosluk = 210f;
     const float YaziY = -Boy * 0.5f - 26f;
     // bu kadar sessiz kaldıktan sonraki ilk vuruş yeni saldırı sayılır (ses + şerit çarpar)
     const float YeniSaldiriAraligi = 8f;
@@ -89,6 +92,7 @@ public class SavunmaIsaretleri : MonoBehaviour
         if (!basladi && !GameManager.isGamePaused) { basladi = true; baslangic = Time.time; }
         float dikkat = basladi ? Mathf.Clamp01(1f - (Time.time - baslangic - 5f) / 2f) : 0f;
         Vector2 yari = alan.rect.size * 0.5f - new Vector2(Kenar, Kenar);
+        float ustSinir = Mathf.Max(60f, alan.rect.height * 0.5f - UstBosluk), altSinir = Mathf.Max(60f, alan.rect.height * 0.5f - AltBosluk);
 
         SaldiranlariSay();
         float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 9f);
@@ -108,11 +112,12 @@ public class SavunmaIsaretleri : MonoBehaviour
             RectTransformUtility.ScreenPointToLocalPointInRectangle(alan, ekran,
                 canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out Vector2 yerel);
             if (arkada) yerel = -yerel;
-            bool disarida = arkada || Mathf.Abs(yerel.x) > yari.x || Mathf.Abs(yerel.y) > yari.y;
+            bool disarida = arkada || Mathf.Abs(yerel.x) > yari.x || yerel.y > ustSinir || yerel.y < -altSinir;
             if (disarida)
             {
                 Vector2 yon = yerel.sqrMagnitude < 1f ? Vector2.down : yerel.normalized;
-                float t = Mathf.Min(yari.x / Mathf.Max(0.0001f, Mathf.Abs(yon.x)), yari.y / Mathf.Max(0.0001f, Mathf.Abs(yon.y)));
+                float sinirY = yon.y >= 0f ? ustSinir : altSinir;
+                float t = Mathf.Min(yari.x / Mathf.Max(0.0001f, Mathf.Abs(yon.x)), sinirY / Mathf.Max(0.0001f, Mathf.Abs(yon.y)));
                 yerel = yon * t;
                 i.ok.anchoredPosition = yon * (Boy * 0.5f + 15f);
                 i.ok.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg - 90f);

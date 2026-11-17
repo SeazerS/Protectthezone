@@ -337,7 +337,8 @@ public abstract class SilahTemel : MonoBehaviour
         if (t == null || t.izAraligi <= 0) return;
         if (++izSayaci % t.izAraligi != 0) return;
         Vector3 bas = AtesParticle != null ? AtesParticle.transform.position : benimCam.transform.position;
-        SilahEfektleri.Iz(bas, hedef, IzHizi);
+        // jeneratör desteğinde iz mavi-beyaz
+        SilahEfektleri.Iz(bas, hedef, IzHizi, JeneratorDestegi.Etkin ? Color.Lerp(JeneratorDestegi.Renk, Color.white, 0.35f) : (Color?)null);
     }
 
     protected virtual void AtesSonrasi() { }
@@ -379,7 +380,8 @@ public abstract class SilahTemel : MonoBehaviour
         }
     }
 
-    // kutu alma, PickupYonlendirici buraya yönlendiriyor
+    // kutu alma, PickupYonlendirici buraya yönlendiriyor. 16.11: sesler SesKutuphanesi'nden öncelikli 2B kanalda (eski MermiAlmaSesi
+    // kaynağı öncelik 128'di, kalabalıkta yutuluyordu); dolu olduğu için alınamayan kutuda tok "dolu" sesi + alt şeritte nedeni
     public void KutuTemasi(Collider other)
     {
         MermiKutusu kutu = other.GetComponentInParent<MermiKutusu>();
@@ -388,8 +390,12 @@ public abstract class SilahTemel : MonoBehaviour
             // yedeği dolu silahın kutusu yerde kalsın (kit / bomba gibi), boşa gitmesin; kutu az onardığından ancak balta yarıdan azsa onun için alınır
             Balta balta = gameManager.Balta;
             bool baltaYipranmis = balta != null && balta.kutuOnarimi > 0f && balta.CanOrani < 0.5f;
-            if (gameManager.MermiDolu(kutu.Olusan_Silah) && !baltaYipranmis) return;
-            MermiAlmaSesi.Play();
+            if (gameManager.MermiDolu(kutu.Olusan_Silah) && !baltaYipranmis)
+            {
+                DoluUyari(other, SilahGorunenAdi(kutu.Olusan_Silah) + " MERMİSİ DOLU  ·  " + gameManager.AzamiMermiYazisi(kutu.Olusan_Silah));
+                return;
+            }
+            KutuSesi(0);
             gameManager.MermiEkle(kutu.Olusan_Silah, kutu.Olusan_Mermisi);
             if (balta != null) balta.KutuIleOnar();
             mermiPoint.NoktaSil(kutu.noktasi);
@@ -399,8 +405,12 @@ public abstract class SilahTemel : MonoBehaviour
 
         if (other.GetComponentInParent<Health>() != null || other.CompareTag("Saglık"))
         {
-            if (Kaynaklar.Al(Kaynaklar.Saglik) >= gameManager.azamiSaglikKiti) return;
-            MermiAlmaSesi.Play();
+            if (Kaynaklar.Al(Kaynaklar.Saglik) >= gameManager.azamiSaglikKiti)
+            {
+                DoluUyari(other, "ONARIM KİTİ DOLU  ·  " + gameManager.azamiSaglikKiti + " / " + gameManager.azamiSaglikKiti + "  ·  jeneratörde E ile harca");
+                return;
+            }
+            KutuSesi(1);
             if (health == null)
             {
                 GameObject nokta = GameObject.Find("HealBoxPoint");
@@ -414,12 +424,55 @@ public abstract class SilahTemel : MonoBehaviour
 
         if (other.CompareTag("Granate") && other.GetComponentInParent<Granate>() == null)
         {
-            if (Kaynaklar.Al(Kaynaklar.Bomba) >= gameManager.azamiBomba) return;
-            MermiAlmaSesi.Play();
+            if (Kaynaklar.Al(Kaynaklar.Bomba) >= gameManager.azamiBomba)
+            {
+                DoluUyari(other, "BOMBA DOLU  ·  " + gameManager.azamiBomba + " / " + gameManager.azamiBomba + "  ·  T ile at");
+                return;
+            }
+            KutuSesi(2);
             gameManager.GranadeCounter.text = Kaynaklar.Ekle(Kaynaklar.Bomba, 1).ToString();
             granatePoint.GranateBoxtaken = false;
             Topla(other.gameObject);
         }
+    }
+
+    static string SilahGorunenAdi(string ad)
+    {
+        switch (ad)
+        {
+            case "Keles": return "KELEŞ";
+            case "Pompali": return "POMPALI";
+            case "Magnum": return "MAGNUM";
+            case "Sniper": return "SNIPER";
+            default: return ad.ToUpperInvariant();
+        }
+    }
+
+    // 0 mermi, 1 kit, 2 bomba; kütüphanede klip yoksa eski kaynak
+    void KutuSesi(int tur)
+    {
+        var k = SesKutuphanesi.Al();
+        AudioClip klip = k == null ? null : tur == 0 ? k.kutuMermiAl : tur == 1 ? k.kutuKitAl : k.kutuBombaAl;
+        if (klip != null) SesCalar.Onemli(klip, 0.9f, Random.Range(0.97f, 1.03f));
+        else if (MermiAlmaSesi != null) MermiAlmaSesi.Play();
+    }
+
+    // alınamayan kutu: süpürme her kare değiyor, aynı kutu için 3 sn'de bir; E'ye basınca hemen
+    static readonly System.Collections.Generic.Dictionary<int, float> doluUyarilari = new System.Collections.Generic.Dictionary<int, float>();
+    static float sonDoluUyari = -10f;
+
+    void DoluUyari(Collider kutu, string metin)
+    {
+        int id = kutu.transform.root.GetInstanceID();
+        bool e = Input.GetKeyDown(KeyCode.E);
+        if (!e && doluUyarilari.TryGetValue(id, out float son) && Time.time - son < 3f) return;
+        if (!e && Time.time - sonDoluUyari < 0.4f) return;
+        doluUyarilari[id] = Time.time;
+        sonDoluUyari = Time.time;
+        var k = SesKutuphanesi.Al();
+        if (k != null && k.kutuDolu != null) SesCalar.Onemli(k.kutuDolu, 0.8f, Random.Range(0.96f, 1.02f));
+        else if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
+        GeriBildirimHUD.Bildir("ALINAMADI", metin, 2.2f);
     }
 
     static void Topla(GameObject obje)
@@ -501,7 +554,7 @@ public abstract class SilahTemel : MonoBehaviour
         if (namlu != null)
         {
             namlu.transform.position = AtesParticle.transform.position;
-            namlu.Oynat(benimCam.transform.rotation, alevGucu);
+            namlu.Oynat(benimCam.transform.rotation, alevGucu, JeneratorDestegi.Etkin ? JeneratorDestegi.Renk : (Color?)null);
         }
         else AtesParticle.Play();
         if (mekanik != null) mekanik.Ates(YatmaYonu);
@@ -622,7 +675,9 @@ public abstract class SilahTemel : MonoBehaviour
                 bool? kemikKarari = kemik != null && dusman.Tepki != null ? dusman.Tepki.KafaMi(kemik, kanNoktasi) : null;
                 bool kafa = kemikKarari ?? hit.point.y >= dusman.GovdeSiniri.max.y - kafaBolgesi;
                 bool bagisik = dusman.zararGormezMi;
-                float hasar = (kafa ? power * kafaCarpani : power) * hasarPayi;
+                // jeneratörün dibinde mermi biraz daha sert (JeneratorDestegi), isabette mavi kıvılcım
+                float hasar = (kafa ? power * kafaCarpani : power) * hasarPayi * JeneratorDestegi.HasarCarpani;
+                if (JeneratorDestegi.Etkin) JeneratorDestegi.Isabet(kanNoktasi, yon);
                 // polis yeleği gibi tür süzgeçleri
                 hasar = dusman.HasarSuz(hasar, kemik, kafa, kanNoktasi, false);
                 dusman.EnemyHeal(hasar);

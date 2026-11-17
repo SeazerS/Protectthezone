@@ -1,0 +1,31 @@
+[k41 t1,3] ana panel: Sicil dugmesi True (true), Cikis y -876 (-876)
+[k41 t1,3] rutbe: '<size=65%><color=#8E9BA9>RÜTBE</color></size>   <b><color=#C8D0D8>NÖBETÇİ</color></b>' | '1.970 / 2.000  ·  SONRAKİ: AVCI' (tecrube 1970, beklenen 1270+100+500+100=1970 NOBETCI, sonraki 2000)
+[k41 t1,3] son oyun cipi: '<color=#8E9BA9>SON OYUN</color>   KARANTİNA SOKAĞI   <color=#FFAF1F>ORTA</color>' ; toplam satiri '<color=#8E9BA9>İNDİRİLEN ZOMBİ</color>  <color=#EAF0F5><b>1.270</b></color>        <color=#8E9BA9>ZAFER</color>  <color=#EAF0F5><b>4</b></color>'
+[k81 t2,7] bolum sec: 4 zorluk dugmesi (4), kabus kilidi True (true), onerilen Zorluk_2 (Zorluk_2 = ZOR), secili Orta
+[k81 t2,7] aciklama: 'Asıl deneyim: kalabalık dalgalar, kıt kaynak, sürüsünü çağıran öfkeli boss.' | dilimler 3 3 3 3 3 3 (ORTA: 3 3 3 3 3 3)
+[k81 t2,7] Govde (1240.00, 850.00), Geri (450.00, -336.00)
+[k101 t3,3] KOLAY secildi: Kolay, dilimler 2 2 1 5 4 4, rozet '<color=#7FD99A><b>TEMİZLENDİ</b></color>     <color=#8E9BA9>EN İYİ SÜRE</color>  <color=#EAF0F5><b>13:22</b></color>'
+[k121 t4,0] ZOR secildi: Zor, dilimler 4 4 5 2 2 1, rozet '<color=#8E9BA9>REKOR</color>  <color=#EAF0F5><b>4. DALGA</b></color>'
+[k136 t4,5] kilitli KABUS tiklandi: secili Zor (Zor), aciklama '<color=#FF5A4A>KÂBUS KİLİTLİ</color>  ·  herhangi bir bölümde ZOR'u temizle'
+[k166 t5,5] ZOR zaferi verildi: KabusAcik True, secili Kabus (Kabus), kilit False (false), onerilen Zorluk_3 (Zorluk_3)
+[k166 t5,5] dilimler 4 4 5 2 1 1 ; aciklama 'Sürü daha kalabalık ve dayanıklı, kutular seyrek, yankı silik, boss hiç susmaz. Kafaya nişan alan hayatta kalır.  <color=#E0294A>KAFA AVI: kafadan öldüren atış mermi iade eder (keleş +3). Mola 12 sn, onarım kiti %18, lambalar erken söner.</color>'
+[k186 t6,2] YALNIZ + KITLIK: kurallar Yalniz, Kitlik, etiket 'KÂBUS +YALNIZ +KITLIK', yankiKapali True, yanki 0, kutuMermi 0,525 (0.49), kutuAraligi 1,820 (1.89), kit 1,96 (2.1), baslangicMermi 0,53 (0.49), bomba -1 (-2), hiz 1,12 (1.14), hasar 1,4 (1.5), mola 12
+[k186 t6,2] olcum: suru 4 guc 4 boss 5 kaynak 1 yanki 0 mola 1 ; dilimler 4 4 5 1 0 1 ; aciklama 'Sürü daha kalabalık ve dayanıklı, kutular seyrek, yankı silik, boss hiç susmaz. Kafaya nişan alan hayatta kalır.  <color=#E0294A>KAFA AVI: kafadan öldüren atış mermi iade eder (keleş +3). Mola 12 sn, onarım kiti %18, lambalar erken söner.</color>
+<color=#EAF0F5>2 ek kural açık</color>  ·  zaferde nişan kazandırır, rekorlar yine sayılır'
+[k196 t6,5] cip ipucu: '<color=#EAF0F5>ÇEVİK SÜRÜ</color>  ·  Zombiler %15 hızlı, %15 sık doğar, aynı anda daha kalabalık.'
+[k221 t7,3] ana panele donus: rutbe '<size=65%><color=#8E9BA9>RÜTBE</color></size>   <b><color=#C8D0D8>AVCI</color></b>' tecrube 2470 (1970+500=2470 AVCI)
+[k246 t8,2] sicil paneli acik True; hucreler: [0,0] '13:22' / '1 ZAFER  ·  en iyi'  [0,1] '12:21' / '2 ZAFER  ·  en iyi'  [0,2] '20:03' / '1 ZAFER  ·  en iyi'  [0,3] '—' / 'oynanmadı'  [1,0] '15:55' / '1 ZAFER  ·  en iyi'  [1,1] '4. DALGA' / 'en ileri dalga'  [1,2] '—' / 'oynanmadı'  [1,3] '—' / 'oynanmadı'  
+[k246 t8,2] toplamlar: 1.270 | 4 | — | — ; rutbe 'AVCI' '2.470 / 3.500 TECRÜBE  ·  SONRAKİ: GAZİ'
+[k266 t8,8] Karantina secildi (KABUS + YALNIZ + KITLIK): SonHarita KarantinaSokagi, SonZorluk 3 (3), SonKurallar 3 (3)
+[k1605 t53,5] giris sinematigi atlandi (Sonlandir)
+[k1605 t53,5] giris bitti, dalga yuklendi
+[k1650 t55,0] Karantina: zorluk Kabus kurallar Yalniz, Kitlik; dalga 1 dogum araligi 2,70 (dosya 3,6 x 1 x 0,750), mermi kutusu 54,6 (dosya 30 x 1,82), kit 110 (dosya 56 x 1,96), bomba kutusu 118
+[k1650 t55,0] baslangic: bomba 1 (2-1-1 -> 0), kit 1; mola max(6, 12) ; rutbeBasi 3 (3 = AVCI)
+[k1650 t55,0] giris damgasi: 'BÖLÜM 1  ·  KUZEY KONTROL NOKTASI  ·  KÂBUS +YALNIZ +KITLIK'
+[k1650 t55,0] sebeke 28/28, egri 1,4
+[k1805 t60,1] 6.6 sn sonra: yanki kayit suruyor False (false), yanki sayisi 0 (0), kalan dusman 28
+[k1925 t64,1] jeneratorler %50: sebeke 11/28 (egri 1.5 -> ~%35 = 10)
+[k1925 t64,1] WinGame cagrildi
+[k1955 t64,4] zafer: Zafer_Kabus 1 (1), Nisan_Yalniz 1 (1), Nisan_Kitlik 1 (1), Nisan_Cevik 0 (0), Toplam_Sure 10 (>0), Toplam_Zafer 5 (5), tecrube 3570 (2470+900=3370 AVCI, GAZI 3500'de)
+[k2130 t68,1] bitis paneli (k+205): alt 'KARANTİNA SOKAĞI   ·   KÂBUS +YALNIZ +KITLIK   ·   5 DALGA TEMİZLENDİ   ·   <color=#FFAF1F>YENİ RÜTBE: GAZİ   ·   NİŞAN: YALNIZ KURT, SON KURŞUN</color>' (YENI RUTBE: GAZI + NISAN: YALNIZ KURT, SON KURSUN beklenir)
+[k2220 t68,1] BITTI hata=0

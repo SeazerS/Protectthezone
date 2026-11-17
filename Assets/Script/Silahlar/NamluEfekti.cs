@@ -10,19 +10,21 @@ public class NamluEfekti : MonoBehaviour
     public float isikSuresi = 0.06f;
 
     float isikBaslangic = -1f;
+    Color temelRenk = Color.white;
 
     void Awake()
     {
-        if (isik != null) isik.enabled = false;
+        if (isik != null) { isik.enabled = false; temelRenk = isik.color; }
     }
 
     float guc = 1f;
 
-    // guc > 1: pompalının çift namlusu gibi, ilk patlamaya ek parçacık ve daha parlak ışık
-    public void Oynat(Quaternion yon, float yeniGuc = 1f)
+    // guc > 1: pompalının çift namlusu gibi, ilk patlamaya ek parçacık ve daha parlak ışık; renk: jeneratör desteğinde mavi-beyaz
+    public void Oynat(Quaternion yon, float yeniGuc = 1f, Color? renk = null)
     {
         transform.rotation = yon;
         guc = Mathf.Max(1f, yeniGuc);
+        if (isik != null) isik.color = renk.HasValue ? Color.Lerp(temelRenk, renk.Value, 0.7f) : temelRenk;
         foreach (ParticleSystem p in parcaciklar)
         {
             if (p == null) continue;

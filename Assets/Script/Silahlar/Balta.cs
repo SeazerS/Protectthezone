@@ -73,11 +73,11 @@ public class Balta : SilahTemel
     [Header("Dayaniklilik (can)")]
     [Tooltip("Baltanin cani: her isabette azalir, 0'da kirilir; bu kosuda onarilmaz (denge: DengeKurulum yazar).")]
     public float azamiCan = 100f;
-    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya.")]
-    public float hafifAsinma = 2f, agirAsinma = 4f, ekHedefAsinma = 1f, duvarAsinma = 3f, esyaAsinma = 1f;
+    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya. 16.11: sag tik 4 -> 2.5, sol tik 2 -> 1.5.")]
+    public float hafifAsinma = 1.5f, agirAsinma = 2.5f, ekHedefAsinma = 1f, duvarAsinma = 3f, esyaAsinma = 1f;
     [Tooltip("Mermi kutusu alininca onarim (azami canin orani); 14.11: azicik, %5 (denge: DengeKurulum yazar).")]
     public float kutuOnarimi = 0.05f;
-    [Tooltip("Yipranmis balta her isabette bu sansla aniden kirilir: sans x (1 - can orani)^2, agir darbe x1.5, zorluk carpani (Zorluk.baltaKirilma).")]
+    [Tooltip("Yipranmis balta her isabette bu sansla aniden kirilir: sans x (1 - can orani)^2, agir darbe x1.25, zorluk carpani (Zorluk.baltaKirilma).")]
     public float kirilmaSansi = 0.06f;
     [Tooltip("Sesler (SesKutuphanesi'nden de gelir).")]
     [Range(0f, 1f)] public float sesSeviyesi = 0.9f;
@@ -202,7 +202,8 @@ public class Balta : SilahTemel
         if (can > 0f && kirilmaSansi > 0f)
         {
             float yipranma = 1f - CanOrani;
-            if (Random.value < kirilmaSansi * yipranma * yipranma * (agir ? 1.5f : 1f) * Zorluk.Simdiki.baltaKirilma) can = 0f;
+            // sağ tık artık canı daha az yiyor, kırılma payı da daha az (16.11)
+            if (Random.value < kirilmaSansi * yipranma * yipranma * (agir ? 1.25f : 1f) * Zorluk.Simdiki.baltaKirilma) can = 0f;
         }
         CanYaz();
         if (can > 0f) return;

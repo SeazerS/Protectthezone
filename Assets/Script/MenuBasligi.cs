@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -184,7 +184,26 @@ public class MenuBasligi : MonoBehaviour
     void OnDestroy()
     {
         TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(MetinDegisti);
-        if (zoneMat != null) Destroy(zoneMat);
+        if (zoneMat != null) UiYardim.Yok(zoneMat);
+    }
+
+    // düzenleyicideki önizleme (Play yok): harfler inmiş, ışık oturmuş, arızalı tabela titremesi yok
+    public void SakinDurum()
+    {
+        if (!kuruldu) Start();
+        if (!kuruldu) return;
+        bas = Time.time - 30f;
+        sonrakiTitreme = float.MaxValue;
+        titreyenHarf = -1;
+        LateUpdate();
+    }
+
+    // önizleme kaldırılırken: Play dışında OnDestroy çağrılmaz, TMP olay aboneliği açıkta kalmasın
+    public void OnizlemeTemizle()
+    {
+        if (!kuruldu) return;
+        kuruldu = false;
+        OnDestroy();
     }
 
     void MetinDegisti(Object o)
@@ -247,11 +266,19 @@ public class MenuBasligi : MonoBehaviour
         yankiSatiri.alignment = TextAlignmentOptions.Center;
         yankiSatiri.enableWordWrapping = false;
         yankiSatiri.raycastTarget = false;
-        yankiSatiri.text = "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>  ·  önceki dalgadaki sen, şimdi yanında";
+        yankiSatiri.text = YankiMetni();
         yankiSatiri.color = new Color(0.79f, 0.83f, 0.87f, 0f);
     }
 
     TextMeshProUGUI yankiSatiri;
+
+    // YALNIZ kuralı yankıyı kapatır: başlık altı seçilen moda göre söylesin
+    static string YankiMetni()
+    {
+        return Zorluk.Simdiki.yankiKapali
+            ? "<color=#FF5A4D><b>YANKI PROTOKOLÜ KAPALI</b></color>  ·  bu sefer yalnızsın"
+            : "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>  ·  önceki dalgadaki sen, şimdi yanında";
+    }
 
     RectTransform Resim(string ad, Transform ust, int sira, Sprite s, Vector2 konum, Vector2 pivot, Vector2 boy)
     {
@@ -343,6 +370,12 @@ public class MenuBasligi : MonoBehaviour
         if (alt != null) AltCiz(t, sonInis);
         if (yankiSatiri != null)
         {
+            // seçilen mod değişmiş olabilir (YALNIZ): saniyede birkaç kez bak
+            if (Time.frameCount % 20 == 0)
+            {
+                string yt = YankiMetni();
+                if (yankiSatiri.text != yt) yankiSatiri.text = yt;
+            }
             Color yc = yankiSatiri.color;
             yc.a = Yumusak((t - sonInis - 1.1f) / 0.7f);
             yankiSatiri.color = yc;

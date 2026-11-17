@@ -15,6 +15,12 @@ public class SokakLambasi : MonoBehaviour
     public bool titrek;
     [Tooltip("Gunduz de yanar (jeneratore bagli projektorler gibi).")]
     public bool hepYanik;
+    [Tooltip("Sebekede sonme sirasina eklenir (m cinsinden): buyuk = daha erken soner. Arac farlari / polis tepe lambasi burada erken soner.")]
+    public float sebekeOnceligi;
+    [Tooltip("Spot isigi olsa da projektor sayilmasin (farlar): sebekede en son sonenlerden olmasin.")]
+    public bool projektorDegil;
+    [Tooltip("Jeneratorden buna kablo cekilmesin (arac isiklari).")]
+    public bool kablosuz;
     // dışarıdan söndürme / titretme (giriş sahnesindeki karartma), 1 = dokunma
     [System.NonSerialized] public float disCarpan = 1f;
     // jeneratör şebekesi (ElektrikSebekesi): savunma düştükçe 0'a iner, onarılınca 1
@@ -141,6 +147,7 @@ public class SokakLambasi : MonoBehaviour
     {
         get
         {
+            if (projektorDegil) return false;
             if (hepYanik) return true;
             if (isiklar != null) foreach (Light l in isiklar) if (l != null && l.type == LightType.Spot) return true;
             return false;

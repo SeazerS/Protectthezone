@@ -118,6 +118,8 @@ public class YankiProtokolu : MonoBehaviour
         yankilar.Clear();
         simdiki = null;
         bekleyenDalga = dalga;
+        // YALNIZ kuralı: ne kayıt ne yankı
+        if (Zorluk.Simdiki.yankiKapali) { bekleyen = null; SonOzet = ""; SonYankiKayip = false; return 0; }
 
         // tek yankı: bir önceki dalga; 1. dalga tekrar oynanıyorsa kaybedilen deneme
         Kayit secilen = kayitlar.TryGetValue(dalga - 1, out var k) ? k
@@ -140,6 +142,7 @@ public class YankiProtokolu : MonoBehaviour
     // mola bitti, ilk zombi geliyor: kayıt başlar, seçilen yankı sahaya çıkar
     public void DalgaBaslat()
     {
+        if (Zorluk.Simdiki.yankiKapali) return;
         if (simdiki == null)
         {
             simdiki = new Kayit { dalga = bekleyenDalga };

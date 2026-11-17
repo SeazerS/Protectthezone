@@ -109,12 +109,18 @@ public class BitisPaneli : MonoBehaviour
         baslik.inis = 0.17f;
         baslikMetni = kazandi ? "BÖLGE TEMİZLENDİ" : "SAVUNMA DÜŞTÜ";
 
-        string harita = HaritaAdi(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-        string alt = kazandi ? harita + "   ·   " + Zorluk.Simdiki.ad + "   ·   " + dalgaSayisi + " DALGA TEMİZLENDİ   ·   "
-                               + (string.IsNullOrEmpty(ekDuyuru) ? "BÖLGE GÜVENDE" : "<color=#FFAF1F>" + ekDuyuru + "</color>")
-                             : harita + "   ·   " + Zorluk.Simdiki.ad + "   ·   DALGA " + dalga + " / " + dalgaSayisi;
-        altBilgi = Yazi("AltBilgi", rt, alt, font, 22f, Soluk, new Vector2(0f, 168f), new Vector2(1400f, 30f));
+        string sahneAdi = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        string harita = HaritaAdi(sahneAdi);
+        // son bölüm (şehir) bitince ayrı söz
+        string guvende = sahneAdi == "SampleScene" ? "ŞEHİR KURTARILDI   ·   SON BÖLÜM TAMAMLANDI" : "BÖLGE GÜVENDE";
+        // zorluk etiketi ek kurallarla ("KÂBUS +YALNIZ"); kaybedişte de rütbe duyurusu olabilir
+        string alt = kazandi ? harita + "   ·   " + Zorluk.Etiket + "   ·   " + dalgaSayisi + " DALGA TEMİZLENDİ   ·   "
+                               + (string.IsNullOrEmpty(ekDuyuru) ? guvende : "<color=#FFAF1F>" + ekDuyuru + "</color>")
+                             : harita + "   ·   " + Zorluk.Etiket + "   ·   DALGA " + dalga + " / " + dalgaSayisi
+                               + (string.IsNullOrEmpty(ekDuyuru) ? "" : "   ·   <color=#FFAF1F>" + ekDuyuru + "</color>");
+        altBilgi = Yazi("AltBilgi", rt, alt, font, 22f, Soluk, new Vector2(0f, 168f), new Vector2(1500f, 30f));
         altBilgi.characterSpacing = 6f;
+        altBilgi.enableAutoSizing = true; altBilgi.fontSizeMin = 14f; altBilgi.fontSizeMax = 22f;
 
         ayirac = Resim("Ayirac", rt, null, new Color(1f, 1f, 1f, 0.16f)).rectTransform;
         ayirac.anchorMin = ayirac.anchorMax = new Vector2(0.5f, 0.5f);
@@ -130,31 +136,37 @@ public class BitisPaneli : MonoBehaviour
         if (bes) kutular[3] = KutuKur(rt, font, 3, "SAVUNMA", savunma, false, null, false, ilkX, adim, genislik, true);
         kutular[bes ? 4 : 3] = KutuKur(rt, font, bes ? 4 : 3, rekorEtiketi, 0, false, rekorDegeri, yeniRekor, ilkX, adim, genislik);
 
-        // kutuların altında: bu koşuda yankıların yaptığı (oyunun kendi mekaniği, ayrı satır)
+        // kutuların altında: bu koşuda yankıların yaptığı, kâbusta kafa avı iadesi (oyunun kendi mekanikleri, ayrı satır)
+        const string ac = "<color=#EAF0F5><b>", kapa = "</b></color>";
+        string ekMetin = "";
         if (YankiProtokolu.KosuYanki > 0)
         {
-            const string ac = "<color=#EAF0F5><b>", kapa = "</b></color>";
             int rz = Mathf.RoundToInt(YankiProtokolu.KosuRezonans);
-            string metin = "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>      "
+            ekMetin = "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>      "
                 + ac + YankiProtokolu.KosuYanki + kapa + " YANKI   ·   "
                 + ac + YankiProtokolu.KosuIsabet + kapa + " İSABET   ·   "
                 + ac + YankiProtokolu.KosuOldurme + kapa + " ZOMBİ"
                 + (rz > 0 ? "   ·   REZONANS " + ac + Rekorlar.SureYazisi(rz) + kapa : "");
-            yankiSatiri = Yazi("Yanki", rt, metin, font, 19f, Soluk, new Vector2(0f, -50f), new Vector2(1200f, 28f));
+        }
+        if (KafaAvi.KosuIade > 0)
+            ekMetin += (ekMetin.Length > 0 ? "        " : "") + "<color=#FFAF1F><b>KAFA AVI</b></color>   " + ac + KafaAvi.KosuIade + kapa + " MERMİ İADE";
+        if (ekMetin.Length > 0)
+        {
+            yankiSatiri = Yazi("Yanki", rt, ekMetin, font, 19f, Soluk, new Vector2(0f, -50f), new Vector2(1400f, 28f));
             yankiSatiri.characterSpacing = 4f;
+            yankiSatiri.enableAutoSizing = true; yankiSatiri.fontSizeMin = 13f; yankiSatiri.fontSizeMax = 19f;
             Alfa(yankiSatiri, 0f);
         }
+        // rütbe yükseldiyse etiketin üstünde yeni rütbenin rozeti
+        if (!string.IsNullOrEmpty(ekDuyuru) && ekDuyuru.Contains("YENİ RÜTBE")) RutbeRozeti.Kur(rt, Rutbe.Simdiki, 72f, new Vector2(0f, 412f));
 
         dugmeler[0] = Dugme(rt, font, "TEKRAR OYNA", new Vector2(-330f, -108f), true, () => gm.RestartGame());
         dugmeler[1] = Dugme(rt, font, "ANA MENÜ", new Vector2(0f, -108f), false, () => gm.AnaMenuyeDon());
         dugmeler[2] = Dugme(rt, font, "ÇIKIŞ", new Vector2(330f, -108f), false, () => gm.ExitGame());
         for (int i = 0; i < 3; i++) dugmeY[i] = dugmeler[i].anchoredPosition.y;
 
-        // sağ üstte ayarlar
-        RectTransform ayar = Dugme(rt, font, "AYARLAR", new Vector2(0f, 0f), false, () => gm.Settings());
-        ayar.anchorMin = ayar.anchorMax = new Vector2(1f, 1f);
-        ayar.pivot = new Vector2(1f, 1f);
-        ayar.anchoredPosition = new Vector2(-40f, -32f);
+        // ayarlar: üç düğmenin altında (17.11: sağ üstteyken dalga panelinin KALAN DÜŞMAN yazısının üstüne biniyordu)
+        RectTransform ayar = Dugme(rt, font, "AYARLAR", new Vector2(0f, -190f), false, () => gm.Settings());
         ayar.sizeDelta = new Vector2(170f, 44f);
         var ayarYazi = ayar.GetComponentInChildren<TextMeshProUGUI>();
         if (ayarYazi != null) ayarYazi.fontSize = 17f;

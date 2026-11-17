@@ -1,0 +1,21 @@
+[k41 t1,3] TAMAM SilahSeridi kuruldu
+[k41 t1,3] TAMAM yuva sayisi 5 = silah sayisi 5
+[k41 t1,3] silahlar: 1 FPS-AK47, 2 Pompalı, 3 Magnum, 4 Sniper, 5 Balta
+[k46 t1,5] TAMAM baslangicta serit gorunmez: alfa 0,00 hedef 0 y 10,0 SilahDegistirme.Suruyor False
+[k46 t1,5] kare: 00_kapali | alfa 0,00 hedef 0 y 10,0 SilahDegistirme.Suruyor False
+[k49 t1,6] TAMAM tusa basinca hedef yuva 2 (pompali), serit beliriyor: alfa 0,46 hedef 1 y 15,5 SilahDegistirme.Suruyor True
+[k49 t1,6] kare: 01_degisirken | alfa 0,46 hedef 1 y 15,5 SilahDegistirme.Suruyor True
+[k63 t2,1] TAMAM degisimden sonra serit tam gorunur (A 14)
+[k63 t2,1] kare: 02_pompali | alfa 1,00 hedef 1 y 22,0 SilahDegistirme.Suruyor False
+[k86 t2,8] TAMAM hedef yuva 5 (balta)
+[k86 t2,8] kare: 03_balta | alfa 1,00 hedef 4 y 22,0 SilahDegistirme.Suruyor False
+[k86 t2,8] TAMAM balta kirildi (can 0)
+[k110 t3,6] TAMAM kirik balta birakilinca onceki silaha (pompali) donuldu
+[k110 t3,6] kare: 04_kirik | alfa 1,00 hedef 1 y 22,0 SilahDegistirme.Suruyor False
+[k1184 t39,4] TAMAM serit kendiliginden sondu (A 1074 kare, olceksiz 5,3 sn)
+[k1184 t39,4] kare: 05_sonmus | alfa 0,01 hedef 1 y 10,1 SilahDegistirme.Suruyor False
+[k1213 t40,4] TAMAM magnum secilince yeniden gorundu
+[k1213 t40,4] kare: 06_magnum | alfa 1,00 hedef 2 y 22,0 SilahDegistirme.Suruyor False
+[k1356 t40,4] TAMAM duraklatmada gizli (A 143)
+[k1356 t40,4] kare: 07_duraklatma | alfa 0,00 hedef 2 y 10,1 SilahDegistirme.Suruyor False
+[k1356 t40,4] BITTI hata=0

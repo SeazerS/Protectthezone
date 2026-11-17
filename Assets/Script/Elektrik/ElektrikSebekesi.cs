@@ -96,8 +96,8 @@ public class ElektrikSebekesi : MonoBehaviour
             var isik = SavunmaNoktasi.Gorevli(SavunmaNoktasi.Gorev.Isik);
             int isikIndeksi = isik != null ? noktalar.IndexOf(isik) : -1;
             if (isikIndeksi >= 0) t.jen = isikIndeksi;
-            // uzaktakiler önce; projektör / jeneratöre bağlı ışık en son; bozuk (titrek) lamba erken
-            t.oncelik = uzak + (l.Projektor ? -1000f : 0f) + (l.titrek ? 18f : 0f) + Random.Range(-2f, 2f);
+            // uzaktakiler önce; projektör / jeneratöre bağlı ışık en son; bozuk (titrek) lamba erken; araç farı / tepe lambası kendi payıyla
+            t.oncelik = uzak + (l.Projektor ? -1000f : 0f) + (l.titrek ? 18f : 0f) + l.sebekeOnceligi + Random.Range(-2f, 2f);
             t.patlar = Random.value < 0.3f;
             tuketiciler.Add(t);
         }
@@ -135,7 +135,8 @@ public class ElektrikSebekesi : MonoBehaviour
         foreach (var t in tuketiciler) if (t.jen == j) { toplam++; if (t.acik) acik++; }
         // karartma dalgası: jeneratör sağlam olsa da şebeke çökük
         if (karartma) return 0;
-        float g = JeneratorGucu(j);
+        // kâbusta eğri dik: yarı hasarda lambaların üçte biri (Zorluk.sebekeEgrisi)
+        float g = Mathf.Pow(Mathf.Clamp01(JeneratorGucu(j)), Mathf.Max(0.2f, Zorluk.Simdiki.sebekeEgrisi));
         return g <= 0.001f ? 0 : Mathf.Min(toplam, Mathf.CeilToInt(toplam * g - 0.001f));
     }
 
@@ -148,6 +149,8 @@ public class ElektrikSebekesi : MonoBehaviour
         karartma = ac;
         hudSon = -1;
         sonDegisim = -10f;
+        // yağmurlu haritada karartmada şimşekler sıklaşır
+        if (YagmurluHava.Aktif != null) YagmurluHava.Aktif.SikSimsek(ac);
     }
 
     // test: jeneratörün kaç lambası yanıyor / kaç lambası var
@@ -193,7 +196,7 @@ public class ElektrikSebekesi : MonoBehaviour
         foreach (var j in jeneratorler) bagli.Add(true);
         foreach (var t in tuketiciler)
         {
-            if (EnYakinJenerator(t.nokta) > kabloMenzili) continue;
+            if (t.lamba.kablosuz || EnYakinJenerator(t.nokta) > kabloMenzili) continue;
             dugumler.Add(t.nokta);
             sahipler.Add(t);
             bagli.Add(false);

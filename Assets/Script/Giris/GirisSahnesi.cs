@@ -83,6 +83,8 @@ public class GirisSahnesi : MonoBehaviour
     bool fizik0;
 
     GirisArayuzu arayuz;
+    // 17.11: canlı kamera bandı, operatör / tehdit / teçhizat kartları, başlık altı mod çipleri
+    GirisKartlari kartlar;
     GirisEfektleri efekt;
     Volume hacim;
     Light dolgu;
@@ -166,7 +168,12 @@ public class GirisSahnesi : MonoBehaviour
         }
 
         TMP_FontAsset font = gm.EnemyCounter != null ? gm.EnemyCounter.font : TMP_Settings.defaultFontAsset;
-        arayuz = new GirisArayuzu(font);
+        arayuz = new GirisArayuzu(font, plan.baslikAlti);
+        // görev kartı, damga, kartlar seçilen zorluğun renginde
+        arayuz.vurguRengi = Zorluk.Simdiki.renk;
+        // ek katman kurulamazsa giriş yine oynasın (sadece o katman olmaz)
+        try { kartlar = new GirisKartlari(arayuz.tuval.transform, font, plan, arayuz.SeritKesri, arayuz.KartKok, gm); }
+        catch (Exception e) { Debug.LogWarning("Giriş kartları kurulamadı: " + e); kartlar = null; }
 
         EfektKur();
         efekt = new GirisEfektleri(plan);
@@ -193,6 +200,7 @@ public class GirisSahnesi : MonoBehaviour
         renk.postExposure.Override(plan.pozlama);
         renk.contrast.Override(plan.kontrast);
         renk.saturation.Override(plan.doygunluk);
+        renk.colorFilter.Override(plan.renkFiltresi);
 
         var beyaz = profil.Add<WhiteBalance>(false);
         beyaz.temperature.Override(plan.sicaklik);
@@ -636,12 +644,17 @@ public class GirisSahnesi : MonoBehaviour
             float alt = Mathf.Clamp01((tb - 1.0f) / 0.5f) * cikis;
             float cizgi = Mathf.SmoothStep(0f, 1f, (tb - 0.45f) / 0.8f);
             float olcek = Mathf.Lerp(1.07f, 1f, Mathf.SmoothStep(0f, 1f, tb / 2.6f));
-            arayuz.Baslik("PROTECT THE ZONE", "KARANTİNA BÖLGESİNİ SAVUN", a, alt, cizgi, olcek);
+            arayuz.Baslik("PROTECT THE ZONE", plan.baslikAlti, a, alt, cizgi, olcek);
         }
         else arayuz.Baslik("", "", 0f, 0f, 0f, 1f);
 
         float ipucu = atlandi || baslikda || devredildi ? 0f : Mathf.Clamp01((zaman - 1.4f) / 0.6f) * 0.8f;
         arayuz.Atla(ipucu);
+        if (kartlar != null)
+        {
+            try { kartlar.Guncelle(zaman, !atlandi && !baslikda && !devredildi, baslikda && cikis > 0f, tb, cikis); }
+            catch (Exception e) { Debug.LogWarning("Giriş kartları güncellenemedi: " + e); kartlar = null; }
+        }
     }
 
     // ---------------------------------------------------------------- bitiş

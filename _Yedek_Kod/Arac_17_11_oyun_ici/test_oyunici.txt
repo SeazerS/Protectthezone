@@ -1,0 +1,64 @@
+[k41 t1,3] Karantina: ekran 640x480, silah sayisi 5, savunma noktasi 2
+[k51 t1,7] kare: k_on (1920x1080, tuval 1920x1080)
+[k51 t1,7]   Isaret_SaldiriNoktasi_Sol konum -642,-145
+[k51 t1,7]   Isaret_SaldiriNoktasi_Sag konum 656,-145
+[k51 t1,7] TAMAM k on: HUD / isaret binmesi 0
+[k61 t2,0] kare: k_sag (1920x1080, tuval 1920x1080)
+[k61 t2,0]   Isaret_SaldiriNoktasi_Sol konum -888,-117
+[k61 t2,0]   Isaret_SaldiriNoktasi_Sag konum -888,-111
+[k61 t2,0] TAMAM k sag: HUD / isaret binmesi 0
+[k71 t2,3] kare: k_arka (1920x1080, tuval 1920x1080)
+[k71 t2,3]   Isaret_SaldiriNoktasi_Sol konum 561,-145
+[k71 t2,3]   Isaret_SaldiriNoktasi_Sag konum -580,-145
+[k71 t2,3] TAMAM k arka: HUD / isaret binmesi 0
+[k81 t2,7] kare: k_sol (1920x1080, tuval 1920x1080)
+[k81 t2,7]   Isaret_SaldiriNoktasi_Sol konum 888,-111
+[k81 t2,7]   Isaret_SaldiriNoktasi_Sag konum 888,-118
+[k81 t2,7] TAMAM k sol: HUD / isaret binmesi 0
+[k91 t3,0] kare: k_on_5x4 (1280x1024, tuval 1610x1288)
+[k91 t3,0]   Isaret_SaldiriNoktasi_Sol konum -733,-170
+[k91 t3,0]   Isaret_SaldiriNoktasi_Sag konum 733,-166
+[k91 t3,0] TAMAM k on_5x4: HUD / isaret binmesi 0
+[k101 t3,3] kare: k_arka_5x4 (1280x1024, tuval 1610x1288)
+[k101 t3,3]   Isaret_SaldiriNoktasi_Sol konum 733,-189
+[k101 t3,3]   Isaret_SaldiriNoktasi_Sag konum -733,-184
+[k101 t3,3] TAMAM k arka_5x4: HUD / isaret binmesi 0
+[k120 t4,0] kare: k_serit_5x4 (1280x1024, tuval 1610x1288)
+[k120 t4,0]   Isaret_SaldiriNoktasi_Sol konum -733,-169
+[k120 t4,0]   Isaret_SaldiriNoktasi_Sag konum 733,-165
+[k120 t4,0] TAMAM serit 1280x1024: HUD / isaret binmesi 0
+[k120 t4,0]   serit olcek 0,78
+[k132 t4,4] kare: k_serit_16x9 (1920x1080, tuval 1920x1080)
+[k132 t4,4]   Isaret_SaldiriNoktasi_Sol konum -626,-145
+[k132 t4,4]   Isaret_SaldiriNoktasi_Sag konum 643,-145
+[k132 t4,4] TAMAM serit 1920x1080: HUD / isaret binmesi 0
+[k147 t4,4] kare: k_duraklatma (1920x1080, tuval 1920x1080)
+[k162 t4,4] kare: k_ayarlar (1920x1080, tuval 1920x1080)
+[k197 t5,6] kare: k_mola (1920x1080, tuval 1x1)
+[k302 t5,8] kare: k_oyun_sonu (1920x1080, tuval 1x1)
+[k302 t5,8] TAMAM oyun sonu karti acik
+[k343 t7,1] TAMAM TEKRAR OYNA sonrasi oyun duraklatilmamis
+[k573 t9,3] kare: k_zafer (1920x1080, tuval 1920x1080)
+[k573 t9,3] zafer karti: ZAFER | BÖLGE TEMİZLENDİ | KARANTİNA SOKAĞI   ·   ORTA   ·   5 DALGA TEMİZLENDİ   ·   BÖLGE GÜVENDE | ÖLDÜRÜLEN DÜŞMAN | 0 | SÜRE | 00:01 | EN UZUN SERİ | YOK | SAVUNMA | %100 | EN İYİ SÜRE | 00:01 | TEKRAR OYNA
+[k604 t10,3] Sehir: savunma noktasi 2
+[k614 t10,6] kare: s_on (1920x1080, tuval 1920x1080)
+[k614 t10,6]   Isaret_AttackPoint konum -888,16
+[k614 t10,6]   Isaret_AttackPoint2 konum 888,42
+[k614 t10,6] TAMAM s on: HUD / isaret binmesi 0
+[k624 t10,9] kare: s_sag (1920x1080, tuval 1920x1080)
+[k624 t10,9]   Isaret_AttackPoint konum -888,25
+[k624 t10,9]   Isaret_AttackPoint2 konum -888,31
+[k624 t10,9] TAMAM s sag: HUD / isaret binmesi 0
+[k634 t11,3] kare: s_arka (1920x1080, tuval 1920x1080)
+[k634 t11,3]   Isaret_AttackPoint konum 888,40
+[k634 t11,3]   Isaret_AttackPoint2 konum -888,65
+[k634 t11,3] TAMAM s arka: HUD / isaret binmesi 0
+[k644 t11,6] kare: s_sol (1920x1080, tuval 1920x1080)
+[k644 t11,6]   Isaret_AttackPoint konum 888,13
+[k644 t11,6]   Isaret_AttackPoint2 konum 888,43
+[k644 t11,6] TAMAM s sol: HUD / isaret binmesi 0
+[k664 t12,3] kare: s_serit (1920x1080, tuval 1920x1080)
+[k664 t12,3]   Isaret_AttackPoint konum -888,16
+[k664 t12,3]   Isaret_AttackPoint2 konum 888,41
+[k664 t12,3] TAMAM Sehir serit: HUD / isaret binmesi 0
+[k664 t12,3] BITTI hata=0

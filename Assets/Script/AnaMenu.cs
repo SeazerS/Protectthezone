@@ -1,10 +1,12 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// ana menü: oyna -> harita seç -> yükleme ekranı
+// ana menü: oyna -> bölüm seç (zorluk + ek kurallar) -> yükleme ekranı; sicil (rekorlar, rütbe, nişanlar); hepsi çalışma anında kurulur
 public class AnaMenu : MonoBehaviour
 {
     [Header("Paneller")]
@@ -35,6 +37,8 @@ public class AnaMenu : MonoBehaviour
 
     static AnaMenu etkin;
     bool yukleniyor;
+    // sicil paneli sahnede yok, bölüm seç panelinden kopyalanıyor
+    GameObject sicilPanel;
 
     void Start()
     {
@@ -44,19 +48,55 @@ public class AnaMenu : MonoBehaviour
         AudioListener.pause = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        ArayuzuKur(false);
+    }
+
+    // bütün menü arayüzünü kurar. onizleme: Play dışında (düzenleyicideki Game görünümü) çağrılır; açılış girişi atlanır, başlık hemen kurulur
+    public void ArayuzuKur(bool onizleme)
+    {
+        // sicil, bölüm seç paneli henüz elden geçmeden kopyalanır
+        SicilPaneliKur();
         // nasıl oynanır'a yankı protokolü sayfası
         YankiMenuSayfasi.Kur(nasilPanel);
         // açılış girişi (unity logosundan sonra, oturumda bir kez); başlık: PROTECT THE / dev ZONE, çarparak iner (giriş bitince)
-        AcilisGirisi.Baslat(enIyiYazi != null ? enIyiYazi.font : null, () => MenuBasligi.Kur(anaPanel));
+        if (onizleme) MenuBasligi.Kur(anaPanel);
+        else AcilisGirisi.Baslat(enIyiYazi != null ? enIyiYazi.font : null, () => MenuBasligi.Kur(anaPanel));
         // arka plan: ateş, lambalar, kıvılcım, kül, duman
         MenuArkaPlan.Kur(arkaPlan);
         Goster(anaPanel);
         if (enIyiYazi != null) enIyiYazi.text = ToplamSatiri();
+        AnaPanelEkleri();
         ZorlukSecici();
         HaritaRozetleri();
         HaritaKartlari();
         KontrolMetinleri();
         SurumYazisi();
+        // 17.11: düğmeler pahlı çelik levha (MenuDugmesi); en sonda, bütün paneller yerleştikten sonra
+        DugmeleriGiydir();
+    }
+
+    // ana panel düğmeleri (OYNA amber, diğerleri koyu), SON OYUN çipi ve panellerin Geri düğmeleri; sahne değişmedi
+    void DugmeleriGiydir()
+    {
+        if (anaPanel == null) return;
+        Transform p = anaPanel.transform;
+        var liste = new[]
+        {
+            ("Oyna", MenuDugmesi.Tur.Birincil, MenuDugmesi.Simge.Oyna), ("Ayarlar", MenuDugmesi.Tur.Ana, MenuDugmesi.Simge.Ayarlar),
+            ("NasilOynanir", MenuDugmesi.Tur.Ana, MenuDugmesi.Simge.Nasil), ("Sicil", MenuDugmesi.Tur.Ana, MenuDugmesi.Simge.Sicil),
+            ("Cikis", MenuDugmesi.Tur.Ana, MenuDugmesi.Simge.Cikis),
+        };
+        for (int i = 0; i < liste.Length; i++)
+        {
+            Transform t = p.Find(liste[i].Item1);
+            if (t != null && t.TryGetComponent(out Button b)) MenuDugmesi.Kur(b, liste[i].Item2, liste[i].Item3, i, Font);
+        }
+        if (hizliKok != null && hizliKok.TryGetComponent(out Button hb)) MenuDugmesi.Kur(hb, MenuDugmesi.Tur.Cip, MenuDugmesi.Simge.Yok, 1, Font);
+        foreach (var panel in new[] { haritaPanel, nasilPanel, sicilPanel })
+        {
+            Transform g = panel != null ? panel.transform.Find("Geri") : null;
+            if (g != null && g.TryGetComponent(out Button gb)) MenuDugmesi.Kur(gb, MenuDugmesi.Tur.Kucuk, MenuDugmesi.Simge.Geri, 0, Font);
+        }
     }
 
     // kontroller sayfasında sağ tık: sniper dürbünü + pompalının çift namlusu; dalga sayısı bölüme göre
@@ -66,7 +106,16 @@ public class AnaMenu : MonoBehaviour
         foreach (var t in nasilPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
         {
             if (t.text == "Nişan al (Sniper)") t.text = "Dürbün (Sniper) · Çift namlu";
-            else if (t.text.StartsWith("5 dalgayı temizle.")) t.text = t.text.Replace("5 dalgayı temizle.", "Dalgaları temizle (Bölüm 1: 5, Bölüm 2: 6; Şehir, Karantina temizlenince açılır).");
+            // mola bilgisi zaten ENTER satırında ve sonraki maddede: satır panelden taşmasın
+            else if (t.text.StartsWith("5 dalgayı temizle.")) t.text = "Dalgaları temizle (Bölüm 1: 5, Bölüm 2: 6). Son dalgada boss gelir. Şehir, Karantina temizlenince açılır.";
+            // sığmayan satır kutusuna küçülsün, taşmasın (tuş açıklamaları + görev maddeleri)
+            if ((t.name.StartsWith("Gorev_") || t.name.StartsWith("Aciklama_")) && !t.enableAutoSizing)
+            {
+                t.enableWordWrapping = false;
+                t.fontSizeMax = t.fontSize;
+                t.fontSizeMin = t.fontSize * 0.72f;
+                t.enableAutoSizing = true;
+            }
         }
     }
 
@@ -86,76 +135,444 @@ public class AnaMenu : MonoBehaviour
 
     static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF);
     static readonly Color MetinRengi = new Color32(0xEA, 0xF0, 0xF5, 0xFF);
-    readonly MenuDugmeSesi[] zorlukDugmeleri = new MenuDugmeSesi[3];
-    readonly TextMeshProUGUI[] zorlukYazilari = new TextMeshProUGUI[3];
-    TextMeshProUGUI zorlukAciklama;
+    static readonly Color SolukRenk = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
+    static readonly Color Mavi = new Color32(0x6F, 0xE3, 0xFF, 0xFF);
+    static readonly Color Kirmizi = new Color32(0xFF, 0x5A, 0x4A, 0xFF);
+    static readonly Color KoyuYazi = new Color(0.1f, 0.07f, 0.02f);
+    TMP_FontAsset Font => enIyiYazi != null ? enIyiYazi.font : null;
 
-    // harita seç: kartların altında KOLAY / ORTA / ZOR ve seçilenin açıklaması; yer için panel 100 px uzuyor (sahne değişmiyor)
+    // ------------------------------------------------------------------ ana panel: sicil düğmesi, rütbe, son oyun
+    RectTransform rutbeKok;
+    Image rutbeDolgu;
+    RutbeRozeti rutbeRozet;
+    TextMeshProUGUI rutbeAd, rutbeIlerleme;
+    RectTransform hizliKok;
+    TextMeshProUGUI hizliYazi;
+
+    void AnaPanelEkleri()
+    {
+        if (anaPanel == null) return;
+        Transform p = anaPanel.transform;
+        var nasil = p.Find("NasilOynanir") as RectTransform;
+        var cikis = p.Find("Cikis") as RectTransform;
+        var oyna = p.Find("Oyna") as RectTransform;
+        if (nasil != null && cikis != null && p.Find("Sicil") == null)
+        {
+            // SİCİL, NASIL OYNANIR'ın altına; ÇIKIŞ bir sıra aşağı
+            float adim = cikis.anchoredPosition.y - nasil.anchoredPosition.y;
+            var sicil = Instantiate(nasil, p);
+            sicil.name = "Sicil";
+            sicil.SetSiblingIndex(cikis.GetSiblingIndex());
+            sicil.anchoredPosition = cikis.anchoredPosition;
+            cikis.anchoredPosition += new Vector2(0f, adim);
+            var yazi = sicil.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (yazi != null) yazi.text = "SİCİL";
+            var b = sicil.GetComponent<Button>();
+            b.onClick = new Button.ButtonClickedEvent();
+            b.onClick.AddListener(Sicil);
+        }
+        RutbeKur(p);
+        if (oyna != null) HizliBaslaKur(p, oyna);
+    }
+
+    // sol altta, istatistik satırının üstünde: rütbe rozeti (kalkan + şevron + yıldız), rütbe adı, tecrübe çubuğu
+    void RutbeKur(Transform p)
+    {
+        rutbeKok = new GameObject("Rutbe", typeof(RectTransform)).GetComponent<RectTransform>();
+        rutbeKok.SetParent(p, false);
+        rutbeKok.anchorMin = rutbeKok.anchorMax = rutbeKok.pivot = Vector2.zero;
+        rutbeKok.anchoredPosition = new Vector2(172f, 104f);
+        rutbeKok.sizeDelta = new Vector2(640f, 60f);
+        // kökün sol altından ölçülür
+        rutbeRozet = RutbeRozeti.Kur(rutbeKok, 0, 56f, new Vector2(26f, 30f), Vector2.zero);
+        rutbeAd = MenuYazisi(rutbeKok, "Ad", "", Font, 22f, MetinRengi, new Vector2(60f, 40f), new Vector2(560f, 30f), TextAlignmentOptions.MidlineLeft);
+        rutbeAd.rectTransform.anchorMin = rutbeAd.rectTransform.anchorMax = Vector2.zero;
+        rutbeAd.rectTransform.pivot = new Vector2(0f, 0.5f);
+        rutbeAd.characterSpacing = 4f;
+        var zemin = Resim(rutbeKok, "CubukZemin", null, new Color(1f, 1f, 1f, 0.12f), Vector2.zero, new Vector2(60f, 16f), new Vector2(260f, 4f));
+        zemin.rectTransform.pivot = new Vector2(0f, 0.5f);
+        rutbeDolgu = Resim(zemin.rectTransform, "Dolgu", null, Amber, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 4f));
+        rutbeDolgu.rectTransform.pivot = new Vector2(0f, 0.5f);
+        rutbeIlerleme = MenuYazisi(rutbeKok, "Ilerleme", "", Font, 13f, SolukRenk, new Vector2(334f, 16f), new Vector2(330f, 20f), TextAlignmentOptions.MidlineLeft);
+        rutbeIlerleme.rectTransform.anchorMin = rutbeIlerleme.rectTransform.anchorMax = Vector2.zero;
+        rutbeIlerleme.rectTransform.pivot = new Vector2(0f, 0.5f);
+        rutbeIlerleme.characterSpacing = 2f;
+        RutbeGoster();
+    }
+
+    void RutbeGoster()
+    {
+        if (rutbeKok == null) return;
+        int t = Rutbe.Tecrube, b = Rutbe.Basamak(t), sonraki = Rutbe.SonrakiEsik(b);
+        rutbeRozet.Ayarla(b);
+        string renk = ColorUtility.ToHtmlStringRGB(RutbeRozeti.KademeRengi(b));
+        rutbeAd.text = "<size=65%><color=#8E9BA9>RÜTBE</color></size>   <b><color=#" + renk + ">" + Rutbe.Ad(b) + "</color></b>";
+        rutbeDolgu.color = RutbeRozeti.KademeRengi(b);
+        rutbeDolgu.rectTransform.sizeDelta = new Vector2(260f * Rutbe.Ilerleme(t), 4f);
+        rutbeIlerleme.text = sonraki < 0 ? Rekorlar.Sayi(t) + " TECRÜBE  ·  EN ÜST RÜTBE"
+                                         : Rekorlar.Sayi(t) + " / " + Rekorlar.Sayi(sonraki) + "  ·  SONRAKİ: " + Rutbe.Ad(b + 1);
+    }
+
+    // OYNA'nın sağında: son oynanan bölüm + zorluk, tek tıkla aynı ayarlarla başlar
+    void HizliBaslaKur(Transform p, RectTransform oyna)
+    {
+        string sahne = PlayerPrefs.GetString(Rekorlar.SonHaritaAnahtari, "");
+        if (string.IsNullOrEmpty(sahne) || (sahne == "SampleScene" && !SehirAcik)) return;
+        hizliKok = new GameObject("HizliBasla", typeof(RectTransform)).GetComponent<RectTransform>();
+        hizliKok.SetParent(p, false);
+        hizliKok.anchorMin = hizliKok.anchorMax = new Vector2(0f, 1f);
+        hizliKok.pivot = new Vector2(0f, 0.5f);
+        hizliKok.anchoredPosition = oyna.anchoredPosition + new Vector2(oyna.sizeDelta.x + 18f, 0f);
+        hizliKok.sizeDelta = new Vector2(360f, 44f);
+        Sprite kutu = oyna.TryGetComponent(out Image oi) ? oi.sprite : null;
+        var zemin = hizliKok.gameObject.AddComponent<Image>();
+        if (kutu != null) { zemin.sprite = kutu; zemin.type = Image.Type.Sliced; }
+        zemin.color = new Color(0.1f, 0.13f, 0.17f, 0.92f);
+        var cerceve = Resim(hizliKok, "Cerceve", oyna.Find("Cerceve")?.GetComponent<Image>()?.sprite, new Color(1f, 1f, 1f, 0.14f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        cerceve.type = Image.Type.Sliced;
+        Ger(cerceve.rectTransform);
+        Resim(hizliKok, "Ucgen", Ucgen(), Amber, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(12f, 14f));
+        hizliYazi = MenuYazisi(hizliKok, "Yazi", "", Font, 15f, MetinRengi, new Vector2(16f, 0f), new Vector2(320f, 40f), TextAlignmentOptions.MidlineLeft);
+        hizliYazi.rectTransform.anchorMin = hizliYazi.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+        hizliYazi.rectTransform.pivot = new Vector2(0f, 0.5f);
+        hizliYazi.characterSpacing = 3f;
+        hizliYazi.enableAutoSizing = true; hizliYazi.fontSizeMin = 11f; hizliYazi.fontSizeMax = 15f;
+        var b = hizliKok.gameObject.AddComponent<Button>();
+        b.targetGraphic = zemin;
+        var renkler = b.colors; renkler.highlightedColor = new Color(1.2f, 1.2f, 1.2f); b.colors = renkler;
+        var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav;
+        b.onClick.AddListener(HizliBasla);
+        var ses = hizliKok.gameObject.AddComponent<MenuDugmeSesi>();
+        ses.cerceve = cerceve; ses.normal = cerceve.color; ses.vurgulu = Amber;
+        HizliBaslaGoster();
+    }
+
+    void HizliBaslaGoster()
+    {
+        if (hizliYazi == null) return;
+        string sahne = PlayerPrefs.GetString(Rekorlar.SonHaritaAnahtari, "");
+        var seviye = (Zorluk.Seviye)Mathf.Clamp(PlayerPrefs.GetInt("SonZorluk", (int)Zorluk.Secili), 0, Zorluk.Sayi - 1);
+        var kurallar = (Zorluk.Kural)PlayerPrefs.GetInt("SonKurallar", 0);
+        string ek = "";
+        foreach (var kb in Zorluk.Kurallar) if ((kurallar & kb.kural) != 0) ek += " +" + kb.ad;
+        string renk = ColorUtility.ToHtmlStringRGB(Zorluk.Al(seviye).renk);
+        hizliYazi.text = "<color=#8E9BA9>SON OYUN</color>   " + HaritaAdi(sahne) + "   <color=#" + renk + ">" + Zorluk.Al(seviye).ad + ek + "</color>";
+        // çip yazıya göre genişler (KÂBUS + dört ek kural uzun): harf başına ~12 px (15 pt + aralık), yazı çipin dışına çıkmasın
+        int harf = ("SON OYUN   " + HaritaAdi(sahne) + "   " + Zorluk.Al(seviye).ad + ek).Length;
+        float en = Mathf.Clamp(52f + harf * 12.3f, 360f, 760f);
+        hizliKok.sizeDelta = new Vector2(en, hizliKok.sizeDelta.y);
+        hizliYazi.rectTransform.sizeDelta = new Vector2(en - 52f, 40f);
+    }
+
+    // son oyunun ayarlarıyla (zorluk + ek kurallar) hemen başla
+    public void HizliBasla()
+    {
+        string sahne = PlayerPrefs.GetString(Rekorlar.SonHaritaAnahtari, "");
+        if (string.IsNullOrEmpty(sahne) || yukleniyor) return;
+        Zorluk.Secili = (Zorluk.Seviye)Mathf.Clamp(PlayerPrefs.GetInt("SonZorluk", (int)Zorluk.Secili), 0, Zorluk.Sayi - 1);
+        Zorluk.SeciliKurallar = (Zorluk.Kural)PlayerPrefs.GetInt("SonKurallar", 0);
+        HaritaSec(sahne);
+    }
+
+    static string HaritaAdi(string sahne)
+    {
+        switch (sahne)
+        {
+            case "KarantinaSokagi": return "KARANTİNA SOKAĞI";
+            case "SampleScene": return "ŞEHİR MERKEZİ";
+            default: return sahne.ToUpperInvariant();
+        }
+    }
+
+    // ------------------------------------------------------------------ bölüm seç: zorluk + ölçüm çubukları + ek kurallar
+    MenuDugmeSesi[] zorlukDugmeleri;
+    TextMeshProUGUI[] zorlukYazilari;
+    RectTransform[] zorlukKokleri;
+    GameObject kabusKilidi;
+    RectTransform onerilenCipi;
+    TextMeshProUGUI zorlukAciklama;
+    Image haritaAksan, kabusTonu;
+    float kabusSarsinti = -1f, uyariBitis = -1f;
+    string uyariMetni, ipucuMetni;
+    // ölçüm çubukları: 6 ölçüm × 5 dilim
+    readonly Image[][] dilimler = new Image[6][];
+    readonly TextMeshProUGUI[] olcumAdlari = new TextMeshProUGUI[6];
+    static readonly string[] OlcumAdlari = { "SÜRÜ", "ZOMBİ GÜCÜ", "BOSS", "KAYNAK", "YANKI", "MOLA / ONARIM" };
+    // ek kural çipleri
+    MenuDugmeSesi[] kuralCipleri;
+    Image[] kuralIsiklari;
+    TextMeshProUGUI[] kuralYazilari;
+
+    // harita seç: kartların altında KOLAY / ORTA / ZOR / KÂBUS, ölçüm çubukları, açıklama, ek kurallar; panel 150 px uzuyor (sahne değişmiyor)
     void ZorlukSecici()
     {
         if (haritaPanel == null) return;
         Transform p = haritaPanel.transform;
         var geri = p.Find("Geri") as RectTransform;
         if (geri == null || p.Find("Zorluk") != null) return;
+        const float kayma = 75f;
         foreach (Transform c in p)
         {
             var rt = c as RectTransform;
             if (rt == null) continue;
-            if (c.name == "Govde") rt.sizeDelta += new Vector2(0f, 100f);
-            else if (c == geri) rt.anchoredPosition += new Vector2(0f, -40f);
-            else rt.anchoredPosition += new Vector2(0f, 50f);
+            if (c.name == "Govde") rt.sizeDelta += new Vector2(0f, kayma * 2f);
+            else if (c == geri) { rt.anchoredPosition = new Vector2(450f, -336f); rt.sizeDelta = new Vector2(280f, 54f); }
+            else rt.anchoredPosition += new Vector2(0f, kayma);
         }
         Transform aksan = p.Find("Govde/AksanCizgi");
-        if (aksan is RectTransform art) art.anchoredPosition += new Vector2(0f, 50f);
+        if (aksan is RectTransform art) { art.anchoredPosition += new Vector2(0f, kayma); haritaAksan = art.GetComponent<Image>(); }
+
+        // kâbusta panelin üstüne kızıl nefes
+        kabusTonu = Resim((RectTransform)p, "KabusTonu", null, new Color(0.85f, 0.05f, 0.12f, 0f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Ger(kabusTonu.rectTransform);
+        kabusTonu.transform.SetSiblingIndex(geri.GetSiblingIndex());
 
         var kok = new GameObject("Zorluk", typeof(RectTransform)).GetComponent<RectTransform>();
         kok.SetParent(p, false);
         kok.SetSiblingIndex(geri.GetSiblingIndex());
         kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 0.5f);
-        kok.anchoredPosition = new Vector2(0f, -214f);
-        kok.sizeDelta = new Vector2(900f, 46f);
+        kok.anchoredPosition = new Vector2(0f, -190f);
+        kok.sizeDelta = new Vector2(1100f, 46f);
 
         TMP_FontAsset font = geri.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        var etiket = MenuYazisi(kok, "Etiket", "ZORLUK", font, 18f, new Color32(0x8E, 0x9B, 0xA9, 0xFF), new Vector2(-300f, 0f), new Vector2(160f, 30f), TextAlignmentOptions.MidlineRight);
+        var etiket = MenuYazisi(kok, "Etiket", "ZORLUK", font, 18f, SolukRenk, new Vector2(-392f, 0f), new Vector2(160f, 30f), TextAlignmentOptions.MidlineRight);
         etiket.rectTransform.pivot = new Vector2(1f, 0.5f);
         etiket.characterSpacing = 8f;
 
-        for (int i = 0; i < 3; i++)
+        int n = Zorluk.Sayi;
+        zorlukDugmeleri = new MenuDugmeSesi[n];
+        zorlukYazilari = new TextMeshProUGUI[n];
+        zorlukKokleri = new RectTransform[n];
+        for (int i = 0; i < n; i++)
         {
             var d = Instantiate(geri, kok);
             d.name = "Zorluk_" + i;
-            d.anchoredPosition = new Vector2(-190f + i * 190f, 0f);
+            d.anchoredPosition = new Vector2(-285f + i * 190f, 0f);
             d.sizeDelta = new Vector2(176f, 46f);
             var b = d.GetComponent<Button>();
             b.onClick = new Button.ButtonClickedEvent();
             var seviye = (Zorluk.Seviye)i;
             b.onClick.AddListener(() => ZorlukSec(seviye));
+            zorlukKokleri[i] = d;
             zorlukDugmeleri[i] = d.GetComponent<MenuDugmeSesi>();
             zorlukYazilari[i] = d.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (zorlukYazilari[i] != null) zorlukYazilari[i].text = Zorluk.Al(seviye).ad;
+            if (zorlukYazilari[i] != null)
+            {
+                zorlukYazilari[i].text = Zorluk.Al(seviye).ad;
+                zorlukYazilari[i].fontSize = 22f;
+            }
+            if (seviye == Zorluk.Seviye.Kabus) kabusKilidi = KucukKilit(d, geri);
         }
+        // önerilen seviyenin üstünde küçük çip (yeri ZorlukGoster'de)
+        onerilenCipi = Cip(kok, "Onerilen", "ÖNERİLEN", geri.GetComponent<Image>()?.sprite, font, Amber, KoyuYazi, new Vector2(0.5f, 0.5f), Vector2.zero);
+        onerilenCipi.sizeDelta = new Vector2(96f, 18f);
+        var oy = onerilenCipi.GetComponentInChildren<TextMeshProUGUI>();
+        oy.fontSize = 11f; oy.characterSpacing = 3f; oy.rectTransform.sizeDelta = onerilenCipi.sizeDelta;
 
-        zorlukAciklama = MenuYazisi(p, "ZorlukAciklama", "", font, 19f, new Color32(0x8E, 0x9B, 0xA9, 0xFF), new Vector2(0f, -258f), new Vector2(1100f, 28f), TextAlignmentOptions.Center);
+        OlcumCubuklari(p, font, geri.GetSiblingIndex());
+
+        zorlukAciklama = MenuYazisi(p, "ZorlukAciklama", "", font, 16f, SolukRenk, new Vector2(0f, -287f), new Vector2(1120f, 60f), TextAlignmentOptions.Center);
+        zorlukAciklama.enableWordWrapping = true;
         zorlukAciklama.transform.SetSiblingIndex(geri.GetSiblingIndex());
+
+        EkKurallar(p, font, geri);
+        ZorlukGoster();
+    }
+
+    // kilitli KÂBUS düğmesinde yazının solunda minik asma kilit (kelepçe + gövde)
+    GameObject KucukKilit(RectTransform dugme, RectTransform geri)
+    {
+        Sprite dolu = geri.GetComponent<Image>()?.sprite;
+        Sprite cerceve = geri.Find("Cerceve")?.GetComponent<Image>()?.sprite;
+        var kilit = new GameObject("Kilit", typeof(RectTransform)).GetComponent<RectTransform>();
+        kilit.SetParent(dugme, false);
+        kilit.anchorMin = kilit.anchorMax = new Vector2(0f, 0.5f);
+        kilit.anchoredPosition = new Vector2(26f, 0f);
+        kilit.sizeDelta = new Vector2(20f, 24f);
+        var kelepce = Resim(kilit, "Kelepce", cerceve, SolukRenk, new Vector2(0.5f, 0.5f), new Vector2(0f, 7f), new Vector2(12f, 13f));
+        if (cerceve != null) { kelepce.type = Image.Type.Sliced; kelepce.pixelsPerUnitMultiplier = 2.2f; }
+        var govde = Resim(kilit, "Govde", dolu, SolukRenk, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(17f, 13f));
+        if (dolu != null) { govde.type = Image.Type.Sliced; govde.pixelsPerUnitMultiplier = 4f; }
+        return kilit.gameObject;
+    }
+
+    // altı ölçüm: tehdit (sürü, güç, boss) seviyenin renginde, destek (kaynak, yankı, mola) mavi; 5 dilim
+    void OlcumCubuklari(Transform p, TMP_FontAsset font, int sira)
+    {
+        var kok = new GameObject("Olcumler", typeof(RectTransform)).GetComponent<RectTransform>();
+        kok.SetParent(p, false);
+        kok.SetSiblingIndex(sira);
+        kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 0.5f);
+        kok.anchoredPosition = new Vector2(0f, -238f);
+        kok.sizeDelta = new Vector2(1140f, 30f);
+        for (int i = 0; i < 6; i++)
+        {
+            var o = new GameObject("Olcum_" + i, typeof(RectTransform)).GetComponent<RectTransform>();
+            o.SetParent(kok, false);
+            o.anchorMin = o.anchorMax = new Vector2(0.5f, 0.5f);
+            o.pivot = new Vector2(0f, 0.5f);
+            o.anchoredPosition = new Vector2(-555f + i * 190f, 0f);
+            o.sizeDelta = new Vector2(170f, 30f);
+            var ad = MenuYazisi(o, "Ad", OlcumAdlari[i], font, 11f, SolukRenk, new Vector2(0f, 9f), new Vector2(170f, 14f), TextAlignmentOptions.MidlineLeft);
+            ad.rectTransform.anchorMin = ad.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            ad.rectTransform.pivot = new Vector2(0f, 0.5f);
+            ad.characterSpacing = 3f;
+            olcumAdlari[i] = ad;
+            dilimler[i] = new Image[5];
+            for (int k = 0; k < 5; k++)
+            {
+                var d = Resim(o, "Dilim_" + k, null, SolukRenk, new Vector2(0f, 0.5f), new Vector2(k * 30f, -7f), new Vector2(26f, 6f));
+                d.rectTransform.pivot = new Vector2(0f, 0.5f);
+                dilimler[i][k] = d;
+            }
+        }
+    }
+
+    // ek kurallar satırı: dört çip (açık: ışık + renkli çerçeve); üzerine gelince açıklama satırında ne yaptığı
+    void EkKurallar(Transform p, TMP_FontAsset font, RectTransform geri)
+    {
+        var kok = new GameObject("EkKurallar", typeof(RectTransform)).GetComponent<RectTransform>();
+        kok.SetParent(p, false);
+        kok.SetSiblingIndex(geri.GetSiblingIndex());
+        kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 0.5f);
+        kok.anchoredPosition = new Vector2(0f, -336f);
+        kok.sizeDelta = new Vector2(1100f, 34f);
+        var etiket = MenuYazisi(kok, "Etiket", "EK KURALLAR", font, 15f, SolukRenk, new Vector2(-448f, 0f), new Vector2(170f, 30f), TextAlignmentOptions.MidlineRight);
+        etiket.rectTransform.pivot = new Vector2(1f, 0.5f);
+        etiket.characterSpacing = 5f;
+        int n = Zorluk.Kurallar.Length;
+        kuralCipleri = new MenuDugmeSesi[n];
+        kuralIsiklari = new Image[n];
+        kuralYazilari = new TextMeshProUGUI[n];
+        for (int i = 0; i < n; i++)
+        {
+            var kb = Zorluk.Kurallar[i];
+            var d = Instantiate(geri, kok);
+            d.name = "Kural_" + kb.kural;
+            d.anchoredPosition = new Vector2(-355f + i * 172f, 0f);
+            d.sizeDelta = new Vector2(162f, 34f);
+            var b = d.GetComponent<Button>();
+            b.onClick = new Button.ButtonClickedEvent();
+            var kural = kb.kural;
+            b.onClick.AddListener(() => KuralDegistir(kural));
+            kuralCipleri[i] = d.GetComponent<MenuDugmeSesi>();
+            var y = d.GetComponentInChildren<TextMeshProUGUI>(true);
+            y.text = kb.ad;
+            y.fontSize = 14f;
+            y.characterSpacing = 3f;
+            y.margin = new Vector4(22f, 0f, 0f, 0f);
+            kuralYazilari[i] = y;
+            kuralIsiklari[i] = Resim(d, "Isik", Beyaz(), SolukRenk, new Vector2(0f, 0.5f), new Vector2(15f, 0f), new Vector2(7f, 7f));
+            kuralIsiklari[i].transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            string aciklama = kb.aciklama;
+            var ip = d.gameObject.AddComponent<MenuIpucu>();
+            ip.girdi = () => { ipucuMetni = "<color=#EAF0F5>" + kb.ad + "</color>  ·  " + aciklama; AciklamaGoster(); };
+            ip.cikti = () => { ipucuMetni = null; AciklamaGoster(); };
+        }
+    }
+
+    void KuralDegistir(Zorluk.Kural k)
+    {
+        Zorluk.KuralDegistir(k);
+        uyariBitis = -1f;
         ZorlukGoster();
     }
 
     void ZorlukSec(Zorluk.Seviye s)
     {
+        if (Zorluk.Kilitli(s))
+        {
+            // kilitli: hata sesi, düğme sarsılır, şart açıklama satırında
+            KilitUyari();
+            kabusSarsinti = Time.unscaledTime;
+            uyariMetni = "<color=#FF5A4A>KÂBUS KİLİTLİ</color>  ·  herhangi bir bölümde ZOR'u temizle";
+            uyariBitis = Time.unscaledTime + 3f;
+            AciklamaGoster();
+            return;
+        }
         Zorluk.Secili = s;
+        uyariBitis = -1f;
         ZorlukGoster();
         HaritaRozetleri();
     }
 
+    // test / menüye dönüş: kilit durumu değişmiş olabilir
+    public void ZorlukYenile() { ZorlukGoster(); HaritaRozetleri(); }
+
     void ZorlukGoster()
     {
+        if (zorlukDugmeleri == null) return;
         int secili = (int)Zorluk.Secili;
-        for (int i = 0; i < 3; i++)
+        Zorluk.Ayar simdiki = Zorluk.Simdiki;
+        Color renk = simdiki.renk;
+        for (int i = 0; i < zorlukDugmeleri.Length; i++)
         {
-            if (zorlukDugmeleri[i] != null) zorlukDugmeleri[i].Secili = i == secili;
-            if (zorlukYazilari[i] != null) zorlukYazilari[i].color = i == secili ? Amber : MetinRengi;
+            var seviye = (Zorluk.Seviye)i;
+            bool kilitli = Zorluk.Kilitli(seviye);
+            if (zorlukDugmeleri[i] != null)
+            {
+                zorlukDugmeleri[i].vurgulu = kilitli ? new Color(1f, 1f, 1f, 0.3f) : Zorluk.Al(seviye).renk;
+                zorlukDugmeleri[i].Secili = i == secili;
+            }
+            if (zorlukYazilari[i] != null)
+            {
+                zorlukYazilari[i].color = i == secili ? Zorluk.Al(seviye).renk : kilitli ? new Color(0.56f, 0.61f, 0.66f, 0.5f) : MetinRengi;
+                zorlukYazilari[i].margin = kilitli ? new Vector4(26f, 0f, 0f, 0f) : Vector4.zero;
+            }
         }
-        if (zorlukAciklama != null) zorlukAciklama.text = Zorluk.Simdiki.aciklama;
+        if (kabusKilidi != null) kabusKilidi.SetActive(Zorluk.Kilitli(Zorluk.Seviye.Kabus));
+        if (onerilenCipi != null)
+        {
+            int o = (int)Zorluk.Onerilen;
+            onerilenCipi.SetParent(zorlukKokleri[o], false);
+            onerilenCipi.anchorMin = onerilenCipi.anchorMax = new Vector2(0.5f, 1f);
+            onerilenCipi.anchoredPosition = new Vector2(52f, 2f);
+            onerilenCipi.SetAsLastSibling();
+            onerilenCipi.GetComponent<Image>().color = Zorluk.Al((Zorluk.Seviye)o).renk;
+        }
+        if (haritaAksan != null) haritaAksan.color = renk;
+
+        // ölçümler
+        Zorluk.Olcum m = Zorluk.Olc(simdiki);
+        int[] degerler = { m.suru, m.guc, m.boss, m.kaynak, m.yanki, m.mola };
+        for (int i = 0; i < 6; i++)
+        {
+            Color c = i < 3 ? renk : Mavi;
+            for (int k = 0; k < 5; k++)
+            {
+                bool dolu = k < degerler[i];
+                dilimler[i][k].color = dolu ? c : new Color(c.r, c.g, c.b, 0.14f);
+            }
+            olcumAdlari[i].text = i == 4 && simdiki.yankiKapali ? "YANKI  <color=#FF5A4A>KAPALI</color>" : OlcumAdlari[i];
+        }
+
+        // ek kural çipleri
+        if (kuralCipleri != null)
+            for (int i = 0; i < kuralCipleri.Length; i++)
+            {
+                bool acik = Zorluk.KuralAcik(Zorluk.Kurallar[i].kural);
+                kuralCipleri[i].vurgulu = acik ? renk : Amber;
+                kuralCipleri[i].Secili = acik;
+                kuralIsiklari[i].color = acik ? renk : new Color(1f, 1f, 1f, 0.18f);
+                kuralYazilari[i].color = acik ? MetinRengi : SolukRenk;
+            }
+        AciklamaGoster();
+    }
+
+    // açıklama satırı: çip ipucu > kilit uyarısı > seviyenin açıklaması (+ özel kural, + açık ek kurallar)
+    void AciklamaGoster()
+    {
+        if (zorlukAciklama == null) return;
+        if (ipucuMetni != null) { zorlukAciklama.text = ipucuMetni; return; }
+        if (uyariBitis > Time.unscaledTime && uyariMetni != null) { zorlukAciklama.text = uyariMetni; return; }
+        Zorluk.Ayar a = Zorluk.Simdiki;
+        string renk = ColorUtility.ToHtmlStringRGB(a.renk);
+        string m = a.aciklama;
+        if (!string.IsNullOrEmpty(a.ozelKural)) m += "  <color=#" + renk + ">" + a.ozelKural + "</color>";
+        int sayi = 0;
+        foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) sayi++;
+        if (sayi > 0) m += "\n<color=#EAF0F5>" + sayi + " ek kural açık</color>  ·  zaferde nişan kazandırır, rekorlar yine sayılır";
+        zorlukAciklama.text = m;
     }
 
     static TextMeshProUGUI MenuYazisi(Transform ust, string ad, string metin, TMP_FontAsset font, float boyut, Color renk, Vector2 konum, Vector2 alan, TextAlignmentOptions hiza)
@@ -176,6 +593,25 @@ public class AnaMenu : MonoBehaviour
         return t;
     }
 
+    static Image Resim(Transform ust, string ad, Sprite s, Color renk, Vector2 capa, Vector2 konum, Vector2 boyut)
+    {
+        var rt = new GameObject(ad, typeof(RectTransform)).GetComponent<RectTransform>();
+        rt.SetParent(ust, false);
+        rt.anchorMin = rt.anchorMax = capa;
+        rt.anchoredPosition = konum;
+        rt.sizeDelta = boyut;
+        var im = rt.gameObject.AddComponent<Image>();
+        im.sprite = s;
+        im.color = renk;
+        im.raycastTarget = false;
+        return im;
+    }
+
+    static void Ger(RectTransform r)
+    {
+        r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+    }
+
     const string Soluk = "<color=#8E9BA9>", Parlak = "<color=#EAF0F5><b>", Kapat = "</b></color>";
 
     // bütün oyunların toplamı; hiç oynanmadıysa boş
@@ -184,13 +620,14 @@ public class AnaMenu : MonoBehaviour
         int oldurme = Rekorlar.ToplamOldurme, zafer = Rekorlar.ToplamZafer;
         if (oldurme <= 0 && zafer <= 0) return "";
         return Soluk + "İNDİRİLEN ZOMBİ</color>  " + Parlak + Rekorlar.Sayi(oldurme) + Kapat
-             + "        " + Soluk + "ZAFER</color>  " + Parlak + zafer + Kapat;
+             + "        " + Soluk + "ZAFER</color>  " + Parlak + zafer + Kapat
+             + (Rekorlar.NisanSayisi > 0 ? "        " + Soluk + "NİŞAN</color>  " + Parlak + Rekorlar.NisanSayisi + Kapat : "");
     }
 
     // kart adı -> sahne (kartlar menü kurulumunda: Oyun > Menu ve Savunma > Hepsini kur)
     static readonly (string kart, string sahne)[] Kartlar = { ("Kart_Karantina", "KarantinaSokagi"), ("Kart_Sehir", "SampleScene") };
 
-    // harita kartlarının resmine o haritanın seçili zorluktaki rekoru: temizlendiyse en iyi süre, değilse en ileri dalga
+    // harita kartlarının resmine o haritanın seçili zorluktaki rekoru: temizlendiyse en iyi süre, değilse en ileri dalga; üstünde madalya şeridi
     void HaritaRozetleri()
     {
         if (haritaPanel == null) return;
@@ -200,6 +637,7 @@ public class AnaMenu : MonoBehaviour
             RectTransform resim = kart != null ? kart.Find("Resim") as RectTransform : null;
             string metin = RozetMetni(sahne);
             if (resim == null) continue;
+            MadalyaSeridi(resim, kart, sahne);
             Transform eski = resim.Find("Rekor");
             if (eski != null)
             {
@@ -245,6 +683,39 @@ public class AnaMenu : MonoBehaviour
         }
     }
 
+    // resmin sol altında, rekor rozetinin üstünde: dört madalya yuvası (temizlenen zorluklar dolu, seçili olan büyük)
+    void MadalyaSeridi(RectTransform resim, Transform kart, string sahne)
+    {
+        Transform serit = resim.Find("Madalyalar");
+        if (serit == null)
+        {
+            var s = new GameObject("Madalyalar", typeof(RectTransform)).GetComponent<RectTransform>();
+            s.SetParent(resim, false);
+            s.anchorMin = s.anchorMax = s.pivot = Vector2.zero;
+            s.anchoredPosition = new Vector2(20f, 60f);
+            s.sizeDelta = new Vector2(100f, 18f);
+            for (int i = 0; i < Zorluk.Sayi; i++)
+            {
+                var halka = Resim(s, "Yuva_" + i, Daire(32, 3f), Color.white, Vector2.zero, new Vector2(i * 24f, 0f), new Vector2(16f, 16f));
+                halka.rectTransform.pivot = Vector2.zero;
+                Resim(halka.rectTransform, "Ic", Daire(32, 0f), Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 9f));
+            }
+            serit = s;
+        }
+        int secili = (int)Zorluk.Secili;
+        for (int i = 0; i < Zorluk.Sayi; i++)
+        {
+            Transform yuva = serit.Find("Yuva_" + i);
+            if (yuva == null) continue;
+            bool var = Rekorlar.Zafer(sahne, (Zorluk.Seviye)i) > 0;
+            Color c = Rekorlar.Madalya((Zorluk.Seviye)i);
+            yuva.GetComponent<Image>().color = var ? c : new Color(1f, 1f, 1f, 0.22f);
+            var ic = yuva.Find("Ic").GetComponent<Image>();
+            ic.color = var ? Color.Lerp(c, Color.white, 0.35f) : new Color(1f, 1f, 1f, 0f);
+            yuva.localScale = Vector3.one * (i == secili ? 1.25f : 1f);
+        }
+    }
+
     // bölüm 2 (Şehir) Karantina temizlenince açılır (14.11 sabah)
     static bool SehirAcik => Rekorlar.Temizlendi("KarantinaSokagi");
     RectTransform kilit;
@@ -263,14 +734,18 @@ public class AnaMenu : MonoBehaviour
         if (!kartlarKuruldu)
         {
             kartlarKuruldu = true;
+            // başlık: harita değil bölüm seçiliyor; şehir zaten açıksa "yeni bölüm" duyurusu yapılmaz
+            Transform baslik = haritaPanel.transform.Find("Baslik");
+            if (baslik != null && baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = "BÖLÜM SEÇ";
+            if (acik) PlayerPrefs.SetInt("Bolum2Duyuruldu", 1);
             HaritaKartiAtmosfer.Kur(karantina, HaritaKartiAtmosfer.Tur.Karantina, "KAM 02 · KONTROL NOKTASI", 0.6f);
             HaritaKartiAtmosfer.Kur(sehir, HaritaKartiAtmosfer.Tur.Sehir, "KAM 07 · ŞEHİR MERKEZİ", 20.4f);
             BolumCipi(karantina, "BÖLÜM 1");
             BolumCipi(sehir, "BÖLÜM 2");
         }
-        if (kilit != null) { Destroy(kilit.gameObject); kilit = null; }
+        if (kilit != null) { UiYardim.Yok(kilit.gameObject); kilit = null; }
         Transform eskiYeni = sehir != null ? sehir.Find("Yeni") : null;
-        if (eskiYeni != null) Destroy(eskiYeni.gameObject);
+        if (eskiYeni != null) UiYardim.Yok(eskiYeni.gameObject);
         if (!acik) KilitKur(sehir);
         else if (PlayerPrefs.GetInt("SehirKartiGoruldu", 0) == 0) YeniRozeti(sehir);
     }
@@ -383,10 +858,273 @@ public class AnaMenu : MonoBehaviour
         if (Rekorlar.Zafer(sahne) > 0)
         {
             int sn = Rekorlar.Sure(sahne);
-            return "<color=#FFAF1F><b>TEMİZLENDİ</b></color>" + (sn > 0 ? "     " + Soluk + "EN İYİ SÜRE</color>  " + Parlak + Rekorlar.SureYazisi(sn) + Kapat : "");
+            string renk = ColorUtility.ToHtmlStringRGB(Zorluk.Simdiki.renk);
+            return "<color=#" + renk + "><b>TEMİZLENDİ</b></color>" + (sn > 0 ? "     " + Soluk + "EN İYİ SÜRE</color>  " + Parlak + Rekorlar.SureYazisi(sn) + Kapat : "");
         }
         int dalga = Rekorlar.Dalga(sahne);
         return dalga > 0 ? Soluk + "REKOR</color>  " + Parlak + dalga + ". DALGA" + Kapat : null;
+    }
+
+    // ------------------------------------------------------------------ sicil: harita × zorluk rekorları, toplamlar, rütbe, nişanlar
+    TextMeshProUGUI[,] sicilAna, sicilAlt;
+    Image[,] sicilMadalya, sicilMadalyaIc;
+    TextMeshProUGUI[] sicilToplam = new TextMeshProUGUI[4];
+    TextMeshProUGUI sicilRutbe, sicilRutbeIlerleme;
+    Image sicilRutbeDolgu;
+    RutbeRozeti sicilRozet;
+    // basamak merdiveni: her rütbenin küçük rozeti + adı (geçilenler parlak)
+    CanvasGroup[] basamakGruplari;
+    TextMeshProUGUI[] basamakAdlari;
+    Image[] nisanElmaslari;
+    TextMeshProUGUI[] nisanAdlari, nisanAltlari;
+    Image[] nisanZeminleri;
+
+    void SicilPaneliKur()
+    {
+        if (haritaPanel == null || haritaPanel.transform.Find("Geri") == null) return;
+        var kopya = Instantiate(haritaPanel, haritaPanel.transform.parent);
+        kopya.name = "SicilPanel";
+        kopya.transform.SetSiblingIndex(haritaPanel.transform.GetSiblingIndex() + 1);
+        sicilPanel = kopya;
+        Transform p = kopya.transform;
+        foreach (var (kartAdi, _) in Kartlar) { Transform k = p.Find(kartAdi); if (k != null) UiYardim.Yok(k.gameObject); }
+        var govde = p.Find("Govde") as RectTransform;
+        var baslik = p.Find("Baslik") as RectTransform;
+        var ayirac = p.Find("Ayirac") as RectTransform;
+        var geri = p.Find("Geri") as RectTransform;
+        if (govde == null || baslik == null || geri == null) return;
+        const float boy = 700f;
+        float fark = (boy - govde.sizeDelta.y) * 0.5f;
+        govde.sizeDelta = new Vector2(govde.sizeDelta.x, boy);
+        baslik.anchoredPosition += new Vector2(0f, fark);
+        // ayırıcı çizgi başlıkların (HARİTA REKORLARI / TOPLAM) üstünden geçiyordu: biraz yukarı
+        if (ayirac != null) ayirac.anchoredPosition += new Vector2(0f, fark + 17f);
+        Transform aksan = govde.Find("AksanCizgi");
+        if (aksan is RectTransform art) art.anchoredPosition += new Vector2(0f, fark);
+        if (baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = "SİCİL";
+        geri.anchoredPosition = new Vector2(0f, -288f);
+        var gb = geri.GetComponent<Button>();
+        gb.onClick = new Button.ButtonClickedEvent();
+        gb.onClick.AddListener(Geri);
+        TMP_FontAsset font = geri.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
+        int sira = geri.GetSiblingIndex();
+
+        var kok = new GameObject("Icerik", typeof(RectTransform)).GetComponent<RectTransform>();
+        kok.SetParent(p, false);
+        kok.SetSiblingIndex(sira);
+        kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 0.5f);
+        kok.sizeDelta = Vector2.zero;
+
+        // sol: harita × zorluk tablosu
+        Baslik(kok, "HARİTA REKORLARI", font, new Vector2(-560f, 236f));
+        int seviyeSayisi = Zorluk.Sayi;
+        sicilAna = new TextMeshProUGUI[Kartlar.Length, seviyeSayisi];
+        sicilAlt = new TextMeshProUGUI[Kartlar.Length, seviyeSayisi];
+        sicilMadalya = new Image[Kartlar.Length, seviyeSayisi];
+        sicilMadalyaIc = new Image[Kartlar.Length, seviyeSayisi];
+        float sutun0 = -330f, sutunAdim = 108f;
+        for (int z = 0; z < seviyeSayisi; z++)
+        {
+            var b = MenuYazisi(kok, "Sutun_" + z, Zorluk.Al((Zorluk.Seviye)z).ad, font, 14f, Zorluk.Al((Zorluk.Seviye)z).renk, new Vector2(sutun0 + z * sutunAdim + 12f, 196f), new Vector2(100f, 20f), TextAlignmentOptions.MidlineLeft);
+            b.characterSpacing = 4f;
+            b.fontStyle = FontStyles.Bold;
+        }
+        for (int h = 0; h < Kartlar.Length; h++)
+        {
+            float y = 140f - h * 92f;
+            var ad = MenuYazisi(kok, "Harita_" + h, HaritaAdi(Kartlar[h].sahne), font, 17f, MetinRengi, new Vector2(-560f, y), new Vector2(200f, 44f), TextAlignmentOptions.MidlineLeft);
+            ad.rectTransform.pivot = new Vector2(0f, 0.5f);
+            ad.characterSpacing = 3f;
+            ad.enableWordWrapping = true;
+            Resim(kok, "Cizgi_" + h, null, new Color(1f, 1f, 1f, 0.08f), new Vector2(0.5f, 0.5f), new Vector2(-250f, y - 44f), new Vector2(620f, 1f));
+            for (int z = 0; z < seviyeSayisi; z++)
+            {
+                float x = sutun0 + z * sutunAdim;
+                var halka = Resim(kok, "Madalya_" + h + "_" + z, Daire(48, 4f), Color.white, new Vector2(0.5f, 0.5f), new Vector2(x, y + 2f), new Vector2(26f, 26f));
+                sicilMadalya[h, z] = halka;
+                sicilMadalyaIc[h, z] = Resim(halka.rectTransform, "Ic", Daire(48, 0f), Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(14f, 14f));
+                // kutu yandaki halkaya girmesin (sütun aralığı 108): "4. DALGA" gibi uzun değerler kutuya sığana dek küçülür
+                var ana = MenuYazisi(kok, "Deger_" + h + "_" + z, "", font, 17f, MetinRengi, new Vector2(x + 20f, y + 11f), new Vector2(68f, 22f), TextAlignmentOptions.MidlineLeft);
+                ana.rectTransform.pivot = new Vector2(0f, 0.5f);
+                ana.fontStyle = FontStyles.Bold;
+                ana.enableAutoSizing = true; ana.fontSizeMin = 11f; ana.fontSizeMax = 17f;
+                sicilAna[h, z] = ana;
+                var alt = MenuYazisi(kok, "Alt_" + h + "_" + z, "", font, 10f, SolukRenk, new Vector2(x + 20f, y - 9f), new Vector2(68f, 16f), TextAlignmentOptions.MidlineLeft);
+                alt.rectTransform.pivot = new Vector2(0f, 0.5f);
+                alt.characterSpacing = 1f;
+                alt.enableAutoSizing = true; alt.fontSizeMin = 8f; alt.fontSizeMax = 10f;
+                sicilAlt[h, z] = alt;
+            }
+        }
+
+        // sol alt: nişanlar
+        Baslik(kok, "NİŞANLAR", font, new Vector2(-560f, -60f));
+        var not = MenuYazisi(kok, "NisanNot", "ek kural açıkken kazanılan zafer", font, 12f, SolukRenk, new Vector2(-400f, -60f), new Vector2(400f, 18f), TextAlignmentOptions.MidlineLeft);
+        not.rectTransform.pivot = new Vector2(0f, 0.5f);
+        int ns = Zorluk.Kurallar.Length;
+        nisanElmaslari = new Image[ns]; nisanAdlari = new TextMeshProUGUI[ns]; nisanAltlari = new TextMeshProUGUI[ns]; nisanZeminleri = new Image[ns];
+        Sprite kutu = geri.GetComponent<Image>()?.sprite;
+        for (int i = 0; i < ns; i++)
+        {
+            float x = -560f + i * 158f;
+            var zemin = Resim(kok, "Nisan_" + i, kutu, new Color(1f, 1f, 1f, 0.05f), new Vector2(0.5f, 0.5f), new Vector2(x, -118f), new Vector2(148f, 66f));
+            zemin.rectTransform.pivot = new Vector2(0f, 0.5f);
+            if (kutu != null) { zemin.type = Image.Type.Sliced; zemin.pixelsPerUnitMultiplier = 1.5f; }
+            nisanZeminleri[i] = zemin;
+            var elmas = Resim(zemin.rectTransform, "Elmas", Beyaz(), Amber, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(16f, 16f));
+            elmas.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            nisanElmaslari[i] = elmas;
+            var ad = MenuYazisi(zemin.rectTransform, "Ad", Zorluk.Kurallar[i].nisan, font, 12f, MetinRengi, new Vector2(38f, 10f), new Vector2(108f, 18f), TextAlignmentOptions.MidlineLeft);
+            ad.rectTransform.anchorMin = ad.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            ad.rectTransform.pivot = new Vector2(0f, 0.5f);
+            ad.fontStyle = FontStyles.Bold;
+            ad.enableAutoSizing = true; ad.fontSizeMin = 9f; ad.fontSizeMax = 12f;
+            nisanAdlari[i] = ad;
+            var alt = MenuYazisi(zemin.rectTransform, "Alt", Zorluk.Kurallar[i].ad + " ile zafer", font, 10f, SolukRenk, new Vector2(38f, -10f), new Vector2(108f, 16f), TextAlignmentOptions.MidlineLeft);
+            alt.rectTransform.anchorMin = alt.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            alt.rectTransform.pivot = new Vector2(0f, 0.5f);
+            // "CAM JENERATÖR ile zafer" kartın dışına çıkıyordu
+            alt.enableAutoSizing = true; alt.fontSizeMin = 7f; alt.fontSizeMax = 10f;
+            nisanAltlari[i] = alt;
+        }
+
+        // sağ: toplamlar
+        Baslik(kok, "TOPLAM", font, new Vector2(150f, 236f));
+        string[] etiketler = { "İNDİRİLEN ZOMBİ", "ZAFER", "TOPLAM SÜRE", "EN UZUN SERİ" };
+        for (int i = 0; i < etiketler.Length; i++)
+        {
+            float y = 196f - i * 34f;
+            var e = MenuYazisi(kok, "ToplamAd_" + i, etiketler[i], font, 15f, SolukRenk, new Vector2(150f, y), new Vector2(250f, 24f), TextAlignmentOptions.MidlineLeft);
+            e.rectTransform.pivot = new Vector2(0f, 0.5f);
+            e.characterSpacing = 3f;
+            var v = MenuYazisi(kok, "Toplam_" + i, "", font, 19f, MetinRengi, new Vector2(560f, y), new Vector2(220f, 26f), TextAlignmentOptions.MidlineRight);
+            v.rectTransform.pivot = new Vector2(1f, 0.5f);
+            v.fontStyle = FontStyles.Bold;
+            sicilToplam[i] = v;
+            Resim(kok, "ToplamCizgi_" + i, null, new Color(1f, 1f, 1f, 0.07f), new Vector2(0.5f, 0.5f), new Vector2(355f, y - 17f), new Vector2(410f, 1f));
+        }
+
+        // sağ alt: rütbe (büyük rozet, ad, tecrübe çubuğu, basamak merdiveni)
+        Baslik(kok, "RÜTBE", font, new Vector2(150f, 30f));
+        sicilRozet = RutbeRozeti.Kur(kok, 0, 66f, new Vector2(182f, -24f));
+        sicilRutbe = MenuYazisi(kok, "RutbeAd", "", font, 24f, MetinRengi, new Vector2(228f, -14f), new Vector2(340f, 32f), TextAlignmentOptions.MidlineLeft);
+        sicilRutbe.rectTransform.pivot = new Vector2(0f, 0.5f);
+        sicilRutbe.fontStyle = FontStyles.Bold;
+        sicilRutbe.characterSpacing = 4f;
+        sicilRutbeIlerleme = MenuYazisi(kok, "RutbeIlerleme", "", font, 12f, SolukRenk, new Vector2(228f, -38f), new Vector2(340f, 18f), TextAlignmentOptions.MidlineLeft);
+        sicilRutbeIlerleme.rectTransform.pivot = new Vector2(0f, 0.5f);
+        sicilRutbeIlerleme.characterSpacing = 2f;
+        var rz = Resim(kok, "RutbeZemin", null, new Color(1f, 1f, 1f, 0.12f), new Vector2(0.5f, 0.5f), new Vector2(150f, -70f), new Vector2(410f, 5f));
+        rz.rectTransform.pivot = new Vector2(0f, 0.5f);
+        sicilRutbeDolgu = Resim(rz.rectTransform, "Dolgu", null, Amber, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 5f));
+        sicilRutbeDolgu.rectTransform.pivot = new Vector2(0f, 0.5f);
+        // merdiven: 8 basamak, iki sıra dört rozet; geçilmeyenler soluk
+        int bs = Rutbe.Basamaklar.Length;
+        basamakGruplari = new CanvasGroup[bs];
+        basamakAdlari = new TextMeshProUGUI[bs];
+        for (int i = 0; i < bs; i++)
+        {
+            float x = 150f + 52f + (i % 4) * 102f, y = -112f - (i / 4) * 58f;
+            var kokB = new GameObject("Basamak_" + i, typeof(RectTransform)).GetComponent<RectTransform>();
+            kokB.SetParent(kok, false);
+            kokB.anchorMin = kokB.anchorMax = new Vector2(0.5f, 0.5f);
+            kokB.anchoredPosition = new Vector2(x, y);
+            kokB.sizeDelta = new Vector2(100f, 54f);
+            basamakGruplari[i] = kokB.gameObject.AddComponent<CanvasGroup>();
+            RutbeRozeti.Kur(kokB, i, 28f, new Vector2(0f, 10f));
+            var ad = MenuYazisi(kokB, "Ad", Rutbe.Basamaklar[i].ad, font, 10f, SolukRenk, new Vector2(0f, -16f), new Vector2(100f, 14f), TextAlignmentOptions.Center);
+            ad.characterSpacing = 1f;
+            ad.enableAutoSizing = true; ad.fontSizeMin = 8f; ad.fontSizeMax = 10f;
+            basamakAdlari[i] = ad;
+        }
+        var hesap = MenuYazisi(kok, "RutbeHesap", "tecrübe: zombi başına 1  ·  zafer KOLAY 100 / ORTA 250 / ZOR 500 / KÂBUS 900", font, 11f,
+                               new Color(0.56f, 0.61f, 0.66f, 0.8f), new Vector2(150f, -214f), new Vector2(420f, 34f), TextAlignmentOptions.TopLeft);
+        hesap.rectTransform.pivot = new Vector2(0f, 0.5f);
+        hesap.enableWordWrapping = true;
+
+        kopya.SetActive(false);
+    }
+
+    static void Baslik(Transform ust, string metin, TMP_FontAsset font, Vector2 konum)
+    {
+        var b = MenuYazisi(ust, "Baslik_" + metin, metin, font, 18f, Amber, konum, new Vector2(400f, 26f), TextAlignmentOptions.MidlineLeft);
+        b.rectTransform.pivot = new Vector2(0f, 0.5f);
+        b.characterSpacing = 8f;
+        var cizgi = Resim(ust, "BaslikCizgi_" + metin, null, new Color(Amber.r, Amber.g, Amber.b, 0.5f), new Vector2(0.5f, 0.5f), konum + new Vector2(0f, -17f), new Vector2(40f, 2f));
+        cizgi.rectTransform.pivot = new Vector2(0f, 0.5f);
+    }
+
+    // panel her açıldığında yeniden doldurulur
+    void SicilDoldur()
+    {
+        if (sicilAna == null) return;
+        for (int h = 0; h < Kartlar.Length; h++)
+        {
+            string sahne = Kartlar[h].sahne;
+            for (int z = 0; z < Zorluk.Sayi; z++)
+            {
+                var seviye = (Zorluk.Seviye)z;
+                int zafer = Rekorlar.Zafer(sahne, seviye), sure = Rekorlar.Sure(sahne, seviye), dalga = Rekorlar.Dalga(sahne, seviye);
+                Color c = Rekorlar.Madalya(seviye);
+                bool var = zafer > 0;
+                sicilMadalya[h, z].color = var ? c : new Color(1f, 1f, 1f, 0.18f);
+                sicilMadalyaIc[h, z].color = var ? Color.Lerp(c, Color.white, 0.35f) : new Color(1f, 1f, 1f, 0f);
+                if (var)
+                {
+                    sicilAna[h, z].text = sure > 0 ? Rekorlar.SureYazisi(sure) : "TEMİZ";
+                    sicilAna[h, z].color = MetinRengi;
+                    sicilAlt[h, z].text = zafer + " ZAFER";
+                }
+                else if (dalga > 0)
+                {
+                    sicilAna[h, z].text = dalga + ". DALGA";
+                    sicilAna[h, z].color = SolukRenk;
+                    sicilAlt[h, z].text = "en ileri dalga";
+                }
+                else
+                {
+                    sicilAna[h, z].text = "—";
+                    sicilAna[h, z].color = new Color(0.56f, 0.61f, 0.66f, 0.5f);
+                    sicilAlt[h, z].text = Zorluk.Kilitli(seviye) ? "kilitli" : "oynanmadı";
+                }
+            }
+        }
+        sicilToplam[0].text = Rekorlar.Sayi(Rekorlar.ToplamOldurme);
+        sicilToplam[1].text = Rekorlar.ToplamZafer.ToString();
+        sicilToplam[2].text = Rekorlar.ToplamSure > 0 ? Rekorlar.UzunSure(Rekorlar.ToplamSure) : "—";
+        sicilToplam[3].text = Rekorlar.EnUzunSeri >= 2 ? "×" + Rekorlar.EnUzunSeri : "—";
+
+        int t = Rutbe.Tecrube, b = Rutbe.Basamak(t), sonraki = Rutbe.SonrakiEsik(b);
+        sicilRozet.Ayarla(b);
+        Color kademe = RutbeRozeti.KademeRengi(b);
+        sicilRutbe.text = Rutbe.Ad(b);
+        sicilRutbe.color = kademe;
+        sicilRutbeDolgu.color = kademe;
+        sicilRutbeDolgu.rectTransform.sizeDelta = new Vector2(410f * Rutbe.Ilerleme(t), 5f);
+        sicilRutbeIlerleme.text = sonraki < 0 ? Rekorlar.Sayi(t) + " TECRÜBE  ·  EN ÜST RÜTBE"
+                                              : Rekorlar.Sayi(t) + " / " + Rekorlar.Sayi(sonraki) + " TECRÜBE  ·  SONRAKİ: " + Rutbe.Ad(b + 1);
+        for (int i = 0; i < basamakGruplari.Length; i++)
+        {
+            bool gecti = i <= b;
+            basamakGruplari[i].alpha = gecti ? 1f : 0.3f;
+            basamakAdlari[i].color = i == b ? kademe : gecti ? MetinRengi : SolukRenk;
+        }
+
+        for (int i = 0; i < nisanElmaslari.Length; i++)
+        {
+            bool var = Rekorlar.Nisan(Zorluk.Kurallar[i].kural);
+            nisanElmaslari[i].color = var ? Amber : new Color(1f, 1f, 1f, 0.15f);
+            nisanAdlari[i].color = var ? MetinRengi : new Color(0.56f, 0.61f, 0.66f, 0.55f);
+            nisanAltlari[i].color = var ? SolukRenk : new Color(0.56f, 0.61f, 0.66f, 0.4f);
+            nisanZeminleri[i].color = var ? new Color(Amber.r, Amber.g, Amber.b, 0.1f) : new Color(1f, 1f, 1f, 0.04f);
+        }
+    }
+
+    public void Sicil()
+    {
+        if (sicilPanel == null) return;
+        SicilDoldur();
+        Goster(sicilPanel);
     }
 
     void Update()
@@ -402,6 +1140,24 @@ public class AnaMenu : MonoBehaviour
             float s = Time.unscaledTime - kilitSarsinti;
             if (s < 0.45f) kilit.anchoredPosition = new Vector2(Mathf.Sin(s * 55f) * 9f * (1f - s / 0.45f), 0f);
             else { kilit.anchoredPosition = Vector2.zero; kilitSarsinti = -1f; }
+        }
+        // kilitli KÂBUS düğmesi sarsılır, uyarı süresi dolunca açıklama geri gelir
+        if (kabusSarsinti >= 0f && zorlukKokleri != null)
+        {
+            var d = zorlukKokleri[(int)Zorluk.Seviye.Kabus];
+            float s = Time.unscaledTime - kabusSarsinti;
+            float taban = -285f + (int)Zorluk.Seviye.Kabus * 190f;
+            if (s < 0.4f) d.anchoredPosition = new Vector2(taban + Mathf.Sin(s * 60f) * 7f * (1f - s / 0.4f), 0f);
+            else { d.anchoredPosition = new Vector2(taban, 0f); kabusSarsinti = -1f; }
+        }
+        if (uyariBitis > 0f && Time.unscaledTime > uyariBitis) { uyariBitis = -1f; AciklamaGoster(); }
+        if (kabusTonu != null)
+        {
+            bool kabus = Zorluk.Secili == Zorluk.Seviye.Kabus && haritaPanel != null && haritaPanel.activeSelf;
+            float hedef = kabus ? 0.05f + 0.03f * Mathf.Sin(Time.unscaledTime * 1.7f) : 0f;
+            Color c = kabusTonu.color;
+            c.a = Mathf.MoveTowards(c.a, hedef, Time.unscaledDeltaTime * 0.3f);
+            kabusTonu.color = c;
         }
         if (Input.GetKeyDown(KeyCode.Escape) && !yukleniyor && anaPanel != null && !anaPanel.activeSelf)
         {
@@ -419,7 +1175,21 @@ public class AnaMenu : MonoBehaviour
     public void NasilOynanir() => Goster(nasilPanel);
     public void Geri() => Goster(anaPanel);
 
-    // haritaya girerken oturumu sıfırla, 1. dalgadan başlasın
+    // düzenleyicideki önizleme: "Ana", "Harita", "Sicil", "Ayarlar", "Nasil", "Yukleme"
+    public void OnizlemePaneli(string ad)
+    {
+        switch (ad)
+        {
+            case "Harita": Oyna(); break;
+            case "Sicil": Sicil(); break;
+            case "Ayarlar": Ayarlar(); break;
+            case "Nasil": NasilOynanir(); break;
+            case "Yukleme": Goster(yuklemePanel); break;
+            default: Geri(); break;
+        }
+    }
+
+    // haritaya girerken oturumu sıfırla, 1. dalgadan başlasın; son oyun hızlı başlat için akılda
     public void HaritaSec(string sahne)
     {
         if (yukleniyor) return;
@@ -431,6 +1201,10 @@ public class AnaMenu : MonoBehaviour
             Debug.LogWarning("Sahne '" + sahne + "' Build Settings'te yok (Oyun > Menu ve Savunma > Hepsini kur).");
             return;
         }
+        PlayerPrefs.SetString(Rekorlar.SonHaritaAnahtari, sahne);
+        PlayerPrefs.SetInt("SonZorluk", (int)Zorluk.Secili);
+        PlayerPrefs.SetInt("SonKurallar", (int)Zorluk.SeciliKurallar);
+        PlayerPrefs.Save();
         StartCoroutine(Yukle(sahne));
     }
 
@@ -461,14 +1235,27 @@ public class AnaMenu : MonoBehaviour
         }
     }
 
+    // 16.11: Y kalktı (E ile jeneratörde onarım), yeni mekanikler eklendi; gece: ek kurallar, rütbe, kâbus
     static readonly string[] Ipuclari =
     {
-        "İpucu: Y tuşu can kitiyle savunmayı onarır. Can kitlerini kritik anlar için sakla.",
+        "İpucu: Hasarlı jeneratörün yanında E'ye basılı tut; her onarım bir kit harcar, kitleri kritik anlara sakla.",
         "İpucu: Her dalga kaydedilir, sonraki dalgada yankın seninle savaşır. Yanında savaşırsan REZONANS ile güçlenir.",
         "İpucu: Kırmızı varilleri ve gaz tüplerini vur. Alev alıp patlar, yanındaki zombileri uçurur.",
         "İpucu: Varil, kutu ve bidonları yürüyerek itebilirsin; vurduğun eşya da sarsılıp devrilir.",
         "İpucu: Pompalıda sağ tık iki namluyu birden ateşler. Yakından kol bacak koparır.",
         "İpucu: Zombinin koluna art arda vurursan kol kopar ve savunmaya daha zayıf vurur.",
+        "İpucu: Polis zombinin yeleği gövde atışlarını yutar; kafaya ya da kol / bacağa vur.",
+        "İpucu: Gölge kadın karanlıkta görünmez; feneri (F) aç, ışıkta belirir.",
+        "İpucu: Asker pimi çekince uzaktan vur; bombayı jeneratörün dibine bırakmasın.",
+        "İpucu: Balta yıprandıkça kırılabilir; onarımı yok, mermi kutuları azar azar bileyler.",
+        "İpucu: CELLAT yaralandıkça sürüsünü çağırır; önce sürüyü temizle, bombaları ona sakla.",
+        "İpucu: A jeneratörü ışık hattı, B ikmal hattı. A düşerse sokak kararır, B düşerse kutular geç gelir.",
+        "İpucu: Dalga arası molada mermi topla, jeneratör onar; ENTER ile molayı atlayabilirsin.",
+        "İpucu: Şehir Merkezi'nde KARARTMA dalgasında şebeke çöker; fenersiz çıkma.",
+        "İpucu: Jeneratörün dibinde ateş edersen mermilerin daha sert vurur; mavi iz görünce yerini koru.",
+        "İpucu: Jeneratöre vuran zombi görüş alanındaysa yankın kaydı durdurup ona döner; boss gelince ona odaklanır.",
+        "İpucu: EK KURALLAR ile zafer kazanırsan nişan alırsın; KÂBUS zorluğu, ZOR'u temizleyene açılır.",
+        "İpucu: Rütben indirdiğin zombi ve zaferlerle yükselir; zor zorluktaki zafer daha çok tecrübe verir.",
     };
 
     // yükleme ekranındaki ipucu her seferinde değişsin
@@ -480,8 +1267,15 @@ public class AnaMenu : MonoBehaviour
 
     void Goster(GameObject panel)
     {
-        foreach (var p in new[] { anaPanel, haritaPanel, ayarlarPanel, nasilPanel, yuklemePanel })
+        foreach (var p in new[] { anaPanel, haritaPanel, ayarlarPanel, nasilPanel, yuklemePanel, sicilPanel })
             if (p != null) p.SetActive(p == panel);
+        // ana panele dönünce sayılar tazelensin (sicil / oyun sonrası)
+        if (panel == anaPanel)
+        {
+            if (enIyiYazi != null) enIyiYazi.text = ToplamSatiri();
+            RutbeGoster();
+            HizliBaslaGoster();
+        }
     }
 
     public static void Ses(bool onay)
@@ -495,4 +1289,69 @@ public class AnaMenu : MonoBehaviour
         }
         SesCalar.Cal2B(klip, onay ? 0.55f : 0.3f);
     }
+
+    // ------------------------------------------------------------------ küçük dokular (bir kez)
+    static Sprite beyaz, ucgen;
+    static readonly Dictionary<int, Sprite> daireler = new Dictionary<int, Sprite>();
+
+    static Sprite Beyaz()
+    {
+        if (beyaz != null) return beyaz;
+        var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+        var px = new Color32[16];
+        for (int i = 0; i < 16; i++) px[i] = new Color32(255, 255, 255, 255);
+        tex.SetPixels32(px); tex.Apply();
+        beyaz = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 100f);
+        return beyaz;
+    }
+
+    // keskin kenarlı daire; kenar > 0: o kalınlıkta halka
+    static Sprite Daire(int n, float kenar)
+    {
+        int anahtar = n * 100 + Mathf.RoundToInt(kenar * 10f);
+        if (daireler.TryGetValue(anahtar, out Sprite s)) return s;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        float r = n * 0.5f - 0.5f;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f));
+                float a = Mathf.Clamp01(r - d + 0.5f);
+                if (kenar > 0f) a *= Mathf.Clamp01(d - (r - kenar) + 0.5f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        tex.SetPixels32(px); tex.Apply();
+        s = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        daireler[anahtar] = s;
+        return s;
+    }
+
+    // sağa bakan üçgen (hızlı başla oku)
+    static Sprite Ucgen()
+    {
+        if (ucgen != null) return ucgen;
+        const int n = 24;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n, v = Mathf.Abs((y + 0.5f) / n - 0.5f) * 2f;
+                float a = Mathf.Clamp01(((1f - v) - u) * n * 0.7f + 0.5f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        tex.SetPixels32(px); tex.Apply();
+        ucgen = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        return ucgen;
+    }
+}
+
+// menü çipinin üzerine gelince / çıkınca haber veren küçük parça (ek kural açıklaması)
+public class MenuIpucu : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+    public System.Action girdi, cikti;
+    public void OnPointerEnter(PointerEventData e) => girdi?.Invoke();
+    public void OnPointerExit(PointerEventData e) => cikti?.Invoke();
+    void OnDisable() => cikti?.Invoke();
 }

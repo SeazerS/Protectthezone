@@ -1,0 +1,83 @@
+[k41 t1,3] zombi kalibi: Girlscout T Masuyama; savunma noktalari: SaldiriNoktasi_Sag (2.5, 0.0, -48.0) gorev İKMAL, SaldiriNoktasi_Sol (-2.5, 0.0, -48.0) gorev IŞIK
+[k42 t1,4] TAMAM JeneratorDestegi bileşeni var
+[k53 t1,7] TAMAM jeneratore 2,2 m: destek acik True, carpan 1,15 (1.15), icerde True
+[k63 t2,1] TAMAM destekli keles isabeti: 23,0 hasar (23 govde / 46 kafa; carpan 1,15)
+[k63 t2,1] kare: destek_cip
+[k65 t2,1] kare: destek_halka
+[k75 t2,5] TAMAM uzaklasinca destek surer: kalan 4,7 sn (5 sn'den az, 3'ten cok)
+[k77 t2,5] kare: destek_sayac
+[k255 t8,5] TAMAM 6 sn sonra destek kapandi: False
+[k259 t8,6] TAMAM desteksiz keles isabeti: 20,0 (20 / 40)
+[k260 t8,6] keles yedek: 300 (300)
+[k265 t8,8] TAMAM dolu mermi kutusu alinmadi: aktif True, yedek 300
+[k265 t8,8] TAMAM oncelikli 2B ses kanali kuruldu (oncelik 0): 0
+[k265 t8,8] TAMAM alt seritte neden: '<color=#FFAF1F><b>ALINAMADI</b></color>    KELEŞ MERMİSİ DOLU  ·  300 / 300'
+[k265 t8,8] kare: kutu_dolu
+[k267 t8,9] HATA  yedek 10 iken kutu alindi: yedek 64 (>10)
+[k291 t9,7] TAMAM dolu kit alinmadi, uyari: '<color=#FFAF1F><b>ALINAMADI</b></color>    ONARIM KİTİ DOLU  ·  3 / 3  ·  jeneratörde E ile harca'
+[k292 t9,7] yanki (-0.5, 0.1, -34.8), saldirgan (-1.5, 0.1, -42.8) -> jenerator (-2.5, 0.5, -48.8)
+[k393 t13,1] saldirgan jeneratore vuruyor
+[k395 t13,1] TAMAM yanki mudahaleye basladi: vurustan 0,07 sn sonra, hedef dogru True
+[k401 t13,3] kare: yanki_mudahale
+[k411 t13,7] kare: yanki_mudahale
+[k421 t14,0] kare: yanki_mudahale
+[k431 t14,3] kare: yanki_mudahale
+[k441 t14,7] TAMAM mudahale atislari zombiye isliyor: can 180 -> 114; kayit atis indeksi 1 (duruyor, 1)
+[k442 t14,7] TAMAM mudahale atislari zombiye isliyor: can 180 -> 114; kayit atis indeksi 1 (duruyor, 1)
+[k579 t19,3] saldirgan oldu; mudahale suresi 6,13 sn, duraklama 6,17
+[k598 t19,9] TAMAM mudahale bitti, kayit kaldigi yerden: mudahalede False, duraklama 6,20 (sabit kaldi: True), kalan sure 86,0
+[k598 t19,9] TAMAM duraklama sayaci mudahale bitince durdu
+[k599 t19,9] boss enes_baba(Clone) (8.5, 0.2, -30.8), yanki (-0.5, 0.1, -34.8)
+[k628 t20,9] TAMAM yanki boss odagi: enes_baba(Clone)
+[k630 t21,0] TAMAM odakli kayit atisi bossa gitti: boss cani 11000 -> 10990 (fark 9,9; 30 x 0.33 = 9.9)
+[k630 t21,0] kare: yanki_boss
+[k630 t21,0] yanki etiketi: 'YANKI - DALGA 1 · BOSS'
+[k638 t21,2] Sehir yukleniyor
+[k719 t23,9] sebeke: 46/46; SokakLambasi 46; AracIsigi 4 (Arac_Farlari_3:Far, Polis_TepeLambasi:Siren, Arac_Farlari_2:Far, Arac_Farlari_1:Far); cit parcasi 18; sinir 5; isik 88
+[k719 t23,9] TAMAM polis sireni + 3 far
+[k719 t23,9] TAMAM citler ve 5 kapi siniri
+[k719 t23,9] TAMAM sebekede 30+ tuketici
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta1 (-12, 1, 31) -> AttackPoint: PathComplete 96 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta1 (-12, 1, 31) -> AttackPoint2: PathComplete 97 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta2 (50, 1, 31) -> AttackPoint: PathComplete 117 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta2 (50, 1, 31) -> AttackPoint2: PathComplete 104 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta3 (-50, 0, -7) -> AttackPoint: PathComplete 77 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta3 (-50, 0, -7) -> AttackPoint2: PathComplete 86 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta4 (74, 1, 6) -> AttackPoint: PathComplete 106 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta4 (74, 1, 6) -> AttackPoint2: PathComplete 93 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta5 (74, 1, -27) -> AttackPoint: PathComplete 82 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta5 (74, 1, -27) -> AttackPoint2: PathComplete 69 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta6 (74, 1, -48) -> AttackPoint: PathComplete 76 m
+[k719 t23,9] TAMAM yol Dusman_ÇıkacagıNokta6 (74, 1, -48) -> AttackPoint2: PathComplete 65 m
+[k719 t23,9] polis arabasi: (-11.5, 0.2, -45.2)
+[k729 t24,3] kare: sehir_us_polis
+[k739 t24,6] kare: sehir_us_kuzey
+[k744 t24,8] kare: sehir_polis_yakin
+[k749 t24,9] kare: sehir_far_1
+[k749 t24,9] kare: sehir_far_2
+[k749 t24,9] kare: sehir_far_3
+[k759 t25,3] kare: sehir_kuzey_kapi
+[k759 t25,3] kare: sehir_dogu_kapi
+[k759 t25,3] kare: sehir_ustten
+[k799 t26,6] hasar sonrasi sebeke 8/46; siren parlaklik 1,00; farlar 0,00, 0,00, 0,00
+[k799 t26,6] TAMAM sebekenin cogu sondu
+[k799 t26,6] TAMAM farlar erken sondu
+[k799 t26,6] kare: sehir_hasar
+[k839 t27,9] TAMAM onarim sonrasi sebeke 46/46
+[k839 t27,9] kare: sehir_onarim
+[k941 t31,3] TAMAM oyuncu kuzey kapisinda durdu: z 23,42 (cit 24)
+[k941 t31,3] kapi zombisi (50.0, 0.7, 30.5)
+[k999 t33,3] kapi zombisi (49.7, 0.5, 28.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1059 t35,3] kapi zombisi (49.5, 0.5, 25.0) hiz 1,49/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1119 t37,3] kapi zombisi (49.2, 0.1, 22.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1179 t39,3] kapi zombisi (49.1, 0.1, 19.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1239 t41,3] kapi zombisi (49.1, 0.1, 16.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1299 t43,3] kapi zombisi (49.1, 0.1, 13.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1359 t45,3] kapi zombisi (49.2, 0.1, 10.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1419 t47,3] kapi zombisi (49.2, 0.1, 7.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1479 t49,3] kapi zombisi (48.9, 0.1, 4.0) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1539 t51,3] kapi zombisi (48.6, 0.1, 1.1) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1599 t53,3] kapi zombisi (48.3, 0.1, -1.9) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1659 t55,3] kapi zombisi (47.9, 0.1, -4.9) hiz 1,50/1,50 yol PathComplete kalan Infinity durdu False agda True hedef (3, 0, -59) anim 1,00
+[k1691 t56,3] TAMAM zombi kuzey kapisindan gecti: z -6,5
+[k1691 t56,3] BITTI hata=1

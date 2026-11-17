@@ -35,6 +35,30 @@ public static class SesCalar
         return Baslat(k, klip, ses, 1f);
     }
 
+    // kutu alma gibi hep duyulması gereken 2B sesler: öncelik 0, ses kanalı dolunca bile yutulmaz (havuz ve silah kaynakları 128'di,
+    // kalabalıkta kutu sesi bazen hiç çalmıyordu). PlayOneShot: üst üste alınan kutular birbirini kesmez
+    static AudioSource onemli;
+
+    public static void Onemli(AudioClip klip, float ses = 1f, float perde = 1f)
+    {
+        if (klip == null) return;
+        if (kok == null) Kur();
+        if (onemli == null)
+        {
+            var go = new GameObject("SesOnemli");
+            go.transform.SetParent(kok, false);
+            onemli = go.AddComponent<AudioSource>();
+            onemli.playOnAwake = false;
+            onemli.spatialBlend = 0f;
+            onemli.priority = 0;
+            onemli.dopplerLevel = 0f;
+            var kutuphane = SesKutuphanesi.Al();
+            if (kutuphane != null) onemli.outputAudioMixerGroup = kutuphane.efektGrubu;
+        }
+        onemli.pitch = perde;
+        onemli.PlayOneShot(klip, ses);
+    }
+
     static AudioSource Baslat(AudioSource k, AudioClip klip, float ses, float perde)
     {
         k.clip = klip;
@@ -77,6 +101,8 @@ public static class SesCalar
             k.rolloffMode = AudioRolloffMode.Logarithmic;
             k.dopplerLevel = 0f;
             k.spread = 30f;
+            // zombi / lamba / yağmur döngüleri kanalları doldurunca kısa efektler önce gitsin diye biraz öncelikli
+            k.priority = 96;
             if (kutuphane != null) k.outputAudioMixerGroup = kutuphane.efektGrubu;
             kaynaklar[i] = k;
         }

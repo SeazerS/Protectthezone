@@ -10,20 +10,22 @@ using Object = UnityEngine.Object;
 
 // Şehir zombi doğma noktaları: eskiden sadece en kuzeydeki yolun iki ucu vardı (jeneratöre 150 m, hep aynı yön).
 // Artık çevredeki açıklıklardan: kuzey yol, bina arası, kuzeydoğu meydanı, batı ve doğu şerit (Oyun > Sehir Haritasi > Zombi dogma noktalari)
+// 16.11: harita küçüldü (KarantinaSahne.SehirKucult: kuzey z 24, doğu x 66 tel çitle kapalı); noktalar çitin hemen dışındaki
+// zombi kapılarında, oyuncu o kapılardan geçemez (görünmez duvar), zombi geçer
 public static class SehirDogmaNoktalari
 {
     const string SahneYolu = "Assets/Scenes/SampleScene.unity";
     const string AdOnu = "Dusman_ÇıkacagıNokta";
 
-    // (x, z, not) - yol uzunlukları A / B jeneratöre (13.11 akşam: jeneratörler güneydeki avlunun ağzında, 11 m ara)
+    // (x, z, not) - kapı yerleri SehirSahne.SehirKucult ile aynı (KuzeyKapilari / DoguKapilari)
     static readonly (float x, float z, string not)[] Noktalar =
     {
-        (-12.65f, 65.83f, "kuzey yol bati ucu (129 / 129 m)"),
-        (34.41f, 65.83f, "kuzey yol dogu ucu (134 / 133 m)"),
-        (-11.4f, 47.4f, "kuzey bina arasi (110 / 110 m)"),
-        (81.6f, 50.4f, "kuzeydogu meydani (144 / 136 m)"),
-        (-50.4f, -6.6f, "bati serit (77 / 92 m)"),
-        (84.6f, -27.6f, "dogu serit (89 / 79 m)"),
+        (-12f, 30.5f, "kuzey kapi bati (cit z 24, kapi x -12)"),
+        (50f, 30.5f, "kuzey kapi dogu (cit z 24, kapi x 50; x 36'da devrik otobus)"),
+        (-50.4f, -6.6f, "bati serit (cit yok)"),
+        (74f, 6f, "dogu kapi kuzey (cit x 66, kapi z 6)"),
+        (74f, -27f, "dogu kapi orta (cit x 66, kapi z -27)"),
+        (74f, -48f, "dogu kapi guney (cit x 66, kapi z -48, guney cevre yolu)"),
     };
 
     [MenuItem("Oyun/Sehir Haritasi/Zombi dogma noktalari + kutular")]

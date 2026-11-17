@@ -95,6 +95,18 @@ public class SesKutuphanesi : ScriptableObject
     [Tooltip("Balta ele alinirken.")]
     public AudioClip baltaCek;
 
+    [Header("Kutu alma (2B, oncelikli kanal)")]
+    [Tooltip("Mermi kutusu alininca: metal kapak + yukselen cin.")]
+    public AudioClip kutuMermiAl;
+    [Tooltip("Onarim kiti alininca: fermuar + iki nota.")]
+    public AudioClip kutuKitAl;
+    [Tooltip("Bomba kutusu alininca: agir kapak + pes cin.")]
+    public AudioClip kutuBombaAl;
+    [Tooltip("Kutu alinamadi (dolu): tok cift vurus + inen ton.")]
+    public AudioClip kutuDolu;
+    [Tooltip("Jeneratorun yanina gelince destek acilirken: elektrik dolumu.")]
+    public AudioClip jeneratorDestek;
+
     [Header("Oyuncu")]
     public AudioClip[] adimlar;
     public AudioClip inis;
