@@ -18,6 +18,8 @@ public static class ZombiOzellikleri
 public interface IHasarSuzgeci
 {
     float Suz(float hasar, Transform kemik, bool kafa, Vector3 nokta, bool yakinDovus);
+    // yan etkisiz tahmin (son mermi kamerası: bu atış öldürür mü)
+    float Tahmin(float hasar, Transform kemik, bool kafa);
 }
 
 // POLİS: çevik kuvvet yeleği. gövdeye gelen mermi / balta hasarının %70'i yeleğe gider (metal tınısı + kıvılcım), yelek bitince
@@ -85,6 +87,12 @@ public class ZirhliZombi : MonoBehaviour, IHasarSuzgeci
         }
         if (kalan <= 0.01f) Kir(nokta);
         return gecen;
+    }
+
+    public float Tahmin(float hasar, Transform kemik, bool kafa)
+    {
+        if (kirildi || hasar <= 0f || d == null || d.OlduMu || !Govde(kemik, kafa)) return hasar;
+        return hasar - Mathf.Min(hasar * emme, kalan);
     }
 
     // metal tınısı + küçük kıvılcım (kan yine akıyor, yelek altındaki et)

@@ -1,0 +1,13 @@
+18.11 gece: SEHIR BOSS YOLU + BOSS ISARETI + SHIFT KOSUSU araclari (OKU madde 102).
+Oyun kodu: GameManager.bossDogmaNoktasi (SampleScene: Boss_CikisNoktasi (19, 68)), Editor\Harita\SehirBossNoktasi.cs (Oyun > Sehir Haritasi > Boss cikis noktasi),
+Script\BossIsareti.cs (GeriBildirimHUD kurar), FirstPersonController.Kosuyor, SilahSalinim (kosu pozu), KameraTepmesi.KosuFov, BaltaKollari (kosu donusu).
+
+HARITA: SehirHarita.cs (kopyada -executeMethod SehirHarita.Run -shOut <klasor>): SampleScene kusbakisi harita.png + harita.txt (dogma noktalari, jeneratorler,
+        oyuncu, 6 m izgarada NavMesh adaylarinin jeneratore yol uzunlugu, dogma yollarinin koseleri). Cizim: scratchpad harita_ciz.py (mavi kare jenerator,
+        kirmizi dogma, beyaz oyuncu; nokta rengi yol: yesil <90, sari <120, turuncu <150, mor >=150 m).
+TEST:   BossYolKosuTest.cs (kopyada -executeMethod BossYolKosuTest.Run -byOut <klasor>):
+        1) kosu: shiftsiz 5.5 m/sn, shift 10.5 m/sn + kosu pozu agirligi 1, geri giderken kosu yok; bes silahin normal / kosu pozu kareleri (poz_*).
+        2) boss: yeni noktadan dogar mi, videoda isaret gizli mi, sonra gorunur mu (bakarken bossun ustunde, arkadayken kenarda okla), x4 hizda jeneratore
+           varir mi (yol noktalari 10 sn'de bir). Kareler isaret_bakarken / isaret_arkadayken / boss_jeneratorde.
+        -byPoz "ax,ay,az,kx,ky,kz;...": sadece kosu pozu denemeleri (dene_<set>_<silah>.jpg), SilahSalinim.kosuAci / kosuKayma icin.
+DENGE:  ..\Arac_18_11_denge\boss_yol_etkisi.py: boss 145 m'den gelince 6. dalga (sim7.py HARITA["sehir"]["bossYol"]).

@@ -191,7 +191,7 @@ public class KameraTepmesi : MonoBehaviour
             sanalKamera = FindObjectOfType<CinemachineVirtualCamera>();
         }
         if (sanalKamera == null) return;
-        if (Mathf.Abs(fov) < 0.002f && Mathf.Abs(fovHiz) < 0.01f)
+        if (Mathf.Abs(fov) < 0.002f && Mathf.Abs(fovHiz) < 0.01f && KosuFov < 0.01f)
         {
             if (fovYazildi)
             {
@@ -201,7 +201,10 @@ public class KameraTepmesi : MonoBehaviour
             return;
         }
         if (!fovYazildi) tabanFov = sanalKamera.m_Lens.FieldOfView;
-        sanalKamera.m_Lens.FieldOfView = Mathf.Clamp(tabanFov + fov * efektCarpani, 5f, 170f);
+        sanalKamera.m_Lens.FieldOfView = Mathf.Clamp(tabanFov + fov * efektCarpani + KosuFov, 5f, 170f);
         fovYazildi = true;
     }
+
+    // shift ile koşarken görüş biraz açılır (SilahSalinim yazar, derece)
+    [System.NonSerialized] public float KosuFov;
 }

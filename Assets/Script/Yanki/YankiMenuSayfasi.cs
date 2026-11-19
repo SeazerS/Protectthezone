@@ -20,8 +20,9 @@ public class YankiMenuSayfasi : MonoBehaviour
             "Her dalga kaydedilir: yürüdüğün yol, nişanın, silahın, atışların ve bombaların.",
             "Kayıt sürerken sağ üstte kırmızı KAYIT ışığı yanar.",
             "<color=#6FE3FF>MAVİ YANKI</color>  sonraki dalgada o kayıt hologram klonun olarak döner ve aynısını yapar.",
-            "Yankı isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar; gücü " + Y(Zorluk.Seviye.Orta)
-                + " (KOLAY " + Y(Zorluk.Seviye.Kolay) + ", ZOR " + Y(Zorluk.Seviye.Zor) + ", KÂBUS " + Y(Zorluk.Seviye.Kabus) + "; YALNIZ kuralında kapalı).",
+            "Yankı isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar.",
+            ">Gücü ORTA " + Y(Zorluk.Seviye.Orta) + "  ·  KOLAY " + Y(Zorluk.Seviye.Kolay) + "  ·  ZOR " + Y(Zorluk.Seviye.Zor)
+                + "  ·  KÂBUS " + Y(Zorluk.Seviye.Kabus) + "; YALNIZ kuralında kapalı.",
             "Savunma çubuğu düştükçe yankı zayıflar; savunmayı koru ki yankın da güçlü kalsın.",
             "<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  yankının 7 m yakınında savaşırsan beyaz parlar,",
             ">aranızda ışık bağı çıkar ve yankı %50 daha sert vurur. Sağ üstte REZONANS yazar.",
@@ -159,6 +160,10 @@ public class YankiMenuSayfasi : MonoBehaviour
         t.color = renk;
         t.alignment = TextAlignmentOptions.Left;
         t.enableWordWrapping = false;
+        // kutuya sığmayan satır (renk açıklaması, güç yüzdeleri) panelden taşmasın: küçülür
+        t.enableAutoSizing = true;
+        t.fontSizeMax = boyut;
+        t.fontSizeMin = boyut * 0.7f;
         t.raycastTarget = false;
         return t;
     }

@@ -194,6 +194,8 @@ public class BombaciAsker : MonoBehaviour
     {
         if (d == null || an == null) return;
         if (durum == Durum.Bos) return;
+        // boss videosunda donmuşken pim / koşu sırası da bekler
+        if (d.Donuk) { bas += Time.deltaTime; birakmaBas += Time.deltaTime; elAlma += Time.deltaTime; return; }
         float t = Time.time - bas;
         // pimi çekemeden öldü: bomba elinde sönük kalır
         if (d.OlduMu) { ikAgirlik = 0f; return; }
@@ -628,6 +630,8 @@ public class BombaciAsker : MonoBehaviour
         void Update()
         {
             if (patladi) return;
+            // boss videosunda fitil de bekler
+            if (Dusman.DunyaDonuk) { patlamaAni += Time.deltaTime; return; }
             float kalan = patlamaAni - Time.time;
             if (kalan <= 0f) { Patla(); return; }
             // patlamaya yaklaştıkça hızlanan kızıl yanıp sönme

@@ -43,6 +43,8 @@ public class GameManager : MonoBehaviour
     GameObject[] Enemys;
     public GameObject[] EnemySpawnPoint;
     public GameObject[] EnemyAttackPoint;
+    [Tooltip("Bos degilse boss buradan dogar (Sehir: kuzeydeki T caddesinin ucu, ortadan ve uzaktan gelsin; Oyun > Sehir Haritasi > Boss cikis noktasi).")]
+    public Transform bossDogmaNoktasi;
     int enemyNumber;
     float enemyOutTime;
     int enemiesPerSpawn;
@@ -148,6 +150,7 @@ public class GameManager : MonoBehaviour
     {
         Instance = this;
         AudioListener.pause = false;
+        alarmSessiz = PlayerPrefs.GetInt(AlarmSessizAnahtari, 0) == 1;
 
         if (!kaynaklarHazirMi)
         {
@@ -163,7 +166,7 @@ public class GameManager : MonoBehaviour
     // alt-tab: oyun kendiliğinden duraklasın
     void OnApplicationFocus(bool odak)
     {
-        if (odak || Application.isBatchMode || oyunBittiMi || isGamePaused || GirisSahnesi.Oynuyor) return;
+        if (odak || Application.isBatchMode || oyunBittiMi || isGamePaused || GirisSahnesi.Oynuyor || ZaferSahnesi.Aktif) return;
         if (PausePanel == null || PausePanel.activeSelf || (SettingsPanel != null && SettingsPanel.activeSelf)) return;
         PauseGame();
     }
@@ -183,6 +186,8 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         AttackHeal = 1;
+        // önceki sahnede boss videosu yarıda kaldıysa zombiler donuk kalmasın
+        Dusman.DunyayiDondur(false);
         HealthCounter.text = Kaynaklar.Al(Kaynaklar.Saglik).ToString();
         GranadeCounter.text = Kaynaklar.Al(Kaynaklar.Bomba).ToString();
 
@@ -264,6 +269,8 @@ public class GameManager : MonoBehaviour
                 WeaponsChanged(yeni);
             }
         }
+
+        if (Input.GetKeyDown(KeyCode.M) && !isGamePaused && !oyunBittiMi && !GirisSahnesi.Oynuyor && !BossGirisi.Oynuyor && !ZaferSahnesi.Aktif) AlarmSesiniDegistir();
 
         if (Input.GetKeyDown(KeyCode.Escape) && !GirisSahnesi.Oynuyor && !BossGirisi.Oynuyor && !ZaferSahnesi.Aktif)
         {
@@ -592,6 +599,9 @@ public class GameManager : MonoBehaviour
     // karartma hangi dalgada uygulandı (doğma döngüsü her tikte yeniden vermesin)
     int karartmaDalgasi = -1;
 
+    // son dalganın son zombisi mi (öldürülünce zafer): son mermi kamerası atışı buna göre erteler
+    public bool SonDusmanMi(Dusman d) => d != null && !d.OlduMu && !oyunBittiMi && Stages != null && currentStageIndex >= Stages.Length - 1 && remainingEnemy == 1;
+
     // oldurme false: savunmaya vurup kendini bitiren zombi öldürülmüş sayılmaz
     public void EnemyCounterUpdate(bool oldurme = true, Dusman kim = null)
     {
@@ -667,6 +677,8 @@ public class GameManager : MonoBehaviour
             }
 
             yield return new WaitForSeconds(enemyOutTime);
+            // boss videosunda yeni zombi doğmaz, video bitince sıra kaldığı yerden
+            while (Dusman.DunyaDonuk) yield return null;
             if (Time.time < dalgaBaslangic) continue;
 
             int spawnedThisTick = 0;
@@ -764,17 +776,25 @@ public class GameManager : MonoBehaviour
     // gece doğan zombi biraz daha güçlü, bossa uygulanmıyor; zorluk çarpanları hepsine
     void DusmanOlustur(GameObject prefab)
     {
-        int EnemySp = UygunDogmaNoktasi(prefab);
+        bool boss = prefab == currentStage.bossPrefab;
         int EnemyAt = SavunmaNoktasiSec();
+        // boss kendi noktasından (Şehir: kuzeyin ortası, uzaktan); yoksa diğerleri gibi
+        Vector3 dogma = boss && bossDogmaNoktasi != null ? bossDogmaNoktasi.position : EnemySpawnPoint[UygunDogmaNoktasi(prefab)].transform.position;
+        Quaternion yon = Quaternion.identity;
+        if (boss && bossDogmaNoktasi != null)
+        {
+            Vector3 bak = EnemyAttackPoint[EnemyAt].transform.position - dogma;
+            bak.y = 0f;
+            if (bak.sqrMagnitude > 0.01f) yon = Quaternion.LookRotation(bak);
+        }
 
-        GameObject obje = Instantiate(prefab, EnemySpawnPoint[EnemySp].transform.position, Quaternion.identity);
+        GameObject obje = Instantiate(prefab, dogma, yon);
         Dusman dusman = obje.GetComponent<Dusman>();
         dusman.DusmanBelirtec(EnemyAttackPoint[EnemyAt]);
         canliZombi++;
 
         Zorluk.Ayar z = Zorluk.Simdiki;
         float gece = gunSistemi != null ? gunSistemi.ZombiGecesi : 0f;
-        bool boss = prefab == currentStage.bossPrefab;
         float can = boss ? currentStage.bossCanCarpani * z.bossCan : currentStage.canCarpani * z.can * Mathf.Lerp(1f, geceCanCarpani, gece);
         float hiz = (boss ? currentStage.hizCarpani : currentStage.hizCarpani * Mathf.Lerp(1f, geceHizCarpani, gece)) * z.hiz;
         float hasar = (boss ? currentStage.bossHasarCarpani : currentStage.hasarCarpani) * z.hasar * savunmaHasarCarpani;
@@ -855,6 +875,8 @@ public class GameManager : MonoBehaviour
     // nokta: vurulan jeneratör (bilinmiyorsa eşit bölünür)
     public void AttackHealtBar(float dusmanPower, SavunmaNoktasi nokta = null)
     {
+        // son mermi kamerasında zaman ağır akıyor: o sırada savunmaya hasar işlenmez (zafer anında kaybedilmesin); boss videosunda da
+        if (SonVurusKamerasi.Suruyor || Dusman.DunyaDonuk) return;
         if (SavunmaNoktasi.Hepsi.Count > 0)
         {
             if (nokta != null && SavunmaNoktasi.Hepsi.Contains(nokta)) nokta.HasarEkle(dusmanPower);
@@ -908,10 +930,30 @@ public class GameManager : MonoBehaviour
             alarmKaynagi = SesCalar.DonguKaynagi(gameObject, kutuphane != null ? kutuphane.savunmaAlarmi : null, 0.4f, false);
             if (alarmKaynagi == null) return;
         }
-        if (calsin && !alarmKaynagi.isPlaying) alarmKaynagi.Play();
+        alarmKaynagi.mute = alarmSessiz;
+        if (calsin && !alarmKaynagi.isPlaying)
+        {
+            alarmKaynagi.Play();
+            if (!alarmSessiz) GeriBildirimHUD.IpucuGoster("AlarmSustur", "M", "SAVUNMA KRİTİK  ·  alarm sesini kapatmak için M", 3, 6f);
+        }
         else if (!calsin && alarmKaynagi.isPlaying) alarmKaynagi.Stop();
     }
 
+    // 17.11: kritik savunma alarmı M ile kapanır / açılır, seçim hatırlanır; sadece SES susar, ekran kenarı nabzı sürer (AlarmFazi mute'tan etkilenmez)
+    const string AlarmSessizAnahtari = "Alarm_Sessiz";
+    bool alarmSessiz;
+    public bool AlarmSessiz => alarmSessiz;
+
+    public void AlarmSesiniDegistir()
+    {
+        alarmSessiz = !alarmSessiz;
+        PlayerPrefs.SetInt(AlarmSessizAnahtari, alarmSessiz ? 1 : 0);
+        PlayerPrefs.Save();
+        AlarmGuncelle();
+        GeriBildirimHUD.Bildir("M", alarmSessiz ? "Alarm sesi kapalı  ·  tekrar açmak için M" : "Alarm sesi açık", 2.5f);
+    }
+
+    // savunma çöktü: sayılar ve kayıtlar HEMEN yazılır, panel kısa bir çöküş sahnesinden sonra açılır (KayipSahnesi; 17.11)
     void GameOver()
     {
         if (oyunBittiMi) return;
@@ -920,8 +962,6 @@ public class GameManager : MonoBehaviour
         // kaybedilen deneme, tekrarında kırmızı "kayıp yankı" olarak yanında
         if (yanki != null) yanki.Kaybedildi();
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
         PanelleriKapat();
         if (hud != null) hud.SeriyiBitir();
         string rekorDegeri = Rekorlar.Dalga(Harita).ToString();
@@ -930,13 +970,28 @@ public class GameManager : MonoBehaviour
         Rekorlar.SureEkle(Mathf.FloorToInt(KosuSuresi - oncekiDenemeler));
         string rutbe = RutbeDuyurusu();
         PlayerPrefs.Save();
-        // yeni tam ekran kart; kurulamazsa sahnedeki eski panel
-        if (!BitisPaneli.Goster(this, false, currentStageIndex + 1, Stages.Length, oncekiOldurme + toplamOldurme, Mathf.FloorToInt(KosuSuresi), enUzunSeri,
-                                "EN İYİ DALGA", rekorDegeri + ". DALGA", dalgaRekoru, -1, rutbe))
-            GameOverPanel.SetActive(true);
-        Time.timeScale = 0;
-        isGamePaused = true;
+        // sahne sürerken sayılar değişmesin: kaybedilen anın değerleri
+        int dalgaNo = currentStageIndex + 1, olduren = oncekiOldurme + toplamOldurme, sure = Mathf.FloorToInt(KosuSuresi), seri = enUzunSeri;
+        bool yeniRekor = dalgaRekoru;
+        System.Action panel = () =>
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            PanelleriKapat();
+            // yeni tam ekran kart; kurulamazsa sahnedeki eski panel
+            if (!BitisPaneli.Goster(this, false, dalgaNo, Stages.Length, olduren, sure, seri, "EN İYİ DALGA", rekorDegeri + ". DALGA", yeniRekor, -1, rutbe))
+                GameOverPanel.SetActive(true);
+            Time.timeScale = 0;
+            isGamePaused = true;
+        };
+        if (!KayipSahnesi.Baslat(this, panel)) panel();
     }
+
+    public bool OyunBitti => oyunBittiMi;
+
+    // HUD kritik savunma nabzı alarm döngüsüne bağlansın (0-1 döngü fazı; alarm çalmıyorsa -1)
+    public float AlarmFazi => alarmKaynagi != null && alarmKaynagi.isPlaying && alarmKaynagi.clip != null
+        ? Mathf.Repeat(alarmKaynagi.time / alarmKaynagi.clip.length, 1f) : -1f;
 
     // oyun sonu panelinde bu koşunun öldürme sayısı ve süresi (devam edilen denemeler dahil) + harita rekoru satırı
     void BitisIstatistiginiYaz(GameObject panel, string rekorEtiketi, string rekorDegeri)
@@ -1030,6 +1085,8 @@ public class GameManager : MonoBehaviour
         int sure = Mathf.FloorToInt(KosuSuresi);
         bool rekor = Rekorlar.Kazanildi(Harita, sure);
         Rekorlar.SureEkle(Mathf.FloorToInt(KosuSuresi - oncekiDenemeler));
+        // son mermiyle bittiyse: mermi kamerası ölümü ağır çekimde izletir, sonra panel; değilse (bomba / balta / ateş) eski zafer sahnesi
+        if (SonVurusKamerasi.ZaferiBekle(() => ZaferPaneli(sure, rekor))) return;
         if (!ZaferSahnesi.Baslat(this, sonOlen, () => ZaferPaneli(sure, rekor))) ZaferPaneli(sure, rekor);
     }
 
@@ -1178,6 +1235,9 @@ public class GameManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         isGamePaused = true;
+        // duraklatmada da duyulan kısa arayüz sesi (alçak perde: kapanış hissi)
+        var ks = SesKutuphanesi.Al();
+        if (ks != null) SesCalar.Arayuz(ks.uiOnay, 0.4f, 0.88f);
     }
 
     public void ResumePanel()
@@ -1186,6 +1246,8 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1;
         AudioListener.pause = false;
         if (alarmKaynagi != null) alarmKaynagi.UnPause();
+        var ks = SesKutuphanesi.Al();
+        if (ks != null && PausePanel.activeSelf) SesCalar.Arayuz(ks.uiOnay, 0.4f, 1.12f);
         PausePanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;

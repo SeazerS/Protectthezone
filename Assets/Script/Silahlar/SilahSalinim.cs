@@ -29,6 +29,39 @@ public class SilahSalinim : MonoBehaviour
     public float inisSertligi = 160f;
     public float inisSonumu = 14f;
 
+    // 18.11: shift ile koşu pozu: silah tutuş yerinin çevresinde döner, göğse doğru iner (namlu sola-aşağı), adımlar büyür, görüş biraz açılır
+    [Header("Kosu (shift)")]
+    [Tooltip("Donme merkezi kamera uzayinda (sag el tutusu civari, metre).")]
+    public Vector3 kosuMerkez = new Vector3(0.16f, -0.2f, 0.35f);
+    [Tooltip("Kosu pozunda kayma (metre) ve donus (derece: asagi egim, sola donus, yatma).")]
+    public Vector3 kosuKayma = new Vector3(-0.02f, -0.02f, -0.03f);
+    public Vector3 kosuAci = new Vector3(0f, -24f, 26f);
+    [Tooltip("Kosuda adim frekansi / genligi carpani.")]
+    public float kosuAdimFrekansi = 1.45f, kosuAdimGenligi = 2.4f;
+    [Tooltip("Kosarken gorus acisi ne kadar acilir (derece).")]
+    public float kosuFov = 6f;
+    float kosuAgirlik;
+    // balta kolları kamera uzayında kendi pozunu kuruyor: aynı koşu dönüşünü oradan uygular
+    public static float KosuAgirligi { get; private set; }
+    public static SilahSalinim Etkin { get; private set; }
+    // test: koşu ağırlığını zorla (-1 = kapalı)
+    public static float TestKosu = -1f;
+
+    // kamera uzayındaki bir pozu (balta kolları) silahın bu karedeki yerine taşır, koşu ağırlığı kadar: yürürken balta eskisi gibi
+    // kameraya sabit, koşarken silahlarla aynı poz ve adım
+    public void KosuDonusu(ref Vector3 konum, ref Quaternion donus, ref Vector3 dirsek)
+    {
+        float w = KosuAgirligi;
+        if (w <= 0.001f) return;
+        Vector3 lp = transform.localPosition;
+        Quaternion lr = transform.localRotation;
+        konum = Vector3.Lerp(konum, lp + lr * konum, w);
+        donus = Quaternion.Slerp(donus, lr * donus, w);
+        dirsek = Vector3.Slerp(dirsek, lr * dirsek, w);
+    }
+
+    void OnDestroy() { if (Etkin == this) { Etkin = null; KosuAgirligi = 0f; } }
+
     FirstPersonController fps;
     CharacterController govde;
     Transform kamera;
@@ -45,6 +78,7 @@ public class SilahSalinim : MonoBehaviour
         govde = fps != null ? fps.GetComponent<CharacterController>() : null;
         if (kamera != null) oncekiKamera = kamera.rotation;
         kuruldu = true;
+        Etkin = this;
     }
 
     void LateUpdate()
@@ -81,13 +115,22 @@ public class SilahSalinim : MonoBehaviour
         }
         float hedefHareket = yerde && fps != null ? Mathf.Clamp01(hiz / Mathf.Max(0.1f, fps.MoveSpeed)) : 0f;
         hareket = Mathf.MoveTowards(hareket, hedefHareket, dt * 4f);
-        float kosu = fps != null && hiz > fps.MoveSpeed * 1.15f ? 1.3f : 1f;
+        // koşu pozu: girerken biraz yavaş, ateşe / nişana dönerken hızlı
+        bool kosuyor = fps != null && fps.Kosuyor;
+        float hedefKosu = TestKosu >= 0f ? TestKosu : kosuyor ? 1f : 0f;
+        kosuAgirlik = TestKosu >= 0f ? TestKosu : Mathf.MoveTowards(kosuAgirlik, hedefKosu, dt * (hedefKosu > kosuAgirlik ? 4.5f : 9f));
+        float kw = kosuAgirlik * kosuAgirlik * (3f - 2f * kosuAgirlik);
+        KosuAgirligi = kw;
+        float kosu = Mathf.Lerp(fps != null && hiz > fps.MoveSpeed * 1.15f ? 1.3f : 1f, kosuAdimFrekansi, kw);
         faz += dt * Mathf.PI * 2f * adimFrekansi * kosu * Mathf.Max(0.3f, hareket);
-        float yanGenlik = adimKonum * hareket * kosu;
+        float yanGenlik = adimKonum * hareket * kosu * Mathf.Lerp(1f, kosuAdimGenligi, kw);
         konum.x += Mathf.Sin(faz) * yanGenlik * 0.8f;
         konum.y += (Mathf.Cos(faz * 2f) * 0.5f - 0.5f) * yanGenlik;
-        aci.z += Mathf.Sin(faz) * adimAci * hareket;
-        aci.x += Mathf.Cos(faz * 2f) * adimAci * 0.35f * hareket;
+        aci.z += Mathf.Sin(faz) * adimAci * hareket * Mathf.Lerp(1f, 2.6f, kw);
+        aci.x += Mathf.Cos(faz * 2f) * adimAci * 0.35f * hareket * Mathf.Lerp(1f, 2.6f, kw);
+        // koşarken silah adımla bir sağa bir sola savrulur
+        aci.y += Mathf.Sin(faz) * 2.2f * kw * hareket;
+        if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.KosuFov = kosuFov * kw;
         konum.y += Mathf.Sin(Time.time * 1.3f) * nefesKonum * (1f - hareket);
 
         // iniş: havada geçen süreye göre çöküş, yay ile toparlanır
@@ -104,7 +147,16 @@ public class SilahSalinim : MonoBehaviour
         konum.y += inis;
         aci.x += inis * 60f;
 
-        transform.localPosition = konum * carpan;
-        transform.localRotation = Quaternion.Euler(aci * carpan);
+        // koşu pozu tutuşun çevresinde: önce sallanma, üstüne koşu dönüşü
+        Quaternion salinim = Quaternion.Euler(aci * carpan);
+        Vector3 yer = konum * carpan;
+        if (kw > 0.001f)
+        {
+            Quaternion r = Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(kosuAci), kw);
+            yer = kosuMerkez + r * (yer - kosuMerkez) + kosuKayma * kw;
+            salinim = r * salinim;
+        }
+        transform.localPosition = yer;
+        transform.localRotation = salinim;
     }
 }

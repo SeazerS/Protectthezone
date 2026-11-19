@@ -126,6 +126,7 @@ public class Magnum : SilahTemel
 
     // tambur kovanlari: SilahModelKurulum her kovan dugumune "Kovan" cocugu koydu (dugumleri sarjor klibi oynatiyor)
     Transform[] kovanlar;
+    bool ozelModel;
     Renderer[] kovanCizim;
     Vector3[] kovanKonum;
     Quaternion[] kovanDonus;
@@ -169,6 +170,8 @@ public class Magnum : SilahTemel
         }
         liste.Sort((a, b) => string.CompareOrdinal(a.parent.name, b.parent.name));
         kovanlar = liste.ToArray();
+        // kovan çocukları özel tasarımın (SilahModelKurulum) parçası: yoksa orijinal model, onun kendi klibi her şeyi oynatır, kod üstüne binmesin
+        ozelModel = kovanlar.Length > 0;
         kovanCizim = new Renderer[kovanlar.Length];
         kovanKonum = new Vector3[kovanlar.Length];
         kovanDonus = new Quaternion[kovanlar.Length];
@@ -239,7 +242,7 @@ public class Magnum : SilahTemel
     // klip kovanlari sadece geri atip gizliyordu: yildiz cubugu itsin, kovanlar donerek dagilsin, yeniler tek tek yuvaya girsin
     void BosaltmaDoldurma()
     {
-        if (kovanlar == null || yildiz == null) return;
+        if (!ozelModel || kovanlar == null || yildiz == null) return;
         float t = SarjorZamani();
         if (t < 0f)
         {
@@ -368,7 +371,7 @@ public class Magnum : SilahTemel
         base.LateUpdate();
         BosaltmaDoldurma();
         MermiRengi(silahAktif && kalanMermi == 1 && !SarjorDegisiyor);
-        if (!mekanikHareket || horoz == null) return;
+        if (!ozelModel || !mekanikHareket || horoz == null) return;
         float t = Time.time - atisAni;
         float bitis = Mathf.Max(kurmaBas + 0.01f, kurmaBitis);
         float kurulu, tur;

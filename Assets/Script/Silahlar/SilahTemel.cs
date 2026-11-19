@@ -16,6 +16,8 @@ public abstract class SilahTemel : MonoBehaviour
     // bu atışa özel çarpanlar (pompalının çift namlusu): tepme, zombi tepkisi, sonraki atışa kadar bekleme, namlu alevi
     protected float tepmeCarpani = 1f, tepkiCarpani = 1f, atisAraligiCarpani = 1f, alevGucu = 1f;
     float atisGucu = 1f;
+    // son mermi kamerası ertelenen isabetleri işlerken tekrar ertelenmesin
+    static bool ertelenenIsleniyor;
 
     protected GameManager gameManager;
     protected MermiPoint mermiPoint;
@@ -333,6 +335,8 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected void IzCiz(Vector3 hedef)
     {
+        // son mermi kamerası: mermiyi kendisi uçuruyor, donmuş ekranda iz çizgisi kalmasın
+        if (SonVurusKamerasi.Suruyor) return;
         GeriTepme t = Tepme;
         if (t == null || t.izAraligi <= 0) return;
         if (++izSayaci % t.izAraligi != 0) return;
@@ -636,7 +640,8 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected void KovanCikar(GameObject nokta, Vector3 yon)
     {
-        if (Olu_Kovan_Prefab == null || nokta == null) return;
+        // son mermi kamerasında zaman donuk: kovan namlunun yanında asılı kalıp yakın çekimde iri bir silindir gibi görünüyordu
+        if (Olu_Kovan_Prefab == null || nokta == null || SonVurusKamerasi.Suruyor) return;
         Instantiate(Olu_Kovan_Prefab, nokta.transform.position, Quaternion.LookRotation(yon));
     }
 
@@ -663,6 +668,14 @@ public abstract class SilahTemel : MonoBehaviour
                 kanNoktasi = govdeNoktasi;
                 kanDonus = Quaternion.LookRotation(govdeNormali);
                 kanEbeveyni = kemik;
+            }
+            // son zombiye öldürücü isabet: şimdi işlenmez; son mermi kamerası mermiyi zombiye uçurur, tam girdiği an işler
+            if (!ertelenenIsleniyor && dusman != null && !dusman.OlduMu)
+            {
+                float tahmin = HasarTahmini(dusman, kemik, kanNoktasi, hit, hasarPayi, out bool kafaTahmin);
+                bool oldurur = !dusman.zararGormezMi && dusman.heal - tahmin <= 0f;
+                if (SonVurusKamerasi.Ertele(this, dusman, hit, kaynak, yon, hasarPayi, vurusPayi, tepkiCarpani, kanNoktasi, kafaTahmin, oldurur, kemik))
+                    return true;
             }
             // gövdede kalan yara + fışkırma; yeni efekt yüklenemezse eski kan
             if (!KanEfekti.Isabet(dusman, kanNoktasi, kanDonus * Vector3.forward, kemik, yon, power * hasarPayi, vurusPayi < 0.999f))
@@ -724,6 +737,67 @@ public abstract class SilahTemel : MonoBehaviour
         YuzeySesi.MermiIsabeti(hit, false);
         return false;
     }
+
+    // bu isabet ne kadar hasar verir (kafa kararı + süzgeç tahmini), yan etkisiz
+    float HasarTahmini(Dusman d, Transform kemik, Vector3 nokta, RaycastHit hit, float hasarPayi, out bool kafa)
+    {
+        bool? karar = kemik != null && d.Tepki != null ? d.Tepki.KafaMi(kemik, nokta) : null;
+        kafa = karar ?? hit.point.y >= d.GovdeSiniri.max.y - kafaBolgesi;
+        float h = (kafa ? power * kafaCarpani : power) * hasarPayi * JeneratorDestegi.HasarCarpani;
+        return d.HasarTahmini(h, kemik, kafa);
+    }
+
+    // pompalı: saçmaların toplamı son zombiyi öldürüyorsa o zombiye gelen bütün saçmalar birlikte ertelenir (tek tek bakınca hiçbiri öldürmeyebilir)
+    protected void SacmaOnKontrol(Vector3 kaynak, Vector3[] yonler, bool[] vurdu, RaycastHit[] isabetler, float hasarPayi)
+    {
+        var gm = GameManager.Instance;
+        if (gm == null || ertelenenIsleniyor) return;
+        Dusman hedef = null;
+        float toplam = 0f;
+        for (int i = 0; i < yonler.Length; i++)
+        {
+            if (!vurdu[i]) continue;
+            Dusman d = isabetler[i].collider.GetComponentInParent<Dusman>();
+            if (d == null || !gm.SonDusmanMi(d)) continue;
+            hedef = d;
+            Vector3 nokta = isabetler[i].point;
+            Transform kemik = null;
+            if (DusmanYuzeyi.Bul(d.gameObject, kaynak, yonler[i], Mathf.Max(0f, isabetler[i].distance - 0.7f), isabetler[i].distance + 2.5f,
+                                 out Vector3 govdeNoktasi, out _, out kemik))
+                nokta = govdeNoktasi;
+            toplam += HasarTahmini(d, kemik, nokta, isabetler[i], hasarPayi, out _);
+        }
+        if (hedef != null && !hedef.zararGormezMi && hedef.heal - toplam <= 0f) SonVurusKamerasi.SacmaZorla(hedef);
+    }
+
+    // son mermi kamerası, mermi zombiye girdiği an: ertelenen isabetler sırayla işlenir, saçmada sonra tek tepki
+    public void ErtelenenleriIsle(System.Collections.Generic.List<SonVurusKamerasi.Isabet> liste)
+    {
+        float pay0 = vurusPayi, tepki0 = tepkiCarpani;
+        bool sacma = false;
+        ertelenenIsleniyor = true;
+        try
+        {
+            foreach (var i in liste)
+            {
+                if (i.silah != this) continue;
+                vurusPayi = i.vurusPayi;
+                tepkiCarpani = i.tepkiCarpani;
+                sacma |= i.vurusPayi < 0.999f;
+                IsabetIsle(i.hit, i.kaynak, i.yon, i.pay);
+            }
+            if (sacma) TopluUygula(Mathf.Max(1, Mathf.RoundToInt(1f / Mathf.Max(0.01f, vurusPayi))));
+        }
+        finally
+        {
+            vurusPayi = pay0;
+            tepkiCarpani = tepki0;
+            ertelenenIsleniyor = false;
+        }
+    }
+
+    // son mermi kamerası: merminin çıktığı yer
+    public Vector3 NamluNoktasi => AtesParticle != null ? AtesParticle.transform.position : benimCam.transform.position;
 
     // ağır silahta kurşun gövdeden çıkıyor: arkadan da kan; kafadan öldürünce yukarı doğru
     void AgirKan(Vector3 nokta, Transform ebeveyn, Vector3 yon, bool kafa, bool oldu, Dusman d)

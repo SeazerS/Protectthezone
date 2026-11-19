@@ -14,13 +14,16 @@ public class HarfSlam : MonoBehaviour
     [Tooltip("Oyun saati durmusken de oynasin.")]
     public bool olceksiz = true;
     public float alfa = 1f;
+    // dışarıdan saat (son mermi kamerası kendi saatini verir); boşsa olceksiz'e göre
+    public System.Func<float> saat;
 
     TMP_Text yazi;
     Vector3[][] taban;
     float bas = -1f;
     bool kirli = true;
 
-    public float Gecen => bas < 0f ? 999f : (olceksiz ? Time.unscaledTime : Time.time) - bas;
+    float Simdi => saat != null ? saat() : olceksiz ? Time.unscaledTime : Time.time;
+    public float Gecen => bas < 0f ? 999f : Simdi - bas;
     public bool Bitti => Gecen > Sure;
     public float Sure { get; private set; } = 1f;
 
@@ -37,7 +40,7 @@ public class HarfSlam : MonoBehaviour
         if (yazi == null) yazi = GetComponent<TMP_Text>();
         yazi.text = metin;
         kirli = true;
-        bas = olceksiz ? Time.unscaledTime : Time.time;
+        bas = Simdi;
         int n = 0;
         foreach (char c in metin) if (!char.IsWhiteSpace(c)) n++;
         Sure = inis + gecikme * Mathf.Max(0, n - 1) + 0.3f;

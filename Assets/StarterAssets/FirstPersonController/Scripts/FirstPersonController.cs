@@ -210,10 +210,22 @@ namespace StarterAssets
             if (_rotationVelocity != 0f) transform.Rotate(Vector3.up * _rotationVelocity);
         }
 
+        // shift ile koşu (18.11): ileri giderken; ateş / nişan tuşu, dürbün, bomba, onarım kesiyor, bırakınca silah kalkana kadar kısa bekleme
+        public bool Kosuyor { get; private set; }
+        private float _kosuEngelBitis;
+
+        bool KosuIstegi()
+        {
+            if (Input.GetMouseButton(0) || Input.GetMouseButton(1)) _kosuEngelBitis = Time.time + 0.3f;
+            return _input.sprint && _input.move.y > 0.25f && Time.time >= _kosuEngelBitis && !HareketKilitli
+                   && Sniper.ZoomOrani <= 1.01f && !BombaAtici.Mesgul && !JeneratorOnarim.Mesgul;
+        }
+
         private void Move()
         {
             // set target speed based on move speed, sprint speed and if sprint is pressed
-            float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+            bool kos = KosuIstegi();
+            float targetSpeed = kos ? SprintSpeed : MoveSpeed;
 
             // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 
@@ -283,6 +295,8 @@ namespace StarterAssets
             }
 
             _olculenYatayHiz = yatayKayma.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+            // gerçekten hızlanınca koşu pozu (duvara dayanıp yerinde koşmasın)
+            Kosuyor = kos && Grounded && _olculenYatayHiz > MoveSpeed * 0.9f;
         }
 
         // Son karede gercekten gidilen yatay hiz (m/s); disaridan itilme cikarilmis.

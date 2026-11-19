@@ -123,6 +123,9 @@ public static partial class KarantinaSahne
         // ev ve araçlar görünen mesh'e göre çarpıştırıcı alsın, eski kutular geri gelmesin
         foreach (var s in SehirCarpistirici.Duzelt(sahne)) L(s);
 
+        // 17.11: iç içe geçen nesneler (evlerin üç LOD'u, çit / otobüs / ev, direk / araba ...) ayrılsın
+        foreach (var s in SehirIcIce.Duzelt(sahne)) L(s);
+
         // hava gündüze dönmesin: hep akşam + yağmur
         L(YagmurKurulum.Kur());
 

@@ -1,0 +1,28 @@
+SILAH MODELLERI - VARSAYILAN <-> OZEL TASARIM (17.11.2026, kullanici: "silahlari default modelle, bu tasarimlari kenarda tut, sonra kullanacagiz")
+
+SU AN OYUNDA (17.11 ikinci istek, 'silahlari eski haline getir ama desenleri sadelestir'): OZEL TASARIM, SADE DESENLI (altin isleme sade, tirtik iri, sam isi / renk sertlestirme / ceviz sakin). Varsayilan modele donmek icin menu: Oyun > Silah > Model: orijinale (varsayilan) gec.
+Kenarda (gerekirse): projeyle gelen VARSAYILAN modeller (Varsayilan\ prefab'lari). Ozel tasarim = 04.11 gece kodla modellenen keles / magnum / sniper / pompali; desenleri 17.11'de sadelestirildi (OKU madde 93).
+
+Ne nerede:
+  _Yedek_SilahModelleri\Ozel\*.prefab        ozel tasarimli halin prefab'lari (gecis aracinin referansi)
+  _Yedek_SilahModelleri\Varsayilan\*.prefab  orijinal modelli prefab'lar (04.11 oncesi)
+  Assets\Model\Silahlar\<silah>\             ozel tasarimin mesh / doku / malzeme dosyalari (varsayilanken hicbir seye bagli degil, oyuna girmez)
+  BlenderKaynak\                             tasarimi ureten kodlar (silah_modeller.py, silah_lib.py, silah_uret.py ...)
+  Assets\Editor\SilahModelKurulum.cs         Blender ciktisini prefab'a takar (tasarimi bastan uretmek icin)
+  Assets\Editor\SilahModelGecisi.cs          IKI DURUM ARASINDA GECIS (asagida)
+
+Ozel tasarima donmek (Unity'de, hicbir seyi yeniden uretmeden):
+  Oyun > Silah > Model: ozel tasarima gec          (geri: Oyun > Silah > Model: orijinale (varsayilan) gec)
+  Oyun > Silah > Model: hangisi acik? (denetle)    hangi profil acik gosterir (fark 0 olan)
+  Batch (Unity kapaliyken): -executeMethod SilahModelGecisi.GecBatch -sgProfil Ozel|Varsayilan -sgOut <klasor>
+
+Gecis SADECE modeli degistirir: dugumlerin mesh / malzeme / golge ayari, MeshFilter + MeshRenderer'in varligi, tasarimin ekledigi dugumler
+(Surgu, HorozSol / HorozSag, Magnum Kovan'lari) ve namlu / kovan noktalarinin yeri. Eldiven, hasar, tepme, ses, mekanik degerleri, el / kol
+modeli ve animasyonlar oldugu gibi kalir. Magnum.cs kovan / yildiz / horoz kodu ozel modelde (Kovan cocuklari varsa) kendiliginden calisir,
+orijinal modelde kapanir (ozelModel).
+
+Gelistirme devam ederse: prefab'a yeni bir model degisikligi yapilirsa (ornegin ozel tasarim guncellenirse) Ozel\ klasorundeki prefab'i
+guncel haliyle degistir (tasarim acikken prefab'i buraya kopyala).
+
+17.11 EK: Ozel\ prefab'lari ayni kaldi (mesh / doku varliklarini GUID ile gosterirler); sadelestirme sadece Assets\Model\Silahlar\<silah>\ altindaki mesh (UV) + doku dosyalarini yeniledi.
+Sadelestirmeyi geri almak: SILAH_DESEN=yogun ortam degiskeniyle BlenderKaynak\isleme_desen.py + silah_uret.py'yi calistir (desenler BlenderKaynak\desen_yogun\'da da duruyor), sonra _Yedek_Kod\Arac_17_11_silah_sade\calistir_sade.ps1 (KULLANIM.txt).

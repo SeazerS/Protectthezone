@@ -58,9 +58,13 @@ public class AnaMenu : MonoBehaviour
         SicilPaneliKur();
         // nasıl oynanır'a yankı protokolü sayfası
         YankiMenuSayfasi.Kur(nasilPanel);
-        // açılış girişi (unity logosundan sonra, oturumda bir kez); başlık: PROTECT THE / dev ZONE, çarparak iner (giriş bitince)
+        // açılış: önce WinterAp marka kartı (MarkaGirisi), sonra korku girişi (AcilisGirisi), sonra başlık: PROTECT THE / dev ZONE çarparak iner
         if (onizleme) MenuBasligi.Kur(anaPanel);
-        else AcilisGirisi.Baslat(enIyiYazi != null ? enIyiYazi.font : null, () => MenuBasligi.Kur(anaPanel));
+        else
+        {
+            var yaziTipi = enIyiYazi != null ? enIyiYazi.font : null;
+            MarkaGirisi.Baslat(yaziTipi, () => AcilisGirisi.Baslat(yaziTipi, () => MenuBasligi.Kur(anaPanel)));
+        }
         // arka plan: ateş, lambalar, kıvılcım, kül, duman
         MenuArkaPlan.Kur(arkaPlan);
         Goster(anaPanel);
@@ -103,6 +107,7 @@ public class AnaMenu : MonoBehaviour
     void KontrolMetinleri()
     {
         if (nasilPanel == null) return;
+        AlarmTusSatiri();
         foreach (var t in nasilPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
         {
             if (t.text == "Nişan al (Sniper)") t.text = "Dürbün (Sniper) · Çift namlu";
@@ -117,6 +122,27 @@ public class AnaMenu : MonoBehaviour
                 t.enableAutoSizing = true;
             }
         }
+    }
+
+    // 17.11: kritik savunma alarmını susturan M tuşu, sağ sütunda ESC'nin üstüne (ESC bir sıra iner); iki kez çalışsa tekrar eklemez
+    void AlarmTusSatiri()
+    {
+        Transform p = nasilPanel.transform;
+        var chip = p.Find("Tus_ESC") as RectTransform;
+        var aciklama = p.Find("Aciklama_ESC") as RectTransform;
+        if (p.Find("Tus_M") != null || chip == null || aciklama == null) return;
+        var yeniChip = Instantiate(chip, p);
+        yeniChip.name = "Tus_M";
+        yeniChip.anchoredPosition = chip.anchoredPosition;
+        var yeniAciklama = Instantiate(aciklama, p);
+        yeniAciklama.name = "Aciklama_M";
+        yeniAciklama.anchoredPosition = aciklama.anchoredPosition;
+        chip.anchoredPosition -= new Vector2(0f, 50f);
+        aciklama.anchoredPosition -= new Vector2(0f, 50f);
+        var tus = yeniChip.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (tus != null) tus.text = "M";
+        var yazi = yeniAciklama.GetComponent<TextMeshProUGUI>();
+        if (yazi != null) yazi.text = "Kritik savunma alarmını kapat / aç";
     }
 
     // sağ altta sürüm ve ekran görüntüsü tuşu
@@ -1287,7 +1313,8 @@ public class AnaMenu : MonoBehaviour
             var k = SesKutuphanesi.Al();
             if (k != null) klip = onay ? k.uiOnay : k.uiUzerine;
         }
-        SesCalar.Cal2B(klip, onay ? 0.55f : 0.3f);
+        // duraklatma menüsünde (AudioListener.pause) de duyulsun
+        SesCalar.Arayuz(klip, onay ? 0.55f : 0.3f);
     }
 
     // ------------------------------------------------------------------ küçük dokular (bir kez)

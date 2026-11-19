@@ -99,21 +99,23 @@ public class BaltaKollari : MonoBehaviour
     };
 
     // üstten ağır: kol kalkar (balta başın üstünde, görüş dışında), bir an bekler, sağ üstten sol alta çapraz iner
-    // (tam bakış ekseninde inince kafa arkadan çizgi gibi görünüyordu), aşağıda ağırlığıyla durur
+    // (tam bakış ekseninde inince kafa arkadan çizgi gibi görünüyordu), aşağıda ağırlığıyla durur.
+    // 18.11: vuruşta bilek kanca gibi kırılıyordu (ön kolla el arası 112 derece) -> balta ekranda aynı yoldan geçiyor ama dirsek dışarıda,
+    // ön kol bileğe düz giriyor (en çok 46, görünen karelerde 34 derece; bekleme pozu 24). Arac_18_11_balta_bilek
     public static readonly Anahtar[] Ustten =
     {
         Bosta,
-        new Anahtar(0.12f, new Vector3(0.185f, -0.029f, 0.468f), new Vector3(0.05f, 0.95f, 0.25f), new Vector3(-0.3f, -0.25f, 0.92f), new Vector3(1f, -0.6f, -0.4f)),
+        new Anahtar(0.12f, new Vector3(0.280f, 0.004f, 0.440f), new Vector3(-0.415f, 0.860f, 0.296f), new Vector3(-0.337f, -0.448f, 0.828f), new Vector3(0.707f, -0.481f, -0.518f)),
         // kafa başın üstünde kameraya değmesin diye biraz önde ve yukarıda
-        new Anahtar(0.28f, new Vector3(0.220f, 0.391f, 0.271f), new Vector3(0.15f, 0.6f, -0.75f), new Vector3(-0.15f, 0.78f, 0.6f), new Vector3(1f, -0.3f, -0.6f), dur: true),
-        new Anahtar(0.345f, new Vector3(0.209f, 0.372f, 0.213f), new Vector3(0.15f, 0.48f, -0.86f), new Vector3(-0.1f, 0.87f, 0.48f), new Vector3(1f, -0.3f, -0.6f), dur: true),
-        new Anahtar(0.4f, new Vector3(0.206f, 0.135f, 0.593f), new Vector3(-0.3f, 0.8f, 0.5f), new Vector3(-0.35f, -0.6f, 0.72f), new Vector3(1f, -0.6f, -0.3f)),
-        new Anahtar(0.435f, new Vector3(0.108f, 0.023f, 0.672f), new Vector3(-0.6f, 0.35f, 0.72f), new Vector3(-0.45f, -0.88f, 0.05f), new Vector3(1f, -0.9f, -0.2f)),
-        new Anahtar(0.47f, new Vector3(0.029f, -0.072f, 0.666f), new Vector3(-0.75f, 0.05f, 0.65f), new Vector3(-0.2f, -0.98f, -0.05f), new Vector3(0.9f, -1f, -0.1f)),
-        new Anahtar(0.53f, new Vector3(-0.037f, -0.111f, 0.633f), new Vector3(-0.8f, -0.25f, 0.55f), new Vector3(0f, -0.95f, -0.35f), new Vector3(0.8f, -1f, 0f)),
+        new Anahtar(0.28f, new Vector3(0.293f, 0.493f, 0.319f), new Vector3(-0.024f, 0.484f, -0.875f), new Vector3(0.179f, 0.863f, 0.473f), new Vector3(0.781f, -0.554f, -0.289f), dur: true),
+        new Anahtar(0.345f, new Vector3(0.295f, 0.473f, 0.267f), new Vector3(-0.029f, 0.251f, -0.967f), new Vector3(-0.362f, 0.899f, 0.245f), new Vector3(0.986f, 0.144f, -0.084f), dur: true),
+        new Anahtar(0.4f, new Vector3(0.213f, 0.137f, 0.602f), new Vector3(-0.341f, 0.799f, 0.495f), new Vector3(-0.392f, -0.600f, 0.698f), new Vector3(0.852f, -0.296f, -0.432f)),
+        new Anahtar(0.435f, new Vector3(0.108f, 0.021f, 0.671f), new Vector3(-0.593f, 0.352f, 0.724f), new Vector3(-0.506f, -0.863f, 0.006f), new Vector3(0.996f, 0.009f, -0.086f)),
+        new Anahtar(0.47f, new Vector3(0.028f, -0.069f, 0.654f), new Vector3(-0.734f, 0.112f, 0.670f), new Vector3(-0.213f, -0.975f, -0.071f), new Vector3(0.757f, -0.024f, -0.653f)),
+        new Anahtar(0.53f, new Vector3(-0.031f, -0.114f, 0.631f), new Vector3(-0.808f, -0.203f, 0.552f), new Vector3(-0.004f, -0.937f, -0.350f), new Vector3(0.738f, 0.495f, -0.460f)),
         // darbe sonunda kafa ekranın sol altında görünür kalsın (kısa sapla eski yer ekran dışına düşüyordu)
-        new Anahtar(0.64f, new Vector3(0.014f, -0.100f, 0.492f), new Vector3(-0.72f, -0.3f, 0.6f), new Vector3(0.1f, -0.95f, -0.3f), new Vector3(0.8f, -1f, 0f), dur: true),
-        new Anahtar(0.8f, new Vector3(0.172f, -0.230f, 0.472f), new Vector3(0f, 0.6f, 0.8f), new Vector3(-0.9f, -0.3f, 0.3f), new Vector3(1f, -1f, -0.2f)),
+        new Anahtar(0.64f, new Vector3(0.036f, -0.113f, 0.536f), new Vector3(-0.799f, -0.249f, 0.548f), new Vector3(-0.057f, -0.875f, -0.481f), new Vector3(0.901f, 0.432f, -0.046f), dur: true),
+        new Anahtar(0.8f, new Vector3(0.173f, -0.231f, 0.473f), new Vector3(0.052f, 0.619f, 0.784f), new Vector3(-0.914f, -0.287f, 0.287f), new Vector3(0.703f, -0.700f, -0.129f)),
         new Anahtar(1.0f, Bosta.konum, Bosta.sap, Bosta.agiz, Bosta.dirsek),
     };
 
@@ -262,6 +264,13 @@ public class BaltaKollari : MonoBehaviour
         // sol gard pozu kamera uzayında hesaplanır, sonra ikisi de silah kökü uzayına
         Poz g = PozAl(SolBosta);
         g.konum += (kameraPozu.konum - Bosta.konum) * SolIzlemePayi;
+        // shift ile koşarken iki el de silahlar gibi koşu pozuna (18.11)
+        var salinim = SilahSalinim.Etkin;
+        if (salinim != null && SilahSalinim.KosuAgirligi > 0.001f)
+        {
+            salinim.KosuDonusu(ref kameraPozu.konum, ref kameraPozu.donus, ref kameraPozu.dirsek);
+            salinim.KosuDonusu(ref g.konum, ref g.donus, ref g.dirsek);
+        }
         Poz p = KameradanIce(kameraPozu);
         g = KameradanIce(g);
 

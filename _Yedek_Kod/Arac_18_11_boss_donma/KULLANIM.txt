@@ -1,0 +1,8 @@
+18.11 BOSS VIDEOSUNDA ZOMBI DONDURMA testi (OKU madde 101). Oyun kodu: Dusman.DunyayiDondur / Dusman.Saat, BossGirisi.Kur / Devret.
+
+TEST (KOPYADA, ses kapali): .\calistir_donma.ps1 -Gercek <proje kok> [-Esitleme] [-Sahne Assets/Scenes/KarantinaSokagi.unity]
+  Sahnenin son dalgasi yuklenir, 3 zombi jeneratorun dibine (vurur), 4'u 25-50 m uzaga (yurur) konur, sonra boss dogar (BossGirisi.BatchtaOyna).
+  Video basinda izler alinir; video boyunca: zombi kaymasi (cm), animasyon normalize zaman farki, jenerator cubugu, yeni dogan zombi.
+  Video bitince 5 sn: yuruyenler ilerledi mi, vuranlar yine vuruyor mu (cubuk iner), zombi saati (Dusman.Saat) akiyor mu.
+  Kareler v0_basi / v060 / v150 / v240.jpg (videodan). sonuc.txt TAMAM / HATA satirlari.
+Tuzak: batch'te gorunmeyen animator kemik yazmaz (T pozu) -> test butun animatorlere AlwaysAnimate verir.

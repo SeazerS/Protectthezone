@@ -162,6 +162,10 @@ public class Pompalı : SilahTemel
         float guc = CiftAtis ? ciftGuc : 1f;
         // tepki payı tek namlunun saçma sayısına göre: çiftte zombi iki kat savrulur
         vurusPayi = 1f / Mathf.Max(1, pelletCount);
+        // önce bütün saçmalar atılır (son mermi kamerası toplam hasara bakıyor), sonra işlenir
+        var yonler = new Vector3[sacma];
+        var vurdu = new bool[sacma];
+        var isabetler = new RaycastHit[sacma];
         for (int i = 0; i < sacma; i++)
         {
             Vector3 sacmaYonu;
@@ -174,13 +178,18 @@ public class Pompalı : SilahTemel
                 sacmaYonu = Quaternion.AngleAxis(dikey, kam.right) * (Quaternion.AngleAxis(yatay, kam.up) * kam.forward);
             }
             else sacmaYonu = SapmaliYon(pelletSpreadAngle);
-
-            if (Physics.Raycast(kaynak, sacmaYonu, out RaycastHit hit, menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            yonler[i] = sacmaYonu;
+            vurdu[i] = Physics.Raycast(kaynak, sacmaYonu, out isabetler[i], menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+        SacmaOnKontrol(kaynak, yonler, vurdu, isabetler, guc);
+        for (int i = 0; i < sacma; i++)
+        {
+            if (vurdu[i])
             {
-                IsabetIsle(hit, kaynak, sacmaYonu, guc);
-                IzCiz(hit.point);
+                IsabetIsle(isabetler[i], kaynak, yonler[i], guc);
+                IzCiz(isabetler[i].point);
             }
-            else IzCiz(kaynak + sacmaYonu * menzil);
+            else IzCiz(kaynak + yonler[i] * menzil);
         }
         vurusPayi = 1f;
         // her zombiye kaç saçma geldiyse ona göre tek tepki

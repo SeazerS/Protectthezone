@@ -57,7 +57,8 @@ public class Balta : SilahTemel
     {
         ad = "ustten", iz = BaltaKollari.Ustten, agir = true, sure = 1.0f, savurmaAni = 0.35f, vurusBas = 0.385f, vurusSon = 0.47f,
         zincirAni = 0.74f, girdiAni = 0.45f, yayBas = new Vector2(16f, 36f), yaySon = new Vector2(-12f, -16f),
-        menzil = 2.6f, yaricap = 0.24f, hasar = 110f, kafaCarpani = 2f, azamiHedef = 2, donma = 0.09f, his = AgirHis,
+        // 18.11: kullanıcı "sağ tıkın gücünü bir tık azalt" -> 110 -> 95 (kafaya 190)
+        menzil = 2.6f, yaricap = 0.24f, hasar = 95f, kafaCarpani = 2f, azamiHedef = 2, donma = 0.09f, his = AgirHis,
         kamera = new Vector3(0f, -1.3f, 0.6f), vurusSarsma = 0.32f, vurusFov = -1.4f, vurusBakis = new Vector2(-0.7f, 0f),
     };
 
@@ -508,9 +509,8 @@ public class Balta : SilahTemel
         float mesafe = Vector3.Distance(kaynak, nokta);
 
         // görünen gövde: hangi kemik, kafa mı
-        Transform kemik = null;
         Vector3 normal = h.normal;
-        if (DusmanYuzeyi.Bul(dusman.gameObject, kaynak, hedefYon, Mathf.Max(0f, mesafe - 0.7f), mesafe + 1.5f, out Vector3 gn, out Vector3 gnor, out kemik))
+        if (YuzeyBul(dusman, h, kaynak, hedefYon, mesafe, out Vector3 gn, out Vector3 gnor, out Transform kemik))
         {
             nokta = gn;
             normal = gnor;
@@ -571,11 +571,25 @@ public class Balta : SilahTemel
         vurulanlar.Add(dusman);
         Vector3 kaynak = benimCam.transform.position;
         float mesafe = h.distance;
-        if (!DusmanYuzeyi.Bul(dusman.gameObject, kaynak, yon, Mathf.Max(0f, mesafe - 0.7f), mesafe + 1.5f, out Vector3 nokta, out _, out Transform kemik)) return;
+        bool bulundu = YuzeyBul(dusman, h, kaynak, yon, mesafe, out Vector3 nokta, out _, out Transform kemik);
+        if (kemik == null) return;
+        if (!bulundu) nokta = h.distance > 0f ? h.point : h.collider.ClosestPoint(kaynak);
         bool kafa = dusman.Tepki != null && dusman.Tepki.KafaMi(kemik, nokta) == true;
         power = d.hasar * hasarCarpani;
         Parcalanma.Isabet(dusman, this, kemik, nokta, KesikYonu(d, yon), power, kafa, true, mesafe);
         KanEfekti.Fiskir(nokta, Vector3.up + KesikYonu(d, yon));
+    }
+
+    // küre süpürmesi isabet kutusunun kenarına değiyor: kameradan o noktaya giden ışın deriyi ıskalıyordu (kemik yok -> kafa kesilmiyor,
+    // uzuv kopmuyor; 18.11). Önce değdiği nokta, sonra kutunun ortası; ikisi de ıskalarsa kutunun bağlı olduğu kemik (yüzey bulunamadı: false)
+    bool YuzeyBul(Dusman dusman, RaycastHit h, Vector3 kaynak, Vector3 yon, float mesafe, out Vector3 nokta, out Vector3 normal, out Transform kemik)
+    {
+        if (DusmanYuzeyi.Bul(dusman.gameObject, kaynak, yon, Mathf.Max(0f, mesafe - 0.7f), mesafe + 1.5f, out nokta, out normal, out kemik)) return true;
+        Vector3 orta = h.collider.bounds.center - kaynak;
+        float m = orta.magnitude;
+        if (m > 1e-3f && DusmanYuzeyi.Bul(dusman.gameObject, kaynak, orta / m, Mathf.Max(0f, m - 0.7f), m + 1.5f, out nokta, out normal, out kemik)) return true;
+        kemik = h.collider.name.StartsWith("IsabetKutusu") ? h.collider.transform.parent : null;
+        return false;
     }
 
     Vector3 KesikYonu(Darbe d, Vector3 yon)

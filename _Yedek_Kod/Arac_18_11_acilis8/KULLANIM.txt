@@ -1,0 +1,42 @@
+Arac_18_11_acilis8 (acilis girisi 8. SURUM = 11.11'deki 3. surum "KORKU / son kayit"in gelistirilmisi; OKU madde 98)
+
+NEDEN: kullanici 18.11: "ilk yaptigin, splash screen olarak kullandigimiz seyi daha fazla begendim; onu biraz daha gelistirip guzellestir".
+       4-7. surumler (fener 2B / 3B, uyanis, sebeke) birakildi; 3. surumun kodu, yazilari ve zaman cizelgesi AYNEN temel alindi.
+KOD:   Assets\Script\AcilisGirisi.cs (3. surum + gelistirmeler; ayni API: Baslat / Atla / Calisiyor / Tuval / Zamani; AnaMenu.Start cagirir).
+       7. surumun VideoPlayer surumu: _Yedek_Kod\Arac_17_11_acilis4\AcilisGirisi_video_v7.cs (video: acilis_v7_sebeke.mp4 ayni klasorde).
+GELISTIRMELER:
+  1) Guvenlik kamerasi kesitleri artik menu resminden kirpma degil, oyunun KarantinaSokagi sahnesinde cekilmis HAREKETLI gece kamerasi klipleri:
+     StreamingAssets\Acilis\kam1.mp4 (KAM 04 GUNEY GIRISI, 1.1 sn: bolge, yanan varil, kum torbalari, barikatin otesinden gelen suru + dev + kosan parazit),
+     kam2.mp4 (KAM 02 SAVUNMA HATTI, 0.7 sn: kameraya yuruyup bakan kadin zombi, arkada izci, barikat, ceset), yuz.mp4 (0.4 sn: polis zombisinin yuzu
+     0.85 m'de, kollar kalkmis). VideoPlayer'lar Kur'da hazirlanir, kesit gelince oynar (RenderTexture 1280x720 -> RawImage); dosya yoksa / acilamazsa
+     Resources\Acilis\kam1.png / kam2.png / yuz.png (ayni klibin orta karesi) gosterilir. Klip boyutlari 960x540, toplam ~1.1 MB.
+  2) Onden gecen golge: yumusak leke yerine gercek siluet (Resources\Acilis\golge.png, RGBA 1024x576: siyah fonda kameradan aydinlatilmis asker zombisi,
+     alfa = parlaklik, yatay hareket bulanikligi). Sprite calisma aninda Sprite.Create ile; dosya yoksa eski leke.
+  3) Yazilarda fosfor parlamasi (TMP alt katman / UNDERLAY): baslik amber, satirlar soluk beyaz, KAYIT / HAREKET ALGILANDI / fisilti kirmizi, BOLGEYI mavi-beyaz,
+     KORU. kan kirmizi. Malzeme kopyalari OnDestroy'da silinir.
+  4) Ses (ses_uret8.py): 2. surum sentez katmanlari + 3. surum korku katmanlari + OYUNUN GERCEK KAYITLARI: jenerator ugultusu (guc kesilince birden susar),
+     lamba cizirtilari (cizirti anlari), gercek uzak siren, uzak inlemeler (3), kamera 1'de ates citirtisi (telsizden), bariyer gicirtisi, boss kukremesi alttan,
+     kesilme aninda elektrik carpmasi. 19.5 sn, tepe -2.4, rms -20.0 dBFS; karanlik -35.5 dBFS, yuz tepe -2.4 (33 dB sicrama). DINLENMEDI.
+ZAMAN: AcilisGirisi.cs ustundeki sabitler (TBaslik 1.3, TSatir 2.4/4/6/7.9/9.68, TTakip 7.5, TSonKirmizi 8.9, Cizirti[], Kameralar 5.1-5.85 / 9.0-9.5 / 11.6-11.74,
+       TGolge 7.0, TKes 10.9, TFisilti 11.0, TYalnizAtim 12.3, TKelime1 12.9, TKelime2 13.9, TBoom 15.4, TMenu 16.3) = ses_uret2.py + ses_uret8.py ile AYNI.
+CEKIM: calistir_kamera.ps1 -Gercek (Get-Location).Path [-Esitleme] -> KameraCekim.cs (KOPYADA Play modu, KarantinaSokagi): 4 cekim (kam1 33 kare, kam2 21, yuz 12,
+       golge 16) ham renkli JPG -> E:\ptz_out\kamera8. Sahne gece: lamba scriptleri kapali, tasarim yogunluklari tamYogunluk'tan, projektorler sokaga cevrili,
+       kam1'de ates partikulleri + Ates_Isik acik; yuz cekiminde kamera kafa kemigine bakar (0.85 m; 0.6 m'de kafa kameranin icine giriyordu), golge cekiminde
+       siyah fon + kameranin dibinde 3.2 m menzilli isik, kamera hafif yukari (zemin girmesin).
+ISLEM: python kamera_isle8.py <kare klasoru> <cikti> <ffmpeg>: sensor 480x270 -> 960x540, otomatik seviye, yerel kontrast, parlak patlamasi, halo, satir
+       titremesi, gurultu 0.018, tarama cizgileri, vinyet, yesilimsi monokrom; mp4 (libx264 crf 22, sessiz) + orta kare PNG; golge: alfa = parlaklik, MaxFilter,
+       yatay BoxBlur 28, alt %24 kesilir (aydinlanan barikat), 1024x576 RGBA.
+META:  Resources\Acilis\*.png icin python ..\Arac_17_11_acilis4\meta_yaz.py <png> [alfa] (NPOT olcekleme kapali; yoksa Unity 960x540'i 1024x512'ye cekerdi).
+SES:   python ses_uret8.py kaynak <cikti>  (kaynak\: Normal, Scream, Steps, dev kaydi, jenerator_vurus_1/2 wav; gercek kayitlar Assets\Audio'dan okunur)
+       -> acilis_ses.wav + tik_0..2.wav -> Assets\Resources\Acilis\.
+TEST:  calistir_test8.ps1 -Gercek (Get-Location).Path -Mod tam|atla|batch|video [-Esitleme] [-Boyut 1920x1080]  (AcilisTest8.cs: 3. surumun testi + klip / resim /
+       siluet / ses yukleme, kesitte RenderTexture oynuyor mu).
+VIDEO: -Mod video kareleri f_0000.jpg.. + zaman.txt (E:\ptz_out\acilis8\video); .\kodla8.ps1 -> video_ses8.py (giris sesi + tus sesleri + 16.3'te menu muzigi)
+       + ffmpeg -> masaustu protectsplash8.mp4.
+RESIM: resim\ (ham kareler, gece kamerasi sonuclari, golge, 3. surumun eski video kareleri).
+TUZAK: KameraCekim ve SebekeSinematik ayni sahne kurulumunu kullanir (gunduz intensity 0, projektor yonu, EmisifKapat); kam1'de kamera duvara bitisik olmasin;
+       yuz cekiminde animasyon kafayi one atar (0.6 m'de ic yuz goruntusu); VideoPlayer ilk kare siyah -> vp.frame >= 1 olana kadar resim gosterilir;
+       Resources'tan Sprite yuklenmez (import tipi Texture) -> Sprite.Create; scratchpad'de Remove-Item engelli.
+DOGRULAMA 18.11: KameraCekim 4 cekim hata 0; AcilisTest8 tam / atla / batch / video hata 0 (klipler + resimler + siluet + ses yuklendi, 5.40 ve 9.35'te klip
+       RenderTexture ile oynuyor, 11.65 ani yuz, menu 16.4, son satir yarida, muzik geri, bir kez). Masaustu protectsplash8.mp4 21.5 sn 114.6 MB.
+       ELLE OYNANMADI, sesler dinlenmedi (kopyada ses kapali). Gercek Unity acilinca Resources\Acilis\*.wav ve StreamingAssets\Acilis\*.mp4 meta'larini kendisi uretir.

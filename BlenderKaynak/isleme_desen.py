@@ -8,6 +8,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 S = 3  # ust ornekleme
+# 17.11: SADE = True desenleri sadelestirir (kucuk sarmal / ikinci yaprak / boncuk dizisi / kose suslemesi / kurdele yok, yaprak araligi genis);
+# False eski 04.11 yogun desenleri uretir
+SADE = os.environ.get("SILAH_DESEN", "sade") != "yogun"
 
 
 def egri_ciz(c, noktalar, kalin_bas, kalin_son):
@@ -91,19 +94,21 @@ def panel(W, H, tohum=3):
         # buyuk sarmal: tepenin biraz gerisinden kalkar, bos tarafta kivrilir
         filiz(c, dal_y, xc - 0.05 * h, (xc + 0.12 * h, cy + f * 0.07 * h), s, 1.55, kalin * 0.9)
         # kucuk sarmal: tepeden sonra dal tarafina
-        if xc + 0.42 * h < x1:
+        if xc + 0.42 * h < x1 and not SADE:
             filiz(c, dal_y, xc + 0.2 * h, (xc + 0.3 * h, cy + s * 0.165 * h), -s, 1.35, kalin * 0.6)
-        # yaprak cifti: tepeden once, bos tarafa ve dal tarafina
+        # yaprak cifti: tepeden once, bos tarafa ve dal tarafina (sadede tek yaprak)
         xl = xc - 0.24 * h
         if xl > x0 + 0.05 * h:
             e = egim(xl)
             yaprak(c, xl, dal_y(xl), e + math.pi + f * 0.75 + rng.uniform(-0.08, 0.08), 0.2 * h, 0.075 * h)
-            yaprak(c, xl, dal_y(xl), e + math.pi - f * 0.85 + rng.uniform(-0.08, 0.08), 0.14 * h, 0.055 * h)
+            if not SADE:
+                yaprak(c, xl, dal_y(xl), e + math.pi - f * 0.85 + rng.uniform(-0.08, 0.08), 0.14 * h, 0.055 * h)
         xc += yarim
         k += 1
     # uclarda bitis sarmallari (dalin ucundan)
-    filiz(c, dal_y, x0, (x0 + 0.1 * h, dal_y(x0) - 0.09 * h), 1, 1.4, kalin * 0.75)
-    filiz(c, dal_y, x1, (x1 - 0.1 * h, dal_y(x1) + 0.09 * h * (1 if dal_y(x1) < cy else -1)), 1, 1.4, kalin * 0.75)
+    if not SADE:
+        filiz(c, dal_y, x0, (x0 + 0.1 * h, dal_y(x0) - 0.09 * h), 1, 1.4, kalin * 0.75)
+        filiz(c, dal_y, x1, (x1 - 0.1 * h, dal_y(x1) + 0.09 * h * (1 if dal_y(x1) < cy else -1)), 1, 1.4, kalin * 0.75)
     return bitir(im, W, H, h)
 
 
@@ -214,18 +219,21 @@ def defne_serit(W, H, tohum=1):
     m = 0.07 * o
     pahli_cerceve(c, m, m, w - m, h - m, 0.2 * o, 0.05 * o)
     m2 = 0.2 * o
-    pahli_cerceve(c, m2, m2, w - m2, h - m2, 0.1 * o, 0.017 * o)
     yb = (m + m2) / 2 * 0.98
-    inci_dizisi(c, [(m + 0.25 * o, yb + 0.004 * o), (w - m - 0.25 * o, yb + 0.004 * o)], 0.022 * o, 0.09 * o)
-    inci_dizisi(c, [(m + 0.25 * o, h - yb), (w - m - 0.25 * o, h - yb)], 0.022 * o, 0.09 * o)
-    x0, x1 = 0.36 * o, w - 0.3 * o
+    if not SADE:
+        pahli_cerceve(c, m2, m2, w - m2, h - m2, 0.1 * o, 0.017 * o)
+        inci_dizisi(c, [(m + 0.25 * o, yb + 0.004 * o), (w - m - 0.25 * o, yb + 0.004 * o)], 0.022 * o, 0.09 * o)
+        inci_dizisi(c, [(m + 0.25 * o, h - yb), (w - m - 0.25 * o, h - yb)], 0.022 * o, 0.09 * o)
+    x0, x1 = (0.36 if not SADE else 0.3) * o, w - 0.3 * o
     cy = h / 2
     n = 80
     yol = [(x0 + (x1 - x0) * k / n, cy + 0.06 * o * math.sin(math.tau * k / n * (x1 - x0) / (2.4 * o))) for k in range(n + 1)]
-    defne_dali(c, yol, 0.028 * o, 0.3 * o, 0.11 * o, 0.19 * o)
+    # sadede yapraklar seyrek ve meyvesiz
+    defne_dali(c, yol, 0.028 * o, 0.3 * o, 0.11 * o, 0.19 * o if not SADE else 0.27 * o, meyve=not SADE)
     # sol uc: kurdele dugumu (iki ilmek)
-    for taraf in (1, -1):
-        elips_cizgi(c, x0 - 0.06 * o, cy + taraf * 0.09 * o, 0.08 * o, 0.05 * o, taraf * 0.5, 0.022 * o)
+    if not SADE:
+        for taraf in (1, -1):
+            elips_cizgi(c, x0 - 0.06 * o, cy + taraf * 0.09 * o, 0.08 * o, 0.05 * o, taraf * 0.5, 0.022 * o)
     return bitir(im, W, H, o)
 
 
@@ -240,31 +248,37 @@ def defne_madalyon(W, H, tohum=2):
     cx, cy = w / 2, h / 2
     rx, ry = w * 0.4, h * 0.41
     elips_cizgi(c, cx, cy, rx, ry, 0.0, 0.026 * o)
-    elips_cizgi(c, cx, cy, rx * 0.93, ry * 0.95, 0.0, 0.01 * o)
-    # celenk: oval icinde iki dal, alttan yukari
+    if not SADE:
+        elips_cizgi(c, cx, cy, rx * 0.93, ry * 0.95, 0.0, 0.01 * o)
+    # celenk: oval icinde iki dal, alttan yukari (sadede yapraklar seyrek)
     rx2, ry2 = rx * 0.7, ry * 0.74
     sol = [(cx + rx2 * math.cos(math.radians(a)), cy + ry2 * math.sin(math.radians(a))) for a in range(100, 262, 4)]
     sag = [(cx + rx2 * math.cos(math.radians(a)), cy + ry2 * math.sin(math.radians(a))) for a in range(80, -82, -4)]
     for yol in (sol, sag):
-        defne_dali(c, yol, 0.028 * o, 0.2 * o, 0.078 * o, 0.13 * o, aci=0.7)
-    # gul pencere: 10 yaprak + iki halka
-    for k in range(10):
-        a = math.tau * k / 10
+        if SADE:
+            defne_dali(c, yol, 0.03 * o, 0.2 * o, 0.082 * o, 0.19 * o, aci=0.7, meyve=False)
+        else:
+            defne_dali(c, yol, 0.028 * o, 0.2 * o, 0.078 * o, 0.13 * o, aci=0.7)
+    # gul pencere: sadede 8 yaprak + tek halka + orta nokta
+    yaprak_sayisi = 8 if SADE else 10
+    for k in range(yaprak_sayisi):
+        a = math.tau * k / yaprak_sayisi
         elips_cizgi(c, cx + math.cos(a) * 0.1 * o, cy + math.sin(a) * 0.1 * o, 0.075 * o, 0.032 * o, a, 0.0, dolu=True)
     for r, kal in ((0.06 * o, 0.0), (0.035 * o, 0.0)):
         c.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255 if r < 0.05 * o else 0)
     c.ellipse([cx - 0.022 * o, cy - 0.022 * o, cx + 0.022 * o, cy + 0.022 * o], fill=255)
-    # kurdele: alt ortada iki ilmek + iki kuyruk
-    by = cy + ry2 + 0.02 * o
-    for taraf in (1, -1):
-        elips_cizgi(c, cx + taraf * 0.08 * o, by, 0.075 * o, 0.04 * o, taraf * 0.35, 0.02 * o)
-        egri_ciz(c, [(cx, by), (cx + taraf * 0.05 * o, by + 0.08 * o), (cx + taraf * 0.09 * o, by + 0.13 * o)], 0.022 * o, 0.012 * o)
-    c.ellipse([cx - 0.025 * o, by - 0.025 * o, cx + 0.025 * o, by + 0.025 * o], fill=255)
-    # dis koseler: kucuk uclu yildizlar (dort kose)
-    for (px, py) in ((m + 0.2 * o, m + 0.2 * o), (w - m - 0.2 * o, m + 0.2 * o), (m + 0.2 * o, h - m - 0.2 * o), (w - m - 0.2 * o, h - m - 0.2 * o)):
-        for k in range(4):
-            a = math.tau * k / 4 + math.pi / 4
-            yaprak(c, px, py, a, 0.08 * o, 0.035 * o)
+    if not SADE:
+        # kurdele: alt ortada iki ilmek + iki kuyruk
+        by = cy + ry2 + 0.02 * o
+        for taraf in (1, -1):
+            elips_cizgi(c, cx + taraf * 0.08 * o, by, 0.075 * o, 0.04 * o, taraf * 0.35, 0.02 * o)
+            egri_ciz(c, [(cx, by), (cx + taraf * 0.05 * o, by + 0.08 * o), (cx + taraf * 0.09 * o, by + 0.13 * o)], 0.022 * o, 0.012 * o)
+        c.ellipse([cx - 0.025 * o, by - 0.025 * o, cx + 0.025 * o, by + 0.025 * o], fill=255)
+        # dis koseler: kucuk uclu yildizlar (dort kose)
+        for (px, py) in ((m + 0.2 * o, m + 0.2 * o), (w - m - 0.2 * o, m + 0.2 * o), (m + 0.2 * o, h - m - 0.2 * o), (w - m - 0.2 * o, h - m - 0.2 * o)):
+            for k in range(4):
+                a = math.tau * k / 4 + math.pi / 4
+                yaprak(c, px, py, a, 0.08 * o, 0.035 * o)
     return bitir(im, W, H, o)
 
 
@@ -310,27 +324,29 @@ def gul_panel(W, H, tohum=4):
         ex, ey = yol[-1]
         merkez = (ex - taraf * 0.02 * o, ey + 0.12 * o * (1 if taraf > 0 else -1))
         filiz(c, lambda x, ey=ey: ey, ex, merkez, taraf if taraf > 0 else 1, 1.3, kal * 1.1)
-        # kivrim boyunca yapraklar
-        for t in (0.25, 0.5, 0.75):
+        # kivrim boyunca yapraklar (sadede ortada tek yaprak)
+        for t in ((0.25, 0.5, 0.75) if not SADE else (0.5,)):
             i = int(t * 40)
             x, y = yol[i]
             (ax, ay), (bxx, byy) = yol[i - 1], yol[i + 1]
             e = math.atan2(byy - ay, bxx - ax)
             yaprak(c, x, y, e + 0.9 * taraf + rng.uniform(-0.1, 0.1), 0.2 * o, 0.075 * o)
-            yaprak(c, x, y, e - 0.9 * taraf + rng.uniform(-0.1, 0.1), 0.15 * o, 0.06 * o)
+            if not SADE:
+                yaprak(c, x, y, e - 0.9 * taraf + rng.uniform(-0.1, 0.1), 0.15 * o, 0.06 * o)
     # gulun ust / alt capraz yapraklari
     for a in (0.75, 2.39, 3.89, 5.53):
         yaprak(c, cx + math.cos(a) * R * 1.0, cy + math.sin(a) * R * 1.0, a, 0.17 * o, 0.07 * o)
-    # koselerde bes yaprakli kucuk cicekler
-    for (px, py) in ((m2 + 0.17 * o, m2 + 0.17 * o), (w - m2 - 0.17 * o, m2 + 0.17 * o), (m2 + 0.17 * o, h - m2 - 0.17 * o), (w - m2 - 0.17 * o, h - m2 - 0.17 * o)):
-        for k in range(5):
-            a = math.tau * k / 5
-            elips_cizgi(c, px + math.cos(a) * 0.045 * o, py + math.sin(a) * 0.045 * o, 0.04 * o, 0.022 * o, a, 0.0, dolu=True)
-        c.ellipse([px - 0.018 * o, py - 0.018 * o, px + 0.018 * o, py + 0.018 * o], fill=0)
-    # ic cerceve boyunca boncuk dizisi
-    b = (m + m2) / 2
-    inci_dizisi(c, [(b + 0.2 * o, b), (w - b - 0.2 * o, b)], 0.016 * o, 0.06 * o)
-    inci_dizisi(c, [(b + 0.2 * o, h - b), (w - b - 0.2 * o, h - b)], 0.016 * o, 0.06 * o)
+    if not SADE:
+        # koselerde bes yaprakli kucuk cicekler
+        for (px, py) in ((m2 + 0.17 * o, m2 + 0.17 * o), (w - m2 - 0.17 * o, m2 + 0.17 * o), (m2 + 0.17 * o, h - m2 - 0.17 * o), (w - m2 - 0.17 * o, h - m2 - 0.17 * o)):
+            for k in range(5):
+                a = math.tau * k / 5
+                elips_cizgi(c, px + math.cos(a) * 0.045 * o, py + math.sin(a) * 0.045 * o, 0.04 * o, 0.022 * o, a, 0.0, dolu=True)
+            c.ellipse([px - 0.018 * o, py - 0.018 * o, px + 0.018 * o, py + 0.018 * o], fill=0)
+        # ic cerceve boyunca boncuk dizisi
+        b = (m + m2) / 2
+        inci_dizisi(c, [(b + 0.2 * o, b), (w - b - 0.2 * o, b)], 0.016 * o, 0.06 * o)
+        inci_dizisi(c, [(b + 0.2 * o, h - b), (w - b - 0.2 * o, h - b)], 0.016 * o, 0.06 * o)
     return bitir(im, W, H, o)
 
 

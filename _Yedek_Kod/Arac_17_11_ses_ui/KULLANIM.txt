@@ -1,0 +1,6 @@
+﻿17.11 ses + arayuz araclari (OKU madde 92)
+ses_olc.py <Assets\Audio> [csv]      WAV olcumu (tepe / RMS / kirpilma ...);  tablo.py = klasore gore liste;  zarf.py <wav> = 50 ms zarf
+ses_kullanim.py <proje kok>          kullanilmayan ses dosyalari (GUID + ad taramasi)
+kayip_ses_uret.py <proje kok>        savunma_coktu.wav uretir + MermiBitis.wav'i kisar (orijinali orijinal\'a yedekler, her zaman orijinalden uretir)
+UiDurumTest.cs + calistir_ui.ps1 -Gercek (Get-Location).Path [-Esitleme] [-Cikti ...]: oyun ici arayuz durumlari (kopyada, sessiz): normal / kritik nabiz /
+                                     hasar flasi / boss bari (3 ekran orani + binme olcumu) / duyuru / duraklatma ses yolu / KAYIP sahnesi kareleri.

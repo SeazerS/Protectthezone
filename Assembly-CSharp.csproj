@@ -61,6 +61,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Script\Harita\GokyuzuGunesi.cs" />
+    <Compile Include="Assets\Script\SonVurusKamerasi.cs" />
     <Compile Include="Assets\Script\Rekorlar.cs" />
     <Compile Include="Assets\Script\Ses\SesCalar.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectController.cs" />
@@ -88,6 +89,7 @@
     <Compile Include="Assets\Script\Yanki\YankiAnlatimi.cs" />
     <Compile Include="Assets\Script\Granate.cs" />
     <Compile Include="Assets\Script\Harita\OrtamSesleri.cs" />
+    <Compile Include="Assets\Script\MarkaGirisi.cs" />
     <Compile Include="Assets\Script\SavunmaNoktasi.cs" />
     <Compile Include="Assets\Script\DogmaNoktasi.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahTemel.cs" />
@@ -105,6 +107,7 @@
     <Compile Include="Assets\Script\Arayuz\HudGorunum.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualTouchZone.cs" />
     <Compile Include="Assets\Script\Harita\YagmurluHava.cs" />
+    <Compile Include="Assets\Script\SonMermiKlipleri.cs" />
     <Compile Include="Assets\Script\Ses\OyuncuAdimSesi.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Ramps\Runtime\RampAsset.cs" />
     <Compile Include="Assets\Script\Silahlar\NisanYardimi.cs" />
@@ -139,6 +142,7 @@
     <Compile Include="Assets\Script\Etkilesim\Yanma.cs" />
     <Compile Include="Assets\Script\BombaciAsker.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ProximityActivate.cs" />
+    <Compile Include="Assets\Script\Arayuz\UiYardim.cs" />
     <Compile Include="Assets\Script\ParticleTimeOut.cs" />
     <Compile Include="Assets\Script\Silahlar\Pompalı.cs" />
     <Compile Include="Assets\Script\BossZombi.cs" />
@@ -189,6 +193,7 @@
     <Compile Include="Assets\Script\Olu_Kovan_Sc.cs" />
     <Compile Include="Assets\Script\Silahlar\BombaKollari.cs" />
     <Compile Include="Assets\Script\Silahlar\Ak47.cs" />
+    <Compile Include="Assets\Script\KayipSahnesi.cs" />
     <Compile Include="Assets\Script\Yanki\Yanki.cs" />
     <Compile Include="Assets\Script\KutuNoktaSecici.cs" />
     <Compile Include="Assets\Script\BombaAtici.cs" />

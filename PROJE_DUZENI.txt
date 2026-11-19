@@ -58,7 +58,7 @@ Zombi vuruslari (02.11, madde 33): iki animasyon - Saldiri (Animasyon\Ortak\Zomb
    Dusman > Ikinci Vurus Orani (0.5). Animatorleri yeniden kurmak: Oyun > Bakim (29.10) > Zombi vurus durumlari (iki vurus).
 Balkabagi dev bombasi: DengeKurulum.cs > Zombiler (800 hasar, tek bombada olmez); savunmaya ulasirsa %15 (hasar 0.15);
    5. dalgada 2 dev (Asamalar 5. satir adet son sayi). Olcum: _Yedek_Kod\Arac_31_10_his\denge\calistir.py (simulasyon, OKU madde 27)
-BALTA DENGESI (11.11, OKU madde 58): darbe hasarlari Script\Silahlar\Balta.cs (sol tik 34 / sag tik 110); hepsinin carpani + dev / boss carpani
+BALTA DENGESI (11.11, OKU madde 58): darbe hasarlari Script\Silahlar\Balta.cs (sol tik 34 / sag tik 95, 18.11'e kadar 110); hepsinin carpani + dev / boss carpani
    DengeKurulum.cs (BaltaHasarCarpani, BaltaIriCarpani) -> Oyun > Denge > "Sadece balta + tablo" (sahnelere dokunmaz; Uygula da yazar);
    zorluk carpani Script\Zorluk.cs > balta (KOLAY 1.25 / ORTA 1 / ZOR 0.85). Olcum: _Yedek_Kod\Arac_11_11_denge_balta\sim\sim6.py.
    BALTA CANI (11.11, OKU madde 61): DengeKurulum.cs BaltaCan 100, isabet basina -2 (sag tik -4, ayni savurustaki ek zombi -1, duvar -3,
@@ -183,6 +183,7 @@ SAVUNMADA SUREKLI VURUS / SERIT / BOSS EVRELERI / OYUN SONU PANELI (04.11 aksam,
    Script\BitisPaneli.cs: oyun sonu karti (GameManager.GameOver / WinGame). Script\HarfSlam.cs: harf harf carpma (vurgu + panel basligi).
    Script\Silahlar\Pompalı.cs: boyut (Start), gumleme; tepme sayilari prefabda. Zorluk.cs / DengeKurulum.cs: yeni sayilar.
 
+SILAH MODELLERI - SU AN OZEL TASARIM ACIK, DESENLER SADELESTIRILDI (17.11, OKU madde 93); varsayilan model kenarda: _Yedek_SilahModelleri\OKU.txt, gecis: Oyun > Silah > Model: orijinale (varsayilan) gec
 SILAH MODELLERI (04.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 46):
    Modeller kodla uretiliyor: BlenderKaynak\silah_modeller.py (her silah bir fonksiyon, Unity kok uzayinda metre), silah_lib.py (geometri,
       prosedurel malzeme, UV, Cycles pisirme, OBJ), silah_uret.py (calistirici: blender -b -P ... -- <cikti> hepsi tam). Degistirmek icin
@@ -304,9 +305,17 @@ SESLENDIRME 3. TUR (10.11 gece, geri alma: _Yedek_Kod\OKU.txt madde 54):
    6. TUR (11.11 gece, madde 60) = SU ANKI: yeni konusmacilar (gercek insan referansindan dogrudan klon), perde kaydirma / ikizleme YOK (5. turun
       robotlugunun kaynagi), vurgu olcusuyle secim, Wolfteam / S2 uslubu komuta replikleri (Altyazilar ayni metin). Yeni satir icin
       _Yedek_Kod\Arac_11_11_seslendirme6\KULLANIM_6.txt (satirlar6 -> uret6 -> olcum6 -> sec6 -> isle6 -> son_sec6 -> onnx_kontrol).
-ACILIS GIRISI (11.11, OKU madde 59): unity logosundan sonra ana menuden once ~15 sn "acil durum yayini" (Script\AcilisGirisi.cs, AnaMenu.Start cagirir;
+MARKA KARTI (18.11, OKU madde 99): Unity logosundan sonra ILK ekran WinterAp marka karti (Script\MarkaGirisi.cs, ~5 sn; dokular Resources\Marka, ses marka_ses.wav; logo kaynagi _Yedek_Kod\Arac_18_11_marka\logo_uret.py, masaustu WinterAp_Logo\), bitince korku girisi baslar. Unity acilis ekrani arka plani kartin laciverti (madde 100).
+SON MERMI KAMERASI (18.11, OKU madde 100): son zombiyi olduren mermi (Script\SonVurusKamerasi.cs; SilahTemel.IsabetIsle erteler, GameManager.WinGame paneli bekletir): donma, namludan cikis, mermi takibi, yandan giris, agir cekim olum, govde yere inince ZAFER, siyah, kazandi paneli. Sesler Resources\Zafer\sonmermi_*.wav. Test / video: _Yedek_Kod\Arac_18_11_sonmermi (KULLANIM.txt). Bomba / balta / ates ile bitince eski ZaferSahnesi.
+ACILIS GIRISI (18.11 8. SURUM = 11.11'deki 3. surum "KORKU / son kayit" gelistirildi, OKU madde 98; kodla kurulan tuval + StreamingAssets\Acilis\kam1/kam2/yuz.mp4 kamera klipleri + Resources\Acilis (kam*.png, golge.png, acilis_ses.wav, tik_*.wav); eski denemeler: 7 sebeke OKU 97, 6 uyanis OKU 96, 5 fener OKU 95, 4 2B duvar OKU 94, 3 OKU 59c): unity logosundan sonra ana menuden once 16.3 sn, _Yedek_Kod\Arac_18_11_acilis8 (KameraCekim.cs cekim, kamera_isle8.py, ses_uret8.py, AcilisTest8.cs, kodla8.ps1) (Script\AcilisGirisi.cs, AnaMenu.Start cagirir;
    sesler Resources\Acilis). Bir tusla atlanir, bir oturumda bir kez, batch'te atlanir. Yazi: AcilisGirisi.SatirMetin; zaman cizelgesi AcilisGirisi.cs ust
    sabitleri ile _Yedek_Kod\Arac_11_11_acilis\v3\ses_uret3.py (2. surumun ses_uret2.py'sini kullanir) AYNI olmali (sesi yeniden uret). Kapatmak:
    AnaMenu.Start'taki AcilisGirisi.Baslat satirini MenuBasligi.Kur(anaPanel) yap. 2. surum (madde 59b): guvenlik kamerasi kesitleri, hareket
    algilayici, yarida kesilen son satir, oyunun kendi zombi kayitlari. 3. surum (madde 59c) = SU ANKI, KORKU: korku yazilari, cizirtida hayalet
    kelimeler, onden gecen golge, zifiri karanlikta "BENI DUYAN VAR MI?" + ani yuz (kamera_3.png = yuz_hazirla.py).
+BOSS VIDEOSUNDA DONMA (18.11, OKU madde 101): boss giris videosu (Script\BossGirisi.cs) surerken boss disindaki zombiler donar (Dusman.DunyayiDondur, Dusman.Saat), dogma / jenerator hasari / bombaci / yanki bekler, video bitince kaldiklari yerden surer. Test _Yedek_Kod\Arac_18_11_boss_donma.
+BALTA SAG TIK POZU (18.11, OKU madde 101): Script\Silahlar\BaltaKollari.cs Ustten anahtarlari bilek acisi eniyileyicisiyle (_Yedek_Kod\Arac_18_11_balta_bilek, KULLANIM.txt).
+SEHIR ORTA 6. DALGA (18.11, OKU madde 101): zaman simulasyonu _Yedek_Kod\Arac_18_11_denge\sim7.py (KULLANIM.txt); DengeKurulum.SehirAsamalari'nda dalga basina bossCan / bossHasar alanlari.
+BOSS CIKIS NOKTASI + ISARETI (18.11 gece, OKU madde 102): GameManager.bossDogmaNoktasi (SampleScene Boss_CikisNoktasi, kuzeyin ortasi, 145 m; Editor\Harita\SehirBossNoktasi.cs), bossun ustunde isaret Script\BossIsareti.cs. Test _Yedek_Kod\Arac_18_11_boss_yol.
+SHIFT KOSUSU (18.11 gece, OKU madde 102): FirstPersonController.Kosuyor + sahnede SprintSpeed 10.5, kosu pozu Script\Silahlar\SilahSalinim.cs (kosuAci / kosuKayma), gorus KameraTepmesi.KosuFov, balta BaltaKollari.
+LINKEDIN FRAGMANI (19.11, OKU madde 103): masaustu Fragman_LinkedIn.mp4; cekim TanitimCek4.cs + cek.ps1, kurgu fragman_son.py (_Yedek_Kod\Arac_19_11_fragman, KULLANIM.txt); kaynak kareler E:\ptz_out\fragman4.

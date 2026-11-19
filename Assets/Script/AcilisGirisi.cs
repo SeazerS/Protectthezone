@@ -1,16 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Video;
 using Random = UnityEngine.Random;
 
-// oyun açılınca (unity logosundan sonra) ana menüden önce ~16 sn korku "son kayıt": telsiz çıtırtısı, daktilo satırları, güvenlik kamerası,
-// yaklaşan hareket algılayıcı, önden geçen gölge, güç kesilmesi, karanlıkta yüz, BÖLGEYİ KORU. Bir tuşla atlanır, oturumda bir kez.
+// oyun açılınca (unity logosundan sonra) ana menüden önce ~16 sn korku "son kayıt" (8. sürüm = 11.11'deki 3. sürümün geliştirilmişi, 18.11):
+// telsiz çıtırtısı, daktilo satırları, güvenlik kamerası kesitleri (artık oyunun gerçek sahnesinde çekilmiş hareketli gece kamerası klipleri:
+// StreamingAssets/Acilis/kam1.mp4, kam2.mp4, yuz.mp4; açılmazsa Resources/Acilis/kam1..yuz.png), yaklaşan hareket algılayıcı, önden geçen
+// gerçek silüet (Resources/Acilis/golge.png), güç kesilmesi, karanlıkta yüz, BÖLGEYİ KORU. Yazılarda fosfor parlaması. Bir tuşla atlanır, oturumda bir kez.
+// çekim / ses: _Yedek_Kod\Arac_18_11_acilis8 (KameraCekim.cs, kamera_isle8.py, ses_uret8.py)
 public class AcilisGirisi : MonoBehaviour
 {
-    // çizelge (sn); ses (Resources/Acilis/acilis_ses) aynı anlara göre üretildi: _Yedek_Kod\Arac_11_11_acilis\v3\ses_uret3.py
+    // çizelge (sn); ses (Resources/Acilis/acilis_ses) aynı anlara göre üretildi: _Yedek_Kod\Arac_18_11_acilis8\ses_uret8.py
     const float TBaslik = 1.3f, TTakip = 7.5f, TSonKirmizi = 8.9f, TKes = 10.9f, TYalnizAtim = 12.3f, TKelime1 = 12.9f, TKelime2 = 13.9f, TBoom = 15.4f, TMenu = 16.3f;
     // önden geçen gölge, karanlıkta yazılan satır (yüz Kameralar[2]'de)
     const float TGolge = 7.0f, TGolgeSure = 0.45f, TFisilti = 11.0f;
@@ -24,10 +29,11 @@ public class AcilisGirisi : MonoBehaviour
         new Vector2(3.3f, .14f), new Vector2(5.05f, .1f), new Vector2(5.82f, .1f), new Vector2(7.4f, .12f), new Vector2(8.95f, .08f),
         new Vector2(9.47f, .1f), new Vector2(10.25f, .12f), new Vector2(10.6f, .1f), new Vector2(10.75f, .15f)
     };
-    // güvenlik kamerası: başlangıç, bitiş, resim, yakınlaşma; sonuncusu karanlıkta bir anlık
-    static readonly Vector4[] Kameralar = { new Vector4(5.1f, 5.85f, 0f, 0.07f), new Vector4(9f, 9.5f, 1f, 0.16f), new Vector4(11.6f, 11.74f, 2f, 0.12f) };
+    // güvenlik kamerası: başlangıç, bitiş, klip, yakınlaşma; sonuncusu karanlıkta bir anlık
+    static readonly Vector4[] Kameralar = { new Vector4(5.1f, 5.85f, 0f, 0.05f), new Vector4(9f, 9.5f, 1f, 0.10f), new Vector4(11.6f, 11.74f, 2f, 0.12f) };
     static readonly string[] KameraAdi = { "KAM 04  ·  GÜNEY GİRİŞİ", "KAM 02  ·  SAVUNMA HATTI", "KAM 02  ·  SAVUNMA HATTI" };
     static readonly int[] KameraSaati = { 3 * 3600 + 58 * 60 + 41, 4 * 3600 + 10 * 60 + 52, 4 * 3600 + 12 * 60 + 30 };
+    static readonly string[] KlipAdi = { "kam1", "kam2", "yuz" };
     // kalp atışı: ilk atım, aralık (yavaştan hızlıya), lub-dub farkı
     const float AtimBas = 2f, AtimAra0 = 1.3f, AtimAra1 = 0.55f, Dub = 0.24f;
     // hareket algılayıcı: mesafe kesilmeye kadar 140 m'den 12 m'ye iner, bip aralığı mesafeyle kısalır
@@ -95,6 +101,12 @@ public class AcilisGirisi : MonoBehaviour
     readonly bool[] satirImlec = new bool[5], satirKirmizi = new bool[5];
     readonly Image[] cubuklar = new Image[4], yirtiklar = new Image[4], takipBolme = new Image[24], kamKose = new Image[8];
     readonly Texture2D[] kamDokular = new Texture2D[3];
+    // güvenlik kamerası klipleri: hazırlanır, sırası gelince oynar; açılmazsa resim
+    readonly VideoPlayer[] kamVideo = new VideoPlayer[3];
+    readonly RenderTexture[] kamRT = new RenderTexture[3];
+    readonly bool[] kamVideoHata = new bool[3];
+    int kamAcik = -1;
+    readonly List<Material> parlamalar = new List<Material>();
     AudioSource ses, tikKaynagi, menuMuzik;
     AudioClip[] tikler;
     float menuSesi;
@@ -105,7 +117,7 @@ public class AcilisGirisi : MonoBehaviour
     float solX = -760f;
     Vector2 kelimeKonum1, kelimeKonum2;
 
-    static Sprite kenarSprite, daire, bulut;
+    static Sprite kenarSprite, daire, bulut, golgeSprite;
     static Texture2D grenDokusu, taramaDokusu;
 
     static float Mesafe(float t) => TakipUzak * Mathf.Exp(-Mathf.Log(TakipUzak / TakipYakin) / (TKes - TTakip) * Mathf.Max(0f, t - TTakip));
@@ -146,6 +158,7 @@ public class AcilisGirisi : MonoBehaviour
         // karanlıkta, güç kesildikten sonra yazılan tek satır
         fisilti = Yazi(kok, "Fisilti", "", 30f, new Color(0.9f, 0.22f, 0.16f, 0.85f), TextAlignmentOptions.Center, 10f);
         fisilti.rectTransform.sizeDelta = new Vector2(1200f, 50f);
+        Parlat(fisilti, new Color(1f, 0.15f, 0.08f, 0.55f), 0.35f, 0.75f);
         fisilti.gameObject.SetActive(false);
 
         var eg = new GameObject("Efekt", typeof(RectTransform));
@@ -154,11 +167,11 @@ public class AcilisGirisi : MonoBehaviour
         Doldur(er);
         efektGrubu = eg.AddComponent<CanvasGroup>();
         efektGrubu.blocksRaycasts = false;
-        // önden geçen gölge (yazıların üstünde, vinyetin altında)
+        // önden geçen gölge (yazıların üstünde, vinyetin altında): gerçek sahnede çekilmiş silüet, yoksa yumuşak leke
         golge = Resim(er, "Golge", new Color(0f, 0f, 0f, 0f), null);
-        golge.sprite = BulutSpritesi();
+        golge.sprite = GolgeSpritesi();
         golge.rectTransform.anchorMin = golge.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        golge.rectTransform.sizeDelta = new Vector2(1500f, 1900f);
+        golge.rectTransform.sizeDelta = golge.sprite == bulut ? new Vector2(1500f, 1900f) : new Vector2(2300f, 1294f);
         kenar = Resim(er, "Kenar", new Color(0f, 0f, 0f, 0.95f), KenarSpritesi());
         for (int i = 0; i < yirtiklar.Length; i++) yirtiklar[i] = Resim(er, "Yirtik" + i, new Color(1f, 1f, 1f, 0f), null);
         tarama = new GameObject("Tarama", typeof(RectTransform)).AddComponent<RawImage>();
@@ -211,7 +224,7 @@ public class AcilisGirisi : MonoBehaviour
     }
 
     // ---------------- kurulum ----------------
-    // güvenlik kamerası: görüntü + köşe çerçevesi + kamera adı / CANLI / saat
+    // güvenlik kamerası: görüntü (klip / resim) + köşe çerçevesi + kamera adı / CANLI / saat
     void KameraKur()
     {
         var kg = new GameObject("Kamera", typeof(RectTransform));
@@ -222,12 +235,37 @@ public class AcilisGirisi : MonoBehaviour
         kamResim.transform.SetParent(kameraKok, false);
         Doldur(kamResim.rectTransform);
         kamResim.raycastTarget = false;
-        for (int i = 0; i < kamDokular.Length; i++) kamDokular[i] = Resources.Load<Texture2D>("Acilis/kamera_" + (i + 1));
+        for (int i = 0; i < kamDokular.Length; i++)
+        {
+            kamDokular[i] = Resources.Load<Texture2D>("Acilis/" + KlipAdi[i]);
+            string yol = Path.Combine(Application.streamingAssetsPath, "Acilis", KlipAdi[i] + ".mp4");
+            // klipler önceden hazırlanır; dosya yoksa / açılamazsa o kesit resimle gösterilir
+            if (!File.Exists(yol)) { kamVideoHata[i] = true; continue; }
+            int ix = i;
+            var rt = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32);
+            rt.Create();
+            kamRT[i] = rt;
+            var vp = gameObject.AddComponent<VideoPlayer>();
+            vp.playOnAwake = false;
+            vp.isLooping = true;
+            vp.skipOnDrop = true;
+            vp.source = VideoSource.Url;
+            vp.url = yol;
+            vp.renderMode = VideoRenderMode.RenderTexture;
+            vp.targetTexture = rt;
+            vp.aspectRatio = VideoAspectRatio.Stretch;
+            vp.audioOutputMode = VideoAudioOutputMode.None;
+            vp.errorReceived += (p, m) => { kamVideoHata[ix] = true; Debug.LogWarning("Acilis girisi kamera klibi acilamadi (" + KlipAdi[ix] + "): " + m); };
+            vp.Prepare();
+            kamVideo[i] = vp;
+        }
         for (int i = 0; i < kamKose.Length; i++) kamKose[i] = Resim(kameraKok, "Kose" + i, new Color(0.92f, 1f, 0.94f, 0.8f), null);
         kamAdYazi = Yazi(kameraKok, "KameraAdi", "", 26f, new Color(0.9f, 1f, 0.92f, 0.95f), TextAlignmentOptions.TopLeft, 6f);
         kamCanliYazi = Yazi(kameraKok, "Canli", "CANLI", 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0.95f), TextAlignmentOptions.TopRight, 6f);
         kamNokta = Resim(kameraKok, "CanliNokta", Kirmizi, BasitDaire());
         kamSaatYazi = Yazi(kameraKok, "KameraSaati", "", 26f, new Color(0.9f, 1f, 0.92f, 0.95f), TextAlignmentOptions.BottomLeft, 5f);
+        Parlat(kamAdYazi, new Color(0.3f, 1f, 0.5f, 0.45f), 0.2f, 0.6f);
+        Parlat(kamSaatYazi, new Color(0.3f, 1f, 0.5f, 0.45f), 0.2f, 0.6f);
         canliGenislik = kamCanliYazi.GetPreferredValues("CANLI").x;
         kameraKok.gameObject.SetActive(false);
     }
@@ -241,6 +279,7 @@ public class AcilisGirisi : MonoBehaviour
         Doldur(logKok);
 
         baslik = Yazi(logKok, "Baslik", BaslikMetni, 30f, new Color(Amber.r, Amber.g, Amber.b, 0f), TextAlignmentOptions.MidlineLeft, 14f);
+        Parlat(baslik, new Color(1f, 0.6f, 0.1f, 0.5f), 0.3f, 0.8f);
         for (int i = 0; i < 2; i++)
             baslikHayalet[i] = Yazi(logKok, "BaslikHayalet" + i, BaslikMetni, 30f, i == 0 ? new Color(1f, 0.15f, 0.1f, 0f) : new Color(0.1f, 0.85f, 1f, 0f), TextAlignmentOptions.MidlineLeft, 14f);
         // hayaletler başlığın altında kalsın
@@ -248,12 +287,16 @@ public class AcilisGirisi : MonoBehaviour
         cizgi = Resim(logKok, "Cizgi", new Color(Amber.r, Amber.g, Amber.b, 0.55f), null);
 
         for (int i = 0; i < satirlar.Length; i++)
+        {
             satirlar[i] = Yazi(logKok, "Satir" + i, "", 36f, Color.white, TextAlignmentOptions.MidlineLeft, 4f);
+            Parlat(satirlar[i], new Color(0.9f, 0.95f, 1f, 0.28f), 0.2f, 0.7f);
+        }
 
         sinyalYazi = Yazi(logKok, "Sinyal", "SİNYAL ZAYIF", 22f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomLeft, 6f);
         for (int i = 0; i < cubuklar.Length; i++) cubuklar[i] = Resim(logKok, "Cubuk" + i, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), null);
         zamanKodu = Yazi(logKok, "ZamanKodu", "", 26f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.TopRight, 5f);
         kayitYazi = Yazi(logKok, "Kayit", "KAYIT", 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), TextAlignmentOptions.TopLeft, 6f);
+        Parlat(kayitYazi, new Color(1f, 0.2f, 0.1f, 0.5f), 0.25f, 0.7f);
         kayitNokta = Resim(logKok, "KayitNokta", new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), BasitDaire());
         atlaYazi = Yazi(logKok, "Atla", "ATLAMAK İÇİN BİR TUŞA BASIN", 20f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomRight, 5f);
 
@@ -268,6 +311,7 @@ public class AcilisGirisi : MonoBehaviour
         takipNokta = Resim(takipKok, "Nokta", Kirmizi, BasitDaire());
         Dizilis(takipNokta.rectTransform, sol, sol, new Vector2(0f, 20f), new Vector2(16f, 16f));
         takipYazi = Yazi(takipKok, "Etiket", "HAREKET ALGILANDI", 24f, Kirmizi, TextAlignmentOptions.MidlineLeft, 8f);
+        Parlat(takipYazi, new Color(1f, 0.2f, 0.1f, 0.5f), 0.25f, 0.7f);
         Dizilis(takipYazi.rectTransform, sol, sol, new Vector2(28f, 20f), new Vector2(420f, 34f));
         mesafeYazi = Yazi(takipKok, "Mesafe", "", 24f, Celik, TextAlignmentOptions.MidlineRight, 6f);
         Dizilis(mesafeYazi.rectTransform, sol, new Vector2(1f, 0.5f), new Vector2(672f, 20f), new Vector2(300f, 34f));
@@ -280,6 +324,8 @@ public class AcilisGirisi : MonoBehaviour
 
         kelime1 = Yazi(metin, "Kelime1", "BÖLGEYİ", 170f, new Color(Celik.r, Celik.g, Celik.b, 0f), TextAlignmentOptions.Center, 6f);
         kelime2 = Yazi(metin, "Kelime2", "KORU.", 170f, new Color(0.88f, 0.1f, 0.07f, 0f), TextAlignmentOptions.Center, 6f);
+        Parlat(kelime1, new Color(0.85f, 0.92f, 1f, 0.35f), 0.25f, 0.85f);
+        Parlat(kelime2, new Color(1f, 0.12f, 0.05f, 0.7f), 0.4f, 0.9f);
         for (int i = 0; i < 2; i++)
         {
             Color c = i == 0 ? new Color(1f, 0.1f, 0.05f, 0f) : new Color(0.1f, 0.85f, 1f, 0f);
@@ -319,6 +365,20 @@ public class AcilisGirisi : MonoBehaviour
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(1500f, boyut * 1.5f);
         return t;
+    }
+
+    // fosfor parlaması: yazının altına yumuşak renkli ışıma (TMP alt katman); malzeme kopyası girişle birlikte yok olur
+    void Parlat(TextMeshProUGUI t, Color renk, float genisleme, float yumusaklik)
+    {
+        if (t == null || t.fontSharedMaterial == null || !t.fontSharedMaterial.HasProperty("_UnderlayColor")) return;
+        var m = t.fontMaterial;
+        m.EnableKeyword("UNDERLAY_ON");
+        m.SetColor("_UnderlayColor", renk);
+        m.SetFloat("_UnderlayOffsetX", 0f);
+        m.SetFloat("_UnderlayOffsetY", 0f);
+        m.SetFloat("_UnderlayDilate", genisleme);
+        m.SetFloat("_UnderlaySoftness", yumusaklik);
+        parlamalar.Add(m);
     }
 
     static Image Resim(Transform ust, string ad, Color renk, Sprite sprite)
@@ -578,14 +638,22 @@ public class AcilisGirisi : MonoBehaviour
         }
     }
 
-    // güvenlik kamerası: yavaş yakınlaşma, ara ara dikey kayma / yatay titreme, ışık oynaması
+    // güvenlik kamerası: klip oynar (hazır değilse resim), yavaş yakınlaşma, ara ara dikey kayma / yatay titreme, ışık oynaması
     void KameraGuncelle(float t, int kam, float ku)
     {
         bool acik = kam >= 0;
         if (kameraKok.gameObject.activeSelf != acik) kameraKok.gameObject.SetActive(acik);
+        if (kam != kamAcik)
+        {
+            if (kamAcik >= 0 && kamVideo[kamAcik] != null) kamVideo[kamAcik].Stop();
+            kamAcik = kam;
+            if (kam >= 0 && kamVideo[kam] != null && !kamVideoHata[kam] && kamVideo[kam].isPrepared) kamVideo[kam].Play();
+        }
         if (!acik) return;
         Vector4 K = Kameralar[kam];
-        kamResim.texture = kamDokular[(int)K.z];
+        var vp = kamVideo[kam];
+        bool klip = vp != null && !kamVideoHata[kam] && vp.isPlaying && vp.frame >= 1;
+        kamResim.texture = klip ? (Texture)kamRT[kam] : kamDokular[kam];
         float w = 0.94f - K.w * ku;
         float oran = kok.rect.width / Mathf.Max(1f, kok.rect.height), resimOrani = 16f / 9f;
         float uw = w, uh = w;
@@ -594,7 +662,7 @@ public class AcilisGirisi : MonoBehaviour
         float jy = Random.value < 0.06f ? Random.Range(-0.025f, 0.025f) : 0f;
         kamResim.uvRect = new Rect(0.5f - uw * 0.5f + jx, 0.5f - uh * 0.5f + jy, uw, uh);
         float parlak = 0.82f + 0.18f * Mathf.PerlinNoise(t * 17f, 4.2f);
-        kamResim.color = new Color(parlak, parlak, parlak, kam == 2 ? 0.9f : 1f);
+        kamResim.color = new Color(parlak, parlak, parlak, kam == 2 ? 0.92f : 1f);
         kamAdYazi.text = KameraAdi[kam];
         kamSaatYazi.text = "KAYIT  " + Saat(KameraSaati[kam] + Mathf.FloorToInt(t - K.x));
         kamNokta.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, Mathf.Repeat(t, 0.8f) < 0.5f ? 0.95f : 0.15f);
@@ -624,7 +692,7 @@ public class AcilisGirisi : MonoBehaviour
         }
     }
 
-    // kameranın önünden bir şey geçer: koca karanlık bir leke soldan sağa, ekran sarsılır
+    // kameranın önünden bir şey geçer: koca karanlık bir silüet soldan sağa, ekran sarsılır
     void GolgeGuncelle(float t)
     {
         float s = (t - TGolge) / TGolgeSure;
@@ -632,8 +700,9 @@ public class AcilisGirisi : MonoBehaviour
         if (golge.gameObject.activeSelf != var) golge.gameObject.SetActive(var);
         if (!var) return;
         float w = kok.rect.width;
-        golge.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-w * 0.5f - 800f, w * 0.5f + 800f, s), -60f + 40f * Mathf.Sin(s * 3.14f));
-        golge.color = new Color(0.01f, 0f, 0f, 0.93f * Mathf.Sin(s * Mathf.PI) * 1.2f);
+        bool siluet = golge.sprite != bulut;
+        golge.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-w * 0.5f - (siluet ? 1300f : 800f), w * 0.5f + (siluet ? 1300f : 800f), s), siluet ? -40f + 30f * Mathf.Sin(s * 3.14f) : -60f + 40f * Mathf.Sin(s * 3.14f));
+        golge.color = new Color(0.01f, 0f, 0f, (siluet ? 0.97f : 0.93f) * Mathf.Min(1f, Mathf.Sin(s * Mathf.PI) * 1.4f));
         sarsinti = Mathf.Max(sarsinti, 9f * Mathf.Sin(s * Mathf.PI));
     }
 
@@ -729,6 +798,7 @@ public class AcilisGirisi : MonoBehaviour
             menuMuzik.volume = 0f;
             menuMuzik.Play();
         }
+        foreach (var vp in kamVideo) if (vp != null && vp.isPlaying) vp.Stop();
         if (atla)
         {
             // yarıda kesilen sesler hızla kısılır
@@ -772,6 +842,8 @@ public class AcilisGirisi : MonoBehaviour
     {
         NavGeriVer();
         if (etkin == this) etkin = null;
+        foreach (var rt in kamRT) if (rt != null) { rt.Release(); Destroy(rt); }
+        foreach (var m in parlamalar) if (m != null) Destroy(m);
         Cursor.visible = true;
     }
 
@@ -796,7 +868,19 @@ public class AcilisGirisi : MonoBehaviour
         return kenarSprite;
     }
 
-    // yumuşak kenarlı koyu leke (gölge)
+    // önden geçen silüet: Resources/Acilis/golge.png (alfa = gövde); yoksa yumuşak kenarlı koyu leke
+    static Sprite GolgeSpritesi()
+    {
+        if (golgeSprite != null) return golgeSprite;
+        var tx = Resources.Load<Texture2D>("Acilis/golge");
+        if (tx != null)
+        {
+            golgeSprite = Sprite.Create(tx, new Rect(0, 0, tx.width, tx.height), new Vector2(0.5f, 0.5f), 100f);
+            return golgeSprite;
+        }
+        return BulutSpritesi();
+    }
+
     static Sprite BulutSpritesi()
     {
         if (bulut != null) return bulut;

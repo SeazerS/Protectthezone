@@ -1,0 +1,10 @@
+﻿17.11 silahlar: OZEL TASARIM + SADE DESEN (OKU madde 93)
+Akis: BlenderKaynak\isleme_desen.py (altin isleme desenleri, SADE varsayilan) -> Blender'da pisirme -> Unity'de mesh + doku yenileme -> ozel tasarima gecis.
+  1) python BlenderKaynak\isleme_desen.py BlenderKaynak\desen                       (SILAH_DESEN=yogun ile 04.11 yogun desenleri)
+  2) "C:\Program Files\Blender Foundation\Blender 4.4\blender.exe" -b -P BlenderKaynak\silah_uret.py -- <cikti> hepsi tam      (~15 dk; tek silah: "Pompalı")
+     SILAH_DESEN=yogun ortam degiskeni silah_lib.py'nin eski yogun malzemelerini de acar.
+  3) calistir_sade.ps1 -Gercek (Get-Location).Path -Bake <cikti> [-Proje <gercek yol>]   (varsayilan KOPYA; gercek projede Unity KAPALI)
+       = SilahModelKurulum.YenileBatch (mesh + UV + doku, prefablara dokunmaz) + SilahModelGecisi.GecBatch -sgProfil Ozel + denetle (fark 0 olmali)
+TUZAK: Blender'in UV paketlemesi Python hash tohumuna bagli (PYTHONHASHSEED): ayni kodla iki pisirme farkli UV yerlesimi verebilir.
+  Unity'deki mesh ile eski dokuyu eslemeye calisma; her zaman ayni cikti klasorundeki OBJ + doku ciftini birlikte yenile (YenileBatch bunu yapar).
+Gorseller: desen_once_sonra.png (sol yogun, sag sade), silahlar_sade_yandan.png (Unity, oyun gozu), pompali_sam_*.png (sam isi ilk / son sadelestirme).

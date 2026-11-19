@@ -1,0 +1,53 @@
+Arac_18_11_marka (WinterAp marka logosu + marka giris karti; OKU madde 99)
+
+NEDEN: kullanici 18.11: "Splash screen boyle bir sey degilmis, yanlis anladim. Istedigim 'WinterAp' adina uygun logo tasarimi ve bununla birlikte splash screen.
+       WinterAp marka adi olarak bizi giris ekraninda karsilayacak. Logoyu cok iyi tasarla, sonra giris ekranini yap."
+AKIS:  Unity logosu -> MarkaGirisi (WinterAp karti ~5 sn) -> AcilisGirisi (korku girisi, 8. surum) -> ana menu basligi. AnaMenu.ArayuzuKur zincirler.
+
+LOGO (logo_uret.py): python logo_uret.py <cikti> [unity cikti]
+   Tasarim: faset (buz kristali) yuzeyli "W" monogrami: dort sivri kiris (ustte genis egik kesim, altta sivri uc), her kiris acik / koyu iki yuzey + ince beyaz
+   buz kenari, dikey gradyan (ust buz beyazi D8FAFF, orta 52CCFF, alt derin mavi 1348D6), cyan dis parlama; orta tepenin ustunde alti kollu kar tanesi (tac).
+   Yazi isareti: "Winter" beyaz (F2F7FA) + "Ap" cyan (5FD3FF), Bahnschrift SemiBold (Windows sistem fontu, PNG'ye rasterlenmis), %4.5 harf araligi.
+   Geometri tek yerde (KIRISLER, kar_tanesi); PIL 4x ornekleme ile PNG + ayni geometriden SVG.
+   Ciktilar (masaustu WinterAp_Logo\ ve logo\): winterap_mark.png (2048, saydam, parlamali), winterap_mark_acik_fon.png (parlamasiz, kar tanesi koyu),
+   winterap_yazi.png / winterap_yazi_acik_fon.png (3000 genis), winterap_logo_yatay.png, winterap_logo_dikey.png, winterap_simge_1024.png (koyu kart),
+   onizleme_koyu.png / onizleme_acik.png (1920x1080), winterap_mark.svg, winterap_logo_yatay.svg (yazi <text>: Bahnschrift yoksa sistem yedegi).
+   Unity: Assets\Resources\Marka\parca_0..3.png (kirisler, 1024, parlamali), parca_4.png (kar tanesi), mark.png (tam), yazi.png (2048 genis), parlama.png (512 radyal),
+   kar.png (64 nokta); meta'lar ..\Arac_17_11_acilis4\meta_yaz.py ile (NPOT kapali, alfa).
+   Degistirmek: renkler / geometri logo_uret.py basinda; yeniden uret -> masaustu + Resources\Marka (meta'lar var, dokunulmaz).
+
+KART (Assets\Script\MarkaGirisi.cs; AcilisGirisi ile ayni kalip: Baslat(font, bitince) / Atla / Calisiyor / Tuval / Zamani, oturumda bir kez, bir tusla atlanir,
+   batch'te -markaGoster yoksa atlanir): lacivert fon + mavi vinyet + 28 kar tanesi (asagi suzulur, salinir), 0.5-1.56 dort kiris dort yandan donerek ucar ve
+   tasmali yavaslamayla oturur (KirisBas), 1.45 CATLAMA: flas + genisleyen halka + parlama patlamasi, kirislar tam mark'a gecer, 1.5 kar tanesi kristallesir
+   (0.2 -> 1.18 -> 1, doner), 1.75 "WinterAp" yazisi belirir (hafif oturur), 2.7 "SUNAR" (oyunun fontu, harf araligi daralir), mark suzulur + isik nefesi,
+   4.4-5.0 siyaha, bitince -> AcilisGirisi. Menu muzigi kartta susturulur (korku girisinin sonunda baslar). Cizelge marka_ses.py ile AYNI.
+SES (marka_ses.py -> Resources\Marka\marka_ses.wav, 5.6 sn): soguk ruzgar, dort yukselen whoosh (kirisler, panlar), catlama (catirti + tok vurus) + kristal
+   simsek (cam partialleri, yanki), kar tanesi kivilcimlari, cam akor seli (yazi), tek nota (SUNAR), sonum. tepe -3.7, rms -23.2 dBFS. DINLENMEDI.
+TEST: calistir_markatest.ps1 -Gercek (Get-Location).Path -Mod tam|atla|batch|video [-Esitleme]  (MarkaTest.cs: dokular / ses yuklendi, kirislar ucuyor /
+   yaklasti, catlama flasi, tam mark, kar tanesi, yazi, SUNAR, bitince korku girisi, atlama, batch'te atlanma, bir kez; video kareleri).
+VIDEO: -Mod video -> .\kodla_marka.ps1 (video_ses_marka.py + ffmpeg) -> masaustu winterap_acilis.mp4.
+TUZAK: ekle() tam uzunluk ister (yerlestir ile once N'e koy); Resources PNG'leri Sprite.Create ile; Bahnschrift degisken font (set_variation_by_name SemiBold);
+   PIL'de metin 4x cizilip kucultulur; scratchpad'de Remove-Item engelli.
+DOGRULAMA 18.11: MarkaTest tam / atla / batch / video hata 0 (dokular + ses yuklendi, kirislar ucup oturdu, catlama, kar tanesi, yazi, SUNAR, bitince korku girisi,
+       atlama, batch'te atlanma, bir kez). Masaustu winterap_acilis.mp4 5.3 sn 2.3 MB; masaustu WinterAp_Logo\ logo dosyalari. ELLE OYNANMADI, sesler dinlenmedi.
+       Gercek Unity acilinca Resources\Marka\marka_ses.wav meta'sini kendisi uretir (PNG meta'lari yazildi).
+
+================ 18.11 2. SURUM "ATESLEME": KULLANICININ KENDI LOGOSUYLA ================
+Kullanici kendi WinterAp logosunu verdi (kullanici_logo.webp: elektrik mavisi kanatli "W" amblemi, ortada iki cyan goz yarigi, altta krom "WinterAp" yazisi):
+"Bu logoya uygun daha guzel ve profesyonel bir splash screen hazirla." Benim tasarladigim buz logosu birakildi (logo\ klasorunde duruyor).
+KATMANLAR (logo_isle.py <kaynak> <unity cikti> <masaustu cikti>): 2x Lanczos + hafif keskinlestirme, siyah fon -> saydam (en parlak kanala yumusak esik),
+   satir alfa toplamindan amblem / yazi ayrimi, amblem kare tuvale; gozler = orta bantta (y %40-57, x %24-76, orta sutun haric) cyan-beyaz pikseller
+   (MaxFilter 7 + blur), goz halosu (blur 22), enerjisiz amblem (parlaklik x0.10/0.16/0.30, gozler kapali), elektrik kenari (FIND_EDGES + blur, cyan),
+   dis parlama (alfa blur 40), isinlar (acisal modulasyonlu radyal 1024), flare (yatay 1024x96), kivilcim / parlama noktalari. Goz merkezi y 0.474 -> MarkaGirisi.GozY.
+   Ciktilar: Assets\Resources\Marka (amblem, amblem_koyu, amblem_kenar, amblem_parlama, gozler, goz_halo, yazi, isinlar, flare, kivilcim, parlama; meta_yaz.py alfa),
+   masaustu WinterAp_Logo\ (winterap_logo_saydam.png, winterap_amblem_saydam.png, winterap_yazi_saydam.png, onizleme_kart.png) ve logo_kullanici\.
+KART (MarkaGirisi.cs yeniden; ayni API): lacivert fon + mavi vinyet + yukselen toz; 0.35-1.2 SARJ: enerjisiz amblem belirir (1.12 -> 1 olcek, hafif sarsinti),
+   kenarlari rastgele elektrikle titrer (siklasir), dis parlama buyur; 1.3 ATESLEME: gozler flasla acilir (goz halosu), iki gozde yatay anamorfik flare, tam ekran flas,
+   sok dalgasi halkasi, 40 kivilcim radyal patlar, enerjisiz amblem tam renkli ambleme gecer (yumruk olcegi), isinlar belirip yavas doner (6 derece/sn);
+   1.7 krom "WinterAp" yukselerek belirir, 2.05-2.8 RectMask2D penceresiyle parlak kopya soldan saga ISIK SUPURMESI; 2.95 "SUNAR"; 4.35-4.95 siyaha -> bitince.
+SES (marka_ses.py, 5.6 sn): sarj ugultusu (48 Hz + harmonikler yukselir) + yukselen vizilti + kenar citirtilari, ters emis, ATESLEME (elektrik catlamasi + derin
+   vurus + sub + metalik simsek), kivilcim tikirtilari, enerji ugultusu, yazi icin mavi pad + supurme vinlamasi, SUNAR notasi. tepe -1.9, rms -19.0 dBFS. DINLENMEDI.
+TEST / VIDEO: calistir_markatest.ps1 (MarkaTest.cs 2. surume gore: sarj, atesleme flasi + gozler, tam amblem, yazi, supurme, SUNAR, bitince korku girisi) ve kodla_marka.ps1.
+DOGRULAMA 18.11: MarkaTest tam / atla / batch / video hata 0 (dokular 1109x1109 + 1314x229, ses 5.6 sn, 1.0 enerjisiz amblem + gozler kapali, 1.33 flas + gozler,
+   1.6 tam amblem, 2.3 yazi, 2.5 supurme 0.81, 3.6 SUNAR, 5.0 korku girisi basladi); masaustu winterap_acilis.mp4 5.3 sn 2.4 MB. ELLE OYNANMADI, sesler dinlenmedi.
+   Kare kontrolleri resim\kart2_*.png.

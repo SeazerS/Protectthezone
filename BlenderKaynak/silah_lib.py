@@ -10,6 +10,10 @@ from mathutils import Vector, Matrix
 
 TAU = math.tau
 
+# 17.11: SADE = True desenleri biraz sadelestirir (ince cizik / leke / ceviz figuru yumusak, tirtik iri aralikli, sam isi ve renk sertlestirme sakin);
+# SILAH_DESEN=yogun ortam degiskeniyle 04.11 yogun hali uretilir
+SADE = os.environ.get("SILAH_DESEN", "sade") != "yogun"
+
 
 def U(ux, uy, uz):
     """Unity kok uzayindan Blender'a."""
@@ -576,12 +580,13 @@ def mal_mavi_celik(ad="S_Mavi", taban=(0.014, 0.018, 0.028), asinma=(0.30, 0.31,
     m, a = yeni_malzeme(ad)
     k = a.koord((1, 1, 1))
     ciz_k = a.koord((8.0, 260.0, 8.0))
-    cizik = a.rampa(a.gurultu(ciz_k, 1.0, 2.0), [(0.63, (0, 0, 0)), (0.68, (1, 1, 1))])
-    leke = a.rampa(a.gurultu(k, 35.0, 4.0), [(0.3, (0.78, 0.8, 0.88)), (0.7, (1.12, 1.1, 1.08))])
+    cz = (0.68, 0.72, 0.06) if SADE else (0.63, 0.68, 0.16)   # sadede ince cizikler seyrek ve soluk
+    cizik = a.rampa(a.gurultu(ciz_k, 1.0, 2.0), [(cz[0], (0, 0, 0)), (cz[1], (1, 1, 1))])
+    leke = a.rampa(a.gurultu(k, 35.0, 4.0), [(0.3, (0.88, 0.89, 0.93)), (0.7, (1.06, 1.05, 1.04))] if SADE else [(0.3, (0.78, 0.8, 0.88)), (0.7, (1.12, 1.1, 1.08))])
     renk = a.karistir(1.0, taban, leke, "MULTIPLY")
     kenar, bevel = kenar_ve_normal(a, kenar_r)
     renk = a.karistir(a.matematik("MULTIPLY", kenar, 0.85), renk, asinma)
-    renk = a.karistir(a.matematik("MULTIPLY", cizik, 0.16), renk, (0.18, 0.19, 0.21))
+    renk = a.karistir(a.matematik("MULTIPLY", cizik, cz[2]), renk, (0.18, 0.19, 0.21))
     kir = oyuk_maskesi(a, 0.006)
     renk = a.karistir(a.matematik("MULTIPLY", kir, 0.75), renk, (0.006, 0.005, 0.004))
     p = a.karistir(kenar, (puruz,) * 3, (puruz - 0.12,) * 3)
@@ -674,6 +679,10 @@ def mal_ceviz(ad="S_Ceviz", acik=(0.14, 0.056, 0.021), koyu=(0.03, 0.011, 0.0045
     dama = (u0, u1, v0, v1, egim, v_merkez, adim[, egim_v, u_merkez]): u = z_unity - (y_unity - v_merkez) * egim,
     v = y_unity - (z_unity - u_merkez) * egim_v bolgesinde tirtik; dama_turu "dama" (elmas) ya da "pul" (balik pulu)."""
     m, a = yeni_malzeme(ad)
+    if SADE:
+        # sadede damar daha yumusak, figur ve koyu seritler hafif, tirtik iri aralikli ve alcak kabartmali
+        figur *= 0.6
+        serit_guc *= 0.6
     k = a.koord((1.0, 0.07, 1.0))
     # halkalari dalgalandir: orta olcekli gurultu vektoru koordinata eklenir (cizgiler duz cetvel gibi durmasin)
     gk = a.koord((1.0, 0.22, 1.0))
@@ -697,9 +706,9 @@ def mal_ceviz(ad="S_Ceviz", acik=(0.14, 0.056, 0.021), koyu=(0.03, 0.011, 0.0045
     w.wave_type = "RINGS"
     w.rings_direction = "SPHERICAL"
     w.wave_profile = "SAW"
-    w.inputs["Scale"].default_value = 48.0
-    w.inputs["Distortion"].default_value = 9.0
-    w.inputs["Detail"].default_value = 3.0
+    w.inputs["Scale"].default_value = 34.0 if SADE else 48.0
+    w.inputs["Distortion"].default_value = 6.0 if SADE else 9.0
+    w.inputs["Detail"].default_value = 2.0 if SADE else 3.0
     w.inputs["Detail Scale"].default_value = 0.15
     w.inputs["Detail Roughness"].default_value = 0.55
     a.l.new(top.outputs[0], w.inputs["Vector"])
@@ -714,11 +723,11 @@ def mal_ceviz(ad="S_Ceviz", acik=(0.14, 0.056, 0.021), koyu=(0.03, 0.011, 0.0045
     k4 = a.koord((1.0, 0.08, 1.0))
     serit = a.rampa(a.gurultu(k4, 7.0, 5.0, 0.6), [(0.42, (1.0, 1.0, 1.0)), (0.62, (1.0 - serit_guc, 1.0 - serit_guc * 1.04, 1.0 - serit_guc * 1.08))])
     renk = a.karistir(1.0, renk, serit, "MULTIPLY")
-    leke = a.rampa(a.gurultu(k2, 9.0, 3.0), [(0.3, (0.8, 0.82, 0.86)), (0.7, (1.12, 1.06, 1.0))])
+    leke = a.rampa(a.gurultu(k2, 9.0, 3.0), [(0.3, (0.9, 0.91, 0.93)), (0.7, (1.07, 1.04, 1.0))] if SADE else [(0.3, (0.8, 0.82, 0.86)), (0.7, (1.12, 1.06, 1.0))])
     renk = a.karistir(1.0, renk, leke, "MULTIPLY")
     k3 = a.koord((1.0, 0.05, 1.0))
     gozenek = a.rampa(a.gurultu(k3, 900.0, 1.0), [(0.6, (0, 0, 0)), (0.7, (1, 1, 1))])
-    renk = a.karistir(a.matematik("MULTIPLY", gozenek, 0.45), renk, tuple(c * 0.4 for c in koyu))
+    renk = a.karistir(a.matematik("MULTIPLY", gozenek, 0.3 if SADE else 0.45), renk, tuple(c * 0.4 for c in koyu))
     kenar, bevel = kenar_ve_normal(a, 0.0015)
     renk = a.karistir(a.matematik("MULTIPLY", kenar, 0.25), renk, tuple(min(1.0, c * 1.5) for c in acik))
     kir = oyuk_maskesi(a, 0.007)
@@ -729,6 +738,8 @@ def mal_ceviz(ad="S_Ceviz", acik=(0.14, 0.056, 0.021), koyu=(0.03, 0.011, 0.0045
     yuk = a.matematik("MULTIPLY", gozenek, -0.4, False)
     if dama is not None:
         u0, u1, v0, v1, egim, vm, adim = dama[:7]
+        if SADE:
+            adim *= 1.7   # tirtik 1.7 kat iri aralikli (daha az nokta, daha az goruntu gurultusu)
         X, Y, Z = obje_xyz(a)
         u = a.matematik("SUBTRACT", Y, _carp_topla(a, Z, egim, -vm * egim), False)
         v = Z
@@ -748,10 +759,10 @@ def mal_ceviz(ad="S_Ceviz", acik=(0.14, 0.056, 0.021), koyu=(0.03, 0.011, 0.0045
         dis = a.matematik("MULTIPLY", dis, yan_maskesi(a, 0.45, 0.7))
         cerceve = a.matematik("SUBTRACT", dis, bolge, True)
         oluk_b = a.matematik("MAXIMUM", a.matematik("MULTIPLY", oluk, bolge), cerceve)
-        renk = a.karistir(a.matematik("MULTIPLY", oluk_b, 0.85), renk, tuple(c * 0.25 for c in koyu))
+        renk = a.karistir(a.matematik("MULTIPLY", oluk_b, 0.6 if SADE else 0.85), renk, tuple(c * 0.25 for c in koyu))
         p = a.karistir(oluk_b, p, (0.62,) * 3)
         yuk = a.matematik("ADD", yuk, a.matematik("SUBTRACT", a.matematik("MULTIPLY", a.matematik("MULTIPLY", pir, bolge), 1.0), a.matematik("MULTIPLY", cerceve, 1.0), False), False)
-        a.bitir(renk, p, yuk, kuvvet=0.5, mesafe=0.0006, taban_normal=bevel)
+        a.bitir(renk, p, yuk, kuvvet=0.32 if SADE else 0.5, mesafe=0.0006, taban_normal=bevel)
     else:
         a.bitir(renk, p, yuk, kuvvet=0.15, mesafe=0.0006, taban_normal=bevel)
     return m
@@ -765,11 +776,16 @@ def mal_abanoz(ad="S_Abanoz"):
 def _sertlestirme_renk(a, k):
     """renkli sertlestirme (case hardening) lekeleri: koyu mavi, mor, saman sarisi, gri; dumanimsi kivrimlar."""
     n = a.d("ShaderNodeTexNoise")
-    n.inputs["Scale"].default_value = 60.0
-    n.inputs["Detail"].default_value = 8.0
-    n.inputs["Roughness"].default_value = 0.62
-    n.inputs["Distortion"].default_value = 2.5
+    n.inputs["Scale"].default_value = 18.0 if SADE else 60.0
+    n.inputs["Detail"].default_value = 3.0 if SADE else 8.0
+    n.inputs["Roughness"].default_value = 0.5 if SADE else 0.62
+    n.inputs["Distortion"].default_value = 1.2 if SADE else 2.5
     a.l.new(k, n.inputs["Vector"])
+    if SADE:
+        # sakin: koyu mavi celik uzerinde iri, yumusak mor ve saman bulutlari (alti renk yerine uc ton)
+        renk = a.rampa(n.outputs["Fac"], [(0.0, (0.02, 0.025, 0.045)), (0.38, (0.02, 0.04, 0.12)), (0.55, (0.07, 0.04, 0.1)), (0.72, (0.2, 0.13, 0.06)), (1.0, (0.03, 0.03, 0.04))])
+        leke = a.rampa(a.gurultu(k, 9.0, 3.0), [(0.3, (0.85, 0.85, 0.85)), (0.7, (1.06, 1.06, 1.06))])
+        return a.karistir(1.0, renk, leke, "MULTIPLY")
     renk = a.rampa(n.outputs["Fac"], [(0.0, (0.02, 0.025, 0.045)), (0.24, (0.02, 0.045, 0.15)), (0.36, (0.08, 0.03, 0.12)), (0.47, (0.3, 0.18, 0.06)),
                                        (0.56, (0.14, 0.13, 0.12)), (0.67, (0.03, 0.07, 0.17)), (0.8, (0.18, 0.1, 0.05)), (1.0, (0.025, 0.025, 0.03))])
     leke = a.rampa(a.gurultu(k, 9.0, 3.0), [(0.3, (0.72, 0.72, 0.72)), (0.7, (1.12, 1.12, 1.12))])
@@ -783,7 +799,8 @@ def mal_isleme(ad, desen, bolge, taban=(0.014, 0.018, 0.028), altin=(0.95, 0.66,
     m, a = yeni_malzeme(ad)
     k = a.koord((1, 1, 1))
     ciz_k = a.koord((8.0, 260.0, 8.0))
-    cizik = a.rampa(a.gurultu(ciz_k, 1.0, 2.0), [(0.63, (0, 0, 0)), (0.68, (1, 1, 1))])
+    cz = (0.68, 0.72, 0.06) if SADE else (0.63, 0.68, 0.16)
+    cizik = a.rampa(a.gurultu(ciz_k, 1.0, 2.0), [(cz[0], (0, 0, 0)), (cz[1], (1, 1, 1))])
     kenar, bevel = kenar_ve_normal(a, 0.0011)
     if taban_turu == "nikel":
         leke = a.rampa(a.gurultu(k, 30.0, 4.0), [(0.3, (0.92, 0.92, 0.92)), (0.7, (1.04, 1.04, 1.04))])
@@ -795,10 +812,10 @@ def mal_isleme(ad, desen, bolge, taban=(0.014, 0.018, 0.028), altin=(0.95, 0.66,
         celik = a.karistir(a.matematik("MULTIPLY", kenar, 0.7), celik, (0.45, 0.44, 0.42))
         p_taban, p_kenar, p_cizik, met_taban = 0.2, 0.14, 0.3, 0.85
     else:
-        leke = a.rampa(a.gurultu(k, 35.0, 4.0), [(0.3, (0.78, 0.8, 0.88)), (0.7, (1.12, 1.1, 1.08))])
+        leke = a.rampa(a.gurultu(k, 35.0, 4.0), [(0.3, (0.88, 0.89, 0.93)), (0.7, (1.06, 1.05, 1.04))] if SADE else [(0.3, (0.78, 0.8, 0.88)), (0.7, (1.12, 1.1, 1.08))])
         celik = a.karistir(1.0, taban, leke, "MULTIPLY")
         celik = a.karistir(a.matematik("MULTIPLY", kenar, 0.85), celik, (0.30, 0.31, 0.33))
-        celik = a.karistir(a.matematik("MULTIPLY", cizik, 0.16), celik, (0.18, 0.19, 0.21))
+        celik = a.karistir(a.matematik("MULTIPLY", cizik, cz[2]), celik, (0.18, 0.19, 0.21))
         p_taban, p_kenar, p_cizik, met_taban = 0.3, 0.18, 0.42, 0.9
     z0, z1, y0, y1 = bolge
     X, Y, Z = obje_xyz(a)
@@ -917,28 +934,34 @@ def mal_sam(ad="S_Sam", aci=55.0):
     a.l.new(tk.outputs["Object"], mp.inputs["Vector"])
     k = mp.outputs["Vector"]
 
-    def bant(olcek, bozulma, detay_olcek):
+    def bant(olcek, bozulma, detay_olcek, detay=6.0):
         w = a.d("ShaderNodeTexWave")
         w.wave_type = "BANDS"
         w.bands_direction = "Y"
         w.inputs["Scale"].default_value = olcek
         w.inputs["Distortion"].default_value = bozulma
-        w.inputs["Detail"].default_value = 6.0
+        w.inputs["Detail"].default_value = detay
         w.inputs["Detail Scale"].default_value = detay_olcek
         w.inputs["Detail Roughness"].default_value = 0.6
         a.l.new(k, w.inputs["Vector"])
         return w.outputs["Fac"]
     # ince ve karisik katmanlar (zebra gibi duzenli bant olmasin), dusuk kontrast: asitle acilmis gri cizgiler koyu zeminde
-    desen = _carp_topla(a, bant(120.0, 15.0, 1.5), 0.6, 0.0)
-    desen = a.matematik("ADD", desen, a.matematik("MULTIPLY", bant(270.0, 9.0, 2.2), 0.4, False), False)
-    renk = a.rampa(desen, [(0.0, (0.035, 0.035, 0.04)), (0.48, (0.055, 0.055, 0.06)), (0.62, (0.16, 0.16, 0.17)), (1.0, (0.21, 0.21, 0.22))])
+    if SADE:
+        # tek, genis katman ve dusuk kontrast: koyu zeminde soluk gri su damari
+        # (ilk sadelestirme oyunda hala zebra gibi cizgiliydi: bant sayisi yari, kontrast ve kabartma cok dusuk)
+        desen = _carp_topla(a, bant(26.0, 6.0, 1.0, 1.5), 1.0, 0.0)
+        renk = a.rampa(desen, [(0.0, (0.034, 0.034, 0.039)), (0.5, (0.044, 0.044, 0.05)), (1.0, (0.07, 0.07, 0.078))])
+    else:
+        desen = _carp_topla(a, bant(120.0, 15.0, 1.5), 0.6, 0.0)
+        desen = a.matematik("ADD", desen, a.matematik("MULTIPLY", bant(270.0, 9.0, 2.2), 0.4, False), False)
+        renk = a.rampa(desen, [(0.0, (0.035, 0.035, 0.04)), (0.48, (0.055, 0.055, 0.06)), (0.62, (0.16, 0.16, 0.17)), (1.0, (0.21, 0.21, 0.22))])
     kenar, bevel = kenar_ve_normal(a, 0.0011)
     renk = a.karistir(a.matematik("MULTIPLY", kenar, 0.6), renk, (0.45, 0.45, 0.46))
     kir = oyuk_maskesi(a, 0.006)
     renk = a.karistir(a.matematik("MULTIPLY", kir, 0.75), renk, (0.006, 0.005, 0.004))
-    p = a.rampa(desen, [(0.4, (0.4, 0.4, 0.4)), (0.6, (0.24, 0.24, 0.24))])
+    p = a.rampa(desen, [(0.4, (0.36, 0.36, 0.36)), (0.6, (0.3, 0.3, 0.3))] if SADE else [(0.4, (0.4, 0.4, 0.4)), (0.6, (0.24, 0.24, 0.24))])
     p = a.karistir(a.matematik("MULTIPLY", kir, 0.7), p, (0.7,) * 3)
-    a.bitir(renk, p, a.matematik("MULTIPLY", desen, 0.25, False), kuvvet=0.05, mesafe=0.0004, metal=0.88, taban_normal=bevel)
+    a.bitir(renk, p, a.matematik("MULTIPLY", desen, 0.06 if SADE else 0.25, False), kuvvet=0.05, mesafe=0.0004, metal=0.88, taban_normal=bevel)
     return m
 
 

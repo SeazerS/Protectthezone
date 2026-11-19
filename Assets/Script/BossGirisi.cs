@@ -245,6 +245,8 @@ public class BossGirisi : MonoBehaviour
 
         dusman.Durdur(true);
         dusman.zararGormezMi = true;
+        // video sürerken boss dışındaki zombiler donar (yürümez, vurmaz, yeni zombi doğmaz); devirde kaldıkları yerden sürer
+        Dusman.DunyayiDondur(true, dusman);
         // ilk kesmeye kadar donuk: hızlı yürüyüş adımları ses / toz çıkarmasın
         if (animator != null)
         {
@@ -1641,6 +1643,7 @@ public class BossGirisi : MonoBehaviour
         }
         hizlananlar.Clear();
 
+        Dusman.DunyayiDondur(false);
         if (zamanBizde)
         {
             Time.timeScale = 1f;
@@ -1690,6 +1693,7 @@ public class BossGirisi : MonoBehaviour
         if (dusman != null) dusman.CanDegisti -= Vuruldu;
         if (!devredildi)
         {
+            if (basladi) Dusman.DunyayiDondur(false);
             if (brain != null) brain.enabled = brainAcikti;
             if (zamanBizde)
             {

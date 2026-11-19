@@ -63,6 +63,7 @@
     <Compile Include="Assets\Editor\Harita\KarantinaSes.cs" />
     <Compile Include="Assets\Editor\Harita\KarantinaIceAktarma.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\EffectControllerInspector.cs" />
+    <Compile Include="Assets\Editor\AyarPaneliIsle.cs" />
     <Compile Include="Assets\Editor\KanEfektKurulum.cs" />
     <Compile Include="Assets\Editor\UiSurumGecisi.cs" />
     <Compile Include="Assets\Editor\Harita\KarantinaAtmosfer.cs" />
@@ -70,7 +71,9 @@
     <Compile Include="Assets\Editor\OklusyonYenile.cs" />
     <Compile Include="Assets\Editor\OyunDerle.cs" />
     <Compile Include="Assets\Editor\Harita\CarpistiriciTarama.cs" />
+    <Compile Include="Assets\Editor\SilahModelGecisi.cs" />
     <Compile Include="Assets\Editor\AtesKurulum.cs" />
+    <Compile Include="Assets\Editor\MenuOnizleme.cs" />
     <Compile Include="Assets\Editor\LodKurulum.cs" />
     <Compile Include="Assets\Editor\EldivenKurulum.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\ShaderCustomEditor\ShaderMaterialsEditor.cs" />
@@ -82,6 +85,7 @@
     <Compile Include="Assets\Editor\DengeKurulum.cs" />
     <Compile Include="Assets\Editor\SilahModelKurulum.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Ramps\Editor\RampAssetEditor.cs" />
+    <Compile Include="Assets\Editor\Harita\IcIceTarama.cs" />
     <Compile Include="Assets\Editor\NamluAleviVaryant.cs" />
     <Compile Include="Assets\Editor\Harita\SehirDogmaNoktalari.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\RenderEffectInspector.cs" />
@@ -91,6 +95,7 @@
     <Compile Include="Assets\Editor\Harita\SehirTelefonKaldir.cs" />
     <Compile Include="Assets\Editor\SilahEfektKurulum.cs" />
     <Compile Include="Assets\Editor\Harita\SehirKucultme.cs" />
+    <Compile Include="Assets\Editor\Harita\SehirIcIce.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Editor\EffectToolBar.cs" />
     <Compile Include="Assets\Editor\Harita\KarantinaKurulum.cs" />
     <Compile Include="Assets\Editor\KaydiriciOnarim.cs" />

@@ -12,20 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3691f343e12c7b040a341dc5dd311087, type: 3}
   m_Name: Sehir_4
   m_EditorClassIdentifier: 
-  totalEnemyCount: 36
+  totalEnemyCount: 34
   spawnInterval: 3.8
   enemiesPerSpawn: 2
-  azamiCanli: 22
-  canCarpani: 1.34
+  azamiCanli: 21
+  canCarpani: 1.32
   hizCarpani: 1.13
-  hasarCarpani: 0.56
+  hasarCarpani: 0.55
   turler:
   - prefab: {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
     adet: 6
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
-    adet: 6
+    adet: 7
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
@@ -33,11 +33,11 @@ MonoBehaviour:
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
-    adet: 12
+    adet: 10
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 6782716539383225390, guid: 3bb0db06469a26641b6c78affb0b0176, type: 3}
-    adet: 4
+    adet: 3
     enErkenOran: 0.2
     guclu: 1
   enemyPrefabs:

@@ -1,0 +1,94 @@
+﻿Arac_17_11_acilis4 (acilis girisi 4. surum, FENER kavrami; OKU madde 94)
+
+KOD:   Assets\Script\AcilisGirisi.cs (tek dosya, tuvali kodla kurar; AnaMenu.Start'tan cagrilir; ayni API: Baslat / Atla / Calisiyor / Tuval / Zamani).
+       Resources\Acilis\: acilis_ses.wav, fener_duvar.png (5760x1440 panorama), fener_son.png (2048x1152), fener_yuz.png (1920x1080),
+       fener_zombi_uzak / orta / yakin.png (RGBA kesitler). Eski kamera_1..3.png ve tik_0..2.wav kaldirildi.
+ZAMAN: AcilisGirisi.cs ustundeki sabitler (TAc 1.1, TGoz 6.4, Kirpma 7.3/8.35/9.4, TSonum 9.95, TKes 10.6, TFisilti 11.5, TYuz 12.6, TSon 14.2,
+       TSonOl 16.0, TMenu 16.3; Bakis[] bakis kaydirma anlari) ses_uret4.py ile AYNI olmali; birini degistirince ikisini de degistir.
+DUVAR: python duvar_uret.py <cikti>   (~6 dk; numpy + PIL; Russo One TTF; kazi() = betona kazinmis yazi, kagit(), cocuk_resmi(), kanli_el(), kan_yazi())
+       Ogeler 5120 px'lik gorunume cizilir, solda 640 px bos beton (ilk bakista kenar gorunmesin). Bakis[] / KapiX tuval birimi = px * 1300/1440.
+ZOMBI: calistir_zombi.ps1 -Gercek (Get-Location).Path [-Esitleme] -> ZombiFenerCek.cs (KOPYADA Play modu): Zombiegirl prefabi gokyuzunde, sahne
+       isiklari kapali, kameraya bagli spot (ElFeneri degerleri), uzak / orta / yakin / bakis / yuz / yuz2 cekimleri (E:\ptz_out\fener_zombi).
+       Model 2.4 m (olcekli), kafa ~2.15 m. Sonra: python figur_kes.py <kare klasoru> <cikti> uzak_05 orta_05 bakis_08 bakis_08 2.0 100 -40
+       (alfa = parlaklik; yuz asiri pozlanmis + hareket bulanik + gren).
+META:  python meta_yaz.py <png> [alfa 0|1]  (yeni guid, NPOT olcekleme kapali, 8192, Clamp; varsa dokunmaz).
+SES:   python ses_uret4.py kaynak <cikti>  (kaynak\: Normal, Scream, Steps, dev kaydi, fener_ac, fener_kapa wav). Tepe -2.5, rms -22.7 dBFS. DINLENMEDI.
+TEST:  calistir_test.ps1 -Gercek (Get-Location).Path -Mod tam|atla|batch|video [-Esitleme]  (AcilisTest4.cs kopyada; -acilisGoster verir)
+VIDEO: -Mod video kareleri f_0000.jpg.. + zaman.txt yazar; python video_ses4.py <kare klasoru> <ses.wav>; ffmpeg (imageio-ffmpeg exe) ile mp4.
+
+================ 18.11 5. SURUM: GERCEK 3B SAHNEDE FENER SINEMATIGI (VIDEO) - OKU madde 95 ================
+4. surumun (2B duvar dokusu) yerine: KarantinaSokagi'nda cekilen 16.5 sn'lik sinematik, oyunda StreamingAssets\Acilis\acilis.mp4 olarak VideoPlayer ile oynar.
+KOD:   Assets\Script\AcilisGirisi.cs (VideoPlayer, RenderTexture -> RawImage 16:9 sigdir, ses AudioSource -> muzik mixer grubu; ayni API).
+CEKIM: calistir_sinematik.ps1 -Gercek (Get-Location).Path -Mod tam|deneme [-Esitleme] [-Cikti ...]  -> FenerSinematik.cs (KOPYADA Play modu, KarantinaSokagi):
+       sahne isiklari + emisif / unlit renderer'lar + bolge halkalari + parcaciklar kapali, sis (ExpSq 0.06), kameraya bagli fener spotu (ElFeneri degerleri, 28),
+       post (FilmGrain, Vignette, ChromaticAberration, ColorAdjustments, Bloom, ACES), gercek zombi prefablari (Dusman / NavMeshAgent bileseni silinir,
+       animator elle: Walk donmus / yuruyen, Saldiri; ZeminOturtma eklenir), el titremesi + nefes sallantisi. Cizelge FenerSinematik.cs ustunde
+       (TAc 1.0, Kirpma 7.3/8.4/9.4, TSonum 9.9, TKes 10.6, TYuz 12.3, TDusme 12.6, TYer 13.6, TSonOl 15.7, TSon 16.5) = ses_uret5.py ile AYNI.
+       30 fps, 1920x1080 JPG kareler (~5 dk).
+SES:   python ses_uret5.py kaynak <cikti>  (nefes, ruzgar, oyuncu adimlari, fener tiki, vizilti, drone, kume, kalp, gecen zombi, suru inlemeleri, hirlama,
+       islak adimlar, ense nefesi, korku vurusu + ciglik, dusme + fener tikirtisi, cinlama). DINLENMEDI.
+VIDEO: ffmpeg -framerate 30 -i f_%04d.jpg -i acilis_ses.wav -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -profile:v high
+       -level 4.1 -preset slow -crf 19 -g 30 (bt709) -c:a aac -b:a 160k -movflags +faststart -shortest Assets\StreamingAssets\Acilis\acilis.mp4  (~10 MB)
+TEST:  calistir_test5.ps1 -Gercek (Get-Location).Path -Mod tam|atla|batch [-Esitleme]  (AcilisTest5.cs: video hazirlik, oynama, kare parlakliklari, menuye gecis, bir kez)
+TUZAK: kapali Dusman bile OnTrigger ile vurus korutini baslatir (bilesen silinir, oyuncu kapsulu y -90'a); animator olaylarina alici yok -> an.fireEvents = false;
+       Start-Process bosluklu yolu boler; kare adinda '.' -> '_' degisimi uzantiyi da bozar.
+
+================ 18.11 6. SURUM: "UYANIS" SINEMATIGI (VIDEO, 15 sn) - OKU madde 96 ================
+Kullanici 5. surumden sonra "concepti degistir" dedi; secenekler soruldu, "Uyanis" secildi. Fener yok: yerde uyanan sag kalan, goz kapaklari, bulanik gorus,
+donen kirmizi alarm isigi, cesedin basinda beslenen zombi, siste coğalan zombiler, kalkinca fark edilme, ciglik, kosarak saldiri, karanlik. Yazi yok.
+KOD:   Assets\Script\AcilisGirisi.cs degismedi (VideoPlayer; sadece dosya ve ust yorum). Video: Assets\StreamingAssets\Acilis\acilis.mp4 (15.0 sn).
+CEKIM: calistir_uyanis.ps1 -Gercek (Get-Location).Path -Mod tam|deneme [-Esitleme] [-Cikti E:\ptz_out\uyanis]  -> UyanisSinematik.cs (KOPYADA Play modu, KarantinaSokagi)
+       deneme: DenemeAnlari[] anlarinda d_SS_ss.jpg; tam: f_0000.jpg.. 451 kare (~6 dk). Cizelge UyanisSinematik.cs ustunde = ses_uret6.py ile AYNI:
+       TGoz1 1.3, TKapan1 2.0, TGoz2 2.8, TKalk1 7.6, TKalk2 8.8, TTeneke 9.7, TDonus 9.9, TCiglik 10.2, TKos 11.0, TTemas 12.0, TKapan 12.05, TSon 15.0;
+       alarm 2.4 sn'de bir tur (faz 130: 3.1 / 5.5 / 7.9 / 10.3 / 12.7'de uzerimizde).
+       Sahne: yatis (3.2, 0.22, -39.6) 58 derece yatik, ceset (1.4, 0, -35.7) + beslenen Girlscout (2.0, 0, -36.4) 0.74 m gomulu 28 derece egik Saldiri 0.55x,
+       ikinci ceset (4.9, 0, -41.2); titreyen sokak lambasi (5.6, 4.3, -37.5); alarm spotu (6.8, 3.7, -33.0) 55 derece / 48 m / 90; Uzaktakiler[] sisteki zombiler
+       (5.3'te 2, 7.6'da 4; 0.22 m/s surunur, ciglikta 1.1 m/s). Goz kapaklari = kameraya bagli ScreenSpaceCamera tuvalde iki yumusak kenarli levha
+       (KapakSprite: ortasi acik badem; y = 460 + 750 * acik). Bulaniklik = DoF Gaussian (gaussianEnd 0.3 -> 40), doygunluk / pozlama / vinyet birlikte acilir.
+       Kapatilanlar: sahne isiklari, JeneratorDestegi, LineRenderer (Kablo haric), partikuller, Kutu/Dogur/Ikmal adli scriptler, emisif / unlit / Kutu-Sutun-Isaret-Isik
+       adli renderer'lar; Health / MermiPoint / GranatePoint bilesenleri SILINIR (kapatmak yetmiyor, korutin surup 5 sn'de bir gokten kutu dusuruyordu);
+       her 15 karede EmisifKapat(true) sonradan dogani yakalar ve log'a yazar.
+SES:   python ses_uret6.py kaynak <cikti>  (cinlama + bogulmus uyanis, yavas kalp, inleme / sig nefes, uzak siren (alarmla ayni periyot), beslenme islak sesleri,
+       hiriltilar, uzak inlemeler, kumas / cakil, teneke, CIGLIK (Scream.wav, sokak yankisi), suru cevabi, kosu adimlari, carpma + isirik + korku vurusu,
+       kesik haykiris, islak yirtilma, yavaslayan kalp, cinlama, sonum). 15.0 sn, tepe -0.5, rms -20.6 dBFS. DINLENMEDI.
+VIDEO: .\kodla6.ps1 -Kareler E:\ptz_out\uyanis -Ses <acilis_ses.wav> [-Masaustu]   (ffmpeg libx264 crf 19 bt709 + aac 160k; -Masaustu protectsplash6.mp4 kopyalar)
+TEST:  calistir_test5.ps1 -Gercek (Get-Location).Path -Mod tam|atla|batch [-Esitleme]  (AcilisTest5.cs 6. suruma gore: anlar 0.4..14.8, esikler deneme karelerinden olculdu)
+OLCUM: python parlaklik.py <klasor> d_01_60 ...  (0-255 ortalama; kapali goz 0.0, yatarken 4-11, ayakta 6-9, yuz 8.6)
+RESIM: resim_v6\ deneme ve tam kontrol levhalari (2x2).
+TUZAK: TDonus sonrasi her kare konum yazan satir kosuyu sifirliyordu (zombi hic yaklasmiyordu) -> sadece 0.35 sn; kapak sprite'inda kemer isareti tersti (ortasi
+       daha KAPALI cikiyordu); MermiPoint.enabled=false yetmiyor (StartCoroutine suruyor) -> Destroy; deneme d_*.jpg'leri tam cekim siler (levhalar resim_v6'da).
+DOGRULAMA 18.11: tam cekim 451 kare hata 0 (sonradan dogan kutu yok); acilis.mp4 15.00 sn 1920x1080 30 fps H.264 3005 kb/s + AAC, 5.7 MB; masaustu protectsplash6.mp4.
+       AcilisTest5 tam / atla / batch: hata 0 (video 15.0 sn oynadi, kare parlakliklari 0.1 / 2.2 / 6.1 / 8.7 / 9.7 / 4.7 / 6.0 / 3.7 / 5.7 / 6.4 / 0.1, menuye gecis,
+       muzik geri, bir kez kurali). ELLE OYNANMADI, sesler dinlenmedi (kopyada ses kapali).
+
+================ 18.11 7. SURUM: "SEBEKE" SINEMATIGI (VIDEO, 19.5 sn) - OKU madde 97 ================
+Kullanici: "kusursuz, oyuna girmeden oynatacak, gerilim verici korku hazzi, ozgun ve yaratici". Kavram oyunun kendi mekanigi: lambalar jeneratore bagli (ElektrikSebekesi).
+Bolgenin barikatinda nobetteyiz; sokak lambalari uzaktan yakina tek tek olur, her lambanin son titremelerinde altinda figurler belirir (karanlikta ilerleyen
+stop-motion), projektorler de olunce zifiri karanlik, kivilcim, jeneratorun yeniden calismasiyla butun isiklar ayni anda yanar: sokak dolu, en yakin polis
+zombisi barikat araligindan uzerimize atlar, kesim, pompali surgu, menu. Yazi yok.
+KOD:   Assets\Script\AcilisGirisi.cs degismedi (VideoPlayer). Video: Assets\StreamingAssets\Acilis\acilis.mp4 (19.5 sn).
+KESIF: calistir_kesif.ps1 -Gercek (Get-Location).Path -> SahneKesif.cs: lambalar (SokakLambasi), isiklar, jeneratorler, zemin taramasi, zombi animator durumlari, URP golge ayari.
+CEKIM: calistir_sebeke.ps1 -Gercek (Get-Location).Path -Mod tam|deneme [-Esitleme] [-Cikti E:\ptz_out\sebeke] -> SebekeSinematik.cs (KOPYADA Play modu, KarantinaSokagi)
+       deneme: DenemeKareleri[] (kare no) d_SS_ss.jpg; tam: f_0000.jpg.. 586 kare (~10 dk). Cizelge SebekeSinematik.cs ustunde = ses_uret7.py ile AYNI:
+       lambalar (titreme baslar / olur): Le 1.5/2.0 (68 m), Ld 3.0/3.5, Lc 4.4/5.1 (dev belirir), Lb 6.0/6.8 (3 figur), DuvarSag 7.3/7.95 (4), DuvarSol 8.25/8.9 (5),
+       La 9.2/10.1 (bizim lamba, 7 figur), ProjSol 10.6/11.4, ProjSag 11.75/12.6 (herkes 4-14 m), Arka 12.9/13.3; TKivilcim 14.0 (3 kare, herkes 2.5-8 m),
+       TKick 15.55 (mars), TIsik 15.75 (hepsi yanar, 37 figur + boss + dev), TSaldiri 16.15 (polis 3.2 m -> 0.6 m), TKes 16.8 (siyah), TSon 19.5.
+       Kamera (3.0, 1.62, -42.6) barikat araligi (x 2-3) arkasinda, bakis (1.2, 1.25, -10), FOV 50; 10 sn one egilir, karanlikta geri, isikta geri cekilir, saldirida sarsinti.
+       Lambalar: sahnedeki SokakLambasi'lar konumla bulunur, script kapatilir, isik + ampul emisyonu (MPB) elle surulur; tasarim yogunlugu tamYogunluk'tan
+       (gunduz basladigi icin intensity 0 kalmisti). Projektorler sokagin ortasina cevrilir (78 derece, 0.42x), La 1.75x, duvar 1.6x, digerleri 1.35x; La / Lb / duvar yumusak golge.
+       Titreme deseni DesenBuyuk / DesenKucuk (sure, seviye): acik parca = flas; her kapali parcada figurler 0.7 m ilerler, yuruyus fazi degisir (FlasYerlesimi).
+       Parlama levhalari: ampul halosu (kameraya doner), lamba huzmesi (dikey levha), projektor konisi (0.028 alfa); NamluYildiz_Ek additive malzemesinin kopyasi.
+       Figurler: 37 zombi (6 prefab) + boss (enes_baba, Roar) ; Walk klibinde ayaklarin en yakin oldugu faz = duran poz (DurusFazlari); kafa + boyun bize doner (Kafalar).
+       Barikat dolgu lambasi (kameranin dibinde 1.4) sebekeyle olur, isikla doner (saldiran yuz gorunsun). Kesimden sonra cullingMask = UI (zombi kolu perdenin onune giriyordu).
+SES:   python ses_uret7.py <proje> <cikti>  (oyunun kayitlari ffmpeg ile cozulur: ruzgar, bocekler (La ile susar), jenerator ugultusu (her olumde perde duser, bogulur, mars),
+       lamba viziltisi, cizirtilar + patlama, uzak inlemeler, adimlar, metal gicirtisi, elektrik kutusu, kivilcim, suru, korku vurusu + 4 ciglik + boss_geliyor + Ghost_Run,
+       saldiri adimlari + hirilti, carpma, kesimde dunya susar, cinlama, 18.0 surgu ac / 18.3 surgu kapa). Kontrol: python ses_kontrol.py <wav> (olay pencereleri rms).
+       DINLENMEDI.
+VIDEO: .\kodla7.ps1 -Kareler E:\ptz_out\sebeke -Ses <acilis_ses.wav> [-Masaustu]   (protectsplash7.mp4). python karart.py <klasor> 504 = kesimden sonraki kareleri siyahlar.
+TEST:  calistir_test5.ps1 -Gercek (Get-Location).Path -Mod tam|atla|batch [-Esitleme]  (AcilisTest5.cs 7. suruma gore: anlar 0.4..19.0, esikler deneme karelerinden)
+RESIM: resim_v7\ deneme ve tam levhalari + kilit kareler.
+TUZAK: SokakLambasi gunduz intensity'yi 0'a ceker -> tamYogunluk (reflection); projektor konisi 0.1 alfa butun ekrani gri sise bogar; projektorler duvar boyunca bakiyor,
+       sokagin ortasini aydinlatmiyor; levha adlari "Sinematik_" ile baslamali (EmisifKapat kapatiyor); ses: ekle_st kisa dizi; tanh master > 0 dBFS.
+DOGRULAMA 18.11: tam cekim 586 kare hata 0; acilis.mp4 19.50 sn 1920x1080 30 fps H.264 5158 kb/s + AAC, 12.4 MB; masaustu protectsplash7.mp4.
+       AcilisTest5 tam / atla / batch: hata 0 (video 19.47 sn oynadi; parlaklik 0.4 -> karanlik, 2.5 -> 19.4, 9.7 -> 18.5, 13.5 -> 0.1, 15.8 -> 24.9, 17.5 / 19.0 -> 0.1;
+       menuye gecis, muzik geri, bir kez kurali). ELLE OYNANMADI, sesler dinlenmedi (kopyada ses kapali).

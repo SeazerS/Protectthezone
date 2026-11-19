@@ -1,4 +1,4 @@
-PROTECT THE ZONE - DENGE TABLOSU (DengeKurulum.cs ile uretildi, 14.11.2026 20:59)
+PROTECT THE ZONE - DENGE TABLOSU (DengeKurulum.cs ile uretildi, 18.11.2026 23:13)
 Zorluk sabiti: 1  (zombi can ve hasar carpanlariyla carpilir)
 
 SILAHLAR (dalgadan bagimsiz)
@@ -7,9 +7,9 @@ SILAHLAR (dalgadan bagimsiz)
   Pompali      25      6       18        6      36         6 sacma x 25 = 150 (yakinda)
   Magnum       60      6       18       15      48         2 atis / kafadan 1
   Sniper      160      5       10        5      25         siradan zombi tek atis
-  Balta      sol tik 34 / sag tik 110 (kafa x1.6 / x2), mermisiz, menzil 2.3 / 2.6 m, bir savurusta 3 / 2 zombi (ikincisi daha az hasar);
+  Balta      sol tik 34 / sag tik 95 (kafa x1.6 / x2), mermisiz, menzil 2.3 / 2.6 m, bir savurusta 3 / 2 zombi (ikincisi daha az hasar);
              dev + boss x0.6 (bomba ister); zorluk KOLAY x1.25 / ORTA x1 / ZOR x0.85;
-             can 100: her isabet -1,5 (sag tik -2,5, ayni savurustaki ek zombi -1, duvar -3), ~66 sol tik / 40 sag tik isabette kirilir; her mermi kutusu +%5 onarir.
+             can 100: her isabet -1.5 (sag tik -2.5, ayni savurustaki ek zombi -1, duvar -3), ~66 sol tik / 40 sag tik isabette kirilir; her mermi kutusu +%5 onarir.
              11.11 simulasyonu: balta ates silahlarindan zayif; tek basina ORTA / ZOR'da 1-2. dalgayi gecmez, ates silahlariyla birlikte sonucu pek degistirmez
              (orta dalgalarda biraz yardim, dev / boss dalgasinda yuk) -> dalga, mermi ve kutu sayilari bu yuzden degismedi.
   Bomba: baslangic 2, elde en fazla 5; 5 m icindeki normal zombileri oldurur, balkabagi deve 850, bossa 600 hasar verir.
@@ -31,25 +31,25 @@ ZOMBILER (prefab taban degerleri; dalgada can x canCarpani, hasar x hasarCarpani
 DALGALAR
   DALGA 1 - İLK TEMAS: 20 zombi; her 3.6 sn 1 zombi, ayni anda en fazla 14; can x1.1 hiz x1.04 hasar x0.47
       10 x Izci kiz (ciglik + kosu)     can     88  hasar % 2,8  (keles 5 mermi, balta 3 / 1 vurus)
-       4 x Kadin (hizli yurur)          can    110  hasar % 3,8  (keles 6 mermi, balta 4 / 1 vurus)
+       4 x Kadin (hizli yurur)          can    110  hasar % 3,8  (keles 6 mermi, balta 4 / 2 vurus)
        5 x Polis                        can    132  hasar % 3,8  (keles 7 mermi, balta 4 / 2 vurus)
        1 x Asker (dayanikli, bombaci)   can    176  hasar % 4,7  (keles 9 mermi, balta 6 / 2 vurus)
       toplam can 2156 (~108 keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %3,3 -> 10 sn basibos kalan zombi ~%20 dusurur
       dogum suresi ~72 sn; mermi kutusu 30 sn, miktar x0.9 [Keles 54, Pompali 5, Magnum 14, Sniper 4]; saglik kiti 56 sn / %14; bomba kutusu 60 sn
   DALGA 2 - KARANTİNA İHLALİ: 28 zombi; her 3 sn 1 zombi, ayni anda en fazla 17; can x1.2 hiz x1.08 hasar x0.5
-       9 x Izci kiz (ciglik + kosu)     can     96  hasar % 3,0  (keles 5 mermi, balta 3 / 1 vurus)
+       9 x Izci kiz (ciglik + kosu)     can     96  hasar % 3,0  (keles 5 mermi, balta 3 / 2 vurus)
        7 x Kadin (hizli yurur)          can    120  hasar % 4,0  (keles 7 mermi, balta 4 / 2 vurus)
        7 x Polis                        can    144  hasar % 4,0  (keles 8 mermi, balta 5 / 2 vurus)
-       4 x Asker (dayanikli, bombaci)   can    192  hasar % 5,0  (keles 10 mermi, balta 6 / 2 vurus)
+       4 x Asker (dayanikli, bombaci)   can    192  hasar % 5,0  (keles 10 mermi, balta 6 / 3 vurus)
        1 x Parazit (kosucu)             can    360  hasar % 6,0  (keles 18 mermi, balta 11 / 4 vurus)
       toplam can 3840 (~192 keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %3,9 -> 10 sn basibos kalan zombi ~%23 dusurur
       dogum suresi ~84 sn; mermi kutusu 28 sn, miktar x1 [Keles 60, Pompali 6, Magnum 15, Sniper 5]; saglik kiti 52 sn / %14; bomba kutusu 54 sn
   DALGA 3 - PARAZİT SALGINI: 34 zombi; her 4.4 sn 2 zombi, ayni anda en fazla 20; can x1.3 hiz x1.11 hasar x0.53
-       9 x Izci kiz (ciglik + kosu)     can    104  hasar % 3,2  (keles 6 mermi, balta 4 / 1 vurus)
+       9 x Izci kiz (ciglik + kosu)     can    104  hasar % 3,2  (keles 6 mermi, balta 4 / 2 vurus)
        8 x Kadin (hizli yurur)          can    130  hasar % 4,2  (keles 7 mermi, balta 4 / 2 vurus)
        8 x Polis                        can    156  hasar % 4,2  (keles 8 mermi, balta 5 / 2 vurus)
-       6 x Asker (dayanikli, bombaci)   can    208  hasar % 5,3  (keles 11 mermi, balta 7 / 2 vurus)
-       3 x Parazit (kosucu)             can    390  hasar % 6,4  (keles 20 mermi, balta 12 / 4 vurus)
+       6 x Asker (dayanikli, bombaci)   can    208  hasar % 5,3  (keles 11 mermi, balta 7 / 3 vurus)
+       3 x Parazit (kosucu)             can    390  hasar % 6,4  (keles 20 mermi, balta 12 / 5 vurus)
       toplam can 5642 (~282 keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %4,3 -> 10 sn basibos kalan zombi ~%26 dusurur
       dogum suresi ~75 sn; mermi kutusu 26 sn, miktar x1.1 [Keles 66, Pompali 7, Magnum 16, Sniper 6]; saglik kiti 48 sn / %15; bomba kutusu 48 sn
   DALGA 4 - KIZIL ALARM: 43 zombi; her 3.8 sn 2 zombi, ayni anda en fazla 23; can x1.38 hiz x1.14 hasar x0.56
@@ -57,8 +57,8 @@ DALGALAR
       10 x Kadin (hizli yurur)          can    138  hasar % 4,5  (keles 7 mermi, balta 5 / 2 vurus)
        9 x Polis                        can    166  hasar % 4,5  (keles 9 mermi, balta 5 / 2 vurus)
        8 x Asker (dayanikli, bombaci)   can    221  hasar % 5,6  (keles 12 mermi, balta 7 / 3 vurus)
-       5 x Parazit (kosucu)             can    414  hasar % 6,7  (keles 21 mermi, balta 13 / 4 vurus)
-       2 x Balkabagi dev                can   2070  hasar % 8,4  (keles 104 mermi, balta 102 / 32 vurus)
+       5 x Parazit (kosucu)             can    414  hasar % 6,7  (keles 21 mermi, balta 13 / 5 vurus)
+       2 x Balkabagi dev                can   2070  hasar % 8,4  (keles 104 mermi, balta 102 / 37 vurus)
       toplam can 11840 (~592 keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %4,9 -> 10 sn basibos kalan zombi ~%29 dusurur
       dogum suresi ~84 sn; mermi kutusu 24 sn, miktar x1.3 [Keles 78, Pompali 8, Magnum 20, Sniper 6]; saglik kiti 44 sn / %15; bomba kutusu 42 sn
   DALGA 5 - SON SAVUNMA: 46 zombi + BOSS CELLAT (son zombiyle birlikte); her 3.2 sn 2 zombi, ayni anda en fazla 26; can x1.45 hiz x1.17 hasar x0.6
@@ -66,9 +66,9 @@ DALGALAR
       10 x Kadin (hizli yurur)          can    145  hasar % 4,8  (keles 8 mermi, balta 5 / 2 vurus)
        9 x Polis                        can    174  hasar % 4,8  (keles 9 mermi, balta 6 / 2 vurus)
        8 x Asker (dayanikli, bombaci)   can    232  hasar % 6,0  (keles 12 mermi, balta 7 / 3 vurus)
-       6 x Parazit (kosucu)             can    435  hasar % 7,2  (keles 22 mermi, balta 13 / 4 vurus)
-       3 x Balkabagi dev                can   2175  hasar % 9,0  (keles 109 mermi, balta 107 / 33 vurus)
-       1 x CELLAT (boss, 1.6 sn'de bir yumruk) can  11000  hasar % 3,5 / yumruk (1.6 sn)  bomba 600  (balta 540 / 167 vurus)
+       6 x Parazit (kosucu)             can    435  hasar % 7,2  (keles 22 mermi, balta 13 / 5 vurus)
+       3 x Balkabagi dev                can   2175  hasar % 9,0  (keles 109 mermi, balta 107 / 39 vurus)
+       1 x CELLAT (boss, 1.6 sn'de bir yumruk) can  11000  hasar % 3,5 / yumruk (1.6 sn)  bomba 600  (balta 540 / 193 vurus)
       toplam can 26167 (~1308 keles mermisi isabet); savunmaya varan ortalama zombi her vurusta %5,3 -> 10 sn basibos kalan zombi ~%32 dusurur
       dogum suresi ~74 sn; mermi kutusu 20 sn, miktar x1.45 [Keles 87, Pompali 9, Magnum 22, Sniper 7]; saglik kiti 40 sn / %17; bomba kutusu 32 sn
 
@@ -79,7 +79,7 @@ BOSS: canin yarisinda OFKE (kukrer, kosar, yumruk x1.25 hiz / x1.3 hasar, suru c
 YANKI: kayittaki atis isabet ettiyse o hasarin payini vurur, iskaladiysa o da iskalar.
 
 ZORLUK (menude Harita Sec ekraninda; carpanlar ORTA'ya gore, Script/Zorluk.cs)
-                                           KOLAY        ORTA         ZOR       KABUS
+                                           KOLAY        ORTA         ZOR       KÂBUS
   siradan zombi sayisi                     x0.75          x1       x1.25        x1.4
   parazit / dev sayisi                      x0.6          x1       x1.35        x1.5
   dogum araligi                             x1.3          x1        x0.8       x0.75
@@ -103,17 +103,22 @@ ZORLUK (menude Harita Sec ekraninda; carpanlar ORTA'ya gore, Script/Zorluk.cs)
   jenerator destegi / sure               x1.2/6s    x1.15/5s     x1.1/4s     x1.1/4s
   sebeke egrisi (lamba = guc^egri)             1           1           1         1.4
   kafa avi (kafadan olduren atis)              -           -           -    +3 mermi
-  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece); ikmal / can butcesi ZOR'un ~%83'u (butce_zorluk.py), KAFA AVI kafadan olduren atisa mermi iade eder (keles 3, digerleri 1). EK KURALLAR (menude, seviyenin ustune): YALNIZ = yanki protokolu kapali [nisan: YALNIZ KURT]; KITLIK = kutular x1.4 seyrek, x0.7 dolu, baslangic mermi x0.7, 1 bomba eksik [SON KURSUN]; CEVIK SURU = hiz x1.15, dogum x0.85, ayni anda x1.15 [KOSUCU AVCISI]; CAM JENERATOR = savunma hasari x1.5, onarim x0.7 [CAM USTASI]
-  jenerator destegi / sure               x1.2/6s    x1.15/5s     x1.1/4s    x1.08/3s
-  sebeke egrisi (lamba = guc^egri)             1           1           1         1.5
-  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece). EK KURALLAR (menude, seviyenin ustune): YALNIZ = yanki protokolu kapali [nisan: YALNIZ KURT]; KITLIK = kutular x1.4 seyrek, x0.7 dolu, baslangic mermi x0.7, 1 bomba eksik [SON KURSUN]; CEVIK SURU = hiz x1.15, dogum x0.85, ayni anda x1.15 [KOSUCU AVCISI]; CAM JENERATOR = savunma hasari x1.5, onarim x0.7 [CAM USTASI]
+  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece). EK KURALLAR (menude, seviyenin ustune): YALNIZ = Yankı Protokolü kapalı: kayıt yok, hologram yok. Sahada bir tek sen varsın. [nisan: YALNIZ KURT]; KITLIK = Kutular %40 seyrek ve %30 az dolu, başlangıç mermisi %30 az, bir bomba eksik. [nisan: SON KURŞUN]; ÇEVİK SÜRÜ = Zombiler %15 hızlı, %15 sık doğar, aynı anda daha kalabalık. [nisan: KOŞUCU AVCISI]; CAM JENERATÖR = Jeneratöre vuruşlar %50 sert, onarım kiti %30 az doldurur. [nisan: CAM USTASI]
+  KABUS ikmal / can butcesi ZOR'un ~%83'u (Arac_16_11_menu\butce_zorluk.py; iki haritali model Arac_17_11_denge\butce2.py); KAFA AVI kafadan olduren atisa mermi iade eder (keles 3, digerleri 1).
   ONARIM: Y ile her yerden kit yok (13.11 gece 3); jeneratorun yaninda E basili = 1 onarim kiti, az az dolar, sadece o jeneratorun hasari kadar.
   SEBEKE: lambalar / projektorler jeneratore bagli; jenerator hasar aldikca onun lambalari uzaktan yakina sirayla soner (projektorler en son), onarilinca geri gelir.
 
 SEHIR MERKEZI = BOLUM 2 (Karantina temizlenince acilir; Sehir_1..6, ORTA; Sehir sahnesinde dogum araligi x1.1, savunma hasari x0.6)
   1. KARŞILAMA      zombi  21 [8,5,6,2,0,0] aralik 3.4 grup 1 sinir 14 can x1.1 hiz x1.04 hasar x0.47 kutu 30 / 56 / 60 sn icerik x0.9
-  2. ÇEVİK KUVVET   zombi  26 [4,6,12,4,0,0] aralik 3 grup 1 sinir 17 can x1.18 hiz x1.07 hasar x0.5 kutu 28 / 52 / 54 sn icerik x1
+  2. ÇEVİK KUVVET   zombi  26 [4,8,10,4,0,0] aralik 3 grup 1 sinir 17 can x1.18 hiz x1.07 hasar x0.5 kutu 28 / 52 / 54 sn icerik x1
   3. KARARTMA       zombi  30 [6,12,6,4,2,0] aralik 4.2 grup 2 sinir 19 can x1.26 hiz x1.1 hasar x0.53 kutu 26 / 48 / 48 sn icerik x1.1  KARARTMA (sebeke coker)
-  4. KAYIP DEVRİYE  zombi  36 [6,6,8,12,4,0] aralik 3.8 grup 2 sinir 22 can x1.34 hiz x1.13 hasar x0.56 kutu 24 / 44 / 42 sn icerik x1.2
-  5. KIZIL YAĞMUR   zombi  40 [8,8,8,8,5,3] aralik 3.6 grup 2 sinir 24 can x1.42 hiz x1.16 hasar x0.58 kutu 22 / 40 / 36 sn icerik x1.35
-  6. SON DURAK      zombi  47 [10,10,9,9,6,3] aralik 3.2 grup 2 sinir 26 can x1.5 hiz x1.18 hasar x0.6 kutu 20 / 38 / 30 sn icerik x1.5  BOSS (surunun %50'i dogunca)
+  4. KAYIP DEVRİYE  zombi  34 [6,7,8,10,3,0] aralik 3.8 grup 2 sinir 21 can x1.32 hiz x1.13 hasar x0.55 kutu 24 / 44 / 42 sn icerik x1.2
+  5. KIZIL YAĞMUR   zombi  37 [8,8,8,7,4,2] aralik 3.8 grup 2 sinir 21 can x1.4 hiz x1.16 hasar x0.57 kutu 21 / 38 / 32 sn icerik x1.4
+  6. SON DURAK      zombi  38 [8,8,8,7,5,2] aralik 3.6 grup 2 sinir 21 can x1.48 hiz x1.18 hasar x0.58 kutu 16 / 30 / 22 sn icerik x1.6  BOSS (surunun %80'i dogunca; can 11000, yumruk x0.75)
+  17.11 ayari: kayitta Sehir ORTA en ileri dalga 5 (6. dalgaya girilmedi) -> 4-6. dalga hafifletildi (polis 12->10, asker 12->10, parazit 5->4, dev 3->2 (5. dalga)),
+  ikmal artti, boss surunun %50'si yerine %80'i dogunca gelir. ORTA ikmal / can orani (kaba butce, Arac_17_11_denge\butce2.py): eski 4.9 / 2.5 / 2.8 / 2.6 / 2.0 / 2.0 -> yeni 4.9 / 2.6 / 2.8 / 2.7 / 2.5 / 2.3 (Karantina ORTA 5.3 / 2.6 / 2.5 / 2.2 / 2.0).
+  18.11 ayari: kullanici Sehir ORTA'da 6. dalgaya kadar gelip bitiremedi (kayipta elinde 138 keles / 38 magnum / 17 sniper vardi, bomba ve kit 0: mermiden degil jenerator baskisindan).
+  16.11'de harita kuculunce yollar 76-117 m oldu (Karantina 146-163): boss jeneratore yari surede variyor. Zaman simulasyonu (Arac_18_11_denge\sim7.py, beceri kullanicinin
+  Karantina kaydina gore): 6. dalgayi TEKRAR OYNA ile gecme %0-8 (Karantina 5. dalga %83-95). Yeni 6. dalga: 43 -> 38 zombi (dev 3 -> 2), aralik 3.4 -> 3.6, sinir 23 -> 21,
+  kutu 18 / 34 / 26 -> 16 / 30 / 22 sn, boss yumrugu x0.75. Boss artik kuzeyin ortasindan, 145 m'den gelir (GameManager.bossDogmaNoktasi; eskiden
+  76-117 m): uzun yuruyus icin boss cani 11000 ve surunun %80'i dogunca -> gecme %90 / 92 / 96 (Karantina %83 / 91 / 95).

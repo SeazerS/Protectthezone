@@ -1,0 +1,16 @@
+18.11 BALTA SAG TIK BILEK araclari (OKU madde 101). Oyun kodu: Assets\Script\Silahlar\BaltaKollari.cs (Ustten anahtarlari).
+
+OLCUM / ESLEME (KOPYADA, ses kapali):
+  .\calistir_bilek.ps1 -Gercek <proje kok> [-Esitleme] [-Kareler 1] [-Opt 1 -Hedef 34]
+  sonuc.txt: her 0.01 sn sag bilek acisi (dirsek -> el ekseni ile el -> orta parmak koku arasi), bukulme (+ avuca) / sapma (+ basparmak),
+             kafa ve kavramanin ekran yeri, iki elin kamera uzayi yeri; OZET satirlari darbe basina en kotu aci.
+  kemikler.txt: sag bilek kemik agaci (lowerarm_r.001 -> hand_r -> parmaklar).
+  -Opt 1: Ustten anahtarlari 1..9 icin (1+1) evrim aramasi: kavrama kaymasi (3), donus (3), dirsek ipucu (2). Maliyet: bilek acisi hedefin ustu,
+          bicak kafasi + kavramanin ekrandaki yeri, bicak yonu (30 dereceden fazla donmesin), komsu anahtarlar arasindaki butun karelerin acisi
+          ve ani sicramasi (dirsek ters donmesin), dirsek ipucu 12 derece oynayinca da iyi kalmasi, dirsek disarida. yeni_anahtarlar.txt = koda yapistirilacak satirlar.
+  Kareler: ustten_*.jpg (eski), yeni_*.jpg (yeni), sagdan_*, soldan_*, bosta.
+
+TUZAK: batch'te poz verip ayni karede cam.Render() derili kolu bir onceki karenin pozuyla cizer (balta modeli dogru cizilir, kol degil):
+  poz bir karede verilir, goruntu sonraki karede alinir; balta.enabled = false ki kendi pozunu basmasin.
+OLCULER (18.11): bekleme 24 derece; eski sag tik sonu 78-112 (0.64'te durus 112); yeni gorunen karelerde <= 34, butun savurus <= 46 (kalkista, ekran disi).
+Sol tik (Sagdan / Soldan) olcumde de buyuk acilar gosteriyor (hizli gecis kareleri); kullanici sikayet etmedigi icin degistirilmedi.

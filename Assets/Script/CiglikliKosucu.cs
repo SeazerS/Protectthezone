@@ -87,6 +87,8 @@ public class CiglikliKosucu : MonoBehaviour
 
     void GuvenlikIcinBitir()
     {
+        // boss videosunda donmuşken çığlık yarıda kesilmesin
+        if (dusman.Donuk) { Invoke(nameof(GuvenlikIcinBitir), 0.1f); return; }
         KosuyaGec();
     }
 
@@ -104,7 +106,7 @@ public class CiglikliKosucu : MonoBehaviour
             // vururken çığlık attıysa koşu durumuna geçmesin (yerinde koşuyordu)
             animator.SetBool(kosmaBoolu, !dusman.SaldiriyorMu && !dusman.VuruyorMu);
             // boss vururken öfkelendiyse vuruş hızı (1.25 / 1.5) çığlıktan sonra 1'e düşmesin
-            animator.speed = dusman.SaldiriyorMu || dusman.VuruyorMu ? dusman.saldiriHizi : 1f;
+            dusman.AnimHiziAyarla(dusman.SaldiriyorMu || dusman.VuruyorMu ? dusman.saldiriHizi : 1f);
         }
     }
 }

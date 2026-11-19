@@ -1,0 +1,9 @@
+﻿17.11 SampleScene (Sehir) ic ice nesneler (OKU madde 93)
+Assets\Editor\Harita\IcIceTarama.cs : olcum (kose noktalarinin karsi mese isaretli mesafesi); Assets\Editor\Harita\SehirIcIce.cs : duzeltme (menu Oyun > Sehir Haritasi > Ic ice nesneleri duzelt;
+SehriDuzenle sonunda da calisir, tekrar calissa ayni sonuc).
+  calistir_tarama.ps1 -Gercek (Get-Location).Path [-Cikti ...]    tarama (kopyada; once esitle: -Esitleme ile ya da calistir_duzelt)   -> gercek.txt (birim cifti, batma derinligi)
+  calistir_bilgi.ps1  -Gercek ... -Ad "Bus_2;House_1"             nesne konum / sinir kutusu
+  calistir_kare.ps1   -Gercek ... -Liste "ad:x:y:z:mesafe[:k];..." noktalara 3 bakis kare (duzenleme modu, Play yok)
+  calistir_duzelt.ps1 -Gercek ... [-Proje <gercek yol>]            duzeltmeyi uygular (varsayilan KOPYA; gercekte Unity KAPALI)
+  LodDokum.cs                                                       LODGroup / "lod" adli nesne dokumu
+Dosyalar: tarama_once_gercek.txt / tarama_sonra_gercek.txt (123 -> 105 birim cifti; kalanlar tasarim geregi), once_sonra_*.png

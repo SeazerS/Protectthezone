@@ -55,7 +55,7 @@ public static class DengeKurulum
     const int BaslangicSaglikKiti = 1, BaslangicBomba = 2, AzamiSaglikKiti = 3, AzamiBomba = 5;
     const float GeceCan = 1.15f, GeceHiz = 1.10f;
 
-    // balta (5. silah, mermisiz): darbe hasarları Script/Silahlar/Balta.cs'te (sol tık 34, sağ tık 110, kafa x1.6 / x2); buradaki çarpan hepsine,
+    // balta (5. silah, mermisiz): darbe hasarları Script/Silahlar/Balta.cs'te (sol tık 34, sağ tık 95 (18.11'e kadar 110), kafa x1.6 / x2); buradaki çarpan hepsine,
     // iri çarpanı bombayla ölen dev + bossa; zorluk çarpanı Script/Zorluk.cs. 11.11 sim: balta ateşli silahlardan zayıf, geç dalgayı tek başına taşımıyor
     const string BaltaYolu = "Assets/Resources/Balta.prefab";
     const float BaltaHasarCarpani = 1.0f, BaltaIriCarpani = 0.6f;
@@ -76,6 +76,8 @@ public static class DengeKurulum
         public float can, hiz, hasar;
         public float mermiAralik, kutuCarpani; public int saglikAralik; public float iyilesme; public int bombaAralik;
         public bool boss; public float bossOran = 1f; public string ad, duyuru;
+        // bu dalgadaki bossun canı / savunmaya yumruk hasarı çarpanı (zorluk çarpanları ayrıca)
+        public float bossCan = 1f, bossHasar = 1f;
         public bool karartma;
     }
     // dalgalar: adı, zombi sayıları, kit oranı, kutu aralıkları. 04.11 akşam: ZOR bile rahat geçildi -> bu ORTA eski ZOR'dan ağır;
@@ -106,26 +108,41 @@ public static class DengeKurulum
     };
     // ŞEHİR MERKEZİ = BÖLÜM 2 (14.11 sabah): Karantina temizlenince açılır, kendi kurgusu: 6 dalga, polis / gölge / asker / dev temalı,
     // 3. dalga KARARTMA (şebeke çöker, fener), son dalgada boss sürünün yarısı doğunca gelir (sürüyle birlikte). Dosyalar Assets/Data/Sehir_1..6
+    // 17.11 (kullanıcı: "ORTA'yı bitirmekte zorlandım; 6 aşama ve zorluk dereceleri çok ince tasarlanmalı"): kayıtta Şehir ORTA en ileri dalga 5
+    // (6. dalgaya hiç girilmedi), Karantina ORTA 3 zafer, Karantina ZOR 1 zafer. Bütçe modeli (Arac_17_11_denge\butce2.py) iki haritayı yaklaşık
+    // eşit gösteriyor, yani Şehir'in ek sürtünmesi (üç yön, yağmur / karartma, polis yeleği, bombacı askerler, dev jeneratör çubuğunu en hızlı eritir)
+    // sayılarda görünmüyor -> Şehir ORTA'nın 4-6. dalgası hafifletildi, ikmal eğrisi yükseltildi, boss sürünün %80'i doğunca geliyor.
+    // Her dalganın görevi (ORTA, tasarım hedefi: ilk denemede geçme şansı yaklaşık 95 / 90 / 80 / 70 / 55 / 40, bir dalga en çok 3 denemede):
+    //   1 KARŞILAMA   alışma: az zombi, bol mermi        2 ÇEVİK KUVVET  yelekli polis: kafaya vur (12 -> 10 polis, yelek ek can sayılır)
+    //   3 KARARTMA    görüş sınavı: fener, gölge kadın   4 KAYIP DEVRİYE bombacı askerler: pimi çekeni uzaktan vur (12 -> 10 asker, parazit 4 -> 3)
+    //   5 KIZIL YAĞMUR ilk devler (3 -> 2 dev, parazit 5 -> 4, ikmal x1.45): bomba ve nişan kararı
+    //   6 SON DURAK   boss + sürü: boss sürünün %50'si yerine %80'i doğunca (kalan 9 zombi), dev 3, ikmal en yüksek (18.11: 38 zombi, dev 2, yumruk x0.75, boss kuzeyin ortasından 145 m)
+    // ORTA ikmal / can oranı (butce2.py): eski 4.9 / 2.5 / 2.8 / 2.6 / 2.0 / 2.0 -> yeni 4.9 / 2.6 / 2.8 / 2.7 / 2.5 / 2.3 (Karantina ORTA 5.3 / 2.6 / 2.5 / 2.2 / 2.0)
     static readonly Asama[] SehirAsamalari =
     {
         new Asama { ad = "KARŞILAMA", adet = new[] { 8, 5, 6, 2, 0, 0 }, aralik = 3.4f, grup = 1, sinir = 14, can = 1.10f, hiz = 1.04f, hasar = 0.47f,
                     mermiAralik = 30f, kutuCarpani = 0.90f, saglikAralik = 56, iyilesme = 0.14f, bombaAralik = 60,
                     duyuru = "Şehir sessiz değil - üç yönden geliyorlar" },
-        new Asama { ad = "ÇEVİK KUVVET", adet = new[] { 4, 6, 12, 4, 0, 0 }, aralik = 3.0f, grup = 1, sinir = 17, can = 1.18f, hiz = 1.07f, hasar = 0.50f,
+        new Asama { ad = "ÇEVİK KUVVET", adet = new[] { 4, 8, 10, 4, 0, 0 }, aralik = 3.0f, grup = 1, sinir = 17, can = 1.18f, hiz = 1.07f, hasar = 0.50f,
                     mermiAralik = 28f, kutuCarpani = 1.00f, saglikAralik = 52, iyilesme = 0.14f, bombaAralik = 54,
                     duyuru = "Zırhlı polisler: kafaya ya da kol / bacağa vur" },
         new Asama { ad = "KARARTMA", adet = new[] { 6, 12, 6, 4, 2, 0 }, aralik = 4.2f, grup = 2, sinir = 19, can = 1.26f, hiz = 1.10f, hasar = 0.53f,
                     mermiAralik = 26f, kutuCarpani = 1.10f, saglikAralik = 48, iyilesme = 0.15f, bombaAralik = 48, karartma = true,
                     duyuru = "Şebeke çöktü - gölgeler karanlıkta, fenerle ara" },
-        new Asama { ad = "KAYIP DEVRİYE", adet = new[] { 6, 6, 8, 12, 4, 0 }, aralik = 3.8f, grup = 2, sinir = 22, can = 1.34f, hiz = 1.13f, hasar = 0.56f,
+        new Asama { ad = "KAYIP DEVRİYE", adet = new[] { 6, 7, 8, 10, 3, 0 }, aralik = 3.8f, grup = 2, sinir = 21, can = 1.32f, hiz = 1.13f, hasar = 0.55f,
                     mermiAralik = 24f, kutuCarpani = 1.20f, saglikAralik = 44, iyilesme = 0.15f, bombaAralik = 42,
                     duyuru = "Bombacı askerler: pimi çekeni uzaktan vur" },
-        new Asama { ad = "KIZIL YAĞMUR", adet = new[] { 8, 8, 8, 8, 5, 3 }, aralik = 3.6f, grup = 2, sinir = 24, can = 1.42f, hiz = 1.16f, hasar = 0.58f,
-                    mermiAralik = 22f, kutuCarpani = 1.35f, saglikAralik = 40, iyilesme = 0.16f, bombaAralik = 36,
+        new Asama { ad = "KIZIL YAĞMUR", adet = new[] { 8, 8, 8, 7, 4, 2 }, aralik = 3.8f, grup = 2, sinir = 21, can = 1.40f, hiz = 1.16f, hasar = 0.57f,
+                    mermiAralik = 21f, kutuCarpani = 1.40f, saglikAralik = 38, iyilesme = 0.16f, bombaAralik = 32,
                     duyuru = "Devler yağmurda geliyor - bombaları sakla" },
-        new Asama { ad = "SON DURAK", adet = new[] { 10, 10, 9, 9, 6, 3 }, aralik = 3.2f, grup = 2, sinir = 26, can = 1.50f, hiz = 1.18f, hasar = 0.60f,
-                    mermiAralik = 20f, kutuCarpani = 1.50f, saglikAralik = 38, iyilesme = 0.17f, bombaAralik = 30,
-                    boss = true, bossOran = 0.5f, duyuru = "SON DALGA: " + BossAdi + " şehre indi - sürüyle birlikte" },
+        // 18.11: kullanıcı yine 6. dalgada kaldı (elinde mermi vardı, jeneratör düştü). Harita 16.11'de küçülünce yollar 76-117 m (Karantina 146-163):
+        // boss jeneratöre yarı sürede varıp canının çoğuyla vuruyordu. Zaman simülasyonu (Arac_18_11_denge\sim7.py): TEKRAR OYNA ile geçme %0-8
+        // (Karantina son dalga %83-95) -> 43 -> 38 zombi (dev 3 -> 2), aralık 3.6, sınır 21, kutular sıklaştı, yumruğu x0.75.
+        // Aynı akşam boss kuzeyin ortasından, 145 m'den gelmeye başladı (GameManager.bossDogmaNoktasi): uzun yürüyüş dalgayı %96-98'e çıkardı ->
+        // boss canı yine 11000, sürünün %80'i doğunca -> %90 / 92 / 96 (Karantina %83 / 91 / 95). Ara deneme: boss %90 + can x0.8 (eski yolda %77-89).
+        new Asama { ad = "SON DURAK", adet = new[] { 8, 8, 8, 7, 5, 2 }, aralik = 3.6f, grup = 2, sinir = 21, can = 1.48f, hiz = 1.18f, hasar = 0.58f,
+                    mermiAralik = 16f, kutuCarpani = 1.60f, saglikAralik = 30, iyilesme = 0.18f, bombaAralik = 22,
+                    boss = true, bossOran = 0.8f, bossCan = 1f, bossHasar = 0.75f, duyuru = "SON DALGA: " + BossAdi + " şehre indi - sürüyle birlikte" },
     };
     const string KarantinaAsamaOneki = "Assets/Data/Stage_", SehirAsamaOneki = "Assets/Data/Sehir_";
 
@@ -170,16 +187,33 @@ public static class DengeKurulum
         AssetDatabase.Refresh();
     }
 
+    [MenuItem("Oyun/Denge/Sadece dalgalar + tablo (sahnelere ve prefablara dokunmaz)")]
+    public static void SadeceAsamalarMenu()
+    {
+        SadeceAsamalar();
+    }
+
+    // sadece dalga dosyaları (Stage_1..5, Sehir_1..6) + Denge_Tablosu.txt: sahne / prefab dosyaları yeniden yazılmaz (17.11)
+    public static void SadeceAsamalar()
+    {
+        log.Clear();
+        Asamalari();
+        TabloyuYaz();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+    }
+
     public static void UygulaBatch()
     {
         var a = Environment.GetCommandLineArgs();
         int i = Array.IndexOf(a, "-dengeOut");
         string cikti = i >= 0 && i + 1 < a.Length ? a[i + 1] : "DengeRapor";
         bool sadeceBalta = Array.IndexOf(a, "-dengeSadeceBalta") >= 0;
+        bool sadeceAsamalar = Array.IndexOf(a, "-dengeSadeceAsamalar") >= 0;
         Directory.CreateDirectory(cikti);
         try
         {
-            if (sadeceBalta) SadeceBalta(); else Uygula();
+            if (sadeceBalta) SadeceBalta(); else if (sadeceAsamalar) SadeceAsamalar(); else Uygula();
             File.WriteAllText(Path.Combine(cikti, "denge_log.txt"), log.ToString(), Encoding.UTF8);
             EditorApplication.Exit(0);
         }
@@ -327,8 +361,8 @@ public static class DengeKurulum
             s.hasarCarpani = Yuvarla(a.hasar * ZorlukSabiti);
             s.bossPrefab = a.boss ? Prefab(Boss.prefab) : null;
             s.bossSpawnOrani = a.bossOran;
-            s.bossCanCarpani = 1f;
-            s.bossHasarCarpani = 1f;
+            s.bossCanCarpani = a.bossCan;
+            s.bossHasarCarpani = a.bossHasar;
             s.asamaAdi = a.ad;
             s.duyuru = a.duyuru;
             s.healBoxInterval = a.saglikAralik;
@@ -339,7 +373,7 @@ public static class DengeKurulum
             s.karartma = a.karartma;
             EditorUtility.SetDirty(s);
             L($"{etiket} asama {i + 1}: {s.totalEnemyCount} zombi [{string.Join(",", a.adet)}] aralik {a.aralik} grup {a.grup} sinir {a.sinir} " +
-              $"can x{s.canCarpani} hiz x{a.hiz} hasar x{s.hasarCarpani} kutu [{string.Join(",", s.kutuMermi)}] boss {a.boss} (oran {a.bossOran}) karartma {a.karartma}");
+              $"can x{s.canCarpani} hiz x{a.hiz} hasar x{s.hasarCarpani} kutu [{string.Join(",", s.kutuMermi)}] boss {a.boss} (oran {a.bossOran}, can x{a.bossCan}, yumruk x{a.bossHasar}) karartma {a.karartma}");
         }
     }
 
@@ -559,6 +593,7 @@ public static class DengeKurulum
         sb.AppendLine($"  {"kafa avi (kafadan olduren atis)",-34}{S(z => z.kafaAvi > 0 ? "+" + z.kafaAvi + " mermi" : "-")}");
         sb.AppendLine("  KABUS: ZOR herhangi bir haritada temizlenince acilir (16.11 gece). EK KURALLAR (menude, seviyenin ustune): " +
                       string.Join("; ", Zorluk.Kurallar.Select(k => k.ad + " = " + k.aciklama + " [nisan: " + k.nisan + "]")));
+        sb.AppendLine("  KABUS ikmal / can butcesi ZOR'un ~%83'u (Arac_16_11_menu\\butce_zorluk.py; iki haritali model Arac_17_11_denge\\butce2.py); KAFA AVI kafadan olduren atisa mermi iade eder (keles 3, digerleri 1).");
         sb.AppendLine("  ONARIM: Y ile her yerden kit yok (13.11 gece 3); jeneratorun yaninda E basili = 1 onarim kiti, az az dolar, sadece o jeneratorun hasari kadar.");
         sb.AppendLine("  SEBEKE: lambalar / projektorler jeneratore bagli; jenerator hasar aldikca onun lambalari uzaktan yakina sirayla soner (projektorler en son), onarilinca geri gelir.");
         sb.AppendLine();
@@ -568,8 +603,16 @@ public static class DengeKurulum
             var a = SehirAsamalari[i];
             sb.AppendLine($"  {i + 1}. {a.ad,-14} zombi {a.adet.Sum(),3} [{string.Join(",", a.adet)}] aralik {a.aralik.ToString(C)} grup {a.grup} sinir {a.sinir} " +
                           $"can x{a.can.ToString(C)} hiz x{a.hiz.ToString(C)} hasar x{a.hasar.ToString(C)} kutu {a.mermiAralik.ToString("0", C)} / {a.saglikAralik} / {a.bombaAralik} sn " +
-                          $"icerik x{a.kutuCarpani.ToString(C)}{(a.karartma ? "  KARARTMA (sebeke coker)" : "")}{(a.boss ? "  BOSS (surunun %" + (a.bossOran * 100f).ToString("0", C) + "'i dogunca)" : "")}");
+                          $"icerik x{a.kutuCarpani.ToString(C)}{(a.karartma ? "  KARARTMA (sebeke coker)" : "")}" +
+                          $"{(a.boss ? "  BOSS (surunun %" + (a.bossOran * 100f).ToString("0", C) + "'i dogunca; can " + (Boss.can * a.bossCan).ToString("0", C) + ", yumruk x" + a.bossHasar.ToString(C) + ")" : "")}");
         }
+        sb.AppendLine("  17.11 ayari: kayitta Sehir ORTA en ileri dalga 5 (6. dalgaya girilmedi) -> 4-6. dalga hafifletildi (polis 12->10, asker 12->10, parazit 5->4, dev 3->2 (5. dalga)),");
+        sb.AppendLine("  ikmal artti, boss surunun %50'si yerine %80'i dogunca gelir. ORTA ikmal / can orani (kaba butce, Arac_17_11_denge\\butce2.py): eski 4.9 / 2.5 / 2.8 / 2.6 / 2.0 / 2.0 -> yeni 4.9 / 2.6 / 2.8 / 2.7 / 2.5 / 2.3 (Karantina ORTA 5.3 / 2.6 / 2.5 / 2.2 / 2.0).");
+        sb.AppendLine("  18.11 ayari: kullanici Sehir ORTA'da 6. dalgaya kadar gelip bitiremedi (kayipta elinde 138 keles / 38 magnum / 17 sniper vardi, bomba ve kit 0: mermiden degil jenerator baskisindan).");
+        sb.AppendLine("  16.11'de harita kuculunce yollar 76-117 m oldu (Karantina 146-163): boss jeneratore yari surede variyor. Zaman simulasyonu (Arac_18_11_denge\\sim7.py, beceri kullanicinin");
+        sb.AppendLine("  Karantina kaydina gore): 6. dalgayi TEKRAR OYNA ile gecme %0-8 (Karantina 5. dalga %83-95). Yeni 6. dalga: 43 -> 38 zombi (dev 3 -> 2), aralik 3.4 -> 3.6, sinir 23 -> 21,");
+        sb.AppendLine("  kutu 18 / 34 / 26 -> 16 / 30 / 22 sn, boss yumrugu x0.75. Boss artik kuzeyin ortasindan, 145 m'den gelir (GameManager.bossDogmaNoktasi; eskiden");
+        sb.AppendLine("  76-117 m): uzun yuruyus icin boss cani 11000 ve surunun %80'i dogunca -> gecme %90 / 92 / 96 (Karantina %83 / 91 / 95).");
         File.WriteAllText(TabloYolu, sb.ToString(), new UTF8Encoding(false));
         L("tablo yazildi: " + TabloYolu);
     }

@@ -90,10 +90,17 @@ public static class EditGorunumTest
                 L("  Kaldir sonrasi kalinti: " + (GameObject.Find("[ONIZLEME - kaydedilmez] Menu") != null || GameObject.Find("[ONIZLEME] AnaMenu") != null));
                 foreach (var pa in paneller)
                 {
-                    goster.Invoke(null, new object[] { pa });
+                    // "NasilYanki": nasil oynanir panelinin ikinci sayfasi (yanki protokolu)
+                    bool yankiSayfasi = pa == "NasilYanki";
+                    goster.Invoke(null, new object[] { yankiSayfasi ? "Nasil" : pa });
                     if (ilk) { L($"onizleme ilk kurulum {sw.ElapsedMilliseconds} ms, sahne kirli: {kirliOnce} -> {sc.isDirty}"); ilk = false; }
                     var klon = GameObject.Find("[ONIZLEME - kaydedilmez] Menu");
                     if (klon == null) { L("onizleme kopyasi yok!"); EditorApplication.Exit(2); return; }
+                    if (yankiSayfasi)
+                    {
+                        var ys = klon.GetComponentInChildren<YankiMenuSayfasi>(true);
+                        typeof(YankiMenuSayfasi).GetMethod("Goster", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(ys, new object[] { true });
+                    }
                     // asil tuval ve onizleme tuvali ekranda: kamera icin ikisini de bagla (DontSave nesneleri FindObjectsOfType gormez)
                     foreach (var cv in Resources.FindObjectsOfTypeAll<Canvas>())
                     {

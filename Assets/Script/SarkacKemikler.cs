@@ -74,8 +74,6 @@ public class SarkacKemikler : MonoBehaviour
 
     public void Simule(float dt)
     {
-        if (dt <= 0f) return;
-
         for (int z = 0; z < durum.Count; z++)
         {
             Zincir ayar = zincirler[z];
@@ -84,9 +82,13 @@ public class SarkacKemikler : MonoBehaviour
                 Vector3 kokKonum = p.kemik.position;
                 Vector3 hedef = p.kemik.TransformPoint(p.yerelUc);
 
-                Vector3 hiz = (p.konum - p.onceki) * (1f - ayar.sonum);
-                p.onceki = p.konum;
-                p.konum += hiz + Vector3.down * ayar.yercekimi * dt * dt + (hedef - p.konum) * ayar.sertlik;
+                // zaman durunca simülasyon ilerlemez, son sarkma yerinde kalır
+                if (dt > 0f)
+                {
+                    Vector3 hiz = (p.konum - p.onceki) * (1f - ayar.sonum);
+                    p.onceki = p.konum;
+                    p.konum += hiz + Vector3.down * ayar.yercekimi * dt * dt + (hedef - p.konum) * ayar.sertlik;
+                }
 
                 Vector3 hedefYon = (hedef - kokKonum).normalized;
                 Vector3 yeniYon = (p.konum - kokKonum).normalized;

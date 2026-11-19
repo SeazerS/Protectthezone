@@ -90,6 +90,62 @@ public class Dusman : MonoBehaviour
     // sahnedeki zombiler (yankılar hedef ararken her atışta sahneyi taramasın)
     public static readonly List<Dusman> Hepsi = new List<Dusman>();
 
+    // boss videosu sürerken boss dışındaki zombiler donar, video bitince kaldıkları yerden sürer (BossGirisi)
+    public static bool DunyaDonuk { get; private set; }
+    static Dusman donmayan;
+    static float donmaBas, donmaToplam;
+    // zombi saati: donukken ilerlemez, vuruş / takılma / sendeleme süreleri kaldığı yerden devam eder
+    public static float Saat => Time.time - donmaToplam - (DunyaDonuk ? Time.time - donmaBas : 0f);
+
+    public static void DunyayiDondur(bool dur, Dusman haric = null)
+    {
+        if (dur && DunyaDonuk) { donmayan = haric; return; }
+        if (!dur && !DunyaDonuk) return;
+        DunyaDonuk = dur;
+        if (dur) { donmaBas = Time.time; donmayan = haric; }
+        else { donmaToplam += Time.time - donmaBas; donmayan = null; }
+        foreach (Dusman d in Hepsi.ToArray()) if (d != null) d.DonmaGuncelle();
+    }
+
+    bool donuk, donmaDurdu;
+    float donmaAnimHizi = 1f;
+    Vector3 donmaHizi;
+    public bool Donuk => donuk;
+
+    // donmaya girer / çıkar; true: bu zombi donuk
+    bool DonmaGuncelle()
+    {
+        bool olmali = DunyaDonuk && this != donmayan && !olduMu;
+        if (olmali == donuk) return donuk;
+        donuk = olmali;
+        bool ajan = dusman != null && dusman.enabled && dusman.isOnNavMesh;
+        if (donuk)
+        {
+            if (animator != null) { donmaAnimHizi = animator.speed; animator.speed = 0f; }
+            donmaDurdu = ajan && dusman.isStopped;
+            donmaHizi = ajan ? dusman.velocity : Vector3.zero;
+            if (ajan) { dusman.isStopped = true; dusman.velocity = Vector3.zero; }
+        }
+        else
+        {
+            if (animator != null) animator.speed = donmaAnimHizi;
+            if (ajan)
+            {
+                dusman.isStopped = donmaDurdu;
+                if (!donmaDurdu) dusman.velocity = donmaHizi;
+            }
+        }
+        return donuk;
+    }
+
+    // donukken gelen hız değişikliği saklanır, çözülünce uygulanır
+    void AnimHizi(float v)
+    {
+        if (donuk) donmaAnimHizi = v;
+        else if (animator != null) animator.speed = v;
+    }
+    public void AnimHiziAyarla(float v) => AnimHizi(v);
+
     void Awake()
     {
         // Start'tan önce ölebiliyor (doğduğu karede bomba): bileşenler burada alınıyor
@@ -193,9 +249,9 @@ public class Dusman : MonoBehaviour
     {
         if (olduMu || sure <= 0f) return;
         // bitince 0.25 sn bekle: üst üste vurarak kilitlenmesin
-        if (sendelemeBitis < 0f && Time.time - sonSendeleme < 0.25f) return;
-        if (Time.time >= sendelemeBitis) sendelemeHizi = 1f;
-        sendelemeBitis = Mathf.Max(sendelemeBitis, Time.time + sure);
+        if (sendelemeBitis < 0f && Saat - sonSendeleme < 0.25f) return;
+        if (Saat >= sendelemeBitis) sendelemeHizi = 1f;
+        sendelemeBitis = Mathf.Max(sendelemeBitis, Saat + sure);
         sendelemeHizi = Mathf.Min(sendelemeHizi, Mathf.Clamp(hizOrani, 0.1f, 1f));
     }
     float sonSendeleme = -10f;
@@ -221,12 +277,13 @@ public class Dusman : MonoBehaviour
 
         if (animator != null && orijinalHiz > 0.01f)
         {
-            animator.speed = sabitAnimHizi > 0f ? sabitAnimHizi : hedefHiz / orijinalHiz;
+            AnimHizi(sabitAnimHizi > 0f ? sabitAnimHizi : hedefHiz / orijinalHiz);
         }
     }
 
     void Update()
     {
+        if (DonmaGuncelle()) return;
         if (olduMu) return;
         if (hedef == null) return;
 
@@ -244,14 +301,14 @@ public class Dusman : MonoBehaviour
 
         if (sendelemeBitis > 0f)
         {
-            bool suruyor = Time.time < sendelemeBitis;
+            bool suruyor = Saat < sendelemeBitis;
             dusman.speed = yuruyusHizi * (suruyor ? sendelemeHizi : 1f);
-            if (!suruyor) { sendelemeBitis = -1f; sendelemeHizi = 1f; sonSendeleme = Time.time; }
+            if (!suruyor) { sendelemeBitis = -1f; sendelemeHizi = 1f; sonSendeleme = Saat; }
         }
 
-        if (Time.time < sonrakiHedefGuncelleme) return;
+        if (Saat < sonrakiHedefGuncelleme) return;
 
-        sonrakiHedefGuncelleme = Time.time + hedefGuncellemeAraligi;
+        sonrakiHedefGuncelleme = Saat + hedefGuncellemeAraligi;
 
         if (!dusman.isOnNavMesh)
         {
@@ -280,10 +337,10 @@ public class Dusman : MonoBehaviour
                 Vector3 fark = serit[seritIndeksi] - transform.position;
                 fark.y = 0f;
                 bool duruyor = dusman.velocity.sqrMagnitude < 0.04f && !dusman.isStopped;
-                if (duruyor && takilmaBas < 0f) takilmaBas = Time.time;
+                if (duruyor && takilmaBas < 0f) takilmaBas = Saat;
                 if (!duruyor) takilmaBas = -1f;
                 // vardı ya da 1.5 sn takıldı: sıradaki
-                if (fark.sqrMagnitude < 2.2f * 2.2f || (takilmaBas >= 0f && Time.time - takilmaBas > 1.5f)) { seritIndeksi++; takilmaBas = -1f; }
+                if (fark.sqrMagnitude < 2.2f * 2.2f || (takilmaBas >= 0f && Saat - takilmaBas > 1.5f)) { seritIndeksi++; takilmaBas = -1f; }
                 else varis = serit[seritIndeksi];
             }
         }
@@ -298,15 +355,15 @@ public class Dusman : MonoBehaviour
 
     void TakilmaKurtar()
     {
-        bool bekliyor = zararGormezMi || dusman.isStopped || sendelemeBitis > Time.time;
+        bool bekliyor = zararGormezMi || dusman.isStopped || sendelemeBitis > Saat;
         if (ilerlemeZamani < 0f || bekliyor || (transform.position - ilerlemeKonumu).sqrMagnitude > 0.8f * 0.8f)
         {
             if (!bekliyor && ilerlemeZamani >= 0f && (transform.position - ilerlemeKonumu).sqrMagnitude > 0.8f * 0.8f) kurtarma = 0;
-            ilerlemeZamani = Time.time;
+            ilerlemeZamani = Saat;
             ilerlemeKonumu = transform.position;
             return;
         }
-        float gecen = Time.time - ilerlemeZamani;
+        float gecen = Saat - ilerlemeZamani;
         if (kurtarma == 0 && gecen > 5f)
         {
             kurtarma = 1;
@@ -319,7 +376,7 @@ public class Dusman : MonoBehaviour
         {
             kurtarma = 2;
             if (NavMesh.SamplePosition(VarisNoktasi(), out NavMeshHit yakin, 3f, NavMesh.AllAreas)) dusman.Warp(yakin.position);
-            ilerlemeZamani = Time.time;
+            ilerlemeZamani = Saat;
             ilerlemeKonumu = transform.position;
         }
     }
@@ -388,6 +445,14 @@ public class Dusman : MonoBehaviour
         return hasar;
     }
 
+    // süzgeçlerden geçince kalacak hasar, yan etkisiz (son mermi kamerası öldürücü atışı önceden bilir)
+    public float HasarTahmini(float hasar, Transform kemik, bool kafa)
+    {
+        if (suzgecler == null) suzgecler = GetComponents<IHasarSuzgeci>();
+        foreach (var s in suzgecler) hasar = s.Tahmin(hasar, kemik, kafa);
+        return hasar;
+    }
+
     public void EnemyHeal(float sılahGucu)
     {
         if (zararGormezMi) return;
@@ -412,6 +477,8 @@ public class Dusman : MonoBehaviour
     {
         if (olduMu) return;
         olduMu = true;
+        // donukken ölen (yanma, varil) ölümünü oynasın
+        donuk = false;
 
         // yürüyüş hızı çarpanıyla (paraziter 2-3 kat) ölüm hızlı oynamasın
         if (animator != null)
@@ -449,9 +516,10 @@ public class Dusman : MonoBehaviour
     // savunmaya varınca vurmaya başla; öldürülene kadar vurmaya devam eder (04.11 akşam: eskiden bir vurup ölüyordu)
     IEnumerator Hedefte()
     {
-        float bitis = Time.time + azamiYaklasmaSuresi;
+        // süreler zombi saatiyle: boss videosunda donunca kaldığı yerden
+        float bitis = Saat + azamiYaklasmaSuresi;
         takilmaSuresi = 0f;
-        while (!olduMu && Time.time < bitis && !VurusMesafesinde()) yield return null;
+        while (!olduMu && Saat < bitis && !VurusMesafesinde()) yield return null;
         hedefeGidiyor = false;
         if (olduMu) yield break;
 
@@ -464,19 +532,19 @@ public class Dusman : MonoBehaviour
         vuruyor = true;
         Durdur(true);
         // birlikte varanlar aynı anda savurmasın
-        float ilkBekleme = Time.time + Random.Range(0f, 0.45f);
-        while (!olduMu && Time.time < ilkBekleme) yield return null;
+        float ilkBekleme = Saat + Random.Range(0f, 0.45f);
+        while (!olduMu && Saat < ilkBekleme) yield return null;
         while (!olduMu)
         {
-            // çığlık atarken (dokunulmaz) vuruş başlamasın
-            while (!olduMu && zararGormezMi) yield return null;
+            // çığlık atarken (dokunulmaz) ve donukken vuruş başlamasın
+            while (!olduMu && (zararGormezMi || donuk)) yield return null;
             if (olduMu) yield break;
             // her turda vuruş türü yeniden: hep aynı savurmasın; ayna ve tempo da her vuruşta değişir
             int tur = vurusTuru >= 0 ? (Random.value < ikinciVurusOrani ? 1 : 0) : -1;
             float carpan = vurusHiziVar ? Random.Range(0.85f, 1.2f) : 1f;
             if (animator != null)
             {
-                animator.speed = saldiriHizi;
+                AnimHizi(saldiriHizi);
                 if (vurusAnimasyonuVar)
                 {
                     if (tur >= 0) animator.SetInteger("VurusTuru", tur);
@@ -487,14 +555,14 @@ public class Dusman : MonoBehaviour
                 }
             }
             tekVurusBekliyor = true;
-            float bas = Time.time;
+            float bas = Saat;
             float ani = ozelVurusAni > 0f ? ozelVurusAni : tur == 1 ? ikinciVurusAni : vurusAni;
             float yedek = bas + ani / (saldiriHizi * carpan) + 0.3f;
-            while (tekVurusBekliyor && !olduMu && Time.time < yedek) yield return null;
+            while (tekVurusBekliyor && !olduMu && Saat < yedek) yield return null;
             if (tekVurusBekliyor && !olduMu) Vurus();
             float klip = ozelVurusSuresi > 0f ? ozelVurusSuresi : tur == 1 ? VurusSuresi1 : VurusSuresi0;
             float sure = klip / (saldiriHizi * carpan) + vurusArasi + Random.Range(0f, 0.35f);
-            while (!olduMu && Time.time < bas + sure) yield return null;
+            while (!olduMu && Saat < bas + sure) yield return null;
         }
     }
 
@@ -506,6 +574,7 @@ public class Dusman : MonoBehaviour
         float yaricap = dusman != null ? dusman.radius * Mathf.Abs(transform.lossyScale.x) : 0.4f;
         float sinir = yaricap + vurusMesafesi;
         if ((yuzey - transform.position).sqrMagnitude <= sinir * sinir) return true;
+        if (donuk) return false;
 
         bool duruyor = dusman == null || !dusman.enabled || dusman.velocity.sqrMagnitude < 0.04f;
         takilmaSuresi = duruyor ? takilmaSuresi + Time.deltaTime : 0f;
@@ -532,7 +601,7 @@ public class Dusman : MonoBehaviour
         Durdur(true);
         if (animator != null)
         {
-            animator.speed = saldiriHizi;
+            AnimHizi(saldiriHizi);
             if (!string.IsNullOrEmpty(saldiriBoolu)) animator.SetBool(saldiriBoolu, true);
         }
     }
@@ -541,7 +610,7 @@ public class Dusman : MonoBehaviour
     public void SaldiriHiziAyarla(float hiz)
     {
         saldiriHizi = Mathf.Max(0.1f, hiz);
-        if ((saldiriyor || vuruyor) && animator != null && !olduMu) animator.speed = saldiriHizi;
+        if ((saldiriyor || vuruyor) && animator != null && !olduMu) AnimHizi(saldiriHizi);
     }
 
     // vuruş animasyonundaki event
@@ -573,6 +642,8 @@ public class Dusman : MonoBehaviour
     public void Durdur(bool dur)
     {
         if (dusman == null || !dusman.enabled || !dusman.isOnNavMesh) return;
+        // donukken istenen durum saklanır, çözülünce uygulanır
+        if (donuk) { donmaDurdu = dur; if (dur) donmaHizi = Vector3.zero; return; }
         dusman.isStopped = dur;
         if (dur) dusman.velocity = Vector3.zero;
     }

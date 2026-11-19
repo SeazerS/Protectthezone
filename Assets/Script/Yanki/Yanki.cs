@@ -460,6 +460,8 @@ public class Yanki : MonoBehaviour
     // oynatma
     void Update()
     {
+        // boss videosunda yankı da donar, kaydı kaldığı yerden sürer
+        if (Dusman.DunyaDonuk && Aktif) { duraklama += Time.deltaTime; return; }
         float t = Time.time - bas - duraklama;
         if (Aktif && mudahale == null && t > kayit.Sure + 0.2f) Son();
         float sonum = Aktif ? 1f : Mathf.Clamp01(1f - (Time.time - bitis) / 0.9f);

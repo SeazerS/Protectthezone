@@ -156,6 +156,8 @@ public class VurusTepkisi : MonoBehaviour
 
     void Update()
     {
+        // boss videosunda zombi donukken vuruş duraklaması da bekler (animatörü açmasın)
+        if (donmaBitis > 0f && dusman != null && dusman.Donuk) donmaBitis += Time.deltaTime;
         if (donmaBitis > 0f && Time.time >= donmaBitis)
         {
             // başkası (koşu, saldırı) hızı değiştirdiyse dokunma
@@ -180,16 +182,19 @@ public class VurusTepkisi : MonoBehaviour
     void LateUpdate()
     {
         float dt = Time.deltaTime;
-        if (dt <= 0f) return;
-        Yay(ref egilme, ref egilmeHiz, dt);
-        Yay(ref kafaEgilme, ref kafaHiz, dt);
-        YayTek(ref burulma, ref burulmaHiz, dt);
-        for (int i = 0; i < 2; i++)
+        // zaman durunca yaylar ilerlemez ama eğilme yerinde kalır (son mermi kamerasında poz sıçramasın)
+        if (dt > 0f)
         {
-            Yay(ref kolAci[i], ref kolHiz[i], dt);
-            YayTek(ref dizAci[i], ref dizHiz[i], dt);
+            Yay(ref egilme, ref egilmeHiz, dt);
+            Yay(ref kafaEgilme, ref kafaHiz, dt);
+            YayTek(ref burulma, ref burulmaHiz, dt);
+            for (int i = 0; i < 2; i++)
+            {
+                Yay(ref kolAci[i], ref kolHiz[i], dt);
+                YayTek(ref dizAci[i], ref dizHiz[i], dt);
+            }
+            Itme(dt);
         }
-        Itme(dt);
 
         if (!insansi) return;
         UzuvUygula();

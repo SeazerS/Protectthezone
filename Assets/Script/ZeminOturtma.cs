@@ -97,7 +97,20 @@ public class ZeminOturtma : MonoBehaviour
     void LateUpdate()
     {
         float dt = Time.deltaTime;
-        if (dt <= 0f || kalca == null) return;
+        if (kalca == null) return;
+        // zaman durunca (duraklatma, son mermi kamerası) Animator kalçayı yine yazıyor: son kaldırma yerinde kalsın, zombi 40 cm aşağı iniyordu
+        if (dt <= 0f)
+        {
+            if (!yazildi) return;
+            Vector3 y0 = kalca.localPosition;
+            Vector3 t0 = y0 == sonYazilan ? sonTaban : y0;
+            Vector3 k0 = Vector3.up * kaldirma;
+            if (kalca.parent != null) k0 = kalca.parent.InverseTransformVector(k0);
+            kalca.localPosition = t0 + k0;
+            sonTaban = t0;
+            sonYazilan = kalca.localPosition;
+            return;
+        }
 
         Vector3 yerel = kalca.localPosition;
         Vector3 taban = yazildi && yerel == sonYazilan ? sonTaban : yerel;

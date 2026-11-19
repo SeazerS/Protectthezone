@@ -19,6 +19,9 @@ public class GeriBildirimHUD : MonoBehaviour
     [Range(0f, 1f)] public float oldurmeSesi = 0.5f;
 
     Image hasarFlasi;
+    // 17.11: savunma kritikken (alarm eşiğinin altı) ekran kenarları alarm döngüsüyle kızıl nabız atar
+    Image kritikFlasi;
+    float kritikSeviye;
     // yankı doğunca / rezonansa girince kenarlardan mavi nabız
     Image yankiFlasi;
     float yankiFlasAlfa;
@@ -102,6 +105,12 @@ public class GeriBildirimHUD : MonoBehaviour
 
     void Kur(RectTransform kok, RectTransform ustKatman, TMP_FontAsset font)
     {
+        RectTransform kf = YeniObje("KritikNabiz", kok);
+        TamEkran(kf);
+        kritikFlasi = kf.gameObject.AddComponent<Image>();
+        kritikFlasi.sprite = VinyetSprite();
+        kritikFlasi.raycastTarget = false;
+        kritikFlasi.color = Color.clear;
         RectTransform flas = YeniObje("HasarFlasi", kok);
         TamEkran(flas);
         hasarFlasi = flas.gameObject.AddComponent<Image>();
@@ -116,6 +125,8 @@ public class GeriBildirimHUD : MonoBehaviour
         yankiFlasi.color = Color.clear;
 
         SavunmaIsaretleri.Kur(kok, font);
+        // boss çıkınca başının üstünde işaret, ekran dışındaysa kenarda ok (18.11)
+        BossIsareti.Kur(kok, font);
         // mermi, kit ve bomba kutularının işaretleri (iki haritada da)
         KutuIsaretleri.Kur(kok, font);
         // vurulan zombinin üstünde hasar sayısı ve can çubuğu
@@ -363,45 +374,53 @@ public class GeriBildirimHUD : MonoBehaviour
 
     void BossBariKur(RectTransform ust, TMP_FontAsset font)
     {
+        // 17.11: eskiden 900 px sabit genişlikte ortalıydı ve sol jeneratör paneline biniyordu (panel x 40-640, sağ panel 1510-1880, referans 1920).
+        // Şimdi iki panelin arasına gerilir (ekran oranına göre daralır / genişler); ad üstte, bar ortada, % ve evre barın ALTINDA
+        // (dar ekranda ad ile evre yazısı yan yana sığmıyordu)
         RectTransform kok = YeniObje("BossBari", ust);
-        kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 1f);
+        kok.anchorMin = new Vector2(0f, 1f);
+        kok.anchorMax = new Vector2(1f, 1f);
         kok.pivot = new Vector2(0.5f, 1f);
-        kok.anchoredPosition = new Vector2(0f, -26f);
-        kok.sizeDelta = new Vector2(900f, 76f);
+        kok.offsetMin = new Vector2(662f, -124f);
+        kok.offsetMax = new Vector2(-432f, -26f);
         bossKok = kok.gameObject;
 
-        bossYazi = YeniYazi("BossAdi", kok, font, 30f, Vector2.zero, new Vector2(900f, 38f));
+        bossYazi = YeniYazi("BossAdi", kok, font, 30f, Vector2.zero, new Vector2(0f, 38f));
         RectTransform yrt = bossYazi.rectTransform;
-        yrt.anchorMin = yrt.anchorMax = new Vector2(0.5f, 1f);
+        yrt.anchorMin = new Vector2(0f, 1f);
+        yrt.anchorMax = new Vector2(1f, 1f);
         yrt.pivot = new Vector2(0.5f, 1f);
         yrt.anchoredPosition = Vector2.zero;
+        yrt.sizeDelta = new Vector2(0f, 38f);
         bossYazi.characterSpacing = 10f;
         bossYazi.color = Metin;
 
-        bossYuzde = YeniYazi("Yuzde", kok, font, 17f, Vector2.zero, new Vector2(140f, 24f));
+        bossYuzde = YeniYazi("Yuzde", kok, font, 16f, Vector2.zero, new Vector2(160f, 22f));
         RectTransform yzrt = bossYuzde.rectTransform;
-        yzrt.anchorMin = yzrt.anchorMax = new Vector2(0f, 1f);
-        yzrt.pivot = new Vector2(0f, 1f);
-        yzrt.anchoredPosition = new Vector2(2f, -10f);
+        yzrt.anchorMin = yzrt.anchorMax = new Vector2(0f, 0f);
+        yzrt.pivot = new Vector2(0f, 0f);
+        yzrt.anchoredPosition = new Vector2(2f, 0f);
         bossYuzde.alignment = TextAlignmentOptions.MidlineLeft;
         bossYuzde.characterSpacing = 4f;
         bossYuzde.color = new Color(0.918f, 0.941f, 0.961f, 0.8f);
 
-        bossEvre = YeniYazi("Evre", kok, font, 17f, Vector2.zero, new Vector2(220f, 24f));
+        bossEvre = YeniYazi("Evre", kok, font, 16f, Vector2.zero, new Vector2(320f, 22f));
         RectTransform ert = bossEvre.rectTransform;
-        ert.anchorMin = ert.anchorMax = new Vector2(1f, 1f);
-        ert.pivot = new Vector2(1f, 1f);
-        ert.anchoredPosition = new Vector2(-2f, -10f);
+        ert.anchorMin = ert.anchorMax = new Vector2(1f, 0f);
+        ert.pivot = new Vector2(1f, 0f);
+        ert.anchoredPosition = new Vector2(-2f, 0f);
         bossEvre.alignment = TextAlignmentOptions.MidlineRight;
         bossEvre.characterSpacing = 4f;
+        bossEvre.enableAutoSizing = true;
+        bossEvre.fontSizeMax = 16f; bossEvre.fontSizeMin = 11f;
         bossEvre.color = new Color(0.918f, 0.941f, 0.961f, 0.8f);
 
         RectTransform cerceve = YeniObje("Cerceve", kok);
-        cerceve.anchorMin = new Vector2(0f, 0f);
-        cerceve.anchorMax = new Vector2(1f, 0f);
-        cerceve.pivot = new Vector2(0.5f, 0f);
+        cerceve.anchorMin = new Vector2(0f, 1f);
+        cerceve.anchorMax = new Vector2(1f, 1f);
+        cerceve.pivot = new Vector2(0.5f, 1f);
         cerceve.sizeDelta = new Vector2(0f, 26f);
-        cerceve.anchoredPosition = new Vector2(0f, 4f);
+        cerceve.anchoredPosition = new Vector2(0f, -42f);
         Image cerceveResim = cerceve.gameObject.AddComponent<Image>();
         cerceveResim.color = new Color(1f, 1f, 1f, 0.22f);
         cerceveResim.raycastTarget = false;
@@ -1023,6 +1042,25 @@ public class GeriBildirimHUD : MonoBehaviour
         hasarAlfa = 1f;
     }
 
+    // savunma çubuğu alarm eşiğinin altına inince kenarlar kızıl nabız atar; nabız alarm döngüsüne (iki kısa bip, sonra sessizlik) bağlı,
+    // çubuk düştükçe güçlenir. Oyun / duraklatma / sahne kilidinde ve oyun bitince söner
+    void KritikNabizGuncelle(float dt)
+    {
+        if (kritikFlasi == null) return;
+        var g = GameManager.Instance;
+        bool gizli = g == null || GameManager.isGamePaused || ZaferSahnesi.Aktif || g.OyunBitti;
+        float esik = g != null ? g.alarmEsigi : 0.3f, bar = g != null ? g.AttackHeal : 1f;
+        float hedef = !gizli && bar > 0f && bar < esik ? Mathf.InverseLerp(esik, 0.04f, bar) : 0f;
+        kritikSeviye = Mathf.MoveTowards(kritikSeviye, hedef, dt * 1.6f);
+        if (kritikSeviye <= 0.001f) { if (kritikFlasi.color.a > 0f) kritikFlasi.color = Color.clear; return; }
+        float faz = g != null ? g.AlarmFazi : -1f;
+        if (faz < 0f) faz = Mathf.Repeat(Time.unscaledTime, 1f);
+        // iki bip: 0.00 ve 0.20 sn'de; her biri hızla söner
+        float darbe = Mathf.Max(faz >= 0f ? Mathf.Exp(-faz * 7f) : 0f, faz >= 0.2f ? Mathf.Exp(-(faz - 0.2f) * 7f) : 0f);
+        // taban parıltı çubuk düştükçe artar (%30'da 0.10, %4'te 0.60), her bipte tam, aralarda %40'ına iner
+        kritikFlasi.color = new Color(0.85f, 0.03f, 0.02f, (0.10f + 0.50f * kritikSeviye) * (0.40f + 0.60f * darbe) * Mathf.Min(1f, kritikSeviye * 4f));
+    }
+
     DuyuruKarti kart;
 
     // etiket (küçük, üstte), başlık (büyük), açıklama, ek satırlar; tehlike: kırmızı
@@ -1073,6 +1111,8 @@ public class GeriBildirimHUD : MonoBehaviour
         VurguGuncelle();
         IpucuGuncelle();
         BossIzGuncelle(dt);
+
+        KritikNabizGuncelle(dt);
 
         if (hasarAlfa > 0f)
         {

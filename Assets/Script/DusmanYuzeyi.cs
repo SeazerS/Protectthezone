@@ -84,6 +84,8 @@ public class DusmanYuzeyi : MonoBehaviour
         float enIyi = float.MaxValue;
         Parca enIyiParca = null;
         Vector3 enIyiNormalYerel = Vector3.zero;
+        int enIyiUcgen = -1;
+        float enIyiU = 0f, enIyiV = 0f;
 
         foreach (Parca p in parcalar)
         {
@@ -106,11 +108,13 @@ public class DusmanYuzeyi : MonoBehaviour
                 Vector3 a = v[tri[i]];
                 Vector3 b = v[tri[i + 1]];
                 Vector3 c = v[tri[i + 2]];
-                if (UcgenKesisimi(ol, dl, a, b, c, out float t) && t >= enAz && t <= enCok && t < enIyi)
+                if (UcgenKesisimi(ol, dl, a, b, c, out float t, out float bu, out float bv) && t >= enAz && t <= enCok && t < enIyi)
                 {
                     enIyi = t;
                     enIyiParca = p;
                     enIyiNormalYerel = Vector3.Cross(b - a, c - a);
+                    enIyiUcgen = i;
+                    enIyiU = bu; enIyiV = bv;
                 }
             }
         }
@@ -123,8 +127,51 @@ public class DusmanYuzeyi : MonoBehaviour
         if (Vector3.Dot(normal, yon) > 0f) normal = -normal;
         if (normal.sqrMagnitude < 0.5f) normal = -yon;
 
-        kemik = EnYakinKemik(enIyiParca.renderer, nokta);
+        // derinin o noktayı taşıyan kemiği; en yakın kemik kambur zombide yüzü omuza veriyordu (kafa vuruşu gövde sayılıyordu)
+        kemik = AgirlikKemigi(enIyiParca, enIyiUcgen, enIyiU, enIyiV);
+        if (kemik == null) kemik = EnYakinKemik(enIyiParca.renderer, nokta);
         return true;
+    }
+
+    static readonly Dictionary<Mesh, BoneWeight[]> agirliklar = new Dictionary<Mesh, BoneWeight[]>();
+    static readonly Dictionary<int, float> kemikPayi = new Dictionary<int, float>();
+
+    static Transform AgirlikKemigi(Parca p, int ucgen, float u, float v)
+    {
+        Mesh m = p.renderer != null ? p.renderer.sharedMesh : null;
+        if (m == null || ucgen < 0 || p.ucgenler == null || ucgen + 2 >= p.ucgenler.Length) return null;
+        if (!agirliklar.TryGetValue(m, out BoneWeight[] w))
+        {
+            w = m.isReadable ? m.boneWeights : null;
+            if (w != null && w.Length != m.vertexCount) w = null;
+            agirliklar[m] = w;
+        }
+        Transform[] kemikler = p.renderer.bones;
+        if (w == null || kemikler == null || kemikler.Length == 0) return null;
+        kemikPayi.Clear();
+        float[] kose = { 1f - u - v, u, v };
+        for (int j = 0; j < 3; j++)
+        {
+            int k = p.ucgenler[ucgen + j];
+            if (k < 0 || k >= w.Length) return null;
+            BoneWeight b = w[k];
+            Ekle(b.boneIndex0, b.weight0 * kose[j]);
+            Ekle(b.boneIndex1, b.weight1 * kose[j]);
+            Ekle(b.boneIndex2, b.weight2 * kose[j]);
+            Ekle(b.boneIndex3, b.weight3 * kose[j]);
+        }
+        int en = -1;
+        float enPay = 0f;
+        foreach (var kv in kemikPayi)
+            if (kv.Value > enPay && kv.Key < kemikler.Length && kemikler[kv.Key] != null) { enPay = kv.Value; en = kv.Key; }
+        return en >= 0 ? kemikler[en] : null;
+    }
+
+    static void Ekle(int kemik, float pay)
+    {
+        if (pay <= 0f) return;
+        kemikPayi.TryGetValue(kemik, out float eski);
+        kemikPayi[kemik] = eski + pay;
     }
 
     // karede bir kez hesapla, pompalıda 6 kere yapmasın
@@ -233,9 +280,9 @@ public class DusmanYuzeyi : MonoBehaviour
         return en;
     }
 
-    static bool UcgenKesisimi(Vector3 o, Vector3 d, Vector3 a, Vector3 b, Vector3 c, out float t)
+    static bool UcgenKesisimi(Vector3 o, Vector3 d, Vector3 a, Vector3 b, Vector3 c, out float t, out float u, out float vv)
     {
-        t = 0f;
+        t = 0f; u = 0f; vv = 0f;
         Vector3 e1 = b - a;
         Vector3 e2 = c - a;
         Vector3 p = Vector3.Cross(d, e2);
@@ -243,10 +290,10 @@ public class DusmanYuzeyi : MonoBehaviour
         if (det > -1e-12f && det < 1e-12f) return false;
         float inv = 1f / det;
         Vector3 s = o - a;
-        float u = Vector3.Dot(s, p) * inv;
+        u = Vector3.Dot(s, p) * inv;
         if (u < 0f || u > 1f) return false;
         Vector3 q = Vector3.Cross(s, e1);
-        float vv = Vector3.Dot(d, q) * inv;
+        vv = Vector3.Dot(d, q) * inv;
         if (vv < 0f || u + vv > 1f) return false;
         t = Vector3.Dot(e2, q) * inv;
         return t >= 0f;

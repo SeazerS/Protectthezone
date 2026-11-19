@@ -64,6 +64,86 @@ public static class SilahModelKurulum
         L("bitti");
     }
 
+    // 17.11: sadece mesh (UV dahil) ve dokulari yeniler; prefab / malzeme / dugumler dokunulmaz (eski mesh varliklarinin ICINE yazar, referanslar korunur).
+    // Desenleri sadelestirmek icin Blender'da yeniden pisirilen doku + ayni cikti klasorundeki OBJ'ler birlikte gelir (UV yerlesimi her pisirmede degisebilir).
+    // batch: -executeMethod SilahModelKurulum.YenileBatch -smKaynak <silah_uret ciktisi> -smSpec <spec.json>
+    public static void YenileBatch()
+    {
+        string kaynak = Arg("-smKaynak");
+        try
+        {
+            Yenile(kaynak, Arg("-smSpec"));
+            EditorApplication.Exit(0);
+        }
+        catch (Exception e)
+        {
+            File.WriteAllText(Path.Combine(kaynak, "yenile_hata.txt"), e + "\n" + rapor);
+            EditorApplication.Exit(2);
+        }
+    }
+
+    public static void Yenile(string kaynak, string specYolu)
+    {
+        rapor.Clear();
+        var spec = (Dictionary<string, object>)MiniJson.Oku(File.ReadAllText(specYolu, Encoding.UTF8));
+        foreach (string silah in Silahlar)
+        {
+            string klasor = Path.Combine(kaynak, silah);
+            if (!File.Exists(Path.Combine(klasor, "parcalar.json"))) { L(silah + ": parcalar.json yok, atlandi"); continue; }
+            var bilgi = (Dictionary<string, object>)MiniJson.Oku(File.ReadAllText(Path.Combine(klasor, "parcalar.json"), Encoding.UTF8));
+            var dugumler = (Dictionary<string, object>)((Dictionary<string, object>)spec[silah])["dugumler"];
+            string hedef = Hedef + silah + "/";
+            // dokular (importer ayarlari .meta'da kalir)
+            foreach (string tur in new[] { "Renk", "Normal", "MetalPuruz" })
+            {
+                string kaynakDoku = Path.Combine(klasor, silah + "_" + tur + ".png");
+                if (!File.Exists(kaynakDoku)) { L($"{silah}: doku yok {kaynakDoku}"); continue; }
+                string yol = hedef + silah + "_" + tur + ".png";
+                File.Copy(kaynakDoku, yol, true);
+                AssetDatabase.ImportAsset(yol, ImportAssetOptions.ForceUpdate);
+            }
+            var matrisler = new Dictionary<string, Matrix4x4>();
+            foreach (var kv in dugumler) matrisler[kv.Key.Split('/').Last()] = Matris((List<object>)((Dictionary<string, object>)kv.Value)["kokeGore"]);
+            var parcalar = (Dictionary<string, object>)bilgi["parcalar"];
+            var yeniDugumler = (Dictionary<string, object>)bilgi["yeniDugumler"];
+            var kovanAtama = bilgi.ContainsKey("kovanAtama") ? bilgi["kovanAtama"] as Dictionary<string, object> : null;
+            string kovanMesh = kovanAtama != null ? (string)kovanAtama["mesh"] : null;
+            foreach (var kv in parcalar)
+            {
+                string ad = kv.Key;
+                var p = (Dictionary<string, object>)kv.Value;
+                bool yerel = p.ContainsKey("yerel") && (bool)p["yerel"];
+                string objYolu = Path.Combine(klasor, (string)p["obj"]);
+                Mesh m;
+                if (ad == kovanMesh) m = ObjOku(objYolu, Matrix4x4.identity, true);
+                else
+                {
+                    Matrix4x4 kokeGore;
+                    if (yeniDugumler.ContainsKey(ad))
+                    {
+                        // yeni dugum: ust dugumun matrisi + pivot (SilahKur ile ayni hesap)
+                        var yd = (Dictionary<string, object>)yeniDugumler[ad];
+                        Matrix4x4 ustKok = matrisler[((string)yd["ust"]).Split('/').Last()];
+                        Vector3 yerelKonum = ustKok.inverse.MultiplyPoint3x4(Vek((List<object>)yd["pivot"]));
+                        kokeGore = ustKok * Matrix4x4.Translate(yerelKonum);
+                    }
+                    else if (matrisler.ContainsKey(ad)) kokeGore = matrisler[ad];
+                    else { L($"{silah}: {ad} icin dugum matrisi yok, atlandi"); continue; }
+                    m = ObjOku(objYolu, yerel ? Matrix4x4.identity : kokeGore.inverse, yerel);
+                }
+                m.name = silah + "_" + ad;
+                string meshYolu = hedef + Temiz(ad) + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<Mesh>(meshYolu) == null) { L($"{silah}: {meshYolu} yok, atlandi (once Modelleri kur)"); Object.DestroyImmediate(m); continue; }
+                m = MeshKaydet(m, meshYolu);
+                L($"{silah}: {ad} -> {meshYolu}  v{m.vertexCount} t{m.triangles.Length / 3}");
+            }
+        }
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        File.WriteAllText(Path.Combine(kaynak, "yenile_rapor.txt"), rapor.ToString(), Encoding.UTF8);
+        L("bitti");
+    }
+
     static void SilahKur(string silah, string klasor, Dictionary<string, object> bilgi, Dictionary<string, object> dugumler)
     {
         string hedef = Hedef + silah + "/";

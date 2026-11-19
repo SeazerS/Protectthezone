@@ -12,36 +12,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3691f343e12c7b040a341dc5dd311087, type: 3}
   m_Name: Sehir_6
   m_EditorClassIdentifier: 
-  totalEnemyCount: 47
-  spawnInterval: 3.2
+  totalEnemyCount: 38
+  spawnInterval: 3.6
   enemiesPerSpawn: 2
-  azamiCanli: 26
-  canCarpani: 1.5
+  azamiCanli: 21
+  canCarpani: 1.48
   hizCarpani: 1.18
-  hasarCarpani: 0.6
+  hasarCarpani: 0.58
   turler:
   - prefab: {fileID: 8036038323605243934, guid: af60390065d825e43ac61633df6a7584, type: 3}
-    adet: 10
+    adet: 8
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 2261569760000103258, guid: 4cdf184553bc93f40b50de8ce73cc2b9, type: 3}
-    adet: 10
+    adet: 8
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
-    adet: 9
+    adet: 8
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
-    adet: 9
+    adet: 7
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 6782716539383225390, guid: 3bb0db06469a26641b6c78affb0b0176, type: 3}
-    adet: 6
+    adet: 5
     enErkenOran: 0.2
     guclu: 1
   - prefab: {fileID: 7057389811268219381, guid: 39a5690058a05f9498470e8a7cd5aac8, type: 3}
-    adet: 3
+    adet: 2
     enErkenOran: 0.4
     guclu: 1
   enemyPrefabs:
@@ -52,14 +52,14 @@ MonoBehaviour:
   - {fileID: 6782716539383225390, guid: 3bb0db06469a26641b6c78affb0b0176, type: 3}
   - {fileID: 7057389811268219381, guid: 39a5690058a05f9498470e8a7cd5aac8, type: 3}
   bossPrefab: {fileID: 3378726922695332556, guid: e20a88b61dd49664799324a4c6db1d36, type: 3}
-  bossSpawnOrani: 0.5
+  bossSpawnOrani: 0.8
   bossCanCarpani: 1
-  bossHasarCarpani: 1
+  bossHasarCarpani: 0.75
   asamaAdi: SON DURAK
   duyuru: "SON DALGA: CELLAT \u015Fehre indi - s\xFCr\xFCyle birlikte"
   karartma: 0
-  healBoxInterval: 38
-  ammoBoxInterval: 20
-  granateBoxInterval: 30
-  kutuMermi: 5a000000090000001600000008000000
-  saglikKitiOrani: 0.17
+  healBoxInterval: 30
+  ammoBoxInterval: 16
+  granateBoxInterval: 22
+  kutuMermi: 600000000a0000001800000008000000
+  saglikKitiOrani: 0.18

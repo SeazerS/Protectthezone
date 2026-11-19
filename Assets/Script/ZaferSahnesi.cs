@@ -10,7 +10,9 @@ using UnityEngine.UI;
 // ölüm izlenir; karartmayla panel açılır. Oyuncu kilitli: FirstPersonController / SilahTemel / BombaAtici / Balta Aktif'e bakar
 public class ZaferSahnesi : MonoBehaviour
 {
-    public static bool Aktif { get; private set; }
+    // oyuncu kilidi (FirstPersonController / silahlar / bomba / ESC) zafer sahnesinde de, kayıp sahnesinde de aynı bayrağa bakar
+    static bool zaferAktif;
+    public static bool Aktif { get => zaferAktif || KayipSahnesi.Aktif || SonVurusKamerasi.Suruyor; private set => zaferAktif = value; }
 
     const float YavasHiz = 0.3f, YavasSure = 2.4f, DonusSuresi = 0.8f, ToplamSure = 4.4f, KarartmaSuresi = 0.45f, BantBoyu = 130f;
 

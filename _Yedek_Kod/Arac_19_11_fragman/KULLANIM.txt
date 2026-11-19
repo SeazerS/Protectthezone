@@ -1,0 +1,33 @@
+Arac_19_11_fragman: LinkedIn fragmani (oyunun son hali; OKU madde 103). Teslim: masaustu Fragman_LinkedIn.mp4 (1080p, 2.39 serit, ~99 sn).
+12.11'deki Fragman.mp4 duruyor (eski hal). Oyun koduna dokunulmadi; cekimler kopyada (ses kapali), PlayerPrefs kopyanin kendi anahtarinda.
+
+CEKIM (kopyada): .\cek.ps1 -Gercek <proje kok> -Mod karantina5|sehir4|bosskuzey [-Esitleme]  -> E:\ptz_out\fragman4\<mod>\f_00000.jpg.. + olaylar.txt + zaman.txt
+  TanitimCek4.cs = 11.11 TanitimCek'in guncel koda uyarlanmisi (GirisSahnesi.Ozel / BossGirisi.YaziGizle yok; oyunun kendi sinematigi -> BatchtaOyna).
+  karantina5 (KarantinaSokagi, HUD'suz): keles surusu + parazit, pompali cift namlu (0.2x), magnum, sniper durbun (HUD acik), balta agir (18.11 pozu, 0.25x, kafa
+             kesilir) + hafif, bomba (0.25x), jeneratore saldiri (HUD: saldiri seridi), onarim E (JeneratorOnarim.Baslat + testBasili), yanki (0.35x) + savas,
+             shift kosusu (yeni poz). 1850 kare.
+  sehir4 (SampleScene, kuzeye bakar): sokak (yagmur), karartma (ElektrikSebekesi.Karartma + HUD "SEBEKE COKTU"), golge kadin + fener, polis yelegi, bombaci
+             asker (EnemyHeal %50 -> pim; hedefi jenerator A, dibine birakir; 0.35x), dev + simsek (YagmurluHava.Cak) + bomba, shift kosusu. 1097 kare.
+             Not: bombacinin patlamasi kadraj disinda kaldi (813); oyuncunun bombasi (975) kullanildi.
+  bosskuzey (SampleScene son dalga, HUD acik): boss GameManager.DusmanOlustur ile kuzeyin ortasindan (19, 68) -> oyunun giris sinematigi (bossses olaylari
+             kurguda gercek sesle) -> devirde isaret "CELLAT · 136 m" + "CELLAT GELDI!" -> dovus: BatchtaOyna kapali, boss 13 m / can 2000 + dev, bar + hasar
+             sayilari + bomba. Boss + dev jeneratore varip savunmayi dusurdu (880: SAVUNMA DUSTU) -> o kareler kullanilmadi; OFKE evresi gelmedi.
+  Olay gunlugu: seg / ates / vurus / oldu / havuz / bomba_atildi / bomba_baslat / balta_istek / cift / yavas / hud / fener / simsek / pim_istek /
+             bombaci_vardi / onarim_basla / evre / bossses.
+
+KURGU: python fragman_son.py <cikti.mp4> [-kontak] [-hizli] [-sadeceSes] [-sadece etiket,..]
+  -kontak: her kesitin ilk + orta karesi E:\ptz_out\fragman4\kontak.jpg (render oncesi hizli kontrol).
+  Kaynaklar: MRK (E:\ptz_out\marka\video, WinterAp karti, video_ses.wav), ACI (E:\ptz_out\acilis8\video, acilis 8, video_ses.wav; 't:saniye' isareti =
+  (t-0.1)*30), KIL (E:\ptz_out\sonmermi\video5_Ak47_kafa, son mermi kamerasi, ses.wav), K5 / S4 / BK (yeni cekimler), F1 = eski scratchpad fragman1c
+  (12.11 sinematik planlar: lamba, projektor, surukle, dev, patlama, jenerator, vinc, yuz), F3 = fragman3 (suru), MENU_* = E:\ptz_out\menu2 kareleri.
+  Kendi sesi olan kaynaklar (WAV_KAYNAK) kare konumuna gore dilimlenir; oyun kayitlari olay gunlugunden (3B kazanc, agir cekimde pes); boss sinematigi
+  bossses olaylarindan (Resources\BossGirisi), soz EQ + sikistirma. Muzik sentetik: re minor pluck motifi 100 bpm (bolum 1), fa minor + yagmur dokusu
+  (bolum 2), kalp + shimmer (yanki), riser (bossa), tam ritim + yaylilar (dusus), braam / darbe / whoosh kesmelerde, baslikta boom + pad.
+  Yeni: sigdir (kareyi serit arasina kucultme: marka 0.74, menu 0.86), RESIM (sabit kare + Ken Burns + glitch), stil "yagmur" / "temiz".
+  Akis (98.6 sn): marka 0.4-5.3 | acilis 5.7-14.0 (terminal, lamba, KAM 04, terminal, projektor, KAM 02, terminal, yuz) | IKI BOLUM. BIR GOREV. 14.8 |
+  Karantina 16.5-29.5 (surukle, keles, pompali, magnum, sniper, balta; SON JENERATORU KORU.; jenerator, onarim, bomba) | BOLUM 2 · SEHIR MERKEZI. 33.0 |
+  Sehir 34.6-49.1 (sokak, karartma, golge, polis, bombaci, birakis, patlama, dev+simsek, kosu) | DORT ZORLUK. KABUS SENI BEKLIYOR. + menu 49.1-52.8 |
+  yanki 53.1-59.9 + ONCEKI DALGADAKI SEN | boss 60.3-71.7 (vurus, soz, kukreme, isaret, bomba, maske) | ONLAR DURMUYOR. + hizli kesmeler 71.7-80.1 |
+  GERI CEKILMEK YOK. | SON MERMI. 81.9 + son mermi kamerasi 82.9-90.3 + ZAFER | baslik 91.0-98.0 (PROTECT THE ZONE, BOLGEYI KORU., 2026 · PC · WINTERAP).
+  Tam render ~40 dk (2958 kare, ~1.2 kare/sn); -hizli: bloom / gren yok, JPEG dusuk.
+SES DINLENMEDI (kopyada ses kapali; miks sentetik + oyun dosyalari). Kullanici izleyince "hangi saniye" diye sor; kesit degistirmek icin KURGU blogu.

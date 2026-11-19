@@ -1,0 +1,29 @@
+SON MERMI KAMERASI araclari (18.11, OKU madde 100). Oyun kodu: Assets\Script\SonVurusKamerasi.cs.
+
+TEST (KOPYADA, ses kapali; kopya esitlemesi -Esitleme ile Arac_16_11_menu\esitle.ps1):
+  .\calistir_sonmermi.ps1 -Gercek <proje kok> -Mod tam -Silah Ak47 -Hedef kafa [-Sahne KarantinaSokagi|SampleScene] [-Esitleme] [-Cikti E:\ptz_out\...]
+  -Mod tam   : kareler s_<saat>.jpg (ucus ornekleri + olum ornekleri), a_00_oncesi.jpg, z_panel.jpg; sonuc.txt (TAMAM / HATA satirlari)
+  -Mod video : her kare f_####.jpg (atistan 0.4 sn once oyuncu gozu + HUD, mermi kamerasi, 40 kare panel) + ses_olaylari.txt
+  -Silah     : Ak47 | Magnum | Sniper | Pompali      -Hedef: kafa | govde
+  Runner Unity'ye -sonMermiGoster verir (batch'te bu olmadan mermi kamerasi hic baslamaz).
+  -Hedef kafa|govde|bacak|kol, -Yuz geri: zombi sirtini doner (arkadan vurus). sonuc.txt "secim" satiri: bolge / arkadan / one dusuyor.
+  Olum klibi olcumu: OlumKlipOlcum.cs (kopyada -executeMethod OlumKlipOlcum.Run) -> E:\ptz_out\olum_klip\olcum.txt + kareler.
+  -Zombi <prefab adi> (Assets\Prefab\Zombies, varsayilan copzombie_l_actisdato), -NamluOlcu 1: namlu konumu / silah sinirlari + namlu cevresinden p_*.jpg aday cekimler.
+  Silah oyunun GameManager.SilahiAnindaDegistir'i ile kusanilir (SetActive ile keles disindakilerin modeli gorunmuyordu).
+
+VIDEO:
+  python video_ses_sonmermi.py <kare klasoru> <kare klasoru>\ses.wav E:\ptz_kopya <ffmpeg.exe>
+  ffmpeg -framerate 30 -i <klasor>\f_%04d.jpg -i <klasor>\ses.wav -c:v libx264 -pix_fmt yuv420p -crf 19 -c:a aac -shortest son_mermi.mp4
+
+SESLER:
+  python sonmermi_ses.py <proje>\Assets\Resources\Zafer   -> sonmermi_donma.wav (2.6 sn), sonmermi_ucus.wav (2.6 sn), sonmermi_isabet.wav (3.6 sn)
+  Ucus sesi kodda perdesi / sesi surulur; ucus suresi mesafeye gore degistigi icin uc ayri klip.
+
+AYAR (SonVurusKamerasi.cs ust sabitleri):
+  TGiris 0.6 (donma), YolKur: sonBolum <=1.25 m (tanik kamerasi), tHizli 0.6-1.4 sn, tSon 0.85 (pompali 0.7),
+  TDusmeEnGec 3.3 / TTut 1.45 / DusmeYuksekligi 0.55 (ZAFER govde yere inince), TKarartma 0.45, TAcilis 0.8.
+
+TUZAKLAR:
+  - batch'te zombi animatoru (CullUpdateTransforms) gorunmeyince kemik yazmaz: test AlwaysAnimate verir, yoksa ates anindaki kafa kemigi bayat.
+  - Tuval alan derinligiyle bulaniyor: test yazilari ayri kamerayla siyah + beyaz zemine cizip bindiriyor (ArayuzBindir).
+  - Volume degerleri sahnenin uzerine EKLENIR (temelPoz / temelKontrast / temelDoygunluk); dogrudan yazinca sahne pozlamasi sifirlanip karariyordu.

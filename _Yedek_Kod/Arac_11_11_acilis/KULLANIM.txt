@@ -24,3 +24,4 @@ VIDEO (masaustu protectsplash.mp4): AcilisTest -atMod video (kopyada, -acilisGos
   video_ses2.py <kare klasoru> <wav> <ses klasoru>: video icin ses miksi (5 satir, guc kesilince tus sesi durur, menu muzigi 16.3 sn).
   TEST TUZAGI: batch'te Screen 4:3; tuval Overlay iken kod en-boy oranini 4:3 hesaplar -> AcilisTest artik tuvalleri basta kalici olarak RT boyunda
      ScreenSpaceCamera'ya alir (KanvasCevir). Yoksa kamera goruntusu yatayda sisik / yerlesim kayik cikar (oyunda sorun yok).
+17.11: KAVRAM DEGISTI (4. surum, FENER): _Yedek_Kod\Arac_17_11_acilis4\KULLANIM.txt, OKU madde 94. Buradaki kamera / daktilo / hareket algilayici surumleri gecmis; kamera_1..3.png ve tik_*.wav Resources'tan kaldirildi.

@@ -1,0 +1,18 @@
+18.11 SEHIR ORTA DENGESI araclari (OKU madde 101). Oyun tarafi: Assets\Editor\DengeKurulum.cs (SehirAsamalari, Asama.bossCan / bossHasar).
+
+SIMULASYON (python 3, ek paket yok):
+  sim7.py       zamana bagli dalga modeli: dogum / yurume / jeneratore vurus, boss evreleri + cagrilar + sarsilma + ofke kukremesi, bombaci asker,
+                ciglikci izci, polis yelegi, iki jenerator + ikmal hatti (B hasarliysa kutular yavas), mermi / kit / bomba kutulari, oyuncunun hedef
+                secimi, mermisi, kutu yolu, onarimi, bombasi. Tablolar KARANTINA / SEHIR_17 (DengeKurulum ile ayni alanlar), Z = Zorluk.cs.
+                Tek dalga izi: python -c "import random, sim7 as S; o=S.Oyun('sehir', S.SEHIR_17, 'ORTA', 1.8, random.Random(5), kayit=True); print(o.dalga(5))"
+  kalibre.py    beceri taramasi: python kalibre.py 40 "1.0,1.4,1.8,2.2"  -> Karantina ORTA / ZOR, Sehir ORTA / ZOR zafer + dalga dalga TEKRAR OYNA gecme
+  adaylar7.py   paket karsilastirma: python adaylar7.py 150 "1.6,1.8,2.0" ORTA 3   (son arguman: bos = PAKET, 2 = PAKET2, 3 = PAKET3)
+  KALIBRASYON: kullanici Karantina ORTA'yi bitiriyor -> beceri 1.6-2.0. Mutlak yuzdeler kaba; KARSILASTIRMA icin (Sehir dalgasi ~ Karantina son dalgasi).
+  ZOR'da sim Karantina'yi bile bitirilemez gosteriyor (kullanici bitirdi): ZOR / KABUS mutlak sayilarina guvenme.
+
+UYGULAMA (Unity kapaliyken ya da kopyada):
+  Oyun > Denge > Sadece dalgalar + tablo   (batch: -executeMethod DengeKurulum.UygulaBatch -dengeSadeceAsamalar -dengeOut <klasor>)
+  Kopyada yapilip Sehir_6.asset + Denge_Tablosu.txt gercek projeye kopyalandi.
+
+DOGRULAMA ZINCIRI: .\calistir_dogrulama.ps1 -Gercek <proje kok>  -> Sehir dalga testi (17.11 araci), balta testi (10.11 araci), boss videosu dondurma
+  (Karantina + Sehir, Arac_18_11_boss_donma), tam akis (17.11 araci). Ciktilar E:\ptz_out\*_18_11.

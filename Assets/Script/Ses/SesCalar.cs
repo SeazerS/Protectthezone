@@ -59,6 +59,31 @@ public static class SesCalar
         onemli.PlayOneShot(klip, ses);
     }
 
+    // arayüz sesleri (düğme üstüne gelme / tık, duraklatma): AudioListener.pause açıkken de duyulur.
+    // ESC menüsünde havuzdaki sesler susuyordu, düğmeler sessiz kalıyordu
+    static AudioSource arayuz;
+
+    public static void Arayuz(AudioClip klip, float ses = 1f, float perde = 1f)
+    {
+        if (klip == null) return;
+        if (kok == null) Kur();
+        if (arayuz == null)
+        {
+            var go = new GameObject("SesArayuz");
+            go.transform.SetParent(kok, false);
+            arayuz = go.AddComponent<AudioSource>();
+            arayuz.playOnAwake = false;
+            arayuz.spatialBlend = 0f;
+            arayuz.priority = 0;
+            arayuz.dopplerLevel = 0f;
+            arayuz.ignoreListenerPause = true;
+            var kutuphane = SesKutuphanesi.Al();
+            if (kutuphane != null) arayuz.outputAudioMixerGroup = kutuphane.efektGrubu;
+        }
+        arayuz.pitch = perde;
+        arayuz.PlayOneShot(klip, ses);
+    }
+
     static AudioSource Baslat(AudioSource k, AudioClip klip, float ses, float perde)
     {
         k.clip = klip;

@@ -1,0 +1,9 @@
+﻿17.11 ORTA dengesi (Sehir 6 asama) araclari - OKU madde 90
+butce2.py            iki haritali (Karantina 5 / Sehir 6 dalga) ikmal / can modeli + polis yelegi; python butce2.py [karantina|sehir] [KOLAY ORTA ZOR KABUS]
+adaylar.py           aday Sehir tablolari (A, B); python adaylar.py B  /  karsilastir('B')
+matris.py            dort seviye x dalga oran matrisi (matris_17_11.txt = cikti)
+DalgaDokumu.cs       iki sahnedeki GameManager.Stages dalga verisini metne dokar (sehir_once.txt / sehir_sonra.txt)
+calistir_denge.ps1   -Gercek (Get-Location).Path [-Kok E:\ptz_out\denge17]: esitle + dokum (eski) + DengeKurulum.UygulaBatch -dengeSadeceAsamalar + dokum (yeni)
+SehirDalgaTest.cs + calistir_sehirdalga.ps1: Sehir 5. ve 6. dalgayi gercek oyun koduyla oynatir (zombileri dogar dogmaz oldurur), dalga basina dogan turler ve
+                     boss'un kac zombiden sonra geldigi (test_sehirdalga.txt). -Seviye 0..3, -Esitleme.
+NOT: oran sadece ikmal ozeti, mutlak deger kaba (04.11 dersi: simulasyon kullaniciyi kucumsuyor). Gercek projeye alinacak dosyalar: Assets\Data\Sehir_*.asset + Denge_Tablosu.txt (Unity KAPALIYKEN).
