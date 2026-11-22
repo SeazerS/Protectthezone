@@ -208,6 +208,8 @@ public class GameManager : MonoBehaviour
         if (silahDegistirme == null) silahDegistirme = gameObject.AddComponent<SilahDegistirme>();
         var oyuncu = FindObjectOfType<StarterAssets.FirstPersonController>();
         if (oyuncu != null && oyuncu.GetComponent<DusmeKorumasi>() == null) oyuncu.gameObject.AddComponent<DusmeKorumasi>();
+        // adımla salınan kamera, basış darbeleri, koşu dalışı, iniş çöküşü (21.11)
+        if (oyuncu != null && oyuncu.GetComponent<HareketHissi>() == null) oyuncu.gameObject.AddComponent<HareketHissi>();
         // eşya itme, patlayan varil / tüp
         Etkilesim.Kur();
         KanEfekti.Isit();
@@ -218,6 +220,8 @@ public class GameManager : MonoBehaviour
         HudGorunum.Kur(this);
         // silah değiştirirken alt ortada yuva şeridi (17.11)
         SilahSeridi.Kur(this);
+        // duraklatma paneli ana menünün diliyle: pahlı çelik düğmeler, dişli (21.11)
+        OyunMenuGorunum.Kur(this);
         // lambalar / projektörler jeneratöre bağlı: savunma düştükçe sönerler
         ElektrikSebekesi.Kur(this);
 

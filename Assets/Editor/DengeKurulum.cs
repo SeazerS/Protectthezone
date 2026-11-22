@@ -20,7 +20,8 @@ public static class DengeKurulum
     // Şehir: zombi üç yönden (batı, kuzey, doğu) tek kapıya geliyor, Karantina'da tek yönden. 13.11 gece jeneratörler 11 m'ye yaklaştı;
     // bu çarpanlarla bot iki haritada aynı dalgaya ulaşıyor (ORTA usta Şehir 4 / Karantina 3-5, ZOR usta 3 / 2-3), değiştirilmedi
     static readonly float[] SahneDogumCarpani = { 1.1f, 1f };
-    static readonly float[] SahneHasarCarpani = { 0.6f, 1f };
+    // 20.11: Şehir 0.6 -> 0.5 (ORTA üçüncü kez bitirilemedi)
+    static readonly float[] SahneHasarCarpani = { 0.5f, 1f };
 
     class Zombi { public string prefab, ad; public float can, hasar, bomba; public float enErken; public Zombi(string p, string a, float c, float h, float b = 0f, float e = 0f) { prefab = p; ad = a; can = c; hasar = h; bomba = b; enErken = e; } }
     // hasar: savunmaya HER VURUŞTA (04.11 akşam: zombi savunmaya varınca ölmüyor, öldürülene kadar ~1.8 sn'de bir vuruyor; dalga çarpanı ~0.5)
@@ -63,7 +64,9 @@ public static class DengeKurulum
     // yıprandıkça her isabette kırılma şansı (kirilmaSansi x (1 - can)^2, ağır darbe x1.25, zorluk çarpanı Zorluk.baltaKirilma)
     // 14.11 sabah: kullanıcı "kutu alırken balta azıcık can alsın" -> %5
     // 16.11: kullanıcı "sağ tık vuruşunda giden can azalsın, sol tık da ona göre" -> ağır 4 -> 2.5, hafif 2 -> 1.5
-    const float BaltaCan = 100f, BaltaHafifAsinma = 1.5f, BaltaAgirAsinma = 2.5f, BaltaEkHedefAsinma = 1f, BaltaDuvarAsinma = 3f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.05f, BaltaKirilmaSansi = 0.06f;
+    // 19.11: kullanıcı "balta oyunda hiç kırılmayacak": aşınma hafif 1.5 -> 3.5, ağır 2.5 -> 6, ek zombi 1 -> 1.5, duvar 3 -> 4, kırılma şansı 0.06 -> 0.08
+    // (~28 sol tık / 16 sağ tık; önce 66 / 40)
+    const float BaltaCan = 100f, BaltaHafifAsinma = 3.5f, BaltaAgirAsinma = 6f, BaltaEkHedefAsinma = 1.5f, BaltaDuvarAsinma = 4f, BaltaEsyaAsinma = 1f, BaltaKutuOnarimi = 0.05f, BaltaKirilmaSansi = 0.08f;
     // haritada aynı anda en fazla bu kadar mermi kutusu (MermiPoint.maxBoxCount; eskiden Şehir 3 / Karantina 4: mermi hiç bitmiyordu;
     // 14.11 gece 2 ile ORTA bitirilemedi -> 3)
     const int MermiKutuSayisi = 3;
@@ -129,20 +132,23 @@ public static class DengeKurulum
         new Asama { ad = "KARARTMA", adet = new[] { 6, 12, 6, 4, 2, 0 }, aralik = 4.2f, grup = 2, sinir = 19, can = 1.26f, hiz = 1.10f, hasar = 0.53f,
                     mermiAralik = 26f, kutuCarpani = 1.10f, saglikAralik = 48, iyilesme = 0.15f, bombaAralik = 48, karartma = true,
                     duyuru = "Şebeke çöktü - gölgeler karanlıkta, fenerle ara" },
-        new Asama { ad = "KAYIP DEVRİYE", adet = new[] { 6, 7, 8, 10, 3, 0 }, aralik = 3.8f, grup = 2, sinir = 21, can = 1.32f, hiz = 1.13f, hasar = 0.55f,
-                    mermiAralik = 24f, kutuCarpani = 1.20f, saglikAralik = 44, iyilesme = 0.15f, bombaAralik = 42,
+        // 20.11: kullanıcı ORTA'yı yine bitiremedi (6. dalga, keleş / kit / bomba bitmiş). sim8 (Arac_20_11_denge) Şehir kaydıyla ayarlandı:
+        // kullanıcı Şehir'de Karantina'dakinden belirgin zayıf oynuyor (karanlık, yağmur, üç yön) -> 4-6. dalga seyreldi, ikmal arttı
+        new Asama { ad = "KAYIP DEVRİYE", adet = new[] { 6, 7, 7, 9, 3, 0 }, aralik = 4.0f, grup = 2, sinir = 19, can = 1.32f, hiz = 1.13f, hasar = 0.55f,
+                    mermiAralik = 22f, kutuCarpani = 1.30f, saglikAralik = 40, iyilesme = 0.15f, bombaAralik = 42,
                     duyuru = "Bombacı askerler: pimi çekeni uzaktan vur" },
-        new Asama { ad = "KIZIL YAĞMUR", adet = new[] { 8, 8, 8, 7, 4, 2 }, aralik = 3.8f, grup = 2, sinir = 21, can = 1.40f, hiz = 1.16f, hasar = 0.57f,
-                    mermiAralik = 21f, kutuCarpani = 1.40f, saglikAralik = 38, iyilesme = 0.16f, bombaAralik = 32,
+        new Asama { ad = "KIZIL YAĞMUR", adet = new[] { 7, 8, 7, 6, 3, 2 }, aralik = 4.2f, grup = 2, sinir = 18, can = 1.40f, hiz = 1.16f, hasar = 0.57f,
+                    mermiAralik = 18f, kutuCarpani = 1.60f, saglikAralik = 32, iyilesme = 0.16f, bombaAralik = 26,
                     duyuru = "Devler yağmurda geliyor - bombaları sakla" },
         // 18.11: kullanıcı yine 6. dalgada kaldı (elinde mermi vardı, jeneratör düştü). Harita 16.11'de küçülünce yollar 76-117 m (Karantina 146-163):
         // boss jeneratöre yarı sürede varıp canının çoğuyla vuruyordu. Zaman simülasyonu (Arac_18_11_denge\sim7.py): TEKRAR OYNA ile geçme %0-8
         // (Karantina son dalga %83-95) -> 43 -> 38 zombi (dev 3 -> 2), aralık 3.6, sınır 21, kutular sıklaştı, yumruğu x0.75.
         // Aynı akşam boss kuzeyin ortasından, 145 m'den gelmeye başladı (GameManager.bossDogmaNoktasi): uzun yürüyüş dalgayı %96-98'e çıkardı ->
         // boss canı yine 11000, sürünün %80'i doğunca -> %90 / 92 / 96 (Karantina %83 / 91 / 95). Ara deneme: boss %90 + can x0.8 (eski yolda %77-89).
-        new Asama { ad = "SON DURAK", adet = new[] { 8, 8, 8, 7, 5, 2 }, aralik = 3.6f, grup = 2, sinir = 21, can = 1.48f, hiz = 1.18f, hasar = 0.58f,
-                    mermiAralik = 16f, kutuCarpani = 1.60f, saglikAralik = 30, iyilesme = 0.18f, bombaAralik = 22,
-                    boss = true, bossOran = 0.8f, bossCan = 1f, bossHasar = 0.75f, duyuru = "SON DALGA: " + BossAdi + " şehre indi - sürüyle birlikte" },
+        // 20.11: 38 -> 31 zombi, aralık 4.0, sınır 18, boss %85'te, canı 8800, yumruk x0.6, ikmal en yüksek
+        new Asama { ad = "SON DURAK", adet = new[] { 7, 7, 6, 6, 3, 2 }, aralik = 4.0f, grup = 2, sinir = 18, can = 1.48f, hiz = 1.18f, hasar = 0.58f,
+                    mermiAralik = 14f, kutuCarpani = 1.80f, saglikAralik = 26, iyilesme = 0.18f, bombaAralik = 18,
+                    boss = true, bossOran = 0.85f, bossCan = 0.8f, bossHasar = 0.6f, duyuru = "SON DALGA: " + BossAdi + " şehre indi - sürüyle birlikte" },
     };
     const string KarantinaAsamaOneki = "Assets/Data/Stage_", SehirAsamaOneki = "Assets/Data/Sehir_";
 
@@ -258,7 +264,7 @@ public static class DengeKurulum
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(p);
         L($"balta: hasar x{BaltaHasarCarpani.ToString(C)} (hafif {Balta.Sagdan.hasar}, agir {Balta.Ustten.hasar}), iri hedef x{BaltaIriCarpani.ToString(C)}, " +
-          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma.ToString(C)}, agir -{BaltaAgirAsinma.ToString(C)}, ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), kutu +%{BaltaKutuOnarimi * 100f:0}, kirilma sansi {BaltaKirilmaSansi.ToString(C)}");
+          $"can {BaltaCan:0} (hafif -{BaltaHafifAsinma.ToString(C)}, agir -{BaltaAgirAsinma.ToString(C)}, ek zombi -{BaltaEkHedefAsinma.ToString(C)}, duvar -{BaltaDuvarAsinma.ToString(C)}), kutu +%{BaltaKutuOnarimi * 100f:0}, kirilma sansi {BaltaKirilmaSansi.ToString(C)}");
     }
 
     static GameObject Prefab(string ad)
@@ -513,8 +519,9 @@ public static class DengeKurulum
         sb.AppendLine($"  Balta      sol tik {Balta.Sagdan.hasar * BaltaHasarCarpani:0} / sag tik {Balta.Ustten.hasar * BaltaHasarCarpani:0} (kafa x{Balta.Sagdan.kafaCarpani.ToString(C)} / x{Balta.Ustten.kafaCarpani.ToString(C)}), " +
                       $"mermisiz, menzil {Balta.Sagdan.menzil.ToString(C)} / {Balta.Ustten.menzil.ToString(C)} m, bir savurusta {Balta.Sagdan.azamiHedef} / {Balta.Ustten.azamiHedef} zombi (ikincisi daha az hasar);");
         sb.AppendLine($"             dev + boss x{BaltaIriCarpani.ToString(C)} (bomba ister); zorluk KOLAY x{Zorluk.Al(Zorluk.Seviye.Kolay).balta.ToString(C)} / ORTA x{Zorluk.Al(Zorluk.Seviye.Orta).balta.ToString(C)} / ZOR x{Zorluk.Al(Zorluk.Seviye.Zor).balta.ToString(C)};");
-        sb.AppendLine($"             can {BaltaCan:0}: her isabet -{BaltaHafifAsinma.ToString(C)} (sag tik -{BaltaAgirAsinma.ToString(C)}, ayni savurustaki ek zombi -{BaltaEkHedefAsinma:0}, duvar -{BaltaDuvarAsinma:0}), " +
-                      $"~{Mathf.FloorToInt(BaltaCan / BaltaHafifAsinma)} sol tik / {Mathf.FloorToInt(BaltaCan / BaltaAgirAsinma)} sag tik isabette kirilir; her mermi kutusu +%{BaltaKutuOnarimi * 100f:0} onarir.");
+        sb.AppendLine($"             can {BaltaCan:0}: her isabet -{BaltaHafifAsinma.ToString(C)} (sag tik -{BaltaAgirAsinma.ToString(C)}, ayni savurustaki ek zombi -{BaltaEkHedefAsinma.ToString(C)}, duvar -{BaltaDuvarAsinma.ToString(C)}), " +
+                      $"~{Mathf.FloorToInt(BaltaCan / BaltaHafifAsinma)} sol tik / {Mathf.FloorToInt(BaltaCan / BaltaAgirAsinma)} sag tik isabette kirilir (yiprandikca ani kirilma sansi {BaltaKirilmaSansi.ToString(C)} x (1 - can)^2); her mermi kutusu +%{BaltaKutuOnarimi * 100f:0} onarir.");
+        sb.AppendLine("             19.11: kullanici 'balta oyunda hic kirilmayacak' -> asinma sol tik 1.5 -> 3.5, sag tik 2.5 -> 6 (eskiden ~66 / 40 isabet).");
         sb.AppendLine("             11.11 simulasyonu: balta ates silahlarindan zayif; tek basina ORTA / ZOR'da 1-2. dalgayi gecmez, ates silahlariyla birlikte sonucu pek degistirmez");
         sb.AppendLine("             (orta dalgalarda biraz yardim, dev / boss dalgasinda yuk) -> dalga, mermi ve kutu sayilari bu yuzden degismedi.");
         sb.AppendLine($"  Bomba: baslangic {BaslangicBomba}, elde en fazla {AzamiBomba}; 5 m icindeki normal zombileri oldurur, balkabagi deve {Zombiler[5].bomba}, bossa {Boss.bomba} hasar verir.");

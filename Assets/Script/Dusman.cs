@@ -180,6 +180,8 @@ public class Dusman : MonoBehaviour
             gameObject.AddComponent<Parcalanma>();
         // türe özel yetenek (polis yeleği, kadın gölgesi)
         ZombiOzellikleri.Uygula(this);
+        // herkes aynı yürümesin: klip karışımı + ayna + gövde katmanı (21.11)
+        ZombiYuruyus.Kur(this);
 
         dusman.enabled = true;
 
@@ -256,6 +258,39 @@ public class Dusman : MonoBehaviour
     }
     float sonSendeleme = -10f;
 
+    // el feneri kamaştırması (19.11): yüzüne ışık tutulan zombi başını çevirir, yavaşlar, o anki vuruşu iner; dev / boss etkilenmez
+    float kamasmaBitis = -10f, kamasmaBagisik = -10f;
+    public bool Kamasik => !olduMu && Saat < kamasmaBitis;
+    public bool KamasabilirMi => basladiMi && !olduMu && !donuk && !zararGormezMi && bombaHasari <= 0f && Saat >= kamasmaBagisik;
+
+    public bool Kamastir(float sure, float bagisiklik, Vector3 isik)
+    {
+        if (!KamasabilirMi || sure <= 0f) return false;
+        kamasmaBitis = Saat + sure;
+        kamasmaBagisik = Saat + sure + bagisiklik;
+        Sendele(sure, 0.3f);
+        // savuruşun ortasındaysa darbe jeneratöre inmez
+        tekVurusBekliyor = false;
+        if (Tepki != null)
+        {
+            Tepki.Vur(transform.position - isik, 7f, 0.05f, 26f, KafaUstu);
+            Tepki.Dondur(0.15f, false);
+        }
+        return true;
+    }
+
+    // boss kükremesi (20.11): yakındaki zombi kısa süre kudurur, yürüyüşü (ve adımı) hızlanır; boss / dev etkilenmez
+    float kudurmaBitis = -1f, kudurmaHizi = 1f;
+    public bool Kudurmus => !olduMu && kudurmaBitis > 0f && Saat < kudurmaBitis;
+
+    public bool Kudur(float sure, float carpan)
+    {
+        if (!basladiMi || olduMu || donuk || sure <= 0f || bombaHasari > 0f || GetComponent<BossZombi>() != null) return false;
+        kudurmaBitis = Mathf.Max(kudurmaBitis, Saat + sure);
+        kudurmaHizi = Mathf.Max(1f, carpan);
+        return true;
+    }
+
     // dürbün sürtünmesi gövdeyi buradan alıyor
     public Bounds GovdeSiniri => characterController != null && characterController.enabled
         ? characterController.bounds
@@ -304,6 +339,16 @@ public class Dusman : MonoBehaviour
             bool suruyor = Saat < sendelemeBitis;
             dusman.speed = yuruyusHizi * (suruyor ? sendelemeHizi : 1f);
             if (!suruyor) { sendelemeBitis = -1f; sendelemeHizi = 1f; sonSendeleme = Saat; }
+        }
+
+        if (kudurmaBitis > 0f)
+        {
+            bool suruyor = Saat < kudurmaBitis;
+            float taban = yuruyusHizi * (sendelemeBitis > 0f && Saat < sendelemeBitis ? sendelemeHizi : 1f);
+            dusman.speed = taban * (suruyor ? kudurmaHizi : 1f);
+            // adım da hızlansın (kaymasın); sabit animasyon hızı olan koşucuda dokunma
+            if (animator != null && orijinalHiz > 0.01f && sabitAnimHizi <= 0f) AnimHizi(dusman.speed / orijinalHiz);
+            if (!suruyor) { kudurmaBitis = -1f; kudurmaHizi = 1f; }
         }
 
         if (Saat < sonrakiHedefGuncelleme) return;
@@ -536,8 +581,8 @@ public class Dusman : MonoBehaviour
         while (!olduMu && Saat < ilkBekleme) yield return null;
         while (!olduMu)
         {
-            // çığlık atarken (dokunulmaz) ve donukken vuruş başlamasın
-            while (!olduMu && (zararGormezMi || donuk)) yield return null;
+            // çığlık atarken (dokunulmaz), donukken ve gözü kamaşmışken vuruş başlamasın
+            while (!olduMu && (zararGormezMi || donuk || Saat < kamasmaBitis)) yield return null;
             if (olduMu) yield break;
             // her turda vuruş türü yeniden: hep aynı savurmasın; ayna ve tempo da her vuruşta değişir
             int tur = vurusTuru >= 0 ? (Random.value < ikinciVurusOrani ? 1 : 0) : -1;

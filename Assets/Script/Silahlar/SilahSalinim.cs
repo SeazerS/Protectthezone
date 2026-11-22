@@ -122,7 +122,9 @@ public class SilahSalinim : MonoBehaviour
         float kw = kosuAgirlik * kosuAgirlik * (3f - 2f * kosuAgirlik);
         KosuAgirligi = kw;
         float kosu = Mathf.Lerp(fps != null && hiz > fps.MoveSpeed * 1.15f ? 1.3f : 1f, kosuAdimFrekansi, kw);
-        faz += dt * Mathf.PI * 2f * adimFrekansi * kosu * Mathf.Max(0.3f, hareket);
+        // kamera salınımı ve ayak sesiyle aynı adım (HareketHissi, 21.11); yoksa kendi sayacı
+        if (HareketHissi.Etkin != null) faz = HareketHissi.Etkin.Faz;
+        else faz += dt * Mathf.PI * 2f * adimFrekansi * kosu * Mathf.Max(0.3f, hareket);
         float yanGenlik = adimKonum * hareket * kosu * Mathf.Lerp(1f, kosuAdimGenligi, kw);
         konum.x += Mathf.Sin(faz) * yanGenlik * 0.8f;
         konum.y += (Mathf.Cos(faz * 2f) * 0.5f - 0.5f) * yanGenlik;
@@ -131,7 +133,10 @@ public class SilahSalinim : MonoBehaviour
         // koşarken silah adımla bir sağa bir sola savrulur
         aci.y += Mathf.Sin(faz) * 2.2f * kw * hareket;
         if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.KosuFov = kosuFov * kw;
-        konum.y += Mathf.Sin(Time.time * 1.3f) * nefesKonum * (1f - hareket);
+        // yorgunken nefes derin ve hızlı (19.11: koşu yorgunluğu)
+        float yorgun = fps != null ? fps.Yorgunluk : 0f;
+        konum.y += Mathf.Sin(Time.time * Mathf.Lerp(1.3f, 2.6f, yorgun)) * nefesKonum * Mathf.Lerp(1f - hareket, 3.5f, yorgun);
+        aci.x += Mathf.Sin(Time.time * 2.6f) * 0.35f * yorgun;
 
         // iniş: havada geçen süreye göre çöküş, yay ile toparlanır
         if (!yerde) havadaSure += dt;

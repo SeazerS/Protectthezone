@@ -185,7 +185,8 @@ namespace StarterAssets
                 Vector2 kalkis = _tepme.Tuket(Time.deltaTime);
                 _cinemachineTargetPitch -= kalkis.x;
                 _rotationVelocity += kalkis.y;
-                darbe = _tepme.Darbe;
+                // adım salınımı da görünen sarsmaya eklenir (HareketHissi, 21.11)
+                darbe = _tepme.Darbe + _tepme.EkDarbe;
             }
 
             // clamp our pitch rotation
@@ -199,8 +200,8 @@ namespace StarterAssets
             // ağır silahta kamera omuza itiliyor; bitince eski yerine bir kez yazıp bırakıyoruz
             if (_tepme != null)
             {
-                Vector3 ofset = _tepme.KonumOfseti;
-                bool itik = ofset.sqrMagnitude > 1e-8f;
+                Vector3 ofset = _tepme.KonumOfseti + _tepme.EkKonum;
+                bool itik = ofset.sqrMagnitude > 1e-10f;
                 if (itik || _konumYazildi)
                     CinemachineCameraTarget.transform.localPosition = _hedefKonumu + (itik ? CinemachineCameraTarget.transform.localRotation * ofset : Vector3.zero);
                 _konumYazildi = itik;
@@ -214,18 +215,98 @@ namespace StarterAssets
         public bool Kosuyor { get; private set; }
         private float _kosuEngelBitis;
 
+        // 19.11: koşu yorgunluğu. Dolu nefesle KosuSuresi kadar koşulur, sonra tükenir; durunca (ToparlanmaGecikmesi sonra) dolar,
+        // tükenince YorgunEsigi'ne dolana kadar shift işlemez. Şarjör değişirken koşu yok, koşarken şarjör değişmez (SilahTemel)
+        [Header("Kosu yorgunlugu (19.11)")]
+        [Tooltip("Dolu nefesle kesintisiz kosu suresi (sn).")]
+        public float KosuSuresi = 7f;
+        [Tooltip("Bostan dolmasi (sn).")]
+        public float ToparlanmaSuresi = 11f;
+        [Tooltip("Kosu birakilinca dolmaya baslamadan once bekleme (sn).")]
+        public float ToparlanmaGecikmesi = 0.8f;
+        [Tooltip("Tukenince bu orana dolana kadar kosulamaz.")]
+        public float YorgunEsigi = 0.35f;
+        public float Dayaniklilik { get; private set; } = 1f;
+        public bool Yorgun { get; private set; }
+        // HUD / silah nefesi için yumuşatılmış yorgunluk (0..1)
+        public float Yorgunluk { get; private set; }
+        private float _sonKosu = -10f;
+        public static FirstPersonController Aktif { get; private set; }
+        public static bool KosuyorMu => Aktif != null && Aktif.Kosuyor;
+        public static bool YorgunMu => Aktif != null && Aktif.Yorgun;
+        // HUD koşu çubuğu dolu değilken / koşarken görünür
+        public static float DayaniklilikOrani => Aktif != null ? Aktif.Dayaniklilik : 1f;
+
+        private void OnEnable() { Aktif = this; }
+        private void OnDisable() { if (Aktif == this) Aktif = null; }
+
         bool KosuIstegi()
         {
             if (Input.GetMouseButton(0) || Input.GetMouseButton(1)) _kosuEngelBitis = Time.time + 0.3f;
             return _input.sprint && _input.move.y > 0.25f && Time.time >= _kosuEngelBitis && !HareketKilitli
-                   && Sniper.ZoomOrani <= 1.01f && !BombaAtici.Mesgul && !JeneratorOnarim.Mesgul;
+                   && Sniper.ZoomOrani <= 1.01f && !BombaAtici.Mesgul && !JeneratorOnarim.Mesgul
+                   && !Yorgun && Dayaniklilik > 0f && !SilahTemel.SarjorDegisiyorMu;
+        }
+
+        // boss kükremesi (20.11): korkuyla nefes kesilir; sıfıra inerse yorgun (YorgunEsigi'ne dolana kadar koşamaz)
+        public void NefesKes(float oran)
+        {
+            if (oran <= 0f) return;
+            Dayaniklilik = Mathf.Max(0f, Dayaniklilik - oran);
+            _sonKosu = Time.time;
+            if (Dayaniklilik <= 0f) { Yorgun = true; Kosuyor = false; }
+        }
+
+        // boss kükremesi (21.11): korkuyla bacaklar ağırlaşır; sürenin son saniyesinde hız yumuşakça geri gelir
+        float _yavasBitis = -10f, _yavasCarpan = 1f, _yavasSure = 1f;
+        public float HizCarpani
+        {
+            get
+            {
+                float kalan = _yavasBitis - Time.time;
+                if (kalan <= 0f) return 1f;
+                return Mathf.Lerp(1f, _yavasCarpan, Mathf.Clamp01(kalan / Mathf.Min(1f, _yavasSure)));
+            }
+        }
+        public bool Yavas => Time.time < _yavasBitis;
+
+        public void Yavaslat(float sure, float carpan)
+        {
+            if (sure <= 0f || carpan >= 1f) return;
+            float bitis = Time.time + sure;
+            // süren daha güçlü ve daha uzun yavaşlama kalır
+            if (bitis < _yavasBitis && carpan >= _yavasCarpan) return;
+            _yavasBitis = bitis;
+            _yavasCarpan = Mathf.Clamp(carpan, 0.2f, 1f);
+            _yavasSure = sure;
+        }
+
+        // koşarken nefes tükenir, durunca dolar
+        void YorgunlukGuncelle(float dt)
+        {
+            if (Kosuyor)
+            {
+                _sonKosu = Time.time;
+                Dayaniklilik = Mathf.Max(0f, Dayaniklilik - dt / Mathf.Max(0.1f, KosuSuresi));
+                // tükenince aynı karede koşu pozu da bıraksın
+                if (Dayaniklilik <= 0f) { Yorgun = true; Kosuyor = false; }
+            }
+            else if (Time.time >= _sonKosu + ToparlanmaGecikmesi)
+            {
+                Dayaniklilik = Mathf.Min(1f, Dayaniklilik + dt / Mathf.Max(0.1f, ToparlanmaSuresi));
+                if (Yorgun && Dayaniklilik >= YorgunEsigi) Yorgun = false;
+            }
+            Yorgunluk = Mathf.MoveTowards(Yorgunluk, Yorgun ? 1f : 0f, dt * (Yorgun ? 2.5f : 0.8f));
         }
 
         private void Move()
         {
             // set target speed based on move speed, sprint speed and if sprint is pressed
             bool kos = KosuIstegi();
-            float targetSpeed = kos ? SprintSpeed : MoveSpeed;
+            float targetSpeed = (kos ? SprintSpeed : MoveSpeed) * HizCarpani;
+            // 21.11: geri geri ve yan yan yürümek biraz yavaş (ağırlık hissi); koşu zaten ileri
+            if (_input.move.y < -0.1f) targetSpeed *= 0.8f;
+            else if (Mathf.Abs(_input.move.x) > 0.5f && _input.move.y < 0.5f) targetSpeed *= 0.9f;
 
             // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 
@@ -248,7 +329,9 @@ namespace StarterAssets
             {
                 // creates curved result rather than a linear one giving a more organic speed change
                 // note T in Lerp is clamped, so we don't need to clamp our speed
-                _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
+                // 21.11: durmak hızlanmaktan biraz çabuk (ayağını basıp durur), kalkış hafif ağır
+                float oran = targetSpeed < currentHorizontalSpeed ? SpeedChangeRate * 1.5f : SpeedChangeRate * 0.9f;
+                _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * oran);
 
                 // round speed to 3 decimal places
                 _speed = Mathf.Round(_speed * 1000f) / 1000f;
@@ -297,6 +380,7 @@ namespace StarterAssets
             _olculenYatayHiz = yatayKayma.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             // gerçekten hızlanınca koşu pozu (duvara dayanıp yerinde koşmasın)
             Kosuyor = kos && Grounded && _olculenYatayHiz > MoveSpeed * 0.9f;
+            YorgunlukGuncelle(Time.deltaTime);
         }
 
         // Son karede gercekten gidilen yatay hiz (m/s); disaridan itilme cikarilmis.

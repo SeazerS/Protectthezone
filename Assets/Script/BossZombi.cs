@@ -81,6 +81,9 @@ public class BossZombi : MonoBehaviour
 
         if (GameManager.Instance != null) hud = GameManager.Instance.Hud;
 
+        // belli aralıkla kükrer, korku yayar (20.11)
+        if (GetComponent<BossKukremesi>() == null) gameObject.AddComponent<BossKukremesi>();
+
         // hava kararır, sis kızarır; sinematik gece inince başlar
         BossAtmosferi.Baslat(dusman);
 
@@ -95,7 +98,11 @@ public class BossZombi : MonoBehaviour
         {
             StartCoroutine(Giris());
         }
+        else Serbest = true;
     }
+
+    // giriş sinematiği / animasyonu bitti, sahada yürüyor (kükreme sayacı buradan başlar)
+    public bool Serbest { get; private set; }
 
     void Duyur()
     {
@@ -122,6 +129,7 @@ public class BossZombi : MonoBehaviour
             yield return null;
         }
         if (!dusman.OlduMu && !dusman.SaldiriyorMu) dusman.Durdur(false);
+        Serbest = true;
     }
 
     // giriş animasyonu bitene kadar yerinde bekliyor
@@ -132,6 +140,7 @@ public class BossZombi : MonoBehaviour
         dusman.Durdur(true);
         yield return new WaitForSeconds(girisSuresi);
         if (!dusman.OlduMu && !dusman.SaldiriyorMu) dusman.Durdur(false);
+        Serbest = true;
     }
 
     void OnDestroy()

@@ -1,0 +1,22 @@
+19.11: KOSU YORGUNLUGU + SARJOR / KOSU KILIDI + SEHIR VARILLERI ORTAYA + VARIL ISARETI + BALTA ASINMASI (OKU madde 104).
+Oyun kodu: StarterAssets\FirstPersonController.cs (Dayaniklilik, Yorgun, KosuSuresi 7, ToparlanmaSuresi 11, ToparlanmaGecikmesi 0.8, YorgunEsigi 0.35;
+  statik Aktif / KosuyorMu / YorgunMu), Script\Arayuz\HudGorunum.cs (KosuCubugu: nisangah alti cubuk + YORGUN), Script\Silahlar\SilahTemel.cs (Eldeki,
+  SarjorDegisiyorMu, kosarken R yok + uyari, TestSarjorIstegi), Script\Silahlar\SilahSalinim.cs (yorgun nefes), Script\VarilIsaretleri.cs (tehlike ucgeni,
+  GeriBildirimHUD.Kur kurar), Editor\Harita\SehirVarilYerlesim.cs (varilleri ortaya tasima), Editor\DengeKurulum.cs (balta asinma sabitleri).
+
+CALISTIRMA (kopyada, ses kapali): .\calistir.ps1 -Gercek <proje kok> -Adim dokum|varil|balta|test [-Esitleme]
+  dokum : SampleScene'deki varil / tuplerin yerlerini listeler, sahneye dokunmaz (E:\ptz_out\kosu_varil\dokum\sonuc.txt).
+  varil : SehirVarilYerlesim.Batch: orta serit (x -16..46, z -48..-22) disindaki Barrel_01 / propane_tank'lari hedef yerlere tasir (uzaktan baslayarak,
+          hedef basina bir tane; hedef doluysa 6 m'ye kadar spiralle bos + NavMesh ustu yer, taban yere), avludakiler ve zaten ortadakiler kalir;
+          zombi yollarini kontrol eder; KOPYADAKI SampleScene.unity kaydedilir -> gercege elle kopyala (esitle.ps1 kopyayi ezer!).
+          Hedef yerler SehirVarilYerlesim.VarilYerleri / TupYerleri. Menuden de: Oyun > Sehir Haritasi > Patlayan varilleri ortaya tasi.
+  balta : DengeKurulum.UygulaBatch -dengeSadeceBalta: Resources\Balta.prefab + Data\Denge_Tablosu.txt (kopyada) -> gercege elle kopyala.
+  test  : KosuVarilTest.cs (kopyanin Assets\Editor'une kopyalanir): SampleScene son dalga, zombisiz.
+          1) kuzey caddesinde (19, 26..62; ucunda basa isinlanir) shift: hiz, tukenme suresi, yorgunken hiz, shift basiliyken geri gelis, birakinca dolma,
+             HUD cubugu (1_kosu_cubugu / 1_yorgun / 1_dolu_cubuk_yok.jpg).
+          2) keles yarim sarjor: kosarken R (TestSarjorIstegi) -> sarjor yok + uyari; durunca R -> sarjor; sarjorde shift -> kosu yok; bitince kosu.
+          3) avludan kuzeye bakis: ortadaki varil / tup sayisi, isaret sayisi, nisanlayinca PATLAYICI, dibine 2 zombi + Tutustur -> PATLIYOR!, patlama.
+          4) balta prefabi asinma degerleri.
+          Sonuc E:\ptz_out\kosu_varil\test\sonuc.txt (HATA satirlari) + kareler. Son kosu: hata 0.
+Tuzaklar: Bak() kamerayi degil oyuncu govdesini temel alir (isinlanmadan sonra kamera bir kare geride, yoksa guneye bakiyordu). HUD / isaret alfa gecisleri
+  Time.unscaledDeltaTime ile batch'te ilerlemiyor -> kodda Max(deltaTime, unscaledDeltaTime). Tukenme karesinde Kosuyor ayni karede false yapildi.

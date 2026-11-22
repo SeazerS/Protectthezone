@@ -1,0 +1,17 @@
+19.11: EL FENERI ISE YARASIN (OKU madde 105). Kullanici: "fener bir ise yaramiyor gibi; ya ise yarayacak durum lazim ya da kaldiralim" -> kaldirilmadi, uc gorev verildi.
+Oyun kodu: Script\ElFeneri.cs (pil, kamastirma, Aydinlatiyor, HUD yuzdesi), Script\Dusman.cs (Kamastir / Kamasik / KamasabilirMi; Hedefte kamasmaBitis bekler),
+  Script\Zombiler\ZombiOzellikleri.cs (GolgeZombi artik IHasarSuzgeci: karanlikta mermi az isler), Script\AnaMenu.cs (iki ipucu).
+
+TEST (kopyada, ses kapali): .\calistir.ps1 -Gercek <proje kok> [-Esitleme]  -> E:\ptz_out\fener\test\sonuc.txt + kareler
+  FenerTest.cs, SampleScene son dalga, zombisiz baslar:
+  1) pil: 6 sn acik -> %96, kapatinca 5 sn'de dolar, bitince soner ve F acmaz, %20'de yeniden acilir; gosterge yazisi (AÇIK %96 / ŞARJ %0 / KAPALI).
+  2) kuzey caddesinde 9 m ondeki zombi: 0.37 sn'de kamasir, hiz 1.86 -> 0.56, pil -%3; surekli isikta ikincisi 6.9 sn sonra (1.6 + 5 bagisiklik + 0.3).
+  3) balkabagi dev 1.5 sn isikta kamasmaz.
+  4) jenerator A'ya vuran zombi (onunden 7 m): isiksiz 15 sn 7 vurus, isikta 15 sn 5 vurus (3 kamasma); kamasma suresince darbe inmez.
+  5) karartmada golge kadin: isiksiz mermi 100 -> 40, balta tam; fener ustunde (9 m ve 22 m) tam gorunur + tam hasar.
+  6) lambalar yanarken (fener kapali) zombi yollarinin %74'unde golge kadin golgede, ortalama mermi carpani 0.61 (144 nokta, 6 m arayla).
+  Kareler: 1_pil_bitti, 2_kamasti, 4_vuran_kamasti, 5_golge_karanlik, 5_golge_fenerde, 5_golge_isabet_golgede, 5_golge_22m_fenerde.
+Ayarlar (ElFeneri bileşeni, Inspector): pilSuresi 150, sarjSuresi 30, sarjGecikmesi 1, acmaEsigi 0.2, zayifPil 0.2; kamastirmaMenzili 12, kamastirmaAcisi 9,
+  kamasmaEsigi 0.3, kamasmaSuresi 1.6, kamasmaBagisikligi 5, kamastirmaPili 0.03. GolgeZombi: karanlikHasar 0.4, tamHasarIsigi 0.6 (fener huzmesi 25 m'ye kadar hep tam).
+Tuzaklar: kamasma zombinin yuzune bakar (arkasi donukse olmaz) -> testte zombiyi oyuncuya cevir; jeneratore vuran zombiyi gormek icin oyuncu GorenYer ile
+  zombinin onune konur (avludan jenerator govdesi gorusu kesiyor). Ipucu anahtarlari yeni: Fener2, Kamastirma, Golge2 (eski "Fener" 3 kez gosterilmisti).

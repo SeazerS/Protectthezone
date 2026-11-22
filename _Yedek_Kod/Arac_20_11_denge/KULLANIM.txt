@@ -1,0 +1,17 @@
+20.11 SEHIR ORTA DENGESI 3. TUR araclari (OKU madde 109). Oyun tarafi: Assets\Editor\DengeKurulum.cs (SehirAsamalari, SahneHasarCarpani).
+
+SIMULASYON (python 3, ek paket yok; PYTHONHASHSEED=0 verirsen sonuc tekrarlanir):
+  sim8.py        sim7 (Arac_18_11_denge) + kosu yorgunlugu (kutu yolu +1.2 sn), boss Sehir'de 145 m'den, boss kukremesi (KUKREME sozlugu:
+                 2.2 sn durur, 35 m icindeki zombiler 6 sn x1.45, oyuncu korkusu 4 sn atis x0.8), dalga arasi onarim (ONARIM_DALGA, oyunda yok).
+                 Tablolar KARANTINA, SEHIR_17, SEHIR_18 (18.11 gece son hal). Yeni Sehir tablosu = adaylar8.py "N" paketi.
+  kalibre8.py    beceri taramasi: python kalibre8.py 80 "0.8,1.0,1.2,1.4,1.6"
+                 KALIBRASYON (20.11): kullanici Sehir ORTA'da 6. dalgada kaliyor, Sehir ZOR'da 2. dalgada -> Sehir becerisi ~1.0-1.2;
+                 Karantina ORTA'yi bitiriyor -> orada 1.4+. Sehir'i Karantina becerisiyle olcme (18.11 hatasi buydu).
+  adaylar8.py    paket karsilastirma (Sehir ORTA): python adaylar8.py 100 "0.9,1.0,1.1,1.2" "simdiki,N"   (paket adinin ilk harfi)
+  teshis8.py     kaybedilen dalgada ne bitiyor: python teshis8.py N 1.0 6 100
+  zor_kontrol.py ZOR / KOLAY Sehir: simdiki ve N paketi
+
+UYGULAMA: DengeKurulum.cs'i degistir -> .\uygula_kopyada.ps1 -Gercek <proje kok> [-Al]
+  (esitler, kopyada Oyun > Denge > Sadece dalgalar + tablo calistirir, farkli Sehir_* / Stage_* / Denge_Tablosu dosyalarini listeler, -Al ile alir).
+  savunmaHasarCarpani sahnede (SampleScene GameManager); "sadece dalgalar" sahneye dokunmaz, sahnede elle (ya da tam Uygula).
+DOGRULAMA: ..\Arac_17_11_denge\calistir_sehirdalga.ps1 -Gercek <proje kok> -Cikti E:\ptz_out\sehirdalga_20_11 (5-6. dalga gercek oyun kodunda).

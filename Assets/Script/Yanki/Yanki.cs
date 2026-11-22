@@ -840,7 +840,7 @@ public class Yanki : MonoBehaviour
 
         // kayıt bekler
         duraklama += dt;
-        Vector3 hp = mudahale.transform.position + Vector3.up * 1.1f;
+        Vector3 hp = VurusNoktasi(mudahale, false);
         Vector3 fark = hp - goz;
         float mesafe = fark.magnitude;
         bool gorunur = mesafe > 0.5f && mesafe < MudahaleMenzili + 8f && Gorunur(goz, fark / mesafe, mesafe, mudahale);
@@ -906,7 +906,7 @@ public class Yanki : MonoBehaviour
         }
         if (tercih != null && !tercih.OlduMu && a.verilen > 0f)
         {
-            Vector3 p = tercih.transform.position + Vector3.up * (tercih == odak ? 1.4f : 1.1f);
+            Vector3 p = VurusNoktasi(tercih, a.kafa);
             Vector3 f = p - goz;
             float m = f.magnitude;
             // kayıttaki Atis nesnesi değişmesin (TEKRAR OYNA'da aynı kayıt yeniden oynuyor): yön yerel
@@ -915,7 +915,7 @@ public class Yanki : MonoBehaviour
         if (hedef == null && a.verilen > 0f) foreach (var d in Dusman.Hepsi)
         {
             if (d == null || d.OlduMu) continue;
-            Vector3 p = d.transform.position + Vector3.up * 1.1f;
+            Vector3 p = VurusNoktasi(d, a.kafa);
             Vector3 f = p - goz;
             float m = f.magnitude;
             if (m > a.menzil || m < 0.5f) continue;
@@ -985,6 +985,20 @@ public class Yanki : MonoBehaviour
     }
 
     float HasarCarpani() => YankiProtokolu.HasarCarpani * YankiProtokolu.Guc() * (Rezonans ? YankiProtokolu.RezonansCarpani : 1f);
+
+    // 19.11: yankının izi kalça hizasına gidiyordu; kayıttaki atış kafaya geldiyse kafa, yoksa göğüs
+    static Vector3 VurusNoktasi(Dusman d, bool kafa)
+    {
+        float olcek = Mathf.Abs(d.transform.lossyScale.y);
+        var an = d.GetComponentInChildren<Animator>();
+        if (an != null && an.isHuman)
+        {
+            Transform k = kafa ? an.GetBoneTransform(HumanBodyBones.Head) : an.GetBoneTransform(HumanBodyBones.UpperChest);
+            if (k == null && !kafa) k = an.GetBoneTransform(HumanBodyBones.Chest);
+            if (k != null) return k.position + (kafa ? Vector3.up * 0.07f * olcek : Vector3.zero);
+        }
+        return kafa ? d.KafaUstu - Vector3.up * 0.3f * olcek : d.transform.position + Vector3.up * 1.3f * olcek;
+    }
 
     bool Gorunur(Vector3 goz, Vector3 yon, float mesafe, Dusman d)
     {

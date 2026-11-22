@@ -31,3 +31,52 @@ KURGU: python fragman_son.py <cikti.mp4> [-kontak] [-hizli] [-sadeceSes] [-sadec
   GERI CEKILMEK YOK. | SON MERMI. 81.9 + son mermi kamerasi 82.9-90.3 + ZAFER | baslik 91.0-98.0 (PROTECT THE ZONE, BOLGEYI KORU., 2026 · PC · WINTERAP).
   Tam render ~40 dk (2958 kare, ~1.2 kare/sn); -hizli: bloom / gren yok, JPEG dusuk.
 SES DINLENMEDI (kopyada ses kapali; miks sentetik + oyun dosyalari). Kullanici izleyince "hangi saniye" diye sor; kesit degistirmek icin KURGU blogu.
+
+2. SURUM KORKU (19.11 aksam, OKU madde 106; kullanici: "fragmana bak, gorunumu daha da guzellestir, gerilim korku etkisini arttir"):
+  fragman_korku.py = fragman_son.py'nin ayni kurgusu (zamanlar ayni, eski / yeni kare ayni saniyede karsilastirilir) + sona 2 sn dugme. Eski dosya duruyor.
+  RENDER: .\render_korku.ps1 [-Cikti <mp4>] [-Parca 8]  -> kareler 8 islemde E:\ptz_out\fragman4\fragman_kare2, ses fragman2_ses.wav,
+          masaustu Fragman_LinkedIn2.mp4 (crf 20) + Fragman_LinkedIn2_kucuk.mp4 (crf 24). Loglar parca_<i>.log / .err.
+  ORNEK:  python fragman_korku.py x.mp4 -ornek "18.7,golge+6,kart7+20"  -> E:\ptz_out\fragman4\ornek2.jpg (ustte eski surum, altta yeni; saniye ya da etiket+kare)
+  GORUNTU: gece_cevir (gunduz Karantina + son mermi: soluk gok ND filtre gibi kararir, orta tonlar soguyup duser, namlu / lamba / patlama / beyaz yazi kalir),
+          filmik (siyah noktasi + yumusak omuz), halasyon (parlak kenarda kizil), anamorfik serit (cok parlak noktadan yatay mavi), titreme (olu lamba),
+          nabiz (kalp atisiyla kenarlar kararir: karartma, golge, yanki), kartlar bozuk floresan gibi yanar (titrer, RGB kayar, yazi yavasca yaklasir),
+          kart flasi gri degil kizil. Stiller STIL tablosunda: gc / film / hal / serit.
+  BILINCALTI KARELER (bilinc=[(kare, adet, kaynak, kaynak kare, zoom, odak)]): karartma sonu golge kadin (S4 360), boss oncesi maske (BK 200),
+          ONLAR DURMUYOR. icinde dev (S4 950), GERI CEKILMEK YOK. icinde acilistaki yuz (ACI 347). Kizil, otomatik seviye, glitch.
+  GOLGE KADIN: karartmadan sonra muzik susar (yagmur + kalp), kesit karanlik baslar, fener tiki, yanip soner (GOLGE_DESEN), karsinda + yayli darbe.
+  DUGME: baslik sonrasi 0.9 sn tam sessizlik, golge kadin kameraya atilir (S4 349, zoom 1.7 -> 2.9) + ciglik + yayli + darbe, kesme.
+  SES: yayli_darbe (kucuk ikili + tritone kumesi), shepard (zorluktan bossa hep yukselen), ters_swell (her karttan once), dron_korku (acilista vurusan
+          alt dron + ince yuksek ton), kalp KALP listesinden (karartmada yavas, yankidan bossa hizlanir; vinyet nabziyla ayni an), Boss sinematiginde sag
+          alttaki BOSLUK ATLA serit altinda kalsin diye BOSS_KIRP.
+  TUZAK: eski scratchpad fragman1c / fragman3'te sadece kullanilan kareler kaldi (f_00000 yok) -> kare_yolu deseni 5 haneli dosya adina bakar,
+          kare_sayisi en buyuk numaradan; eksik kaynak kare varsa "UYARI: eksik kaynak kare" yazar.
+
+3. SURUM (19-20.11 gece, OKU madde 107; kullanici: "videodaki ates etmeler govde ve altina oluyor, kafaya ve govdeye olsun; Yanki protokolunu one cikar,
+  farki ve tarzi konustur"): fragman_surum3.py + render_surum3.ps1 -> masaustu Fragman_LinkedIn3.mp4 (+ _kucuk). 2. surum dosyalari duruyor.
+  NEDEN: eski cekimlerde nisan zombinin ayagindan sabit yukseklige (1.3-1.6 m) bakiyordu, kamera yumusak takipte geride kaliyordu; olay gunlugunde
+          isabetlerin neredeyse hepsi "govde" (Karantina keles 17/17, Sehir golge 10/10, 12.11 suru 13/13). Yanki'nin izi de oyunda 1.1 m'ye (kalca) gidiyordu.
+  CEKIM: .\cek5.ps1 -Gercek <proje kok> -Mod karantina6|sehir5|boss2|yanki6 [-Esitleme]  -> E:\ptz_out\fragman5\<mod>
+          TanitimCek5.cs: nisan kemige kilitli (K kafa = Head kemigi + 8 cm, G gogus = UpperChest, B boyun = ikisinin ortasi; desen "GGK" gibi),
+          atis aninda kamera tam noktaya oturur (NisanKilit), silah dagilmasi bu oturumda sifir (pompalinin sacma deseni kalir), olen hedefin yerine
+          nisana en yakin canli (EnYakinCanli). sonuc.txt sonunda bolum bolum "isabet kafa / govde" sayisi.
+          SavunmaKoru: jenerator hasari her kare sifirlanir (ilk yanki denemesinde bombaci asker jeneratoru patlatti, SAVUNMA DUSTU paneli her seyi kapladi).
+          yanki6 (Sehir): YerSec jeneratorlerden uzak, onu 26 m acik bir serit bulur ((-10, -68.5) bati). Dalga 1 = oyuncunun gozu, gercek YankiProtokolu kaydeder
+          (6 zombi, can 55, polis / asker yok); dalga 2 = ayni zombiler ayni anda ayni yerde (can %33), oyuncu 8.5 m arkada-solda: dogus tele (FOV 34,
+          silah gizli, 0.35x), genis plan, yanina yuru -> REZONANS, birlikte ates, sonme. Sonra kirmizi KAYIP YANKI (sentetik kayit, karanlik + fener),
+          MUDAHALE (jeneratore vuran zombiye doner). Olaylar: kayit_bas / oynat_bas (oyun zamani) -> fragmanda iki dalga ayni kayit saniyesinde eslesir.
+          boss2: sinematiksiz HUD'lu dovus + sagda yanki (YANKI - DALGA 5 · BOSS, kayittaki isabetler bossa).
+  KURGU: KF sozlugu kaynak kareleri (kontak sayfalarina bakilarak). Yeni kesit turleri: HOLO (yanki karti: harfler cozulerek gelir, tarama, dilim kaymasi,
+          vizor + KAYIT/OYNAT), BOLUNMUS (sol dalga 1 KAYIT, sag dalga 2 OYNAT, ayni oyun saniyesi; zaman kodlari ayni), V(..., ust=("kayit"|"oynat"|"geri", T),
+          vhs=True) kamera ust yazisi + VHS geri sarma. Ses: yanki_arpej (re minor arpej, sag/sol gecikmeli kopyalar), bant_dur, geri_sar, veri_cizirti;
+          yankinin atislari (oyunda pes calinan silah sesi) iki gecikmeli kopyayla yankilanir; bolunmus ekranda sol / sag kanal.
+  YANKI PERDESI: YANKI PROTOKOLU / HER DALGA KAYDEDILIR. -> KAYIT (HER ADIMIN. HER ATISIN.) -> GERI SAR -> OYNAT dogus (SONRAKI DALGADA YANINDA SAVASIR.)
+          -> DALGA 1 · SEN | DALGA 2 · YANKIN -> REZONANS -> MUDAHALE -> KAYIP YANKI (KAYBETTIGIN DENEME BILE.) -> sonme -> GECMISIN / SENINLE SAVASIR.
+          Bossta "boss_yanki" kesiti: yanki da bossa ates eder.
+  21.11 MARKA -> YAYIN GECISI (OKU madde 110): marka kaynaginin (E:\ptz_out\marka\video) 146. karesinden itibaren ANA MENU var (kart 145'te biter);
+          eski kesit 2..149 gidip menuyu bir an gosteriyordu -> V(MRK, 2, 4.65, crt_kapanis=8): son 8 karede tup televizyon gibi cizgiye cokup
+          noktaya iner; SIYAH 0.22; V(ACI, "t:0.55", 3.05, crt=10): acil yayin ayni cizgiden acilir (kendi paraziti 0.55'ten yukselir, baslik 1.4'te).
+          crt(a, u) fonksiyonu (0.35'e kadar yatay cizgi, ustunde dikey acilma; beyaz cekirdek + marka mavisi hale). Ses: tarama() inen / yukselen
+          vinlama, kick + tik, sub dron yayina kadar uzar. Kontrol: python fragman_surum3.py x.mp4 -ornek "marka+132,marka+136,terminal1+0,terminal1+6"
+  TUZAK: cek5 her modda TanitimCek5.cs'yi kopyaya yazar; Unity tek kopyada ayni anda bir kez acilir (cekimler sirayla).
+  TUZAK 2: -sadece etiket kareleri yazdiktan sonra ses + birlestirmeyi de yapar (cikti yolu = ilk arguman): tek kesit duzeltirken ilk argumana masaustu mp4 yolunu ver, sonra kucuk kopyayi ffmpeg ile yeniden uret (render_surum3.ps1 son satiri).
+  BOSS KUKREMESI (OKU 108): .\cek5.ps1 -Gercek <kok> -Mod kukreme (olcum: korku / nefes / kudurma / susturma sonuc.txt) | -Mod kukreme2 (temiz on plan) ; python kukreme_onizleme.py <cikti.mp4> (kukreme2 kareleri 100-304 + boss sesleri).

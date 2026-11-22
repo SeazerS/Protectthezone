@@ -69,6 +69,93 @@ public class HudGorunum : MonoBehaviour
         DalgaPaneli(kok.Find("EnemyCountSp") as RectTransform);
         MermiPaneli(kok.Find("Panel") as RectTransform, kok.Find("Ammo") as RectTransform);
         KaynakSatirlari(kok.Find("Hud") as RectTransform);
+        KosuCubugu(kok as RectTransform);
+    }
+
+    // ---------------------------------------------------------------- koşu nefesi (19.11; 21.11 yeniden: kullanıcı "ekranın çok ortasında, daha uygun yere,
+    // daha güzel ve dikkat çekici olsun"): sol alttaki kaynak sütununun üstünde kart (NEFES etiketi, koşu simgesi, kalın çubuk + parlak uç, yüzde).
+    // Dolu ve koşulmuyorsa görünmez; koşarken amber, azalınca turuncu / kızıl, tükenince kızıl nabız + YORGUN + kenar parlaması + kısa sarsıntı
+    RectTransform kosuKok, kosuGovde;
+    Image kosuZemin, kosuDolgu, kosuUc, kosuEsik, kosuKenar;
+    TextMeshProUGUI kosuYazi, kosuYuzde, kosuSimge;
+    CanvasGroup kosuGrup;
+    float kosuAlfa, kosuPop, kosuSarsinti;
+    bool kosuYorgunOnceki;
+    const float KosuEn = 206f, KosuBoy = 12f, KosuSol = -84f, KosuCubukY = -9f;
+
+    void KosuCubugu(RectTransform kok)
+    {
+        if (kok == null) return;
+        // kaynak sütununun (Hud: bomba / kit / fener satırları + ikmal yazısı) üstüne; o panel yoksa sol alta
+        RectTransform hud = Rt(kok, "Hud");
+        kosuKok = hud != null
+            ? Yerlestir(Yeni("KosuNefesi", hud), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 270f), new Vector2(266f, 50f))
+            : Yerlestir(Yeni("KosuNefesi", kok), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 310f), new Vector2(266f, 50f));
+        kosuGrup = kosuKok.gameObject.AddComponent<CanvasGroup>();
+        kosuGrup.alpha = 0f;
+        kosuGrup.blocksRaycasts = false;
+        Sprite panelSprite = null;
+        var ornekSatir = hud != null ? Rt(hud, "Bomb_Panel") : null;
+        if (ornekSatir != null && ornekSatir.TryGetComponent(out Image ornekIm)) panelSprite = ornekIm.sprite;
+        // sarsıntı ve büyüme için iç gövde
+        kosuGovde = Yerlestir(Yeni("Govde", kosuKok), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(266f, 50f));
+        kosuZemin = Resim("Zemin", kosuGovde, panelSprite, Zemin, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(266f, 50f));
+        kosuKenar = Resim("Kenar", kosuGovde, cerceve, new Color(Kritik.r, Kritik.g, Kritik.b, 0f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(266f, 50f));
+        Resim("Aksan", kosuGovde, null, Amber, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(3f, 34f));
+        kosuSimge = Yazi("Simge", kosuGovde, "»", 30f, Amber, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-108f, 1f), new Vector2(34f, 40f));
+        kosuSimge.fontStyle = FontStyles.Bold;
+        kosuYazi = Yazi("Etiket", kosuGovde, "NEFES", 12f, Amber, TextAlignmentOptions.MidlineLeft, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(KosuSol, 12f), new Vector2(140f, 16f), 4f);
+        kosuYazi.fontStyle = FontStyles.Bold;
+        kosuYuzde = Yazi("Yuzde", kosuGovde, "100", 15f, Metin, TextAlignmentOptions.MidlineRight, new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f), new Vector2(KosuSol + KosuEn, 12f), new Vector2(70f, 18f), 1f);
+        kosuYuzde.fontStyle = FontStyles.Bold;
+        Resim("CubukZemin", kosuGovde, duz, new Color(1f, 1f, 1f, 0.12f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(KosuSol, KosuCubukY), new Vector2(KosuEn, KosuBoy));
+        kosuDolgu = Resim("Dolgu", kosuGovde, duz, Amber, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(KosuSol, KosuCubukY), new Vector2(KosuEn, KosuBoy));
+        kosuUc = Resim("Uc", kosuGovde, null, new Color(1f, 1f, 1f, 0.9f), new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f), new Vector2(KosuSol + KosuEn, KosuCubukY), new Vector2(3f, KosuBoy));
+        // yorgunken koşunun geri geldiği eşik çizgisi
+        kosuEsik = Resim("Esik", kosuGovde, null, new Color(1f, 1f, 1f, 0.6f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(KosuSol + KosuEn * 0.35f, KosuCubukY), new Vector2(2f, KosuBoy + 6f));
+        kosuEsik.enabled = false;
+    }
+
+    // test: çubuk görünür mü, doluluk
+    public bool KosuCubuguGorunur => kosuGrup != null && kosuGrup.alpha > 0.5f;
+    public float KosuCubuguDoluluk => kosuDolgu != null ? kosuDolgu.rectTransform.sizeDelta.x / KosuEn : 1f;
+
+    void KosuGuncelle()
+    {
+        if (kosuKok == null) return;
+        var fpc = StarterAssets.FirstPersonController.Aktif;
+        float oran = fpc != null ? fpc.Dayaniklilik : 1f;
+        bool yorgun = fpc != null && fpc.Yorgun;
+        bool gizle = GameManager.isGamePaused || BossGirisi.Oynuyor || SonVurusKamerasi.Suruyor || ZaferSahnesi.Aktif || GirisSahnesi.Oynuyor;
+        bool goster = !gizle && fpc != null && (oran < 0.995f || fpc.Kosuyor);
+        // duraklatmada deltaTime 0 (unscaled ile söner), batch'te unscaled güvenilmez (deltaTime ile)
+        float dt = Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime);
+        kosuAlfa = Mathf.MoveTowards(kosuAlfa, goster ? 1f : 0f, dt * (goster ? 6f : 2f));
+        kosuGrup.alpha = kosuAlfa;
+        if (yorgun && !kosuYorgunOnceki) { kosuPop = 1f; kosuSarsinti = 1f; }
+        kosuYorgunOnceki = yorgun;
+        kosuPop = Mathf.MoveTowards(kosuPop, 0f, dt * 3f);
+        kosuSarsinti = Mathf.MoveTowards(kosuSarsinti, 0f, dt * 1.6f);
+        if (kosuAlfa <= 0f) return;
+        kosuGovde.localScale = Vector3.one * (1f + 0.12f * kosuPop);
+        kosuGovde.anchoredPosition = kosuSarsinti > 0f
+            ? new Vector2(Mathf.Sin(Time.unscaledTime * 61f) * 4f * kosuSarsinti, Mathf.Cos(Time.unscaledTime * 47f) * 2f * kosuSarsinti) : Vector2.zero;
+        float dolu = KosuEn * Mathf.Clamp01(oran);
+        kosuDolgu.rectTransform.sizeDelta = new Vector2(dolu, KosuBoy);
+        kosuUc.rectTransform.anchoredPosition = new Vector2(KosuSol + dolu, KosuCubukY);
+        kosuUc.enabled = dolu > 4f;
+        float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
+        Color renk = yorgun ? Color.Lerp(Kritik, Color.white, 0.4f * nabiz) : oran < 0.3f ? Color.Lerp(Orta, Kritik, (0.3f - oran) / 0.3f) : Amber;
+        kosuDolgu.color = renk;
+        kosuSimge.color = renk;
+        string etiket = yorgun ? "YORGUN" : fpc.Kosuyor ? "KOŞU" : "NEFES";
+        if (kosuYazi.text != etiket) kosuYazi.text = etiket;
+        kosuYazi.color = yorgun ? new Color(Kritik.r, Kritik.g, Kritik.b, 0.6f + 0.4f * nabiz) : Amber;
+        string yuzde = Mathf.RoundToInt(oran * 100f).ToString();
+        if (kosuYuzde.text != yuzde) kosuYuzde.text = yuzde;
+        kosuYuzde.color = yorgun ? Kritik : Metin;
+        if (kosuEsik.enabled != yorgun) kosuEsik.enabled = yorgun;
+        kosuKenar.color = new Color(Kritik.r, Kritik.g, Kritik.b, yorgun ? 0.35f + 0.45f * nabiz : 0f);
     }
 
     // ---------------------------------------------------------------- ortak
@@ -561,5 +648,6 @@ public class HudGorunum : MonoBehaviour
         KaynakGuncelle();
         IkmalGuncelle();
         FenerSatiri();
+        KosuGuncelle();
     }
 }

@@ -9,8 +9,9 @@ using UnityEngine.UI;
 // sahne değişmedi: eski yuvarlak zemin görünmez tıklama alanı olur, eski çerçeve kapanır; ana panel, SON OYUN çipi ve Geri düğmeleri giyer
 public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    public enum Tur { Ana, Birincil, Cip, Kucuk }
-    public enum Simge { Yok, Oyna, Ayarlar, Nasil, Sicil, Cikis, Geri }
+    // 21.11: KucukBirincil (ayar panelindeki KAYDET: küçük amber levha), Menu / Kaydet / Sifirla simgeleri (duraklatma + ayar paneli)
+    public enum Tur { Ana, Birincil, Cip, Kucuk, KucukBirincil }
+    public enum Simge { Yok, Oyna, Ayarlar, Nasil, Sicil, Cikis, Geri, Menu, Kaydet, Sifirla }
 
     static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF);
     static readonly Color AmberAcik = new Color32(0xFF, 0xC8, 0x52, 0xFF);
@@ -47,7 +48,7 @@ public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         this.sira = sira;
         var rt = (RectTransform)transform;
         float en = rt.rect.width, boy = rt.rect.height;
-        bool ana = tur == Tur.Ana || tur == Tur.Birincil, birincil = tur == Tur.Birincil;
+        bool ana = tur == Tur.Ana || tur == Tur.Birincil, birincil = tur == Tur.Birincil || tur == Tur.KucukBirincil;
         int pah = ana ? 14 : 10;
         kayma = ana ? 12f : 6f;
         sekmeEn = ana ? 7f : 4f;
@@ -149,6 +150,8 @@ public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             ir.anchoredPosition = new Vector2(sekmeEn + 18f + 12f, 0f);
             ir.sizeDelta = new Vector2(24f, 24f);
             if (simge == Simge.Geri) ir.localScale = new Vector3(-1f, 1f, 1f);
+            // yazısız kare düğme (dişli): simge ortada
+            if (yazi == null) { ir.anchorMin = ir.anchorMax = new Vector2(0.5f, 0.5f); ir.anchoredPosition = Vector2.zero; }
             if (simge == Simge.Nasil)
             {
                 ikonYazi = Yazi(ikon.transform, "Soru", "?", font, 15f, ikonNormal);
@@ -452,6 +455,29 @@ public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
                 });
             case Simge.Geri:
                 return Sevron();
+            case Simge.Menu:
+                // üç yatay çizgi
+                return Doku("menu", 48, 48, (x, y) => Bant(x, 9f, 39f) * Mathf.Max(Bant(y, 11f, 16f), Mathf.Max(Bant(y, 21.5f, 26.5f), Bant(y, 32f, 37f))));
+            case Simge.Kaydet:
+                // onay işareti
+                return Doku("onay", 48, 48, (x, y) =>
+                {
+                    var p = new Vector2(x, y);
+                    float d = Mathf.Min(Cizgi(p, new Vector2(9f, 25f), new Vector2(19f, 13f)), Cizgi(p, new Vector2(19f, 13f), new Vector2(40f, 36f)));
+                    return Mathf.Clamp01(2.6f - d + 0.5f);
+                });
+            case Simge.Sifirla:
+            {
+                // açık halka (sağ üstte boşluk) + ucunda yukarı bakan ok başı
+                var ok = new[] { new Vector2(31f, 27f), new Vector2(46f, 27f), new Vector2(38.5f, 38f) };
+                return Doku("sifirla", 48, 48, (x, y) =>
+                {
+                    float dx = x - 24f, dy = y - 24f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float aci = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+                    float halka = Bant(r, 13.5f, 17.5f) * (aci > 20f && aci < 80f ? 0f : 1f);
+                    return Mathf.Max(halka, Mathf.Clamp01(Mesafe(ok, new Vector2(x, y)) + 0.5f));
+                });
+            }
             default:
                 return null;
         }

@@ -18,6 +18,12 @@ public abstract class SilahTemel : MonoBehaviour
     float atisGucu = 1f;
     // son mermi kamerası ertelenen isabetleri işlerken tekrar ertelenmesin
     static bool ertelenenIsleniyor;
+    // 19.11: eldeki silah; şarjör değişirken koşu yok (FirstPersonController.KosuIstegi buna bakar)
+    public static SilahTemel Eldeki { get; private set; }
+    public static bool SarjorDegisiyorMu => Eldeki != null && Eldeki.silahAktif && Eldeki.SarjorDegisiyor;
+    // test: bir karelik R isteği (Input taklit edilemiyor)
+    public static bool TestSarjorIstegi;
+    static float sonKosuUyarisi = -10f;
 
     protected GameManager gameManager;
     protected MermiPoint mermiPoint;
@@ -169,8 +175,11 @@ public abstract class SilahTemel : MonoBehaviour
     protected virtual void Update()
     {
         if (!silahAktif) return;
+        Eldeki = this;
         bool durdu = GameManager.isGamePaused;
         bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul || JeneratorOnarim.Mesgul || ZaferSahnesi.Aktif;
+        // koşarken şarjör değişmez (19.11): ateş tuşu zaten koşuyu kesiyor, boş şarjörde otomatik dolum bir kare sonra başlar
+        bool kosuyor = StarterAssets.FirstPersonController.KosuyorMu;
 
         bool tetik = Input.GetKey(KeyCode.Mouse0);
         if (AtesTamponu > 0f)
@@ -186,7 +195,7 @@ public abstract class SilahTemel : MonoBehaviour
             {
                 TetikCek();
             }
-            else if (otomatikSarjor && toplamMermi > 0)
+            else if (otomatikSarjor && toplamMermi > 0 && !kosuyor)
             {
                 SarjorDegistirBaslat();
             }
@@ -196,9 +205,20 @@ public abstract class SilahTemel : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.R) && atesEdebilirMi && !durdu && !elMesgul)
+        bool sarjorIstegi = Input.GetKeyDown(KeyCode.R) || TestSarjorIstegi;
+        TestSarjorIstegi = false;
+        if (sarjorIstegi && atesEdebilirMi && !durdu && !elMesgul)
         {
-            SarjorDegistirBaslat();
+            if (kosuyor)
+            {
+                // koşuyu bırakınca R: kısa uyarı (sık basınca tekrarlamasın)
+                if (Time.time - sonKosuUyarisi > 2f && kalanMermi < sarjorMermi && toplamMermi > 0)
+                {
+                    sonKosuUyarisi = Time.time;
+                    GeriBildirimHUD.Bildir("R", "koşarken şarjör değişmez  ·  shift'i bırak", 1.6f);
+                }
+            }
+            else SarjorDegistirBaslat();
         }
 
         OrtakGirdi(durdu);
@@ -621,6 +641,8 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected Vector3 SapmaliYon(float sapmaAcisi)
     {
+        // boss kükremesinin korkusu nişanı dağıtır (KorkuEtkisi)
+        sapmaAcisi += KorkuEtkisi.EkSapma;
         Transform cam = benimCam.transform;
         Vector3 yon = Quaternion.AngleAxis(Random.Range(-sapmaAcisi, sapmaAcisi), cam.up) * cam.forward;
         return Quaternion.AngleAxis(Random.Range(-sapmaAcisi, sapmaAcisi), cam.right) * yon;

@@ -207,4 +207,6 @@ public class KameraTepmesi : MonoBehaviour
 
     // shift ile koşarken görüş biraz açılır (SilahSalinim yazar, derece)
     [System.NonSerialized] public float KosuFov;
+    // hareket hissi (21.11): adım salınımı / darbeleri; FirstPersonController.CameraRotation Darbe ve KonumOfseti'ne ekler (HareketHissi yazar)
+    [System.NonSerialized] public Vector3 EkDarbe, EkKonum;
 }

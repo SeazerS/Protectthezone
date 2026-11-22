@@ -129,6 +129,8 @@ public class GeriBildirimHUD : MonoBehaviour
         BossIsareti.Kur(kok, font);
         // mermi, kit ve bomba kutularının işaretleri (iki haritada da)
         KutuIsaretleri.Kur(kok, font);
+        // patlayan varil / tüplerin üstünde tehlike üçgeni (19.11)
+        VarilIsaretleri.Kur(kok, font);
         // vurulan zombinin üstünde hasar sayısı ve can çubuğu
         HasarSayilari.Kur(kok, font, kokCanvas);
 

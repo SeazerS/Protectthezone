@@ -102,6 +102,8 @@ public static class MenuOnizleme
 
             Canvas.ForceUpdateCanvases();
             menu.ArayuzuKur(true);
+            // ayar paneli de oyundaki gibi giyinsin (bölüm başlıkları, değerler, pahlı düğmeler; 21.11)
+            if (menu.ayarlarPanel != null) SettingsManager.PaneliGiydir(menu.ayarlarPanel.transform as RectTransform, null);
             Oturt();
         }
         catch (Exception e) { Hatali(e); }

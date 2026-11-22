@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 // F ile el feneri: yumuşak açılış (kısa titreme), kamerayı gecikmeli izler, yürüyüşte hafif salınır; dar ana huzme + geniş yayılma;
-// ilk gece bir ipucu; sol altta kit / bomba satırının altında F göstergesi
+// ilk gece bir ipucu; sol altta kit / bomba satırının altında F göstergesi.
+// 19.11: kullanıcı "fener bir işe yaramıyor": huzmenin ortasında yakındaki zombinin gözü kamaşır (sendeler, o anki vuruşu iner, dev / boss hariç),
+// gölge kadın karanlıkta mermiyi az alır (GolgeZombi); pil açıkken biter, kapalıyken dolar (sürekli açık kalmasın)
 public class ElFeneri : MonoBehaviour
 {
     public KeyCode tus = KeyCode.F;
@@ -32,13 +35,49 @@ public class ElFeneri : MonoBehaviour
     public float salinim = 0.5f;
     public float salinimHizi = 7f;
 
+    [Header("Pil (19.11)")]
+    [Tooltip("Dolu pille acik kalma suresi (sn).")]
+    public float pilSuresi = 150f;
+    [Tooltip("Kapaliyken bostan dolma suresi (sn).")]
+    public float sarjSuresi = 30f;
+    [Tooltip("Kapatinca sarja baslamadan once bekleme (sn).")]
+    public float sarjGecikmesi = 1f;
+    [Tooltip("Pil bitince bu orana dolana kadar acilmaz.")]
+    public float acmaEsigi = 0.2f;
+    [Tooltip("Pil bu oranin altindayken isik kisilir ve titrer.")]
+    public float zayifPil = 0.2f;
+
+    [Header("Kamastirma (19.11)")]
+    public float kamastirmaMenzili = 12f;
+    [Tooltip("Huzme merkezinden bu aci (derece) icindeki zombi; yakinda kafanin boyu kadar genisler.")]
+    public float kamastirmaAcisi = 9f;
+    [Tooltip("Zombi bu kadar sn huzmede kalinca gozu kamasir.")]
+    public float kamasmaEsigi = 0.3f;
+    [Tooltip("Kamasan zombi bu kadar sn yavaslar ve vuramaz.")]
+    public float kamasmaSuresi = 1.6f;
+    [Tooltip("Ayni zombi kamastiktan sonra bu kadar sn etkilenmez.")]
+    public float kamasmaBagisikligi = 5f;
+    [Tooltip("Her kamastirma pilden bu kadar yer.")]
+    public float kamastirmaPili = 0.03f;
+
+    public static ElFeneri Aktif { get; private set; }
+    public float Pil { get; private set; } = 1f;
+    public bool PilBitti => pilBitti;
+    // test: bu oturumda kaç zombi kamaştı
+    public static int KamastirmaSayisi;
+
     Transform kamera;
     Quaternion donus;
     Light yayilma;
     CharacterController oyuncu;
-    bool acik;
-    float guc, acilisAni = -10f, faz;
+    bool acik, pilBitti;
+    float guc, acilisAni = -10f, faz, sonAcik = -10f, sonUyari = -10f;
     bool ipucuVerildi;
+    readonly Dictionary<Dusman, float> maruz = new Dictionary<Dusman, float>();
+    readonly HashSet<Dusman> gorulen = new HashSet<Dusman>();
+    readonly List<Dusman> anahtarlar = new List<Dusman>();
+    // ışın oyuncunun kapsülüne (katman 8) takılmasın
+    static readonly int GorusMaskesi = Physics.DefaultRaycastLayers & ~(1 << 8);
 
     // HUD göstergesi (kit / bomba satırının kopyası)
     RectTransform gosterge;
@@ -54,6 +93,8 @@ public class ElFeneri : MonoBehaviour
         if (kamera == null || kamera == transform || !kamera.gameObject.activeInHierarchy) { var c = Camera.main; if (c != null) kamera = c.transform; }
         return kamera != null ? kamera : transform;
     }
+
+    void Awake() { Aktif = this; KamastirmaSayisi = 0; }
 
     void Start()
     {
@@ -93,12 +134,29 @@ public class ElFeneri : MonoBehaviour
 
     public bool Acik => acik;
 
+    // test: F'ye basmış gibi
+    public void TestAc(bool durum) => Ac(durum);
+    public void TestPil(float oran) { Pil = Mathf.Clamp01(oran); pilBitti = false; }
+
     void Ac(bool durum)
     {
         if (acik == durum) return;
+        // pil bitmişse eşiğe dolana kadar açılmaz
+        if (durum && pilBitti)
+        {
+            if (Time.time - sonUyari > 1.5f)
+            {
+                sonUyari = Time.time;
+                GeriBildirimHUD.Bildir("F", "fener pili bitti  ·  kapalıyken şarj oluyor  %" + Mathf.FloorToInt(Pil * 100f), 2f);
+            }
+            SesKutuphanesi ks = SesKutuphanesi.Al();
+            if (ks != null) SesCalar.Cal2B(ks.fenerKapa, 0.35f);
+            return;
+        }
         acik = durum;
         // açınca eski yönden süpürmesin
         if (acik) { kamera = Kamera(); donus = kamera.rotation; acilisAni = Time.time; }
+        else sonAcik = Time.time;
         SesKutuphanesi k = SesKutuphanesi.Al();
         if (k != null) SesCalar.Cal2B(acik ? k.fenerAc : k.fenerKapa, 0.6f);
     }
@@ -109,11 +167,12 @@ public class ElFeneri : MonoBehaviour
         Ipucu();
 
         float dt = Time.deltaTime;
+        if (!GameManager.isGamePaused) PilGuncelle(dt);
         guc = Mathf.MoveTowards(guc, acik ? 1f : 0f, dt / Mathf.Max(0.01f, acik ? acilisSuresi : kapanisSuresi));
         bool gorunur = guc > 0.001f;
         if (isik.enabled != gorunur) isik.enabled = yayilma.enabled = gorunur;
         GostergeGuncelle();
-        if (!gorunur) return;
+        if (!gorunur) { maruz.Clear(); return; }
         kamera = Kamera();
 
         // ampul ısınıyor: ilk 0.3 sn'de birkaç kısa sönme
@@ -122,6 +181,13 @@ public class ElFeneri : MonoBehaviour
         {
             float s = Time.time - acilisAni;
             if (s < 0.32f) titreme = (s > 0.05f && s < 0.09f) || (s > 0.15f && s < 0.18f) || (s > 0.24f && s < 0.26f) ? 0.35f : 0.75f + 0.25f * Mathf.Clamp01(s / 0.32f);
+        }
+        // pil azalınca kısılır, ara ara göz kırpar
+        if (Pil < zayifPil)
+        {
+            float z = Mathf.Clamp01(Pil / Mathf.Max(0.01f, zayifPil));
+            titreme *= Mathf.Lerp(0.45f, 1f, z);
+            if (Mathf.PerlinNoise(Time.time * 9f, 1.3f) > 0.62f + 0.2f * z) titreme *= 0.25f;
         }
         float e = guc * guc * (3f - 2f * guc) * titreme;
         isik.intensity = huzmeGucu * e;
@@ -136,6 +202,99 @@ public class ElFeneri : MonoBehaviour
         Vector3 yer = kamera.position + kamera.forward * 0.85f + kamera.right * 0.12f - kamera.up * 0.08f;
         isik.transform.SetPositionAndRotation(yer, donus);
         yayilma.transform.SetPositionAndRotation(yer, donus);
+
+        if (acik && guc > 0.6f && dt > 0f && !GameManager.isGamePaused && !ZaferSahnesi.Aktif && !Dusman.DunyaDonuk) Kamastirma(dt, yer, donus * Vector3.forward);
+        else maruz.Clear();
+    }
+
+    // açıkken biter, kapalıyken (kısa beklemeden sonra) dolar; bitince söner
+    void PilGuncelle(float dt)
+    {
+        if (acik)
+        {
+            Pil = Mathf.Max(0f, Pil - dt / Mathf.Max(1f, pilSuresi));
+            if (Pil <= 0f) PilBitir();
+        }
+        else if (Time.time - sonAcik >= sarjGecikmesi)
+        {
+            Pil = Mathf.Min(1f, Pil + dt / Mathf.Max(1f, sarjSuresi));
+            if (pilBitti && Pil >= acmaEsigi) pilBitti = false;
+        }
+    }
+
+    void PilBitir()
+    {
+        if (!acik) return;
+        pilBitti = true;
+        acik = false;
+        sonAcik = Time.time;
+        SesKutuphanesi k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal2B(k.fenerKapa, 0.6f);
+        GeriBildirimHUD.Bildir("F", "FENER PİLİ BİTTİ  ·  kapalıyken şarj olur", 2.5f);
+    }
+
+    // huzmenin ortasında, menzil içinde ve önü açık zombi kamaşmaEsigi kadar ışıkta kalınca gözü kamaşır
+    void Kamastirma(float dt, Vector3 kaynak, Vector3 ileri)
+    {
+        gorulen.Clear();
+        foreach (var d in Dusman.Hepsi)
+        {
+            if (d == null || !d.KamasabilirMi) continue;
+            Vector3 kafa = d.KafaUstu - Vector3.up * 0.3f * Mathf.Abs(d.transform.lossyScale.y);
+            Vector3 fark = kafa - kaynak;
+            float uzak = fark.magnitude;
+            if (uzak > kamastirmaMenzili || uzak < 0.3f) continue;
+            float sinir = kamastirmaAcisi + Mathf.Atan2(0.35f, uzak) * Mathf.Rad2Deg;
+            if (Vector3.Angle(ileri, fark) > sinir) continue;
+            // arkası dönük zombinin gözü kamaşmaz
+            Vector3 yuz = d.transform.forward; yuz.y = 0f;
+            Vector3 bana = -fark; bana.y = 0f;
+            if (Vector3.Dot(yuz.normalized, bana.normalized) < -0.3f) continue;
+            if (!OnuAcik(d, kaynak, fark / uzak, uzak)) continue;
+            gorulen.Add(d);
+            float m = (maruz.TryGetValue(d, out float x) ? x : 0f) + dt;
+            if (m >= kamasmaEsigi)
+            {
+                m = 0f;
+                if (d.Kamastir(kamasmaSuresi, kamasmaBagisikligi, kaynak))
+                {
+                    Pil = Mathf.Max(0f, Pil - kamastirmaPili);
+                    KamastirmaSayisi++;
+                    GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=75%>KAMAŞTI</size>", new Color(1f, 0.95f, 0.72f));
+                    GeriBildirimHUD.IpucuGoster("Kamastirma", "F", "KAMAŞTIRMA · feneri yüzüne tuttuğun zombi sendeler, vuruşu kesilir  ·  pil harcar", 3, 5.5f);
+                    if (Pil <= 0f) PilBitir();
+                }
+            }
+            maruz[d] = m;
+        }
+        // huzmeden çıkan yavaş yavaş unutulur
+        anahtarlar.Clear();
+        anahtarlar.AddRange(maruz.Keys);
+        foreach (var d in anahtarlar)
+        {
+            if (gorulen.Contains(d)) continue;
+            float m = d != null ? maruz[d] - dt * 2f : 0f;
+            if (m <= 0f) maruz.Remove(d); else maruz[d] = m;
+        }
+    }
+
+    // gölge kadın: fener üstüne düşüyor mu (açık, huzme konisinde, menzilin 3/4'ünde, önü açık)
+    public bool Aydinlatiyor(Dusman d, Vector3 nokta)
+    {
+        if (!acik || guc < 0.6f || isik == null || !isik.enabled) return false;
+        Vector3 kaynak = isik.transform.position;
+        Vector3 fark = nokta - kaynak;
+        float uzak = fark.magnitude;
+        if (uzak > menzil * 0.75f || uzak < 0.1f) return false;
+        if (Vector3.Angle(isik.transform.forward, fark) > aci * 0.5f) return false;
+        return OnuAcik(d, kaynak, fark / uzak, uzak);
+    }
+
+    // fener ile kafa arasında duvar / başka zombi yok mu
+    static bool OnuAcik(Dusman d, Vector3 kaynak, Vector3 yon, float uzak)
+    {
+        if (!Physics.Raycast(kaynak, yon, out RaycastHit h, uzak, GorusMaskesi, QueryTriggerInteraction.Ignore)) return true;
+        return h.collider.GetComponentInParent<Dusman>() == d;
     }
 
     // ilk gece karanlığında fener kapalıysa bir kez hatırlat
@@ -145,7 +304,7 @@ public class ElFeneri : MonoBehaviour
         var gm = GameManager.Instance;
         if (gm == null || gm.gunSistemi == null || !gm.gunSistemi.GeceMi) return;
         ipucuVerildi = true;
-        GeriBildirimHUD.IpucuGoster("Fener", "F", "EL FENERİ  ·  karanlıkta aç", 3, 5f);
+        GeriBildirimHUD.IpucuGoster("Fener2", "F", "EL FENERİ  ·  yakındaki zombinin yüzüne tut: gözü kamaşır  ·  gölge kadın ışıkta tam hasar alır", 3, 6f);
     }
 
     // ---------------------------------------------------------------- HUD göstergesi
@@ -174,6 +333,7 @@ public class ElFeneri : MonoBehaviour
             gostergeYazi.text = "KAPALI";
             gostergeYazi.fontSize *= 0.6f;
             gostergeYazi.enableAutoSizing = false;
+            gostergeYazi.richText = true;
         }
         // simge: en küçük kare resim (bomba simgesi) fener çizimine
         Image enKucuk = null;
@@ -191,14 +351,24 @@ public class ElFeneri : MonoBehaviour
         }
     }
 
+    // test: göstergedeki yazı
+    public string GostergeMetni => gostergeYazi != null ? gostergeYazi.text : "";
+
     void GostergeGuncelle()
     {
         if (gosterge == null) return;
-        Color c = acik ? new Color(1f, 0.93f, 0.7f) : new Color(0.62f, 0.66f, 0.7f);
+        int yuzde = Mathf.FloorToInt(Pil * 100f + 0.001f);
+        bool zayif = Pil < zayifPil;
+        Color c = pilBitti ? new Color(1f, 0.35f, 0.3f)
+                : acik ? (zayif ? new Color(1f, 0.6f, 0.3f) : new Color(1f, 0.93f, 0.7f))
+                : new Color(0.62f, 0.66f, 0.7f);
         if (gostergeIkon != null) gostergeIkon.color = c;
         if (gostergeYazi != null)
         {
-            string m = acik ? "AÇIK" : "KAPALI";
+            // dolu ve kapalıyken yüzde yok; açıkken / dolarken pil yüzdesi
+            string m = pilBitti ? "ŞARJ <size=70%>%" + yuzde + "</size>"
+                     : acik ? "AÇIK <size=70%>%" + yuzde + "</size>"
+                     : yuzde >= 100 ? "KAPALI" : "KAPALI <size=70%>%" + yuzde + "</size>";
             if (gostergeYazi.text != m) gostergeYazi.text = m;
             gostergeYazi.color = c;
         }
@@ -237,6 +407,7 @@ public class ElFeneri : MonoBehaviour
 
     void OnDestroy()
     {
+        if (Aktif == this) Aktif = null;
         if (isik != null) Destroy(isik.gameObject);
         if (yayilma != null) Destroy(yayilma.gameObject);
     }

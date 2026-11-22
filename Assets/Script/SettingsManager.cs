@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -64,6 +66,7 @@ public class SettingsManager : MonoBehaviour
         savedKalite = Mathf.Clamp(PlayerPrefs.GetInt("GrafikKalitesi", varsayilanKalite), 0, QualitySettings.names.Length - 1);
 
         DuzeniKur();
+        GorunumuGiydir();
         UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
         ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
         DurbunUygula(savedDurbun, true);
@@ -226,11 +229,169 @@ public class SettingsManager : MonoBehaviour
         }
     }
 
+    // ---------------------------------------------------------------- 21.11: panel ana menünün yeni diliyle giyinir
+    // bölüm başlıkları (SES / KONTROL / GÖRÜNTÜ), kaydırıcının yanında değeri (%50, 1.00x), alt düğmeler pahlı çelik levha (MenuDugmesi, KAYDET amber).
+    // Çalışma anında ve menü önizlemesinde kurulur, sahneye yazılmaz (MenuDugmesi dokuları kaydedilemez); ikinci çağrı bir şey yapmaz
+    static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF), Celik = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
+    static readonly (string ad, string[] satirlar)[] Bolumler =
+    {
+        ("SES", new[] { "General_Audio", "Music", "EffecktAudio" }),
+        ("KONTROL", new[] { "MouseSensitive", "DurbunHassasiyeti" }),
+        ("GÖRÜNTÜ", new[] { "FullScreen", "GrafikKalitesi" }),
+    };
+    readonly Dictionary<Slider, TextMeshProUGUI> degerYazilari = new Dictionary<Slider, TextMeshProUGUI>();
+    bool giydirildi;
+
+    public void GorunumuGiydir()
+    {
+        RectTransform panel = masterSlider != null && masterSlider.transform.parent != null ? masterSlider.transform.parent.parent as RectTransform : null;
+        if (panel == null || giydirildi) return;
+        giydirildi = true;
+        PaneliGiydir(panel, degerYazilari);
+        foreach (var kv in degerYazilari)
+        {
+            Slider s = kv.Key; TextMeshProUGUI y = kv.Value;
+            s.onValueChanged.AddListener(_ => y.text = DegerYazisi(s));
+        }
+        DegerleriYaz();
+    }
+
+    void DegerleriYaz()
+    {
+        foreach (var kv in degerYazilari) if (kv.Key != null && kv.Value != null) kv.Value.text = DegerYazisi(kv.Key);
+    }
+
+    static string DegerYazisi(Slider s) => s.maxValue <= 1.001f ? "%" + Mathf.RoundToInt(s.value * 100f) : s.value.ToString("0.00", CultureInfo.InvariantCulture) + "x";
+
+    // sahnedeki ayar panelini (menü ya da oyun; önizlemede kopyasını) giydirir. degerler: kaydırıcı -> değer yazısı (null = sadece görünüm)
+    public static void PaneliGiydir(RectTransform panel, Dictionary<Slider, TextMeshProUGUI> degerler)
+    {
+        if (panel == null || panel.Find("Bolum_SES") != null) return;
+        var baslik = panel.Find("Baslik") != null ? panel.Find("Baslik").GetComponent<TextMeshProUGUI>() : null;
+        TMP_FontAsset font = baslik != null ? baslik.font : null;
+        if (baslik != null) baslik.characterSpacing = 5f;
+        const float ustPay = 124f, baslikBoy = 30f, satirAdim = 60f, bolumArasi = 8f, dugmeBoy = 54f;
+        int satirSayisi = 0;
+        foreach (var b in Bolumler) satirSayisi += b.satirlar.Length;
+        float boy = ustPay + Bolumler.Length * baslikBoy + satirSayisi * satirAdim + (Bolumler.Length - 1) * bolumArasi + 20f + dugmeBoy + 30f;
+        panel.sizeDelta = new Vector2(panel.sizeDelta.x, boy);
+        float ust = boy * 0.5f;
+        Yerlestir(panel.Find("Baslik"), ust - 62f);
+        Yerlestir(panel.Find("Ayirac"), ust - 112f);
+        float cur = ust - ustPay;
+        foreach (var (ad, satirlar) in Bolumler)
+        {
+            BolumBasligi(panel, ad, font, cur - baslikBoy * 0.5f);
+            cur -= baslikBoy;
+            foreach (string s in satirlar)
+            {
+                var satir = panel.Find(s) as RectTransform;
+                if (satir == null) continue;
+                satir.anchoredPosition = new Vector2(satir.anchoredPosition.x, cur - satirAdim * 0.5f + 2f);
+                cur -= satirAdim;
+                SatiriGiydir(satir, font, degerler);
+            }
+            cur -= bolumArasi;
+        }
+        // alt düğmeler: SIFIRLA / KAYDET (amber) / KAPAT, panelin altına yaslı
+        float dy = -ust + 30f + dugmeBoy * 0.5f;
+        var dugmeler = new[]
+        {
+            ("Default", MenuDugmesi.Tur.Kucuk, MenuDugmesi.Simge.Sifirla, "SIFIRLA"), ("Save", MenuDugmesi.Tur.KucukBirincil, MenuDugmesi.Simge.Kaydet, "KAYDET"),
+            ("Close", MenuDugmesi.Tur.Kucuk, MenuDugmesi.Simge.Geri, "KAPAT"),
+        };
+        for (int i = 0; i < dugmeler.Length; i++)
+        {
+            var (ad, tur, simge, yazi) = dugmeler[i];
+            var d = panel.Find(ad) as RectTransform;
+            if (d == null) continue;
+            d.anchoredPosition = new Vector2(d.anchoredPosition.x, dy);
+            var t = d.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (t != null) { t.text = yazi; t.margin = Vector4.zero; }
+            if (d.TryGetComponent(out Button b)) MenuDugmesi.Kur(b, tur, simge, i, font);
+        }
+    }
+
+    static void Yerlestir(Transform t, float y)
+    {
+        if (t is RectTransform r) r.anchoredPosition = new Vector2(r.anchoredPosition.x, y);
+    }
+
+    // kaydırıcı biraz kısalır, sağına değer yazısı; tam ekran kutusu ve kalite okları kaydırıcının yeni ucuna
+    static void SatiriGiydir(RectTransform satir, TMP_FontAsset font, Dictionary<Slider, TextMeshProUGUI> degerler)
+    {
+        const float sliderX = 125f, sliderEn = 290f, sagUc = 270f;
+        var etiket = satir.Find("Text (TMP)") != null ? satir.Find("Text (TMP)").GetComponent<TextMeshProUGUI>() : null;
+        if (etiket != null) { etiket.fontSizeMax = 22f; etiket.fontSize = 22f; etiket.characterSpacing = 1f; }
+        var slider = satir.GetComponentInChildren<Slider>(true);
+        if (slider != null)
+        {
+            var sr = (RectTransform)slider.transform;
+            sr.anchoredPosition = new Vector2(sliderX, sr.anchoredPosition.y);
+            sr.sizeDelta = new Vector2(sliderEn, sr.sizeDelta.y);
+            var deger = Yazi(satir, "Deger", DegerYazisi(slider), font, 16f, Celik, new Vector2(340f, 0f), new Vector2(72f, 30f), TextAlignmentOptions.MidlineRight, new Vector2(1f, 0.5f));
+            if (degerler != null) degerler[slider] = deger;
+        }
+        var toggle = satir.Find("Toggle") as RectTransform;
+        if (toggle != null) toggle.anchoredPosition = new Vector2(sagUc - toggle.rect.width * 0.5f, toggle.anchoredPosition.y);
+        var sonraki = satir.Find("Sonraki") as RectTransform;
+        var onceki = satir.Find("Onceki") as RectTransform;
+        var kalite = satir.Find("Deger") as RectTransform;
+        if (sonraki != null && onceki != null && kalite != null && slider == null)
+        {
+            float x1 = sagUc - sonraki.rect.width * 0.5f, x0 = onceki.anchoredPosition.x;
+            sonraki.anchoredPosition = new Vector2(x1, sonraki.anchoredPosition.y);
+            kalite.anchoredPosition = new Vector2((x0 + x1) * 0.5f, kalite.anchoredPosition.y);
+            kalite.sizeDelta = new Vector2(x1 - x0 - sonraki.rect.width - 12f, kalite.sizeDelta.y);
+        }
+    }
+
+    // amber küçük başlık + sağına doğru ince çizgi
+    static void BolumBasligi(RectTransform panel, string ad, TMP_FontAsset font, float y)
+    {
+        var t = Yazi(panel, "Bolum_" + ad, ad, font, 14f, Amber, new Vector2(-330f, y), new Vector2(240f, 22f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f));
+        t.fontStyle = FontStyles.Bold;
+        t.characterSpacing = 7f;
+        t.ForceMeshUpdate();
+        float x = -330f + t.preferredWidth + 14f;
+        var go = new GameObject("BolumCizgi_" + ad, typeof(RectTransform)) { layer = panel.gameObject.layer };
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(panel, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.anchoredPosition = new Vector2(x, y);
+        rt.sizeDelta = new Vector2(340f - x, 1f);
+        var im = go.AddComponent<Image>();
+        im.color = new Color(1f, 1f, 1f, 0.08f);
+        im.raycastTarget = false;
+    }
+
+    static TextMeshProUGUI Yazi(Transform ust, string ad, string metin, TMP_FontAsset font, float px, Color renk, Vector2 konum, Vector2 boyut, TextAlignmentOptions hiza, Vector2 pivot)
+    {
+        var go = new GameObject(ad, typeof(RectTransform)) { layer = ust.gameObject.layer };
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(ust, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = pivot;
+        rt.anchoredPosition = konum;
+        rt.sizeDelta = boyut;
+        var t = go.AddComponent<TextMeshProUGUI>();
+        if (font != null) t.font = font;
+        t.text = metin;
+        t.fontSize = px;
+        t.color = renk;
+        t.alignment = hiza;
+        t.enableWordWrapping = false;
+        t.overflowMode = TextOverflowModes.Overflow;
+        t.raycastTarget = false;
+        return t;
+    }
+
     // 1 = dürbünde zoom oranında düşmüş hassasiyet (ekranda normal görüşle aynı his)
     void DurbunUygula(float deger, bool arayuz)
     {
         durbunHassasiyeti = Mathf.Clamp(deger, DURBUN_EN_AZ, DURBUN_EN_COK);
-        if (arayuz && durbunSlider != null) durbunSlider.SetValueWithoutNotify(durbunHassasiyeti);
+        if (arayuz && durbunSlider != null) { durbunSlider.SetValueWithoutNotify(durbunHassasiyeti); DegerleriYaz(); }
     }
 
     void ApplyAll(float master, float music, float sfx, float sens, bool fullscreen, int kaliteSeviyesi)
@@ -252,6 +413,7 @@ public class SettingsManager : MonoBehaviour
         if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(fullscreen);
         kalite = kaliteSeviyesi;
         KaliteYazisi();
+        DegerleriYaz();
     }
 
     // sürüklerken hemen uygula, Kaydet'e basınca kalıcı olsun

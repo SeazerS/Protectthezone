@@ -93,6 +93,7 @@
     <Compile Include="Assets\Script\SavunmaNoktasi.cs" />
     <Compile Include="Assets\Script\DogmaNoktasi.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahTemel.cs" />
+    <Compile Include="Assets\Script\BossIsareti.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectDemo.cs" />
     <Compile Include="Assets\Script\Kaynaklar.cs" />
     <Compile Include="Assets\Script\Silahlar\KameraTepmesi.cs" />
@@ -127,6 +128,7 @@
     <Compile Include="Assets\Script\Giris\GirisPlani.cs" />
     <Compile Include="Assets\Script\StageData.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualButton.cs" />
+    <Compile Include="Assets\Script\Arayuz\OyunMenuGorunum.cs" />
     <Compile Include="Assets\Script\Silahlar\Sniper.cs" />
     <Compile Include="Assets\Script\YereVurus.cs" />
     <Compile Include="Assets\Script\Etkilesim\EtkilesimAyarlari.cs" />
@@ -156,13 +158,18 @@
     <Compile Include="Assets\Script\Yanki\YankiProtokolu.cs" />
     <Compile Include="Assets\Script\Giris\GirisEfektleri.cs" />
     <Compile Include="Assets\Script\KafaAvi.cs" />
+    <Compile Include="Assets\Script\KorkuEtkisi.cs" />
     <Compile Include="Assets\Script\ElFeneri.cs" />
+    <Compile Include="Assets\Script\BossKukremesi.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahMekanik.cs" />
     <Compile Include="Assets\Script\Yanki\YankiMenuSayfasi.cs" />
     <Compile Include="Assets\Script\EkranGoruntusu.cs" />
+    <Compile Include="Assets\Script\Elektrik\SilahGucEfekti.cs" />
+    <Compile Include="Assets\Script\VarilIsaretleri.cs" />
     <Compile Include="Assets\Script\PickupYonlendirici.cs" />
     <Compile Include="Assets\Script\MermiKutusu.cs" />
     <Compile Include="Assets\Script\Silahlar\Magnum.cs" />
+    <Compile Include="Assets\Script\HareketHissi.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\TransformExtension.cs" />
     <Compile Include="Assets\Script\Harita\OrtamIsigiUyumu.cs" />
     <Compile Include="Assets\Script\Arayuz\RutbeRozeti.cs" />
@@ -189,6 +196,7 @@
     <Compile Include="Assets\Script\MermiPoint.cs" />
     <Compile Include="Assets\Script\Etkilesim\AtesAlani.cs" />
     <Compile Include="Assets\StarterAssets\InputSystem\StarterAssetsInputs.cs" />
+    <Compile Include="Assets\Script\Zombiler\ZombiYuruyus.cs" />
     <Compile Include="Assets\Script\DusmanYuzeyi.cs" />
     <Compile Include="Assets\Script\Olu_Kovan_Sc.cs" />
     <Compile Include="Assets\Script\Silahlar\BombaKollari.cs" />

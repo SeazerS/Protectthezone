@@ -9,7 +9,8 @@ public class YankiProtokolu : MonoBehaviour
 {
     public class Kare { public float t; public Vector3 konum; public float yaw, pitch; public int silah; }
     // verilen: o atışın zombilere gerçekten verdiği hasar (ıskalanan atış 0: yankı da ıskalar)
-    public class Atis { public float t; public Vector3 yon; public float hasar, menzil, verilen; public int sacma, silah, kare; public bool yakin; }
+    // kafa: o atış kafaya geldi (yankının izi de kafaya gider)
+    public class Atis { public float t; public Vector3 yon; public float hasar, menzil, verilen; public int sacma, silah, kare; public bool yakin, kafa; }
     public class Bomba { public float t; public Vector3 konum, hiz; }
 
     public class Kayit
@@ -249,7 +250,11 @@ public class YankiProtokolu : MonoBehaviour
     {
         if (simdiki == null || simdiki.atislar.Count == 0) return;
         Atis son = simdiki.atislar[simdiki.atislar.Count - 1];
-        if (son.kare == Time.frameCount || (son.yakin && s is Balta && Time.time - kayitBas - son.t < 0.45f)) son.verilen += hasar;
+        if (son.kare == Time.frameCount || (son.yakin && s is Balta && Time.time - kayitBas - son.t < 0.45f))
+        {
+            son.verilen += hasar;
+            if (kafa && hasar > 0f) son.kafa = true;
+        }
     }
 
     void SarjorKaydet(SilahTemel s)

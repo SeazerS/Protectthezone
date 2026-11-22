@@ -4,8 +4,11 @@ using UnityEngine.UI;
 
 // jeneratörün dibinde ateş edince mermiler biraz daha sert vurur (16.11, kullanıcı: "jeneratörün yanında ateş edince bir tık fazla hasar,
 // ufak efekt, süre ekleyebilirsin"): gövdeye 6 m yaklaşınca açılır, uzaklaşınca Zorluk.jeneratorDestekSuresi kadar sürüp söner.
-// Görünür yanı: alt ortada çip (+%15 ve kalan süre çizgisi), mermi izi / namlu ışığı mavi-beyaz, zombide isabet kıvılcımı, jeneratörün
-// çevresinde yerde ince halka. Çökmüş (canı sıfır) jeneratör destek vermez. GameManager.Start ekler
+// 21.11 (kullanıcı: "süreyi ayarla, çıkınca ne kadar süreceğini ayarla, silahın üstünde güçlendiğini gösteren efekt lazım"): ŞARJ modeli:
+// dibinde dolumSuresi'nde dolar (hasar bonusu ilk kareden açık), uzaklaşınca jeneratorDestekSuresi'nde boşalır (ORTA 8 sn), çip çubuğu şarjı
+// gösterir; eldeki silahın üstünde elektrik arkları / kıvılcım / mavi ışık (SilahGucEfekti) şarjla sıklaşır, uzaklaşınca seyrelip söner.
+// Diğer görünür yanlar: mermi izi / namlu ışığı mavi-beyaz, zombide isabet kıvılcımı, jeneratörün çevresinde yerde ince halka.
+// Çökmüş (canı sıfır) jeneratör destek vermez. GameManager.Start ekler
 public class JeneratorDestegi : MonoBehaviour
 {
     public static JeneratorDestegi Instance { get; private set; }
@@ -16,17 +19,23 @@ public class JeneratorDestegi : MonoBehaviour
 
     [Tooltip("Govde yuzeyine bu kadar (m, yatay) yakinken destek acik.")]
     public float yaricap = 6f;
+    [Tooltip("21.11: dibine girince sarjin dolmasi (sn). Hasar bonusu ilk kareden acik; silah ustundeki arklar bu surede sarar.")]
+    public float dolumSuresi = 1f;
 
     GameManager gm;
     Transform oyuncu;
-    float bitis = -1f, sure = 5f, sonTarama, sonKivilcim, acilis = -10f;
+    float sarj, sure = 8f, sonTarama, sonKivilcim, acilis = -10f;
     bool icerde;
     SavunmaNoktasi yakin;
+    SilahGucEfekti silahEfekti;
 
-    public bool Aktif => Time.time < bitis;
+    public bool Aktif => sarj > 0f;
     public bool Icerde => icerde;
     public SavunmaNoktasi Yakin => yakin;
-    public float Kalan => Mathf.Max(0f, bitis - Time.time);
+    // şarj (0-1): dibinde dolar, uzaklaşınca boşalır
+    public float Sarj => sarj;
+    // uzaklaşınca kalan süre (sn)
+    public float Kalan => icerde ? sure : sarj * sure;
 
     // HUD çipi
     RectTransform cip, cizgi, dolgu;
@@ -52,18 +61,23 @@ public class JeneratorDestegi : MonoBehaviour
         if (fpc != null) oyuncu = fpc.transform;
         CipKur();
         KivilcimKur();
+        silahEfekti = SilahGucEfekti.Kur();
     }
 
     void Update()
     {
         if (oyuncu == null || GameManager.isGamePaused) { CipGuncelle(); return; }
         sure = Mathf.Max(1f, Zorluk.Simdiki.jeneratorDestekSuresi);
+        // silah efekti önce bağlansın ki ilk dolumdaki patlama eldeki silahı bulsun
+        if (silahEfekti != null) silahEfekti.Guncelle(SilahTemel.Eldeki, sarj, icerde);
         if (Time.time >= sonTarama)
         {
             sonTarama = Time.time + 0.1f;
             Tara();
         }
-        if (icerde) bitis = Time.time + sure;
+        float dt = Time.deltaTime;
+        sarj = icerde ? Mathf.Min(1f, sarj + dt / Mathf.Max(0.05f, dolumSuresi)) : Mathf.Max(0f, sarj - dt / sure);
+        if (!icerde && sarj <= 0f) yakin = null;
         HalkalariGuncelle();
         CipGuncelle();
     }
@@ -82,12 +96,12 @@ public class JeneratorDestegi : MonoBehaviour
             if (d < enUzak) { enUzak = d; en = sn; }
         }
         bool simdi = en != null && enUzak <= yaricap && en.KendiCan > 0.05f && !GirisSahnesi.Oynuyor && !ZaferSahnesi.Aktif;
-        yakin = simdi ? en : (Aktif ? yakin : null);
-        if (simdi && !icerde && !Aktif) Acildi(en);
+        if (simdi) yakin = en;
+        if (simdi && !icerde && sarj <= 0f) Acildi(en);
         icerde = simdi;
     }
 
-    // ilk giriş: dolum sesi, çip belirir, ilk oyunlarda alt şeritte açıklama
+    // ilk giriş: dolum sesi, silah üstünde arklar bir anda sarar, çip belirir, ilk oyunlarda alt şeritte açıklama
     void Acildi(SavunmaNoktasi sn)
     {
         acilis = Time.time;
@@ -97,6 +111,7 @@ public class JeneratorDestegi : MonoBehaviour
             SesCalar.Onemli(k.jeneratorDestek, 0.55f);
             if (sn != null) SesCalar.Cal(k.elektrikCarpmasi, sn.GovdeSiniri.center, 0.35f, 1.05f, 1.2f, 2f, 25f);
         }
+        if (silahEfekti != null) silahEfekti.Patla();
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
         GeriBildirimHUD.IpucuGoster("JeneratorDestek", "", "JENERATÖRÜN DİBİNDE MERMİLERİN %" + yuzde + " DAHA SERT VURUYOR  ·  uzaklaşınca " + Mathf.RoundToInt(sure) + " sn daha sürer", 3, 5f);
     }
@@ -205,7 +220,7 @@ public class JeneratorDestegi : MonoBehaviour
             var sn = i < SavunmaNoktasi.Hepsi.Count ? SavunmaNoktasi.Hepsi[i] : null;
             bool bu = Aktif && sn == yakin;
             float cokuk = sn != null && sn.KendiCan <= 0.05f ? 0f : 1f;
-            float a = bu ? 0.35f + 0.25f * Mathf.Abs(Mathf.Sin(Time.time * 4f)) : 0.09f;
+            float a = bu ? (0.35f + 0.25f * Mathf.Abs(Mathf.Sin(Time.time * 4f))) * Mathf.Lerp(0.5f, 1f, sarj) : 0.09f;
             lr.startColor = lr.endColor = new Color(Renk.r, Renk.g, Renk.b, a * cokuk);
         }
     }
@@ -276,20 +291,22 @@ public class JeneratorDestegi : MonoBehaviour
     void CipGuncelle()
     {
         if (grup == null) return;
-        bool goster = Aktif && !GameManager.isGamePaused && !GirisSahnesi.Oynuyor && !ZaferSahnesi.Aktif;
+        bool goster = Aktif && !GameManager.isGamePaused && !GirisSahnisi() && !ZaferSahnesi.Aktif;
         cipAlfa = Mathf.MoveTowards(cipAlfa, goster ? 1f : 0f, Time.unscaledDeltaTime * (goster ? 5f : 2.5f));
         grup.alpha = cipAlfa;
         if (cipAlfa <= 0f) return;
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
         string m = icerde
-            ? "JENERATÖR DESTEĞİ  <color=#73D1FF>+%" + yuzde + " HASAR</color>"
+            ? "JENERATÖR DESTEĞİ  <color=#73D1FF>+%" + yuzde + " HASAR</color>" + (sarj < 0.999f ? "  <color=#8E9BA9>şarj</color>" : "")
             : "JENERATÖR DESTEĞİ  <color=#73D1FF>+%" + yuzde + "</color>  <color=#8E9BA9>" + Kalan.ToString("0.0") + " sn</color>";
         if (yazi.text != m) yazi.text = m;
-        float oran = icerde ? 1f : Mathf.Clamp01(Kalan / sure);
-        dolgu.anchorMax = new Vector2(Mathf.Max(0.001f, oran), 1f);
+        // çubuk şarjı gösterir: dibinde dolar, uzaklaşınca boşalır
+        dolgu.anchorMax = new Vector2(Mathf.Max(0.001f, sarj), 1f);
         // açılışta çip bir an büyür, simge nabız atar
         float pop = Mathf.Clamp01(1f - (Time.time - acilis) / 0.35f);
         cip.localScale = Vector3.one * (1f + 0.08f * pop);
         simge.color = Color.Lerp(Renk, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.time * 7f));
     }
+
+    static bool GirisSahnisi() => GirisSahnesi.Oynuyor;
 }

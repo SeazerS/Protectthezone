@@ -196,7 +196,8 @@ public static class DengeBot
                 L($"tani: canli {canli.Count} gorunen {gor}, en tehlikeli {(en != null ? Tur(en) + " " + Tehdit(en).ToString("F0") + " m gorunur " + Gorunuyor(en, out _) : "-")}, kam-oyuncu {Vector3.Distance(cam.transform.position, oyuncu.position):F1} m, yer {yerIndeksi}, yolculuk {yolculukBitis >= 0f}, gecis {Time.time < gecisBitis}, silah {SilahAdi[silah]}, cubuk {gm.HealtBar.fillAmount:F2}");
             }
             // kit: cubuk %45 alti
-            if (bar < 0.45f && Kaynaklar.Al(Kaynaklar.Saglik) > 0 && gm.SaglikKitiKullan()) { su.kitKullanim++; L($"kit: {bar:F2} -> {gm.HealtBar.fillAmount:F2}"); sonBar = gm.HealtBar.fillAmount; }
+            // 22.11: kit artık jeneratörün yanında E ile (JeneratorOnarim); eski SaglikKitiKullan yok, bot kit kullanmıyor (hata avı için yeterli)
+            if (false && bar < 0.45f && Kaynaklar.Al(Kaynaklar.Saglik) > 0) { su.kitKullanim++; sonBar = gm.HealtBar.fillAmount; }
 
             Oyuncu();
         }

@@ -1,0 +1,21 @@
+21.11: NEFES KARTI + KUKREME YAVASLATMASI + JENERATOR DESTEGI SARJ / SILAH EFEKTI + ZEMIN TARAMALARI (OKU madde 111).
+Oyun kodu: Script\Arayuz\HudGorunum.cs (KosuCubugu: sol alt Hud sutununun ustunde kart; NEFES / KOSU / YORGUN, yuzde, parlak uc, kenar nabzi),
+  StarterAssets\FirstPersonController.cs (Yavaslat / HizCarpani / Yavas), Script\BossKukremesi.cs (yavaslamaSuresi 3, yavaslamaCarpani 0.5),
+  Script\Elektrik\JeneratorDestegi.cs (sarj modeli: dolumSuresi 1 sn, bosalma Zorluk.jeneratorDestekSuresi KOLAY 10 / ORTA 8 / ZOR 6 / KABUS 5),
+  Script\Elektrik\SilahGucEfekti.cs (eldeki silahta elektrik arklari + kivilcim + mavi isik; JeneratorDestegi kurar).
+
+TEST (kopyada, ses kapali): .\calistir.ps1 -Gercek <proje kok> [-Esitleme] [-Cikti E:\ptz_out\guc_21_11]
+  GucTest.cs: SampleScene son dalga, zombisiz. 1) kuzey caddesinde shift: kart gorunur / YORGUN / dolunca soner (1_*.jpg)
+  2) Yavaslat(3, 0.5) ile kosu hizi yariya iner, 3.5 sn'de geri gelir; boss prefabi 10 m onde, BossKukremesi.Patla (yansima) -> yavas + korku (2_*.jpg)
+  3) jenerator A'nin dibi: sarj 1 sn'de dolar, hasar x1.15 ilk kareden, silah ustunde arklar / isik / kivilcim (3_destek_silah_*.jpg);
+     22 m uzaklasinca kalan ~7.5 sn, 8 sn'de soner, efekt soner. Sonuc: sonuc.txt HATA satirlari.
+
+ZEMIN TARAMALARI (kopyada, Unity batch -executeMethod ile; esitle /MIR kopyadaki araclari siler, once Assets\Editor'e kopyala):
+  ZeminTest.cs       (duzenleme modu) kutu dogma noktalari + variller zemine gore (-ztOut).  21.11: noktalar +-0.17 m, kutular fizikle oturuyor.
+  KutuZeminTest.cs   (Play) her kutu turunu her noktaya koyar, 1.2 sn sonra model alti - zemin (-kzOut). 21.11: 46 nokta, batik 0.
+  EsyaZeminTest.cs   (duzenleme modu) sahnedeki kucuk / orta mesh'lerden batik / havada olanlar (-ezOut). COK GURULTULU: coklu parcali esyalarin
+                     parcalari (tekerlek, kapak, kepenk) "batik / havada" cikar; parcayi tek basina TASIMA (ilk deneme oyle yapti, geri alindi).
+  EsyaZeminDuzelt2.cs(duzenleme modu) listedeki esyanin KOKUNU 3x3 taban ornegiyle zemine oturtur, basamakli zeminde dokunmaz, sahneyi kaydeder
+                     (-edOut) -> kopyadaki SampleScene.unity gercege elle kopyalanir.
+  ZombiZeminTest.cs  (Play) her dusman prefabini ilk 4 dogma noktasina koyar, 1.5 sn sonra en alcak kemik - zemin (-zzOut).
+  EsyaZeminDuzelt.cs eski, parca tasiyan ilk surum (kullanma; ders icin duruyor).

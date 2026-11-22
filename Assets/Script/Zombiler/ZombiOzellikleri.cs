@@ -124,13 +124,45 @@ public class ZirhliZombi : MonoBehaviour, IHasarSuzgeci
 }
 
 // KADIN: gölge. karanlıkta gövdesi neredeyse görünmez (saydam, kararmış); lamba, projektör, ateş ve el feneri ışığı düştükçe
-// belirir; vurulunca bir an tam görünür; dibine gelince de seçilir. ışık hattı (A) sönünce sokak ona kalır
-public class GolgeZombi : MonoBehaviour
+// belirir; vurulunca bir an tam görünür; dibine gelince de seçilir. ışık hattı (A) sönünce sokak ona kalır.
+// 19.11: karanlıkta mermi az işler (karanlikHasar), fener ya da lamba ışığı üstüne düşünce tam hasar; balta (yakın dövüş) hep tam
+public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
 {
     [Tooltip("Tam karanlikta kalan gorunurluk; Start'ta Zorluk.golge'den alinir (KOLAY 0.3 / ORTA 0.18 / ZOR 0.1).")]
     public float enAz = 0.18f;
     [Tooltip("Oyuncu bu kadar (m) yakindayken en az bu kadar gorunur.")]
     public float yakinMesafe = 2.5f, yakinGorunurluk = 0.5f;
+    [Tooltip("Tam karanlikta mermi hasarinin bu kadari islenir; uzerine isik dustukce tam hasar (19.11).")]
+    [Range(0f, 1f)] public float karanlikHasar = 0.4f;
+    [Tooltip("Isik bu degere ulasinca (lamba dibi) tam hasar; fenerin huzmesi 25 m'ye kadar hep tam.")]
+    public float tamHasarIsigi = 0.6f;
+
+    // son ölçülen ışık (vurulma parlaması ve yakınlık hariç)
+    float isikDegeri = 1f;
+    bool fenerde;
+    public bool Fenerde => fenerde;
+    float sonGolgeYazisi = -10f;
+
+    public float HasarCarpani(bool yakinDovus) => yakinDovus ? 1f : Mathf.Lerp(karanlikHasar, 1f, Mathf.Clamp01(isikDegeri / Mathf.Max(0.05f, tamHasarIsigi)));
+    public float IsikDegeri => isikDegeri;
+
+    public float Suz(float hasar, Transform kemik, bool kafa, Vector3 nokta, bool yakinDovus)
+    {
+        if (d == null || d.OlduMu || hasar <= 0f) return hasar;
+        float c = HasarCarpani(yakinDovus);
+        if (c < 0.95f)
+        {
+            if (Time.time - sonGolgeYazisi > 1.2f)
+            {
+                sonGolgeYazisi = Time.time;
+                GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=75%>GÖLGEDE</size>", new Color(0.62f, 0.66f, 0.9f));
+            }
+            GeriBildirimHUD.IpucuGoster("Golge2", "F", "GÖLGE ZOMBİ · karanlıkta mermi az işler  ·  feneri üstüne tut, ışıkta tam vurursun", 3, 6f);
+        }
+        return hasar * c;
+    }
+
+    public float Tahmin(float hasar, Transform kemik, bool kafa) => hasar * HasarCarpani(false);
 
     Dusman d;
     readonly List<Material> malzemeler = new List<Material>();
@@ -240,6 +272,10 @@ public class GolgeZombi : MonoBehaviour
             float isik = IsikOlc(p);
             // uzaktaki lambanın parıltısı az eder, üstüne düşen ışık tam eder
             float etki = isik < 0.5f ? isik * isik * 2f : isik;
+            // fenerin huzmesi üstündeyse (25 m'ye kadar) tam görünür, tam hasar alır
+            fenerde = ElFeneri.Aktif != null && ElFeneri.Aktif.Aydinlatiyor(d, p);
+            if (fenerde) etki = Mathf.Max(etki, 1f);
+            isikDegeri = etki;
             hedef = Mathf.Clamp(enAz + etki, enAz, 1f);
             if (oyuncu != null && Vector3.Distance(oyuncu.position, transform.position) < yakinMesafe) hedef = Mathf.Max(hedef, yakinGorunurluk);
             if (d.OlduMu) hedef = Mathf.Max(hedef, 0.55f);

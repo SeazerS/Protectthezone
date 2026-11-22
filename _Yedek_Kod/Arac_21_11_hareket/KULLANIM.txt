@@ -1,0 +1,16 @@
+21.11: HAREKET HISSI + ZOMBI YURUYUS CESITLERI (OKU madde 112).
+Oyun kodu:
+  Script\HareketHissi.cs (GameManager.Start oyuncuya ekler): adim fazi (dongu/sn yurume 1.45, kosu 1.95; bir dongu iki adim), kamera salinimi
+    (inis / yan / yatma), her basista darbe + ayak sesi (OyuncuAdimSesi.Adim), kosu dalisi, durus oturmasi, donus yatmasi, inis cokusu, nefes.
+    KameraTepmesi.EkKonum / EkDarbe -> FirstPersonController.CameraRotation (kamera hedefi; nisan kaymaz). SilahSalinim fazi buradan okur.
+  StarterAssets\FirstPersonController.cs: geri 0.8 / yan 0.9 hiz, durma hizlanmadan cabuk (SpeedChangeRate x1.5 / x0.9).
+  Editor\YuruyusCesitKurulum.cs: Cop / Soldier / Woman / Girl controller'larinda Walk = 1B karisim agaci (Yuruyus 0 Walking, 1 Injured Walk,
+    2 Mutant Walking; klip hizlari turun kendi klibinin dongu suresine esit) + YurumeAyna. Menu: Oyun > Bakim > Zombi yuruyus cesitleri.
+  Script\Zombiler\ZombiYuruyus.cs (Dusman.Start ekler; dev / boss haric): dogarken klip (turun kendisi %50, kalan 0-2 rastgele karisim) + ayna,
+    govde katmani (kambur 0-14, bas yatma +-12 / egim -6..10, adimla omuz yatmasi 1.5-6, yalpa 0-3, %35 sarkik kol, yarali yuruyuste tokezleme).
+
+TEST (kopyada, ses kapali): .\calistir.ps1 -Gercek <proje kok> [-Esitleme] [-Kurulum] [-Cikti E:\ptz_out\hareket_21_11]
+  -Kurulum: kopyada YuruyusCesitKurulum.Batch calisir (controller'lar degisir) -> 4 .controller gercege elle kopyala (esitle kopyayi ezer).
+  HareketHisTest.cs: SampleScene son dalga. 1) kuzey caddesinde yurume: 3 sn'de adim sayisi, salinim derinligi, yatma (1_yurume.jpg)
+  2) kosu: ayni olcumler 3) durus oturmasi, sakinlik 4) saga donus yatmasi 5) ziplama inis cokusu
+  6) 4 tur x 6 zombi onde sirada: ZombiYuruyus hepsinde, karisim degeri secildi, farkli deger sayisi, polisler arasi bas farki (3_zombiler_*.jpg)

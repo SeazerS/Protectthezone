@@ -1,0 +1,76 @@
+# ad|test dosyalari|Sinif.Metot|cikti arg|ek argumanlar|dakika   (uzun suren once: isciler sirayla kapar)
+akis|Arac_17_11_oyun_ici\AkisTest.cs|AkisTest.Run|-akOut||40
+bot_sehir|Arac_13_11_bolge_kutu\DengeBot.cs|DengeBot.Run|-dbOut|-dbSahne Assets/Scenes/SampleScene.unity -dbZorluk 0 -dbIsabet 1.45 -dbVerim 0.92 -dbTepki 0.3 -dbTohum 1 -dbAzamiSn 1000|22
+bot_karantina|Arac_13_11_bolge_kutu\DengeBot.cs|DengeBot.Run|-dbOut|-dbSahne Assets/Scenes/KarantinaSokagi.unity -dbZorluk 0 -dbIsabet 1.45 -dbVerim 0.92 -dbTepki 0.3 -dbTohum 2 -dbAzamiSn 1000|22
+ayar_play|Arac_17_11_ayar_onizleme\AyarTest.cs|AyarTest.Run|-atOut||30
+turh|Arac_16_11_sehir\TurHTest.cs|TurHTest.Run|-thOut||30
+parcalanma|Arac_09_11_bitirme\ParcalanmaTest.cs|ParcalanmaTest.Run|-ptOut||30
+bossdonma_s|Arac_18_11_boss_donma\BossDonmaTest.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/SampleScene.unity|25
+bossdonma_k|Arac_18_11_boss_donma\BossDonmaTest.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/KarantinaSokagi.unity|25
+sehirdalga|Arac_17_11_denge\SehirDalgaTest.cs|SehirDalgaTest.Run|-sdOut|-sdSeviye 1|25
+oyunici|Arac_17_11_oyun_ici\OyunIciTest.cs|OyunIciTest.Run|-oiOut||25
+uidurum_k|Arac_17_11_ses_ui\UiDurumTest.cs|UiDurumTest.Run|-udOut||25
+uidurum_s|Arac_17_11_ses_ui\UiDurumTest.cs|UiDurumTest.Run|-udOut|-udSahne Assets/Scenes/SampleScene.unity|25
+bombaci_s|Arac_13_11_bombaci\BombaciTest.cs|BombaciTest.Run|-btOut|-btSahne sehir|25
+bombaci_k|Arac_13_11_bombaci\BombaciTest.cs|BombaciTest.Run|-btOut|-btSahne karantina|25
+turg|Arac_14_11_zorlastirma\TurGTest.cs|TurGTest.Run|-tgOut||25
+yanki|Arac_09_11_bitirme\YankiTest.cs|YankiTest.Run|-ytOut||25
+guc|Arac_21_11_guc\GucTest.cs|GucTest.Run|-gtOut||25
+hareket|Arac_21_11_hareket\HareketHisTest.cs|HareketHisTest.Run|-htOut||25
+kosuvaril|Arac_19_11_kosu_varil\KosuVarilTest.cs|KosuVarilTest.Run|-kvOut||25
+fener|Arac_19_11_fener\FenerTest.cs|FenerTest.Run|-feOut||25
+kutuzemin|Arac_21_11_guc\KutuZeminTest.cs|KutuZeminTest.Run|-kzOut||25
+zombizemin|Arac_21_11_guc\ZombiZeminTest.cs|ZombiZeminTest.Run|-zzOut||25
+sonmermi_k|Arac_18_11_sonmermi\SonMermiTest.cs|SonMermiTest.Run|-smOut|-smMod tam -smSilah Ak47 -smHedef kafa -smSahne KarantinaSokagi -smZombi copzombie_l_actisdato -smNamluOlcu 0 -smYuz on -sonMermiGoster|20
+sonmermi_s|Arac_18_11_sonmermi\SonMermiTest.cs|SonMermiTest.Run|-smOut|-smMod tam -smSilah Sniper -smHedef govde -smSahne SampleScene -smZombi copzombie_l_actisdato -smNamluOlcu 0 -smYuz on -sonMermiGoster|20
+bossyol|Arac_18_11_boss_yol\BossYolKosuTest.cs|BossYolKosuTest.Run|-byOut||20
+atmosfer|Arac_13_11_hulk_boss\AtmosferTest.cs|AtmosferTest.Run|-atOut||20
+elektrik|Arac_13_11_elektrik\ElektrikTest.cs|ElektrikTest.Run|-etOut||20
+hud|Arac_13_11_elektrik\HudTest.cs|HudTest.Run|-htOut||20
+kafa|Arac_13_11_elektrik\KafaTest.cs|KafaTest.Run|-ktOut||20
+zombiozellik|Arac_13_11_elektrik\ZombiOzellikTest.cs|ZombiOzellikTest.Run|-zoOut||20
+zorlukdogrula|Arac_13_11_elektrik\ZorlukDogrulaTest.cs|ZorlukDogrulaTest.Run|-zdOut|-zdSeviye 1|20
+zorluk13|Arac_13_11_elektrik\ZorlukTest.cs|ZorlukTest.Run|-ztOut||20
+menu|Arac_16_11_menu\MenuTest.cs|MenuTest.Run|-mtOut||20
+menugorunum|Arac_16_11_menu\MenuGorunumTest.cs|MenuGorunumTest.Run|-mgOut||20
+serit|Arac_16_11_menu\SilahSeridiTest.cs|SilahSeridiTest.Run|-ssOut||20
+kafaavi|Arac_16_11_menu\KafaAviTest.cs|KafaAviTest.Run|-kaOut||20
+alarmtus|Arac_17_11_ses_ui\AlarmTusTest.cs|AlarmTusTest.Run|-atOut||20
+giris_k|Arac_17_11_giris\GirisGorunumTest.cs|GirisGorunumTest.Run|-ggOut|-ggSahne Assets/Scenes/KarantinaSokagi.unity -ggZorluk 1 -ggKural 0|20
+giris_s|Arac_17_11_giris\GirisGorunumTest.cs|GirisGorunumTest.Run|-ggOut|-ggSahne Assets/Scenes/SampleScene.unity -ggZorluk 3 -ggKural 0|20
+marka_tam|Arac_18_11_marka\MarkaTest.cs|MarkaTest.Run|-atOut|-atMod tam -markaGoster -acilisGoster|20
+marka_atla|Arac_18_11_marka\MarkaTest.cs|MarkaTest.Run|-atOut|-atMod atla -markaGoster -acilisGoster|20
+acilis8_tam|Arac_18_11_acilis8\AcilisTest8.cs|AcilisTest8.Run|-atOut|-atMod tam -atBoyut 1920x1080 -acilisGoster|20
+acilis8_atla|Arac_18_11_acilis8\AcilisTest8.cs|AcilisTest8.Run|-atOut|-atMod atla -atBoyut 1920x1080 -acilisGoster|20
+bolum|Arac_14_11_zorlastirma\BolumTest.cs|BolumTest.Run|-btOut||20
+silahgecis|Arac_03_11_silah_gecis\SilahGecisTest.cs|SilahGecisTest.Run|-sgOut||20
+his|Arac_31_10_his\HisTest.cs|HisTest.Run|-htOut||20
+magnum|Arac_04_11_silah\MagnumTest.cs|MagnumTest.Run|-mtOut||20
+salinim|Arac_04_11_silah\SalinimTest.cs|SalinimTest.Run|-stOut||20
+silahkilit|Arac_02_11_son_rotus\SilahKilitTest.cs|SilahKilitTest.Run|-skOut||20
+zombiciglik|Arac_02_11_son_rotus\ZombiCiglikTest.cs|ZombiCiglikTest.Run|-zcOut||20
+balta18|Arac_18_11_balta_bilek\BaltaTest18.cs|BaltaTest18.Run|-btOut||20
+baltabilek|Arac_18_11_balta_bilek\BaltaBilekTest.cs|BaltaBilekTest.Run|-bbOut|-bbKareler 1 -bbSahne Assets/Scenes/KarantinaSokagi.unity -bbOpt 0 -bbHedef 30|20
+baltacan|Arac_11_11_balta_can\BaltaCanTest.cs|BaltaCanTest.Run|-bcOut||20
+baltadenge|Arac_11_11_denge_balta\BaltaDengeTest.cs|BaltaDengeTest.Run|-btOut||20
+eldiven|Arac_11_11_balta_can\EldivenTest.cs|EldivenTest.Run|-etOut||20
+yanma|Arac_03_11_yanma_menu\YanmaTest.cs|YanmaTest.Run|-yOut||20
+etkilesim|Arac_03_11_etkilesim\Test03.cs|Test03.Run|-tOut||20
+bomba|Arac_30_10\BombaTest.cs|BombaTest.Run|-btOut||20
+silah30|Arac_30_10\SilahTest.cs|SilahTest.Run|-stOut||20
+zombiyer|Arac_30_10\ZombiYerTesti.cs|ZombiYerTesti.Run|-zyOut||20
+yeniozellik|Arac_30_10_duzen\YeniOzellikTest.cs|YeniOzellikTest.Run|-ytOut||20
+isaret|Arac_30_10_duzen\IsaretTest.cs|IsaretTest.Run|-itOut||20
+dusme_s|Arac_30_10_bosluk\DusmeTest.cs|DusmeTest.Run|-dtOut|-dtSahne Assets/Scenes/SampleScene.unity|20
+dusme_k|Arac_30_10_bosluk\DusmeTest.cs|DusmeTest.Run|-dtOut|-dtSahne Assets/Scenes/KarantinaSokagi.unity|20
+kaydirici|Arac_30_10_bosluk\KaydiriciTest.cs|KaydiriciTest.Run|-kdOut|-kdSahne Assets/Scenes/SampleScene.unity|20
+oklusyon_s|Arac_30_10_bosluk\OklusyonTest.cs|OklusyonTest.Run|-okOut|-okSahne Assets/Scenes/SampleScene.unity|20
+iz|Arac_30_10_sehir\IzTest.cs|IzTest.Run|-izOut|-izSahne Assets/Scenes/KarantinaSokagi.unity|20
+dogmakutu|Arac_13_11_kutu_dogma\DogmaKutuTest.cs|DogmaKutuTest.Run|-||20
+bolge|Arac_13_11_bolge_kutu\BolgeTest.cs|BolgeTest.Run|-btOut||20
+sehirduzen|Arac_13_11_sehir_jen\SehirDuzenTest.cs|SehirDuzenTest.Run|-sdOut||20
+girisyazi|Arac_04_11_zemin_yazi\GirisYaziTest.cs|GirisYaziTest.Run|-gyOut||20
+denetim29|Arac_29_10_aksam\DenetimTest.cs|DenetimTest.Run|-dtOut||20
+saglik|Arac_22_11_denetim\SaglikTaramasi.cs|SaglikTaramasi.Run|-stOut||25
+akis_sehir_orta|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 1|45
+akis_sehir_kabus|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 3|45

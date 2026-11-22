@@ -51,8 +51,9 @@ public static class Zorluk
         public float balta = 1f, baltaKirilma = 1f;
         // kadın zombinin tam karanlıkta kalan görünürlüğü (polis yeleği ayrıca can çarpanıyla ölçeklenir)
         public float golge = 0.15f;
-        // jeneratörün dibinde ateş edince mermi hasarı çarpanı (JeneratorDestegi), yanından ayrılınca kaç sn sürer
-        public float jeneratorDestek = 1.15f, jeneratorDestekSuresi = 5f;
+        // jeneratörün dibinde ateş edince mermi hasarı çarpanı (JeneratorDestegi), yanından ayrılınca kaç sn sürer (21.11: 5 -> 8, yanına
+        // gidip bir kanadı süpürüp dönecek kadar; dolum süresi JeneratorDestegi.dolumSuresi)
+        public float jeneratorDestek = 1.15f, jeneratorDestekSuresi = 8f;
         // dalga arası mola (sn): mermi toplama, onarım; jeneratör onarımı (E, yanında, bir onarım kiti harcar): kit başına en çok eklenen
         // oran, süresi (sn), aynı jeneratörde tekrar için bekleme (sn; 0 = yok, kit zaten sınırlıyor)
         public float dalgaArasi = 24f, onarimMiktari = 0.30f, onarimSuresi = 3.2f, onarimBeklemesi = 0f;
@@ -82,7 +83,7 @@ public static class Zorluk
             adet = 0.75f, gucluAdet = 0.6f, dogumAraligi = 1.3f, azamiCanli = 0.8f, can = 0.8f, hiz = 0.95f, hasar = 0.55f,
             kutuMermi = 1.45f, kutuAraligi = 0.75f, kitAraligi = 0.75f, bombaAraligi = 0.75f,
             baslangicMermi = 1.35f, baslangicBomba = 2, bossCan = 0.6f, bossBomba = 1.6f, devBomba = 1.3f, bossCagri = new[] { 1, 1, 2, 1 }, bossCagriAraligi = 45f,
-            yanki = 0.45f, balta = 1.25f, baltaKirilma = 0.6f, golge = 0.3f, jeneratorDestek = 1.2f, jeneratorDestekSuresi = 6f,
+            yanki = 0.45f, balta = 1.25f, baltaKirilma = 0.6f, golge = 0.3f, jeneratorDestek = 1.2f, jeneratorDestekSuresi = 10f,
             dalgaArasi = 30f, onarimMiktari = 0.40f, onarimSuresi = 2.6f, onarimBeklemesi = 0f,
         },
         new Ayar
@@ -98,7 +99,7 @@ public static class Zorluk
             adet = 1.25f, gucluAdet = 1.35f, dogumAraligi = 0.8f, azamiCanli = 1.3f, can = 1.15f, hiz = 1.08f, hasar = 1.25f,
             kutuMermi = 0.8f, kutuAraligi = 1.2f, kitAraligi = 1.3f, bombaAraligi = 1.3f,
             baslangicMermi = 0.8f, bossCan = 1.35f, bossBomba = 0.8f, bossCagri = new[] { 4, 5, 6, 3 }, bossCagriAraligi = 20f,
-            yanki = 0.25f, balta = 0.85f, baltaKirilma = 1.5f, golge = 0.08f, jeneratorDestek = 1.1f, jeneratorDestekSuresi = 4f,
+            yanki = 0.25f, balta = 0.85f, baltaKirilma = 1.5f, golge = 0.08f, jeneratorDestek = 1.1f, jeneratorDestekSuresi = 6f,
             dalgaArasi = 16f, onarimMiktari = 0.22f, onarimSuresi = 3.8f, onarimBeklemesi = 0f,
         },
         // 16.11 gece 2: bütçe (Arac_16_11_menu\butce_zorluk.py): ikmal / can oranı ZOR'un ~%83'ü (ilk taslak %66 idi, kazanılamazdı),
@@ -111,7 +112,7 @@ public static class Zorluk
             adet = 1.4f, gucluAdet = 1.5f, dogumAraligi = 0.75f, azamiCanli = 1.4f, can = 1.25f, hiz = 1.12f, hasar = 1.4f,
             kutuMermi = 0.75f, kutuAraligi = 1.3f, kitAraligi = 1.4f, bombaAraligi = 1.4f,
             baslangicMermi = 0.75f, baslangicBomba = 0, bossCan = 1.5f, bossBomba = 0.8f, devBomba = 0.9f, bossCagri = new[] { 4, 6, 7, 3 }, bossCagriAraligi = 18f,
-            yanki = 0.2f, balta = 0.8f, baltaKirilma = 1.75f, golge = 0.05f, jeneratorDestek = 1.1f, jeneratorDestekSuresi = 3.5f,
+            yanki = 0.2f, balta = 0.8f, baltaKirilma = 1.75f, golge = 0.05f, jeneratorDestek = 1.1f, jeneratorDestekSuresi = 5f,
             dalgaArasi = 12f, onarimMiktari = 0.18f, onarimSuresi = 4f, onarimBeklemesi = 0f, sebekeEgrisi = 1.4f, kafaAvi = 3,
         },
     };

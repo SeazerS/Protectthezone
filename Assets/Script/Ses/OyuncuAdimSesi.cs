@@ -42,6 +42,9 @@ public class OyuncuAdimSesi : MonoBehaviour
         havadaSure = yerde ? 0f : havadaSure + Time.deltaTime;
         yerdeydi = yerde;
 
+        // hareket hissi varsa adımı o söyler (kamera salınımıyla aynı anda, 21.11)
+        if (HareketHissi.Etkin != null) return;
+
         Vector3 v = cc.velocity;
         v.y = 0f;
         float hiz = v.magnitude;
@@ -56,14 +59,21 @@ public class OyuncuAdimSesi : MonoBehaviour
         if (yol >= adim && Time.time - sonAdim >= enKisaAralik)
         {
             yol = 0f;
-            sonAdim = Time.time;
-            SesKutuphanesi k = SesKutuphanesi.Al();
-            if (k == null || k.adimlar == null || k.adimlar.Length == 0) return;
-            int i = Random.Range(0, k.adimlar.Length);
-            if (i == sonKlip && k.adimlar.Length > 1) i = (i + 1) % k.adimlar.Length;
-            sonKlip = i;
-            Cal(k.adimlar[i], hiz > kosuHizi ? 1f : 0.8f);
+            Adim(hiz);
         }
+    }
+
+    // bir adım sesi (HareketHissi her basışta çağırır)
+    public void Adim(float hiz)
+    {
+        if (Time.timeScale == 0f || Time.time - sonAdim < 0.1f) return;
+        sonAdim = Time.time;
+        SesKutuphanesi k = SesKutuphanesi.Al();
+        if (k == null || k.adimlar == null || k.adimlar.Length == 0) return;
+        int i = Random.Range(0, k.adimlar.Length);
+        if (i == sonKlip && k.adimlar.Length > 1) i = (i + 1) % k.adimlar.Length;
+        sonKlip = i;
+        Cal(k.adimlar[i], hiz > kosuHizi ? 1f : 0.8f);
     }
 
     void Cal(AudioClip klip, float carpan)

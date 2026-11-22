@@ -1,4 +1,4 @@
-PROTECT THE ZONE - DENGE TABLOSU (DengeKurulum.cs ile uretildi, 18.11.2026 23:13)
+PROTECT THE ZONE - DENGE TABLOSU (DengeKurulum.cs ile uretildi, 20.11.2026 02:52)
 Zorluk sabiti: 1  (zombi can ve hasar carpanlariyla carpilir)
 
 SILAHLAR (dalgadan bagimsiz)
@@ -9,7 +9,8 @@ SILAHLAR (dalgadan bagimsiz)
   Sniper      160      5       10        5      25         siradan zombi tek atis
   Balta      sol tik 34 / sag tik 95 (kafa x1.6 / x2), mermisiz, menzil 2.3 / 2.6 m, bir savurusta 3 / 2 zombi (ikincisi daha az hasar);
              dev + boss x0.6 (bomba ister); zorluk KOLAY x1.25 / ORTA x1 / ZOR x0.85;
-             can 100: her isabet -1.5 (sag tik -2.5, ayni savurustaki ek zombi -1, duvar -3), ~66 sol tik / 40 sag tik isabette kirilir; her mermi kutusu +%5 onarir.
+             can 100: her isabet -3.5 (sag tik -6, ayni savurustaki ek zombi -1.5, duvar -4), ~28 sol tik / 16 sag tik isabette kirilir (yiprandikca ani kirilma sansi 0.08 x (1 - can)^2); her mermi kutusu +%5 onarir.
+             19.11: kullanici 'balta oyunda hic kirilmayacak' -> asinma sol tik 1.5 -> 3.5, sag tik 2.5 -> 6 (eskiden ~66 / 40 isabet).
              11.11 simulasyonu: balta ates silahlarindan zayif; tek basina ORTA / ZOR'da 1-2. dalgayi gecmez, ates silahlariyla birlikte sonucu pek degistirmez
              (orta dalgalarda biraz yardim, dev / boss dalgasinda yuk) -> dalga, mermi ve kutu sayilari bu yuzden degismedi.
   Bomba: baslangic 2, elde en fazla 5; 5 m icindeki normal zombileri oldurur, balkabagi deve 850, bossa 600 hasar verir.
@@ -73,7 +74,7 @@ DALGALAR
       dogum suresi ~74 sn; mermi kutusu 20 sn, miktar x1.45 [Keles 87, Pompali 9, Magnum 22, Sniper 7]; saglik kiti 40 sn / %17; bomba kutusu 32 sn
 
 HARITA: dogum araligi carpani Sehir (SampleScene) x1.1, Karantina Sokagi x1 (GameManager.dogumAralikCarpani).
-HARITA: savunmaya vurus hasari Sehir x0.6 (uc yonden tek kapiya), Karantina x1 (GameManager.savunmaHasarCarpani).
+HARITA: savunmaya vurus hasari Sehir x0.5 (uc yonden tek kapiya), Karantina x1 (GameManager.savunmaHasarCarpani).
 Oyun kaybedilince ayni dalga, kaynaklar bastan (baslangic degerleri) ile tekrar oynanir.
 BOSS: canin yarisinda OFKE (kukrer, kosar, yumruk x1.25 hiz / x1.3 hasar, suru cagirir), ceyreginde SON GUC (x1.5 / x1.6, bir daha cagirir; ZOR'da 15 sn'de bir yine). ORTA 2 + 3 zombi.
 YANKI: kayittaki atis isabet ettiyse o hasarin payini vurur, iskaladiysa o da iskalar.
@@ -112,9 +113,9 @@ SEHIR MERKEZI = BOLUM 2 (Karantina temizlenince acilir; Sehir_1..6, ORTA; Sehir 
   1. KARŞILAMA      zombi  21 [8,5,6,2,0,0] aralik 3.4 grup 1 sinir 14 can x1.1 hiz x1.04 hasar x0.47 kutu 30 / 56 / 60 sn icerik x0.9
   2. ÇEVİK KUVVET   zombi  26 [4,8,10,4,0,0] aralik 3 grup 1 sinir 17 can x1.18 hiz x1.07 hasar x0.5 kutu 28 / 52 / 54 sn icerik x1
   3. KARARTMA       zombi  30 [6,12,6,4,2,0] aralik 4.2 grup 2 sinir 19 can x1.26 hiz x1.1 hasar x0.53 kutu 26 / 48 / 48 sn icerik x1.1  KARARTMA (sebeke coker)
-  4. KAYIP DEVRİYE  zombi  34 [6,7,8,10,3,0] aralik 3.8 grup 2 sinir 21 can x1.32 hiz x1.13 hasar x0.55 kutu 24 / 44 / 42 sn icerik x1.2
-  5. KIZIL YAĞMUR   zombi  37 [8,8,8,7,4,2] aralik 3.8 grup 2 sinir 21 can x1.4 hiz x1.16 hasar x0.57 kutu 21 / 38 / 32 sn icerik x1.4
-  6. SON DURAK      zombi  38 [8,8,8,7,5,2] aralik 3.6 grup 2 sinir 21 can x1.48 hiz x1.18 hasar x0.58 kutu 16 / 30 / 22 sn icerik x1.6  BOSS (surunun %80'i dogunca; can 11000, yumruk x0.75)
+  4. KAYIP DEVRİYE  zombi  32 [6,7,7,9,3,0] aralik 4 grup 2 sinir 19 can x1.32 hiz x1.13 hasar x0.55 kutu 22 / 40 / 42 sn icerik x1.3
+  5. KIZIL YAĞMUR   zombi  33 [7,8,7,6,3,2] aralik 4.2 grup 2 sinir 18 can x1.4 hiz x1.16 hasar x0.57 kutu 18 / 32 / 26 sn icerik x1.6
+  6. SON DURAK      zombi  31 [7,7,6,6,3,2] aralik 4 grup 2 sinir 18 can x1.48 hiz x1.18 hasar x0.58 kutu 14 / 26 / 18 sn icerik x1.8  BOSS (surunun %85'i dogunca; can 8800, yumruk x0.6)
   17.11 ayari: kayitta Sehir ORTA en ileri dalga 5 (6. dalgaya girilmedi) -> 4-6. dalga hafifletildi (polis 12->10, asker 12->10, parazit 5->4, dev 3->2 (5. dalga)),
   ikmal artti, boss surunun %50'si yerine %80'i dogunca gelir. ORTA ikmal / can orani (kaba butce, Arac_17_11_denge\butce2.py): eski 4.9 / 2.5 / 2.8 / 2.6 / 2.0 / 2.0 -> yeni 4.9 / 2.6 / 2.8 / 2.7 / 2.5 / 2.3 (Karantina ORTA 5.3 / 2.6 / 2.5 / 2.2 / 2.0).
   18.11 ayari: kullanici Sehir ORTA'da 6. dalgaya kadar gelip bitiremedi (kayipta elinde 138 keles / 38 magnum / 17 sniper vardi, bomba ve kit 0: mermiden degil jenerator baskisindan).

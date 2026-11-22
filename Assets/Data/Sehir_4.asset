@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3691f343e12c7b040a341dc5dd311087, type: 3}
   m_Name: Sehir_4
   m_EditorClassIdentifier: 
-  totalEnemyCount: 34
-  spawnInterval: 3.8
+  totalEnemyCount: 32
+  spawnInterval: 4
   enemiesPerSpawn: 2
-  azamiCanli: 21
+  azamiCanli: 19
   canCarpani: 1.32
   hizCarpani: 1.13
   hasarCarpani: 0.55
@@ -29,11 +29,11 @@ MonoBehaviour:
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 512867883538627337, guid: c54c2f0c6a940814f8e9ca4b029f9d99, type: 3}
-    adet: 8
+    adet: 7
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 7991473474222624807, guid: d1b2f6bae70195748abc52ac5b290fb7, type: 3}
-    adet: 10
+    adet: 9
     enErkenOran: 0
     guclu: 0
   - prefab: {fileID: 6782716539383225390, guid: 3bb0db06469a26641b6c78affb0b0176, type: 3}
@@ -53,8 +53,8 @@ MonoBehaviour:
   asamaAdi: "KAYIP DEVR\u0130YE"
   duyuru: "Bombac\u0131 askerler: pimi \xE7ekeni uzaktan vur"
   karartma: 0
-  healBoxInterval: 44
-  ammoBoxInterval: 24
+  healBoxInterval: 40
+  ammoBoxInterval: 22
   granateBoxInterval: 42
-  kutuMermi: 48000000070000001200000006000000
+  kutuMermi: 4e000000080000001400000006000000
   saglikKitiOrani: 0.15

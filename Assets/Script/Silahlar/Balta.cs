@@ -74,8 +74,8 @@ public class Balta : SilahTemel
     [Header("Dayaniklilik (can)")]
     [Tooltip("Baltanin cani: her isabette azalir, 0'da kirilir; bu kosuda onarilmaz (denge: DengeKurulum yazar).")]
     public float azamiCan = 100f;
-    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya. 16.11: sag tik 4 -> 2.5, sol tik 2 -> 1.5.")]
-    public float hafifAsinma = 1.5f, agirAsinma = 2.5f, ekHedefAsinma = 1f, duvarAsinma = 3f, esyaAsinma = 1f;
+    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya. 19.11: balta hic kirilmiyordu -> sol tik 3.5, sag tik 6 (DengeKurulum yazar).")]
+    public float hafifAsinma = 3.5f, agirAsinma = 6f, ekHedefAsinma = 1.5f, duvarAsinma = 4f, esyaAsinma = 1f;
     [Tooltip("Mermi kutusu alininca onarim (azami canin orani); 14.11: azicik, %5 (denge: DengeKurulum yazar).")]
     public float kutuOnarimi = 0.05f;
     [Tooltip("Yipranmis balta her isabette bu sansla aniden kirilir: sans x (1 - can orani)^2, agir darbe x1.25, zorluk carpani (Zorluk.baltaKirilma).")]

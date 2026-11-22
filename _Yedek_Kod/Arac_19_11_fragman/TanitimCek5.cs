@@ -1,0 +1,1317 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using StarterAssets;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using Object = UnityEngine.Object;
+
+// GECICI (sadece kopyada, ses kapali): 19.11 fragman 3. surum cekimleri. TanitimCek4'ten farki: nisan kemige kilitli (K kafa, G gogus,
+// B boyun), atis aninda kamera tam hedefe oturur, olen hedefin yerine en yakin canli; yanki6 = yanki protokolu (dalga 1 kaydi -> dalga 2
+// oynatma, rezonans, kayip yanki, mudahale); boss2 = sinematiksiz dovus + bossa ates eden yanki
+// -tcOut <klasor> -tcMod karantina6|sehir5|boss2|yanki6 [-tcBoyut 1920x1080]
+// cikti: f_00000.jpg.. (30 fps), zaman.txt (oyun zamani), olaylar.txt (kare|tip|detay)
+public static class TanitimCek5
+{
+    static string cikti, mod;
+    static int kare, hata, adimBas, vKare;
+    static Vector2Int boyut = new Vector2Int(1920, 1080);
+    static readonly StringBuilder sb = new StringBuilder();
+    static readonly List<string> olaylar = new List<string>();
+    static readonly List<float> zamanlar = new List<float>();
+    const BindingFlags O = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    const BindingFlags SO = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+    static readonly CultureInfo IC = CultureInfo.InvariantCulture;
+    static readonly List<(int bekle, Func<bool> kosul, Action is_)> isler = new List<(int, Func<bool>, Action)>();
+    static GameManager gm;
+    static FirstPersonController fpc;
+    static StarterAssetsInputs girdi;
+    static Camera cam;
+    static RenderTexture rt;
+    static Texture2D tex;
+    static bool kayit, oyunKuruldu, girisGoruldu;
+    static float[] havuzOnceki;
+    static readonly HashSet<Dusman> bilinen = new HashSet<Dusman>();
+    static GameObject yemHedef;
+    static string seg = "-";
+    static readonly Dictionary<string, int[]> isabet = new Dictionary<string, int[]>();
+
+    static string Arg(string ad) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, ad); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+    static void L(string s) { sb.AppendLine($"[k{kare} v{vKare} t{Time.time:F2}] {s}"); File.WriteAllText(Path.Combine(cikti, "sonuc.txt"), sb.ToString()); }
+    static void Olay(string tip, string detay = "") { olaylar.Add($"{vKare}|{tip}|{detay}"); }
+    static string F(float v) => v.ToString("F3", IC);
+
+    public static void Run()
+    {
+        cikti = Arg("-tcOut") ?? "E:/ptz_out/fragman5";
+        mod = Arg("-tcMod") ?? "karantina6";
+        string b = Arg("-tcBoyut");
+        if (b != null) { var p = b.Split('x'); boyut = new Vector2Int(int.Parse(p[0]), int.Parse(p[1])); }
+        Directory.CreateDirectory(cikti);
+        EditorSettings.enterPlayModeOptionsEnabled = true;
+        EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
+        string sahne = mod == "karantina6" ? "Assets/Scenes/KarantinaSokagi.unity" : "Assets/Scenes/SampleScene.unity";
+        BossGirisi.BatchtaOyna = false;
+        Zorluk.Secili = Zorluk.Seviye.Orta;
+        EditorSceneManager.OpenScene(sahne, OpenSceneMode.Single);
+        GirisArayuzu.testOrani = boyut.x / (float)boyut.y;
+        GameManager.YeniOyunHazirla();
+        YankiProtokolu.Sifirla();
+        typeof(GirisSahnesi).GetField("oynandi", SO).SetValue(null, true);
+        Application.logMessageReceived += (m, st, t) =>
+        {
+            if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { hata++; L("[" + t + "] " + m.Split('\n')[0] + " | " + st.Split('\n').FirstOrDefault()); }
+        };
+        SilahTemel.AtesEdildi += s => Olay("ates", s.GetType().Name + "|" + (s.silahSesi != null && s.silahSesi.clip != null ? s.silahSesi.clip.name : "-") + "|" + (s.silahSesi != null ? s.silahSesi.volume.ToString("F2") : "0"));
+        SilahTemel.Vuruldu += (s, d, kafa, oldu, bag, mes, has) =>
+        {
+            Olay("vurus", s.GetType().Name + "|" + (kafa ? "kafa" : "govde") + "|" + (oldu ? "oldu" : "") + "|" + mes.ToString("F1"));
+            if (!isabet.TryGetValue(seg, out var n)) isabet[seg] = n = new int[2];
+            n[kafa ? 0 : 1]++;
+        };
+        BombaAtici.Atildi += (k, h) => { Olay("bomba_atildi"); bombaAt = Time.time; };
+        BossGirisi.SesOlayi += (ad, g) => Olay("bossses", ad + "|" + g.ToString("F2", IC));
+        EditorApplication.update += Tick;
+        EditorApplication.isPlaying = true;
+    }
+
+    static bool adimda;
+    static int eklemeYeri;
+    static void Ekle((int, Func<bool>, Action) x) { if (adimda) isler.Insert(eklemeYeri++, x); else isler.Add(x); }
+    static void Sonra(int bekle, Action a) { Ekle((bekle, null, a)); }
+    static void Kosulla(int bekle, Func<bool> k, Action a) { Ekle((bekle, k, a)); }
+    // kosul ya da en fazla n kare (300 karelik genel bekleme baltada cok uzun kaliyordu)
+    static Func<bool> EnFazla(Func<bool> k, int n) { int bas = -1; return () => { if (bas < 0) bas = kare; return k() || kare - bas >= n; }; }
+    static float GozMesafe(Dusman z) => z == null || cam == null ? 0f : Vector3.Distance(cam.transform.position, Nokta(z, 'G'));
+
+    static void Tick()
+    {
+        try
+        {
+            if (!EditorApplication.isPlaying) return;
+            kare++;
+            if (kare == 1) { Time.captureFramerate = 30; return; }
+            if (kare == 3) { Kamera(); kayit = true; }
+            if (kare < 3) return;
+            if (kare > 9000) { L("zaman asimi"); Bitir(2); return; }
+
+            OyunAkisi();
+            CizelgeIsle();
+
+            if (isler.Count > 0)
+            {
+                var adim = isler[0];
+                bool zamani = kare - adimBas >= adim.bekle;
+                if (zamani && (adim.kosul == null || adim.kosul() || kare - adimBas > adim.bekle + 300))
+                {
+                    if (adim.kosul != null && !adim.kosul()) L("kosul zaman asimi");
+                    isler.RemoveAt(0);
+                    adimBas = kare;
+                    adimda = true; eklemeYeri = 0;
+                    adim.is_();
+                    adimda = false;
+                }
+            }
+            else if (oyunKuruldu) { Bitir(hata == 0 ? 0 : 1); return; }
+
+            if (oyunKuruldu) { BakisGuncelle(); Animatorler(); EvreIzle(); SavunmaKoru(); }
+            HavuzIzle();
+            if (kayit) KareCek();
+        }
+        catch (Exception e) { L("ISTISNA " + e); Bitir(3); }
+    }
+
+    static void Bitir(int kod)
+    {
+        File.WriteAllLines(Path.Combine(cikti, "zaman.txt"), zamanlar.Select(x => x.ToString("F4", IC)));
+        File.WriteAllLines(Path.Combine(cikti, "olaylar.txt"), olaylar);
+        foreach (var kv in isabet) L($"isabet {kv.Key}: kafa {kv.Value[0]} govde {kv.Value[1]}");
+        L($"BITTI kod={kod} hata={hata} kare={vKare}");
+        Time.timeScale = 1f;
+        EditorApplication.update -= Tick;
+        EditorApplication.Exit(kod);
+    }
+
+    // ------------------------------------------------------------ yansima
+    static FieldInfo Alan(Type t, string ad) { while (t != null) { var f = t.GetField(ad, O); if (f != null) return f; t = t.BaseType; } return null; }
+    static T Al<T>(object o, string ad) => (T)Alan(o.GetType(), ad).GetValue(o);
+    static void Yaz(object o, string ad, object v) => Alan(o.GetType(), ad).SetValue(o, v);
+    static object Cagir(object o, string ad, params object[] a)
+    {
+        var t = o.GetType();
+        while (t != null)
+        {
+            var m = t.GetMethods(O).FirstOrDefault(x => x.Name == ad && x.GetParameters().Length == a.Length);
+            if (m != null) return m.Invoke(o, a);
+            t = t.BaseType;
+        }
+        throw new Exception("metot yok " + ad);
+    }
+
+    // ------------------------------------------------------------ kamera / kare
+    static void Kamera()
+    {
+        rt = new RenderTexture(boyut.x, boyut.y, 24, RenderTextureFormat.ARGB32);
+        tex = new Texture2D(boyut.x, boyut.y, TextureFormat.RGB24, false);
+        cam = Camera.main;
+        cam.targetTexture = rt;
+    }
+
+    static void KanvasCevir()
+    {
+        Camera c = Camera.main != null ? Camera.main : cam;
+        if (c != cam) { cam.targetTexture = null; cam = c; cam.targetTexture = rt; L("kamera degisti: " + cam.name); }
+        cam.cullingMask |= 1 << 5;
+        foreach (var cv in Object.FindObjectsOfType<Canvas>())
+        {
+            if (!cv.isRootCanvas || cv.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+            cv.renderMode = RenderMode.ScreenSpaceCamera;
+            cv.worldCamera = cam;
+            cv.planeDistance = cam.nearClipPlane * 1.5f;
+        }
+    }
+
+    static void KareCek()
+    {
+        KanvasCevir();
+        Canvas.ForceUpdateCanvases();
+        cam.Render();
+        RenderTexture.active = rt;
+        tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+        tex.Apply();
+        RenderTexture.active = null;
+        File.WriteAllBytes(Path.Combine(cikti, $"f_{vKare:00000}.jpg"), tex.EncodeToJPG(92));
+        zamanlar.Add(Time.time);
+        vKare++;
+    }
+
+    static void HavuzIzle()
+    {
+        var kaynaklar = (AudioSource[])typeof(SesCalar).GetField("kaynaklar", SO).GetValue(null);
+        var bitisler = (float[])typeof(SesCalar).GetField("bitisler", SO).GetValue(null);
+        if (kaynaklar == null || bitisler == null) return;
+        if (havuzOnceki == null || havuzOnceki.Length != bitisler.Length) havuzOnceki = new float[bitisler.Length];
+        for (int j = 0; j < bitisler.Length; j++)
+        {
+            if (bitisler[j] == havuzOnceki[j]) continue;
+            havuzOnceki[j] = bitisler[j];
+            var k = kaynaklar[j];
+            if (k == null || k.clip == null) continue;
+            float mesafe = cam != null && k.spatialBlend > 0.5f ? Vector3.Distance(cam.transform.position, k.transform.position) : 0f;
+            Olay("havuz", $"{k.clip.name}|{k.volume:F2}|{k.pitch:F2}|{k.spatialBlend:F1}|{mesafe:F1}|{k.minDistance:F0}|{k.maxDistance:F0}|{k.time:F2}");
+        }
+    }
+
+    static void Animatorler()
+    {
+        foreach (var d in Dusman.Hepsi)
+        {
+            if (d == null || bilinen.Contains(d)) continue;
+            bilinen.Add(d);
+            foreach (var an in d.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            Dusman dd = d;
+            d.Oldu += () => Olay("oldu", dd.name.Replace("(Clone)", "") + "|" + (cam != null ? Vector3.Distance(cam.transform.position, dd.transform.position).ToString("F1") : "0"));
+        }
+    }
+
+    // yanki6 / boss2: jeneratorler dusmesin (ilk denemede bombaci jeneratoru patlatti, SAVUNMA DUSTU paneli her seyi kapladi)
+    static bool savunmaKoru;
+    static void SavunmaKoru()
+    {
+        if (!savunmaKoru || SavunmaNoktasi.ToplamHasar <= 0.0005f) return;
+        SavunmaNoktasi.HasarSifirla();
+        Cagir(gm, "BarYenile");
+        Cagir(gm, "AlarmGuncelle");
+    }
+
+    static int sonEvre = -1;
+    static Dusman izlenenBoss;
+    static void EvreIzle()
+    {
+        if (izlenenBoss == null) return;
+        var bz = izlenenBoss.GetComponent<BossZombi>();
+        if (bz == null) return;
+        if (bz.Evre != sonEvre) { sonEvre = bz.Evre; Olay("evre", sonEvre.ToString()); L("boss evre " + sonEvre); }
+    }
+
+    // ------------------------------------------------------------ oyun akisi
+    static void OyunAkisi()
+    {
+        if (GirisSahnesi.Oynuyor) { if (!girisGoruldu) { girisGoruldu = true; L("giris basladi?"); } return; }
+        if (oyunKuruldu) return;
+        if (kare < 30) return;
+        oyunKuruldu = true;
+        L("oynanis kuruluyor");
+        OyunKur();
+    }
+
+    static void OyunKur()
+    {
+        gm = GameManager.Instance;
+        fpc = Object.FindObjectOfType<FirstPersonController>();
+        girdi = Object.FindObjectOfType<StarterAssetsInputs>();
+        cam = gm.benimCam != null ? gm.benimCam : Camera.main;
+        cam.targetTexture = rt;
+        foreach (var an in Object.FindObjectsOfType<Animator>()) an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        yemHedef = new GameObject("TanitimYem");
+        gm.StopAllCoroutines();
+        Temizle();
+        Kaynaklar.Ayarla(Kaynaklar.Bomba, 4);
+        if (gm.GranadeCounter != null) gm.GranadeCounter.text = "4";
+        Kaynaklar.Ayarla(Kaynaklar.Saglik, 3);
+        if (gm.HealthCounter != null) gm.HealthCounter.text = "3";
+        Yaz(gm, "remainingEnemy", 34);
+        gm.EnemyCounter.text = "34";
+        foreach (var sn in Object.FindObjectsOfType<Sniper>(true)) { var f = Alan(typeof(Sniper), "kameraMaskesi"); if (f != null) f.SetValue(sn, (int)f.GetValue(sn) | (1 << 5)); }
+        SapmaSifirla();
+        // silah hologramlari silahlar dinlenirken (yanki sablonu)
+        Yanki.SablonHazirla(gm);
+        hedefYaw = fpc.transform.eulerAngles.y; hedefPitch = 0f;
+        L($"oyuncu {fpc.transform.position} yaw {hedefYaw:F0}");
+        if (mod == "sehir5") Sehir5Plani();
+        else if (mod == "boss2") Boss2Plani();
+        else if (mod == "yanki6") Yanki6Plani();
+        else if (mod == "kukreme") KukremePlani();
+        else if (mod == "kukreme2") KukremeOnizlemePlani();
+        else Karantina6Plani();
+    }
+
+    // fragman: atislar dagilmasin (sadece bu oturumdaki silah ornekleri; pompalinin sacma deseni kalir)
+    static void SapmaSifirla()
+    {
+        string[] adlar = { "minSpread", "maxSpread", "spreadPerShot", "movementSpreadBonus", "spreadAngle", "nisanSapmasi", "yelpazeSapmasi", "unscopedSpread", "scopedSpread" };
+        foreach (var w in gm.Weapons)
+        {
+            var s = w != null ? w.GetComponent<SilahTemel>() : null;
+            if (s == null || s is Pompalı) continue;
+            foreach (var ad in adlar)
+            {
+                var f = s.GetType().GetField(ad, O);
+                if (f != null && f.FieldType == typeof(float)) f.SetValue(s, 0f);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ bakis (yumusak) + kemige kilitli nisan
+    static float hedefYaw, hedefPitch;
+    static Transform bakHedef;
+    static float bakYukseklik;
+    static Dusman bakZombi;
+    static char bakTur = 'G';
+    static Func<Vector3> bakFunc;
+    static float donusHizi = 220f;
+    static float pitchEnAz = -89f, pitchEnCok = 89f;
+
+    static void Bak(float yaw, float pitch) { bakHedef = null; bakZombi = null; bakFunc = null; hedefYaw = yaw; hedefPitch = pitch; }
+    static void BakNesne(Transform t, float yukseklik) { bakHedef = t; bakYukseklik = yukseklik; bakZombi = null; bakFunc = null; }
+    static void BakZombi(Dusman d, char tur) { bakZombi = d; bakTur = tur; bakHedef = null; bakFunc = null; }
+    static void BakNokta(Func<Vector3> f) { bakFunc = f; bakZombi = null; bakHedef = null; }
+    static void BakSabitle() { bakHedef = null; bakZombi = null; bakFunc = null; }
+
+    // K kafa (kafa kemiginin biraz ustu), G gogus, B boyun (pompali: saçma kafa + gövdeye)
+    static Vector3 Nokta(Dusman d, char tur)
+    {
+        float olcek = Mathf.Abs(d.transform.lossyScale.y);
+        var an = d.GetComponentInChildren<Animator>();
+        Transform kafa = null, gogus = null;
+        if (an != null && an.isHuman)
+        {
+            kafa = an.GetBoneTransform(HumanBodyBones.Head);
+            gogus = an.GetBoneTransform(HumanBodyBones.UpperChest);
+            if (gogus == null) gogus = an.GetBoneTransform(HumanBodyBones.Chest);
+        }
+        Vector3 k = kafa != null ? kafa.position + Vector3.up * 0.08f * olcek : d.KafaUstu - Vector3.up * 0.28f * olcek;
+        Vector3 g = gogus != null ? gogus.position : d.transform.position + Vector3.up * 1.3f * olcek;
+        return tur == 'K' ? k : tur == 'B' ? Vector3.Lerp(g, k, 0.5f) : g;
+    }
+
+    static void BakisGuncelle()
+    {
+        if (fpc == null) return;
+        float dt = 1f / 30f;
+        float yaw = fpc.transform.eulerAngles.y;
+        float pitch = Al<float>(fpc, "_cinemachineTargetPitch");
+        float iy = hedefYaw, ip = hedefPitch;
+        if (bakHedef != null)
+        {
+            var dz = bakHedef.GetComponentInParent<Dusman>();
+            if (dz != null && dz.OlduMu) bakHedef = null;
+        }
+        if (bakZombi != null && bakZombi.OlduMu) bakZombi = null;
+        Vector3? p = null;
+        if (bakFunc != null) p = bakFunc();
+        else if (bakZombi != null) p = Nokta(bakZombi, bakTur);
+        else if (bakHedef != null) p = bakHedef.position + Vector3.up * bakYukseklik;
+        if (p.HasValue)
+        {
+            Vector3 d = p.Value - cam.transform.position;
+            iy = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            ip = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+            hedefYaw = iy; hedefPitch = ip;
+        }
+        ip = Mathf.Clamp(ip, pitchEnAz, pitchEnCok);
+        hedefPitch = Mathf.Clamp(hedefPitch, pitchEnAz, pitchEnCok);
+        float fy = Mathf.DeltaAngle(yaw, iy), fp = Mathf.DeltaAngle(pitch, ip);
+        bool siki = bakZombi != null;
+        float k = 1f - Mathf.Exp(-(siki ? 12f : 7f) * dt);
+        float sinir = (siki ? 320f : donusHizi) * dt;
+        yaw += Mathf.Clamp(fy * k, -sinir, sinir);
+        pitch += Mathf.Clamp(fp * k, -sinir, sinir);
+        fpc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        Yaz(fpc, "_cinemachineTargetPitch", pitch);
+        Yaz(fpc, "_rotationVelocity", 0f);
+    }
+
+    // atis ani: kamera tam noktaya (sonraki kareler buradan devam eder)
+    static void NisanKilit(Vector3 p)
+    {
+        Vector3 d = (p - cam.transform.position).normalized;
+        float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        float pitch = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
+        fpc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        Yaz(fpc, "_cinemachineTargetPitch", pitch);
+        hedefYaw = yaw; hedefPitch = pitch;
+        cam.transform.rotation = Quaternion.LookRotation(d, Vector3.up);
+    }
+
+    static Vector3 Ileri() => Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+    static Vector3 IleriYaw(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+    static Vector3 SagYaw(float yaw) => Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward;
+
+    static float AcikYaw(float enAz)
+    {
+        float enIyi = -1f; float yaw = fpc.transform.eulerAngles.y;
+        for (int i = 0; i < 36; i++)
+        {
+            float a = i * 10f;
+            Vector3 d = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+            float m = Physics.Raycast(cam.transform.position, d, out RaycastHit h, 60f, ~0, QueryTriggerInteraction.Ignore) ? h.distance : 60f;
+            if (m > enIyi) { enIyi = m; yaw = a; }
+        }
+        L($"acik yon {yaw} ({enIyi:F0} m)");
+        return yaw;
+    }
+
+    static void Isinla(Vector3 p)
+    {
+        var cc = fpc.GetComponent<CharacterController>();
+        cc.enabled = false;
+        fpc.transform.position = p;
+        cc.enabled = true;
+    }
+
+    // iki nokta arasi acik mi (oyuncu, zombi, tetik ve yanki parcalari sayilmaz; jenGec: hedefin kendi jeneratoru de)
+    static bool Acik(Vector3 a, Vector3 b, bool jenGec = false)
+    {
+        Vector3 d = b - a; float m = d.magnitude;
+        if (m < 0.01f) return true;
+        foreach (var h in Physics.RaycastAll(a, d / m, m, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (h.collider.GetComponentInParent<FirstPersonController>() != null) continue;
+            if (h.collider.GetComponentInParent<Dusman>() != null) continue;
+            if (h.collider.GetComponentInParent<Yanki>() != null) continue;
+            if (jenGec && h.distance > m - 2.5f) continue;
+            return false;
+        }
+        return true;
+    }
+
+    static float Isin(Vector3 goz, float yaw, float azami = 40f) => Physics.Raycast(goz, IleriYaw(yaw), out RaycastHit r, azami, ~0, QueryTriggerInteraction.Ignore) ? r.distance : azami;
+
+    // yanki cekimi icin yer: jeneratorlerden uzak, onu 26 m acik dumduz bir serit, saga 2.8 m adim, arkada-solda 8.5 m'den gorus acik
+    static bool YerSec(Vector3 S, out Vector3 p0, out float yaw0)
+    {
+        var jen = SavunmaNoktasi.Hepsi.Where(s => s != null).Select(s => s.transform.position).ToList();
+        float enIyi = -1f; p0 = S; yaw0 = 0f;
+        int aday = 0;
+        for (int ai = 0; ai < 8; ai++)
+            for (float d = 0f; d <= 22f; d += 4.5f)
+            {
+                if (d == 0f && ai > 0) continue;
+                Vector3 c = S + IleriYaw(ai * 45f) * d;
+                if (!NavMesh.SamplePosition(c, out NavMeshHit h, 1.2f, NavMesh.AllAreas)) continue;
+                c = h.position;
+                if (jen.Any(j => Vector3.Distance(j, c) < 13f)) continue;
+                Vector3 goz = c + Vector3.up * 1.5f;
+                for (int yi = 0; yi < 16; yi++)
+                {
+                    float yaw = yi * 22.5f;
+                    float on = Isin(goz, yaw), sol = Isin(goz, yaw - 14f), sagI = Isin(goz, yaw + 14f);
+                    if (on < 26f || Mathf.Min(sol, sagI) < 18f) continue;
+                    Vector3 alan = c + IleriYaw(yaw) * 16f;
+                    if (!NavMesh.SamplePosition(alan, out NavMeshHit ha, 1.5f, NavMesh.AllAreas)) continue;
+                    if (jen.Any(j => Vector3.Distance(j, alan) < 15f)) continue;
+                    Vector3 sp = c + SagYaw(yaw) * 2.8f;
+                    if (!NavMesh.SamplePosition(sp, out NavMeshHit hs, 0.5f, NavMesh.AllAreas) || !Acik(goz, sp + Vector3.up * 1.5f)) continue;
+                    Vector3 g = c + IleriYaw(yaw + 215f) * 8.5f;
+                    if (!NavMesh.SamplePosition(g, out NavMeshHit hg, 1.0f, NavMesh.AllAreas)) continue;
+                    Vector3 gg = hg.position + Vector3.up * 1.6f;
+                    if (Mathf.Abs(hg.position.y - c.y) > 0.6f || !Acik(gg, c + Vector3.up * 1.2f) || !Acik(gg, alan + Vector3.up * 1.2f)) continue;
+                    aday++;
+                    float puan = on + Mathf.Min(sol, sagI) - d * 0.4f;
+                    if (puan > enIyi) { enIyi = puan; p0 = c; yaw0 = yaw; }
+                }
+            }
+        L($"yer secimi: {aday} aday, en iyi {p0} yaw {yaw0} puan {enIyi:F0}");
+        return enIyi > 0f;
+    }
+
+    // yanki cekiminin zombileri: polis (yelek) ve asker (bombaci) yok
+    static GameObject Sivil(int i) { switch (i % 3) { case 0: return Kadin(); case 1: return Izci(); default: return Parazit(); } }
+
+    // merkezin cevresinde (yaw yonunde, +-60 derece) gorusu acik, yurunur bir izleme yeri
+    static Vector3 GozYeri(Vector3 merkez, float yaw, float mesafe, Vector3 bakilan)
+    {
+        float[] acilar = { 0f, 12f, -12f, 25f, -25f, 40f, -40f, 55f, -55f };
+        float[] uzak = { mesafe, mesafe + 1.5f, mesafe - 1.2f, mesafe + 3f };
+        foreach (float da in acilar)
+            foreach (float m in uzak)
+            {
+                Vector3 p = merkez + IleriYaw(yaw + da) * m;
+                if (!NavMesh.SamplePosition(p, out NavMeshHit h, 1.2f, NavMesh.AllAreas)) continue;
+                p = h.position;
+                if (Mathf.Abs(p.y - merkez.y) > 0.8f) continue;
+                Vector3 goz = p + Vector3.up * 1.6f;
+                if (!Acik(goz, merkez + Vector3.up * 1.2f) || !Acik(goz, bakilan)) continue;
+                L($"izleme yeri {p} (aci {yaw + da:F0}, {m:F1} m)");
+                return p;
+            }
+        L("izleme yeri bulunamadi, varsayilan");
+        return merkez + IleriYaw(yaw) * mesafe;
+    }
+
+    // ------------------------------------------------------------ zombiler
+    static IEnumerable<GameObject> Prefablar() => gm.Stages.SelectMany(s => s.turler).Select(t => t.prefab).Where(p => p != null && p.GetComponent<Dusman>() != null).Distinct();
+    static GameObject Prefab(string onek) => Prefablar().FirstOrDefault(p => p.name.StartsWith(onek, StringComparison.OrdinalIgnoreCase));
+    static GameObject Kalip() => Prefablar().Where(p => p.GetComponent<BossZombi>() == null && p.GetComponent<Dusman>().bombaHasari <= 0f).OrderBy(p => Mathf.Abs(p.GetComponent<Dusman>().heal - 100f)).First();
+    static GameObject Polis() => Prefab("copzombie") ?? Kalip();
+    static GameObject Kadin() => Prefab("Zombiegirl") ?? Kalip();
+    static GameObject Asker() => Prefab("Warzombie") ?? Kalip();
+    static GameObject Izci() => Prefab("Girlscout") ?? Kalip();
+    static GameObject Parazit() => Prefab("Parasite") ?? Kalip();
+    static GameObject Dev() => Prefablar().FirstOrDefault(p => p.GetComponent<BossZombi>() == null && p.GetComponent<Dusman>().bombaHasari > 0f);
+    static GameObject Boss() => gm.Stages.Select(s => s.bossPrefab).FirstOrDefault(p => p != null);
+    static GameObject Karisik(int i) { switch (i % 4) { case 0: return Polis(); case 1: return Kadin(); case 2: return Izci(); default: return Asker(); } }
+
+    static void Temizle() { foreach (var d in Dusman.Hepsi.ToArray()) if (d != null) Object.Destroy(d.gameObject); foreach (var k in Object.FindObjectsOfType<KopanParca>()) Object.Destroy(k.gameObject); }
+
+    static Dusman ZombiKoy(float mesafe, float yan, GameObject kalip = null, float yaw = float.NaN, float can = -1f, GameObject hedef = null)
+    {
+        Vector3 ileri = float.IsNaN(yaw) ? Ileri() : IleriYaw(yaw);
+        Vector3 nokta = cam.transform.position + ileri * mesafe + Vector3.Cross(Vector3.up, ileri) * yan;
+        nokta.y = fpc.transform.position.y;
+        yemHedef.transform.position = fpc.transform.position + ileri * 1.2f;
+        return ZombiKoyMutlak(nokta, cam.transform.position, kalip, hedef ?? yemHedef, can);
+    }
+
+    static Dusman ZombiKoyMutlak(Vector3 nokta, Vector3 bakilan, GameObject kalip, GameObject hedef, float can = -1f)
+    {
+        if (NavMesh.SamplePosition(nokta, out NavMeshHit h, 3f, NavMesh.AllAreas)) nokta = h.position;
+        Vector3 bakis = bakilan - nokta; bakis.y = 0f;
+        var z = Object.Instantiate(kalip ?? Kalip(), nokta, Quaternion.LookRotation(bakis.sqrMagnitude > 0.01f ? bakis : Vector3.forward)).GetComponent<Dusman>();
+        z.DusmanBelirtec(hedef);
+        if (can > 0f) z.heal = can;
+        return z;
+    }
+
+    static void Durdur(params Dusman[] zs)
+    {
+        foreach (var z in zs)
+        {
+            var a = z != null ? z.GetComponent<NavMeshAgent>() : null;
+            if (a != null && a.enabled && a.isOnNavMesh) { a.isStopped = true; a.velocity = Vector3.zero; }
+        }
+    }
+
+    static float Uzak(Dusman z) => z == null ? 999f : Vector3.Distance(z.transform.position, fpc.transform.position);
+
+    // nisanin en yakininda (aci + mesafe) gorunen canli zombi
+    static Dusman EnYakinCanli()
+    {
+        Dusman en = null; float enIyi = float.MaxValue;
+        Vector3 goz = cam.transform.position, ileri = cam.transform.forward;
+        foreach (var d in Dusman.Hepsi)
+        {
+            if (d == null || d.OlduMu || d.zararGormezMi) continue;
+            Vector3 p = Nokta(d, 'G'); Vector3 f = p - goz; float m = f.magnitude;
+            if (m > 45f || m < 1f) continue;
+            float aci = Vector3.Angle(ileri, f);
+            if (aci > 70f || !Acik(goz, p)) continue;
+            float puan = aci + m * 0.6f;
+            if (puan < enIyi) { enIyi = puan; en = d; }
+        }
+        return en;
+    }
+
+    // ------------------------------------------------------------ silahlar
+    static SilahTemel Silah(int i) => gm.Weapons[i].GetComponent<SilahTemel>();
+    static void SilahSec(int i) { Cagir(gm, "WeaponsChanged", i); Olay("silah", i.ToString()); }
+
+    static void SarjorDoldur(int i)
+    {
+        var s = Silah(i);
+        int sarjor = Al<int>(s, "sarjorMermi");
+        Yaz(s, "kalanMermi", sarjor);
+        Yaz(s, "toplamMermi", 120);
+        if (s.KalanMermi != null) Cagir(s, "YaziGuncelle");
+    }
+
+    static void Ates(int i, Dusman h = null, char tur = 'G')
+    {
+        var s = Silah(i);
+        if (!s.atesEdebilirMi || !s.silahAktif) { L("ates edemedi " + i + " atesEdebilirMi=" + s.atesEdebilirMi); return; }
+        if (Al<int>(s, "kalanMermi") <= 0) SarjorDoldur(i);
+        if (h != null && !h.OlduMu) { Physics.SyncTransforms(); NisanKilit(Nokta(h, tur)); }
+        s.AtesEt();
+        Cagir(s, "AtesSonrasi");
+        Cagir(s, "GeriTep");
+    }
+
+    // desen: her atisin hedef noktasi (K kafa, G gogus, B boyun); hedef olduyse nisana en yakin canli
+    static void AtesSerisi(int silah, int baslangicBekle, int adet, Func<Dusman> hedef, string desen = "GGK", int ara = 4)
+    {
+        for (int i = 0; i < adet; i++)
+        {
+            int bekle = i == 0 ? baslangicBekle : ara;
+            char tur = desen[i % desen.Length];
+            Sonra(bekle, () =>
+            {
+                var h = hedef != null ? hedef() : null;
+                if (h == null || h.OlduMu) h = EnYakinCanli();
+                if (h == null) return;
+                BakZombi(h, tur);
+                Ates(silah, h, tur);
+            });
+        }
+    }
+
+    static void Istek(bool agir)
+    {
+        var balta = gm.Balta;
+        var tur = typeof(Balta).GetNestedType("Istek", BindingFlags.NonPublic);
+        Yaz(balta, "istek", Enum.Parse(tur, agir ? "Agir" : "Hafif"));
+        Yaz(balta, "istekZamani", Time.time);
+        Olay("balta_istek", agir ? "agir" : "hafif");
+    }
+
+    static void Yuru(bool kos, float x = 0f, float y = 1f) { if (girdi != null) { girdi.move = new Vector2(x, y); girdi.sprint = kos; } }
+    static void Dur() { if (girdi != null) { girdi.move = Vector2.zero; girdi.sprint = false; } }
+
+    static float bombaAt = -1f;
+    static void Yavas(float s) { Time.timeScale = s; Olay("yavas", s.ToString("F2", IC)); }
+    static void Hud(bool goster)
+    {
+        foreach (var cv in Object.FindObjectsOfType<Canvas>())
+        {
+            if (!cv.isRootCanvas) continue;
+            var g = cv.GetComponent<CanvasGroup>();
+            if (g == null) g = cv.gameObject.AddComponent<CanvasGroup>();
+            g.alpha = goster ? 1f : 0f;
+        }
+        Olay("hud", goster ? "ac" : "kapa");
+    }
+    static void Fener(bool ac) { var f = Object.FindObjectOfType<ElFeneri>(); if (f != null && f.Acik != ac) { Cagir(f, "Ac", ac); Olay("fener", ac ? "ac" : "kapa"); } }
+    static void Simsek(float guc) { if (YagmurluHava.Aktif != null) { YagmurluHava.Aktif.Cak(guc, true); Olay("simsek", guc.ToString("F1")); } }
+    static void Seg(string ad) { seg = ad; Olay("seg", ad); L("seg " + ad); }
+
+    static Dusman z1, z2, z3, z4;
+    static Vector3 baslangic;
+    static float anaYaw;
+    static Yanki yanki;
+
+    // ------------------------------------------------------------ yanki yardimcilari
+    static YankiProtokolu yp;
+    static void YankiListeyeEkle(Yanki y)
+    {
+        if (yp == null || y == null) return;
+        var f = Alan(typeof(YankiProtokolu), "yankilar");
+        if (f != null) ((List<Yanki>)f.GetValue(yp)).Add(y);
+    }
+
+    // sentetik kayit: a -> b yurur (yuruBas..yuruSon sn), atislar verilen anlarda yon'e
+    static YankiProtokolu.Kayit SentetikKayit(int dalga, bool kayip, Vector3 a, Vector3 b, float yaw, float sure, float yuruBas, float yuruSon, IEnumerable<float> atislar, Func<float, Vector3> yon, float verilen, int silah = 0)
+    {
+        var k = new YankiProtokolu.Kayit { dalga = dalga, kayip = kayip };
+        for (float t = 0f; t <= sure; t += 1f / 15f)
+        {
+            float u = Mathf.Clamp01((t - yuruBas) / Mathf.Max(0.01f, yuruSon - yuruBas));
+            k.kareler.Add(new YankiProtokolu.Kare { t = t, konum = Vector3.Lerp(a, b, u * u * (3f - 2f * u)), yaw = yaw, pitch = 0f, silah = silah });
+        }
+        foreach (var t in atislar) k.atislar.Add(new YankiProtokolu.Atis { t = t, yon = yon(t), hasar = verilen, menzil = 45f, verilen = verilen, sacma = 1, silah = silah, kafa = ((int)(t * 7f)) % 3 == 2 });
+        return k;
+    }
+
+    static Vector3 Navda(Vector3 p) => NavMesh.SamplePosition(p, out NavMeshHit h, 3f, NavMesh.AllAreas) ? h.position : p;
+
+    // tele plan: sanal kameranin gorus acisi (derece; <0 eski haline)
+    static float tabanFov = -1f;
+    static void Fov(float derece)
+    {
+        var vk = Object.FindObjectOfType<Cinemachine.CinemachineVirtualCamera>();
+        if (vk == null) return;
+        if (tabanFov < 0f) tabanFov = vk.m_Lens.FieldOfView;
+        vk.m_Lens.FieldOfView = derece > 0f ? derece : tabanFov;
+        Olay("fov", vk.m_Lens.FieldOfView.ToString("F0", IC));
+    }
+
+    // gizlerken sadece acik olanlar kapanir, geri acarken sadece onlar (namlu alevi vb. kapali kalmali)
+    static readonly List<Renderer> gizlenen = new List<Renderer>();
+    static void SilahGorunur(bool g)
+    {
+        if (g) { foreach (var r in gizlenen) if (r != null) r.enabled = true; gizlenen.Clear(); return; }
+        var kokler = gm.Weapons.Where(w => w != null).Select(w => w.transform).ToList();
+        if (gm.Balta != null) kokler.Add(gm.Balta.transform);
+        foreach (var k in kokler) foreach (var r in k.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; gizlenen.Add(r); }
+    }
+
+    // ============================================================ KARANTINA (bolum 1)
+    static void Karantina6Plani()
+    {
+        baslangic = fpc.transform.position;
+        anaYaw = AcikYaw(20f);
+        Bak(anaYaw, 0f);
+        Hud(false);
+        pitchEnAz = -10f; pitchEnCok = 10f;
+        savunmaKoru = true;
+        // G1 keles: suru + kosucu (gogus, gogus, kafa)
+        Sonra(10, () =>
+        {
+            Seg("keles");
+            SilahSec(0); SarjorDoldur(0);
+            z1 = ZombiKoy(12f, -1.5f, Polis(), anaYaw);
+            z2 = ZombiKoy(15f, 1.6f, Kadin(), anaYaw);
+            z3 = ZombiKoy(18f, 0.3f, Parazit(), anaYaw);
+            z4 = ZombiKoy(21f, -2.4f, Asker(), anaYaw);
+        });
+        Kosulla(10, () => !SilahDegistirme.Suruyor, () => BakZombi(z1, 'G'));
+        AtesSerisi(0, 20, 6, () => z1, "GGKGGK");
+        Sonra(8, () => { if (z2 != null && !z2.OlduMu) BakZombi(z2, 'G'); });
+        AtesSerisi(0, 10, 5, () => z2, "GKGKK");
+        Sonra(8, () => { if (z3 != null && !z3.OlduMu) BakZombi(z3, 'G'); });
+        AtesSerisi(0, 10, 7, () => z3 != null && !z3.OlduMu ? z3 : z4, "GKGKGKK");
+        // G2 pompali cift namlu: boyuna (saçma kafa + gövde), patlama aninda agir cekim
+        Sonra(20, () => { Seg("pompali"); Temizle(); Bak(anaYaw, 0f); SilahSec(1); SarjorDoldur(1); });
+        Sonra(15, () => { z1 = ZombiKoy(6.5f, -0.3f, Polis(), anaYaw); z2 = ZombiKoy(8f, 1.1f, Kadin(), anaYaw); });
+        Kosulla(10, () => !SilahDegistirme.Suruyor, () => BakZombi(z1, 'B'));
+        Kosulla(5, () => z1 == null || Uzak(z1) < 4.6f, () => { Yaz(Silah(1), "ciftIstek", true); Ates(1, z1, 'B'); Olay("cift", ""); Yavas(0.2f); });
+        Sonra(80, () => Yavas(1f));
+        // G3 magnum: uc hizli kafa
+        Sonra(20, () => { Seg("magnum"); Temizle(); Bak(anaYaw, 0f); SilahSec(2); SarjorDoldur(2); });
+        Sonra(15, () => { z1 = ZombiKoy(7f, -1.6f, Izci(), anaYaw); z2 = ZombiKoy(9f, 1.0f, Polis(), anaYaw); z3 = ZombiKoy(11f, -0.3f, Kadin(), anaYaw); });
+        Kosulla(10, () => !SilahDegistirme.Suruyor, () => { Magnum.TestNisan = true; BakZombi(z1, 'K'); });
+        Sonra(20, () => Ates(2, z1, 'K'));
+        Sonra(5, () => { if (z2 != null) BakZombi(z2, 'K'); });
+        Sonra(10, () => Ates(2, z2 != null && !z2.OlduMu ? z2 : EnYakinCanli(), 'K'));
+        Sonra(5, () => { if (z3 != null) BakZombi(z3, 'K'); });
+        Sonra(10, () => Ates(2, z3 != null && !z3.OlduMu ? z3 : EnYakinCanli(), 'K'));
+        Sonra(15, () => Magnum.TestNisan = false);
+        // G3b sniper: durbun (HUD acik), uzak kafa
+        Sonra(15, () => { Seg("sniper"); Temizle(); Bak(anaYaw, 0f); SilahSec(3); SarjorDoldur(3); Hud(true); });
+        Sonra(15, () => { z1 = ZombiKoy(26f, 0.4f, Asker(), anaYaw); z2 = ZombiKoy(32f, -1.6f, Polis(), anaYaw); BakZombi(z1, 'K'); });
+        Kosulla(10, () => !SilahDegistirme.Suruyor, () => { Sniper.TestNisan = true; BakZombi(z1, 'K'); });
+        Sonra(34, () => Ates(3, z1, 'K'));
+        Sonra(10, () => { if (z2 != null) BakZombi(z2, 'K'); });
+        Sonra(34, () => Ates(3, z2 != null && !z2.OlduMu ? z2 : EnYakinCanli(), 'K'));
+        Sonra(25, () => { Sniper.TestNisan = false; Hud(false); });
+        // G4 balta: hafif + agir (18.11 pozu), agir savurus boyunca agir cekim
+        Sonra(15, () => { Seg("balta"); Temizle(); Bak(anaYaw, 0f); SilahSec(4); });
+        Sonra(15, () => { z1 = ZombiKoy(4.5f, 0.15f, Polis(), anaYaw); });
+        Kosulla(10, () => !SilahDegistirme.Suruyor && gm.Balta.silahAktif, () => BakZombi(z1, 'B'));
+        Kosulla(5, EnFazla(() => z1 == null || Uzak(z1) < 2.3f || GozMesafe(z1) < 2.5f, 60), () => { L("balta agir: uzak " + Uzak(z1).ToString("F2") + " goz " + GozMesafe(z1).ToString("F2")); BakSabitle(); Durdur(z1); Istek(true); });
+        Kosulla(1, EnFazla(() => gm.Balta.Savuruyor, 30), () => Yavas(0.25f));
+        Kosulla(5, EnFazla(() => !gm.Balta.Savuruyor, 60), () => Yavas(1f));
+        Sonra(10, () => { z2 = ZombiKoy(3.6f, -0.3f, Kadin(), anaYaw); BakZombi(z2, 'B'); });
+        Kosulla(5, EnFazla(() => z2 == null || Uzak(z2) < 2.2f || GozMesafe(z2) < 2.4f, 60), () => { BakSabitle(); Durdur(z2); Istek(false); });
+        Kosulla(5, () => !gm.Balta.Savuruyor, () => Istek(false));
+        Kosulla(5, () => !gm.Balta.Savuruyor, () => { });
+        // G5 bomba: fitilin sonunda agir cekim
+        Sonra(15, () => { Seg("bomba"); Temizle(); SilahSec(0); SarjorDoldur(0); Bak(anaYaw, 0f); });
+        Sonra(20, () =>
+        {
+            z1 = ZombiKoy(10.5f, -1f, Polis(), anaYaw);
+            z2 = ZombiKoy(11.5f, 0.9f, Kadin(), anaYaw);
+            z3 = ZombiKoy(13f, -0.3f, Parazit(), anaYaw);
+            z4 = ZombiKoy(12f, 2.1f, Izci(), anaYaw);
+            Bak(anaYaw, -8f);
+        });
+        Kosulla(15, () => !SilahDegistirme.Suruyor, () => { bombaAt = -1f; Cagir(BombaAtici.Instance, "Baslat"); Olay("bomba_baslat"); });
+        Kosulla(5, () => bombaAt > 0f && Time.time >= bombaAt + 2.8f, () => Yavas(0.25f));
+        Sonra(105, () => Yavas(1f));
+        Sonra(20, () => { });
+        // G6 jeneratore saldiri (HUD acik) + onarim (E)
+        Sonra(5, () =>
+        {
+            Seg("jenerator");
+            Temizle();
+            savunmaKoru = false;
+            Hud(true);
+            var ap = gm.EnemyAttackPoint[0];
+            for (int i = 0; i < 3; i++) ZombiKoy(9f + i * 2.5f, -2f + i * 2f, i == 1 ? Parazit() : Polis(), anaYaw, -1f, ap);
+            BakNesne(ap.transform, 0.9f);
+        });
+        Sonra(150, () =>
+        {
+            Seg("onarim");
+            Temizle();
+            var sn = SavunmaNoktasi.Hepsi.FirstOrDefault(s => s != null);
+            if (sn != null)
+            {
+                gm.AttackHealtBar(0.32f, sn);
+                Vector3 p = sn.GovdeSiniri.center;
+                Vector3 yon = (fpc.transform.position - p); yon.y = 0f; yon = yon.sqrMagnitude > 0.01f ? yon.normalized : -IleriYaw(anaYaw);
+                Vector3 hedef = p + yon * 2.0f;
+                if (NavMesh.SamplePosition(hedef, out NavMeshHit h, 2f, NavMesh.AllAreas)) hedef = h.position;
+                Isinla(hedef);
+                pitchEnAz = -30f;
+                BakNesne(sn.transform, 0.9f);
+            }
+        });
+        Sonra(25, () =>
+        {
+            var jo = JeneratorOnarim.Instance;
+            var sn = SavunmaNoktasi.Hepsi.FirstOrDefault(s => s != null && s.Hasar > 0.01f);
+            if (jo != null && sn != null) { Cagir(jo, "Baslat", sn); Yaz(jo, "testBasili", true); Olay("onarim_basla"); L("onarim basladi"); }
+        });
+        Sonra(90, () => { var jo = JeneratorOnarim.Instance; if (jo != null) Yaz(jo, "testBasili", false); pitchEnAz = -10f; });
+        Sonra(30, () => { Isinla(baslangic); Bak(anaYaw, 0f); Hud(false); savunmaKoru = true; });
+        // G8 suru: kalabalik ustune gelir, keles kafa / gogus (12.11 suru planindaki atislar hep govdeydi)
+        Sonra(5, () =>
+        {
+            Seg("suru");
+            Temizle();
+            SilahSec(0); SarjorDoldur(0);
+            Bak(anaYaw, 0f);
+            for (int i = 0; i < 10; i++) ZombiKoy(10f + (i % 5) * 2.2f + (i / 5) * 3.2f, -4.4f + (i % 5) * 2.1f + (i / 5) * 1.0f, i % 4 == 3 ? Parazit() : Karisik(i), anaYaw);
+        });
+        Sonra(20, () => { });
+        AtesSerisi(0, 0, 18, () => EnYakinCanli(), "GKKGK");
+        Sonra(15, () => { });
+        // G9 kosu (shift): suruye dogru
+        Sonra(5, () =>
+        {
+            Seg("kosu");
+            Temizle();
+            for (int i = 0; i < 6; i++) ZombiKoy(16f + i * 2.4f, -3f + i * 1.2f, i % 3 == 2 ? Parazit() : Karisik(i), anaYaw);
+            Bak(anaYaw + 6f, 0f);
+            Yuru(true);
+        });
+        Sonra(45, () => Bak(anaYaw - 8f, -1f));
+        Sonra(35, () => { Dur(); Bak(anaYaw, 0f); });
+        AtesSerisi(0, 12, 8, () => EnYakinCanli(), "GKGKKK");
+        Sonra(20, () => { Seg("son"); L("karantina6 bitti"); });
+    }
+
+    // ============================================================ SEHIR (bolum 2)
+    static void Sehir5Plani()
+    {
+        baslangic = fpc.transform.position;
+        anaYaw = 0f;
+        Bak(anaYaw, 0f);
+        Hud(false);
+        pitchEnAz = -10f; pitchEnCok = 10f;
+        savunmaKoru = true;
+        if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.Karartma(false);
+        Sonra(10, () => { Seg("sokak"); SilahSec(0); SarjorDoldur(0); Yuru(false); Bak(anaYaw - 10f, 2f); });
+        Sonra(45, () => Bak(anaYaw + 8f, 0f));
+        Sonra(45, () => { Dur(); Bak(anaYaw, 0f); });
+        Sonra(10, () =>
+        {
+            Seg("karartma");
+            Hud(true);
+            for (int i = 0; i < 5; i++) ZombiKoy(22f + i * 4f, -4f + i * 2f, Karisik(i), anaYaw);
+            if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.Karartma(true);
+            if (gm.Hud != null) gm.Hud.Duyur("UYARI", "ŞEBEKE ÇÖKTÜ", "Lambalar jeneratöre bağlı · karanlıkta fenerle ara", "", 3.2f, true);
+            Bak(anaYaw - 14f, 3f);
+        });
+        Sonra(60, () => Bak(anaYaw + 12f, 1f));
+        Sonra(70, () => { Hud(false); Bak(anaYaw, 0f); });
+        // S2 golge: karanlikta kadin zombi, fener acilinca belirir
+        Sonra(10, () =>
+        {
+            Seg("golge");
+            Temizle();
+            z1 = ZombiKoy(9f, 0.4f, Kadin(), anaYaw);
+            z2 = ZombiKoy(13f, -2.2f, Kadin(), anaYaw);
+            Bak(anaYaw + 20f, 0f);
+        });
+        Sonra(30, () => { Fener(true); });
+        Sonra(10, () => BakZombi(z1, 'G'));
+        AtesSerisi(0, 35, 7, () => z1 != null && !z1.OlduMu ? z1 : z2, "GGKGK");
+        Sonra(10, () => { if (z2 != null && !z2.OlduMu) BakZombi(z2, 'G'); });
+        AtesSerisi(0, 8, 6, () => z2, "GKGK");
+        // S3 polis yelegi: gövdeye kivilcim, sonra kafa
+        Sonra(10, () =>
+        {
+            Seg("polis");
+            Temizle();
+            if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.Karartma(false);
+            z1 = ZombiKoy(8f, 0.3f, Polis(), anaYaw);
+            z2 = ZombiKoy(11f, -1.8f, Polis(), anaYaw);
+            BakZombi(z1, 'G');
+        });
+        Sonra(45, () => Fener(false));
+        AtesSerisi(0, 10, 5, () => z1, "G");
+        Sonra(4, () => { if (z1 != null && !z1.OlduMu) BakZombi(z1, 'K'); });
+        AtesSerisi(0, 8, 4, () => z1 != null && !z1.OlduMu ? z1 : z2, "K");
+        AtesSerisi(0, 6, 5, () => z2, "GK");
+        // S4 bombaci asker: pimi disiyle ceker, jeneratore kosar, dibine birakir
+        Sonra(10, () =>
+        {
+            Seg("bombaci");
+            Temizle();
+            Bak(anaYaw, 0f);
+            z1 = ZombiKoy(13f, 0.6f, Asker(), anaYaw, -1f, gm.EnemyAttackPoint[0]);
+            z2 = ZombiKoy(17f, -3f, Polis(), anaYaw);
+            z3 = ZombiKoy(19f, 3f, Kadin(), anaYaw);
+            BakZombi(z1, 'G');
+        });
+        Sonra(3, () => { if (z1 != null) z1.EnemyHeal(z1.MaxCan * 0.5f); Olay("pim_istek"); });
+        AtesSerisi(0, 20, 3, () => z1, "G");
+        Kosulla(5, () => z1 == null || z1.OlduMu || z1.VuruyorMu || Vector3.Distance(z1.transform.position, gm.EnemyAttackPoint[0].transform.position) < 2.6f, () => { Olay("bombaci_vardi"); Yavas(0.35f); });
+        Sonra(75, () => { Yavas(1f); Bak(anaYaw, 0f); });
+        // S5 dev + simsek
+        Sonra(15, () =>
+        {
+            Seg("dev");
+            Temizle();
+            var dev = Dev();
+            z1 = ZombiKoy(14f, 0.3f, dev, anaYaw);
+            z2 = ZombiKoy(11f, -3f, Polis(), anaYaw);
+            z3 = ZombiKoy(12f, 2.8f, Asker(), anaYaw);
+            BakZombi(z1, 'G');
+            Simsek(1f);
+        });
+        Sonra(20, () => Simsek(0.7f));
+        AtesSerisi(0, 10, 8, () => z1, "GGK");
+        Sonra(8, () => { Olay("bomba_baslat"); Cagir(BombaAtici.Instance, "Baslat"); });
+        Sonra(60, () => Simsek(1f));
+        Sonra(40, () => { });
+        // S6 kosu (shift): yagmurda suruye dogru
+        Sonra(5, () =>
+        {
+            Seg("kosu");
+            Temizle();
+            Bak(anaYaw + 5f, 0f);
+            for (int i = 0; i < 7; i++) ZombiKoy(18f + i * 2.2f, -3.5f + i * 1.2f, i % 3 == 1 ? Parazit() : Karisik(i), anaYaw);
+            Yuru(true);
+        });
+        Sonra(40, () => Bak(anaYaw - 7f, -1f));
+        Sonra(35, () => { Dur(); Bak(anaYaw, 0f); });
+        AtesSerisi(0, 10, 8, () => EnYakinCanli(), "GKGKKK");
+        Sonra(20, () => { Seg("son"); L("sehir5 bitti"); });
+    }
+
+    // ============================================================ BOSS: sinematiksiz HUD'lu dovus + bossa ates eden yanki (YANKI · BOSS)
+    static void Boss2Plani()
+    {
+        baslangic = fpc.transform.position;
+        anaYaw = 0f;
+        Bak(anaYaw, 0f);
+        Hud(true);
+        pitchEnAz = -14f; pitchEnCok = 14f;
+        savunmaKoru = true;
+        int son = gm.Stages.Length - 1;
+        Cagir(gm, "LoadStage", son, 0.5f, false);
+        Yaz(gm, "currentStageIndex", son);
+        gm.StopAllCoroutines();
+        yp = gm.GetComponent<YankiProtokolu>();
+        Sonra(10, () =>
+        {
+            Seg("dovus");
+            Temizle();
+            Bak(anaYaw, 0f);
+            SilahSec(0); SarjorDoldur(0);
+            z1 = ZombiKoy(13f, 0f, Boss(), anaYaw, 2000f);
+            izlenenBoss = z1; sonEvre = -1;
+            var dev = Dev();
+            if (dev != null) z2 = ZombiKoy(19f, -4f, dev, anaYaw);
+            z3 = ZombiKoy(17f, 3.5f, Polis(), anaYaw);
+            BakZombi(z1, 'G');
+            // onceki dalganin yankisi sagda: kayittaki isabetli atislar bossa gider
+            Vector3 ileri = IleriYaw(anaYaw), sag = SagYaw(anaYaw);
+            // trafo kutularinin arasinda acikta, 7 m'den uzak (rezonansa girip beyazlamasin)
+            Vector3 a = Navda(fpc.transform.position + ileri * 7.2f + sag * 2.4f);
+            Vector3 b = Navda(a + sag * 1.0f);
+            var atis = new List<float>();
+            for (float t = 1.2f; t < 22f; t += 1.1f) for (int i = 0; i < 4; i++) atis.Add(t + i * 0.13f);
+            var k = SentetikKayit(son - 1, false, a, b, anaYaw, 24f, 3f, 6f, atis, t => ileri, 12f);
+            yanki = Yanki.Olustur(k, gm);
+            YankiListeyeEkle(yanki);
+            Olay("yanki_dogus", "boss");
+            L($"boss yankisi {a} -> {b}");
+        });
+        Sonra(60, () => { });
+        AtesSerisi(0, 5, 10, () => z1, "GKK");
+        Sonra(6, () => { Olay("bomba_baslat"); Cagir(BombaAtici.Instance, "Baslat"); });
+        Sonra(50, () => { if (yanki != null) BakNokta(() => Vector3.Lerp(yanki.transform.position + Vector3.up * 1.4f, z1 != null ? Nokta(z1, 'G') : yanki.transform.position, 0.45f)); Seg("yanki_boss"); });
+        Sonra(55, () => { if (z1 != null) BakZombi(z1, 'G'); });
+        AtesSerisi(0, 5, 16, () => z1, "GKK");
+        Kosulla(5, () => izlenenBoss == null || sonEvre >= 2, () => { Yavas(0.5f); Seg("ofke"); });
+        Sonra(70, () => Yavas(1f));
+        AtesSerisi(0, 5, 10, () => z1, "KKG");
+        Sonra(30, () => { Seg("son"); L("boss2 bitti"); });
+    }
+
+    // ============================================================ BOSS KUKREMESI (20.11): onden tam kukreme (korku + kudurma olcumu), susturma, yandan
+    static BossKukremesi KK => z1 != null ? z1.GetComponent<BossKukremesi>() : null;
+    static float hizOnce;
+
+    static string KorkuDurumu()
+    {
+        var a = z2 != null ? z2.GetComponent<NavMeshAgent>() : null;
+        return $"sapma {KorkuEtkisi.EkSapma:F2} siddet {KorkuEtkisi.Siddet:F2} nefes {StarterAssets.FirstPersonController.DayaniklilikOrani:F2} yorgun {StarterAssets.FirstPersonController.YorgunMu}"
+               + $" | z2 hiz {(a != null ? a.speed : -1f):F2} (once {hizOnce:F2}) kudurmus {(z2 != null && z2.Kudurmus)}";
+    }
+
+    static void KukremePlani()
+    {
+        anaYaw = 0f;
+        Bak(anaYaw, 0f);
+        Hud(true);
+        pitchEnAz = -16f; pitchEnCok = 14f;
+        savunmaKoru = true;
+        int son = gm.Stages.Length - 1;
+        Cagir(gm, "LoadStage", son, 0.5f, false);
+        Yaz(gm, "currentStageIndex", son);
+        gm.StopAllCoroutines();
+        BossKukremesi.Kukredi += (k, sus) =>
+        {
+            Olay("kukreme", sus ? "sus" : "tam");
+            L($"kukreme #{k.Sayi} susturuldu={sus} korku {k.SonKorku:F2} kudurma {k.SonKudurma} | {KorkuDurumu()}");
+        };
+        Sonra(10, () =>
+        {
+            Seg("hazirlik");
+            Temizle();
+            SilahSec(0); SarjorDoldur(0);
+            z1 = ZombiKoy(15f, 0.4f, Boss(), anaYaw, 3000f);
+            izlenenBoss = z1;
+            z2 = ZombiKoy(20f, -3.5f, Kadin(), anaYaw);
+            z3 = ZombiKoy(21f, 3.5f, Izci(), anaYaw);
+            z4 = ZombiKoy(24f, 0.5f, Parazit(), anaYaw);
+            BakZombi(z1, 'G');
+            Fener(true);
+        });
+        Kosulla(5, EnFazla(() => z1 != null && z1.GetComponent<BossZombi>().Serbest && KK != null, 240), () =>
+        {
+            Seg("kukreme1");
+            var a = z2 != null ? z2.GetComponent<NavMeshAgent>() : null;
+            hizOnce = a != null ? a.speed : -1f;
+            L("boss serbest, kukreme 0.5 sn sonra | " + KorkuDurumu());
+            KK.Zamanla(0.5f);
+        });
+        Kosulla(5, EnFazla(() => KK != null && KK.Kukruyor, 60), () => { L("kukruyor"); BakZombi(z1, 'K'); });
+        Kosulla(5, EnFazla(() => KK == null || !KK.Kukruyor, 150), () => L("kukreme bitti | " + KorkuDurumu()));
+        Sonra(45, () => L("1.5 sn sonra | " + KorkuDurumu()));
+        Sonra(75, () => L("4 sn sonra | " + KorkuDurumu()));
+        // susturma: kukreme acilirken kafaya seri
+        Sonra(10, () => { Seg("susturma"); if (KK != null) KK.Zamanla(0.2f); });
+        Kosulla(1, EnFazla(() => KK != null && KK.Kukruyor, 60), () => L("susturma denemesi basladi"));
+        AtesSerisi(0, 2, 12, () => z1, "K", 3);
+        Sonra(45, () => L($"susturma sayisi {(KK != null ? KK.SusturmaSayisi : -1)} | {KorkuDurumu()}"));
+        // yandan: profil kukreme
+        Sonra(20, () =>
+        {
+            Seg("yan");
+            Vector3 bp = z1.transform.position;
+            float bYaw = z1.transform.eulerAngles.y;
+            Vector3 g = GozYeri(bp, bYaw + 75f, 9f, bp + Vector3.up * 2.2f);
+            Isinla(g);
+            BakZombi(z1, 'G');
+            Fener(true);
+            if (KK != null) KK.Zamanla(1.0f);
+        });
+        Kosulla(5, EnFazla(() => KK != null && KK.Kukruyor, 90), () => { L("yan kukreme"); BakZombi(z1, 'K'); });
+        Kosulla(5, EnFazla(() => KK == null || !KK.Kukruyor, 150), () => L("yan bitti | " + KorkuDurumu()));
+        Sonra(60, () => { Seg("son"); L("kukreme bitti, toplam " + (KK != null ? KK.Sayi : -1)); });
+    }
+
+    // onizleme: bos onde 10 m, zombiler yanlarda (onunu kapatmasin), fener acik, tek kukreme
+    static void KukremeOnizlemePlani()
+    {
+        anaYaw = 0f;
+        Bak(anaYaw, 0f);
+        Hud(true);
+        pitchEnAz = -20f; pitchEnCok = 14f;
+        savunmaKoru = true;
+        int son = gm.Stages.Length - 1;
+        Cagir(gm, "LoadStage", son, 0.5f, false);
+        Yaz(gm, "currentStageIndex", son);
+        gm.StopAllCoroutines();
+        BossKukremesi.Kukredi += (k, sus) => { Olay("kukreme", sus ? "sus" : "tam"); L($"kukreme #{k.Sayi} | {KorkuDurumu()}"); };
+        Sonra(10, () =>
+        {
+            Seg("hazirlik");
+            Temizle();
+            SilahSec(0); SarjorDoldur(0);
+            z1 = ZombiKoy(10.5f, 0.2f, Boss(), anaYaw, 3000f);
+            izlenenBoss = z1;
+            Durdur(z1);
+            z2 = ZombiKoy(15f, -5.5f, Kadin(), anaYaw);
+            z3 = ZombiKoy(16f, 5.5f, Izci(), anaYaw);
+            z4 = ZombiKoy(19f, -7f, Parazit(), anaYaw);
+            BakZombi(z1, 'B');
+            Fener(true);
+        });
+        Kosulla(5, EnFazla(() => z1 != null && z1.GetComponent<BossZombi>().Serbest && KK != null, 240), () =>
+        {
+            Seg("kukreme");
+            var a = z2 != null ? z2.GetComponent<NavMeshAgent>() : null;
+            hizOnce = a != null ? a.speed : -1f;
+            Durdur(z1);
+            KK.Zamanla(0.8f);
+        });
+        Kosulla(5, EnFazla(() => KK != null && KK.Kukruyor, 60), () => { Olay("kukreme_bas"); L("kukruyor"); });
+        Kosulla(5, EnFazla(() => KK == null || !KK.Kukruyor, 150), () => L("bitti | " + KorkuDurumu()));
+        Sonra(100, () => { Seg("son"); L("onizleme bitti"); });
+    }
+
+    // ============================================================ YANKI PROTOKOLU: dalga 1 kaydi -> dalga 2'de yanki ayni yolu / atislari oynatir
+    static Vector3 P0;
+    static float t1, t2;
+    static GameObject yemSabit;
+    static readonly List<(float t, Vector3 p, GameObject kalip, float can)> d1Zombiler = new List<(float, Vector3, GameObject, float)>();
+    static readonly List<Dusman> d1Liste = new List<Dusman>();
+
+    // dalga 1'de zombi koy ve kaydet (dalga 2'de ayni an, ayni yer)
+    static Dusman D1Zombi(float mesafe, float yan, GameObject kalip, float can = -1f)
+    {
+        Vector3 ileri = IleriYaw(anaYaw), sag = SagYaw(anaYaw);
+        Vector3 p = Navda(P0 + ileri * mesafe + sag * yan);
+        var z = ZombiKoyMutlak(p, P0, kalip, yemSabit, can);
+        d1Zombiler.Add((Time.time - t1, p, kalip, can > 0f ? can : z.heal));
+        d1Liste.Add(z);
+        return z;
+    }
+
+    static Dusman D1(int i) => i < d1Liste.Count ? d1Liste[i] : null;
+
+    static void Zamanla(Func<float> taban, float t, Action a) => Kosulla(0, () => Time.time - taban() >= t, a);
+
+    static void Yanki6Plani()
+    {
+        yp = gm.GetComponent<YankiProtokolu>();
+        if (yp == null) { L("YankiProtokolu yok"); Bitir(4); return; }
+        savunmaKoru = true;
+        baslangic = fpc.transform.position;
+        if (!YerSec(baslangic, out P0, out anaYaw)) { P0 = baslangic; anaYaw = 180f; }
+        Isinla(P0);
+        Bak(anaYaw, 0f);
+        fpc.transform.rotation = Quaternion.Euler(0f, anaYaw, 0f);
+        Hud(true);
+        pitchEnAz = -14f; pitchEnCok = 14f;
+        if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.Karartma(false);
+        Vector3 ileri = IleriYaw(anaYaw), sag = SagYaw(anaYaw);
+        yemSabit = new GameObject("YankiYem");
+        yemSabit.transform.position = P0 + ileri * 1.5f;
+        L("P0 " + P0 + " yaw " + anaYaw);
+        const float CAN1 = 55f;
+
+        // ---------------- Y1 dalga 1: kayit (oyuncu gozu, HUD: YANKI PROTOKOLU · KAYIT)
+        Sonra(10, () =>
+        {
+            Seg("kayit_hazir");
+            SilahSec(0); SarjorDoldur(0);
+            if (gm.Hud != null) gm.Hud.Duyur("DALGA 1 / " + gm.Stages.Length, gm.Stages[0].asamaAdi, "", "<color=#6FE3FF>YANKI PROTOKOLÜ  ·  BU DALGA KAYDEDİLİYOR, SONRAKİNDE YANINDA</color>", 2.6f);
+        });
+        Sonra(50, () =>
+        {
+            Seg("kayit");
+            t1 = Time.time;
+            yp.DalgaBasladi(0);
+            yp.DalgaBaslat();
+            Olay("kayit_bas", F(Time.time));
+            D1Zombi(14f, -1.2f, Kadin(), CAN1);
+            D1Zombi(16f, 1.8f, Izci(), CAN1);
+            D1Zombi(18.5f, -2.8f, Parazit(), CAN1);
+        });
+        Zamanla(() => t1, 0.5f, () => { Yuru(false, 1f, 0f); BakZombi(D1(0), 'G'); });
+        Zamanla(() => t1, 1.15f, () => Dur());
+        Zamanla(() => t1, 1.4f, () => AtesSerisi(0, 0, 3, () => D1(0), "GGK"));
+        Zamanla(() => t1, 2.0f, () => { if (D1(1) != null && !D1(1).OlduMu) BakZombi(D1(1), 'K'); AtesSerisi(0, 6, 2, () => D1(1), "KK"); });
+        Zamanla(() => t1, 2.7f, () => { if (D1(2) != null && !D1(2).OlduMu) BakZombi(D1(2), 'G'); AtesSerisi(0, 6, 2, () => D1(2), "GK"); });
+        Zamanla(() => t1, 3.1f, () => { D1Zombi(15f, 3.0f, Izci(), CAN1); D1Zombi(17f, 0.6f, Kadin(), CAN1); D1Zombi(19.5f, -2.0f, Parazit(), CAN1); });
+        Zamanla(() => t1, 3.6f, () => { Yuru(false, -0.7f, 0.7f); Bak(anaYaw + 6f, 0f); });
+        Zamanla(() => t1, 4.1f, () => { Dur(); if (D1(3) != null) BakZombi(D1(3), 'G'); });
+        Zamanla(() => t1, 4.7f, () => AtesSerisi(0, 0, 3, () => D1(3), "GGK"));
+        Zamanla(() => t1, 5.4f, () => { if (D1(4) != null && !D1(4).OlduMu) BakZombi(D1(4), 'K'); AtesSerisi(0, 6, 2, () => D1(4), "GK"); });
+        Zamanla(() => t1, 6.1f, () => { if (D1(5) != null && !D1(5).OlduMu) BakZombi(D1(5), 'K'); AtesSerisi(0, 6, 2, () => D1(5), "KK"); });
+        // son: kalanlar
+        Zamanla(() => t1, 6.9f, () => { Bak(anaYaw, 0f); });
+        Zamanla(() => t1, 7.2f, () => AtesSerisi(0, 0, 4, () => EnYakinCanli(), "GK"));
+        Zamanla(() => t1, 8.6f, () =>
+        {
+            Seg("kayit_son");
+            L($"dalga 1 bitti: {d1Zombiler.Count} zombi, kayit {(Time.time - t1):F1} sn, canli {d1Liste.Count(d => d != null && !d.OlduMu)}");
+        });
+
+        // ---------------- Y2 dalga 2: yanki dogar, ayni yolu yurur, ayni anlarda ateslar; oyuncu arkada-solda izler, sonra yanina gelir (rezonans)
+        Sonra(5, () =>
+        {
+            Seg("oynat_hazir");
+            Temizle();
+            Dur();
+            int secilen = yp.DalgaBasladi(1);
+            L("dalga 2 yanki: " + secilen + " | " + yp.SonOzet);
+            Vector3 bakilan = P0 + ileri * 7f + Vector3.up * 1.4f;
+            Vector3 g = GozYeri(P0, anaYaw + 215f, 8.5f, bakilan);
+            Isinla(g);
+            // dogus yakin plan: dar aci (tele), silah gizli
+            Fov(34f); SilahGorunur(false);
+            BakNokta(() => P0 + ileri * 0.6f + sag * 0.8f + Vector3.up * 1.15f);
+            if (gm.Hud != null) gm.Hud.Duyur("DALGA 2 / " + gm.Stages.Length, gm.Stages.Length > 1 ? gm.Stages[1].asamaAdi : "DALGA 2", "",
+                "<color=#6FE3FF>YANKI PROTOKOLÜ  ·  " + yp.SonOzet + "</color>", 2.4f);
+        });
+        Sonra(80, () =>
+        {
+            Seg("oynat");
+            t2 = Time.time;
+            Yavas(0.35f);
+            yp.DalgaBaslat();
+            Olay("oynat_bas", F(Time.time));
+            var f = Alan(typeof(YankiProtokolu), "yankilar");
+            var liste = f != null ? (List<Yanki>)f.GetValue(yp) : null;
+            yanki = liste != null && liste.Count > 0 ? liste[liste.Count - 1] : null;
+            L("yanki " + (yanki != null ? yanki.name + " " + yanki.transform.position : "YOK"));
+            d1Liste.Clear();
+            // dalga 1'in zombileri ayni anda ayni yerde (yanki oyuncunun %35'iyle vurur: canlari dusuk)
+            D2Zamanla();
+        });
+        Zamanla(() => t2, 0.9f, () => Yavas(1f));
+        Zamanla(() => t2, 1.0f, () => BakNokta(() => (yanki != null ? yanki.transform.position : P0) + ileri * 0.8f + Vector3.up * 1.15f));
+        // genis plan: yanki kayittaki yolu yurur, ayni anlarda ates eder
+        Zamanla(() => t2, 2.3f, () =>
+        {
+            Seg("oynat_genis");
+            Fov(-1f); SilahGorunur(true);
+            BakNokta(() => yanki != null ? Vector3.Lerp(yanki.transform.position + Vector3.up * 1.3f, P0 + ileri * 12f + Vector3.up * 1.2f, 0.4f) : P0 + ileri * 8f);
+        });
+        // rezonans: yankinin yanina yuru, birlikte ates
+        Zamanla(() => t2, 3.4f, () => { Seg("rezonans"); BakNokta(() => yanki != null ? yanki.transform.position + ileri * 9f + Vector3.up * 1.2f : P0 + ileri * 10f); });
+        Zamanla(() => t2, 3.6f, () => Yuru(false, 0.35f, 1f));
+        Zamanla(() => t2, 4.7f, () => { Dur(); L("rezonans: " + (yanki != null && yanki.Rezonans) + " mesafe " + (yanki != null ? Vector3.Distance(yanki.transform.position, fpc.transform.position) : -1f).ToString("F1")); });
+        Zamanla(() => t2, 4.9f, () => AtesSerisi(0, 0, 3, () => D2Hedef(4), "GK"));
+        Zamanla(() => t2, 5.6f, () => AtesSerisi(0, 0, 3, () => D2Hedef(5), "KGK"));
+        Zamanla(() => t2, 6.4f, () => AtesSerisi(0, 0, 6, () => EnYakinCanli(), "GK"));
+        // sonme: kayit biter, yanki parcaciklara dagilir
+        Zamanla(() => t2, 7.8f, () => { Seg("sonme"); if (yanki != null) BakNokta(() => yanki != null ? yanki.transform.position + Vector3.up * 1.1f : P0); });
+        Zamanla(() => t2, 11.4f, () => { Seg("oynat_son"); L($"dalga 2: yanki isabet {(yanki != null ? yanki.Isabet : -1)} oldurme {(yanki != null ? yanki.Oldurme : -1)} | toplam {Yanki.ToplamIsabet}/{Yanki.ToplamOldurme}"); });
+
+        // ---------------- Y3 kayip yanki (kirmizi): sebeke cokuk, karanlikta kaybedilen deneme savasir
+        Sonra(5, () =>
+        {
+            Seg("kayip");
+            Temizle();
+            if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.Karartma(true);
+            Fener(true);
+            Vector3 a = P0;
+            Vector3 b = Navda(a + ileri * 3.2f);
+            var atis = new List<float>();
+            for (float t = 1.6f; t < 7.5f; t += 0.42f) atis.Add(t);
+            var k = SentetikKayit(0, true, a, b, anaYaw, 9f, 0.8f, 5.5f, atis, t => ileri, 40f);
+            var y = Yanki.Olustur(k, gm);
+            YankiListeyeEkle(y);
+            yanki = y;
+            Olay("yanki_dogus", "kayip");
+            for (int i = 0; i < 4; i++) ZombiKoyMutlak(Navda(a + ileri * (13f + i * 2.2f) + sag * (-2.4f + i * 1.6f)), a, Sivil(i), yemSabit, 45f);
+            Vector3 g = GozYeri(a, anaYaw + 215f, 8.5f, a + ileri * 8f + Vector3.up * 1.2f);
+            Isinla(g);
+            Fov(44f); SilahGorunur(false);
+            BakNokta(() => (yanki != null ? yanki.transform.position : a) + ileri * 3f + Vector3.up * 1.2f);
+            if (gm.Hud != null) gm.Hud.Duyur("DALGA 1 / " + gm.Stages.Length, gm.Stages[0].asamaAdi, "",
+                "<color=#FF8A7A>YANKI PROTOKOLÜ  ·  KAYBETTİĞİN DENEME KIRMIZI YANKI OLARAK YANINDA  ·  0:09 KAYIT</color>", 2.2f);
+            Simsek(0.6f);
+        });
+        Sonra(240, () => { });
+
+        // ---------------- Y4 mudahale: jeneratore vuran zombiye yanki doner
+        Sonra(5, () =>
+        {
+            Seg("mudahale");
+            Temizle();
+            if (yanki != null) Object.Destroy(yanki.gameObject);
+            if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.Karartma(false);
+            Fener(false);
+            Fov(-1f); SilahGorunur(true);
+            var ap = gm.EnemyAttackPoint[0];
+            Vector3 apP = ap.transform.position;
+            Vector3 up = Vector3.up;
+            // jeneratorun en acik yuzu: oyuncu o yondan bakar
+            float enYaw = 0f, enAcik = -1f;
+            for (int yi = 0; yi < 24; yi++)
+            {
+                float yw = yi * 15f;
+                Vector3 q = apP + IleriYaw(yw) * 11f;
+                if (!NavMesh.SamplePosition(q, out NavMeshHit hq, 1f, NavMesh.AllAreas)) continue;
+                if (!Acik(hq.position + up * 1.6f, apP + up * 1.0f, true)) continue;
+                float acik = Isin(apP + IleriYaw(yw) * 1.5f + up * 1.2f, yw, 14f);
+                if (acik > enAcik) { enAcik = acik; enYaw = yw; }
+            }
+            Vector3 yon = IleriYaw(enYaw), yan = SagYaw(enYaw);
+            float taraf = 1f;
+            Vector3 ya = Navda(apP + yon * 3.5f + yan * 5f);
+            if (!Acik(ya + up * 1.5f, apP + up * 1.0f, true)) { taraf = -1f; ya = Navda(apP + yon * 3.5f - yan * 5f); }
+            float yYaw = Mathf.Atan2(apP.x - ya.x, apP.z - ya.z) * Mathf.Rad2Deg;
+            var k = SentetikKayit(2, false, ya, ya + yan * 0.01f, yYaw, 16f, 0f, 1f, new float[0], t => (apP - ya).normalized, 30f);
+            var y = Yanki.Olustur(k, gm);
+            YankiListeyeEkle(y);
+            yanki = y;
+            Olay("yanki_dogus", "mudahale");
+            Vector3 g = Navda(apP + yon * 11f - yan * 2f * taraf);
+            Isinla(g);
+            BakNokta(() => Vector3.Lerp(apP, yanki != null ? yanki.transform.position : apP, 0.45f) + Vector3.up * 1.0f);
+            Vector3 zp = Navda(apP - yan * 4.5f * taraf + yon * 1.5f);
+            if (!Acik(ya + up * 1.5f, zp + up * 1.1f)) zp = Navda(apP + yon * 4.5f - yan * 1.5f * taraf);
+            z1 = ZombiKoyMutlak(zp, apP, Kadin(), ap.gameObject, 90f);
+            L($"mudahale: ap {apP} yuz {enYaw} ({enAcik:F0} m) yanki {ya} oyuncu {g} zombi {zp}");
+        });
+        Kosulla(10, () => yanki == null || yanki.Mudahalede, () => { Olay("mudahale_bas"); L("mudahale basladi: " + (yanki != null && yanki.Mudahalede) + " zombi vuruyor " + (z1 != null && z1.VuruyorMu)); });
+        Sonra(110, () => { Seg("son"); L("yanki6 bitti"); });
+    }
+
+
+    // dalga 2: dalga 1'in zombilerini kayittaki anlarda koy (is sirasindan bagimsiz cizelge)
+    static readonly List<(float t, Action a)> cizelge = new List<(float, Action)>();
+    static float cizelgeTaban = -1f;
+
+    static void CizelgeIsle()
+    {
+        if (cizelgeTaban < 0f) return;
+        for (int i = 0; i < cizelge.Count; i++)
+        {
+            if (Time.time - cizelgeTaban < cizelge[i].t) continue;
+            var a = cizelge[i].a;
+            cizelge.RemoveAt(i--);
+            a();
+        }
+    }
+
+    static void D2Zamanla()
+    {
+        cizelgeTaban = t2;
+        for (int i = 0; i < d1Zombiler.Count; i++)
+        {
+            var z = d1Zombiler[i];
+            int ii = i;
+            cizelge.Add((Mathf.Max(0f, z.t - 0.05f), () =>
+            {
+                var d = ZombiKoyMutlak(z.p, P0, z.kalip, yemSabit, Mathf.Max(12f, z.can * 0.33f));
+                while (d1Liste.Count <= ii) d1Liste.Add(null);
+                d1Liste[ii] = d;
+                Olay("d2_zombi", ii.ToString());
+            }));
+        }
+    }
+
+    static Dusman D2Hedef(int i)
+    {
+        var d = i < d1Liste.Count ? d1Liste[i] : null;
+        return d != null && !d.OlduMu ? d : EnYakinCanli();
+    }
+}
