@@ -1,0 +1,36 @@
+ARAC 24.11 AKSAM 3 - ANIMASYONLAR OYUN ICINDE  (OKU madde 126)
+
+Kullanici: "Animasyonlari duzenle oyun ici testleri yap"
+
+AnimOyunIciTest.cs -aoOut <klasor>   (kopyada, sessiz; kuyruk Arac_22_11_denetim\liste_24_11_anim*.txt)
+  Karantina ORTA, GERCEK dalga akar (yaklasan / jeneratore vuran zombi indirilir, savunma %60 altina inerse onarilir). Bes silahin her
+  biri GERCEK silah degistirmeyle (WeaponsChanged, animasyonlu) alinir. Senaryolar (silah basina):
+    dur            inceleme dururken, %30 / %55 / %80 kare
+    yuru           StarterAssetsInputs.move = (0,1): gercekten yururken
+    kos            yururken baslar, %40'ta shift (sprint): inceleme kesilmeli; kosarken yeniden baslamamali
+    asagi_yukari   egim +40 (asagi; bu oyunda arti egim asagi) sonra -35 (yukari)
+    degis_normal   incelemesiz silah degisimi (taban, ilk 20 kare)
+    iptal_degis    inceleme %45'te silah degisimiyle kesilir: ayni karede birakmali (balta haric), kesme anindan 20 kare olcum
+    bomba_normal / iptal_bomba   ayni sekilde bomba ile
+    sarjor         kalanMermi 0 + SarjorDegistirBaslat, bitince inceleme baslayabilmeli (balta haric)
+  Her senaryodan sonra KaymaKontrol: kol kemikleri (upperarm / lowerarm / hand / parmak) kamera uzayinda bekleme pozuna dondu mu
+  (1.5 cm / 6 derece; nefes animasyonu payi), SilahKoku sifirlandi mi. Her kare: NaN, ust kol (omuz ucu) kapsulu gorus konisinde mi + en yakin,
+  on kol / el en yakin, kok acisi, baltada parmak - kenar.
+  Bomba: kosarken, ayak dibine (egim +60: tahmini dusus 1.7 m), 2 sn pisirerek; uc bomba harcandi, hepsi patladi.
+pafta.py <kare klasoru> <onek> <cikti.jpg> [sutun] [genislik]   kareleri paftaya dizer (goz kontrolu). Onek bos olacaksa "?" ver.
+
+BULGULAR / DUZELTMELER
+  1. Inceleme bomba / silah degisimi / onarimla kesilince 0.2 sn'lik geri donus, yeni hareketle AYNI SilahKoku'nu suruyordu (iki LateUpdate
+     ust uste) -> keles ve sniper'da ust kol 17-19 cm'ye geliyordu. Simdi SilahInceleme.KokDevralindi -> HemenBitir: ayni karede birakir,
+     kokun o anki pozu KokDevri.cs (yeni, DefaultExecutionOrder 200) ile 0.18 sn'de sonerek yeni hareketin ustune biner (sicrama yok;
+     bir sonraki karenin basinda yazdigini geri alir, birikmez). Balta koku surmuyor: kendi 0.2 sn donusu kaldi. Olcum: kesme anindan 20 kare,
+     incelemesiz ayni hareketle ayni (keles 0.187 / 0.186, sniper 0.175 / 0.174; 17-19 cm silah degistirme animasyonunun kendisi, eski).
+  2. Kosarken inceleme: kosu pozu (SilahSalinim, 26 derece yatma + 24 derece donus) butun kollari doner, inceleme ustune binince baltada sol
+     el ekranin ortasinda kaliyordu. Simdi KosuAgirligi > 0.5 -> iptal, > 0.3 iken Baslat reddeder.
+  3. Birikme yok: 48 senaryonun hepsinde kollar bekleme pozuna dondu (en cok 0.38 cm / 0.6 derece), NaN yok, istisna yok.
+
+SONUC (E:\ptz_out\anim_24_11c): AnimOyunIciTest 79 TAMAM / 0 hata; InceleTest25 25 / 0; BaltaSuzmeTest 11 / 0; BombaTest24 25 / 0.
+  Ilk tur (anim_24_11a) 63 / 5 (bomba kesmesi zamanlama + egim isareti testte ters), ikinci (b) 73 / 6 (test: barikata takilma, balta istisnasi).
+KARELER: kareler\pafta (silah basina pafta, devir anlari), kareler\son_tur, kareler\sonuc.
+GERI ALMA: SilahInceleme.LateUpdate'teki "if (KokDevralindi && !(silah is Balta)) { HemenBitir(kok); return; }" satiri ve Update / Baslat'taki
+  SilahSalinim.KosuAgirligi kosullari.

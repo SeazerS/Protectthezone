@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // ana menü düğmesi: pahlı çelik levha (sol üst / sağ alt köşe kesik), solda renkli sekme, simge, sağda ok, dışarıda sıra numarası.
 // üzerine gelince levha sağa kayar, sekme genişler, kenar amber yanar, ışık bandı geçer; OYNA amber levha + nefes alan hale + uyarı çizgisi.
 // sahne değişmedi: eski yuvarlak zemin görünmez tıklama alanı olur, eski çerçeve kapanır; ana panel, SON OYUN çipi ve Geri düğmeleri giyer
-public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
+public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
 {
     // 21.11: KucukBirincil (ayar panelindeki KAYDET: küçük amber levha), Menu / Kaydet / Sifirla simgeleri (duraklatma + ayar paneli)
     public enum Tur { Ana, Birincil, Cip, Kucuk, KucukBirincil }
@@ -254,6 +254,17 @@ public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         uzerinde = true;
         if (Time.unscaledTime > pariltiBas + 0.6f) pariltiBas = Time.unscaledTime;
+        if (KendiSesi) AnaMenu.Ses(false);
+    }
+
+    // duraklatma ve ayar paneli düğmelerinde ses bileşeni (MenuDugmeSesi) yok, sessiz kalıyorlardı: aynı sesleri levha çalar
+    bool KendiSesi => !TryGetComponent(out MenuDugmeSesi _);
+    // tıkta kendi sesini çalan düğme (DEVAM ET: GameManager.ResumePanel) için kapatılır
+    [System.NonSerialized] public bool tikSesi = true;
+
+    public void OnPointerClick(PointerEventData e)
+    {
+        if (tikSesi && KendiSesi && e.button == PointerEventData.InputButton.Left) AnaMenu.Ses(true);
     }
 
     public void OnPointerExit(PointerEventData e) { uzerinde = false; basili = false; }

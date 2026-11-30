@@ -296,6 +296,16 @@ public class GirisArayuzu
         zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.5f) * Yumusak((sure - t) / 0.5f));
         vurguYazi.Metin(metin);
         float genislik = vurguYazi.Genislik(-1);
+        // uzun söz ekranı aşıyordu (30.11 "IŞIKLARI BEN SÖNDÜRDÜM... SIRA SENDE." iki kenardan kesildi): genişliğe göre küçült
+        float azami = ((RectTransform)vurguKok.parent).rect.width * 0.9f;
+        if (genislik * 2f > azami && vurguYazi.y.fontSize > 30f)
+        {
+            float o = Mathf.Max(30f / vurguYazi.y.fontSize, azami / (genislik * 2f));
+            vurguYazi.y.fontSize *= o;
+            vurguYazi.y.characterSpacing *= o;
+            vurguYazi.Kirlet();
+            genislik = vurguYazi.Genislik(-1);
+        }
         float sonme = sure - 0.75f;
         vurguYazi.Ciz(() => VurguHarfleri(vurguYazi, metin, t, sure, genislik));
         // altta ortadan açılan ince kor çizgi
@@ -701,6 +711,9 @@ public class GirisArayuzu
         }
 
         public int Sayi => y.textInfo.characterCount;
+
+        // yazı boyutu değişince ağ yeniden alınsın
+        public void Kirlet() { kirli = true; }
 
         void Kopyala()
         {

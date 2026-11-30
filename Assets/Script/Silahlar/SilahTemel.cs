@@ -19,7 +19,7 @@ public abstract class SilahTemel : MonoBehaviour
     // son mermi kamerası ertelenen isabetleri işlerken tekrar ertelenmesin
     static bool ertelenenIsleniyor;
     // 19.11: eldeki silah; şarjör değişirken koşu yok (FirstPersonController.KosuIstegi buna bakar)
-    public static SilahTemel Eldeki { get; private set; }
+    public static SilahTemel Eldeki { get; protected set; }
     public static bool SarjorDegisiyorMu => Eldeki != null && Eldeki.silahAktif && Eldeki.SarjorDegisiyor;
     // test: bir karelik R isteği (Input taklit edilemiyor)
     public static bool TestSarjorIstegi;
@@ -79,6 +79,8 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected virtual GeriTepme Tepme => null;
     public virtual VurusHissi Vurus => null;
+    // 23.11: nişangâh çizgilerinin açıklığı için silahın o anki gerçek sapması (derece, yarıçap)
+    public virtual float GorunenSapma => 0f;
     // 0 = ses aynı kaynaktan baştan çalar (keleş); >0 = ayrı kaynakta, perde bu kadar oynar
     protected virtual float SesPerdeSapmasi => 0f;
     protected virtual float SesPerdesi => 1f;
@@ -120,7 +122,8 @@ public abstract class SilahTemel : MonoBehaviour
         kokDonus = tepmeKoku.localRotation;
         NamluHazirla();
         // sürgü / horoz gibi kodla oynayan parçalar (yeni modellerde var)
-        mekanik = GetComponent<SilahMekanik>() ?? gameObject.AddComponent<SilahMekanik>();
+        // 25.11: "GetComponent ?? AddComponent" editörde sahte null yüzünden hiç eklemiyordu (sürgü / horoz editörde oynamıyordu)
+        if (!TryGetComponent(out mekanik)) mekanik = gameObject.AddComponent<SilahMekanik>();
 
         atesEdebilirMi = true;
         toplamMermi = Kaynaklar.Al(Kaynaklar.MermiAnahtari(SilahAdı));
@@ -172,12 +175,15 @@ public abstract class SilahTemel : MonoBehaviour
         }
     }
 
+    // eller dolu (bomba / silah değiştirme / onarım / zafer-kayıp sahnesi): sol tık gibi sağ tık da (çift namlu, dürbün, nişan) buna bakar
+    protected static bool ElMesgul => BombaAtici.Mesgul || SilahDegistirme.Mesgul || JeneratorOnarim.Mesgul || ZaferSahnesi.Aktif;
+
     protected virtual void Update()
     {
         if (!silahAktif) return;
         Eldeki = this;
         bool durdu = GameManager.isGamePaused;
-        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul || JeneratorOnarim.Mesgul || ZaferSahnesi.Aktif;
+        bool elMesgul = ElMesgul;
         // koşarken şarjör değişmez (19.11): ateş tuşu zaten koşuyu kesiyor, boş şarjörde otomatik dolum bir kare sonra başlar
         bool kosuyor = StarterAssets.FirstPersonController.KosuyorMu;
 
@@ -205,7 +211,7 @@ public abstract class SilahTemel : MonoBehaviour
             }
         }
 
-        bool sarjorIstegi = Input.GetKeyDown(KeyCode.R) || TestSarjorIstegi;
+        bool sarjorIstegi = Input.GetKeyDown(Tuslar.Sarjor) || TestSarjorIstegi;
         TestSarjorIstegi = false;
         if (sarjorIstegi && atesEdebilirMi && !durdu && !elMesgul)
         {
@@ -215,7 +221,7 @@ public abstract class SilahTemel : MonoBehaviour
                 if (Time.time - sonKosuUyarisi > 2f && kalanMermi < sarjorMermi && toplamMermi > 0)
                 {
                     sonKosuUyarisi = Time.time;
-                    GeriBildirimHUD.Bildir("R", "koşarken şarjör değişmez  ·  shift'i bırak", 1.6f);
+                    GeriBildirimHUD.Bildir(Tuslar.Ad(Tuslar.Eylem.Sarjor), "koşarken şarjör değişmez  ·  shift'i bırak", 1.6f);
                 }
             }
             else SarjorDegistirBaslat();
@@ -228,7 +234,7 @@ public abstract class SilahTemel : MonoBehaviour
     // E kutu: her silahta aynı (balta da kullanıyor). kit artık Y ile değil, jeneratörün yanında E ile (JeneratorOnarim)
     protected void OrtakGirdi(bool durdu)
     {
-        if (Input.GetKeyDown(KeyCode.E) && !durdu)
+        if (Input.GetKeyDown(Tuslar.Etkilesim) && !durdu)
         {
             if (Physics.Raycast(benimCam.transform.position, benimCam.transform.forward, out RaycastHit hit, 5))
             {
@@ -252,7 +258,10 @@ public abstract class SilahTemel : MonoBehaviour
         SarjorDoldurupYazdırma("NormalYaz");
         AtesSonrasi();
         GeriTep();
-        ıcerideAtesSıklıgı = Time.time + dısarıdaAtesSıklıgı * atisAraligiCarpani;
+        // silah bu karede hazır olduysa aralık hazır olduğu andan sayılır (kare artığı her atışta kaybolup keleşi saniyede 10'dan 8.5-9.5'e düşürüyordu); hazır bekliyorduysa şimdiden
+        float artik = Time.time - ıcerideAtesSıklıgı;
+        float aralikBasi = artik > 0f && artik <= Time.deltaTime ? ıcerideAtesSıklıgı : Time.time;
+        ıcerideAtesSıklıgı = aralikBasi + dısarıdaAtesSıklıgı * atisAraligiCarpani;
         tepmeCarpani = tepkiCarpani = atisAraligiCarpani = alevGucu = 1f;
     }
 
@@ -290,6 +299,14 @@ public abstract class SilahTemel : MonoBehaviour
     // silahın kendi ek pozu (magnum nişanı): tepmenin üstüne, animatörün yazdığı tabana göre
     protected virtual bool EkPoz(out Vector3 konum, out Quaternion donus) { konum = Vector3.zero; donus = Quaternion.identity; return false; }
     bool ekYazildi;
+
+    // EkPoz içinden çağrılır: animatör yazmadıysa kökte son yazdığım tepmeli poz durur, ölçümden önce kökü tepmesiz tabana alır (LateUpdate ardından yeniden yazıyor)
+    protected void KokuTabanaAl()
+    {
+        if (!kokYazildi || tepmeKoku == null) return;
+        if (tepmeKoku.localPosition == sonYazilanKonum) tepmeKoku.localPosition = kokKonum;
+        if (tepmeKoku.localRotation == sonYazilanDonus) tepmeKoku.localRotation = kokDonus;
+    }
 
     protected virtual void LateUpdate()
     {
@@ -361,8 +378,8 @@ public abstract class SilahTemel : MonoBehaviour
         if (t == null || t.izAraligi <= 0) return;
         if (++izSayaci % t.izAraligi != 0) return;
         Vector3 bas = AtesParticle != null ? AtesParticle.transform.position : benimCam.transform.position;
-        // jeneratör desteğinde iz mavi-beyaz
-        SilahEfektleri.Iz(bas, hedef, IzHizi, JeneratorDestegi.Etkin ? Color.Lerp(JeneratorDestegi.Renk, Color.white, 0.35f) : (Color?)null);
+        // jeneratör desteğinde iz kızgın sarı-beyaz
+        SilahEfektleri.Iz(bas, hedef, IzHizi, JeneratorDestegi.Etkin ? Color.Lerp(JeneratorDestegi.Renk, Color.white, 0.45f) : (Color?)null);
     }
 
     protected virtual void AtesSonrasi() { }
@@ -431,7 +448,7 @@ public abstract class SilahTemel : MonoBehaviour
         {
             if (Kaynaklar.Al(Kaynaklar.Saglik) >= gameManager.azamiSaglikKiti)
             {
-                DoluUyari(other, "ONARIM KİTİ DOLU  ·  " + gameManager.azamiSaglikKiti + " / " + gameManager.azamiSaglikKiti + "  ·  jeneratörde E ile harca");
+                DoluUyari(other, "ONARIM KİTİ DOLU  ·  " + gameManager.azamiSaglikKiti + " / " + gameManager.azamiSaglikKiti + "  ·  jeneratörde " + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + " ile harca");
                 return;
             }
             KutuSesi(1);
@@ -450,7 +467,7 @@ public abstract class SilahTemel : MonoBehaviour
         {
             if (Kaynaklar.Al(Kaynaklar.Bomba) >= gameManager.azamiBomba)
             {
-                DoluUyari(other, "BOMBA DOLU  ·  " + gameManager.azamiBomba + " / " + gameManager.azamiBomba + "  ·  T ile at");
+                DoluUyari(other, "BOMBA DOLU  ·  " + gameManager.azamiBomba + " / " + gameManager.azamiBomba + "  ·  " + Tuslar.Ad(Tuslar.Eylem.Bomba) + " ile at");
                 return;
             }
             KutuSesi(2);
@@ -477,7 +494,8 @@ public abstract class SilahTemel : MonoBehaviour
     {
         var k = SesKutuphanesi.Al();
         AudioClip klip = k == null ? null : tur == 0 ? k.kutuMermiAl : tur == 1 ? k.kutuKitAl : k.kutuBombaAl;
-        if (klip != null) SesCalar.Onemli(klip, 0.9f, Random.Range(0.97f, 1.03f));
+        // 27.11: 0.9'da kutu sesi şarjör sesinden yüksekti
+        if (klip != null) SesCalar.Onemli(klip, 0.55f, Random.Range(0.97f, 1.03f));
         else if (MermiAlmaSesi != null) MermiAlmaSesi.Play();
     }
 
@@ -488,13 +506,13 @@ public abstract class SilahTemel : MonoBehaviour
     void DoluUyari(Collider kutu, string metin)
     {
         int id = kutu.transform.root.GetInstanceID();
-        bool e = Input.GetKeyDown(KeyCode.E);
+        bool e = Input.GetKeyDown(Tuslar.Etkilesim);
         if (!e && doluUyarilari.TryGetValue(id, out float son) && Time.time - son < 3f) return;
         if (!e && Time.time - sonDoluUyari < 0.4f) return;
         doluUyarilari[id] = Time.time;
         sonDoluUyari = Time.time;
         var k = SesKutuphanesi.Al();
-        if (k != null && k.kutuDolu != null) SesCalar.Onemli(k.kutuDolu, 0.8f, Random.Range(0.96f, 1.02f));
+        if (k != null && k.kutuDolu != null) SesCalar.Onemli(k.kutuDolu, 0.45f, Random.Range(0.96f, 1.02f));
         else if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
         GeriBildirimHUD.Bildir("ALINAMADI", metin, 2.2f);
     }
@@ -558,12 +576,27 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected void AtesBildir() => AtesEdildi?.Invoke(this);
 
+    // şarjör / sürgü kayıtları geldiği gibi çalıyordu: AK'ninki atış kadar yüksek, pompalınınki 2 dB altında, magnumunki 13 dB altında.
+    // Hepsi atışın ~7-8 dB altında buluşsun (27.11; magnum ve sniper dolumu zaten kısık)
+    public static float SarjorDuzeyi(AudioClip klip)
+    {
+        if (klip == null) return 1f;
+        switch (klip.name)
+        {
+            case "Sarjordoldurma": return 0.45f;
+            case "dragon-studio-gun-reload-2-511308": return 0.52f;
+            case "u_azd0z4ksl5-kar98_rechamber-506178": return 0.75f;
+            default: return 1f;
+        }
+    }
+
     public virtual void SarjorSound()
     {
         if (SarjorSonundaKilidiAc) atesEdebilirMi = true;
 
         if (silahAktif && !sarjorSesi.isPlaying)
         {
+            sarjorSesi.volume = SarjorDuzeyi(sarjorSesi.clip);
             sarjorSesi.Play();
         }
 
@@ -578,7 +611,10 @@ public abstract class SilahTemel : MonoBehaviour
         if (namlu != null)
         {
             namlu.transform.position = AtesParticle.transform.position;
-            namlu.Oynat(benimCam.transform.rotation, alevGucu, JeneratorDestegi.Etkin ? JeneratorDestegi.Renk : (Color?)null);
+            // jeneratör desteğinde alev biraz büyür, namludan ileri kor saçılır
+            bool destek = JeneratorDestegi.Etkin;
+            namlu.Oynat(benimCam.transform.rotation, destek ? alevGucu * 1.15f : alevGucu, destek ? JeneratorDestegi.Renk : (Color?)null);
+            if (destek) SilahGucEfekti.Atis(AtesParticle.transform.position, benimCam.transform.forward);
         }
         else AtesParticle.Play();
         if (mekanik != null) mekanik.Ates(YatmaYonu);
@@ -638,6 +674,12 @@ public abstract class SilahTemel : MonoBehaviour
     }
 
     protected SilahMekanik Mekanik => mekanik;
+
+    // inceleme (G): keleşte kurma kolu bir çekilip bırakılır (23.11)
+    public void IncelemeKurma() { if (mekanik != null) mekanik.Ates(0f); }
+    // inceleme (pompalı, 24.11): horozlar başparmakla indirilip geri kurulur
+    public void IncelemeHorozIndir(float sure) { if (mekanik != null) mekanik.IncelemeHorozIndir(sure); }
+    public void IncelemeHorozKur(float sure, float arada) { if (mekanik != null) mekanik.IncelemeHorozKur(sure, arada); }
 
     protected Vector3 SapmaliYon(float sapmaAcisi)
     {
@@ -710,13 +752,13 @@ public abstract class SilahTemel : MonoBehaviour
                 bool? kemikKarari = kemik != null && dusman.Tepki != null ? dusman.Tepki.KafaMi(kemik, kanNoktasi) : null;
                 bool kafa = kemikKarari ?? hit.point.y >= dusman.GovdeSiniri.max.y - kafaBolgesi;
                 bool bagisik = dusman.zararGormezMi;
-                // jeneratörün dibinde mermi biraz daha sert (JeneratorDestegi), isabette mavi kıvılcım
+                // jeneratörün dibinde mermi biraz daha sert (JeneratorDestegi), isabette kor saçılır, zombiye akım taşır (24.11)
                 float hasar = (kafa ? power * kafaCarpani : power) * hasarPayi * JeneratorDestegi.HasarCarpani;
-                if (JeneratorDestegi.Etkin) JeneratorDestegi.Isabet(kanNoktasi, yon);
                 // polis yeleği gibi tür süzgeçleri
                 hasar = dusman.HasarSuz(hasar, kemik, kafa, kanNoktasi, false);
                 dusman.EnemyHeal(hasar);
                 bool oldu = dusman.OlduMu;
+                if (JeneratorDestegi.Etkin) JeneratorDestegi.Isabet(dusman, kanNoktasi, yon, kafa, oldu || bagisik);
                 if (oldu) KanEfekti.Olum(dusman, kanNoktasi, yon);
                 AgirKan(kanNoktasi, kanEbeveyni, yon, kafa, oldu, dusman);
                 DusmanaIsabet?.Invoke(kafa, oldu);

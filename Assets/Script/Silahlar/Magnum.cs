@@ -152,8 +152,10 @@ public class Magnum : SilahTemel
     float sonAtis = -10f;
     public bool SonAtisYelpaze { get; private set; }
     public int YelpazeSayisi => yelpazeSayisi;
+    // nişandayken nişangâh zaten gizli; yelpaze açıldıkça çizgiler de açılır
+    public override float GorunenSapma => spreadAngle * HareketPayi() + Mathf.Min(yelpazeAzamiSapma, yelpazeSayisi * yelpazeSapmasi);
     Color mermiYaziRengi;
-    bool mermiRengiAlindi;
+    bool mermiRengiAlindi, turuncuYazildi;
     readonly System.Collections.Generic.List<RaycastHit> isabetler = new System.Collections.Generic.List<RaycastHit>();
     readonly System.Collections.Generic.HashSet<Dusman> delinen = new System.Collections.Generic.HashSet<Dusman>();
 
@@ -297,6 +299,8 @@ public class Magnum : SilahTemel
 
     void NisanHedefiHesapla()
     {
+        // tepme sürerken nişana girilince bel pozu tepmeli okunuyordu, tepme oturunca gez-arpacık o kadar kayık kalıyordu
+        KokuTabanaAl();
         Transform ust = transform.parent;
         hipKonum = transform.localPosition;
         hipDonus = transform.localRotation;
@@ -394,9 +398,12 @@ public class Magnum : SilahTemel
     void MermiRengi(bool son)
     {
         if (KalanMermi == null) return;
+        // sayı bütün silahların ortak yazısı, rengini HUD da her karede yazıyor: turuncuyu yazdıysam bir kez geri alırım, gerisine karışmam (elde değilken de her kare eziyordum)
+        if (!son && !turuncuYazildi) return;
         if (!mermiRengiAlindi) { mermiYaziRengi = KalanMermi.color; mermiRengiAlindi = true; }
         Color hedef = son ? sonMermiRengi : mermiYaziRengi;
         if (KalanMermi.color != hedef) KalanMermi.color = hedef;
+        turuncuYazildi = son;
     }
 
     public void SarjorSoundForMagnum()
@@ -412,7 +419,8 @@ public class Magnum : SilahTemel
 
     protected override void EkGirdi(bool durdu)
     {
-        if (!Input.GetKey(KeyCode.Mouse0) && !TestTetik) tetikBirakildi = true;
+        // 25.11: tetik bırakılınca yelpaze sayacı da sıfır (nişangâh 4 yelpaze atışından sonra hep ~6 derece açık kalıyordu)
+        if (!Input.GetKey(KeyCode.Mouse0) && !TestTetik) { tetikBirakildi = true; yelpazeSayisi = 0; }
         Nisan(durdu);
         // şarjör değişiyorsa horoz tıkı ve tambur dönüşü onun üstüne binmesin
         if (SarjorDegisiyor) { horozAni = -1f; atisAni = -10f; return; }
@@ -422,10 +430,12 @@ public class Magnum : SilahTemel
         if (k != null && kalanMermi > 0) SesCalar.Cal2B(k.magnumHoroz, horozSesi);
     }
 
-    // sağ tık basılıyken nişan; duraklatma / bomba / silah değişimi / şarjörde çıkar
+    // sağ tık basılıyken nişan; duraklatma / bomba / silah değişimi / onarım / zafer-kayıp sahnesi / şarjörde çıkar
     void Nisan(bool durdu)
     {
-        nisanIstek = !durdu && !BombaAtici.Mesgul && !SilahDegistirme.Mesgul && !SarjorDegisiyor && (Input.GetMouseButton(1) || TestNisan);
+        // son mermi kamerası mermiyi atış anındaki namludan çıkarıyor: o sürerken nişan pozu olduğu gibi kalsın
+        if (SonVurusKamerasi.Suruyor) return;
+        nisanIstek = !durdu && !ElMesgul && !SarjorDegisiyor && (Input.GetMouseButton(1) || TestNisan);
         float hedef = nisanIstek ? 1f : 0f;
         if (!Mathf.Approximately(nisanU, hedef))
         {
@@ -434,7 +444,8 @@ public class Magnum : SilahTemel
             {
                 float e = nisanU * nisanU * (3f - 2f * nisanU);
                 float buyutme = Mathf.Lerp(1f, nisanBuyutme, e);
-                benimCam.sensorSize = new Vector2(sensorTaban.x, sensorTaban.y / buyutme);
+                // bu kamerada (yatay sığdırma, dikey açıyı Cinemachine sabit tutuyor) sensör yüksekliği büyüyünce görüş yakınlaşır (dürbün 24 -> 90): bölünce 1.2x uzaklaşıyordu
+                benimCam.sensorSize = new Vector2(sensorTaban.x, sensorTaban.y * buyutme);
                 Sniper.ZoomOrani = buyutme;
             }
         }
@@ -493,15 +504,20 @@ public class Magnum : SilahTemel
         delinen.Clear();
 
         float pay = guc;
+        int canli = 0;
         Vector3 son = kaynak + yon * menzil;
         foreach (RaycastHit hit in isabetler)
         {
             // kapsül ve uzuv isabet kutuları aynı zombi: bir kez sayılır
             Dusman d = hit.collider.GetComponentInParent<Dusman>();
             if (d != null && !delinen.Add(d)) continue;
+            bool canliydi = d != null && !d.OlduMu;
             bool zombi = IsabetIsle(hit, kaynak, yon, pay);
             son = hit.point;
-            if (!zombi || delinen.Count > delmeSayisi) break;
+            if (!zombi) break;
+            // 25.11: ceset mermiyi tüketmez (uzuv kutuları ışında kalıyor, arkadaki canlıya güç azalarak gidiyordu)
+            if (!canliydi) continue;
+            if (++canli > delmeSayisi) break;
             pay *= delmeGucu;
         }
         IzCiz(son);

@@ -55,9 +55,9 @@ public class MarkaGirisi : MonoBehaviour
     readonly List<Image> tozlar = new List<Image>();
     readonly List<Vector4> tozVeri = new List<Vector4>();
     TextMeshProUGUI sunar;
-    AudioSource ses, menuMuzik;
-    bool basladi, gecis, menuyeGecildi, atlandi, navAcikti;
-    float bas, gecisBas, gecenSure, kenarSonra, kenarSeviye;
+    AudioSource ses, menuMuzik, ruzgar;
+    bool basladi, gecis, menuyeGecildi, atlandi, navAcikti, bitti;
+    float bas, gecisBas, gecenSure, kenarSonra, kenarSeviye, perdeBas;
     static readonly Vector2 AmblemMerkez = new Vector2(0f, 140f), YaziMerkez = new Vector2(0f, -262f), SunarMerkez = new Vector2(0f, -384f);
     static Sprite radyal;
 
@@ -155,13 +155,12 @@ public class MarkaGirisi : MonoBehaviour
         ses.clip = Resources.Load<AudioClip>("Marka/marka_ses");
         ses.volume = 0.9f;
         if (kut != null) ses.outputAudioMixerGroup = kut.muzikGrubu;
-        // menü müziği marka kartı boyunca sussun (korku girişinin sonunda kendisi başlatır)
+        // menü müziği marka kartı boyunca sussun (korku girişinin sonunda kendisi başlatır); menü rüzgârı da kartın altında çalıyordu
         foreach (var a in FindObjectsOfType<AudioSource>(true))
         {
-            if (a == ses || a.clip == null || a.clip.name != "menu_muzik") continue;
-            menuMuzik = a;
-            a.Stop();
-            break;
+            if (a == ses || a.clip == null) continue;
+            if (menuMuzik == null && a.clip.name == "menu_muzik") { menuMuzik = a; a.Stop(); }
+            else if (ruzgar == null && a.clip.name == "ruzgar_gece") { ruzgar = a; a.Stop(); }
         }
         Cursor.visible = false;
         var es = UnityEngine.EventSystems.EventSystem.current;
@@ -326,6 +325,8 @@ public class MarkaGirisi : MonoBehaviour
         atlandi = atla;
         gecis = true;
         gecisBas = Time.time;
+        // son kararmada atlanınca perde o anki koyuluğundan devam etsin (sıfırdan başlayınca logo bir an yeniden parlıyordu)
+        perdeBas = perde != null ? perde.color.a : 0f;
         if (!atla) Bitir();
     }
 
@@ -333,19 +334,23 @@ public class MarkaGirisi : MonoBehaviour
     {
         float s = Time.time - gecisBas;
         float u = Mathf.Clamp01(s / 0.4f);
-        perde.color = new Color(0f, 0f, 0f, u);
-        if (ses != null) ses.volume = 0.9f * (1f - Yumusak(s / 0.35f));
+        perde.color = new Color(0f, 0f, 0f, Mathf.Lerp(perdeBas, 1f, u));
+        // kendiliğinden bitişte sesin kuyruğu kısılmaz, yalnız atlanınca
+        if (atlandi && ses != null) ses.volume = 0.9f * (1f - Yumusak(s / 0.35f));
         if (u >= 1f) Bitir();
     }
 
     void Bitir()
     {
         if (tuval == null || !tuval.enabled) return;
+        bitti = true;
         Cursor.visible = true;
         NavGeriVer();
         tuval.enabled = false;
         var b = bitince; bitince = null;
         b?.Invoke();
+        // korku girişi başlamadıysa rüzgârı geri açacak kimse yok
+        if (ruzgar != null && !AcilisGirisi.Calisiyor) ruzgar.Play();
         // sesin kuyruğu bitsin
         if (ses == null || atlandi || !ses.isPlaying) Destroy(gameObject);
         else Destroy(gameObject, Mathf.Max(0.1f, ses.clip.length - ses.time + 0.1f));
@@ -362,7 +367,8 @@ public class MarkaGirisi : MonoBehaviour
     {
         NavGeriVer();
         if (etkin == this) etkin = null;
-        Cursor.visible = true;
+        // kart bittiyse imleç artık korku girişinin (o gizledi); burada açılınca giriş boyunca fare oku görünüyordu
+        if (!bitti) Cursor.visible = true;
     }
 
     static Sprite RadyalSprite()

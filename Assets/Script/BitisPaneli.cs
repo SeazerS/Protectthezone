@@ -91,7 +91,7 @@ public class BitisPaneli : MonoBehaviour
         band.anchorMin = band.anchorMax = new Vector2(0.5f, 0.5f);
         band.sizeDelta = new Vector2(3200f, 150f);
         band.anchoredPosition = new Vector2(-700f, 236f);
-        band.localRotation = Quaternion.Euler(0f, 0f, -2.5f);
+        // 23.11: eğik spor yayını bandı değil, düz levha
 
         etiket = Yazi("Etiket", rt, kazandi ? "ZAFER" : "KAYBETTİN", font, kazandi ? 30f : 24f, renk, new Vector2(0f, 328f), new Vector2(800f, 36f));
         etiket.characterSpacing = kazandi ? 24f : 16f;
@@ -103,8 +103,9 @@ public class BitisPaneli : MonoBehaviour
         b.outlineWidth = 0.18f;
         b.outlineColor = new Color32(0, 0, 0, 200);
         baslik = b.gameObject.AddComponent<HarfSlam>();
-        if (kazandi) { baslik.ust = new Color32(255, 228, 150, 255); baslik.alt = new Color32(240, 150, 40, 255); }
-        else { baslik.ust = new Color32(255, 150, 140, 255); baslik.alt = new Color32(214, 54, 40, 255); }
+        // 23.11: gradyan yerine tek renk (zaferde sıcak kemik, kayıpta kan kızılı): duyuru kartıyla aynı şablon dili
+        if (kazandi) { baslik.ust = new Color32(242, 212, 150, 255); baslik.alt = new Color32(242, 212, 150, 255); }
+        else { baslik.ust = new Color32(222, 84, 70, 255); baslik.alt = new Color32(222, 84, 70, 255); }
         baslik.gecikme = 0.03f;
         baslik.inis = 0.17f;
         baslikMetni = kazandi ? "BÖLGE TEMİZLENDİ" : "SAVUNMA DÜŞTÜ";
@@ -157,8 +158,17 @@ public class BitisPaneli : MonoBehaviour
             yankiSatiri.enableAutoSizing = true; yankiSatiri.fontSizeMin = 13f; yankiSatiri.fontSizeMax = 19f;
             Alfa(yankiSatiri, 0f);
         }
-        // rütbe yükseldiyse etiketin üstünde yeni rütbenin rozeti
-        if (!string.IsNullOrEmpty(ekDuyuru) && ekDuyuru.Contains("YENİ RÜTBE")) RutbeRozeti.Kur(rt, Rutbe.Simdiki, 72f, new Vector2(0f, 412f));
+        // rütbe yükseldiyse etiketin üstünde terfi: yeni rozet başlıktan sonra damga gibi iner, altında "TERFİ · AD" kademe renginde (25.11 akşam)
+        if (!string.IsNullOrEmpty(ekDuyuru) && ekDuyuru.Contains("YENİ RÜTBE"))
+        {
+            int yeni = Rutbe.Simdiki;
+            RutbeRozeti.Kur(rt, yeni, 100f, new Vector2(0f, 448f)).Damga(0.85f);
+            string kademe = ColorUtility.ToHtmlStringRGB(RutbeRozeti.KademeRengi(yeni));
+            terfiYazi = Yazi("Terfi", rt, "<color=#8E9BA9>TERFİ</color>   <color=#" + kademe + ">" + Rutbe.Ad(yeni) + "</color>", font, 19f, Metin, new Vector2(0f, 383f), new Vector2(800f, 26f));
+            terfiYazi.characterSpacing = 10f;
+            terfiYazi.fontStyle = FontStyles.Bold;
+            Alfa(terfiYazi, 0f);
+        }
 
         dugmeler[0] = Dugme(rt, font, "TEKRAR OYNA", new Vector2(-330f, -108f), true, () => gm.RestartGame());
         dugmeler[1] = Dugme(rt, font, "ANA MENÜ", new Vector2(0f, -108f), false, () => gm.AnaMenuyeDon());
@@ -176,7 +186,7 @@ public class BitisPaneli : MonoBehaviour
     }
 
     string baslikMetni;
-    TextMeshProUGUI yankiSatiri;
+    TextMeshProUGUI yankiSatiri, terfiYazi;
 
     Kutu KutuKur(RectTransform ust, TMP_FontAsset font, int i, string ad, int deger, bool sure, string sabit, bool rekor, float ilkX, float adim, float genislik, bool yuzde = false)
     {
@@ -220,30 +230,41 @@ public class BitisPaneli : MonoBehaviour
         return k;
     }
 
+    // 23.11: yuvarlak hap düğme yerine duraklatma menüsüyle aynı dil: pahlı çelik levha (gölge, sol sekme, kenar); TEKRAR OYNA amber
+    static readonly Color KoyuLevha = new Color(0.07f, 0.09f, 0.12f, 0.94f), Celik = new Color(0.72f, 0.78f, 0.84f), KoyuYazi = new Color(0.1f, 0.07f, 0.02f);
+
     RectTransform Dugme(RectTransform ust, TMP_FontAsset font, string yazi, Vector2 konum, bool dolu, UnityEngine.Events.UnityAction tik)
     {
-        Image zemin = Resim("Dugme_" + yazi, ust, YuvarlakKutu(), dolu ? Amber : Zemin);
-        RectTransform rt = zemin.rectTransform;
+        // kök: görünmez tıklama alanı
+        Image kok = Resim("Dugme_" + yazi, ust, null, Color.clear);
+        RectTransform rt = kok.rectTransform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = konum;
         rt.sizeDelta = new Vector2(300f, 60f);
-        zemin.raycastTarget = true;
-        Image cerceve = Resim("Cerceve", rt, YuvarlakCerceve(), new Color(1f, 1f, 1f, dolu ? 0f : 0.16f));
+        kok.raycastTarget = true;
+        const int pah = 12;
+        Image golge = Resim("Golge", rt, MenuDugmesi.Pahli(pah, 0f, 6f), new Color(0f, 0f, 0f, 0.5f));
+        Ger(golge.rectTransform);
+        golge.rectTransform.offsetMin = new Vector2(-7f + 4f, -7f - 7f);
+        golge.rectTransform.offsetMax = new Vector2(7f + 4f, 7f - 7f);
+        Image levha = Resim("Levha", rt, MenuDugmesi.Pahli(pah, 0f, 0f), dolu ? Amber : KoyuLevha);
+        Ger(levha.rectTransform);
+        Image sekme = Resim("Sekme", rt, null, dolu ? new Color(0f, 0f, 0f, 0.38f) : new Color(Celik.r, Celik.g, Celik.b, 0.6f));
+        sekme.rectTransform.anchorMin = Vector2.zero; sekme.rectTransform.anchorMax = new Vector2(0f, 1f);
+        sekme.rectTransform.offsetMin = new Vector2(7f, 10f); sekme.rectTransform.offsetMax = new Vector2(12f, -10f);
+        Image cerceve = Resim("Cerceve", rt, MenuDugmesi.Pahli(pah, 1.5f, 0f), dolu ? new Color(1f, 0.88f, 0.55f, 0.8f) : new Color(Celik.r, Celik.g, Celik.b, 0.4f));
         Ger(cerceve.rectTransform);
-        TextMeshProUGUI y = Yazi("Yazi", rt, yazi, font, 22f, dolu ? new Color(0.1f, 0.07f, 0.02f) : Metin, Vector2.zero, new Vector2(300f, 60f));
+        TextMeshProUGUI y = Yazi("Yazi", rt, yazi, font, 22f, dolu ? KoyuYazi : Metin, Vector2.zero, new Vector2(300f, 60f));
         y.fontStyle = FontStyles.Bold;
         y.characterSpacing = 6f;
         Button b = rt.gameObject.AddComponent<Button>();
-        b.targetGraphic = zemin;
-        var renkler = b.colors;
-        renkler.highlightedColor = dolu ? new Color(1f, 0.82f, 0.45f) : new Color(1.25f, 1.25f, 1.25f);
-        renkler.pressedColor = dolu ? new Color(0.9f, 0.6f, 0.15f) : new Color(0.8f, 0.8f, 0.8f);
-        b.colors = renkler;
+        b.targetGraphic = kok;
+        b.transition = Selectable.Transition.None;
         b.onClick.AddListener(tik);
         var ses = rt.gameObject.AddComponent<MenuDugmeSesi>();
         ses.cerceve = cerceve;
         ses.normal = cerceve.color;
-        ses.vurgulu = dolu ? new Color(1f, 1f, 1f, 0.6f) : new Color(Amber.r, Amber.g, Amber.b, 0.95f);
+        ses.vurgulu = dolu ? new Color(1f, 0.96f, 0.82f, 1f) : new Color(Amber.r, Amber.g, Amber.b, 0.95f);
         return rt;
     }
 
@@ -281,6 +302,7 @@ public class BitisPaneli : MonoBehaviour
         }
         ZaferSusleri(t);
         if (yankiSatiri != null) Alfa(yankiSatiri, Mathf.Clamp01((t - 1.15f) / 0.35f));
+        if (terfiYazi != null) Alfa(terfiYazi, Mathf.Clamp01((t - 1.0f) / 0.3f));
         for (int i = 0; i < dugmeler.Length; i++)
         {
             float p = Yumusak((t - 1.05f - i * 0.08f) / 0.35f);

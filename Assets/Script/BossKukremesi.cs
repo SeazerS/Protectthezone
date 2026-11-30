@@ -140,6 +140,14 @@ public class BossKukremesi : MonoBehaviour
 
     void Update()
     {
+        // animatör ekran dışında kemikleri yazmıyor: eklediğimiz eğilme birikmesin diye karenin başında geri al
+        if (govdeYazildi)
+        {
+            govdeYazildi = false;
+            if (omurga != null) omurga.localRotation = govdeTaban[0];
+            if (gogus != null) gogus.localRotation = govdeTaban[1];
+            if (boyun != null) boyun.localRotation = govdeTaban[2];
+        }
         if (dusman == null || dusman.OlduMu || !boss.Serbest) return;
         if (sonraki < 0f) sonraki = Dusman.Saat + ilkGecikme;
         if (Kukruyor) return;
@@ -154,7 +162,7 @@ public class BossKukremesi : MonoBehaviour
     {
         var gm = GameManager.Instance;
         if (GameManager.isGamePaused || (gm != null && gm.OyunBitti) || Dusman.DunyaDonuk || BossGirisi.Oynuyor || SonVurusKamerasi.Suruyor) return false;
-        if (dusman.SaldiriyorMu || dusman.VuruyorMu || dusman.zararGormezMi || RoarOynuyor()) return false;
+        if (dusman.SaldiriyorMu || dusman.VuruyorMu || dusman.zararGormezMi || dusman.Sersem || RoarOynuyor()) return false;
         var o = Oyuncu();
         return o != null && Vector3.Distance(o.position, transform.position) <= azamiMesafe;
     }
@@ -179,6 +187,15 @@ public class BossKukremesi : MonoBehaviour
             if (dusman == null || dusman.OlduMu) { Bitir(); yield break; }
             if (!dis) OyuncuyaDon();
             if (!dis && pencereHasar >= susturmaOrani * dusman.MaxCan) { Sustur(); yield break; }
+            // 25.11: kükrerken sersemledi (evre çentiği): kükreme boğazında kalır, korku dalgası çıkmaz
+            if (!dis && dusman.Sersem)
+            {
+                Bitir();
+                roarBas = -10f;
+                sonraki = Dusman.Saat + aralik * Carpan() * 0.6f;
+                Kukredi?.Invoke(this, true);
+                yield break;
+            }
             yield return null;
         }
         pencere = false;
@@ -308,6 +325,8 @@ public class BossKukremesi : MonoBehaviour
     // açılırken geriye kasılır (göğüs şişer, baş kalkar), çene en açıkken öne atılır, sonra oturur; uzaktan da okunsun
     float roarBas = -10f;
     Transform omurga, gogus, boyun;
+    readonly Quaternion[] govdeTaban = new Quaternion[3];
+    bool govdeYazildi;
     const float GeriAci = 16f, OneAci = 12f;
 
     float Egilme(float t)
@@ -332,6 +351,10 @@ public class BossKukremesi : MonoBehaviour
                 else if (t.name == "Chest") gogus = t;
                 else if (t.name == "Neck") boyun = t;
             }
+        if (omurga != null) govdeTaban[0] = omurga.localRotation;
+        if (gogus != null) govdeTaban[1] = gogus.localRotation;
+        if (boyun != null) govdeTaban[2] = boyun.localRotation;
+        govdeYazildi = true;
         Vector3 sag = transform.right;
         float a = e * GeriAci;
         if (omurga != null) omurga.rotation = Quaternion.AngleAxis(a * 0.4f, sag) * omurga.rotation;

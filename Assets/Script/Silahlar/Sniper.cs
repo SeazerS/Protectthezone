@@ -19,6 +19,8 @@ public class Sniper : SilahTemel
     [Tooltip("Baslangic degerleri - Play modunda dene, scope'lu haldeki ceza kapali haline gore ORANTILI olarak daha agir olmali")]
     public FirstPersonController playerController;
     public float unscopedHareketCezasi = 3f;
+    // dürbün kapalıyken kalçadan atışın sapması (nişangâh çizgileri); dürbünde nişangâh gizli
+    public override float GorunenSapma => Scope != null && Scope.activeSelf ? 0f : unscopedSpread + unscopedHareketCezasi * HareketPayi();
     public float scopedHareketCezasi = 0.9f;
 
     [Header("Durbun")]
@@ -132,6 +134,7 @@ public class Sniper : SilahTemel
         if (dolumKlibi == null) dolumKlibi = Resources.Load<AudioClip>("Silah/sniper_dolum");
         if (dolumKlibi == null || sarjorSesi == null || !silahAktif) return;
         sarjorSesi.clip = dolumKlibi;
+        sarjorSesi.volume = SarjorDuzeyi(dolumKlibi);
         sarjorSesi.Play();
     }
 
@@ -156,8 +159,9 @@ public class Sniper : SilahTemel
 
     protected override void EkGirdi(bool durdu)
     {
-        bool istenen = !durdu && !BombaAtici.Mesgul && !SilahDegistirme.Mesgul && (Input.GetMouseButton(1) || TestNisan);
-        if (Scope.activeSelf != istenen) Nisan(istenen);
+        bool istenen = !durdu && !ElMesgul && (Input.GetMouseButton(1) || TestNisan);
+        // son mermi kamerası oyuncu kamerasının maskesini saklayıp bitince geri veriyor: o sürerken dürbün açılıp kapanmasın (maske bozuluyor)
+        if (Scope.activeSelf != istenen && !SonVurusKamerasi.Suruyor) Nisan(istenen);
         ZoomIlerlet();
         Sallanti(durdu);
         Surgu();
@@ -393,7 +397,7 @@ public class Sniper : SilahTemel
         delinen.Clear();
 
         float pay = 1f;
-        int olen = 0;
+        int olen = 0, canli = 0;
         Vector3 son = kaynak + yon * menzil;
         foreach (RaycastHit hit in isabetler)
         {
@@ -404,7 +408,10 @@ public class Sniper : SilahTemel
             bool zombi = IsabetIsle(hit, kaynak, yon, pay);
             if (canliydi && d.OlduMu) olen++;
             son = hit.point;
-            if (!zombi || delinen.Count > delmeSayisi) break;
+            if (!zombi) break;
+            // 25.11: ceset mermiyi tüketmez (arkadaki canlıya %75 gidiyor, delme hakkı cesette bitiyordu)
+            if (!canliydi) continue;
+            if (++canli > delmeSayisi) break;
             pay *= delmeGucu;
         }
         // tek mermiyle iki zombi: zaman biraz daha uzun ağırlaşıyor

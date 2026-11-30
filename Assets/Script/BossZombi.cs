@@ -83,6 +83,9 @@ public class BossZombi : MonoBehaviour
 
         // belli aralıkla kükrer, korku yayar (20.11)
         if (GetComponent<BossKukremesi>() == null) gameObject.AddComponent<BossKukremesi>();
+        // evre çentiğinde birkaç saniye sersemler (24.11)
+        sersem = GetComponent<BossSersemleme>();
+        if (sersem == null) sersem = gameObject.AddComponent<BossSersemleme>();
 
         // hava kararır, sis kızarır; sinematik gece inince başlar
         BossAtmosferi.Baslat(dusman);
@@ -108,6 +111,12 @@ public class BossZombi : MonoBehaviour
     {
         if (hud == null) return;
         hud.BossBariGoster(bossAdi);
+        // bar %100 / EVRE 1 açılıyor: sinematik başlamadan yediği hasar da görünsün
+        if (dusman != null)
+        {
+            hud.BossCanGuncelle(dusman.CanOrani);
+            hud.BossEvre(Evre);
+        }
         hud.Duyur("UYARI", bossAdi + " GELDİ!", "Bombayla ve ağır silahla vur", "", 3f, true);
     }
 
@@ -172,10 +181,31 @@ public class BossZombi : MonoBehaviour
     float CagriAraligi() { float a = Zorluk.Simdiki.bossCagriAraligi; return a > 0f ? a : cagriAraligi; }
     static int DuzenliAdet() { int[] c = Zorluk.Simdiki.bossCagri; return c != null && c.Length > 3 ? c[3] : 0; }
 
+    // 24.11 (kullanıcı: "4 çizgi noktasına geldiğinde birkaç saniyelik duraksama, sersemlemiş gibi, ekranda süre, sonra ona göre ilerlesin"):
+    // çentiğe inince önce sersemler (BossSersemleme), evrenin işi (sürü, öfke, duyuru, kükreme) sersemlik bitince. Sersemken bir çentik daha
+    // geçilirse yeni sersemlik açılmaz; bitince ikisi birden uygulanır
+    BossSersemleme sersem;
+    int bekleyenAsama;
+
     void SuruKontrol(float oran)
     {
         int asama = oran < 0.25f ? 3 : oran < 0.5f ? 2 : oran < 0.75f ? 1 : 0;
-        if (asama <= cagriAsamasi) return;
+        if (asama <= Mathf.Max(cagriAsamasi, bekleyenAsama)) return;
+        bool yeni = bekleyenAsama <= cagriAsamasi;
+        bekleyenAsama = asama;
+        if (sersem == null || !yeni) { if (sersem == null) EvreUygula(asama); return; }
+        // sendeler, yerinde yalpalar; bar altında geri sayım
+        if (animator != null && !string.IsNullOrEmpty(darbeTetikleyici)) animator.SetTrigger(darbeTetikleyici);
+        Toz(transform.position + transform.forward * 0.8f, 50);
+        SesCal(darbeKlibi, 0.6f, 0.68f, 0.9f);
+        Sars(sarsintiGucu * 0.8f, 0.35f);
+        if (hud != null) hud.Duyur("FIRSAT", bossAdi + " SERSEMLEDİ", Mathf.RoundToInt(sersem.Sure * 10f) / 10f + " saniye vuramıyor  ·  ağır silahla yüklen", "", 2.2f, true);
+        sersem.Baslat(() => EvreUygula(bekleyenAsama));
+    }
+
+    void EvreUygula(int asama)
+    {
+        if (dusman == null || dusman.OlduMu || asama <= cagriAsamasi) return;
         int[] cagri = Zorluk.Simdiki.bossCagri;
         int adet = 0;
         for (int i = cagriAsamasi; i < asama; i++) adet += cagri != null && i < cagri.Length ? cagri[i] : 0;
@@ -189,7 +219,10 @@ public class BossZombi : MonoBehaviour
         // yaralandıktan sonra düzenli çağrı
         if (sonrakiCagri < 0f && DuzenliAdet() > 0 && CagriAraligi() > 0f) sonrakiCagri = Time.time + CagriAraligi();
         if (GameManager.Instance != null) GameManager.Instance.SuruCagir(adet, asama == 3);
-        if (asama >= 2 && animator != null && !string.IsNullOrEmpty(darbeTetikleyici)) animator.SetTrigger(darbeTetikleyici);
+        // sersemlikten kükreyerek toparlanır (öfke çentiğinde çığlığı CiglikliKosucu atıyor, ikinci kükreme olmasın)
+        var ck = GetComponent<CiglikliKosucu>();
+        var kk = GetComponent<BossKukremesi>();
+        if (kk != null && (ck == null || !ck.Bekliyor)) kk.Zamanla(0.35f);
         if (hud == null) return;
         hud.BossEvre(asama);
         string baslik = asama == 1 ? bossAdi + " YARALANDI" : asama == 2 ? bossAdi + " ÖFKELENDİ" : bossAdi + " SON GÜCÜNÜ TOPLUYOR";
@@ -200,7 +233,10 @@ public class BossZombi : MonoBehaviour
 
     void Update()
     {
-        if (sonrakiCagri < 0f || dusman == null || dusman.OlduMu || Time.time < sonrakiCagri) return;
+        if (sonrakiCagri < 0f || dusman == null || dusman.OlduMu) return;
+        // sersemken düzenli çağrı sayacı da bekler
+        if (dusman.Sersem) { sonrakiCagri += Time.deltaTime; return; }
+        if (Time.time < sonrakiCagri) return;
         sonrakiCagri = Time.time + CagriAraligi();
         int adet = DuzenliAdet() + (cagriAsamasi >= 3 ? 1 : 0);
         if (adet <= 0 || GameManager.Instance == null) return;

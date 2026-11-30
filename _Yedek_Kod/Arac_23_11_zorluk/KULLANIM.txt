@@ -1,0 +1,22 @@
+23.11 - ZORLUK MERDIVENI (KOLAY / ORTA / ZOR / KABUS) + HIS (OKU madde 114)
+
+AMAC: "zorluk derecesinin her katmanini tek tek oyna, sorunlari belirle, seviyelerde degisiklige git". Oynama = iki yol:
+  1) sim8 (Arac_20_11_denge, kullanicinin kaydiyla kalibre: Sehir becerisi ~1.0-1.2, Karantina ~1.4-1.6) -> beceri x seviye x harita taramasi
+  2) DengeBot (Arac_13_11_bolge_kutu) 8 kosu: 2 harita x 4 seviye, usta profil (BOT KULLANICIDAN ZAYIF, sadece siralama)
+
+DOSYALAR
+  tablo_uret.py    Assets\Data\Stage_*.asset + Sehir_*.asset -> sim8 W(...) tablolari (prefab GUID'ine gore tur). python tablo_uret.py <kok> > tablo_23_11.py
+  tablo_23_11.py   uretilen tablo (sim8'in el yazimi SEHIR_18'i eskiydi)
+  zorluk_tara.py   python zorluk_tara.py <n> "<beceriler>" [aday.json] [-h k,s] [-z KOLAY,ORTA,ZOR,KABUS]
+                   aday.json: seviye -> sim8.Z alanlari (Zorluk.cs karsiliklari: dogum=dogumAraligi, azami=azamiCanli, basMermi, basBomba,
+                   cagri, cagriAraligi, onarim, onarimSure, destek, kafaAvi); "_tablo": {"karantina": {"4": {...}}} dalga varligi adaylari.
+                   Satir: tek seferde zafer %, 3 denemede %, kalinan dalga dagilimi, dalga dalga TEKRAR OYNA gecme %.
+  duyarlilik.py    ORTA tabaninda tek parametre degisince boss dalgasi gecme orani (hangi dugme duvar yapiyor)
+  tarama_*.txt     sonuclar: once (simdiki), kabus_kafaavi, adayA, adayC, adayD, adayE, sonra
+  aday_*.json      denenen paketler
+  sim8.py'ye 23.11'de KAFA AVI modeli eklendi (Oyun.kafaAvi: kafadan olen zombi basina keles mermisi iadesi, kafa payi olasiligiyla).
+
+BOT KOSULARI: Arac_22_11_denetim\liste_bot.txt, cikti E:\ptz_out\zorluk_23_11\bot_once (degisiklik oncesi) / bot_sonra.
+  Kuyruk dondurulmus kopyadan (E:\ptz_snap) calisir: gercek projede duzenleme yaparken bot bozulmasin diye.
+
+SONUC OZETI: OKU madde 114.

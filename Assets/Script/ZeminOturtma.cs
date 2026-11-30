@@ -222,10 +222,13 @@ public class ZeminOturtma : MonoBehaviour
     static readonly float[] ayakTabani = new float[2];
 
     // noktanın altındaki yüzey yükseklikleri (çok aşağıdaki alt kat / taban düzlemi hariç)
+    // 25.11: oyuncu (8) ve uzuv isabet kutuları (9) ışına hiç girmesin (yalnız atılıyorlardı, tampon doluyordu)
+    static int ZeminMaskesi => ~((1 << 8) | (1 << Parcalanma.IsabetKatmani));
+
     int Yuzeyler(Vector3 p, float[] cikti)
     {
         Vector3 bas = new Vector3(p.x, Mathf.Max(ustY, p.y + 0.6f), p.z);
-        int n = Physics.RaycastNonAlloc(bas, Vector3.down, tampon, bas.y - p.y + 2.5f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.RaycastNonAlloc(bas, Vector3.down, tampon, bas.y - p.y + 2.5f, ZeminMaskesi, QueryTriggerInteraction.Ignore);
         float dip = transform.position.y - 0.8f;
         int k = 0;
         for (int i = 0; i < n; i++)
@@ -263,7 +266,7 @@ public class ZeminOturtma : MonoBehaviour
     float Zemin(Vector3 p)
     {
         Vector3 bas = new Vector3(p.x, Mathf.Max(ustY, p.y + 0.6f), p.z);
-        int n = Physics.RaycastNonAlloc(bas, Vector3.down, tampon, bas.y - p.y + 2.5f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.RaycastNonAlloc(bas, Vector3.down, tampon, bas.y - p.y + 2.5f, ZeminMaskesi, QueryTriggerInteraction.Ignore);
         float y = float.NaN, enYakin = float.MaxValue;
         for (int i = 0; i < n; i++)
         {

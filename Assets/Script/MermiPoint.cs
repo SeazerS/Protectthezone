@@ -57,6 +57,18 @@ public class MermiPoint : MonoBehaviour
         bekleyenler.Remove(b);
     }
 
+    // emniyet valfi: en yakın bekleyen kutunun süresinden düşer (en az 2 sn kalır), kazanılan süreyi döner
+    public float Hizlandir(float sure)
+    {
+        Bekleyen en = null;
+        foreach (var b in bekleyenler) if (en == null || b.kalan < en.kalan) en = b;
+        if (en == null) return 0f;
+        float yeni = Mathf.Max(2f, en.kalan - sure);
+        float kazanc = en.kalan - yeni;
+        en.kalan = yeni;
+        return kazanc;
+    }
+
     // boş noktalardan en uygununu seç
     void SpawnOneBox()
     {

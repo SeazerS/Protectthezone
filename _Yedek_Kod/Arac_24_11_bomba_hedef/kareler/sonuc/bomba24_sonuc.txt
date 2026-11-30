@@ -1,0 +1,57 @@
+[k60 t1,97] TAMAM BombaAtici var
+[k60 t1,97] bomba: fitil 3 olum 3,40 dis 5,60 hasar 220/90 yanma 3,5; bomba sayisi 2
+[k60 t1,97] zombi prefab Girlscout T Masuyama
+[k75 t2,47] kume 0,1 1,7 2,1 1,7 1,8 halka 4,6 4,6 uzak 9,3
+[k75 t2,47] kare 00_once
+[k92 t3,03] TAMAM kurulu (nisan); fitil kalan 2,77 (pim cekilince yanmaya basladi)
+[k92 t3,03] TAMAM nisangahin altinda fitil halkasi var
+[k118 t3,90] nisan: egim 8,0, tahmini dusus kume merkezine 0,30 m
+[k121 t4,00] pisirme: fitil kalan 1,30; yorunge 38 nokta; tahmini patlama (-0.20, 0.06, -41.79) havada False; dusus (-0.11, 0.32, -41.80)
+[k121 t4,00] TAMAM yorunge cizgisi cizildi (sekme uzantisiyla)
+[k121 t4,00] TAMAM patlama halkasi dususun yakininda (pisirildi: yerde / dususe yakin)
+[k121 t4,00] kare 01_nisan_pisirme
+[k124 t4,10] bomba dogdu: 0,10 sn sonra, hiz 17,0 m/s
+[k145 t4,80] bomba yere degdi 0,70 sn, (-0.11, 0.33, -41.61)
+[k160 t5,30] bomba patladi 1,20 sn sonra (dogum), 1,30 sn (birakma); (-0.11, 0.01, -40.38) havada False
+[k160 t5,30] TAMAM bomba patladi
+[k160 t5,30] TAMAM patlama birakmada kalan fitile uydu (kalan 1,30, gecen 1,30)
+[k160 t5,30] TAMAM gercek patlama noktasi tahmine 1,41 m
+[k160 t5,30] TAMAM ilk dusus tahmine 0,19 m
+[k164 t5,43] kare 02_patlama
+[k164 t5,43] TAMAM kumede 5/5 oldu (olum yaricapi)
+[k164 t5,43] TAMAM halkadaki (4,7 m) yaralandi: -75/88 oldu True yaniyor True
+[k164 t5,43] TAMAM halkadaki (4,6 m) yaralandi: -80/88 oldu True yaniyor True
+[k164 t5,43] TAMAM uzaktaki (8,2 m) sag ve tam (88)
+[k204 t6,77] hava: fitil kalan 0,50, tahmini patlama (-0.05, 2.64, -45.88) havada True, kume (-0.11, 0.09, -44.50)
+[k204 t6,77] TAMAM nisan patlamayi havada gosteriyor (kirmizi halka)
+[k204 t6,77] kare 03_hava_nisan
+[k207 t6,87] bomba dogdu: 0,10 sn sonra, hiz 17,0 m/s
+[k219 t7,27] bomba patladi 0,40 sn sonra (dogum), 0,50 sn (birakma); (-0.04, 2.75, -46.48) havada True
+[k219 t7,27] TAMAM HAVADA patladi (yukseklik 2,66 m)
+[k219 t7,27] TAMAM hava patlamasi tahmine 0,61 m (birakma gecikmesi hesapta)
+[k222 t7,37] kare 04_hava_patlama
+[k222 t7,37] TAMAM hava patlamasi kumede 5/5 oldurdu (genis alan)
+[k222 t7,37] TAMAM HAVA PATLAMASI etiketi
+[k259 t8,60] otomatik: fitil kalan 0,30 (tus hala basili)
+[k262 t8,70] bomba dogdu: 0,10 sn sonra, hiz 17,0 m/s
+[k262 t8,70] TAMAM fitil bitmeden el kendiliginden atti (0,10 sn)
+[k268 t8,90] bomba patladi 0,20 sn sonra (dogum), 0,30 sn (birakma); (0.01, 2.78, -49.65) havada True
+[k268 t8,90] TAMAM patladi (0,20 sn dogumdan sonra)
+[k308 t10,23] TAMAM kisa atis: tahmini dusus 8,6 m (normal ~16)
+[k308 t10,23] kare 05_kisa_nisan
+[k311 t10,33] bomba dogdu: 0,10 sn sonra, hiz 8,0 m/s
+[k311 t10,33] TAMAM kisa atis hizi 8,0 m/s
+[k349 t11,60] bomba yere degdi 1,27 sn, (-0.06, 0.06, -44.72)
+[k388 t12,90] bomba patladi 2,57 sn sonra (dogum), 2,67 sn (birakma); (0.08, 0.05, -44.24) havada False
+[k494 t16,43] boss enes_baba(Clone) can 13915 bombaHasari 600 sersem True
+[k498 t16,57] bomba dogdu: 6,33 sn sonra, hiz 0,3 m/s
+[k499 t16,60] bomba yere degdi 0,03 sn, (-0.05, 0.32, -47.00)
+[k499 t16,60] bomba patladi 0,03 sn sonra (dogum), 6,37 sn (birakma); (-0.05, 0.32, -47.00) havada False
+[k501 t16,67] TAMAM sersem bossa bomba 900 hasar (bombaHasari 600 x1.5 = 900)
+[k501 t16,67] TAMAM SERSEM VURUSU etiketi
+[k501 t16,67] kare 06_boss_sersem
+[k735 t24,47] bomba dogdu: 14,23 sn sonra, hiz 0,3 m/s
+[k736 t24,50] bomba yere degdi 0,03 sn, (-0.05, 0.32, -47.00)
+[k736 t24,50] bomba patladi 0,03 sn sonra (dogum), 14,27 sn (birakma); (-0.05, 0.32, -47.00) havada False
+[k738 t24,57] TAMAM sersem degilken bomba 600 hasar (= bombaHasari 600)
+[k739 t24,60] BITTI hata=0

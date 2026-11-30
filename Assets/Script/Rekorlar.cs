@@ -98,7 +98,41 @@ public static class Rekorlar
             SonKazanilanNisanlar.Add(kb.nisan);
         }
         PlayerPrefs.Save();
+        // ZOR zaferi kâbus kilidini açmış olabilir
+        Zorluk.Yenile();
         return rekor;
+    }
+
+    // ---- 24.11 akşam: dalga yıldızları (harita × dalga; iki hedef = iki bit; zorluktan bağımsız) ve dalga süresi rekoru (zorluğa göre)
+    public static readonly Dictionary<string, int> DalgaSayilari = new Dictionary<string, int> { ["KarantinaSokagi"] = 5, ["SampleScene"] = 6 };
+    public const int DalgaBasinaYildiz = 2;
+    static string YildizAnahtari(string harita, int dalga) => "Yildiz_" + harita + "_" + dalga;
+    public static int Yildiz(string harita, int dalga) => PlayerPrefs.GetInt(YildizAnahtari(harita, dalga), 0);
+    // yeni kazanılan yıldız sayısı döner
+    public static int YildizKaydet(string harita, int dalga, int maske)
+    {
+        int eski = Yildiz(harita, dalga), yeni = eski | maske;
+        if (yeni != eski) { PlayerPrefs.SetInt(YildizAnahtari(harita, dalga), yeni); PlayerPrefs.Save(); }
+        return BitSayisi(yeni) - BitSayisi(eski);
+    }
+    public static int YildizToplam(string harita)
+    {
+        int t = 0;
+        for (int i = 0; i < DalgaSayisi(harita); i++) t += BitSayisi(Yildiz(harita, i));
+        return t;
+    }
+    public static int YildizAzami(string harita) => DalgaSayisi(harita) * DalgaBasinaYildiz;
+    public static int DalgaSayisi(string harita) => DalgaSayilari.TryGetValue(harita, out int n) ? n : 0;
+    static int BitSayisi(int x) { int n = 0; while (x != 0) { n += x & 1; x >>= 1; } return n; }
+
+    static string DalgaSureAnahtari(string harita, int dalga) => "Rekor_" + harita + "_D" + (dalga + 1) + "_Sure_" + Zorluk.Secili;
+    public static int DalgaSuresi(string harita, int dalga) => PlayerPrefs.GetInt(DalgaSureAnahtari(harita, dalga), 0);
+    public static bool DalgaSuresiKaydet(string harita, int dalga, int sn)
+    {
+        int eski = DalgaSuresi(harita, dalga);
+        if (sn <= 0 || (eski > 0 && sn >= eski)) return false;
+        PlayerPrefs.SetInt(DalgaSureAnahtari(harita, dalga), sn);
+        return true;
     }
 
     public static string SureYazisi(int sn) => (sn / 60).ToString("00") + ":" + (sn % 60).ToString("00");

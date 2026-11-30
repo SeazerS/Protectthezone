@@ -14,7 +14,8 @@ public class DalgaMolasi : MonoBehaviour
     RectTransform kok, dolgu;
     CanvasGroup grup;
     Image zemin, dolguResim, cizgiZemin;
-    TextMeshProUGUI baslik, sayac, alt;
+    TextMeshProUGUI baslik, sayac, alt, karne;
+    TMP_FontAsset font;
     DuyuruKarti kart;
     float bitis = -1f, sure = 1f, alfa, pop;
     int sonSaniye = -1;
@@ -45,6 +46,29 @@ public class DalgaMolasi : MonoBehaviour
         return false;
     }
 
+    // 24.11 akşam: temizlenen dalganın karnesi (süre, dalga rekoru, yıldızlar, kafa, seri) geri sayımın altında, mola boyunca
+    public static void Karne(string metin)
+    {
+        if (Aktif == null || !Aktif.acik || string.IsNullOrEmpty(metin)) return;
+        Aktif.KarneYaz(metin);
+    }
+
+    void KarneYaz(string metin)
+    {
+        if (karne == null)
+        {
+            karne = Yazi("Karne", font, 17f, new Vector2(0f, -106f), new Vector2(620f, 22f));
+            karne.characterSpacing = 2f;
+            karne.color = Metin;
+            karne.enableAutoSizing = true; karne.fontSizeMin = 12f; karne.fontSizeMax = 17f;
+        }
+        karne.text = metin;
+        karne.gameObject.SetActive(true);
+        kok.sizeDelta = new Vector2(640f, 132f);
+    }
+
+    public string KarneMetni => karne != null && karne.gameObject.activeSelf ? karne.text : "";
+
     static void Kur()
     {
         var hud = GameObject.Find("GeriBildirimDuyuru");
@@ -69,6 +93,7 @@ public class DalgaMolasi : MonoBehaviour
 
     void Yap(TMP_FontAsset font)
     {
+        this.font = font;
         grup = gameObject.AddComponent<CanvasGroup>();
         grup.alpha = 0f;
         grup.blocksRaycasts = false;
@@ -159,7 +184,10 @@ public class DalgaMolasi : MonoBehaviour
         baslik.text = "SONRAKİ DALGA  ·  " + dalgaNo + (string.IsNullOrEmpty(ad) ? "" : "  ·  " + ad);
         baslik.color = boss ? Kirmizi : Amber;
         dolguResim.color = boss ? Kirmizi : Amber;
-        alt.text = "MERMİ TOPLA   ·   JENERATÖRLERİ ONAR (<b>E</b>)   ·   <b>ENTER</b> hemen başlat";
+        // karne yeni dalga temizlenince ayrıca yazılır
+        if (karne != null) karne.gameObject.SetActive(false);
+        kok.sizeDelta = new Vector2(640f, 104f);
+        alt.text = "MERMİ TOPLA   ·   JENERATÖRLERİ ONAR (<b>" + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + "</b>)   ·   <b>ENTER</b> hemen başlat";
     }
 
     void Kapat()
@@ -200,7 +228,7 @@ public class DalgaMolasi : MonoBehaviour
         grup.alpha = alfa;
         // dalga kartı açıkken onun altına
         if (kart == null) kart = FindObjectOfType<DuyuruKarti>();
-        float y = kart != null && kart.Acik && !kart.Gizli ? KartAltiY : UstY;
+        float y = kart != null && kart.Acik && !kart.Gizli ? Mathf.Min(KartAltiY, kart.Alt - 20f) : UstY;
         kok.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(kok.anchoredPosition.y, y, Time.unscaledDeltaTime * 900f));
     }
 
@@ -214,7 +242,7 @@ public class DalgaMolasi : MonoBehaviour
             tikler = l.ToArray();
         }
         if (tikler == null || tikler.Length == 0) return;
-        var s = SesCalar.Cal2B(tikler[sn % tikler.Length], 0.5f);
+        var s = SesCalar.Cal2B(tikler[sn % tikler.Length], 0.5f, true);
         if (s != null) s.pitch = 1f + (5 - sn) * 0.04f;
     }
 

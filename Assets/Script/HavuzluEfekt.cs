@@ -6,6 +6,8 @@ public class HavuzluEfekt : MonoBehaviour
     ParticleSystem prefab;
     ParticleSystem kendisi;
     float bitisZamani;
+    // parçacıklar yerel uzayda mı (kemiğe bağlanınca açılır)
+    [System.NonSerialized] public bool Yerel;
 
     public void Hazirla(ParticleSystem kaynak)
     {

@@ -94,18 +94,38 @@ public class SesKutuphanesi : ScriptableObject
     public AudioClip[] baltaDuvar;
     [Tooltip("Balta ele alinirken.")]
     public AudioClip baltaCek;
+    [Tooltip("Inceleme (F): iki parmak agzin kenarinda, balta parmaklarin uzerinden cekilirken ince celik suzulmesi (24.11 aksam).")]
+    public AudioClip baltaSuzme;
+    [Tooltip("Inceleme (F): magnum tetik korkulugu etrafinda 2 tur doner (iki hava savrulusu, sonda kabza avuca oturur) (26.11).")]
+    public AudioClip magnumCevir;
 
     [Header("Kutu alma (2B, oncelikli kanal)")]
-    [Tooltip("Mermi kutusu alininca: metal kapak + yukselen cin.")]
+    // 23.11: melodili cinlar gitti (oyuna uymuyordu); gercek sarjor / kovan / surgu kayitlarindan elle tutulur sesler (Arac_23_11_efekt_ses)
+    [Tooltip("Mermi kutusu alininca: sarjor klanki + kovan sikirtisi.")]
     public AudioClip kutuMermiAl;
-    [Tooltip("Onarim kiti alininca: fermuar + iki nota.")]
+    [Tooltip("Onarim kiti alininca: canta hisirtisi + alet takirtisi + toka.")]
     public AudioClip kutuKitAl;
-    [Tooltip("Bomba kutusu alininca: agir kapak + pes cin.")]
+    [Tooltip("Bomba kutusu alininca: agir metal govde + pim halkasi cingirtisi.")]
     public AudioClip kutuBombaAl;
-    [Tooltip("Kutu alinamadi (dolu): tok cift vurus + inen ton.")]
+    [Tooltip("Kutu alinamadi (dolu): tok cift vurus.")]
     public AudioClip kutuDolu;
-    [Tooltip("Jeneratorun yanina gelince destek acilirken: elektrik dolumu.")]
+    [Tooltip("Jeneratorun yanina gelince destek acilirken: kontaktor klanki + trafo ugultusu.")]
     public AudioClip jeneratorDestek;
+
+    [Header("Silah degistirme + hata (2B)")]
+    // 23.11 aksam: eski tek "klak" sentezi ve "error input" mp3'u oyuna uymuyordu; kayittan: inerken kayis / toka, kalkarken silaha ozgu kurma (Arac_23_11_ses2)
+    [Tooltip("Silah inerken: kayis / kumas hisirtisi + toka.")]
+    public AudioClip silahIndir;
+    [Tooltip("Keles kalkarken: kurma kolu cekilir, birakilir.")]
+    public AudioClip silahKaldirKeles;
+    [Tooltip("Pompali kalkarken: pompa geri / ileri.")]
+    public AudioClip silahKaldirPompali;
+    [Tooltip("Magnum kalkarken: tambur kapanir + horoz.")]
+    public AudioClip silahKaldirMagnum;
+    [Tooltip("Sniper kalkarken: surgu kaldir + kilitle.")]
+    public AudioClip silahKaldirSniper;
+    [Tooltip("Olmaz / yapilamaz (kilitli kart, kit yok, kirik balta, bomba yok): bos tetik tiki.")]
+    public AudioClip hataSesi;
 
     [Header("Oyuncu")]
     public AudioClip[] adimlar;
@@ -119,6 +139,20 @@ public class SesKutuphanesi : ScriptableObject
     {
         if (ornek == null) ornek = Resources.Load<SesKutuphanesi>("SesKutuphanesi");
         return ornek;
+    }
+
+    // 25.11: seslerin çoğunda "önceden yükle" kapalı: ilk atış / ilk patlama sesi çalarken açılıyor, o karede kısa takılma yapıyordu.
+    // Oyun sahnesi açılınca (giriş sürerken) sahnenin bildiği kısa sesler karede dörder belleğe alınır (~20 MB). GameManager.Start başlatır
+    public static System.Collections.IEnumerator Isit()
+    {
+        Al();
+        int n = 0;
+        foreach (var c in Resources.FindObjectsOfTypeAll<AudioClip>())
+        {
+            if (c == null || c.loadType == AudioClipLoadType.Streaming || c.loadState != AudioDataLoadState.Unloaded || c.length > 20f) continue;
+            c.LoadAudioData();
+            if (++n % 4 == 0) yield return null;
+        }
     }
 
     public static AudioClip Rastgele(AudioClip[] klipler)

@@ -1,0 +1,107 @@
+[k45 t1,47] kamera fov 40,0 near 0,2 aspect 1,778
+[k601 t20,00] SNIPER aglari:
+[k601 t20,00]    Silah/springfield/Mermi mesh 'Sniper_Mermi' aktif True renderer True okunur True sinir(kamera) (0,222, -0,158, 0,762) +-(0,006, 0,006, 0,038)
+[k601 t20,00]    Silah/springfield/Sniper_Bos_Kovan mesh 'Sniper_Sniper_Bos_Kovan' aktif True renderer True okunur True sinir(kamera) (0,222, -0,143, 0,809) +-(0,011, 0,011, 0,029)
+[k601 t20,00]    Silah/springfield/bolt mesh 'Sniper_bolt' aktif True renderer True okunur True sinir(kamera) (0,245, -0,155, 0,665) +-(0,037, 0,025, 0,134)
+[k601 t20,00]    Silah/springfield/rifle.003 mesh 'Sniper_rifle.003' aktif True renderer True okunur True sinir(kamera) (0,223, -0,233, 0,872) +-(0,030, 0,135, 0,702)
+[k601 t20,00]    Silah/springfield/scope mesh 'Sniper_scope' aktif True renderer True okunur True sinir(kamera) (0,226, -0,094, 0,758) +-(0,031, 0,032, 0,186)
+[k601 t20,00] kok up (kamera) (0,000, 1,000, 0,000)
+[k601 t20,00]    deri male01Mesh aktif True kok lowerarm_r.001
+[k690 t22,97] sniper t 2,90 dugme agirlik 1,00 dugme (kamera) (0,130, -0,078, 0,744)
+[k690 t22,97]    hand_l (0,058, -0,031, 0,738)
+[k690 t22,97]    index_01_l (0,168, -0,059, 0,770)
+[k690 t22,97]    index_03_l (0,194, -0,020, 0,757)
+[k690 t22,97]    middle_01_l (0,163, -0,072, 0,749)
+[k690 t22,97]    middle_03_l (0,185, -0,016, 0,733)
+[k690 t22,97]    thumb_03_l (0,147, -0,012, 0,809)
+[k690 t22,97]    lowerarm_l (-0,023, -0,241, 0,597)
+[k690 t22,97]    upperarm_l (-0,095, -0,249, 0,353)
+[k779 t25,93] BALTA balta=KaraBalta solKavramaY 0,092 solTutusKonum (-0,038, -0,006, -0,081) sagTutusKonum (-0,118, -0,048, -0,017)
+[k779 t25,93]    ag KaraBalta 'KaraBalta' 33384 kose aktif True
+[k779 t25,93]    poz uzayi sinir: x -0,019..0,019 y -0,184..0,266 z -0,095..0,087
+[k779 t25,93]    y -0,19: n  396 on z 0,010 (x 0,000) arka z -0,024 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,18: n  252 on z 0,011 (x 0,000) arka z -0,025 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,17: n  396 on z 0,011 (x 0,000) arka z -0,025 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,16: n  396 on z 0,011 (x 0,000) arka z -0,025 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,15: n  576 on z 0,011 (x 0,000) arka z -0,025 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,14: n  432 on z 0,011 (x 0,000) arka z -0,024 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,13: n  432 on z 0,011 (x 0,000) arka z -0,024 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,12: n  576 on z 0,011 (x 0,000) arka z -0,024 kalinlik x -0,015..0,015
+[k779 t25,93]    y -0,11: n  576 on z 0,011 (x 0,000) arka z -0,023 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,10: n  432 on z 0,011 (x 0,000) arka z -0,023 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,09: n  576 on z 0,011 (x 0,000) arka z -0,023 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,08: n  432 on z 0,012 (x 0,000) arka z -0,022 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,07: n  576 on z 0,012 (x 0,000) arka z -0,022 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,06: n  432 on z 0,012 (x 0,000) arka z -0,022 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,05: n  576 on z 0,013 (x 0,000) arka z -0,021 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,04: n  576 on z 0,013 (x 0,000) arka z -0,021 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,03: n  432 on z 0,013 (x 0,000) arka z -0,020 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,02: n  432 on z 0,014 (x 0,000) arka z -0,020 kalinlik x -0,014..0,014
+[k779 t25,93]    y -0,01: n  576 on z 0,014 (x 0,000) arka z -0,020 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,00: n  432 on z 0,014 (x 0,000) arka z -0,019 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,01: n  576 on z 0,014 (x 0,000) arka z -0,019 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,02: n  576 on z 0,015 (x 0,000) arka z -0,019 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,03: n  432 on z 0,015 (x 0,000) arka z -0,018 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,04: n  576 on z 0,015 (x 0,000) arka z -0,018 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,05: n  432 on z 0,016 (x 0,000) arka z -0,018 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,06: n  432 on z 0,016 (x 0,000) arka z -0,018 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,07: n  576 on z 0,016 (x 0,000) arka z -0,018 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,08: n 1064 on z 0,017 (x 0,000) arka z -0,095 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,09: n 1016 on z 0,017 (x 0,000) arka z -0,089 kalinlik x -0,015..0,015
+[k779 t25,93]    y 0,10: n 1184 on z 0,018 (x 0,000) arka z -0,083 kalinlik x -0,015..0,015
+[k779 t25,93]    y 0,11: n 1080 on z 0,018 (x 0,000) arka z -0,075 kalinlik x -0,015..0,015
+[k779 t25,93]    y 0,12: n 2372 on z 0,049 (x 0,000) arka z -0,069 kalinlik x -0,019..0,019
+[k779 t25,93]    y 0,13: n 1854 on z 0,065 (x 0,000) arka z -0,060 kalinlik x -0,019..0,018
+[k779 t25,93]    y 0,14: n 1520 on z 0,074 (x 0,000) arka z -0,050 kalinlik x -0,019..0,018
+[k779 t25,93]    y 0,15: n 1444 on z 0,080 (x 0,000) arka z -0,040 kalinlik x -0,019..0,018
+[k779 t25,93]    y 0,16: n  984 on z 0,084 (x 0,000) arka z -0,030 kalinlik x -0,019..0,018
+[k779 t25,93]    y 0,17: n 1318 on z 0,086 (x 0,000) arka z -0,021 kalinlik x -0,019..0,019
+[k779 t25,93]    y 0,18: n 1184 on z 0,087 (x 0,000) arka z -0,021 kalinlik x -0,019..0,019
+[k779 t25,93]    y 0,19: n  744 on z 0,087 (x 0,000) arka z -0,017 kalinlik x -0,015..0,015
+[k779 t25,93]    y 0,20: n  816 on z 0,087 (x 0,000) arka z -0,017 kalinlik x -0,015..0,015
+[k779 t25,93]    y 0,21: n  908 on z 0,085 (x 0,000) arka z -0,016 kalinlik x -0,014..0,014
+[k779 t25,93]    y 0,22: n  512 on z 0,082 (x 0,000) arka z 0,056 kalinlik x -0,001..0,001
+[k779 t25,93]    y 0,23: n  552 on z 0,078 (x 0,000) arka z 0,057 kalinlik x -0,001..0,001
+[k779 t25,93]    y 0,24: n  556 on z 0,072 (x 0,000) arka z 0,054 kalinlik x -0,001..0,001
+[k779 t25,93]    y 0,25: n  684 on z 0,062 (x 0,000) arka z 0,048 kalinlik x -0,001..0,001
+[k779 t25,93]    y 0,26: n  488 on z 0,051 (x 0,000) arka z 0,042 kalinlik x -0,001..0,001
+[k779 t25,93] sol bilek lowerarm_l.001; cocuklar:
+[k779 t25,93]    hand_l yerel (0,000, 0,000, 0,000) donus (32.42, 289.65, 91.61)
+[k779 t25,93]    index_01_l yerel (-0,005, -0,001, -0,011) donus (67.80, 314.09, 262.16)
+[k779 t25,93]    index_02_l yerel (-0,008, 0,000, -0,010) donus (68.94, 11.28, 12.09)
+[k779 t25,93]    index_03_l yerel (-0,008, -0,001, -0,007) donus (71.74, 357.85, 357.68)
+[k779 t25,93]    index_03_l_end yerel (-0,006, -0,002, -0,006) donus (0.00, 0.00, 0.00)
+[k779 t25,93]    middle_01_l yerel (-0,003, -0,001, -0,011) donus (67.80, 314.09, 262.16)
+[k779 t25,93]    middle_02_l yerel (-0,006, 0,001, -0,010) donus (68.94, 11.28, 12.09)
+[k779 t25,93]    middle_03_l yerel (-0,006, 0,000, -0,007) donus (71.74, 357.85, 357.68)
+[k779 t25,93]    middle_03_l_end yerel (-0,004, -0,001, -0,006) donus (0.00, 0.00, 0.00)
+[k779 t25,93]    pinky_01_l yerel (0,002, -0,002, -0,010) donus (43.71, 324.99, 283.43)
+[k779 t25,93]    pinky_02_l yerel (-0,001, -0,001, -0,010) donus (57.84, 4.40, 5.36)
+[k779 t25,93]    pinky_03_l yerel (-0,002, -0,002, -0,008) donus (51.38, 357.86, 357.23)
+[k779 t25,93]    pinky_03_l_end yerel (-0,001, -0,003, -0,007) donus (0.00, 0.00, 0.00)
+[k779 t25,93]    ring_01_l yerel (0,000, -0,001, -0,011) donus (57.42, 324.29, 270.64)
+[k779 t25,93]    ring_02_l yerel (-0,003, 0,000, -0,010) donus (64.48, 11.03, 12.32)
+[k779 t25,93]    ring_03_l yerel (-0,004, 0,000, -0,008) donus (68.88, 351.91, 351.10)
+[k779 t25,93]    ring_03_l_end yerel (-0,002, -0,002, -0,006) donus (0.00, 0.00, 0.00)
+[k779 t25,93]    thumb_01_l yerel (-0,003, 0,000, -0,004) donus (348.12, 75.86, 93.76)
+[k779 t25,93]    thumb_02_l yerel (-0,006, -0,002, -0,003) donus (65.92, 108.73, 62.24)
+[k779 t25,93]    thumb_03_l yerel (-0,009, -0,001, -0,005) donus (55.14, 67.56, 53.94)
+[k779 t25,93]    thumb_03_l_end yerel (-0,008, 0,001, -0,009) donus (0.00, 0.00, 0.00)
+[k779 t25,93] sol ustKol upperarm_l altKol lowerarm_l altKolUc lowerarm_l_end; sol kol olcek (11.20, 11.20, 11.20)
+[k779 t25,93] kok SilahKoku kok olcek (1.12, 1.12, 1.12)
+[k878 t29,23] DERI Taramali_bosta: en yakin 9,000 m, yakin(<0.24) kose 0
+[k878 t29,23] DERI Taramali: en yakin 9,000 m (t 0,03), yakin(<0.24) kose en cok 0
+[k878 t29,23]    zaman: 0,0:9,00/0 0,1:9,00/0 0,2:9,00/0 0,3:9,00/0 0,4:9,00/0 0,5:9,00/0 0,6:9,00/0 0,7:9,00/0 0,8:9,00/0 0,9:9,00/0 1,0:9,00/0 1,1:9,00/0 1,2:9,00/0 1,3:9,00/0 1,4:9,00/0 1,5:9,00/0 1,6:9,00/0 1,7:9,00/0 1,8:9,00/0 1,9:9,00/0
+[k878 t29,23] DERI Pompali_bosta: en yakin 9,000 m, yakin(<0.24) kose 0
+[k878 t29,23] DERI Pompali: en yakin 9,000 m (t 0,03), yakin(<0.24) kose en cok 0
+[k878 t29,23]    zaman: 0,0:9,00/0 0,1:9,00/0 0,2:9,00/0 0,3:9,00/0 0,4:9,00/0 0,5:9,00/0 0,6:9,00/0 0,7:9,00/0 0,8:9,00/0 0,9:9,00/0 1,0:9,00/0 1,1:9,00/0 1,2:9,00/0 1,3:9,00/0 1,4:9,00/0 1,5:9,00/0 1,6:9,00/0 1,7:9,00/0 1,8:9,00/0 1,9:9,00/0 2,0:9,00/0 2,1:9,00/0 2,2:9,00/0 2,3:9,00/0 2,4:9,00/0
+[k878 t29,23] DERI Magnum_bosta: en yakin 9,000 m, yakin(<0.24) kose 0
+[k878 t29,23] DERI Magnum: en yakin 9,000 m (t 0,03), yakin(<0.24) kose en cok 0
+[k878 t29,23]    zaman: 0,0:9,00/0 0,1:9,00/0 0,2:9,00/0 0,3:9,00/0 0,4:9,00/0 0,5:9,00/0 0,6:9,00/0 0,7:9,00/0 0,8:9,00/0 0,9:9,00/0 1,0:9,00/0 1,1:9,00/0 1,2:9,00/0 1,3:9,00/0 1,4:9,00/0 1,5:9,00/0 1,6:9,00/0 1,7:9,00/0 1,8:9,00/0 1,9:9,00/0 2,0:9,00/0 2,1:9,00/0 2,2:9,00/0 2,3:9,00/0 2,4:9,00/0 2,5:9,00/0 2,6:9,00/0
+[k878 t29,23] DERI Sniper_bosta: en yakin 9,000 m, yakin(<0.24) kose 0
+[k878 t29,23] DERI Sniper: en yakin 9,000 m (t 0,03), yakin(<0.24) kose en cok 0
+[k878 t29,23]    zaman: 0,0:9,00/0 0,1:9,00/0 0,2:9,00/0 0,3:9,00/0 0,4:9,00/0 0,5:9,00/0 0,6:9,00/0 0,7:9,00/0 0,8:9,00/0 0,9:9,00/0 1,0:9,00/0 1,1:9,00/0 1,2:9,00/0 1,3:9,00/0 1,4:9,00/0 1,5:9,00/0 1,6:9,00/0 1,7:9,00/0 1,8:9,00/0 1,9:9,00/0 2,0:9,00/0 2,1:9,00/0 2,2:9,00/0 2,3:9,00/0 2,4:9,00/0 2,5:9,00/0 2,6:9,00/0 2,7:9,00/0 2,8:9,00/0 2,9:9,00/0 3,0:9,00/0 3,1:9,00/0 3,2:9,00/0 3,3:9,00/0 3,4:9,00/0 3,5:9,00/0
+[k878 t29,23] DERI Balta_bosta: en yakin 9,000 m, yakin(<0.24) kose 0
+[k878 t29,23] DERI Balta: en yakin 9,000 m (t 0,03), yakin(<0.24) kose en cok 0
+[k878 t29,23]    zaman: 0,0:9,00/0 0,1:9,00/0 0,2:9,00/0 0,3:9,00/0 0,4:9,00/0 0,5:9,00/0 0,6:9,00/0 0,7:9,00/0 0,8:9,00/0 0,9:9,00/0 1,0:9,00/0 1,1:9,00/0 1,2:9,00/0 1,3:9,00/0 1,4:9,00/0 1,5:9,00/0 1,6:9,00/0 1,7:9,00/0 1,8:9,00/0 1,9:9,00/0 2,0:9,00/0 2,1:9,00/0 2,2:9,00/0 2,3:9,00/0
+[k879 t29,27] BITTI hata=0

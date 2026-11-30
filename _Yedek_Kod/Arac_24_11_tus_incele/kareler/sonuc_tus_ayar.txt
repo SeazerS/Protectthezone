@@ -1,0 +1,41 @@
+[k60 t2,0] TAMAM varsayilan tuslar: fener G, incele F, bomba T, etkilesim E, sarjor R, alarm M
+[k80 t2,6] kare 01_hud: ort parlaklik 0,218
+[k80 t2,6] TAMAM HUD fener rozeti G
+[k80 t2,6] TAMAM HUD kit / bomba rozetleri E / T (E / T)
+[k105 t2,8] kare 02_ayarlar_oyun: ort parlaklik 0,048
+[k105 t2,8] TAMAM oyun ici: ayar paneli ekrana sigiyor (panel -450..450, tuval -540..540, boy 900)
+[k105 t2,8] TAMAM oyun ici: TUSLAR bolumu var
+[k105 t2,8] TAMAM oyun ici: 6 tus hucresi (6)
+[k105 t2,8] TAMAM oyun ici: Parlaklik satiri ve kaydiricisi var (deger yazisi '0')
+[k105 t2,8]    oyun ici tuslar: El feneri=G, Silahı incele=F, Kutu al / onar=E, Bomba=T, Şarjör=R, Alarmı sustur=M
+[k105 t2,8] TAMAM oyun ici: satirlar ust uste binmiyor (18 kutu)
+[k108 t2,8] TAMAM fener V'ye atandi
+[k111 t2,8] kare 03_ayarlar_fener_v: ort parlaklik 0,048
+[k111 t2,8] TAMAM ayardaki fener dugmesi V gosteriyor
+[k111 t2,8] TAMAM HUD fener rozeti V'ye guncellendi
+[k111 t2,8] TAMAM hareket / silah secimi / ESC atanamiyor
+[k111 t2,8] TAMAM fener F alinca incele eskisine (V) gecti (takas): fener F, incele V
+[k111 t2,8] TAMAM atama kaydedildi
+[k111 t2,8] TAMAM sifirla: fener G, incele F
+[k118 t2,8] kare 04_ayarlar_tus_bekliyor: ort parlaklik 0,048
+[k118 t2,8] TAMAM dugmeye basinca TUSA BAS bekliyor (ESC menuyu kapatmaz)
+[k122 t2,8] TAMAM vazgecince tekrar F
+[k122 t2,8] TAMAM parlaklik kaydiricisi uyguluyor (deger 0,80, gama ofseti 0,21, yazi '+3')
+[k122 t2,8] kare 05_ayarlar_son: ort parlaklik 0,048
+[k135 t3,2] kare 06_parlaklik_0: ort parlaklik 0,123
+[k136 t3,3]    p0 0,123
+[k139 t3,4] kare 07_parlaklik_orta: ort parlaklik 0,219
+[k142 t3,5] kare 08_parlaklik_tam: ort parlaklik 0,302
+[k142 t3,5] TAMAM parlaklik etkili: 0 -> 0,123, orta -> 0,219, tam -> 0,302
+[k207 t5,6] TAMAM ana menu yuklendi
+[k222 t6,1] kare 09_menu_ayarlar: ort parlaklik 0,059
+[k222 t6,1] TAMAM ana menu: ayar paneli ekrana sigiyor (panel -450..450, tuval -540..540, boy 900)
+[k222 t6,1] TAMAM ana menu: TUSLAR bolumu var
+[k222 t6,1] TAMAM ana menu: 6 tus hucresi (6)
+[k222 t6,1] TAMAM ana menu: Parlaklik satiri ve kaydiricisi var (deger yazisi '0')
+[k222 t6,1]    ana menu tuslar: El feneri=G, Silahı incele=F, Kutu al / onar=E, Bomba=T, Şarjör=R, Alarmı sustur=M
+[k222 t6,1] TAMAM ana menu: satirlar ust uste binmiyor (18 kutu)
+[k235 t6,6] kare 10_menu_nasil: ort parlaklik 0,076
+[k235 t6,6]    nasil: E='E' incele='F' T='T' fener='G' R='R' M='M' | Silahı incele | El feneri
+[k235 t6,6] TAMAM nasil oynanir: fener G, silahi incele F
+[k236 t6,6] BITTI hata=0

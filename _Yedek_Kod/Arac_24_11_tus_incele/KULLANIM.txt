@@ -1,0 +1,36 @@
+24.11 - TUSLAR (fener G / incele F) + AYARLAR (TUSLAR, Parlaklik) + SILAHA OZGU INCELEME + MAGNUM KAPANISI (OKU madde 121)
+
+Kullanici: "Ayarlar sekmesini guncelle. Fener g tusunda silah gosterimi F tusunda olsun. Silah animasyonlari birbirinin aynisi olmus aralarinda
+belirgin ufak guzel farklar olsun. Magnum silahinin animasyonunun sonu kotu olmus uyum icerisinde olan bir animasyon kapanisi yap."
+
+KOD
+  Script\Tuslar.cs        Oyunun kendi tuslari tek yerden (PlayerPrefs "Tus_<eylem>"): Fener G, Incele F, Bomba T, Etkilesim E (kutu / onar),
+                          Sarjor R, Alarm M. Ata(): baska eylemdeki tusu verince ikisi yer degistirir; W A S D, bosluk, shift, ESC, ENTER, F12, 1-5,
+                          sol / sag tik, ok tuslari atanamaz. Sifirla(), Degisti olayi, Ad() ("SOL CTRL", "FARE 4"...).
+  Script\TusRozeti.cs     Tus yazisi (HUD rozeti, ipucu, nasil oynanir, ayar dugmesi) atama degisince kendini gunceller.
+  Script\Arayuz\TusAtama.cs  Ayar dugmesi: tikla -> "TUSA BAS" -> sonraki tus atanir; ESC vazgecer; atanamaz tusta 0.8 sn "OLMAZ".
+                          Mesgul iken GameManager / AnaMenu ESC ile menuyu kapatmaz.
+  Script\Parlaklik.cs     Ayri kuresel hacimde LiftGammaGain gama ofseti (+-0.35; 0.5 = degisiklik yok; sahnelerin hacimleri bunu kullanmiyor).
+  Script\SettingsManager.cs  PaneliGiydir: bolumler SES / KONTROL / TUSLAR / GORUNTU; TUSLAR iki sutun 6 hucre (TuslarBolumu); GORUNTU'ye
+                          Parlaklik satiri (genel ses satirinin kopyasi, sahne baglantisi kapatilir; deger -5..+5); panel 898 boy, ortada
+                          (satir eklenince yarim satir asagi kayiyordu). SIFIRLA tuslari ve parlakligi da varsayilana alir. Kayit "Parlaklik".
+  Tus kullanan yerler Tuslar'a baglandi: ElFeneri (tus alani kalkti), SilahInceleme, BombaAtici, JeneratorOnarim, SilahTemel (E / R),
+  GameManager (M, ilk ipuclari), DalgaMolasi, ElektrikSebekesi, ZombiOzellikleri, HudGorunum rozetleri, AnaMenu (yukleme ipuclari {E}{F}{I},
+  nasil oynanir: "E (basili)" satiri "Silahi incele" oldu, onarim E satirina katildi, cipler TusRozeti).
+  Script\Silahlar\SilahInceleme.cs  Silaha ozgu izler + olaylar; anahtarlar arasi monoton kubik egri (durup kalkmiyor, asma yok); tutusta cok kucuk
+                          canlilik (Perlin, basta / sonda 0).
+      keles   1.95 sn: yan yuz, 0.62'de kurma kolu (geri teper), donup alt yuz, 1.4'te sarjore tik
+      pompali 2.5 sn : namlu kalkar + yan plaka, 0.9'da basparmak horozlari indirir (SilahMekanik.IncelemeHorozIndir), ustten namlular,
+                       1.55 / 1.71 horozlar tik tik geri kurulur (bos namlunun horozu inik kalir), agirlik oturur; iptalde horozlar geri
+      sniper  2.8 sn : yavas kalkis + durbun profili, 1.18 surgu ac / 1.42 kapa (geri tepme), sag / alt yuz, yavas inis
+      magnum  2.65 sn: cevirme (0.4-1.3) son anda hala donerken yakalanir (magnumSonHiz 0.22), kritik sonumlu ~3 derece tasma
+                       (magnumTasmaSuresi 0.085), parmaklar yakalarken kapanir, el agirlikla esner, tambur yana yatirilip gosterilir, yumusak inis
+  Script\Silahlar\SilahMekanik.cs  IncelemeHorozIndir / IncelemeHorozKur.  SilahTemel: sarmalayicilari.
+
+TEST (kopyada, sessiz; kuyruk E:\ptz_snap'ten, Arac_22_11_denetim\liste_24_11_tus*.txt)
+  TusAyarTest.cs  (-taOut) varsayilan tuslar, HUD rozetleri, duraklatma > ayarlar (TUSLAR + Parlaklik var, ekrana sigiyor, satirlar ust uste
+                  degil), atama V / takas / atanamaz / kayit / sifirla, tus bekleme gorunumu, parlaklik kaydiricisi, parlaklik 0 / orta / tam
+                  kare olcumu, ana menu ayarlar + nasil oynanir.
+  InceleTest24.cs (-itOut) her silahta kendi suresi, 0.2 sn'de bir kare, pompali horozlari inip geri kuruldu mu, magnum her karede cevirme acisi
+                  (tasma 722-735, son 720), iptal (pompalida horozlar geri), sarjor degisirken baslamaz.
+ELLE OYNANMADI; ses dinlenmedi (inceleme sesleri mevcut kayitlar: kurma, horoz, surgu).

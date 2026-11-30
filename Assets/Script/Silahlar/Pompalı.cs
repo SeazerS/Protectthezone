@@ -56,6 +56,8 @@ public class Pompalı : SilahTemel
         donma = 0.07f, isaretAgirligi = 1f,
     };
     public override VurusHissi Vurus => vurus;
+    // saçma demetinin yarıçapı: nişangâh çizgileri bunu gösterir
+    public override float GorunenSapma => pelletSpreadAngle * 0.65f;
 
     // +1 sağ namlu, -1 sol, 0 ikisi birden; atışın başında seçiliyor (ses, tepme ve yatma aynı namludan), şarjör değişince sağdan başlar
     int namlu = -1;
@@ -103,7 +105,8 @@ public class Pompalı : SilahTemel
     // sağ tık: iki namlu birden (tek fişek kaldıysa tek namlu); sol tıka da erken basış tamponu gibi
     protected override void EkGirdi(bool durdu)
     {
-        if (durdu || BombaAtici.Mesgul || SilahDegistirme.Mesgul) { ciftTampon = 0f; return; }
+        // onarımda ve zafer / kayıp sahnesinde de sağ tık ateşlemesin (sol tıkla aynı kilit)
+        if (durdu || ElMesgul) { ciftTampon = 0f; return; }
         if (Input.GetKeyDown(KeyCode.Mouse1)) ciftTampon = Time.time + AtesTamponu;
         if (Time.time >= ciftTampon || !atesEdebilirMi || Time.time <= ıcerideAtesSıklıgı) return;
         ciftTampon = 0f;
@@ -160,6 +163,8 @@ public class Pompalı : SilahTemel
         float yaricap = pelletSpreadAngle * (CiftAtis ? ciftSacilma : 1f) * 2f / Mathf.Sqrt(Mathf.PI);
         float donus = Random.value * 360f;
         float guc = CiftAtis ? ciftGuc : 1f;
+        // desen SapmaliYon'dan geçmediği için boss kükremesinin korkusu pompalıyı etkilemiyordu: desenin merkezi korku kadar sapar (korku yokken tam ileri)
+        Vector3 merkez = desenliSacma ? SapmaliYon(0f) : kam.forward;
         // tepki payı tek namlunun saçma sayısına göre: çiftte zombi iki kat savrulur
         vurusPayi = 1f / Mathf.Max(1, pelletCount);
         // önce bütün saçmalar atılır (son mermi kamerası toplam hasara bakıyor), sonra işlenir
@@ -175,7 +180,7 @@ public class Pompalı : SilahTemel
                 float a = (donus + i * 137.508f) * Mathf.Deg2Rad;
                 float yatay = r * Mathf.Cos(a) + Random.Range(-desenSapmasi, desenSapmasi);
                 float dikey = r * Mathf.Sin(a) + Random.Range(-desenSapmasi, desenSapmasi);
-                sacmaYonu = Quaternion.AngleAxis(dikey, kam.right) * (Quaternion.AngleAxis(yatay, kam.up) * kam.forward);
+                sacmaYonu = Quaternion.AngleAxis(dikey, kam.right) * (Quaternion.AngleAxis(yatay, kam.up) * merkez);
             }
             else sacmaYonu = SapmaliYon(pelletSpreadAngle);
             yonler[i] = sacmaYonu;

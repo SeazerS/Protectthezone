@@ -31,6 +31,8 @@ public class OrtamSesleri : MonoBehaviour
 
     GeceGunduzSistemi gun;
     Transform dinleyici;
+    // 25.11: rüzgâr hamlesi (OrtamYonetmeni) esnasında rüzgâr sesi kabarır, 1 = normal
+    public static float HamleCarpani = 1f;
 
     void Start()
     {
@@ -50,23 +52,26 @@ public class OrtamSesleri : MonoBehaviour
     void Update()
     {
         float gece = gun != null ? gun.GeceAgirligi : 0f;
-        Karistir(gunduzRuzgar, gunduzRuzgarSes * (1f - gece));
-        Karistir(geceRuzgar, geceRuzgarSes * gece);
-        Karistir(geceBocekleri, bocekSes * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.85f, gece)));
+        float hamle = Mathf.Max(1f, HamleCarpani), hiz = hamle > 1.01f ? 0.8f : 0.25f;
+        Karistir(gunduzRuzgar, Mathf.Min(1f, gunduzRuzgarSes * (1f - gece) * hamle), hiz);
+        Karistir(geceRuzgar, Mathf.Min(1f, geceRuzgarSes * gece * hamle), hiz);
+        Karistir(geceBocekleri, bocekSes * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.85f, gece)), 0.25f);
 
         foreach (var o in olaylar)
         {
             if (Time.time < o.sonraki) continue;
             o.sonraki = Time.time + UnityEngine.Random.Range(o.minAralik, o.maxAralik);
             if (UnityEngine.Random.value > Agirlik(o.geceTercihi, gece)) continue;
+            // arama helikopteri tepedeyken ikinci bir uzak helikopter sesi çalmasın
+            if (o.ad != null && o.ad.Contains("Helikopter") && OrtamYonetmeni.HelikopterUcuyor) continue;
             Cal(o);
         }
     }
 
-    static void Karistir(AudioSource k, float hedef)
+    static void Karistir(AudioSource k, float hedef, float hiz)
     {
         if (k == null) return;
-        k.volume = Mathf.MoveTowards(k.volume, hedef, Time.deltaTime * 0.25f);
+        k.volume = Mathf.MoveTowards(k.volume, hedef, Time.deltaTime * hiz);
     }
 
     static float Agirlik(float tercih, float gece)

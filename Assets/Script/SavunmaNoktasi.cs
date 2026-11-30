@@ -89,6 +89,8 @@ public class SavunmaNoktasi : MonoBehaviour
     static int Sayi => Mathf.Max(1, Hepsi.Count);
     // hasar eşit dağılsaydı çubuk ne olurdu: bu noktanın kendi sağlığı (işaret rengi, arıza efektleri, şebeke)
     public float KendiCan => Mathf.Clamp01(1f - Hasar * Sayi);
+    // çubuk payını (hasar, onarım) kendi can ölçeğine çevirir: ekrandaki yüzdeler HUD'daki jeneratör satırıyla aynı olsun
+    public static float KendiOlcek(float cubukPayi) => cubukPayi * Sayi;
     public void HasarEkle(float miktar) { if (miktar > 0f) Hasar += miktar; }
     public float Onar(float miktar)
     {
@@ -102,14 +104,6 @@ public class SavunmaNoktasi : MonoBehaviour
         get { float t = 0f; foreach (var s in Hepsi) if (s != null) t += s.Hasar; return t; }
     }
 
-    // kit / dalga geçişi gibi genel iyileşme: her nokta hasarı oranında pay alır
-    public static void HasarDagit(float iyilesme)
-    {
-        float toplam = ToplamHasar;
-        if (iyilesme <= 0f || toplam <= 0f) return;
-        float oran = Mathf.Clamp01(iyilesme / toplam);
-        foreach (var s in Hepsi) if (s != null) s.Hasar -= s.Hasar * oran;
-    }
 
     // kaynağı belli olmayan hasar (bombacı dibinde iki nokta): eşit bölünür
     public static void HasarBol(float miktar)
@@ -269,6 +263,14 @@ public class SavunmaNoktasi : MonoBehaviour
             EfektHavuzu.Oynat(kivilcimEfekti, new Vector3(b.center.x, b.max.y, b.center.z), Quaternion.LookRotation(Vector3.up), 1.2f);
     }
 
+    // jeneratör desteği açılınca (24.11): motor bir an devir alır, tepesinde kısa bir çakım
+    public void DestekVerdi()
+    {
+        canlanmaBitis = Mathf.Max(canlanmaBitis, Time.time + 0.9f);
+        Bounds b = GovdeSiniri;
+        Cak(new Vector3(b.center.x, b.max.y + 0.3f, b.center.z), 0.6f);
+    }
+
     void Update()
     {
         if (cakma > 0f)
@@ -280,23 +282,26 @@ public class SavunmaNoktasi : MonoBehaviour
 
         // kendi hasarına göre arıza (ortak çubuk değil): vurulan jeneratör kıvılcım saçar, öteki sağlam kalır
         float bar = Hepsi.Count > 0 ? KendiCan : (GameManager.Instance != null ? GameManager.Instance.AttackHeal : 1f);
-        bool arizali = bar > 0f && bar < arizaEsigi;
+        // öteki ayaktayken kendi canı biten jeneratör sağlam gibi durmasın: lamba kızıl döner, motor boğulur, arada kıvılcım atar
+        bool cokuk = Hepsi.Count > 1 && bar <= 0f;
+        bool arizali = cokuk || (bar > 0f && bar < arizaEsigi);
         LambaGuncelle(arizali);
 
         if (ugultu != null)
         {
-            bool tekliyor = Time.time < teklemeBitis;
+            bool tekliyor = !cokuk && Time.time < teklemeBitis;
             // onarımdan sonra motor bir an devir alır
             float canlanma = canlanmaBitis > Time.time ? Mathf.Sin(Mathf.Clamp01((canlanmaBitis - Time.time) / 1.4f) * Mathf.PI) : 0f;
-            float hedefSes = tekliyor ? ugultuSes * 0.35f : ugultuSes * (1f + 0.3f * canlanma);
-            float hedefPerde = tekliyor ? ugultuPerde * 0.82f : (arizali ? ugultuPerde * 0.94f : ugultuPerde) * (1f + 0.22f * canlanma);
+            float hedefSes = tekliyor ? ugultuSes * 0.35f : (cokuk ? ugultuSes * 0.15f : ugultuSes) * (1f + 0.3f * canlanma);
+            float hedefPerde = tekliyor ? ugultuPerde * 0.82f : (cokuk ? ugultuPerde * 0.6f : arizali ? ugultuPerde * 0.94f : ugultuPerde) * (1f + 0.22f * canlanma);
             ugultu.volume = Mathf.MoveTowards(ugultu.volume, hedefSes, Time.deltaTime * 3f);
             ugultu.pitch = Mathf.MoveTowards(ugultu.pitch, hedefPerde, Time.deltaTime * (canlanma > 0f ? 4f : 1.5f));
         }
 
         if (arizali && Time.time >= sonrakiAriza)
         {
-            sonrakiAriza = Time.time + Random.Range(1.5f, 4.5f) * Mathf.Lerp(0.35f, 1f, bar / arizaEsigi);
+            // çökükte seyrek kıvılcım
+            sonrakiAriza = Time.time + (cokuk ? Random.Range(3f, 6f) : Random.Range(1.5f, 4.5f) * Mathf.Lerp(0.35f, 1f, bar / arizaEsigi));
             if (govdeCarpistirici == null && govde == null) return;
             Bounds b = govdeCarpistirici != null ? govdeCarpistirici.bounds : govde.bounds;
             Vector3 p = YuzeyNoktasi(b.center + Vector3.Scale(Random.onUnitSphere, b.extents * 1.5f));

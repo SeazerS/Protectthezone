@@ -165,6 +165,7 @@ public class VurusTepkisi : MonoBehaviour
             donmaBitis = -1f;
         }
         // ekran dışında Animator kemikleri sıfırlamıyor: eklediğimizi geri alıyoruz ki birikmesin
+        if (!uzuvUygulandi && !uygulandi) return;
         if (uzuvUygulandi)
         {
             for (int i = 0; i < 4; i++)
@@ -174,10 +175,18 @@ public class VurusTepkisi : MonoBehaviour
             }
             uzuvUygulandi = false;
         }
-        if (!uygulandi) return;
-        for (int i = 0; i < 5; i++) if (kemikler[i] != null) kemikler[i].localRotation = taban[i];
-        uygulandi = false;
+        if (uygulandi)
+        {
+            for (int i = 0; i < 5; i++) if (kemikler[i] != null) kemikler[i].localRotation = taban[i];
+            uygulandi = false;
+        }
+        // tabanımız yürüyüş katmanının (ZombiYuruyus) üstünden alındı: geri alma ters sırayla bitsin, onun tabanı son yazılsın
+        if (!yuruyusArandi) { yuruyusArandi = true; yuruyus = GetComponent<ZombiYuruyus>(); }
+        if (yuruyus != null) yuruyus.YenidenGeriAl();
     }
+
+    ZombiYuruyus yuruyus;
+    bool yuruyusArandi;
 
     void LateUpdate()
     {

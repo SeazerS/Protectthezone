@@ -44,6 +44,8 @@ public static class AlarmTusTest
         Directory.CreateDirectory(cikti);
         PlayerPrefs.SetInt("ZorlukKurallar", 0);
         PlayerPrefs.SetInt("Alarm_Sessiz", 0);
+        // 23.11: alarm ipucu ilk 3 oyunda cikar; kopyanin sayaci onceki kosularla dolunca ipucu (dogru olarak) gelmiyordu
+        PlayerPrefs.SetInt("Ipucu_AlarmSustur", 0);
         Zorluk.Secili = Zorluk.Seviye.Orta;
         EditorSettings.enterPlayModeOptionsEnabled = true;
         EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
@@ -113,8 +115,13 @@ public static class AlarmTusTest
                     // kopyada ses kapali (m_DisableAudio): isPlaying hep false; kaynagin olusmasi (alarm yolu calisti) yeterli
                     Kontrol(k != null, "bar %20: alarm kaynagi olustu (ses kapali, isPlaying " + (k != null && k.isPlaying) + ")");
                     Kontrol(k != null && !k.mute, "baslangicta alarm susturulmamis (mute " + (k != null && k.mute) + ")");
-                    string ip = Al<TMPro.TextMeshProUGUI>(hud, "ipucuYazi").text;
-                    Kontrol(ip.Contains("M") && ip.Contains("alarm"), "ipucu: '" + ip.Replace("\n", " ") + "'");
+                    // 23.11: ipucu seridi artik sirali; serit doluysa alarm ipucu bekleyen yuvada durur
+                    var ipYazi = Al<TMPro.TextMeshProUGUI>(hud, "ipucuYazi");
+                    string ip = ipYazi != null && ipYazi.text != null ? ipYazi.text : "";
+                    var bek = Al<object>(hud, "bekleyenIpucu");
+                    string bekMetin = bek != null ? (bek.GetType().GetField("metin")?.GetValue(bek) as string ?? "") : "";
+                    L($"  ipucu yazisi '{ip.Replace("\n", " ")}', bekleyen '{bekMetin}', ipucu sayaci {PlayerPrefs.GetInt("Ipucu_AlarmSustur", -1)}");
+                    Kontrol((ip.Contains("M") && ip.Contains("alarm")) || bekMetin.Contains("alarm"), "alarm ipucu seritte ya da sirada: '" + ip.Replace("\n", " ") + "' / '" + bekMetin + "'");
                     Ilerle();
                 }
                 break;

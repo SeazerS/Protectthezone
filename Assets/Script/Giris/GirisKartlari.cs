@@ -261,7 +261,7 @@ public class GirisKartlari
             Yer(ad.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, -17f), new Vector2(100f, 16f));
             string sayi;
             if (s == null) sayi = "";
-            else if (s is Balta b) sayi = "%" + Mathf.CeilToInt(b.CanOrani * 100f);
+            else if (s is Balta b) sayi = "%" + b.CanYuzdesi;
             else sayi = s.SarjordakiMermi + "<size=70%><color=#8E9BA9> / " + s.YedekMermi + "</color></size>";
             var m = Txt("Mermi", yuva, sayi, 17f, Metin, TextAlignmentOptions.MidlineRight, 0f);
             m.fontStyle = FontStyles.Bold;

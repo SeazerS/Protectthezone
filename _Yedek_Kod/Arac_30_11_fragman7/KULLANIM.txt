@@ -1,0 +1,45 @@
+30.11 - FRAGMAN 7. SURUM (90-100 sn, LinkedIn tanitimi, sinematik kamera)  (OKU madde 135)
+Teslim: masaustu Fragman_LinkedIn7.mp4 (+ _kucuk), ~91 sn, 1080p, 2.39 serit. 1-6. surum dosyalari duruyor.
+
+Kullanici (30.11): "fragmani begenmedim, cok daha iyisini yap; 90-100 sn; LinkedIn'de tanitim, insanlari etkilemek; Yanki protokolune gereken
+onemi ver (temel ayrim); sinirlarini zorla, kusursuz". 6. surumun sorunlari (kendi kare incelemem): hep ayni sokak ve goz hizasi kamera,
+zombiler kucuk / uzak, HUD yazi kalabaligi, 70 sn'de 60 kesit, boss sozu eski.
+
+CEKIM (kopyada, sessiz): .\cek8.ps1 -Gercek E:\ptz_snap -Mod sinema8|yanki8|boss8 [-Kopya E:\ptz_kopya4] [-Cikti klasor] [-Ek "..."] [-Esitleme]
+  TanitimCek8.cs = TanitimCek7 + SINEMATIK KAMERA: Sinema(true) oyuncu / karakter kontrolcusunu kapatir, kamera koku yuksekligi metre
+  (KameraYukseklik; dunya olcegi buyuk: goz ~2.1 m), Dolly(a, b, sn), dar aci (Fov), egim kamera hedefine elle (SinemaGuncelle); Saldir(z) zombiye
+  dogrudan vurus animasyonu (yemHedef'e saldirmaz).
+  sinema8 (Karantina gece): sokak_dolly (bos sokakta 1.2 m'de ilerleyen kamera, uzakta siluetler) -> siluet (0.5 m, lambanin altindan gelen 8 zombi)
+          -> fener_yuz (sebeke cokuk, fener suzerek yuzu bulur, kadin zombi kameraya hamle, agir cekim) -> jen_yakin (jenerator yandan 4.8 m,
+          polis zombisi vurur, kivilcim) -> suru_kosu (0.55 m, 18 zombi ustune kosar, 4.2 m'de agir cekim).
+          1. cekim: fener yuzu gokyuzune bakiyordu (kamera 1.55 m, kafa ~2 m) ve jenerator plani dipten (zombi gorunmuyor) -> sinema8b.
+  yanki8: yanki7'nin kayit kismi (kart1, kayit, bekleme, kart2) + dusuk (on-sag 8.2 m, 0.5 m, FOV 27: yanki dogar ve kameraya yurur, agir cekim;
+          7 m icine girince REZONANS beyazlatir, ~+150 kareden sonra) + teleyakin (arka-sag 7.6 m, FOV 23, dolly; yanki ates eder, zombiler onde).
+  boss8 (Sehir): oyunun boss sinematigi (BossGirisi.BatchtaOyna) yeni sozle (Arac_30_11_boss_ses) + yuz (boss durur, kamera 3.2 m onunde alcak,
+          FOV 30, kukreme hemen: BossKukremesi.Zamanla(0.6)). 1. cekimde yuz kapkaranlikti (lambalar devirden 3.4 sn sonra yanar) -> boss8c:
+          115 kare bekler + fener acik.
+  Ciktilar: E:\ptz_out\fragman8\{sinema8, sinema8b, yanki8, boss8, boss8c}; kontak: kontak8.py <klasor> <cikti.jpg> [adim sutun en bas son] -> kareler\.
+KURGU: yama7.py -> fragman_surum7.py (6. surumun motoru + yeni KURGU + yeni etiketli muzik blogu), render_surum7.ps1 (8 parca + ses + kucuk kopya),
+  kismi render: ..\Arac_26_11_fragman5\kismi_render.ps1 -Etiket a,b -Betik fragman_surum7.py -Cikti masaustu\Fragman_LinkedIn7.mp4 (sureler ayni kalirsa).
+  python fragman_surum7.py x.mp4 -kontak -> E:\ptz_out\fragman8\kontak7.jpg ; -sadece etiket ; -ornek ; zaman_cizelgesi.py fragman_surum7.py.
+  Sira (sn): marka 0.2 -> SOGUK ACILIS 3.1 (sokak dolly + "KARANTINA BOLGESI · 03:14", acil yayin, olu lamba, siluetler, fenerde yuz + hamle,
+  0.45 sn tam sessizlik) -> SON JENERATORU KORU 17.9 (jenerator, keles, pompali, magnum, balta, bomba, FIRSAT) -> YANKI PROTOKOLU 25.6-51.0
+  (holo kart, KAYIT "HER ADIMIN. HER ATISIN.", geri sar, dusuk aci dogus "SONRAKI DALGADA YANINDA SAVASIR.", bolunmus ekran, tele, tele yakin,
+  yan yana "YAKININDA SAVAS: YANKIN DAHA SERT VURUR.", kayip "KAYBETTIGIN DENEME BILE GERI DONER.", mudahale "JENERATORU O DA KORUR.",
+  "GECMISIN SENINLE SAVASIR.") -> BOLUM 2 51.0 (karartma, golge kadin, polis, bombaci, dev, suru kosusu) -> DORT ZORLUK / KABUS 59.7 ->
+  boss 60.6 (yere vurus, CELLAT, yeni soz "ISIKLARI BEN SONDURDUM... SIRA SENDE.", kukreme, yuz yakin plan) -> yanki bossa ates eder "TAKVIYE
+  YOK. YANKIN VAR." -> ONLAR DURMUYOR 72 (suru, kosu, dev, agir cekim hamle) -> SON MERMI 77.3 -> baslik 83.1 -> KAYIT isigi + dugme.
+  Muzik / ses (sentez + oyun kayitlari, 6. surum motoru): soguk aciliste muzik yok (ruzgar, bocek, uzak inleme, telsiz paraziti, lamba vizilti /
+  cizirti, yavas kalp, yukselis, hamlede ciglik + darbe, sonra tam sessizlik); gorevde braam + re minor pluck + kick; Yanki perdesi kendi arpeji
+  (gecikmeli), bant durmasi / geri sarma, dogusta yanki_dogus; Sehir fa minor + yagmur + siren + gok; suru kosusunda yukselis + agir cekim gumlemesi;
+  Shepard + hizlanan kalp; boss sinematiginin kendi sesleri + yeni soz (soz_kapi: muzik %15'e iner) + yuzde kukreme + braam; dusus tam ritim;
+  son mermi kendi sesi; baslik braam; dugme ciglik.
+2. TUR (ajanli kare denetimi, son7_a/b/c.jpg kontaklari): son mermi ucusunda kaynagin 62-66. kareleri bozuk (kamera kafanin icinden geciyor) ->
+  kil_ucus 44 (0.6) + kil_yakin 67 (0.7); y_dusuk: "YANKI - DALGA 1" etiketi ust banttan kesiliyordu, yanki jeneratorun ustunde duruyor
+  gibiydi -> zoom 1.15 / odak 0.58; y_yanyana: sag ust Yanki paneli + sol kenarda kesik REZONANS etiketi -> zoom 1.2 / odak 0.6; karartma:
+  oyunun UYARI karti okunmuyordu -> yagmurlu sokak (seg:sokak+50); karanlik 0.5-0.6 sn kesitler (polis, keles2, dev) cikti; y_tele cikti,
+  tele yakin 3.4; suru_kosu +40 (kosarken) ile suru_yavas +150 (agir cekim hamle) ayri anlar; kartlar 1.4 / 1.4 / 1.0 sn; y_boss T-poz gibi
+  duran kollar yerine hamle anlari (+95); boss yuz 2.3 sn. Toplam 90.6 sn, 57 kesit.
+  TUZAK: PowerShell Get-Content | Set-Content -Encoding UTF8 ile yapilan tek satirlik degisiklik yama7.py'deki Turkce harfleri bozdu
+  ("BÖLÜM" -> "BÃ–LÃœM"); kodlama_onar.py geri cevirdi. Metin dosyalarini Edit / Python ile degistir.
+ELLE IZLENMEDI, SES DINLENMEDI.

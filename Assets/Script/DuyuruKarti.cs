@@ -2,20 +2,35 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ekran üstündeki dalga / görev / boss duyurusu: küçük etiket, çarparak inen altın başlık, açıklama, ek satırlar
+// ekran üstündeki dalga / görev / boss duyurusu: küçük etiket, damga gibi inen başlık, açıklama, ek satırlar.
+// 23.11 akşam: parlak altın gradyan + ışıltı + üstünden geçen ışık bandı atari / mobil oyun gibi duruyordu; şimdi şablon levha dili:
+// tek renk kemik beyazı (tehlikede kan kızılı) harf, koyu kontur, parıltı yok
 public class DuyuruKarti : MonoBehaviour
 {
     public enum Tur { Normal, Tehlike }
 
-    static readonly Color32 AltinUst = new Color32(255, 216, 88, 255), AltinAlt = new Color32(228, 92, 6, 255);
-    static readonly Color32 KirmiziUst = new Color32(255, 160, 128, 255), KirmiziAlt = new Color32(206, 28, 16, 255);
+    static readonly Color32 AltinUst = new Color32(236, 228, 208, 255), AltinAlt = new Color32(236, 228, 208, 255);
+    static readonly Color32 KirmiziUst = new Color32(222, 72, 56, 255), KirmiziAlt = new Color32(222, 72, 56, 255);
     static readonly Color32 CelikUst = new Color32(238, 244, 248, 255), CelikAlt = new Color32(176, 188, 200, 255);
     static readonly Color Amber = new Color(1f, 0.69f, 0.12f), Kirmizi = new Color(1f, 0.33f, 0.26f);
     static readonly Color SicakBeyaz = new Color(1f, 0.97f, 0.88f);
 
-    TextMeshProUGUI etiket, baslik, alt, ek;
+    static readonly Color Kemik = new Color32(236, 228, 208, 255);
+
+    TextMeshProUGUI etiket, baslik, alt;
     Image zemin;
-    RectTransform solCizgi, sagCizgi, solElmas, sagElmas;
+    RectTransform solCizgi, sagCizgi, solElmas, sagElmas, ayrac;
+
+    // 25.11: ek satırlar tek yazıda üst üste biniyordu; şimdi brifing tablosu: "ETİKET\tdeğer" satırında etiket sütunu sağa, değer sola yaslı,
+    // sekmesiz satır ortada
+    const int SatirSiniri = 5;
+    const float SatirAdim = 30f, SutunArasi = 22f;
+    readonly TextMeshProUGUI[] ekEtiket = new TextMeshProUGUI[SatirSiniri], ekDeger = new TextMeshProUGUI[SatirSiniri];
+    int satirSayisi;
+    float ayracBoy;
+    public string EkMetni { get; private set; } = "";
+    // kartın alt kenarı (ekranın üstüne göre): altına kayan şeritler (mola, saldırı) buna bakar
+    public float Alt { get; private set; } = -336f;
     CanvasGroup grup;
     Material baslikMat;
     Vector3[][] taban;
@@ -56,17 +71,29 @@ public class DuyuruKarti : MonoBehaviour
         solElmas.localRotation = sagElmas.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
         etiket = Yazi("Etiket", font, um, 24f, 16f, new Vector2(0f, 74f), 40f);
-        baslikMat = new Material(zm);
-        baslik = Yazi("Baslik", font, baslikMat, 76f, 6f, new Vector2(0f, 6f), 100f);
+        // ışıltılı menü malzemesi yerine yazı tipinin kendi malzemesi + koyu kontur (baslikMat boş kalır)
+        baslik = Yazi("Baslik", font, null, 68f, 10f, new Vector2(0f, 6f), 100f);
         baslik.enableAutoSizing = true;
-        baslik.fontSizeMin = 46f;
-        baslik.fontSizeMax = 76f;
+        baslik.fontSizeMin = 42f;
+        baslik.fontSizeMax = 68f;
+        baslik.fontStyle = FontStyles.Bold;
+        baslik.outlineWidth = 0.22f;
+        baslik.outlineColor = new Color32(8, 7, 6, 235);
         alt = Yazi("Alt", font, um, 28f, 4f, new Vector2(0f, -62f), 40f);
         alt.enableAutoSizing = true;
         alt.fontSizeMin = 20f;
         alt.fontSizeMax = 28f;
-        ek = Yazi("Ek", font, um, 23f, 3f, new Vector2(0f, -100f), 70f);
-        ek.richText = true;
+        ayrac = Resim("Ayrac", MenuBasligi.Beyaz(), Vector2.zero, new Vector2(0f, 1f));
+        for (int i = 0; i < SatirSiniri; i++)
+        {
+            // taban çizgisine hizalı: küçük etiket ile büyük değer aynı satırda otursun
+            ekEtiket[i] = Yazi("EkEtiket" + i, font, um, 16f, 10f, Vector2.zero, 34f);
+            ekEtiket[i].alignment = TextAlignmentOptions.BaselineRight;
+            ekEtiket[i].rectTransform.pivot = new Vector2(1f, 0.5f);
+            ekDeger[i] = Yazi("EkDeger" + i, font, um, 21f, 2f, Vector2.zero, 34f);
+            ekDeger[i].alignment = TextAlignmentOptions.BaselineLeft;
+            ekDeger[i].rectTransform.pivot = new Vector2(0f, 0.5f);
+        }
         TMPro_EventManager.TEXT_CHANGED_EVENT.Add(Degisti);
     }
 
@@ -87,13 +114,13 @@ public class DuyuruKarti : MonoBehaviour
         etiket.text = etiketYazi ?? "";
         baslik.text = baslikYazi ?? "";
         alt.text = altYazi ?? "";
-        ek.text = ekYazi ?? "";
+        EkMetni = ekYazi ?? "";
         sure = Mathf.Max(1.2f, gosterim);
         t = 0f;
         Color e = tur == Tur.Tehlike ? Kirmizi : Amber;
         etiket.color = Color.white;
         foreach (var r in new[] { solCizgi, sagCizgi, solElmas, sagElmas }) r.GetComponent<Image>().color = e;
-        baslikMat.SetColor(ShaderUtilities.ID_GlowColor, tur == Tur.Tehlike ? new Color(1f, 0.1f, 0.04f, 0.85f) : new Color(1f, 0.42f, 0.03f, 0.8f));
+        if (baslikMat != null) baslikMat.SetColor(ShaderUtilities.ID_GlowColor, tur == Tur.Tehlike ? new Color(1f, 0.1f, 0.04f, 0.85f) : new Color(1f, 0.42f, 0.03f, 0.8f));
         // etiketin iki yanına çizgi
         etiket.ForceMeshUpdate();
         float yarim = etiket.text.Length > 0 ? etiket.textBounds.extents.x + 18f : 8f;
@@ -102,8 +129,69 @@ public class DuyuruKarti : MonoBehaviour
         sagCizgi.anchoredPosition = new Vector2(yarim, ep.y);
         solElmas.anchoredPosition = new Vector2(-yarim + 4f, ep.y);
         sagElmas.anchoredPosition = new Vector2(yarim - 4f, ep.y);
+        EkDiz(e);
         kirli = true;
         Ciz();
+    }
+
+    void EkDiz(Color vurgu)
+    {
+        string[] satirlar = EkMetni.Length > 0 ? EkMetni.Split('\n') : System.Array.Empty<string>();
+        satirSayisi = 0;
+        float etiketGen = 0f, degerGen = 0f, ortaGen = 0f;
+        for (int i = 0; i < SatirSiniri; i++)
+        {
+            string s = i < satirlar.Length ? satirlar[i].Trim('\r') : "";
+            int sekme = s.IndexOf('\t');
+            ekEtiket[i].text = sekme >= 0 ? s.Substring(0, sekme) : "";
+            ekDeger[i].text = sekme >= 0 ? s.Substring(sekme + 1) : s;
+            bool dolu = s.Length > 0;
+            ekEtiket[i].gameObject.SetActive(dolu && sekme >= 0);
+            ekDeger[i].gameObject.SetActive(dolu);
+            if (!dolu) continue;
+            satirSayisi = i + 1;
+            if (sekme >= 0)
+            {
+                etiketGen = Mathf.Max(etiketGen, ekEtiket[i].GetPreferredValues(ekEtiket[i].text).x);
+                degerGen = Mathf.Max(degerGen, ekDeger[i].GetPreferredValues(ekDeger[i].text).x);
+            }
+            else ortaGen = Mathf.Max(ortaGen, ekDeger[i].GetPreferredValues(ekDeger[i].text).x);
+        }
+
+        // tablo bütün olarak ortada: etiket sütunu en uzun etikete, değer sütunu en uzun değere göre
+        float blok = etiketGen > 0f ? etiketGen + SutunArasi + degerGen : 0f;
+        float sol = -blok * 0.5f;
+        float ayracY = alt.text.Length > 0 ? -89f : -46f;
+        float y0 = ayracY - 25f;
+        for (int i = 0; i < satirSayisi; i++)
+        {
+            float y = y0 - i * SatirAdim;
+            var d = ekDeger[i];
+            if (ekEtiket[i].gameObject.activeSelf)
+            {
+                ekEtiket[i].rectTransform.anchoredPosition = new Vector2(sol + etiketGen, y);
+                d.alignment = TextAlignmentOptions.BaselineLeft;
+                d.rectTransform.pivot = new Vector2(0f, 0.5f);
+                d.rectTransform.anchoredPosition = new Vector2(sol + etiketGen + SutunArasi, y);
+            }
+            else
+            {
+                d.alignment = TextAlignmentOptions.Baseline;
+                d.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                d.rectTransform.anchoredPosition = new Vector2(0f, y);
+            }
+        }
+
+        // başlık / açıklama ile tablo arasında ince çizgi; zemin tabloyu da örtecek kadar uzar
+        ayrac.gameObject.SetActive(satirSayisi > 0);
+        ayrac.anchoredPosition = new Vector2(0f, ayracY);
+        ayrac.GetComponent<Image>().color = new Color(vurgu.r, vurgu.g, vurgu.b, 0.35f);
+        ayracBoy = Mathf.Max(blok, ortaGen) + 70f;
+        float ust = 119f;
+        float taban = satirSayisi > 0 ? Mathf.Min(-131f, y0 - (satirSayisi - 1) * SatirAdim - 56f) : -131f;
+        zemin.rectTransform.sizeDelta = new Vector2(1500f, ust - taban);
+        zemin.rectTransform.anchoredPosition = new Vector2(0f, (ust + taban) * 0.5f);
+        Alt = -205f + taban;
     }
 
     static float Yumusak(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
@@ -118,6 +206,8 @@ public class DuyuruKarti : MonoBehaviour
             grup.alpha = 0f;
             return;
         }
+        // gizliyken (bitiş ekranı) zaman durur: bir kez sakla, her karede çizme
+        if (Gizli) { if (grup.alpha != 0f) grup.alpha = 0f; return; }
         Ciz();
     }
 
@@ -137,7 +227,15 @@ public class DuyuruKarti : MonoBehaviour
         float altA = Yumusak((t - 0.35f) / 0.3f);
         Renk(alt, CelikUst, altA);
         alt.rectTransform.anchoredPosition = new Vector2(0f, -62f - (1f - altA) * 10f);
-        Renk(ek, Color.white, Yumusak((t - 0.5f) / 0.3f));
+        // tablo satırları sırayla belirir
+        Color etiketRengi = tur == Tur.Tehlike ? Kirmizi : Amber;
+        for (int i = 0; i < satirSayisi; i++)
+        {
+            float a = Yumusak((t - 0.5f - i * 0.09f) / 0.3f);
+            Renk(ekEtiket[i], etiketRengi, a);
+            Renk(ekDeger[i], Kemik, a);
+        }
+        if (satirSayisi > 0) ayrac.sizeDelta = new Vector2(ayracBoy * Yumusak((t - 0.4f) / 0.35f), 1f);
         BaslikCiz();
     }
 
@@ -162,7 +260,8 @@ public class DuyuruKarti : MonoBehaviour
         if (taban == null || ti.characterCount == 0) return;
         Color32 cu = tur == Tur.Tehlike ? KirmiziUst : AltinUst, ca = tur == Tur.Tehlike ? KirmiziAlt : AltinAlt;
         Bounds kb = baslik.textBounds;
-        float bant = t > 0.75f ? -0.3f + 1.6f * ((t - 0.75f) / 0.6f) : -9f;
+        // ışık bandı yok (parlak yüzey hissi veriyordu)
+        const float bant = -9f;
         int gorunen = 0;
         int toplam = 0;
         for (int i = 0; i < ti.characterCount; i++) if (ti.characterInfo[i].isVisible) toplam++;
@@ -180,11 +279,12 @@ public class DuyuruKarti : MonoBehaviour
             float p = Mathf.Clamp01((t - h0) / 0.18f);
             float e = p * p * p;
             float sonra = t - h0 - 0.18f;
-            float olcek = Mathf.Lerp(1.9f, 1f, e);
-            if (sonra > 0f) olcek *= 1f - 0.06f * Mathf.Exp(-sonra * 12f) * Mathf.Cos(sonra * 38f);
+            // damga: daha az büyükten, daha kısa yoldan iner
+            float olcek = Mathf.Lerp(1.45f, 1f, e);
+            if (sonra > 0f) olcek *= 1f - 0.05f * Mathf.Exp(-sonra * 12f) * Mathf.Cos(sonra * 38f);
             Vector3 merkez = (kay[v] + kay[v + 2]) * 0.5f;
-            for (int j = 0; j < 4; j++) hedef[v + j] = merkez + (kay[v + j] - merkez) * olcek + Vector3.up * ((1f - e) * 30f);
-            float flas = sonra >= 0f ? Mathf.Exp(-sonra * 6f) : 0f;
+            for (int j = 0; j < 4; j++) hedef[v + j] = merkez + (kay[v + j] - merkez) * olcek + Vector3.up * ((1f - e) * 18f);
+            float flas = sonra >= 0f ? Mathf.Exp(-sonra * 9f) * 0.6f : 0f;
             for (int j = 0; j < 4; j++)
             {
                 Vector3 q = kay[v + j];
@@ -198,7 +298,7 @@ public class DuyuruKarti : MonoBehaviour
             gorunen++;
         }
         baslik.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices | TMP_VertexDataUpdateFlags.Colors32);
-        baslikMat.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(0.45f + 0.5f * Mathf.Exp(-Mathf.Max(0f, t - 0.4f) * 3f)));
+        if (baslikMat != null) baslikMat.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(0.45f + 0.5f * Mathf.Exp(-Mathf.Max(0f, t - 0.4f) * 3f)));
     }
 
     RectTransform Resim(string ad, Sprite s, Vector2 konum, Vector2 boy, Vector2? pivot = null)

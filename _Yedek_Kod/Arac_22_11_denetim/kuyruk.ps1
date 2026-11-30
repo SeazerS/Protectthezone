@@ -63,6 +63,11 @@ while ($true) {
             if ((Test-Path $aday) -and (Get-Item $aday).LastWriteTime -gt $bas) { Copy-Item (Split-Path $aday) "$c\varsayilan" -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item $aday $sonuc -Force; $not += "VARSAYILAN_KLASOR "; break }
         }
     }
+    # bazi testler sonuc.txt yerine baska adla yaziyor (akis.txt, gecis.txt, magnum.txt...): klasordeki ilk txt sonuc sayilir
+    if (-not (Test-Path $sonuc)) {
+        $baska = Get-ChildItem $c -Filter *.txt -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne "log.txt" } | Select-Object -First 1
+        if ($baska) { $sonuc = $baska.FullName; $not += "DOSYA:" + $baska.Name + " " }
+    }
     $tamam = 0; $hata = 0; $bulgu = 0; $bittiSatir = ""; $istisnaSonuc = 0
     if (Test-Path $sonuc) {
         $st = Get-Content $sonuc -Encoding UTF8

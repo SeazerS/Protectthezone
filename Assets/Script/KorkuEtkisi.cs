@@ -103,7 +103,8 @@ public class KorkuEtkisi : MonoBehaviour
 
     void Update()
     {
-        float g = GameManager.isGamePaused ? 0f : Guc;
+        // zafer / kayıp sahnesi ve son mermi kamerasında arayüzün geri kalanı gibi gizli (ağır çekimde vinyet ve titreme uzuyordu)
+        float g = GameManager.isGamePaused || ZaferSahnesi.Aktif ? 0f : Guc;
         if (g <= 0.001f) { Ayarla(0f, 0f); return; }
         // çift vuruşlu kalp: korku arttıkça hızlanır
         float hz = Mathf.Lerp(1.1f, 1.8f, g);

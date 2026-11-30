@@ -7,6 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(210)]
 public class BombaciAsker : MonoBehaviour
 {
+    static PhysicMaterial askerBombaFizik;
     [Header("Esik")]
     [Tooltip("Can, maksimumun bu yuzdesinin altina inince pimi ceker.")]
     [Range(0.05f, 0.95f)] public float esikYuzde = 0.5f;
@@ -71,6 +72,8 @@ public class BombaciAsker : MonoBehaviour
     Vector3 almaKonum;
 
     public bool PimCekildi => pimCekildi;
+    // pim çekme / bombayı taşıma sürüyor: ZombiYuruyus gövde ve kol katmanını bu sırada uygulamaz
+    public bool Mesgul => durum != Durum.Bos && durum != Durum.Birakti;
 
     void Awake()
     {
@@ -108,6 +111,8 @@ public class BombaciAsker : MonoBehaviour
     void OnDestroy()
     {
         if (parlak != null) Destroy(parlak);
+        // pimi çekemeden öldüyse elden ayrılmış sönük bomba cesetle birlikte silinsin (sahnede kalıyordu)
+        if (bomba != null) Destroy(bomba.gameObject);
     }
 
     void CanDegisti(float can, float azami)
@@ -339,7 +344,8 @@ public class BombaciAsker : MonoBehaviour
         rb.maxDepenetrationVelocity = 2f;
         var sc = b.gameObject.AddComponent<SphereCollider>();
         sc.radius = bombaBoyu * olcek * 0.32f;
-        sc.material = new PhysicMaterial("AskerBombasi") { dynamicFriction = 0.8f, staticFriction = 0.8f, bounciness = 0.2f };
+        if (askerBombaFizik == null) askerBombaFizik = new PhysicMaterial("AskerBombasi") { dynamicFriction = 0.8f, staticFriction = 0.8f, bounciness = 0.2f };
+        sc.material = askerBombaFizik;
         OyuncuyuYoksay(sc);
 
         // jeneratöre bırakırken dibine bırakır
@@ -673,7 +679,7 @@ public class BombaciAsker : MonoBehaviour
                 Destroy(ps.gameObject, 8f);
             }
             var kut = SesKutuphanesi.Al();
-            if (kut != null) SesCalar.Cal(kut.bombaPatlamasi, merkez, 1f, 0.95f, 1.05f, 8f, 180f);
+            if (kut != null) SesCalar.Cal(kut.bombaPatlamasi, merkez, 1f, 0.95f, 1.05f, 14f, 180f);
             if (BombaAtici.Instance != null) BombaAtici.Instance.PatlamaSarsintisi(merkez);
 
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;

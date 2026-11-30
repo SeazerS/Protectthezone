@@ -182,6 +182,11 @@ public class Dusman : MonoBehaviour
         ZombiOzellikleri.Uygula(this);
         // herkes aynı yürümesin: klip karışımı + ayna + gövde katmanı (21.11)
         ZombiYuruyus.Kur(this);
+        // sesi uzakta söner, homurtular aynı ağızdan çıkmaz (27.11); boss haritanın her yerinden duyulsun
+        if (GetComponent<BossZombi>() == null) SesOrtami.ZombiSesleri(this);
+
+        // Start'tan önce öldüyse ajanı geri açma, ölüm klibinin hızını yürüyüş çarpanına çekme
+        if (olduMu) return;
 
         dusman.enabled = true;
 
@@ -286,6 +291,8 @@ public class Dusman : MonoBehaviour
     public bool Kudur(float sure, float carpan)
     {
         if (!basladiMi || olduMu || donuk || sure <= 0f || bombaHasari > 0f || GetComponent<BossZombi>() != null) return false;
+        // jeneratöre vuran hızlanmıyor: kükreme kartındaki sayıya girmesin
+        if (saldiriyor || vuruyor) return false;
         kudurmaBitis = Mathf.Max(kudurmaBitis, Saat + sure);
         kudurmaHizi = Mathf.Max(1f, carpan);
         return true;
@@ -316,10 +323,46 @@ public class Dusman : MonoBehaviour
         }
     }
 
+    // 24.11 sersemlik (BossSersemleme: evre eşiğinde boss birkaç sn sersemler): yürümez, vuruşu hasar vermez, animasyon ağırlaşır;
+    // bitince vuruyorsa vuruşa, yürüyorsa yürüyüşe döner. Zombi saatiyle (boss videosunda donarsa süre de durur)
+    float sersemBitis = -1f;
+    public bool Sersem => sersemBitis > 0f && Saat < sersemBitis;
+    public float SersemKalan => Sersem ? sersemBitis - Saat : 0f;
+
+    public void Sersemlet(float sure, float animHizi)
+    {
+        if (olduMu || sure <= 0f) return;
+        sersemBitis = Saat + sure;
+        Durdur(true);
+        if (animator != null)
+        {
+            if (saldiriyor && !string.IsNullOrEmpty(saldiriBoolu)) animator.SetBool(saldiriBoolu, false);
+            AnimHizi(animHizi);
+        }
+    }
+
+    void SersemBitti()
+    {
+        sersemBitis = -1f;
+        if (olduMu) return;
+        if (saldiriyor)
+        {
+            if (animator != null) { AnimHizi(saldiriHizi); if (!string.IsNullOrEmpty(saldiriBoolu)) animator.SetBool(saldiriBoolu, true); }
+            return;
+        }
+        Durdur(false);
+        if (animator != null && orijinalHiz > 0.01f) AnimHizi(sabitAnimHizi > 0f ? sabitAnimHizi : yuruyusHizi / orijinalHiz);
+    }
+
     void Update()
     {
         if (DonmaGuncelle()) return;
         if (olduMu) return;
+        if (sersemBitis > 0f)
+        {
+            if (Saat < sersemBitis) { if (dusman != null && dusman.enabled && dusman.isOnNavMesh && !dusman.isStopped) Durdur(true); return; }
+            SersemBitti();
+        }
         if (hedef == null) return;
 
         if (saldiriyor || vuruyor)
@@ -346,9 +389,13 @@ public class Dusman : MonoBehaviour
             bool suruyor = Saat < kudurmaBitis;
             float taban = yuruyusHizi * (sendelemeBitis > 0f && Saat < sendelemeBitis ? sendelemeHizi : 1f);
             dusman.speed = taban * (suruyor ? kudurmaHizi : 1f);
+            // vuruş donması (VurusTepkisi, hız 0) sürerken animasyonu ezme; kudurma da donma çözülünce biter
+            bool vurusDonmasi = animator != null && animator.speed == 0f;
             // adım da hızlansın (kaymasın); sabit animasyon hızı olan koşucuda dokunma
-            if (animator != null && orijinalHiz > 0.01f && sabitAnimHizi <= 0f) AnimHizi(dusman.speed / orijinalHiz);
-            if (!suruyor) { kudurmaBitis = -1f; kudurmaHizi = 1f; }
+            // sendeleme adıma girmez: kudurma sendelerken bitince animasyon yavaş kalıyordu
+            if (animator != null && orijinalHiz > 0.01f && sabitAnimHizi <= 0f && !vurusDonmasi)
+                AnimHizi(yuruyusHizi * (suruyor ? kudurmaHizi : 1f) / orijinalHiz);
+            if (!suruyor && !vurusDonmasi) { kudurmaBitis = -1f; kudurmaHizi = 1f; }
         }
 
         if (Saat < sonrakiHedefGuncelleme) return;
@@ -389,9 +436,16 @@ public class Dusman : MonoBehaviour
                 else varis = serit[seritIndeksi];
             }
         }
-        dusman.SetDestination(varis);
+        // 25.11: hedef yerinde duruyorsa yol yeniden istenmez (40 zombi x 0.3 sn = saniyede ~130 yol hesabı, Şehir'de 76-117 m yollar)
+        if ((varis - sonVaris).sqrMagnitude > 0.25f || (!dusman.hasPath && !dusman.pathPending) || dusman.isPathStale)
+        {
+            dusman.SetDestination(varis);
+            sonVaris = varis;
+        }
         if (!hedefeGidiyor) TakilmaKurtar();
     }
+
+    Vector3 sonVaris = new Vector3(float.MaxValue, 0f, 0f);
 
     // son yol parçasında yerinde sayan zombi (yol kısmi / varil geçidi kapattı): önce başka varış noktası, sonra hedefin yanına ışınla
     float ilerlemeZamani = -1f;
@@ -521,6 +575,8 @@ public class Dusman : MonoBehaviour
     public void Death(bool oldurme = true)
     {
         if (olduMu) return;
+        // son mermi uçarken hedef korunuyor: bomba / varil doğrudan öldürmesin (ölümü mermi isabetine ertelendi)
+        if (zararGormezMi && SonVurusKamerasi.Suruyor) return;
         olduMu = true;
         // donukken ölen (yanma, varil) ölümünü oynasın
         donuk = false;
@@ -544,6 +600,14 @@ public class Dusman : MonoBehaviour
         Oldu?.Invoke();
         if (gameManager == null) gameManager = GameManager.Instance;
         if (gameManager != null) gameManager.EnemyCounterUpdate(oldurme, this);
+        // son mermi kamerası ölümü ağır çekimde izliyor: ceset ZAFER yazısının altında silinmesin, kamera bitince silinir
+        if (SonVurusKamerasi.Suruyor && gameObject.activeInHierarchy) StartCoroutine(KameraBitinceSil());
+        else Destroy(gameObject, 4f);
+    }
+
+    IEnumerator KameraBitinceSil()
+    {
+        while (SonVurusKamerasi.Suruyor) yield return null;
         Destroy(gameObject, 4f);
     }
 
@@ -564,7 +628,8 @@ public class Dusman : MonoBehaviour
         // süreler zombi saatiyle: boss videosunda donunca kaldığı yerden
         float bitis = Saat + azamiYaklasmaSuresi;
         takilmaSuresi = 0f;
-        while (!olduMu && Saat < bitis && !VurusMesafesinde()) yield return null;
+        // 25.11: sersemken yaklaşma süresi işlemez (duran boss takıldı sayılıp jeneratörün önünde vurmaya başlıyordu)
+        while (!olduMu && (Saat < bitis || Sersem) && !VurusMesafesinde()) yield return null;
         hedefeGidiyor = false;
         if (olduMu) yield break;
 
@@ -582,7 +647,7 @@ public class Dusman : MonoBehaviour
         while (!olduMu)
         {
             // çığlık atarken (dokunulmaz), donukken ve gözü kamaşmışken vuruş başlamasın
-            while (!olduMu && (zararGormezMi || donuk || Saat < kamasmaBitis)) yield return null;
+            while (!olduMu && (zararGormezMi || donuk || Sersem || Saat < kamasmaBitis)) yield return null;
             if (olduMu) yield break;
             // her turda vuruş türü yeniden: hep aynı savurmasın; ayna ve tempo da her vuruşta değişir
             int tur = vurusTuru >= 0 ? (Random.value < ikinciVurusOrani ? 1 : 0) : -1;
@@ -619,7 +684,7 @@ public class Dusman : MonoBehaviour
         float yaricap = dusman != null ? dusman.radius * Mathf.Abs(transform.lossyScale.x) : 0.4f;
         float sinir = yaricap + vurusMesafesi;
         if ((yuzey - transform.position).sqrMagnitude <= sinir * sinir) return true;
-        if (donuk) return false;
+        if (donuk || Sersem) return false;
 
         bool duruyor = dusman == null || !dusman.enabled || dusman.velocity.sqrMagnitude < 0.04f;
         takilmaSuresi = duruyor ? takilmaSuresi + Time.deltaTime : 0f;
@@ -661,7 +726,8 @@ public class Dusman : MonoBehaviour
     // vuruş animasyonundaki event
     public void SaldiriVurusu()
     {
-        if (olduMu) return;
+        // sersemken havaya savrulan yumruk jeneratöre işlemez
+        if (olduMu || Sersem) return;
         if (tekVurusBekliyor)
         {
             Vurus();

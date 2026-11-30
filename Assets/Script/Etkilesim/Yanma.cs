@@ -206,10 +206,12 @@ public class Yanma : MonoBehaviour
     // yanık: deri kararır (kalıcı), her hasarda turuncu parlar
     void Boya()
     {
-        if (rs == null) RendererlariAl();
-        if (rs.Length == 0) return;
         Color kara = Color.Lerp(Color.white, new Color(0.3f, 0.26f, 0.24f), kararma * 0.72f);
         Color kor = Color.Lerp(Color.white, new Color(1.7f, 0.95f, 0.55f), nabiz * (Yaniyor ? 0.6f : 0f));
+        // gölge kadın rengini (saydamlığını) malzemeden kendi yazıyor: blok onu ezip görünürlüğü yanma anında donduruyordu, yanığı o uygular
+        if (TryGetComponent(out GolgeZombi golge)) { golge.yanikRenk = kara * kor; return; }
+        if (rs == null) RendererlariAl();
+        if (rs.Length == 0) return;
         for (int i = 0; i < rs.Length; i++)
         {
             var r = rs[i];

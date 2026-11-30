@@ -44,7 +44,7 @@ public class ElektrikSebekesi : MonoBehaviour
     static bool seslerArandi;
 
     // trafo ledleri (Şehir): yeşil güçle söner, kırmızı azalınca yanıp söner
-    class Led { public Renderer r; public int yesil = -1, kirmizi = -1; public Color yesilRenk, kirmiziRenk; public MaterialPropertyBlock mpb = new MaterialPropertyBlock(); }
+    class Led { public Renderer r; public int jen; public int yesil = -1, kirmizi = -1; public Color yesilRenk, kirmiziRenk; public MaterialPropertyBlock mpb = new MaterialPropertyBlock(); }
     readonly List<Led> ledler = new List<Led>();
     static readonly int EmisyonId = Shader.PropertyToID("_EmissionColor");
 
@@ -79,7 +79,7 @@ public class ElektrikSebekesi : MonoBehaviour
             Bounds b = sn.GovdeSiniri;
             jeneratorler.Add(new Vector3(b.center.x, b.max.y, b.center.z));
             noktalar.Add(sn);
-            LedBul(sn);
+            LedBul(sn, noktalar.Count - 1);
         }
         if (jeneratorler.Count == 0 && gm.EnemyAttackPoint != null)
             foreach (var ap in gm.EnemyAttackPoint) if (ap != null) { jeneratorler.Add(ap.transform.position + Vector3.up * 2f); noktalar.Add(null); }
@@ -105,7 +105,7 @@ public class ElektrikSebekesi : MonoBehaviour
         acikSayisi = hedefSayi = tuketiciler.Count;
         if (kablolar) KablolariKur();
         HudKur();
-        Debug.Log($"[Sebeke] {tuketiciler.Count} tuketici, {jeneratorler.Count} jenerator, {ledler.Count} led panosu");
+
     }
 
     float EnYakinJenerator(Vector3 p) => EnYakinJenerator(p, out _);
@@ -160,12 +160,12 @@ public class ElektrikSebekesi : MonoBehaviour
         return acik + "/" + toplam + " (hedef " + h + ")";
     }
 
-    void LedBul(SavunmaNoktasi sn)
+    void LedBul(SavunmaNoktasi sn, int jen)
     {
         foreach (var r in sn.GetComponentsInChildren<MeshRenderer>(true))
         {
             var mats = r.sharedMaterials;
-            var led = new Led { r = r };
+            var led = new Led { r = r, jen = jen };
             for (int i = 0; i < mats.Length; i++)
             {
                 if (mats[i] == null) continue;
@@ -225,7 +225,7 @@ public class ElektrikSebekesi : MonoBehaviour
             sahipler[b].kablolar.Add(lr);
             adet++;
         }
-        Debug.Log($"[Sebeke] {adet} kablo, baglanamayan {kalan}");
+
     }
 
     // sarkan kablo bina / çatıya girmesin: yol boyunca birkaç noktada bakılır
@@ -325,7 +325,6 @@ public class ElektrikSebekesi : MonoBehaviour
         float dt = Time.deltaTime;
         bool giris = GirisSahnesi.Oynuyor;
         int n = tuketiciler.Count;
-        float guc = Guc;
         // giriş sinematiğinde şebeke sinematiğin (karartma, lamba patlaması); bitince her jeneratörün kendi hasarı neyse o
         if (!giris)
         {
@@ -362,7 +361,7 @@ public class ElektrikSebekesi : MonoBehaviour
             t.durum = giris ? 1f : hedef;
             t.lamba.sebekeCarpani = giris ? 1f : t.durum * (t.acik ? dusme : 1f);
         }
-        LedGuncelle(guc);
+        LedGuncelle();
         HudGuncelle();
     }
 
@@ -382,7 +381,8 @@ public class ElektrikSebekesi : MonoBehaviour
             if (kesinti != null) SesCalar.Cal(kesinti, t.nokta, 0.55f, 0.92f, 1.08f, 3f, 40f);
             hudVurgu = 1f;
             foreach (var k in t.kablolar) if (k != null) k.widthMultiplier = 0.035f;
-            Ipucu();
+            // karartmada kesinti hasardan değil, onarım da geri getirmez: "E ile onar" ipucu yanlış yönlendiriyordu
+            if (!karartma) Ipucu();
             return;
         }
     }
@@ -428,17 +428,19 @@ public class ElektrikSebekesi : MonoBehaviour
         if (ipucuVerildi || Time.time - sonIpucu < 1f) return;
         ipucuVerildi = true;
         sonIpucu = Time.time;
-        GeriBildirimHUD.IpucuGoster("Sebeke", "", "JENERATÖR HASAR ALDIKÇA ŞEBEKE KESİLİYOR  ·  jeneratörün yanında <color=#FFAF1F><b>E</b></color> ile onar", 3, 6f);
+        GeriBildirimHUD.IpucuGoster("Sebeke", "", "JENERATÖR HASAR ALDIKÇA ŞEBEKE KESİLİYOR  ·  jeneratörün yanında <color=#FFAF1F><b>" + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + "</b></color> ile onar", 3, 6f);
     }
 
-    void LedGuncelle(float guc)
+    void LedGuncelle()
     {
         if (ledler.Count == 0) return;
-        float yesil = Mathf.Clamp01((guc - 0.12f) / 0.5f);
-        float kirmizi = guc < 0.5f ? (Mathf.Repeat(Time.time, guc < 0.25f ? 0.35f : 0.9f) < (guc < 0.25f ? 0.17f : 0.3f) ? 1f : 0.08f) : 0f;
         foreach (var l in ledler)
         {
             if (l.r == null) continue;
+            // her trafonun ledi kendi jeneratörünün canını gösterir (ortak çubukta kalmıştı)
+            float guc = JeneratorGucu(l.jen);
+            float yesil = Mathf.Clamp01((guc - 0.12f) / 0.5f);
+            float kirmizi = guc < 0.5f ? (Mathf.Repeat(Time.time, guc < 0.25f ? 0.35f : 0.9f) < (guc < 0.25f ? 0.17f : 0.3f) ? 1f : 0.08f) : 0f;
             if (l.yesil >= 0)
             {
                 l.r.GetPropertyBlock(l.mpb, l.yesil);

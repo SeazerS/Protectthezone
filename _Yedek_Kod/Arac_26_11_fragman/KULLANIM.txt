@@ -1,0 +1,27 @@
+ARAC 26.11 - FRAGMAN 4. SURUM (3. surum + 20-26.11 eklentileri)  (OKU madde 131)
+Teslim: masaustu Fragman_LinkedIn4.mp4 (+ _kucuk), ~134 sn, 1080p, 2.39 serit. 1-3. surum dosyalari duruyor.
+
+Kullanici: "Oyun ici son kontrolleri yapip ardindan oyunun fragmanini da guncelle. Son yaptigimiz ekstralari da eklersin."
+
+CEKIM (kopyada, sessiz; varsayilan E:\ptz_kopya4, test kuyrugu 1-3'u kullanir):
+  .\cek6.ps1 -Gercek E:\ptz_snap -Mod yeni_k|gece|sersem|arayuz [-Esitleme]  -> E:\ptz_out\fragman6\<mod> (f_*.jpg, olaylar.txt, zaman.txt, sonuc.txt)
+  TanitimCek6.cs = TanitimCek5 (19.11) + yeni modlar; yeni modlarda kare basina en az 1/30 sn gercek zaman beklenir
+  (DuyuruKarti / terfi damgasi / sersem sayaci unscaled saatle akiyor; beklenmezse arayuz kayitta agir cekim gibi kalir).
+  yeni_k  (Karantina gece, Saat 23 durur, ortam olaylari ertelenir): magnum + balta incelemesi (F), patlayici FIRSAT (barikat_onu
+          varili + 4 zombi) + zincir (zincir1_varil -> tup), jenerator destegi SOK, bomba 2.0 (pisirme + nisan kumeye otomatik, hava
+          patlamasi). sersem: Karantina bossu 11 m'de, fener acik, magnum kalcadan kafaya, %74'e indir -> FIRSAT + SERSEMLEDI.
+  gece    helikopter: rota elle (Heli sinifina yansima: bas / bit / sure / yon / nisan; 110 m'den 26 m irtifa 10 m/s), 85 m'de isildak
+          oyuncuya kilitlenir, kamera isiga doner (mercek parlamasi buyur); lamba basi (silah gizli). arayuz: GOREV karti (ilkDuyuru +
+          LoadStage 0), terfi (DuyuruKarti.Gizli, kopyanin Toplam_Oldurme'si GAZI'ye ayarlanir ve sonda geri yazilir).
+  kontak_cek.py <klasor> [adim] [sutun] [-seg ad]: segment basina kontak sayfasi (kare no ile).
+KURGU: fragman_surum4.py (fragman_surum3'un kopyasi; KF sozlugunde 26.11 kareleri; kaynaklar YK / GC / SRS / AY + resim\sicil_efsane.jpg),
+  python fragman_surum4.py x.mp4 -kontak -> E:\ptz_out\fragman6\kontak4.jpg ; render: .\render_surum4.ps1 (8 parca + ses + kucuk kopya).
+  Yeni kesitler: inc_magnum (HER SILAHIN KENDI KARAKTERI.), inc_balta, firsat, zincir, sok, bomba_nisan (PISIR. FIRLAT.), bomba_patlama,
+  bomba_hava (eski bomba kesitinin yerine), gorev, kart_rutbe (RUTBENI KAZAN.), terfi (sig 0.74: rozet ekranin en ustunde, seritte
+  kalmasin), sicil4 (EFSANE merdiveni), kart_gece (GECE SENI IZLIYOR.), heli, gece_lamba, boss_sersem. Cikarilan: onarim, bombaci_birak.
+  Ses: helikopter gercek kaydi (uzak_helikopter, yaklasirken yukselir), lamba vizirtisi, terfi darbesi, kart_gece boom; oyun sesleri
+  olay gunlugunden (magnum_cevir dahil).
+DENEMELER: helikopter 4 cekim (1: rastgele rota bina arkasi; 2: kamera gokyuzune kalkti, kilit kadraj disinda; 3: makine 70 m'ye kadar
+  binalarin arkasinda; 4: kullanildi). Ufuk catismasi ve ruzgar hamlesi karede okunmadi (uzak isik zayif, kagitlar kadraj disi) -> fragmanda yok.
+  Sersem 1. cekim: magnum nisan pozu bossu kapatti, boss gecede siluetti -> 2. cekim kalcadan + fener.
+ELLE IZLENMEDI, SES DINLENMEDI.

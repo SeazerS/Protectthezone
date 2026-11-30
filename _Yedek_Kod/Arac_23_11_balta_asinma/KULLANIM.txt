@@ -1,0 +1,12 @@
+23.11 aksam - balta asinmasi zorluga gore (OKU madde 117)
+
+Kullanici: "baltanin vurduktan sonra az cani gitmesi daha iyi olur, zor seviyelerde bunu dengele."
+Yapilan: Zorluk.Ayar.baltaAsinma (isabet basina asinma carpani) KOLAY / ORTA 1.0, ZOR 0.75, KABUS 0.65; ani kirilma carpani ZOR 1.3 -> 1.0,
+KABUS 1.75 -> 1.2. Balta.Asin() butun asinmayi (zombi, ek zombi, duvar, esya) bu carpanla carpar.
+  hafif isabet: ORTA -3.5 (~28 isabet), ZOR -2.6 (~38), KABUS -2.3 (~44); agir: ORTA -6 (16), ZOR -4.5 (22), KABUS -3.9 (25)
+
+BaltaAsinmaTest.cs  Kopyada (-baOut): tablo degerleri + oyunda her seviyede Asin(hafif / agir) can farki ve kirilana kadar isabet sayisi
+                    (ani kirilma kapatilarak). Kuyruk: Arac_22_11_denetim\liste_balta.txt (baltaasinma + balta18 + zorlukdogrula_z2 + dengetablo),
+                    cikti E:\ptz_out\balta_23_11.
+Geri alma: Zorluk.cs ZOR / KABUS satirlarindaki yorumlar; Balta.Asin'deki "miktar *= ..." satiri.
+ELLE OYNANMADI.

@@ -1,0 +1,1953 @@
+# -*- coding: utf-8 -*-
+"""FRAGMAN 4. SURUM (26.11): 3. surum + 20-26.11 eklentileri (silah incelemesi / magnum cevirme, bomba 2.0, patlayici FIRSAT + zincir,
+jenerator destegi sok, gece: arama helikopteri / lamba basi / ufuk catismasi / ruzgar, boss sersemligi, GOREV brifing karti, rutbe terfisi + sicil).
+Yeni cekimler TanitimCek6 (E:\\ptz_out\\fragman6\\yeni_k | gece | sersem | arayuz); render_surum4.ps1 -> masaustu Fragman_LinkedIn4.mp4.
+Asagisi 3. surumun aciklamasi:
+FRAGMAN 3. SURUM (19.11 gece): 2. surumun (fragman_korku.py) gorunusu + gerilimi, iki fark:
+1) atislar kafaya ve govdeye: oyun kayitlari TanitimCek5 ile yeniden cekildi (nisan kafa / gogus kemigine kilitli; fragman5\\*).
+2) YANKI PROTOKOLU kendi perdesi: kayit (KAYIT ust yazisi) -> geri sarma -> oynatma (yanki dogar) -> bolunmus ekran (DALGA 1 SEN |
+   DALGA 2 YANKIN, ayni an) -> rezonans -> yanki bombasi -> mudahale -> kirmizi kayip yanki -> GECMISIN SENINLE SAVASIR.
+   Tarz: hologram kartlari (harfler cozulerek gelir, tarama cizgisi, RGB kayma), kamera ust yazisi, VHS geri sarma; ses: gecikmeli (yankili)
+   arpej, bant durmasi + geri sarma, yankinin atislari yankilanir; bossta yanki da ates eder.
+kullanim: python fragman_surum3.py <cikti.mp4> [-sadeceSes] [-hizli] [-kontak] [-sadece etiket,..] [-parca i/n] [-ornek sn,sn,..]
+  -parca i/n: sadece si % n == i kesitlerinin karelerini yazar (paralel render; ses yok). Sonra -sadeceSes ile ses + birlestirme.
+  -ornek: verilen saniyelerin / etiket+kare karelerini E:\\ptz_out\\fragman5\\ornek3.jpg'ye koyar.
+"""
+import sys, os, glob, wave, subprocess, math
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+
+W, H, FPS, SR = 1920, 1080, 30, 44100
+P = r"C:\Users\saban\YenıOyun\Protectthezone\Protectthezone"
+S = r"C:\Users\saban\AppData\Local\Temp\claude\9a57fe988a82ea0e\f28d9b7a-03aa-4d42-9d6e-42387737441c\scratchpad\tanitim"   # 12.11 kareleri
+FF = r"C:\Users\saban\AppData\Local\Temp\claude\9a57fe988a82ea0e\f28d9b7a-03aa-4d42-9d6e-42387737441c\scratchpad\vid\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe"
+FONT = os.path.join(P, "Assets", "Font", "RussoOne-Regular.ttf")
+OUT4 = r"E:\ptz_out\fragman4"
+OUT = r"E:\ptz_out\fragman5"
+BAR = 138                      # 2.39:1 serit
+CIKTI = sys.argv[1]
+SADECE_SES = "-sadeceSes" in sys.argv
+HIZLI = "-hizli" in sys.argv
+KONTAK = "-kontak" in sys.argv
+SADECE = sys.argv[sys.argv.index("-sadece") + 1].split(",") if "-sadece" in sys.argv else None
+PARCA = tuple(int(v) for v in sys.argv[sys.argv.index("-parca") + 1].split("/")) if "-parca" in sys.argv else None
+ORNEK = sys.argv[sys.argv.index("-ornek") + 1].split(",") if "-ornek" in sys.argv else None      # saniye ya da etiket+kare
+OUT6 = r"E:\ptz_out\fragman6"
+KARE = os.path.join(OUT6, "fragman_kare4")
+ESKI_KARE = os.path.join(OUT4, "fragman_kare2")
+os.makedirs(KARE, exist_ok=True)
+if not SADECE_SES and SADECE is None and not KONTAK and PARCA is None and ORNEK is None:
+    for f in glob.glob(os.path.join(KARE, "*.jpg")):
+        os.remove(f)
+AMBER, BEYAZ, SOLUK, KIRMIZI, MAVI = (0xFF, 0xAF, 0x1F), (0xEA, 0xF0, 0xF5), (0x8E, 0x9B, 0xA9), (0xFF, 0x4A, 0x3A), (0x6F, 0xE3, 0xFF)
+rng = np.random.default_rng(3)
+
+# kaynaklar
+MRK = r"E:\ptz_out\marka\video"                       # WinterAp marka karti (5.3 sn, video_ses.wav)
+ACI = r"E:\ptz_out\acilis8\video"                     # acilis 8: acil durum yayini (21.5 sn, video_ses.wav; kare = (t-0.1)*30)
+KIL = r"E:\ptz_out\sonmermi\video5_Ak47_kafa"         # son mermi kamerasi (9.2 sn, ses.wav)
+S4 = os.path.join(OUT4, "sehir4")                     # 2. surum Sehir cekimi: sadece atissiz kareler (bilincalti yuz, dugme)
+BK = os.path.join(OUT4, "bosskuzey")                  # boss kuzeyden: oyunun sinematigi + isaret (atis yok; ses olaylari buradan)
+K6 = os.path.join(OUT, "karantina6")                  # 3. surum: Karantina, nisan kafa / gogus
+S5 = os.path.join(OUT, "sehir5")                      # 3. surum: Sehir, nisan kafa / gogus
+B2 = os.path.join(OUT, "boss2")                       # 3. surum: HUD'lu boss dovusu + bossa ates eden yanki
+Y6 = os.path.join(OUT, "yanki6")                      # 3. surum: YANKI PROTOKOLU (dalga 1 kaydi, dalga 2 oynatma, rezonans, kayip, mudahale)
+YK = os.path.join(OUT6, "yeni_k")                    # 4. surum: Karantina gece: inceleme, FIRSAT + zincir, sok, bomba 2.0
+GC = os.path.join(OUT6, "gece")                      # 4. surum: helikopter, lamba basi, ufuk catismasi, ruzgar
+SRS = os.path.join(OUT6, "sersem")                   # 4. surum: Karantina boss centik -> SERSEMLEDI + FIRSAT
+AY = os.path.join(OUT6, "arayuz")                    # 4. surum: GOREV brifing karti, terfi damgasi
+SICIL4 = os.path.join(OUT6, "resim", "sicil_efsane.jpg")
+ROZET4 = os.path.join(OUT6, "resim", "rozet_tabakasi.jpg")
+F1 = os.path.join(S, "fragman1c")                     # 12.11 sinematik planlar (giris motoru: lamba, surukle, ciglik, dev, patlama, vinc, yuz)
+F3 = os.path.join(S, "fragman3")                      # 12.11 suru plani
+MENU_KABUS = r"E:\ptz_out\menu2\005_bolum_kabus.jpg"
+MENU_SICIL = r"E:\ptz_out\menu2\009_sicil.jpg"
+BOSS_SES = os.path.join(P, "Assets", "Resources", "BossGirisi")
+WAV_KAYNAK = {MRK: (os.path.join(MRK, "video_ses.wav"), 0.0), ACI: (os.path.join(ACI, "video_ses.wav"), 0.0), KIL: (os.path.join(KIL, "ses.wav"), 0.0)}
+
+
+def font(px):
+    return ImageFont.truetype(FONT, px)
+
+
+# ------------------------------------------------------------------ kaynak kareler / olaylar
+_olay_onbellek = {}
+
+
+def olaylar(klasor):
+    if klasor not in _olay_onbellek:
+        out = []
+        yol = os.path.join(klasor, "olaylar.txt")
+        if os.path.exists(yol):
+            for l in open(yol, encoding="utf-8").read().splitlines():
+                p = l.split("|")
+                if len(p) >= 2 and p[0].isdigit():
+                    out.append((int(p[0]), p[1], p[2:]))
+        _olay_onbellek[klasor] = out
+    return _olay_onbellek[klasor]
+
+
+def isaret(klasor, anahtar):
+    """'seg:ad+ofset' / 'ev:tip+ofset' / 'cekim:ad+ofset' / sayi / 't:saniye' -> kaynak kare"""
+    if isinstance(anahtar, (int, float)):
+        return int(anahtar)
+    tur, geri = anahtar.split(":")
+    if tur == "t":
+        return int(round((float(geri) - 0.1) * FPS))
+    ofset = 0
+    for ayrac in ("+", "-"):
+        if ayrac in geri:
+            geri, o = geri.split(ayrac); ofset = int(o) * (1 if ayrac == "+" else -1); break
+    for kf, tip, d in olaylar(klasor):
+        if tur == "seg" and tip == "seg" and d and d[0] == geri: return kf + ofset
+        if tur == "cekim" and tip == "cekim" and d and d[0] == geri: return kf + ofset
+        if tur == "ev" and tip == geri: return kf + ofset
+    raise KeyError(klasor + " " + anahtar)
+
+
+def kaynak_olcek(klasor):
+    degisim = [(0, 1.0)]
+    for kf, tip, d in olaylar(klasor):
+        if tip == "yavas":
+            degisim.append((kf, float(d[0].replace(",", "."))))
+    return degisim
+
+
+def olcek_kare(klasor, kf):
+    s = 1.0
+    for k, v in kaynak_olcek(klasor):
+        if kf >= k: s = v
+    return s
+
+
+_kare_onbellek = {}
+_kare_sira = []
+_desen = {}
+
+
+def kare_yolu(klasor, i):
+    if klasor not in _desen:
+        bes = [f for f in glob.glob(os.path.join(klasor, "f_*.jpg")) if len(os.path.basename(f)) == 11]
+        _desen[klasor] = "f_%05d.jpg" if bes else "f_%04d.jpg"
+    return os.path.join(klasor, _desen[klasor] % i)
+
+
+def kare_oku(klasor, i):
+    yol = kare_yolu(klasor, i)
+    if yol in _kare_onbellek:
+        return _kare_onbellek[yol]
+    if not os.path.exists(yol):
+        return None
+    a = np.asarray(Image.open(yol).convert("RGB"), dtype=np.float32) / 255.0
+    _kare_onbellek[yol] = a
+    _kare_sira.append(yol)
+    if len(_kare_sira) > 10:
+        del _kare_onbellek[_kare_sira.pop(0)]
+    return a
+
+
+def kare_sayisi(klasor):
+    """en buyuk kare numarasi + 1 (eski klasorlerde sadece kullanilan kareler duruyor, numaralar seyrek)"""
+    nolar = [int(os.path.basename(f)[2:-4]) for f in glob.glob(os.path.join(klasor, "f_*.jpg")) if os.path.basename(f)[2:-4].isdigit()]
+    return max(nolar) + 1 if nolar else 0
+
+
+# oyun zamani (Time.time) <-> kare: yanki kaydi ve oynatmasi ayni kayit saniyesinde eslesir
+_zaman_onbellek = {}
+
+
+def zamanlar(klasor):
+    if klasor not in _zaman_onbellek:
+        yol = os.path.join(klasor, "zaman.txt")
+        _zaman_onbellek[klasor] = np.array([float(v) for v in open(yol).read().split()]) if os.path.exists(yol) else np.zeros(0)
+    return _zaman_onbellek[klasor]
+
+
+def oyun_kare(klasor, oyun_t):
+    z = zamanlar(klasor)
+    return float(np.interp(oyun_t, z, np.arange(len(z))))
+
+
+def olay_zamani(klasor, tip):
+    for kf, t_, d in olaylar(klasor):
+        if t_ == tip:
+            return float(d[0]) if d and d[0] else float(zamanlar(klasor)[kf])
+    raise KeyError(klasor + " " + tip)
+
+
+# ------------------------------------------------------------------ gorsel efektler
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+_r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
+VINYET = np.clip(1.0 - 0.55 * np.clip((_r - 0.45) / 0.9, 0, 1) ** 1.6, 0, 1).astype(np.float32)
+GRENLER = [rng.normal(0, 1, (H // 2, W // 2)).astype(np.float32) for _ in range(6)]
+
+
+def gren(k, guc):
+    g = GRENLER[k % len(GRENLER)]
+    g = np.roll(g, (k * 37) % (H // 2), axis=0)
+    g = np.repeat(np.repeat(g, 2, axis=0), 2, axis=1)
+    return g * guc
+
+
+# gc: gunduz -> gece cevirme gucu; film: siyah noktasi + egri; hal: halasyon (parlak kenarda kizil parilti); serit: anamorfik yatay isik seridi
+STIL = {
+    "gece": dict(kon=1.10, poz=1.04, doy=0.90, golge=(-0.012, 0.004, 0.026), isik=(0.045, 0.018, -0.02), vin=1.1, gren=0.026, bloom=0.30, film=0.9, hal=0.22, serit=0.35),
+    "gun": dict(kon=1.10, poz=1.12, doy=0.86, golge=(-0.012, 0.006, 0.03), isik=(0.05, 0.02, -0.025), vin=1.05, gren=0.026, bloom=0.26, gc=0.85, film=0.8, hal=0.25, serit=0.35),
+    "yagmur": dict(kon=1.14, poz=1.08, doy=0.86, golge=(-0.016, 0.0, 0.022), isik=(0.02, 0.03, 0.01), vin=1.1, gren=0.026, bloom=0.34, film=0.8, hal=0.2, serit=0.4),
+    "sicak": dict(kon=1.10, poz=1.04, doy=1.0, golge=(-0.01, 0.0, 0.025), isik=(0.06, 0.025, -0.02), vin=1.0, gren=0.026, bloom=0.38, gc=0.5, film=0.7, hal=0.35, serit=0.45),
+    "kil": dict(kon=1.10, poz=1.1, doy=0.82, golge=(-0.012, 0.006, 0.03), isik=(0.05, 0.02, -0.02), vin=1.05, gren=0.022, bloom=0.3, gc=1.0, film=0.7, hal=0.3, serit=0.5),
+    "ham": dict(kon=1.0, poz=1.0, doy=1.0, golge=(0, 0, 0), isik=(0, 0, 0), vin=0.6, gren=0.02, bloom=0.0),
+    "temiz": dict(kon=1.0, poz=1.0, doy=1.0, golge=(0, 0, 0), isik=(0, 0, 0), vin=0.0, gren=0.0, bloom=0.0),
+    "kayit": dict(kon=1.25, poz=0.95, doy=0.55, golge=(-0.02, 0.02, 0.02), isik=(0.0, 0.03, 0.0), vin=1.3, gren=0.07, bloom=0.15),
+}
+LUMA = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+YUKARI = (np.clip(1 - (yy - H * 0.15) / (H * 0.5), 0, 1) ** 0.6).astype(np.float32)     # serit altindan baslayan gok maskesi (ND filtre gibi)
+
+
+def bloom(a, guc):
+    if guc <= 0 or HIZLI:
+        return a
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((W // 6, H // 6), Image.BILINEAR)
+    im = im.point(lambda v: max(0, v - 165) * 2).filter(ImageFilter.GaussianBlur(7)).resize((W, H), Image.BILINEAR)
+    return a + np.asarray(im, dtype=np.float32) / 255.0 * guc
+
+
+def gece_cevir(a, guc):
+    """gunduz cekimini aksama cevirir: soluk gok kararir, orta tonlar duser ve soguyur, sicak / cok parlak isiklar (namlu, lamba, patlama) kalir"""
+    if guc <= 0:
+        return a
+    lum = a @ LUMA
+    doy = a.max(-1) - a.min(-1)
+    gok = YUKARI * np.clip((lum - 0.28) / 0.32, 0, 1) * np.clip(1 - doy / 0.2, 0, 1)
+    kal = np.maximum(np.clip((lum - 0.5) / 0.3, 0, 1) * np.clip((doy - 0.12) / 0.25, 0, 1), np.clip((lum - 0.86) / 0.06, 0, 1))   # beyaz yazi (ZAFER) da kalir
+    d = np.power(np.clip(a, 0, None), 1.15) * 0.9
+    dl = (d @ LUMA)[..., None]
+    d = dl + (d - dl) * 0.68
+    d = d + np.array([-0.01, 0.003, 0.026], dtype=np.float32) * (1 - np.clip(dl / 0.45, 0, 1))
+    d = d * (1 - 0.88 * gok)[..., None]
+    k = (kal * 0.85)[..., None]
+    out = d * (1 - k) + a * k
+    return a + (out - a) * guc
+
+
+def filmik(a, guc):
+    """siyah noktasi biraz basilir (bulanik gri siyah kalmasin), golgeler koyulasir, parlak uclar yumusak omuzla kirpilir"""
+    b = 0.014 * guc
+    x = np.clip((a - b) / (1 - b), 0, None)
+    x = np.power(x, 1 + 0.05 * guc)
+    omuz = 0.82
+    return np.where(x > omuz, omuz + (1 - omuz) * np.tanh((x - omuz) / (1 - omuz)), x)
+
+
+def halasyon(a, guc):
+    """film halasyonu: parlak alanlarin cevresinde kizil-turuncu parilti"""
+    if guc <= 0 or HIZLI:
+        return a
+    k = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((W // 8, H // 8), Image.BILINEAR)
+    k = k.point(lambda v: max(0, v - 175) * 3).convert("L").filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR)
+    m = np.asarray(k, dtype=np.float32)[..., None] / 255.0
+    return a + m * np.array([1.0, 0.32, 0.12], dtype=np.float32) * guc * 0.6
+
+
+def anamorfik(a, guc):
+    """cok parlak noktalardan yatay mavi isik seridi (anamorfik lens)"""
+    if guc <= 0 or HIZLI:
+        return a
+    w8, h8 = W // 8, H // 8
+    k = np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((w8, h8), Image.BILINEAR), dtype=np.float32) / 255.0
+    l = np.clip((k @ LUMA - 0.88) / 0.12, 0, 1)
+    if l.max() <= 0.01:
+        return a
+    c = np.cumsum(np.pad(l, ((0, 0), (1, 0))), axis=1)
+    out = np.zeros_like(l)
+    for r_, g_ in ((6, 0.5), (24, 0.3), (70, 0.2)):
+        i0 = np.clip(np.arange(w8) - r_, 0, w8); i1 = np.clip(np.arange(w8) + r_ + 1, 0, w8)
+        out += (c[:, i1] - c[:, i0]) / (2 * r_ + 1) * g_
+    im = Image.fromarray((np.clip(out * 3.0, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
+    m = np.asarray(im.resize((W, H), Image.BILINEAR), dtype=np.float32)[..., None] / 255.0
+    return a + m * np.array([0.35, 0.62, 1.0], dtype=np.float32) * guc * 0.5
+
+
+def grade(a, stil, k):
+    s = STIL[stil]
+    a = gece_cevir(a, s.get("gc", 0))
+    a = a * s["poz"]
+    lum = a @ LUMA
+    a = (a - 0.5) * s["kon"] + 0.5
+    g = np.clip(1.0 - lum / 0.35, 0, 1)[..., None]
+    h = np.clip((lum - 0.55) / 0.45, 0, 1)[..., None]
+    a = a + g * np.array(s["golge"], dtype=np.float32) + h * np.array(s["isik"], dtype=np.float32)
+    l3 = lum[..., None]
+    a = l3 + (a - l3) * s["doy"]
+    if s.get("film", 0) > 0:
+        a = filmik(a, s["film"])
+    a = a * (1 - (1 - VINYET) * s["vin"])[..., None]
+    a = bloom(a, s["bloom"])
+    a = halasyon(a, s.get("hal", 0))
+    a = anamorfik(a, s.get("serit", 0))
+    if not HIZLI and s["gren"] > 0:
+        lum2 = np.clip(a @ LUMA, 0, 1)
+        a = a + gren(k, s["gren"])[..., None] * (0.25 + 0.75 * np.sqrt(lum2) * (1 - lum2) * 2)[..., None]
+    return a
+
+
+def titreme(k, guc):
+    """olu lamba / film titremesi: kucuk dalgalanma + arada ani kararma"""
+    r = np.random.default_rng(k * 13 + 5)
+    v = 1 - guc * (0.05 * abs(r.normal()) + (0.45 if r.random() < 0.05 else 0.0))
+    return max(0.0, v)
+
+
+def bilincalti(src, kf, zoom, odak, k):
+    """1-2 karelik yuz: sert kontrast, kizil, bozuk"""
+    a = kare_oku(src, kf)
+    if a is None:
+        return np.zeros((H, W, 3), dtype=np.float32)
+    a = geometri(a, zoom, odak, 0, 0)
+    l = a @ LUMA
+    p1, p2 = np.percentile(l, (8, 99))
+    l = np.clip((l - p1) / max(0.05, p2 - p1), 0, 1) ** 0.85
+    a = l[..., None] * np.array([1.0, 0.3, 0.24], dtype=np.float32) + (l ** 3)[..., None] * 0.35
+    a = glitch(a, 0.6, k)
+    return a * VINYET[..., None]
+
+
+def kromatik(a, px):
+    if px <= 0:
+        return a
+    b = a.copy()
+    b[..., 0] = np.roll(a[..., 0], px, axis=1)
+    b[..., 2] = np.roll(a[..., 2], -px, axis=1)
+    return b
+
+
+def glitch(a, guc, k):
+    r = np.random.default_rng(k * 7 + 1)
+    b = a.copy()
+    n = int(4 + 10 * guc)
+    for _ in range(n):
+        y0 = int(r.integers(0, H - 40)); hh = int(r.integers(6, 60)); dx = int(r.integers(-160, 160) * guc)
+        b[y0:y0 + hh] = np.roll(a[y0:y0 + hh], dx, axis=1)
+        if r.random() < 0.3:
+            b[y0:y0 + hh] = 1 - b[y0:y0 + hh] * 0.6
+    b = kromatik(b, int(6 + 18 * guc))
+    cizgi = (np.arange(H) % 4 < 2).astype(np.float32)[:, None, None]
+    b = b * (1 - 0.18 * guc * cizgi)
+    b += r.normal(0, 0.08 * guc, (H // 4, W // 4, 1)).repeat(4, 0).repeat(4, 1)
+    return b
+
+
+def geometri(a, olcek, odak, dx, dy):
+    if abs(olcek - 1) < 0.002 and dx == 0 and dy == 0:
+        return a
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    s = max(olcek, 1.0 + (abs(dx) + abs(dy)) / 600.0 + 0.001)
+    cw, ch = int(W / s), int(H / s)
+    ox, oy = odak if odak else (0.5, 0.5)
+    x0 = int(min(max(ox * W - cw / 2 + dx, 0), W - cw)); y0 = int(min(max(oy * H - ch / 2 + dy, 0), H - ch))
+    im = im.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR)
+    return np.asarray(im, dtype=np.float32) / 255.0
+
+
+def sigdir(a, s):
+    """kareyi s oraninda kucultup ortaya koyar (serit arasina sigsin: marka, menu, panel)"""
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((int(W * s), int(H * s)), Image.LANCZOS)
+    out = Image.new("RGB", (W, H), (0, 0, 0))
+    out.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
+    return np.asarray(out, dtype=np.float32) / 255.0
+
+
+def harfli(d, xy, metin, f, renk, bosluk, hiza="m", anchor="ls"):
+    x, y = xy
+    gen = sum(d.textlength(c, font=f) for c in metin) + bosluk * (len(metin) - 1)
+    if hiza == "m": x -= gen / 2
+    elif hiza == "r": x -= gen
+    for c in metin:
+        d.text((x, y), c, font=f, fill=renk, anchor=anchor)
+        x += d.textlength(c, font=f) + bosluk
+    return gen
+
+
+_yazi_onbellek = {}
+
+
+def yazi_kati(metin, px, renk, bosluk, y, alfa=1.0, parlak=0.0, parlak_renk=None, x=W / 2, hiza="m", olcek=1.0):
+    anahtar = (metin, px, renk, round(bosluk, 1), round(y, 1), round(alfa, 2), round(parlak, 2), parlak_renk, x, hiza, round(olcek, 3))
+    if anahtar in _yazi_onbellek:
+        return _yazi_onbellek[anahtar]
+    kat = _yazi_kati(metin, px, renk, bosluk, y, alfa, parlak, parlak_renk, x, hiza, olcek)
+    if len(_yazi_onbellek) > 40:
+        _yazi_onbellek.clear()
+    _yazi_onbellek[anahtar] = kat
+    return kat
+
+
+def _yazi_kati(metin, px, renk, bosluk, y, alfa, parlak, parlak_renk, x, hiza, olcek):
+    kat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    f = font(int(px * olcek))
+    d = ImageDraw.Draw(kat)
+    harfli(d, (x, y), metin, f, (0, 0, 0, 255), bosluk * olcek, hiza)
+    kat = kat.filter(ImageFilter.GaussianBlur(8))
+    if parlak > 0:
+        p = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        pd = ImageDraw.Draw(p)
+        pr = parlak_renk or renk
+        harfli(pd, (x, y), metin, f, pr + (255,), bosluk * olcek, hiza)
+        p = p.filter(ImageFilter.GaussianBlur(26))
+        p = Image.merge("RGBA", p.split()[:3] + (p.split()[3].point(lambda v: int(min(255, v * parlak * 1.6))),))
+        kat.alpha_composite(p)
+    d = ImageDraw.Draw(kat)
+    harfli(d, (x, y), metin, f, renk + (255,), bosluk * olcek, hiza)
+    if alfa < 1:
+        kat = Image.merge("RGBA", kat.split()[:3] + (kat.split()[3].point(lambda v: int(v * alfa)),))
+    return kat
+
+
+_sis = None
+
+
+def sis_zemin(k, parlaklik=0.07, renk=(1.0, 0.75, 0.45)):
+    global _sis
+    if _sis is None:
+        _sis = []
+        r = np.random.default_rng(11)
+        for i in range(3):
+            n = r.normal(0, 1, (H // 16, W // 16)).astype(np.float32)
+            im = Image.fromarray(((n - n.min()) / (n.max() - n.min()) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BICUBIC)
+            _sis.append(np.asarray(im, dtype=np.float32) / 255.0)
+    t = k / FPS
+    i = int(t / 4) % 3; u = (t / 4) % 1
+    d = _sis[i] * (1 - u) + _sis[(i + 1) % 3] * u
+    d = np.roll(d, int(t * 9) % W, axis=1)
+    out = np.zeros((H, W, 3), dtype=np.float32)
+    for c in range(3):
+        out[..., c] = d * parlaklik * renk[c] * VINYET
+    return out
+
+
+def ease_out(u):
+    u = min(max(u, 0.0), 1.0)
+    return 1 - (1 - u) ** 3
+
+
+# ------------------------------------------------------------------ uretilen kesitler
+def floresan(t, seed, sure=0.4):
+    """bozuk floresan gibi yanar: vurusta yanar, sonra ~0.4 sn acip kapanir, sonra sabit; arada tek kare goz kirpar"""
+    if t < 0:
+        return 0.0
+    i = int(t * FPS + 1e-6)
+    desen = np.random.default_rng(seed).random(64)
+    bas = (1.0, 0.0, 0.55, 0.0)
+    if i < len(bas):
+        return bas[i]
+    if t < sure:
+        u = t / sure
+        return (0.6 + 0.4 * u) if desen[i] < 0.3 + 0.7 * u else 0.08
+    return 0.3 if desen[(i * 7) % 64] < 0.025 else 1.0
+
+
+def kart_karesi(metin, k, n, ikinci=None, ikinci_bas=0.0, renk=BEYAZ, px=86, bosluk=14, cikis=0, vurgu=None, seed=0):
+    a = sis_zemin(k, 0.06, (0.55, 0.62, 0.8))
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    t = k / FPS
+    u = ease_out(t / 0.35)
+    f1 = floresan(t, seed * 3 + 1)
+    alfa = f1
+    if cikis and k >= n - cikis:
+        alfa *= (n - k) / cikis
+    surun = round(1.0 + 0.035 * t / max(0.1, n / FPS), 3)          # yazi yavasca yaklasir
+    r = np.random.default_rng(seed * 1000 + k)
+    titrer = f1 < 1.0 or t < 0.4
+    dx = int(r.integers(-4, 5)) if titrer else 0
+    y = H / 2 + px * 0.35 if not ikinci else H / 2 - px * 0.35
+    if alfa > 0:
+        im.alpha_composite(yazi_kati(metin, px, renk, bosluk + 14 * (1 - u), y, alfa, 0.35, None, x=W / 2 + dx, olcek=surun))
+    if ikinci and t >= ikinci_bas:
+        u2 = ease_out((t - ikinci_bas) / 0.35)
+        f2 = floresan(t - ikinci_bas, seed * 3 + 2)
+        titrer = titrer or f2 < 1.0
+        a2 = f2 * (alfa if cikis else 1)
+        if a2 > 0:
+            im.alpha_composite(yazi_kati(ikinci, px, vurgu or AMBER, bosluk + 14 * (1 - u2), H / 2 + px * 1.05, a2, 0.5, None, x=W / 2 - dx, olcek=surun))
+    out = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    if titrer:
+        out = kromatik(out, 4)
+    return out
+
+
+# ------------------------------------------------------------------ YANKI tarzi: hologram kart, kamera ust yazisi, VHS geri sarma, bolunmus ekran
+HOLO_HARF = "ABCDEFGHIKLMNOPRSTUVYZ0123456789#%&/<>=+"
+
+
+def cozulen(metin, t, seed, bas=0.04, adim=0.03, sure=0.14):
+    """harfler soldan saga cozulur: once bos, sonra her kare degisen isaret, sonra asil harf"""
+    r = np.random.default_rng(seed * 977 + int(t * FPS + 0.5))
+    out = []
+    for i, c in enumerate(metin):
+        t0 = bas + i * adim
+        if c == " " or t >= t0 + sure:
+            out.append(c)
+        elif t >= t0:
+            out.append(HOLO_HARF[int(r.integers(0, len(HOLO_HARF)))])
+        else:
+            out.append(" ")
+    return "".join(out)
+
+
+def harfli_sabit(d, xy, son, simdi, f, renk, bosluk):
+    """simdiki harfleri son metnin harf yerlerine (cozulurken yazi kaymasin), ortali"""
+    x, y = xy
+    gen = sum(d.textlength(c, font=f) for c in son) + bosluk * (len(son) - 1)
+    x -= gen / 2
+    for c_son, c in zip(son, simdi):
+        w = d.textlength(c_son, font=f)
+        if c != " ":
+            cx = x + (w - d.textlength(c, font=f)) / 2
+            d.text((cx, y), c, font=f, fill=renk, anchor="ls")
+        x += w + bosluk
+
+
+def holo_yazi(son, simdi, px, renk, bosluk, y, parlak=0.6):
+    kat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    f = font(px)
+    p = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    harfli_sabit(ImageDraw.Draw(p), (W / 2, y), son, simdi, f, renk + (255,), bosluk)
+    g = p.filter(ImageFilter.GaussianBlur(18))
+    g = Image.merge("RGBA", g.split()[:3] + (g.split()[3].point(lambda v: int(min(255, v * parlak * 1.8))),))
+    kat.alpha_composite(g)
+    kat.alpha_composite(p)
+    return kat
+
+
+def vizor(im, renk=MAVI, a=150, pay=70):
+    """kamera vizoru koseleri (serit icinde)"""
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = pay + 20, BAR + 26, W - pay - 20, H - BAR - 26
+    L_ = 46
+    for (x, y, sx, sy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+        d.line([(x, y), (x + sx * L_, y)], fill=renk + (a,), width=3)
+        d.line([(x, y), (x, y + sy * L_)], fill=renk + (a,), width=3)
+
+
+def zaman_kodu(sn):
+    sn = max(0.0, sn)
+    return "00:00:%02d:%02d" % (int(sn), int((sn % 1) * FPS))
+
+
+def ust_yazi(im, tur, tz, sn, x0=None, y0=None, kucuk=False):
+    """KAYIT (kirmizi nokta) / OYNAT (camgobegi ucgen) / GERI SAR (cift ucgen) + kayit zaman kodu"""
+    d = ImageDraw.Draw(im)
+    s = 0.8 if kucuk else 1.0
+    x0 = 120 if x0 is None else x0
+    y0 = BAR + 62 if y0 is None else y0
+    f1, f2 = font(int(30 * s)), font(int(21 * s))
+    if tur == "kayit":
+        yan = (tz * 1.0) % 1.0 < 0.62
+        if yan:
+            d.ellipse([x0, y0 - 22 * s, x0 + 22 * s, y0], fill=(255, 64, 52, 255))
+        harfli(d, (x0 + 36 * s, y0), "KAYIT", f1, (255, 96, 84, 255), 5, "l")
+        harfli(d, (x0 + 36 * s, y0 + 30 * s), "DALGA 1", f2, SOLUK + (230,), 4, "l")
+    elif tur == "oynat":
+        d.polygon([(x0, y0 - 24 * s), (x0, y0), (x0 + 21 * s, y0 - 12 * s)], fill=MAVI + (255,))
+        harfli(d, (x0 + 36 * s, y0), "OYNAT", f1, MAVI + (255,), 5, "l")
+        harfli(d, (x0 + 36 * s, y0 + 30 * s), "DALGA 1 KAYDI  ·  YANKI", f2, (190, 236, 255, 230), 4, "l")
+    elif tur == "geri":
+        for k_ in (0, 1):
+            xx = x0 + k_ * 20 * s
+            d.polygon([(xx + 20 * s, y0 - 24 * s), (xx + 20 * s, y0), (xx, y0 - 12 * s)], fill=(235, 240, 245, 255))
+        harfli(d, (x0 + 52 * s, y0), "GERİ SAR", f1, (235, 240, 245, 255), 5, "l")
+    if sn is not None:
+        f3 = font(int(24 * s))
+        renk_tc = (255, 120, 110, 225) if tur == "kayit" else (200, 240, 255, 225)
+        if kucuk:
+            harfli(d, (x0 + 36 * s, y0 + 58 * s), zaman_kodu(sn), f3, renk_tc, 3, "l")
+        else:
+            harfli(d, (W - 120, H - BAR - 44), zaman_kodu(sn), f3, renk_tc, 3, "r")
+
+
+def holo_karesi(metin, k, n, ikinci=None, ikinci_bas=0.5, px=92, renk=MAVI, seed=0, cikis=0, kirmizi=False, ust="oynat"):
+    t = k / FPS
+    a = np.zeros((H, W, 3), np.float32) + np.array([0.006, 0.016, 0.026], np.float32)
+    a += sis_zemin(k, 0.055, (0.25, 0.65, 1.0))
+    # ince tarama izgarasi
+    a[::4] *= 0.82
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    y1 = H / 2 + px * 0.32 if not ikinci else H / 2 - px * 0.18
+    kat = holo_yazi(metin, cozulen(metin, t, seed), px, renk, 16, y1)
+    if ikinci and t >= ikinci_bas:
+        # ikinci satir okunsun: hizli cozulur (~0.3 sn)
+        kat.alpha_composite(holo_yazi(ikinci, cozulen(ikinci, t - ikinci_bas, seed + 7, bas=0.0, adim=0.01, sure=0.1), int(px * 0.56), BEYAZ, 10, H / 2 + px * 0.78, 0.25))
+    # yatay dilim kaymasi (hologram sinyali): ilk 0.5 sn sik, sonra seyrek
+    r = np.random.default_rng(seed * 31 + k)
+    ka = np.asarray(kat).copy()
+    n_dilim = 5 if t < 0.5 else (2 if r.random() < 0.12 else 0)
+    for _ in range(n_dilim):
+        yy0 = int(r.integers(int(H * 0.3), int(H * 0.7))); hh = int(r.integers(4, 26)); dx = int(r.integers(-40, 40))
+        ka[yy0:yy0 + hh] = np.roll(ka[yy0:yy0 + hh], dx, axis=1)
+    ka[1::3, :, 3] = (ka[1::3, :, 3] * 0.55).astype(np.uint8)       # yazinin uzerinde tarama
+    alfa = 1.0
+    if cikis and k >= n - cikis:
+        alfa = (n - k) / cikis
+    if alfa < 1:
+        ka[..., 3] = (ka[..., 3] * alfa).astype(np.uint8)
+    im.alpha_composite(Image.fromarray(ka))
+    vizor(im, KIRMIZI if kirmizi else MAVI, 120)
+    ust_yazi(im, ust, t, None)
+    out = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    out = kromatik(out, 5 if t < 0.4 else 2)
+    if t < 0.1:
+        out = out + (1 - t / 0.1) * 0.35 * np.array([0.4, 0.85, 1.0], np.float32)
+    return out
+
+
+def vhs(a, k, guc=1.0):
+    """geri sarma: satirlar dalgalanir, iz bantlari asagi akar, renk soner ve camgobegine kayar"""
+    r = np.random.default_rng(k * 31 + 7)
+    out = np.empty_like(a)
+    ofs = (np.sin(np.arange(0, H, 6) / 4.0 + k * 1.3) * 9 * guc + r.normal(0, 3, H // 6 + 1)[: len(range(0, H, 6))] * guc).astype(int)
+    for i, y in enumerate(range(0, H, 6)):
+        out[y:y + 6] = np.roll(a[y:y + 6], ofs[i], axis=1)
+    for _ in range(3):
+        y = (int(r.integers(0, H)) + k * 55) % H; hh = int(r.integers(10, 40))
+        band = r.random((min(hh, H - y), W // 4, 1)).repeat(4, 1).astype(np.float32)
+        out[y:y + hh] = out[y:y + hh] * 0.35 + band[: out[y:y + hh].shape[0]] * 0.75
+    l = (out @ LUMA)[..., None]
+    out = (l * 0.65 + out * 0.35) * np.array([0.82, 1.0, 1.15], np.float32) * 1.08
+    out = np.asarray(Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((W // 3, H), Image.BILINEAR).resize((W, H), Image.BILINEAR), np.float32) / 255.0
+    out = kromatik(out, 7)
+    out[::3] *= 0.86
+    return out
+
+
+YARIM_W, YARIM_H = W // 2, H - 2 * BAR
+
+
+def yarim_kirp(a, ox):
+    """bolunmus ekranin bir yarisi: tam yukseklik, odak x etrafinda 960x804 oraninda kesit"""
+    cw = int(round(H * YARIM_W / YARIM_H))
+    x0 = int(min(max(ox * W - cw / 2, 0), W - cw))
+    im = Image.fromarray((np.clip(a[:, x0:x0 + cw], 0, 1) * 255).astype(np.uint8)).resize((YARIM_W, YARIM_H), Image.BILINEAR)
+    return np.asarray(im, np.float32) / 255.0
+
+
+_kor = None
+
+
+def baslik_karesi(k, n, slogan_bas, yil_bas, sonme_bas):
+    """PROTECT THE ZONE: vurusla gelir, isik suzmesi, kor parcaciklar; slogan, yil ve studyo sonradan"""
+    global _kor
+    t = k / FPS
+    r = np.random.default_rng(99)
+    if _kor is None:
+        _kor = [dict(x=r.uniform(0.2, 0.8) * W, y=r.uniform(0.3, 1.1) * H, v=r.uniform(18, 60), s=r.uniform(1.5, 4.5), f=r.uniform(0, 6.28), a=r.uniform(0.3, 0.9)) for _ in range(90)]
+    a = sis_zemin(k, 0.05, (1.0, 0.6, 0.3))
+    pat = math.exp(-t * 1.6) * 0.9 + 0.12
+    glow = np.exp(-(((xx - W / 2) / (W * 0.33)) ** 2 + ((yy - H / 2 - 40) / (H * 0.22)) ** 2)).astype(np.float32)
+    for c, g in enumerate((1.0, 0.55, 0.18)):
+        a[..., c] += glow * g * 0.22 * pat
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    kd = ImageDraw.Draw(im)
+    for p in _kor:
+        py = (p["y"] - p["v"] * t) % (H * 1.2) - H * 0.1
+        px_ = p["x"] + math.sin(t * 1.3 + p["f"]) * 30
+        al = int(255 * p["a"] * max(0.0, min(1.0, t / 0.5)) * (0.5 + 0.5 * math.sin(t * 5 + p["f"])))
+        kd.ellipse([px_ - p["s"], py - p["s"], px_ + p["s"], py + p["s"]], fill=(255, 170, 60, al))
+    u = ease_out(t / 0.42)
+    olcek = 1.0 + 0.3 * (1 - u)
+    par = 0.9 * math.exp(-t * 1.1) + 0.35
+    im.alpha_composite(yazi_kati("ZONE", 236, AMBER, 30 + 40 * (1 - u), H / 2 + 95, u, par, (255, 190, 90), olcek=olcek))
+    u2 = ease_out((t - 0.22) / 0.4)
+    if u2 > 0:
+        im.alpha_composite(yazi_kati("PROTECT THE", 82, BEYAZ, 22 + 40 * (1 - u2), H / 2 - 118, u2, 0.25, olcek=1.0 + 0.1 * (1 - u2)))
+    if 0.5 <= t <= 1.3:
+        kat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        f = font(236); d = ImageDraw.Draw(kat)
+        harfli(d, (W / 2, H / 2 + 95), "ZONE", f, (255, 255, 255, 255), 30)
+        maske = kat.split()[3]
+        sx = (t - 0.5) / 0.8
+        band = Image.new("L", (W, H), 0)
+        bd = ImageDraw.Draw(band)
+        cx = -300 + sx * (W + 600)
+        bd.polygon([(cx - 60, 0), (cx + 60, 0), (cx + 260, H), (cx + 140, H)], fill=200)
+        band = band.filter(ImageFilter.GaussianBlur(22))
+        band = ImageChops.multiply(band, maske)
+        beyaz = Image.new("RGBA", (W, H), (255, 245, 220, 0))
+        beyaz.putalpha(band)
+        im.alpha_composite(beyaz)
+    if t >= slogan_bas:
+        u3 = ease_out((t - slogan_bas) / 0.35)
+        d = ImageDraw.Draw(im)
+        gen = int(190 * u3)
+        d.rectangle([W / 2 - gen, H / 2 + 172, W / 2 + gen, H / 2 + 176], fill=AMBER + (int(255 * u3),))
+        im.alpha_composite(yazi_kati("BÖLGEYİ KORU.", 44, BEYAZ, 10 + 20 * (1 - u3), H / 2 + 240, u3, 0.2))
+    if t >= yil_bas:
+        u4 = ease_out((t - yil_bas) / 0.4)
+        im.alpha_composite(yazi_kati("2026  ·  PC  ·  WINTERAP", 26, SOLUK, 8, H / 2 + 292, u4 * 0.9, 0.0))
+    out = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    if t < 0.12:
+        out = out + (1 - t / 0.12) ** 2 * 0.4 * np.array([1.0, 0.85, 0.6], dtype=np.float32)
+    if t >= sonme_bas:
+        out = out * max(0.0, 1 - (t - sonme_bas) / max(0.1, (n / FPS - sonme_bas)))
+    return out
+
+
+# ------------------------------------------------------------------ kesit listesi (DSL)
+shots = []
+
+
+# ek: titre (lamba titremesi 0..1), nabiz (kalp vinyeti), bilinc [(j0, kare sayisi, src, anahtar, ofset, zoom, odak)], darbe (uyumsuz yayli vurusu)
+def crt(a, u, renk=(0.55, 0.92, 1.0)):
+    """tup televizyon acilis / kapanisi: u 1 = tam goruntu, 0 = nokta. 0.35'e kadar yatay cizgi (nokta <-> tam en), ustunde dikey acilir / coker;
+    cizgi beyaz cekirdek + marka mavisi hale, acildikca soner (21.11: marka ekrani kapanir, acil yayin ayni cizgiden acilir)"""
+    u = min(max(u, 0.0), 1.0)
+    w = ease_out(min(1.0, u / 0.35))
+    hgt = max(0.0, (u - 0.35) / 0.65) ** 1.6
+    gw, gh = max(2, int(W * max(w, 0.004))), max(2, int(H * max(hgt, 0.003)))
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((gw, gh), Image.BILINEAR)
+    out = np.zeros((H, W, 3), dtype=np.float32)
+    x0, y0 = (W - gw) // 2, (H - gh) // 2
+    out[y0:y0 + gh, x0:x0 + gw] = np.asarray(im, dtype=np.float32) / 255.0 * (0.7 + 0.3 * hgt)
+    g = (1 - hgt) ** 1.5 * (0.25 + 0.75 * w)
+    if g > 0.01:
+        dy = np.arange(H, dtype=np.float32)[:, None] - H / 2
+        dx = np.abs(np.arange(W, dtype=np.float32)[None, :] - W / 2) - W * w / 2
+        xm = np.where(dx <= 0, 1.0, np.exp(-(np.maximum(dx, 0) / 60.0) ** 2)).astype(np.float32)
+        cek = np.exp(-(dy / (2.5 + 8 * (1 - hgt))) ** 2) * xm
+        hale = np.exp(-(dy / (30.0 + 60 * (1 - hgt))) ** 2) * xm
+        out += (cek * g)[..., None] * np.array([0.85, 0.97, 1.0], dtype=np.float32) + (hale * g * 0.22)[..., None] * np.array(renk, dtype=np.float32)
+    return out
+
+
+def V(src, bas, sure, hiz=1.0, zoom=1.0, odak=None, sars=0.0, flas=0.0, glit=0, ca=0, girisKarart=0, cikisKarart=0, harman=0, stil="gece", ses=True, vurus=0.0, braam=False, whoosh=False, etiket="", kirp=None, isik=1.0, alt=None, sig=0.0, wavg=1.0, **ek):
+    shots.append(dict(tip="video", src=src, bas=bas, sure=sure, hiz=hiz, zoom=zoom, odak=odak, sars=sars, flas=flas, glit=glit, ca=ca, girisKarart=girisKarart, cikisKarart=cikisKarart,
+                      harman=harman, stil=stil, ses=ses, vurus=vurus, braam=braam, whoosh=whoosh, etiket=etiket, kirp=kirp, isik=isik, alt=alt, sig=sig, wavg=wavg, **ek))
+
+
+def RESIM(yol, sure, zoom=1.0, odak=None, sig=0.0, stil="temiz", glit=0, ca=0, vurus=0.0, whoosh=False, etiket="", girisKarart=0, cikisKarart=0, flas=0.0, sars=0.0, **ek):
+    shots.append(dict(tip="resim", yol=yol, sure=sure, zoom=zoom, odak=odak, sig=sig, stil=stil, glit=glit, ca=ca, vurus=vurus, whoosh=whoosh, etiket=etiket, girisKarart=girisKarart,
+                      cikisKarart=cikisKarart, flas=flas, sars=sars, ses=False, harman=0, braam=False, **ek))
+
+
+def altyazi(a, parcalar, t, px=50, bosluk=9):
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    f = font(px)
+    d0 = ImageDraw.Draw(im)
+    genis = [sum(d0.textlength(c, font=f) for c in m) + bosluk * (len(m) - 1) for m, _, _ in parcalar]
+    bosl = d0.textlength(" ", font=f) + bosluk
+    x = W / 2 - (sum(genis) + bosl * (len(parcalar) - 1)) / 2
+    y = H - BAR - 58
+    for (m, bas, renk), g in zip(parcalar, genis):
+        u = ease_out((t - bas) / 0.25)
+        if u > 0:
+            im.alpha_composite(yazi_kati(m, px, renk, bosluk, y, u, 0.3 if renk != BEYAZ else 0.12, None, x=x, hiza="l"))
+        x += g + bosl
+    return np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+
+
+def KART(metin, sure, ikinci=None, ikinci_bas=0.0, renk=BEYAZ, px=86, bosluk=14, cikis=0, vurus=0.8, braam=False, whoosh=True, etiket="", vurgu=None, flas=0.0, **ek):
+    shots.append(dict(tip="kart", metin=metin, sure=sure, ikinci=ikinci, ikinci_bas=ikinci_bas, renk=renk, px=px, bosluk=bosluk, cikis=cikis, vurus=vurus, braam=braam, whoosh=whoosh, etiket=etiket, vurgu=vurgu, flas=flas, ses=False, harman=0, seed=len(shots), **ek))
+
+
+def SIYAH(sure, etiket="", **ek):
+    shots.append(dict(tip="siyah", sure=sure, etiket=etiket, ses=False, harman=0, vurus=0.0, braam=False, whoosh=False, **ek))
+
+
+def BASLIK(sure, slogan_bas, yil_bas, sonme_bas, etiket="baslik"):
+    shots.append(dict(tip="baslik", sure=sure, slogan_bas=slogan_bas, yil_bas=yil_bas, sonme_bas=sonme_bas, etiket=etiket, ses=False, harman=0, vurus=1.6, braam=True, whoosh=True))
+
+
+def HOLO(metin, sure, ikinci=None, ikinci_bas=0.5, px=92, etiket="", vurus=0.7, cikis=0, kirmizi=False, **ek):
+    """yanki karti: harfler cozulerek gelir, tarama, dilim kaymasi, vizor"""
+    shots.append(dict(tip="holo", metin=metin, sure=sure, ikinci=ikinci, ikinci_bas=ikinci_bas, px=px, etiket=etiket, vurus=vurus, cikis=cikis, kirmizi=kirmizi,
+                      ses=False, harman=0, braam=False, whoosh=False, seed=len(shots), **ek))
+
+
+def BOLUNMUS(src, t_sol, t_sag, sure, t_ref, odak_sol=0.5, odak_sag=0.5, etiket="", stil="yagmur", vurus=0.5, **ek):
+    """sol: dalga 1 (kayit), sag: dalga 2 (yanki oynatiyor); t_sol / t_sag: kesitin ilk karesinin oyun zamani, ikisi ayni hizda akar"""
+    n = int(round(sure * FPS))
+    ks = np.array([oyun_kare(src, t_sol + j / FPS) for j in range(n)])
+    kd = np.array([oyun_kare(src, t_sag + j / FPS) for j in range(n)])
+    shots.append(dict(tip="bolunmus", src=src, konum=ks, konum_sag=kd, sure=sure, t_ref=t_ref, odak_sol=odak_sol, odak_sag=odak_sag, etiket=etiket, stil=stil,
+                      vurus=vurus, ses=True, harman=0, braam=False, whoosh=False, sars=0.0, flas=0.0, glit=0, ca=0, girisKarart=0, cikisKarart=0, zoom=1.0,
+                      odak=None, hiz=1.0, bas=0, **ek))
+
+
+# ================================================================== KURGU
+# kaynak kare secimleri (kontak sayfalarina bakilarak; yoksa olay + ofset)
+KF = {
+    # yanki6 (19.11 gece cekimi): 78 kayit basi, 429 oynatma (dogus, tele), 549 genis, 609 REZONANS, 717 sonme, 832 kayip yanki, 1084 mudahale
+    "y_kayit": 118, "y_geri": 196, "y_dogus": 426, "bolunmus_t": 2.4, "odak_sol": 0.42, "odak_sag": 0.46,
+    "y_rezonans": 610, "y_sonme": 733, "y_kayip": 866, "y_mudahale": 1086,
+    # karantina6 (2. cekim, balta duzeltildi): 27 keles, 173 pompali (237 cift kafa), 342 magnum (387/402/417 kafa), 447 sniper (507/537 kafa),
+    # 577 balta (687 agir), 882 bomba atildi, 1092 jenerator, 1266 onarim, 1392 suru, 1512 kosu
+    "keles": 75, "keles2": 128, "magnum": 378, "kosu2": 1597,
+    # boss2: 39-80 CELLAT GELDI, 84+ yanki etiketi (YANKI - DALGA 5 · BOSS) + bossa mavi izler, 159 bomba, 243 patlama + MUDAHALE, 309 ofke
+    "boss_yanki": 84,
+    # 26.11 yeni cekimler (kontak sayfalari: E:\ptz_out\fragman6\<mod>\kontak_*.jpg)
+    # yeni_k: 64 magnum incelemesi (cevirme 77-107, tambur 120+), 182 balta suzme, 336 FIRSAT (patlama 370), 466 zincir (patlama 474-494),
+    # 622 sok, 772 bomba nisan (fitil halkasi), 824 bomba patlamasi (830, KATLIAM), 947 hava patlamasi (963)
+    "inc_magnum": 64, "inc_balta": 182, "firsat": 336, "zincir": 466, "sok": 622, "bomba_nisan": 772, "bomba_patlama": 824, "bomba_hava": 947,
+    # arayuz: 37-117 GOREV karti, 270 bitis paneli acilir (rozet ~302'de oturur); sersem: 115 centik -> FIRSAT + SERSEMLEDI
+    "gorev": 44, "terfi": 282, "terfi_darbe": 0.67, "boss_sersem": 118,
+    # gece (4. cekim): 108 isildak kilitlenir, 150+ parlama gorunur, kamera isiga doner, 282'de en buyuk; 283 lamba basi
+    "heli": 190, "gece_lamba": 300,
+}
+T1 = olay_zamani(Y6, "kayit_bas")          # dalga 1 kaydinin basladigi oyun ani (yanki6)
+T2 = olay_zamani(Y6, "oynat_bas")          # dalga 2: yanki dogar, kayit oynamaya baslar
+# --- 0) studyo: WinterAp atesleme karti (oyunun kendi marka karti, kendi sesi)
+SIYAH(0.4, "bas")
+# 21.11: kaynakta kart 145. karede bitiyor, 146'dan itibaren ANA MENU; eski kesit 149'a kadar gidip menuyu bir an gosteriyordu -> 141'de bit.
+# Baglanti: son 8 karede ekran tup televizyon gibi cizgiye coker, noktaya iner (crt_kapanis); kisa karanlik; acil yayin ayni cizgiden acilir (crt).
+V(MRK, 2, 4.65, stil="temiz", sig=0.74, etiket="marka", vurus=0.0, crt_kapanis=8)
+SIYAH(0.22, "marka_sonrasi")
+# --- 1) soguk acilis: acil durum yayini (oyunun kendi acilisi, kendi sesi: 0.55'ten itibaren parazit yukselir, 1.4'te baslik), kamera kayitlari, yuz
+V(ACI, "t:0.55", 3.05, stil="ham", etiket="terminal1", wavg=1.0, crt=10)
+V(F1, "seg:fragman+16", 1.3, stil="gece", girisKarart=4, vurus=0.35, etiket="lamba", zoom=1.06, ses=False, titre=0.7)
+V(ACI, "t:5.15", 0.7, stil="kayit", sars=0.2, etiket="kam04", zoom=1.04, titre=0.4)
+V(ACI, "t:6.1", 1.2, stil="ham", etiket="terminal2")
+V(F1, "cekim:projektor+6", 1.2, stil="gece", vurus=0.45, etiket="projektor", ses=False, titre=0.5)
+V(ACI, "t:9.05", 0.5, stil="kayit", sars=0.3, glit=4, etiket="kam02", titre=0.4)
+V(ACI, "t:9.9", 0.9, stil="ham", etiket="terminal3", glit=3)
+V(ACI, "t:11.6", 0.23, stil="ham", etiket="yuz", vurus=1.3, flas=0.2, sars=0.5, ca=6)
+SIYAH(0.8, "yuz_sonrasi")
+# --- 2) birinci perde (100 bpm): iki bolum, bolum 1 Karantina silahlari (atislar kafa / gogus)
+KART("İKİ BÖLÜM.", 1.7, "BİR GÖREV.", 0.6, px=84, etiket="kart1", vurus=1.0, braam=True)
+V(F1, "cekim:surukle+5", 1.5, stil="gece", girisKarart=5, vurus=0.5, etiket="surukle", ses=False)
+V(K6, KF.get("keles", "seg:keles+60"), 2.4, stil="gun", vurus=0.6, etiket="keles")
+V(K6, KF.get("pompali", "ev:cift-6"), 2.4, stil="gun", vurus=0.8, flas=0.5, etiket="pompali", sars=0.6, zoom=1.12, odak=(0.45, 0.5))
+V(K6, KF.get("magnum", "seg:magnum+32"), 1.4, stil="gun", vurus=0.5, etiket="magnum")
+V(K6, KF.get("sniper", "seg:sniper+50"), 1.5, stil="gun", vurus=0.6, etiket="sniper")
+V(K6, KF.get("balta", "ev:balta_istek+20"), 1.8, stil="gun", vurus=0.9, flas=0.3, etiket="balta")
+# 26.11: silah incelemesi (F): magnum iki tur doner ve yakalanir (magnum_cevir sesi), balta kenari parmak uclarindan gecer
+V(YK, KF.get("inc_magnum", 64), 2.6, stil="gece", isik=1.35, zoom=1.55, odak=(0.7, 0.66), vurus=0.4, etiket="inc_magnum",
+  alt=[("HER SİLAHIN", 0.3, BEYAZ), ("KENDİ KARAKTERİ.", 1.0, AMBER)])
+V(YK, KF.get("inc_balta", 182), 1.4, stil="gece", isik=1.35, zoom=1.3, odak=(0.62, 0.55), vurus=0.3, etiket="inc_balta")
+KART("SON JENERATÖRÜ", 1.6, "KORU.", 0.5, px=84, etiket="kart2", vurus=1.0)
+V(K6, KF.get("jenerator", "seg:jenerator+70"), 1.5, stil="gun", girisKarart=3, vurus=0.5, etiket="jenerator")
+# 26.11: patlayicilar (FIRSAT: varilin dibinde suru, zincirleme), jenerator destegi SOK, bomba 2.0 (pisir, firlat, hava patlamasi)
+V(YK, KF.get("firsat", 336), 2.0, stil="gece", isik=1.2, vurus=0.9, flas=0.5, sars=0.6, etiket="firsat", zoom=1.12, odak=(0.5, 0.5))
+V(YK, KF.get("zincir", 466), 1.2, stil="gece", isik=1.2, vurus=0.8, flas=0.4, sars=0.5, etiket="zincir")
+V(YK, KF.get("sok", 622), 1.5, stil="gece", isik=1.3, vurus=0.6, etiket="sok", zoom=1.08)
+V(YK, KF.get("bomba_nisan", 772), 1.3, stil="gece", isik=1.25, vurus=0.4, etiket="bomba_nisan", alt=[("PİŞİR.", 0.15, AMBER), ("FIRLAT.", 0.75, BEYAZ)])
+V(YK, KF.get("bomba_patlama", 824), 1.5, stil="sicak", flas=0.6, sars=0.9, vurus=1.2, etiket="bomba_patlama", zoom=1.08, odak=(0.5, 0.55))
+V(YK, KF.get("bomba_hava", 947), 1.4, stil="sicak", flas=0.6, sars=0.8, vurus=1.1, etiket="bomba_hava")
+# --- 3) bolum 2: sehir (yagmur, karartma, golge, polis, bombaci, dev)
+KART("BÖLÜM 2", 1.6, "ŞEHİR MERKEZİ.", 0.5, px=84, etiket="kart3", vurus=1.0, braam=True, vurgu=MAVI)
+V(S5, KF.get("sokak", "seg:sokak+20"), 1.6, stil="yagmur", girisKarart=4, vurus=0.5, etiket="sokak")
+V(S5, KF.get("karartma", "seg:karartma+30"), 2.2, stil="yagmur", vurus=0.6, etiket="karartma", ca=1, titre=0.5, bilinc=[(61, 2, S4, 360, 3.0, (0.51, 0.25))])
+GOLGE_DESEN = [0.03, 0.03, 0.02, 0.03, 0.02, 0.02, 1.3, 0.12, 0.05, 1.15, 0.5, 1.05]                        # karanlik, fener tik, yanip soner, karsinda
+V(S5, KF.get("golge", "ev:fener+6"), 2.2, stil="yagmur", vurus=0.0, etiket="golge", isik=1.1, nabiz=True, titre=0.2, desen=GOLGE_DESEN, darbe=1.0, darbe_j=6)
+V(S5, KF.get("polis", "seg:polis+55"), 1.5, stil="yagmur", vurus=0.6, flas=0.2, etiket="polis", zoom=1.08)
+V(S5, KF.get("bombaci", "ev:pim_istek+8"), 1.6, stil="yagmur", vurus=0.5, etiket="bombaci")
+V(S5, KF.get("sehir_patlama", "ev:bomba_atildi+89"), 0.7, stil="sicak", flas=0.7, sars=1.0, vurus=1.3, etiket="sehir_patlama")
+V(S5, KF.get("dev_simsek", "seg:dev+124"), 1.5, stil="yagmur", flas=0.4, vurus=0.7, etiket="dev_simsek", zoom=1.1, odak=(0.5, 0.42), darbe=0.7)
+# --- 4) zorluk
+KART("DÖRT ZORLUK.", 1.4, "KÂBUS SENİ BEKLİYOR.", 0.5, px=78, etiket="kart4", vurus=0.9, vurgu=KIRMIZI, cikis=3)
+RESIM(MENU_KABUS, 1.2, zoom=1.25, odak=(0.5, 0.47), sig=0.86, glit=4, ca=2, vurus=0.6, etiket="menu_kabus", cikisKarart=3)
+# 26.11: her dalga bir brifing (GOREV karti: DALGA / YANKI / HEDEF), her zafer bir rutbe (terfi damgasi + sicil merdiveni)
+V(AY, KF.get("gorev", "seg:gorev+40"), 2.2, stil="gece", isik=1.15, vurus=0.5, etiket="gorev")
+KART("RÜTBENİ", 1.3, "KAZAN.", 0.45, px=84, etiket="kart_rutbe", vurus=0.9, vurgu=AMBER)
+V(AY, KF.get("terfi", "seg:terfi+18"), 2.3, stil="gece", isik=1.1, vurus=0.8, etiket="terfi", sig=0.74)       # rozet en ustte: kare seritlerin arasina sigar
+RESIM(SICIL4, 1.6, zoom=1.9, odak=(0.71, 0.63), stil="temiz", vurus=0.4, etiket="sicil4", cikisKarart=3)
+# 26.11: gece seni izliyor: arama helikopterinin isildagi sokagi tarar, oyuncuyu bulur; lamba basi, guveler
+KART("GECE", 1.3, "SENİ İZLİYOR.", 0.45, px=84, etiket="kart_gece", vurus=0.9)
+V(GC, KF.get("heli", "seg:heli+60"), 3.2, stil="gece", isik=1.1, vurus=0.3, etiket="heli", ses=False)
+V(GC, KF.get("gece_lamba", "seg:lamba+20"), 1.4, stil="gece", vurus=0.3, etiket="gece_lamba", ses=False, cikisKarart=4)
+# --- 5) YANKI PROTOKOLU: kayit -> geri sar -> oynat (dogus) -> bolunmus ekran -> rezonans -> mudahale -> kayip yanki -> sonme -> kart
+MAVI_FLAS = (0.35, 0.8, 1.0)
+SIYAH(0.3, "yanki_oncesi")
+HOLO("YANKI PROTOKOLÜ", 1.7, "HER DALGA KAYDEDİLİR.", 0.5, etiket="kart_yanki", vurus=0.8, ust="kayit")
+V(Y6, KF.get("y_kayit", "seg:kayit+36"), 2.6, stil="yagmur", etiket="y_kayit", ust=("kayit", T1), vurus=0.4,
+  alt=[("HER ADIMIN.", 0.35, BEYAZ), ("HER ATIŞIN.", 1.05, KIRMIZI)])
+SH_KAYIT = shots[-1]
+V(Y6, KF.get("y_geri", "seg:kayit+113"), 0.8, hiz=-4.0, stil="yagmur", etiket="y_geri", vhs=True, ust=("geri", T1), ses=False, vurus=0.0)
+V(Y6, KF.get("y_dogus", "ev:oynat_bas-3"), 2.7, stil="yagmur", etiket="y_dogus", ust=("oynat", T2), vurus=0.0, flas=0.25, flas_renk=MAVI_FLAS,
+  alt=[("SONRAKİ DALGADA", 0.55, BEYAZ), ("YANINDA SAVAŞIR.", 1.35, MAVI)])
+BOLUNMUS(Y6, T1 + KF.get("bolunmus_t", 2.45), T2 + KF.get("bolunmus_t", 2.45), 2.1, (T1, T2), odak_sol=KF.get("odak_sol", 0.52), odak_sag=KF.get("odak_sag", 0.5), etiket="y_bolunmus", vurus=0.7)
+V(Y6, KF.get("y_rezonans", "seg:rezonans+36"), 2.0, stil="yagmur", etiket="y_rezonans", vurus=0.5, flas=0.2, flas_renk=MAVI_FLAS)
+V(Y6, KF.get("y_mudahale", "ev:mudahale_bas+4"), 1.7, stil="yagmur", etiket="y_mudahale", vurus=0.5)
+V(Y6, KF.get("y_kayip", "seg:kayip+20"), 2.0, stil="yagmur", etiket="y_kayip", vurus=0.6, titre=0.25, alt=[("KAYBETTİĞİN DENEME BİLE.", 0.35, KIRMIZI)])
+V(Y6, KF.get("y_sonme", "seg:sonme+30"), 1.3, stil="yagmur", etiket="y_sonme", vurus=0.0, cikisKarart=6)
+HOLO("GEÇMİŞİN", 1.9, "SENİNLE SAVAŞIR.", 0.45, etiket="kart_yanki2", vurus=1.0, nabiz=True)
+# --- 6) boss: oyunun kendi giris sinematigi (kuzeyin ortasindan), isaret, HUD'lu dovus + bossa ates eden yanki
+SIYAH(0.4, "boss_oncesi", bilinc=[(4, 2, BK, 200, 2.3, (0.5, 0.36))])
+BOSS_KIRP = (0.0, 0.0, 0.94, 0.94)
+V(BK, "seg:basla+14", 2.6, stil="gece", etiket="boss_vurus", sars=0.4, kirp=BOSS_KIRP, titre=0.3)
+V(BK, "seg:basla+112", 2.4, stil="gece", etiket="boss_soz", isik=1.06, kirp=BOSS_KIRP, titre=0.2)
+V(BK, "seg:basla+188", 1.6, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=BOSS_KIRP, darbe=0.8)
+V(BK, "seg:devir+28", 1.5, stil="yagmur", vurus=0.6, etiket="boss_isaret", zoom=1.06, odak=(0.5, 0.45))
+V(B2, KF.get("boss_yanki", "seg:yanki_boss+20"), 1.6, stil="gece", vurus=0.7, etiket="boss_yanki")
+V(B2, KF.get("boss_bomba", "ev:bomba_atildi+70"), 1.6, stil="sicak", flas=0.5, sars=0.7, vurus=1.1, etiket="boss_bomba")
+# 26.11: bossun can centiginde sersemlik: FIRSAT karti + SERSEMLEDI sayaci, magnumla kafaya yuklen
+V(SRS, KF.get("boss_sersem", "seg:sersem+6"), 2.2, stil="gece", isik=1.15, vurus=0.9, flas=0.3, etiket="boss_sersem")
+V(B2, KF.get("boss_ofke", "seg:ofke+10"), 1.4, stil="gece", vurus=1.0, braam=True, etiket="boss_ofke", ca=2, sars=0.3, zoom=1.06, odak=(0.5, 0.48))
+# --- 7) dusus: hizli kesmeler
+KART("ONLAR DURMUYOR.", 1.2, px=84, etiket="kart6", vurus=1.0, flas=0.3, whoosh=False, bilinc=[(22, 1, S4, 950, 2.6, (0.47, 0.17))])
+V(K6, KF.get("suru", "seg:suru+40"), 1.8, stil="gun", vurus=1.0, ca=2, etiket="suru", zoom=1.05, odak=(0.5, 0.45), sars=0.25)
+V(F1, "cekim:patlama+33", 1.2, hiz=1.4, stil="sicak", flas=0.7, sars=1.0, vurus=1.5, etiket="patlama", ses=False)
+V(K6, KF.get("keles2", "seg:keles+100"), 0.6, stil="gun", vurus=0.8, flas=0.4, etiket="keles2")
+V(F1, "cekim:dev+8", 0.9, stil="gece", vurus=0.5, etiket="dev", zoom=1.08, ses=False, titre=0.4)
+V(K6, KF.get("kosu2", "seg:kosu+60"), 0.6, stil="gun", vurus=0.7, etiket="kosu2")
+V(F1, "cekim:jenerator+30", 0.6, stil="gece", vurus=0.6, etiket="kivilcim", ses=False, titre=0.5)
+KART("GERİ ÇEKİLMEK YOK.", 1.2, px=84, etiket="kart7", vurus=1.0, flas=0.3, whoosh=False, bilinc=[(20, 1, ACI, 347, 1.15, (0.5, 0.5))])
+V(F1, "cekim:vinc+47", 0.9, stil="gece", vurus=0.7, etiket="vinc", ses=False, titre=0.5)
+V(F1, "cekim:yuz+12", 0.9, stil="gece", vurus=0.6, cikisKarart=3, etiket="yuz2", zoom=1.08, isik=1.6, ses=False, titre=0.6, darbe=0.6)
+# --- 8) son mermi: oyunun bitis kamerasi (kendi sesiyle, kafadan), ZAFER; gunduz kaydi aksama cevrilir
+KART("SON MERMİ.", 1.0, px=84, etiket="kart8", vurus=1.0, braam=True, whoosh=False)
+V(KIL, 12, 1.0, stil="kil", etiket="kil_ates", vurus=0.0)
+V(KIL, 42, 1.8, stil="kil", etiket="kil_ucus")
+V(KIL, 96, 0.8, stil="kil", etiket="kil_isabet", flas=0.3, sars=0.4)
+V(KIL, 120, 2.0, stil="kil", etiket="kil_olum")
+V(KIL, 186, 1.6, stil="kil", etiket="kil_zafer", cikisKarart=6)
+SIYAH(0.7, "sessizlik")
+BASLIK(7.0, 3.6, 4.7, 5.9)
+# --- 9) dugme: baslik soner, sessizlik, golge kadin kameraya atilir, kesme
+SIYAH(0.9, "son_sessiz")
+V(S4, 349, 0.37, stil="yagmur", etiket="buton", zoom=2.9, zoom0=1.7, odak=(0.51, 0.25), ses=False, glit=2, ca=3, sars=0.7, titre=0.5, isik=0.85, darbe=1.0)
+SIYAH(0.8, "son")
+
+
+
+# ------------------------------------------------------------------ yerlesim
+def kaynak_konumlar(sh, n):
+    b0 = isaret(sh["src"], sh["bas"])
+    hiz = sh["hiz"]
+    if isinstance(hiz, (int, float)):
+        return b0 + np.arange(n) * float(hiz)
+    us = np.array([p[0] for p in hiz]); hs = np.array([p[1] for p in hiz])
+    h = np.interp(np.arange(n) / max(1, n - 1), us, hs)
+    return b0 + np.concatenate([[0.0], np.cumsum(h)[:-1]])
+
+
+t_bas = []
+k = 0
+for sh in shots:
+    sh["n"] = int(round(sh["sure"] * FPS))
+    sh["k0"] = k
+    t_bas.append(k / FPS)
+    k += sh["n"]
+toplam = k
+sure_toplam = toplam / FPS
+etiketler = {sh["etiket"]: sh for sh in shots if sh.get("etiket")}
+T0 = {ad: sh["k0"] / FPS for ad, sh in etiketler.items()}
+# kalp atislari (ses + vinyet nabzi): karartmada yavas, yankidan bossa hizlanir
+KALP = []
+_tt = T0["karartma"] + 1.0
+while _tt < T0["polis"] - 0.2:
+    KALP.append(_tt); _tt += 0.8
+_tt = T0["kart_yanki2"] + 0.25; _ara = 0.7                     # yanki perdesinin son kartindan bossa hizlanan kalp
+while _tt < T0["boss_oncesi"] - 0.2:
+    KALP.append(_tt); _tt += _ara; _ara = max(0.4, _ara * 0.86)
+KALP_ARR = np.array(KALP)
+VINYET_NABIZ = np.clip((_r - 0.25) / 0.9, 0, 1).astype(np.float32) ** 1.3
+
+
+def nabiz_degeri(tz):
+    once = KALP_ARR[KALP_ARR <= tz]
+    if len(once) == 0:
+        return 0.0
+    d = tz - once[-1]
+    return float(math.exp(-d * 9) + 0.6 * math.exp(-max(0.0, d - 0.17) * 9) * (d >= 0.17))
+
+
+print("kare", toplam, "sure %.1f sn, kesit %d" % (sure_toplam, len(shots)))
+for sh in shots:
+    print("  %6.2f  %-7s %-16s %s" % (sh["k0"] / FPS, sh["tip"], sh.get("etiket", ""), (os.path.basename(str(sh.get("src", ""))) + " " + str(sh.get("bas", ""))) if sh["tip"] == "video" else sh.get("metin", sh.get("yol", ""))))
+
+for sh in shots:
+    if sh["tip"] != "video":
+        continue
+    try:
+        sh["konum"] = kaynak_konumlar(sh, sh["n"])
+        son = kare_sayisi(sh["src"]) - 1
+        if sh["konum"][-1] > son:
+            print("UYARI: kaynak kisa", sh["etiket"], sh["konum"][-1], ">", son)
+            sh["konum"] = np.minimum(sh["konum"], son)
+        eksik = [int(p) for p in sh["konum"] if not os.path.exists(kare_yolu(sh["src"], int(math.floor(p))))]
+        if eksik:
+            print("UYARI: eksik kaynak kare", sh["etiket"], len(eksik), eksik[:4])
+    except KeyError as e:
+        print("KAYNAK YOK:", e, "-> siyah")
+        sh["tip"] = "siyah"
+
+_resim_onbellek = {}
+
+
+def resim_oku(yol):
+    if yol not in _resim_onbellek:
+        im = Image.open(yol).convert("RGB")
+        if im.size != (W, H):
+            im = im.resize((W, H), Image.LANCZOS)
+        _resim_onbellek[yol] = np.asarray(im, dtype=np.float32) / 255.0
+    return _resim_onbellek[yol]
+
+
+def kare_ara(src, p):
+    i0 = int(math.floor(p)); f = p - i0
+    x = kare_oku(src, i0)
+    if x is None:
+        return np.zeros((H, W, 3), np.float32)
+    if f > 0.04:
+        y = kare_oku(src, i0 + 1)
+        if y is not None:
+            x = x * (1 - f) + y * f
+    return x
+
+
+def bolunmus_karesi(sh, j, k, t):
+    """solda dalga 1 (oyuncunun gozu, KAYIT), sagda dalga 2 (yanki ayni yolu / atisi oynatir, OYNAT); ayni kayit saniyesi"""
+    src = sh["src"]; n = sh["n"]
+    p1, p2 = sh["konum"][j], sh["konum_sag"][j]
+    a = np.zeros((H, W, 3), np.float32)
+    a[BAR:BAR + YARIM_H, :YARIM_W] = yarim_kirp(kare_ara(src, p1), sh["odak_sol"])
+    a[BAR:BAR + YARIM_H, YARIM_W:] = yarim_kirp(kare_ara(src, p2), sh["odak_sag"])
+    a = grade(a, sh["stil"], k)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    # ayirici: camgobegi cizgi + parilti
+    cz = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cz)
+    d.rectangle([W // 2 - 2, BAR, W // 2 + 1, H - BAR], fill=MAVI + (255,))
+    pr = cz.filter(ImageFilter.GaussianBlur(10))
+    im.alpha_composite(pr); im.alpha_composite(cz)
+    z = zamanlar(src); T1_, T2_ = sh["t_ref"]
+    # oyunun sol ust paneli yarimda kucuk kaliyor: yazilar onun altinda
+    ust_yazi(im, "kayit", t, z[min(len(z) - 1, int(p1))] - T1_, x0=60, y0=BAR + 168, kucuk=True)
+    ust_yazi(im, "oynat", t, z[min(len(z) - 1, int(p2))] - T2_, x0=W // 2 + 60, y0=BAR + 168, kucuk=True)
+    u = ease_out(t / 0.3)
+    im.alpha_composite(yazi_kati("DALGA 1  ·  SEN", 40, BEYAZ, 8, H - BAR - 44, u, 0.15, x=W / 4))
+    im.alpha_composite(yazi_kati("DALGA 2  ·  YANKIN", 40, MAVI, 8, H - BAR - 44, u, 0.5, x=W * 3 / 4))
+    a = np.asarray(im.convert("RGB"), np.float32) / 255.0
+    if j < 3:
+        a = glitch(a, 0.6 * (1 - j / 3), k)
+    if sh.get("cikisKarart", 0) > 0 and j >= n - sh["cikisKarart"]:
+        a = a * ((n - 1 - j) / sh["cikisKarart"])
+    return a
+
+
+def kare_uret(sh, j):
+    a = _kare_uret(sh, j)
+    k = sh["k0"] + j
+    if sh.get("nabiz"):
+        p = nabiz_degeri(k / FPS)
+        if p > 0.01:
+            a = a * (1 - 0.55 * p * VINYET_NABIZ)[..., None]
+    for j0, nk, src, kf, zm, od in sh.get("bilinc", ()):
+        if j0 <= j < j0 + nk:
+            a = bilincalti(src, kf, zm, od, k)
+    return a
+
+
+def _kare_uret(sh, j):
+    n = sh["n"]; k = sh["k0"] + j; t = j / FPS
+    if sh["tip"] == "siyah":
+        return np.zeros((H, W, 3), dtype=np.float32)
+    if sh["tip"] == "kart":
+        a = kart_karesi(sh["metin"], j, n, sh["ikinci"], sh["ikinci_bas"], sh["renk"], sh["px"], sh["bosluk"], sh["cikis"], sh["vurgu"], sh.get("seed", 0))
+        if sh["flas"] > 0 and j < 3:
+            a = a + (1 - j / 3) * sh["flas"] * 0.45 * np.array([1.0, 0.16, 0.1], dtype=np.float32)
+        return a
+    if sh["tip"] == "baslik":
+        return baslik_karesi(j, n, sh["slogan_bas"], sh["yil_bas"], sh["sonme_bas"])
+    if sh["tip"] == "holo":
+        return holo_karesi(sh["metin"], j, n, sh["ikinci"], sh["ikinci_bas"], sh["px"], KIRMIZI if sh["kirmizi"] else MAVI, sh["seed"], sh["cikis"], sh["kirmizi"], sh.get("ust", "oynat"))
+    if sh["tip"] == "bolunmus":
+        return bolunmus_karesi(sh, j, k, t)
+    if sh["tip"] == "resim":
+        a = resim_oku(sh["yol"])
+    else:
+        pos = sh["konum"][j]
+        i0 = int(math.floor(pos)); f = pos - i0
+        a = kare_oku(sh["src"], i0)
+        if a is None:
+            a = np.zeros((H, W, 3), dtype=np.float32)
+        elif f > 0.04:
+            b = kare_oku(sh["src"], i0 + 1)
+            if b is not None:
+                a = a * (1 - f) + b * f
+        if sh.get("kirp"):
+            x0, y0, x1, y1 = sh["kirp"]
+            a = geometri(a, 1.0 / (x1 - x0), ((x0 + x1) / 2, (y0 + y1) / 2), 0, 0)
+    dx = dy = 0
+    if sh["sars"] > 0:
+        r = np.random.default_rng(k)
+        g = sh["sars"] * math.exp(-t * 5.0)
+        dx, dy = int(r.normal(0, 22) * g), int(r.normal(0, 16) * g)
+    z = sh["zoom"]
+    if sh.get("zoom0"):
+        olcek = sh["zoom0"] + (z - sh["zoom0"]) * (j / max(1, n - 1)) ** 1.6
+    else:
+        olcek = (z - 0.04) + 0.04 * (j / max(1, n - 1)) if z > 1.15 else 1.0 + (z - 1.0) * (j / max(1, n - 1))
+    a = geometri(a, olcek, sh["odak"], dx, dy)
+    if sh.get("sig", 0) > 0:
+        a = sigdir(a, sh["sig"])
+    if sh.get("isik", 1.0) != 1.0:
+        a = a * sh["isik"]
+    a = grade(a, sh["stil"], k)
+    if sh.get("titre", 0) > 0:
+        a = a * titreme(k, sh["titre"])
+    if sh.get("desen") and j < len(sh["desen"]):
+        a = a * sh["desen"][j]
+    if sh["ca"] > 0 or sh["sars"] > 0:
+        a = kromatik(a, int(sh["ca"] + 10 * sh["sars"] * math.exp(-t * 5.0)))
+    if sh["glit"] > 0 and j < sh["glit"]:
+        a = glitch(a, 0.5 + 0.5 * (1 - j / sh["glit"]), k)
+    if sh.get("vhs"):
+        a = vhs(a, k)
+    if sh.get("ust"):
+        tur, tref = sh["ust"]
+        z = zamanlar(sh["src"]); i_ = min(len(z) - 1, max(0, int(sh["konum"][j])))
+        im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+        vizor(im, (255, 96, 84) if tur == "kayit" else MAVI if tur == "oynat" else (235, 240, 245), 130)
+        ust_yazi(im, tur, t, z[i_] - tref)
+        a = np.asarray(im.convert("RGB"), np.float32) / 255.0
+    if sh["flas"] > 0 and j < 5:
+        a = a + (1 - j / 5) ** 2 * sh["flas"] * np.array(sh.get("flas_renk", (1.0, 0.9, 0.75)), dtype=np.float32)
+    if sh["girisKarart"] > 0 and j < sh["girisKarart"]:
+        a = a * (j / sh["girisKarart"])
+    if sh["cikisKarart"] > 0 and j >= n - sh["cikisKarart"]:
+        a = a * ((n - 1 - j) / sh["cikisKarart"])
+    # tup ekran: ilk crt karede noktadan acilir, son crt_kapanis karede cizgiye cokup noktaya iner
+    if sh.get("crt") and j < sh["crt"]:
+        a = crt(a, (j + 0.5) / sh["crt"])
+    if sh.get("crt_kapanis") and j >= n - sh["crt_kapanis"]:
+        a = crt(a, (n - 1 - j + 0.5) / sh["crt_kapanis"])
+    if sh.get("alt"):
+        a = altyazi(a, sh["alt"], t)
+    return a
+
+
+# ------------------------------------------------------------------ kontak sayfasi: her kesitin ilk + orta karesi
+if KONTAK:
+    ks = []
+    for sh in shots:
+        for j in (0, sh["n"] // 2):
+            a = np.clip(kare_uret(sh, j), 0, 1)
+            a[0:BAR] = 0; a[H - BAR:H] = 0
+            im = Image.fromarray((a * 255).astype(np.uint8)).resize((480, 270))
+            d = ImageDraw.Draw(im); d.rectangle([0, 0, 200, 14], fill=(0, 0, 0)); d.text((3, 1), "%.1f %s %s" % ((sh["k0"] + j) / FPS, sh.get("etiket", sh["tip"]), "+%d" % j), fill=(255, 255, 0))
+            ks.append(im)
+    c = 6; r = (len(ks) + c - 1) // c
+    L = Image.new("RGB", (480 * c, 270 * r), (16, 16, 16))
+    for i, im in enumerate(ks): L.paste(im, ((i % c) * 480, (i // c) * 270))
+    L.save(os.path.join(OUT6, "kontak4.jpg"), quality=82)
+    print("kontak", os.path.join(OUT6, "kontak4.jpg"))
+    sys.exit(0)
+
+# ------------------------------------------------------------------ ornek: ustte eski surum (fragman_kare), altta yeni
+if ORNEK:
+    c = len(ORNEK); w, h = 960, 540
+    L = Image.new("RGB", (w * min(c, 4), h * 2 * ((c + 3) // 4)), (16, 16, 16))
+    for i, o in enumerate(ORNEK):
+        if "+" in o:
+            ad, jj = o.split("+"); k = etiketler[ad]["k0"] + int(jj)
+        else:
+            k = int(round(float(o) * FPS))
+        tz = k / FPS
+        sh = [s for s in shots if s["k0"] <= k < s["k0"] + s["n"]][0]
+        a = np.clip(kare_uret(sh, k - sh["k0"]), 0, 1)
+        a[0:BAR] = 0; a[H - BAR:H] = 0
+        yeni = Image.fromarray((a * 255).astype(np.uint8)).resize((w, h))
+        eski_yol = os.path.join(ESKI_KARE, "f_%05d.jpg" % k)
+        eski = Image.open(eski_yol).resize((w, h)) if os.path.exists(eski_yol) else Image.new("RGB", (w, h))
+        x0, y0 = (i % 4) * w, (i // 4) * h * 2
+        L.paste(eski, (x0, y0)); L.paste(yeni, (x0, y0 + h))
+        d = ImageDraw.Draw(L); d.rectangle([x0, y0, x0 + 260, y0 + 16], fill=(0, 0, 0)); d.text((x0 + 3, y0 + 2), "%.2f %s ESKI / YENI" % (tz, sh.get("etiket", sh["tip"])), fill=(255, 255, 0))
+    L.save(os.path.join(OUT6, "ornek4.jpg"), quality=88)
+    print("ornek", os.path.join(OUT6, "ornek4.jpg"))
+    sys.exit(0)
+
+# ------------------------------------------------------------------ kare uretimi
+if not SADECE_SES:
+    onceki = None
+    for si, sh in enumerate(shots):
+        n = sh["n"]
+        if SADECE is not None and sh.get("etiket", "") not in SADECE:
+            continue
+        if PARCA is not None and si % PARCA[1] != PARCA[0]:
+            continue
+        for j in range(n):
+            k = sh["k0"] + j
+            a = kare_uret(sh, j)
+            if sh["harman"] > 0 and j < sh["harman"] and onceki is not None:
+                a = a * ((j + 1) / (sh["harman"] + 1)) + onceki * (1 - (j + 1) / (sh["harman"] + 1))
+            a = np.clip(a, 0, 1)
+            a[0:BAR] = 0; a[H - BAR:H] = 0
+            Image.fromarray((a * 255).astype(np.uint8)).save(os.path.join(KARE, "f_%05d.jpg" % k), quality=80 if HIZLI else 93, subsampling=0 if not HIZLI else 2)
+            if j == n - 1:
+                onceki = a
+        print("  kesit %2d/%d %-16s bitti (kare %d)" % (si + 1, len(shots), sh.get("etiket", sh["tip"]), sh["k0"] + n), flush=True)
+    print("kareler yazildi")
+    if PARCA is not None:
+        sys.exit(0)
+
+# ================================================================== SES
+N = int(sure_toplam * SR)
+t = np.arange(N, dtype=np.float64) / SR
+kuru = np.zeros((N, 2), dtype=np.float32)
+islak = np.zeros((N, 2), dtype=np.float32)
+bed = np.zeros((N, 2), dtype=np.float32)
+sfx = np.zeros((N, 2), dtype=np.float32)
+duck_zaman = []
+
+
+def ekle(hedef, x, bas, g=1.0):
+    i = int(bas * SR)
+    if i < 0:
+        x = x[-i:]; i = 0
+    j = min(N, i + len(x))
+    if j > i:
+        hedef[i:j] += (x[: j - i] * g)[:, None] if x.ndim == 1 else x[: j - i] * g
+
+
+def yumusat(x, n):
+    n = max(1, int(n))
+    return np.convolve(x, np.ones(n) / n, mode="same")
+
+
+def zarf(n, atak, cikis, tut=1.0):
+    e = np.ones(n)
+    na = max(1, int(atak * SR)); nc = max(1, int(cikis * SR))
+    e[:na] = np.linspace(0, 1, na)
+    e[-nc:] = np.minimum(e[-nc:], np.linspace(1, 0, nc))
+    return e * tut
+
+
+def boom(g=1.0, f0=60, f1=27, dur=3.0):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    f = f1 + (f0 - f1) * np.exp(-tt * 6)
+    y = np.sin(np.cumsum(2 * np.pi * f / SR)) * np.exp(-tt * 1.6) * (1 - np.exp(-tt * 600))
+    y += yumusat(rng.normal(0, 1, n), 30) * np.exp(-tt * 9) * 0.9
+    y += yumusat(rng.normal(0, 1, n), 6) * np.exp(-tt * 40) * 0.35
+    return (y * g).astype(np.float32)
+
+
+def vurus(g=1.0):
+    n = int(2.2 * SR); tt = np.arange(n) / SR
+    y = boom(0.75, 90, 30, 2.2)
+    y += yumusat(rng.normal(0, 1, n), 3) * np.exp(-tt * 18) * 0.7
+    for fr, gg in ((2300, 0.08), (3150, 0.05), (4700, 0.03), (870, 0.1)):
+        y += np.sin(2 * np.pi * fr * tt + rng.uniform(0, 6)) * np.exp(-tt * 9) * gg
+    return (y * g).astype(np.float32)
+
+
+def kick(f0=96, f1=38, dur=0.7, g=1.0, tik=0.4):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    f = f1 + (f0 - f1) * np.exp(-tt * 24)
+    y = np.sin(np.cumsum(2 * np.pi * f / SR)) * np.exp(-tt * (5.0 / dur)) * (1 - np.exp(-tt * 900))
+    y += yumusat(rng.normal(0, 1, n), 12) * np.exp(-tt * 160) * tik
+    return (y * g).astype(np.float32)
+
+
+def trampet(g=1.0):
+    n = int(0.25 * SR); tt = np.arange(n) / SR
+    y = (yumusat(rng.normal(0, 1, n), 2) - yumusat(rng.normal(0, 1, n), 9)) * np.exp(-tt * 22)
+    y += np.sin(2 * np.pi * 185 * tt) * np.exp(-tt * 30) * 0.6
+    return (y * g).astype(np.float32)
+
+
+def tik(g=1.0, f=0.0025):
+    n = int(0.03 * SR); tt = np.arange(n) / SR
+    y = (rng.normal(0, 1, n) - yumusat(rng.normal(0, 1, n), 6)) * np.exp(-tt / f)
+    return (y * g).astype(np.float32)
+
+
+def braam(dur=2.6, kok=36.71, g=1.0):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    y = np.zeros(n)
+    for v, det in enumerate((0.0, 0.006, -0.006, 0.013, -0.011)):
+        f = kok * (1 + det) * (1 + 0.004 * np.sin(2 * np.pi * 0.4 * tt + v))
+        ph = np.cumsum(2 * np.pi * f / SR)
+        for h in range(1, 22):
+            acilma = np.clip((tt * 2.2 - h * 0.07), 0, 1)
+            y += np.sin(ph * h + v) / h * acilma * (0.9 if h % 2 else 0.6)
+        ph5 = np.cumsum(2 * np.pi * f * 1.5 / SR)
+        for h in range(1, 10):
+            y += np.sin(ph5 * h + v) / h * np.clip((tt * 2.0 - h * 0.1), 0, 1) * 0.35
+    y = np.tanh(y * 0.35) * 1.4
+    e = zarf(n, 0.06, dur * 0.4) * (0.6 + 0.4 * np.clip(tt / 0.8, 0, 1))
+    y = y * e + np.sin(2 * np.pi * kok * 0.5 * tt) * e * 0.5
+    return (y * g * 0.5).astype(np.float32)
+
+
+def riser(dur=3.0, g=1.0):
+    n = int(dur * SR); tt = np.arange(n) / SR; u = tt / dur
+    f = 60 * 2 ** (u ** 1.5 * 3.0)
+    y = np.sin(np.cumsum(2 * np.pi * f / SR)) * u ** 1.8 * 0.4 + np.sin(np.cumsum(2 * np.pi * f * 1.5 / SR)) * u ** 2.5 * 0.12
+    g1 = rng.normal(0, 1, n)
+    y += yumusat(g1, 40) * u ** 2 * 0.25 + (yumusat(g1, 2) - yumusat(g1, 10)) * u ** 4 * 0.3
+    out = (y * g).astype(np.float32)
+    tk = 0.0; ara = dur / 9
+    while tk < dur - 0.03:
+        i = int(tk * SR); x = tik(0.25 + 0.4 * tk / dur)
+        out[i:i + len(x)] += x[: max(0, min(len(x), n - i))]
+        ara *= 0.84; tk += max(0.04, ara)
+    return out
+
+
+def whoosh(dur=0.7, g=1.0):
+    n = int(dur * SR); tt = np.arange(n) / SR; u = tt / dur
+    g1 = rng.normal(0, 1, n)
+    y = (yumusat(g1, 3) - yumusat(g1, 40)) * np.sin(np.pi * u) ** 2 * (0.4 + 0.6 * u)
+    return (y * g * 0.6).astype(np.float32)
+
+
+def kalp(g=1.0):
+    y = np.zeros(int(0.5 * SR), dtype=np.float32)
+    a = kick(70, 34, 0.35, 1.0, 0.05); b = kick(60, 30, 0.3, 0.6, 0.03)
+    y[: len(a)] += a; i = int(0.17 * SR); y[i:i + len(b)] += b[: len(y) - i]
+    return y * g
+
+
+def pluck(f, dur=0.5, g=1.0):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    y = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 2 * tt) + 0.3 * np.sin(2 * np.pi * f * 3 * tt) * np.exp(-tt * 10) + 0.18 * np.sin(2 * np.pi * f * 4 * tt) * np.exp(-tt * 16)) * np.exp(-tt * 7)
+    y += np.sin(2 * np.pi * f * 0.5 * tt) * np.exp(-tt * 5) * 0.3
+    return (y * g * 0.8).astype(np.float32)
+
+
+def parazit(dur, g=1.0, seed=5):
+    r = np.random.default_rng(seed)
+    n = int(dur * SR); tt = np.arange(n) / SR
+    g1 = r.normal(0, 1, n)
+    y = (yumusat(g1, 2) - yumusat(g1, 12)) * (0.35 + 0.35 * np.sin(2 * np.pi * 0.37 * tt) + 0.3 * np.abs(np.sin(2 * np.pi * 1.9 * tt + 1)))
+    cit = (r.random(n) < 0.0007).astype(np.float64) * r.normal(0, 1, n) * 6
+    y += yumusat(cit, 3)
+    return (y * g * 0.5).astype(np.float32)
+
+
+def yagmur(dur, g=1.0, seed=9):
+    """yagmur dokusu: suzulmus gurultu, hafif dalgalanma"""
+    r = np.random.default_rng(seed)
+    n = int(dur * SR); tt = np.arange(n) / SR
+    g1 = r.normal(0, 1, n)
+    y = (yumusat(g1, 2) - yumusat(g1, 5)) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.23 * tt))
+    return (y * zarf(n, 0.4, 0.6) * g * 0.35).astype(np.float32)
+
+
+def shimmer(dur, f=880.0, g=1.0):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    y = np.zeros(n)
+    for i, (m, gg) in enumerate(((1.0, 1.0), (1.5, 0.5), (2.0, 0.4), (2.997, 0.25), (4.01, 0.15))):
+        y += np.sin(2 * np.pi * f * m * tt * (1 + 0.004 * np.sin(2 * np.pi * (5.5 + i) * tt))) * gg
+    e = zarf(n, 0.6, dur * 0.5)
+    return (y * e * g * 0.12).astype(np.float32)
+
+
+def pad(bas, son, kok, g=1.0, yukselis=False, minor=True):
+    n = int((son - bas) * SR); tt = np.arange(n) / SR
+    y = np.zeros(n)
+    ucuncu = 2 ** (3 / 12) if minor else 2 ** (4 / 12)
+    for o, gg in ((1.0, 0.5), (ucuncu, 0.35), (2 ** (7 / 12), 0.3), (2.0, 0.25), (2 * ucuncu, 0.15), (3.0, 0.1), (4.0, 0.08), (6.0, 0.05), (8.0, 0.04)):
+        for det in (1.003, 0.997):
+            y += np.sin(2 * np.pi * kok * 2 * o * det * tt + rng.uniform(0, 6)) * gg
+    e = zarf(n, 1.2, 1.5)
+    if yukselis:
+        e = e * (0.4 + 0.6 * (tt / (son - bas)) ** 2)
+    return (y * e * g * 0.16).astype(np.float32)
+
+
+def sub_dron(bas, son, kok, g=1.0):
+    n = int((son - bas) * SR); tt = np.arange(n) / SR
+    y = np.sin(2 * np.pi * kok * tt) * 0.8 + np.sin(2 * np.pi * kok * 2 * tt) * 0.25
+    return (y * zarf(n, 1.5, 1.5) * g * 0.22).astype(np.float32)
+
+
+def tarama(f0, f1, dur, g=1.0):
+    """sinus suzme: f0'dan f1'e ustel kayar (tup ekranin kapanirken inen, acilirken yukselen vinlamasi)"""
+    n = int(dur * SR); tt = np.arange(n) / SR
+    f = f0 * (f1 / f0) ** (tt / dur)
+    y = np.sin(np.cumsum(2 * np.pi * f / SR)) * zarf(n, 0.01, 0.12)
+    return (y * g * 0.5).astype(np.float32)
+
+
+def yaylilar(bas, son, kok, g=1.0, bpm=100.0):
+    n = int((son - bas) * SR); tt = np.arange(n) / SR
+    y = np.zeros(n)
+    for det in (1.0, 1.004, 0.996):
+        for h in range(1, 14):
+            y += np.sin(2 * np.pi * kok * 4 * det * h * tt + rng.uniform(0, 6)) / h * (1.0 if h < 7 else 0.6)
+        for h in range(1, 8):
+            y += np.sin(2 * np.pi * kok * 4 * 2 ** (7 / 12) * det * h * tt + rng.uniform(0, 6)) / h * 0.5
+    trem = 0.55 + 0.45 * np.clip(np.sin(2 * np.pi * (bpm / 60.0) * 4 * tt) * 3, -1, 1)
+    e = zarf(n, 0.4, 1.0) * (0.5 + 0.5 * np.clip(tt / 4.0, 0, 1))
+    return (y * trem * e * g * 0.045).astype(np.float32)
+
+
+def shaker(g=1.0):
+    n = int(0.08 * SR); tt = np.arange(n) / SR
+    g1 = rng.normal(0, 1, n)
+    return ((g1 - yumusat(g1, 4)) * np.exp(-tt * 45) * g * 0.5).astype(np.float32)
+
+
+# --- oyun sesleri
+def wav(yol):
+    hedef = os.path.join(OUT, "wav_onbellek", os.path.splitext(os.path.basename(yol))[0] + "_" + str(abs(hash(yol)) % 100000) + ".wav")
+    os.makedirs(os.path.dirname(hedef), exist_ok=True)
+    if not os.path.exists(hedef):
+        subprocess.run([FF, "-hide_banner", "-loglevel", "error", "-y", "-i", yol, "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s16le", hedef], check=True)
+    w = wave.open(hedef, "rb"); x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0; w.close()
+    return x.reshape(-1, 2)
+
+
+def perde(x, p):
+    if abs(p - 1) < 0.02:
+        return x
+    n2 = int(len(x) / p)
+    idx = np.arange(n2) * p
+    return np.stack([np.interp(idx, np.arange(len(x)), x[:, c]) for c in range(2)], axis=1).astype(np.float32)
+
+
+ses_yollari = {}
+for dd, _, fs in os.walk(os.path.join(P, "Assets", "Audio")):
+    for f in fs:
+        if os.path.splitext(f)[1].lower() in (".wav", ".mp3"):
+            ses_yollari.setdefault(os.path.splitext(f)[0], os.path.join(dd, f))
+for dd in (os.path.join(P, "Assets", "Resources", "Zafer"), os.path.join(P, "Assets", "Resources", "Arayuz")):
+    if os.path.isdir(dd):
+        for f in os.listdir(dd):
+            if f.lower().endswith(".wav"):
+                ses_yollari.setdefault(os.path.splitext(f)[0], os.path.join(dd, f))
+
+
+def ses(ad):
+    return wav(ses_yollari[ad]) if ad in ses_yollari else None
+
+
+ATLA = {"vurus_tik", "lamba_cizirti_1", "lamba_cizirti_2", "telsiz_4", "metal_gicirti_1", "dalga_sireni", "ui_uzerine", "ui_onay", "seri_basamak", "savunma_alarmi", "dalga_temizlendi"}
+SFX = 0.9
+# a) kendi sesi olan kaynaklar (marka, acilis, son mermi): kare konumuna gore dilim, kenarlar yumusak
+for sh in shots:
+    if sh["tip"] != "video" or not sh.get("ses") or "konum" not in sh or sh["src"] not in WAV_KAYNAK:
+        continue
+    yol, ofs = WAV_KAYNAK[sh["src"]]
+    x = wav(yol)
+    k0, k1 = sh["konum"][0], sh["konum"][-1] + 1
+    a_, b_ = int((k0 / FPS + ofs) * SR), int((k1 / FPS + ofs) * SR)
+    a_ = max(0, a_); b_ = min(len(x), b_)
+    if b_ <= a_:
+        continue
+    dil = x[a_:b_].copy()
+    m = min(len(dil) // 2, int(0.03 * SR))
+    dil[:m] *= np.linspace(0, 1, m)[:, None]; dil[-m:] *= np.linspace(1, 0, m)[:, None]
+    ekle(sfx, dil, sh["k0"] / FPS, sh.get("wavg", 1.0))
+# b) oyun kayitlari: olay gunlugunden sesler (3B kazanc, agir cekimde pes); bolunmus ekranda sol / sag ayri kanal
+def kanal_ekle(hedef, x, tz, g, pan):
+    if pan is None or x.ndim != 2:
+        ekle(hedef, x, tz, g)
+        return
+    x = x * np.array([1.0 if pan <= 0 else 1 - pan * 0.7, 1.0 if pan >= 0 else 1 + pan * 0.7], np.float32)
+    ekle(hedef, x, tz, g)
+
+
+kanallar = []
+for sh in shots:
+    if not sh.get("ses") or "konum" not in sh:
+        continue
+    if sh["tip"] == "video" and sh["src"] not in WAV_KAYNAK:
+        kanallar.append((sh, sh["konum"], None))
+    elif sh["tip"] == "bolunmus":
+        kanallar.append((sh, sh["konum"], -0.8)); kanallar.append((sh, sh["konum_sag"], 0.8))
+for sh, konum, pan in kanallar:
+    src = sh["src"]
+    geri = konum[-1] < konum[0]
+    k_bas, k_son = min(konum[0], konum[-1]), max(konum[0], konum[-1])
+    sirali = konum[::-1] if geri else konum
+    for kf, tip, d in olaylar(src):
+        if not (k_bas - 1 <= kf <= k_son + 1):
+            continue
+        j = int(np.searchsorted(sirali, kf))
+        j = min(j, len(konum) - 1)
+        if geri:
+            j = len(konum) - 1 - j
+        tz = sh["k0"] / FPS + j / FPS
+        hiz_c = float(sh["hiz"]) if isinstance(sh["hiz"], (int, float)) else float(np.interp(j / max(1, len(konum) - 1), [p[0] for p in sh["hiz"]], [p[1] for p in sh["hiz"]]))
+        p = olcek_kare(src, kf) * abs(hiz_c)
+        p = max(0.2, min(1.0, p))
+        if geri and tip != "havuz":
+            continue
+        klip, g = None, 0.0
+        if tip == "ates":
+            ad = d[1] if len(d) > 1 else ""
+            if ad not in ses_yollari: continue
+            klip = ses(ad); g = 0.55
+        elif tip == "havuz" and len(d) >= 6:
+            ad, v = d[0], float(d[1].replace(",", "."))
+            if ad in ATLA or ad.startswith("boss_"): continue
+            mes = float(d[4].replace(",", ".")); dmin = float(d[5]); bl = float(d[3].replace(",", "."))
+            g = v if bl < 0.5 else v * min(1.0, dmin / max(mes, dmin))
+            if ad.startswith("bomba_patlama"): g = max(g, 0.9)
+            if ad.startswith("jenerator_vurus") or ad.startswith("elektrik"): g *= 0.8
+            klip = ses(ad); g *= 0.75
+            hp = float(d[2].replace(",", ".")) if len(d) > 2 else 1.0
+            # yankinin atisi (oyun pes caliyor: 0.80-0.86): perdesi korunur + iki gecikmeli kopya (yanki yankilanir)
+            if klip is not None and 0.5 < hp < 0.9:
+                kp = perde(klip, p * hp)
+                for gec, gg_, pn in ((0.0, 1.0, None), (0.13, 0.42, 0.6), (0.27, 0.2, -0.6)):
+                    kanal_ekle(sfx, kp, tz + gec, g * gg_ * SFX * 1.3, pn if pan is None else pan)
+                continue
+            if geri:
+                g *= 0.5
+        elif tip == "oldu":
+            klip = ses("Death"); g = 0.5 * min(1.0, 8.0 / max(2.0, float(d[1].replace(",", ".")) if len(d) > 1 else 8.0))
+        elif tip == "sarjor":
+            klip = ses("Sarjordoldurma"); g = 0.5
+        elif tip == "silah":
+            klip = ses("silah_degistir"); g = 0.45
+        elif tip == "balta_istek":
+            klip = ses("balta_agir_savur" if d and d[0] == "agir" else "balta_savur_1"); g = 0.6
+        elif tip == "fener":
+            klip = ses("fener_ac" if d and d[0] == "ac" else "fener_kapa"); g = 0.6
+        elif tip == "simsek":
+            klip = boom(1.0, 70, 30, 2.6); g = 0.8
+        if klip is None or g <= 0:
+            continue
+        kanal_ekle(sfx, perde(klip, p) if klip.ndim == 2 else klip, tz, g * SFX, pan)
+sfx = (np.tanh(sfx * 2.2) / 2.2).astype(np.float32)
+islak += sfx
+
+# --- zaman isaretleri
+T = {ad: sh["k0"] / FPS for ad, sh in etiketler.items()}
+T_marka = T["marka"]; T_acilis = T["terminal1"]; T_yuz = T["yuz"]; T_kart1 = T["kart1"]; T_kart3 = T["kart3"]; T_kart4 = T["kart4"]
+T_yanki = T["yanki_oncesi"]; T_boss = T["boss_oncesi"]; T_drop = T["kart6"]; T_kil = T["kart8"]; T_sessiz = T["sessizlik"]; T_baslik = T["baslik"]; T_son = sure_toplam
+print("isaretler: marka %.1f acilis %.1f yuz %.1f kart1 %.1f sehir %.1f zorluk %.1f yanki %.1f boss %.1f drop %.1f sonmermi %.1f sessiz %.1f baslik %.1f son %.1f"
+      % (T_marka, T_acilis, T_yuz, T_kart1, T_kart3, T_kart4, T_yanki, T_boss, T_drop, T_kil, T_sessiz, T_baslik, T_son))
+
+D1, F1n, G1, A1, Bb1, C2 = 36.71, 43.65, 49.0, 55.0, 58.27, 65.41
+
+
+def yayli_darbe(dur=1.6, g=1.0, kok=587.33):
+    """uyumsuz yayli cigligi: kucuk ikili + tritone kumesi, sert atak, titrek tremolo, perde hafif yukari kayar"""
+    n = int(dur * SR); tt = np.arange(n) / SR
+    y = np.zeros(n)
+    for oran, gg in ((1.0, 1.0), (2 ** (1 / 12), 0.9), (2 ** (6 / 12), 0.7), (2.0 * 2 ** (1 / 12), 0.5), (0.5, 0.45)):
+        ph = np.cumsum(2 * np.pi * kok * oran * (1 + 0.03 * tt / dur) / SR)
+        for h in range(1, 9):
+            y += np.sin(ph * h + rng.uniform(0, 6)) / h * gg * (1.0 if h % 2 else 0.7)
+    trem = 0.75 + 0.25 * np.sin(2 * np.pi * 11 * tt)
+    e = np.exp(-tt * 2.2) * (1 - np.exp(-tt * 300))
+    g1 = rng.normal(0, 1, n)
+    y = y * trem * e * 0.12 + (yumusat(g1, 2) - yumusat(g1, 8)) * np.exp(-tt * 14) * 0.5
+    return (np.tanh(y * 1.5) * g * 0.6).astype(np.float32)
+
+
+def shepard(dur, g=1.0, hiz=0.13):
+    """Shepard-Risset glissandosu: hep yukselen, hic varmayan gerilim"""
+    n = int(dur * SR); tt = np.arange(n) / SR
+    y = np.zeros(n); N_ = 7
+    for i in range(N_):
+        p = (i + hiz * tt) % N_
+        ph = np.cumsum(2 * np.pi * 40.0 * 2 ** p / SR)
+        y += np.sin(ph) * np.exp(-((p - N_ / 2) / (N_ / 5)) ** 2)
+    e = zarf(n, 1.5, 0.25) * (0.35 + 0.65 * (tt / dur) ** 1.5)
+    return (y * e * g * 0.12).astype(np.float32)
+
+
+def ters_swell(dur=0.9, g=1.0):
+    """ters cevrilmis yanki gibi emilen giris; kesmede birden durur"""
+    n = int(dur * SR); tt = np.arange(n) / SR; u = tt / dur
+    g1 = rng.normal(0, 1, n)
+    y = (yumusat(g1, 2) - yumusat(g1, 30)) * u ** 3 * 0.5 + np.sin(2 * np.pi * D1 * 4 * tt) * u ** 2.5 * 0.3
+    m = int(0.01 * SR); y[-m:] *= np.linspace(1, 0, m)
+    return (y * g).astype(np.float32)
+
+
+def dron_korku(dur, g=1.0):
+    """kucuk ikili vurusan alt dron + ince, kararsiz yuksek ton"""
+    n = int(dur * SR); tt = np.arange(n) / SR
+    y = np.sin(2 * np.pi * 36.71 * tt) * 0.6 + np.sin(2 * np.pi * 38.89 * tt) * 0.5
+    y += np.sin(2 * np.pi * 1174.66 * tt * (1 + 0.003 * np.sin(2 * np.pi * 0.3 * tt))) * 0.04 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.17 * tt))
+    y += np.sin(2 * np.pi * 1244.5 * tt) * 0.025
+    return (y * zarf(n, 1.5, 1.0) * g * 0.3).astype(np.float32)
+
+
+SESSIZ_SEHIR = (T0["karartma"] + 0.45, T0["polis"])         # isiklar olunce muzik susar: yagmur, kalp, fener
+
+# --- 0) marka: kendi sesi (sfx'te); alta hafif sub, yayina kadar uzar (karanlikta kopru)
+ekle(kuru, sub_dron(T_marka, T_acilis + 1.0, D1, 0.35), T_marka)
+# 21.11: ekran kapanisi (cizgiye cokus: inen vinlama + yumusak darbe + tik), yayinin acilisi (role tiki + yukselen vinlama + kisa parazit)
+T_kapanis = T_acilis - 0.22 - 8 / FPS
+ekle(islak, tarama(2400.0, 90.0, 0.34, 0.5), T_kapanis)
+ekle(kuru, kick(70, 28, 0.6, 0.55, tik=0.15), T_kapanis + 0.2)
+ekle(islak, tik(0.6), T_kapanis + 0.3)
+ekle(islak, tik(0.9), T_acilis)
+ekle(islak, tarama(160.0, 1400.0, 0.3, 0.35), T_acilis + 0.02)
+ekle(islak, parazit(0.5, 0.7, seed=31), T_acilis)
+# --- 1) soguk acilis: kendi sesi (terminal tiklari, kamera, yuz) + telsiz paraziti + sub dron + pad
+ekle(islak, parazit(T_yuz + 0.3 - T_acilis, 0.5), T_acilis)
+ekle(kuru, sub_dron(T_acilis, T_yuz, D1, 0.8), T_acilis)
+ekle(islak, pad(T_acilis, T_yuz, D1, 0.5), T_acilis)
+ekle(islak, dron_korku(T_yuz - T_acilis + 0.6, 0.9), T_acilis)
+ekle(islak, yayli_darbe(1.4, 0.8, 622.25), T_yuz)
+for ad, tz, g in (("uzak_inleme_2", T["lamba"] + 0.3, 0.45), ("uzak_siren_1", T["projektor"] + 0.2, 0.3)):
+    x = ses(ad)
+    if x is not None: ekle(islak, x, tz, g)
+for ad in ("kam04", "kam02"):
+    sh = etiketler[ad]; tz = sh["k0"] / FPS
+    ekle(islak, parazit(sh["n"] / FPS, 0.8, seed=int(tz * 10)), tz)
+    ekle(kuru, boom(0.5, 50, 28, 1.2), tz)
+ekle(kuru, vurus(1.4), T_yuz)
+ekle(islak, (rng.normal(0, 1, int(0.25 * SR)) * 0.35).astype(np.float32), T_yuz)
+
+# --- 2) birinci perde (kart1 -> kart3): sub + pad + pluck motifi (100 bpm) + kick, kesmelerde darbe
+BPM = 100.0; VUR = 60.0 / BPM
+ekle(kuru, sub_dron(T_kart1, T_kart3 + 0.5, D1, 1.0), T_kart1)
+ekle(bed, pad(T_kart1, T_kart3 + 0.5, D1, 0.9, yukselis=True), T_kart1)
+motif = [146.83, 146.83, 174.61, 146.83, 220.0, 146.83, 261.63, 220.0]        # re minor
+tt_ = T["surukle"]; i = 0
+while tt_ < T_kart3 - 0.2:
+    u = (tt_ - T["surukle"]) / max(1.0, T_kart3 - T["surukle"])
+    ekle(bed, pluck(motif[i % 8] * (2 if (i // 16) % 2 == 1 and u > 0.5 else 1), 0.45, 0.35 + 0.5 * u), tt_)
+    if i % 2 == 0 and tt_ >= T["keles"]:
+        ekle(kuru, kick(96, 38, 0.6, 0.45 + 0.4 * u), tt_)
+    if i % 4 == 2 and tt_ >= T["keles"]:
+        ekle(islak, trampet(0.25 + 0.3 * u), tt_)
+    tt_ += VUR / 2; i += 1
+
+# --- 3) sehir (kart3 -> kart4): daha karanlik pad (fa minor), yagmur dokusu, agir kick, gok gurultusu
+ekle(kuru, sub_dron(T_kart3, T_kart4 + 0.5, F1n, 1.0), T_kart3)
+ekle(bed, pad(T_kart3, T_kart4 + 0.5, F1n, 0.9), T_kart3)
+ekle(islak, yagmur(T_kart4 - T["sokak"] + 0.5, 0.9), T["sokak"])
+x = ses("uzak_siren_1")
+if x is not None: ekle(islak, x, T["sokak"] + 0.2, 0.35)
+x = ses("uzak_gok_gurultusu_1")
+if x is not None: ekle(islak, x, T["karartma"] + 0.6, 0.6)
+motif2 = [174.61, 174.61, 207.65, 174.61, 261.63, 174.61, 311.13, 261.63]      # fa minor
+tt_ = T["sokak"]; i = 0
+while tt_ < T_kart4 - 0.2:
+    u = (tt_ - T["sokak"]) / max(1.0, T_kart4 - T["sokak"])
+    if SESSIZ_SEHIR[0] <= tt_ < SESSIZ_SEHIR[1]:
+        tt_ += VUR / 2; i += 1; continue
+    if i % 2 == 0: ekle(kuru, kick(90, 36, 0.7, 0.6 + 0.4 * u, 0.3), tt_)
+    ekle(bed, pluck(motif2[i % 8], 0.4, 0.3 + 0.4 * u), tt_)
+    if i % 4 == 2: ekle(islak, trampet(0.3 + 0.3 * u), tt_)
+    tt_ += VUR / 2; i += 1
+
+# --- 4) zorluk: sub + Shepard (yanki perdesine kadar hep yukselir); kalp: karartmada yavas, yanki kartindan bossa hizlanir
+ekle(kuru, sub_dron(T_kart4, T_yanki + 0.3, D1, 0.8), T_kart4)
+ekle(islak, shepard(T_yanki - T_kart4 + 0.4, 0.9), T_kart4)
+# 26.11: rutbe + gece perdesi: terfi rozeti damga gibi iner (darbe), helikopter gercek kaydi yaklasirken yukselir, lamba vizirtisi
+ekle(kuru, vurus(1.1), T["terfi"] + KF.get("terfi_darbe", 0.45))
+ekle(kuru, boom(0.7, 60, 28, 2.0), T["kart_gece"])
+x = ses("uzak_helikopter")
+if x is not None:
+    n_ = int((etiketler["heli"]["n"] / FPS + 1.6) * SR)
+    x = np.resize(x, (n_, 2)).astype(np.float32) * np.linspace(0.3, 1.0, n_, dtype=np.float32)[:, None]
+    x[-int(0.5 * SR):] *= np.linspace(1.0, 0.0, int(0.5 * SR), dtype=np.float32)[:, None]
+    ekle(islak, x, T["heli"] - 0.4, 1.1)
+x = ses("lamba_vizilti")
+if x is not None: ekle(islak, x[: int(1.6 * SR)], T["gece_lamba"], 0.55)
+T_ys = T["kart_yanki2"]
+for tb in KALP:
+    ekle(kuru, kalp(1.0 if tb < T_kart4 else 0.95 + 0.35 * (tb - T_ys) / max(1.0, T_boss - T_ys)), tb)
+gs = etiketler["golge"]
+x = ses("fener_ac")
+if x is not None: ekle(islak, x, gs["k0"] / FPS + 5 / FPS, 0.65)
+ekle(kuru, boom(0.6, 70, 30, 1.5), gs["k0"] / FPS + gs.get("darbe_j", 0) / FPS)
+
+
+def yanki_arpej(dur, g=1.0, geri_besleme=0.45, gecikme=0.45, tekrar=4):
+    """soguk re minor arpej (100 bpm sekizlik) + sag / sol gecikme: muzik kendi yankisini calar"""
+    notalar = [587.33, 440.0, 698.46, 440.0, 659.26, 440.0, 523.25, 440.0]
+    n = int((dur + gecikme * tekrar + 0.6) * SR)
+    out = np.zeros((n, 2), np.float32)
+    tt_ = 0.0; i = 0
+    while tt_ < dur:
+        u = tt_ / max(1.0, dur)
+        x = pluck(notalar[i % 8] * (2.0 if (i // 16) % 2 == 1 and u > 0.45 else 1.0), 0.35, 0.3 * (0.55 + 0.45 * u) * g)
+        i0 = int(tt_ * SR)
+        for e in range(tekrar):
+            j0 = i0 + int(e * gecikme * SR)
+            if j0 >= n:
+                break
+            m = min(len(x), n - j0)
+            kaz = geri_besleme ** e
+            pan = 0.0 if e == 0 else (-0.85 if e % 2 else 0.85)
+            out[j0:j0 + m, 0] += x[:m] * kaz * (1 - max(0.0, pan) * 0.85)
+            out[j0:j0 + m, 1] += x[:m] * kaz * (1 - max(0.0, -pan) * 0.85)
+        tt_ += VUR / 2; i += 1
+    return out
+
+
+def veri_cizirti(dur=0.4, g=1.0):
+    """dijital veri cizirtisi: kisa kare dalga / gurultu kirpintilari"""
+    n = int(dur * SR); tt = np.arange(n) / SR
+    r = np.random.default_rng(77)
+    y = np.zeros(n); i = 0
+    while i < n:
+        L = int(r.integers(int(0.004 * SR), int(0.03 * SR)))
+        f = float(r.choice([440, 880, 1760, 3520, 2637, 1318]))
+        s_ = np.sign(np.sin(2 * np.pi * f * np.arange(L) / SR)) * r.uniform(0.2, 0.6) if r.random() > 0.3 else r.normal(0, 0.5, L)
+        y[i:i + L] = s_[: n - i]; i += L
+    return (y * np.exp(-tt * 3.0) * g * 0.35).astype(np.float32)
+
+
+def bant_dur(dur=0.45, g=1.0):
+    """bant durmasi: ses perdesi sifira duser"""
+    n = int(dur * SR); tt = np.arange(n) / SR; u = tt / dur
+    f = 220 * (1 - u) ** 1.5 + 4
+    y = np.sin(np.cumsum(2 * np.pi * f / SR)) + 0.5 * np.sin(np.cumsum(2 * np.pi * f * 1.5 / SR)) + 0.3 * np.sin(np.cumsum(2 * np.pi * f * 2.0 / SR))
+    return (y * (1 - u) ** 0.8 * g * 0.35).astype(np.float32)
+
+
+def geri_sar(dur, g=1.0):
+    """geri sarma vizirtisi: hizla yukselen titrek ton + cizirti"""
+    n = int(dur * SR); tt = np.arange(n) / SR; u = tt / dur
+    f = 700 + 2600 * u + 380 * np.sin(2 * np.pi * 13 * tt)
+    y = np.sin(np.cumsum(2 * np.pi * f / SR)) * 0.25 + np.sin(np.cumsum(2 * np.pi * f * 0.5 / SR)) * 0.15
+    g1 = rng.normal(0, 1, n)
+    y += (yumusat(g1, 2) - yumusat(g1, 6)) * 0.35 * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 9 * tt)))
+    return (y * zarf(n, 0.04, 0.06) * g * 0.6).astype(np.float32)
+
+
+# --- 5) YANKI PROTOKOLU: kendi muzigi (arpej kendi yankisini calar); geri sarmada bant durur, oynatmada yankilar dolar
+T_yk = T["kart_yanki"]; T_gr = T["y_geri"]; T_oy = T["y_dogus"]; T_bl = T["y_bolunmus"]
+ekle(kuru, boom(0.9, 70, 32, 2.0), T_yk)
+ekle(islak, veri_cizirti(0.45, 1.0), T_yk)
+ekle(islak, shimmer(2.2, 1174.66, 0.8), T_yk + 0.05)
+ekle(bed, yanki_arpej(T_gr - T_yk - 0.25, 0.85, geri_besleme=0.3), T_yk + 0.25)
+ekle(kuru, sub_dron(T_yk, T_gr + 0.1, D1, 0.7), T_yk)
+ekle(kuru, bant_dur(0.42, 1.0), T_gr - 0.04)
+ekle(islak, geri_sar(T_oy - T_gr, 0.9), T_gr)
+tt_ = T["y_kayit"]; i = 0                                   # kayitta nabiz gibi kick, geri sarmada kesilir
+while tt_ < T_gr - 0.05:
+    ekle(kuru, kick(88, 36, 0.55, 0.5, 0.25), tt_)
+    tt_ += VUR; i += 1
+ekle(kuru, kick(140, 60, 0.2, 0.7, 0.9), T_oy)
+ekle(islak, veri_cizirti(0.25, 0.6), T_oy)
+# dogus: oyunun kendi dogus sesi (agir cekimde pes calmasin diye ayrica) + derin vurus
+x = ses("yanki_dogus")
+if x is not None: ekle(islak, x, T_oy + 0.12, 1.1)
+ekle(kuru, boom(1.0, 62, 28, 2.6), T_oy + 0.1)
+ekle(islak, shimmer(2.4, 1318.5, 0.9), T_oy + 0.1)
+ekle(bed, yanki_arpej(T_ys - T_oy, 1.0, geri_besleme=0.55), T_oy + 0.15)
+ekle(bed, pad(T_oy, T_ys + 1.5, D1, 0.55), T_oy)
+ekle(kuru, sub_dron(T_oy, T_ys + 1.0, D1, 0.8), T_oy)
+ekle(islak, shimmer(T_ys - T_oy, 880.0, 0.7), T_oy)
+tt_ = T_bl; i = 0
+while tt_ < T_ys - 0.1:
+    u = (tt_ - T_bl) / max(1.0, T_ys - T_bl)
+    ekle(kuru, kick(92, 38, 0.6, 0.5 + 0.4 * u, 0.3), tt_)
+    if i % 2 == 1: ekle(islak, trampet(0.25 + 0.3 * u), tt_)
+    tt_ += VUR; i += 1
+ekle(islak, shimmer(1.3, 1760.0, 0.7), T["y_rezonans"])
+ekle(islak, yayli_darbe(1.2, 0.6, 466.16), T["y_kayip"] + 0.05)
+ekle(islak, braam(2.4, D1 * 2, 0.8), T_ys)
+ekle(islak, riser(2.0, 1.0), T_boss - 2.0)
+
+# --- 5) boss: oyunun kendi sinematik sesleri (kayittaki bossses olaylari) + soz + kukreme; sonra isaret / dovus altinda dron
+kap = [sh for sh in shots if sh["tip"] == "video" and sh.get("etiket", "") in ("boss_vurus", "boss_soz", "boss_kukreme")]
+
+
+def kap_zaman(kf):
+    for sh in kap:
+        k = sh["konum"]
+        if k[0] - 0.5 <= kf <= k[-1] + 0.5:
+            j = int(np.searchsorted(k, kf))
+            return sh["k0"] / FPS + min(j, len(k) - 1) / FPS
+    sonraki = [sh for sh in kap if sh["konum"][0] > kf]
+    if sonraki:
+        return sonraki[0]["k0"] / FPS - (sonraki[0]["konum"][0] - kf) / FPS
+    return kap[-1]["k0"] / FPS + (kf - kap[-1]["konum"][0]) / FPS
+
+
+boss_olay = {}
+for kf, tip, d in olaylar(BK):
+    if tip == "bossses":
+        boss_olay.setdefault(d[0], []).append((kf, float(d[1].replace(",", "."))))
+T_bv = T["boss_vurus"]
+T_darbe = kap_zaman(boss_olay["boss_darbe"][0][0]) if "boss_darbe" in boss_olay else T_bv + 0.5
+T_soz = kap_zaman(boss_olay["boss_soz"][0][0]) if "boss_soz" in boss_olay else T["boss_soz"] + 0.6
+T_bk = kap_zaman(boss_olay["boss_kukreme"][0][0]) if "boss_kukreme" in boss_olay else T["boss_kukreme"] + 0.1
+zarf_boss = [float(v) for v in open(os.path.join(BOSS_SES, "boss_soz_zarf.txt")).read().split()]
+soz_sure = (max(i for i, v in enumerate(zarf_boss) if v > 0.05) + 1) / 60 + 0.1
+
+
+def kes(x, sure, son=0.35):
+    n = min(len(x), int(sure * SR)); m = int(son * SR)
+    x = x[:n].copy()
+    x[-m:] *= np.linspace(1, 0, m)[:, None] if x.ndim == 2 else np.linspace(1, 0, m)
+    return x
+
+
+KAZANC = {"boss_yukselis": (islak, 1.1), "boss_geliyor": (islak, 0.9), "boss_darbe": (kuru, 2.0), "boss_gumleme": (kuru, 1.7),
+          "boss_vurgu": (kuru, 1.4), "boss_lamba": (islak, 1.1), "boss_ugultu": (kuru, 0.9), "boss_kalp": (kuru, 1.5), "boss_kukreme": (islak, 1.2)}
+for ad, liste in boss_olay.items():
+    if ad not in KAZANC:
+        continue
+    hedef, g = KAZANC[ad]
+    yol = os.path.join(BOSS_SES, ad + ".wav")
+    x = wav(yol) if os.path.exists(yol) else ses(ad)
+    if x is None:
+        continue
+    for kf, v in liste:
+        tz = kap_zaman(kf)
+        if tz < T_bv - 0.3 or tz > T["boss_isaret"]:
+            continue
+        y = kes(x, T_soz - tz - 0.05) if ad in ("boss_geliyor", "boss_vurgu") and tz < T_soz else x
+        ekle(hedef, y, tz, g * v)
+ekle(kuru, vurus(1.2), T_darbe); duck_zaman.append((T_darbe, 1.0))
+ekle(kuru, sub_dron(T_bv, T_drop + 0.4, D1, 0.5), T_bv)
+# soze parlaklik + sikistirma
+x = wav(os.path.join(BOSS_SES, "boss_soz.wav")).astype(np.float64)
+Xf = np.fft.rfft(x, axis=0); fr = np.fft.rfftfreq(len(x), 1 / SR) + 1e-6
+Xf *= (1 + (10 ** (8 / 20) - 1) / (1 + (1200 / fr) ** 2))[:, None]
+x = np.fft.irfft(Xf, len(x), axis=0)
+m_ = np.abs(x).max(axis=1); e_ = np.zeros(len(m_)); s_ = 0.0
+ka, kb = np.exp(-1 / (0.006 * SR)), np.exp(-1 / (0.12 * SR))
+for i_ in range(len(m_)):
+    v_ = m_[i_]; s_ = ka * s_ + (1 - ka) * v_ if v_ > s_ else kb * s_ + (1 - kb) * v_; e_[i_] = s_
+esik = e_.max() * 10 ** (-20 / 20)
+kaz = np.where(e_ > esik, (np.maximum(e_, 1e-9) / esik) ** (1 / 4 - 1), 1.0)
+x = x * kaz[:, None]
+x = (x * 0.9 / np.abs(x).max()).astype(np.float32)
+ekle(kuru, x, T_soz, 8.0)
+soz_kapi = (T_soz + 0.05, T_soz + soz_sure + 0.15)
+# isaret: alarm nabzi; dovus: kick + boss ofkesinde kukreme + braam
+ekle(islak, ses("savunma_alarmi")[: int(1.4 * SR)] if ses("savunma_alarmi") is not None else kalp(0.5), T["boss_isaret"] + 0.1, 0.35)
+tt_ = T["boss_bomba"]; i = 0
+while tt_ < T_drop - 0.1:
+    ekle(kuru, kick(96, 38, 0.6, 0.9), tt_)
+    if i % 2 == 1: ekle(islak, trampet(0.6), tt_)
+    tt_ += VUR; i += 1
+xk = wav(os.path.join(BOSS_SES, "boss_kukreme.wav"))
+ekle(islak, xk, T["boss_ofke"] + 0.1, 1.0)
+
+# --- 6) dusus (kart6 -> kart8): 100 bpm tam ritim + yaylilar + braam'lar
+ekle(kuru, sub_dron(T_drop, T_kil + 0.3, D1, 1.2), T_drop)
+ekle(bed, pad(T_drop, T_kil + 0.3, D1, 1.1), T_drop)
+ekle(bed, yaylilar(T_drop, T_kil + 0.3, D1, 1.6, BPM), T_drop)
+tt_ = T_drop; i = 0
+while tt_ < T_kil - 0.05:
+    ekle(kuru, kick(100, 40, 0.65, 1.4, 0.6), tt_)
+    ekle(kuru, kick(80, 46, 0.3, 0.5, 0.25), tt_ + VUR / 2)
+    if i % 2 == 1: ekle(islak, trampet(1.2), tt_)
+    for q in (0.25, 0.75): ekle(islak, tik(0.5, 0.003), tt_ + VUR * q)
+    for q in (0.0, 0.5): ekle(islak, shaker(0.35 if q == 0 else 0.22), tt_ + VUR * q)
+    if i % 4 == 0:
+        ekle(bed, pluck(293.66 if (i // 4) % 2 == 0 else 349.23, 0.4, 0.5), tt_)
+    tt_ += VUR; i += 1
+tt_ = T_drop; i = 0
+while tt_ < T_kil - 0.3:
+    ekle(bed, pluck(motif[i % 8] * 2, 0.3, 0.3), tt_); tt_ += VUR / 2; i += 1
+x = ses("Scream")
+if x is not None: ekle(islak, perde(x, 0.82), T["suru"] + 0.2, 0.5)
+
+# --- 7) son mermi: kendi sesi (sfx); alta hafif dron, zafer sting kayitta var
+ekle(kuru, sub_dron(T_kil, T_sessiz, D1, 0.5), T_kil)
+
+# --- kesme darbeleri, braam, whoosh, glitch (tum kesitler)
+for sh in shots:
+    tz = sh["k0"] / FPS
+    if sh.get("vurus", 0) > 0:
+        ekle(kuru, vurus(sh["vurus"]), tz)
+        duck_zaman.append((tz, min(1.0, sh["vurus"])))
+    if sh.get("braam"):
+        ekle(islak, braam(2.6 if sh["tip"] != "baslik" else 4.2, D1 * 2, 1.0 if sh["tip"] != "baslik" else 1.3), tz)
+    if sh.get("whoosh"):
+        ekle(islak, whoosh(0.7, 1.0), tz - 0.6)
+    if sh["tip"] in ("video", "resim") and sh.get("glit", 0) > 0:
+        n_ = int(sh["glit"] / FPS * SR)
+        ekle(islak, ((rng.random(n_) < 0.5) * rng.normal(0, 1, n_) * 0.35).astype(np.float32), tz)
+    if sh.get("darbe", 0) > 0:                                   # uyumsuz yayli: yuz / gölge / dev / maske anlari
+        td = tz + sh.get("darbe_j", 0) / FPS
+        ekle(islak, yayli_darbe(1.6, sh["darbe"]), td)
+        duck_zaman.append((td, 0.6))
+    for j0, nk, *_ in sh.get("bilinc", ()):                      # bilincalti kare: kisa ciglik + tik
+        tb_ = tz + j0 / FPS
+        ekle(islak, yayli_darbe(0.7, 0.55, 698.46), tb_)
+        ekle(kuru, tik(0.8, 0.004), tb_)
+    if sh["tip"] in ("kart", "holo"):                            # kart vurusundan once emilen ters yanki
+        ekle(islak, ters_swell(0.9, 0.55), tz - 0.9)
+
+# --- 8) sessizlik + baslik: braam + darbe + sub; slogan darbesi; son boom
+ekle(kuru, boom(1.2, 50, 26, 3.5), T_baslik)
+ekle(kuru, sub_dron(T_baslik, T_son, D1, 0.9), T_baslik)
+ekle(islak, pad(T_baslik + 0.3, T_son, D1, 0.6), T_baslik + 0.3)
+ekle(islak, shimmer(3.0, 1174.0, 0.6), T_baslik + 0.2)
+sl = T_baslik + etiketler["baslik"]["slogan_bas"]
+ekle(kuru, vurus(0.9), sl); duck_zaman.append((sl, 0.8))
+ekle(kuru, boom(1.0, 45, 24, 3.0), T_baslik + etiketler["baslik"]["sonme_bas"] - 0.2)
+x = parazit(T_son - T_baslik, 0.25, seed=42)
+x[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR)).astype(np.float32)
+ekle(islak, x, T_baslik)
+# --- 9) dugme: baslik sonrasi sessizlik, golge kadin atilir: ciglik + yayli + darbe
+T_buton = T["buton"]
+ekle(kuru, vurus(1.3), T_buton)
+x = ses("Scream")
+if x is not None: ekle(islak, perde(x, 0.9)[: int(1.2 * SR)], T_buton, 0.85)
+ekle(islak, yayli_darbe(1.3, 1.1, 739.99), T_buton)
+
+# --- ducking
+duck = np.ones(N, dtype=np.float32)
+for tz, g in duck_zaman:
+    i = int(tz * SR); n_ = int(0.5 * SR)
+    seg = np.linspace(0, 1, n_) ** 0.6
+    j = min(N, i + n_)
+    duck[i:j] = np.minimum(duck[i:j], (1 - 0.7 * g) + 0.7 * g * seg[: j - i])
+# marka ve son mermi kendi sesleriyle: doku kisik
+for a0, b0 in ((T_marka, T_marka + 4.65), (T["kil_ates"], T_sessiz)):
+    i0, i1 = int(a0 * SR), int(b0 * SR)
+    duck[i0:i1] = np.minimum(duck[i0:i1], 0.35)
+# isiklar olunce muzik yatagi da coker (yagmur + kalp kalir), polis kesmesinde geri gelir
+i0, i1 = int(SESSIZ_SEHIR[0] * SR), int(SESSIZ_SEHIR[1] * SR); r_ = int(0.35 * SR)
+duck[i0:i0 + r_] = np.minimum(duck[i0:i0 + r_], np.linspace(1, 0.15, r_))
+duck[i0 + r_:i1] = np.minimum(duck[i0 + r_:i1], 0.15)
+bed *= duck[:, None]
+islak += bed
+
+# --- reverb ve miks
+IRn = int(2.2 * SR); itt = np.arange(IRn) / SR
+
+
+def ir(seed):
+    r = np.random.default_rng(seed).normal(0, 1, IRn)
+    r = yumusat(r, 4) * np.exp(-itt * 3.0) * (1 - np.exp(-itt * 400))
+    r[: int(0.018 * SR)] = 0
+    return r / np.sqrt(np.sum(r ** 2))
+
+
+L_ = 1 << int(np.ceil(np.log2(N + IRn)))
+
+
+def yankila(x, seed):
+    X = np.fft.rfft(x.astype(np.float64), L_); Hh = np.fft.rfft(ir(seed), L_)
+    return np.fft.irfft(X * Hh, L_)[:N]
+
+
+mix = kuru.astype(np.float64)
+soz_duck = np.ones(N)
+a_, b_ = int(soz_kapi[0] * SR), int(soz_kapi[1] * SR); r_ = int(0.15 * SR)
+soz_duck[a_ - r_:a_] = np.linspace(1, 0.15, r_); soz_duck[a_:b_] = 0.15; soz_duck[b_:b_ + r_] = np.linspace(0.15, 1, r_)
+mix[:, 0] += (islak[:, 0] + 0.5 * yankila(islak[:, 0], 21) * 6.0) * soz_duck
+mix[:, 1] += (islak[:, 1] + 0.5 * yankila(islak[:, 1], 22) * 6.0) * soz_duck
+i0, i1 = int(T_sessiz * SR), int(T_baslik * SR)
+mix[i0:i1] *= np.linspace(0.5, 0.02, i1 - i0)[:, None]
+# dugmeden once tam sessizlik (baslik kuyrugu sonar)
+i0, i1 = int(T["son_sessiz"] * SR), int(T_buton * SR) - int(0.01 * SR)
+mix[i0:i1] *= np.linspace(1.0, 0.0, i1 - i0)[:, None] ** 2
+mix[i1:int(T_buton * SR)] = 0
+# dugme sesi kuru kalsin diye yanki kuyrugu sona dogru erir
+i0 = int((T_buton + 0.9) * SR)
+if i0 < N: mix[i0:] *= np.linspace(1, 0.0, N - i0)[:, None]
+p99 = float(np.percentile(np.abs(mix), 99.7))
+mix *= 0.9 / max(p99, 1e-6)
+i0, i1 = int(T_buton * SR), min(N, int((T_buton + 1.2) * SR))      # dugme fragmanin en sert ani olsun
+mix[i0:i1] *= 1.8
+m = np.abs(mix); diz = 0.70
+mix = np.where(m > diz, np.sign(mix) * (diz + (1 - diz) * np.tanh((m - diz) / (1 - diz))), mix).astype(np.float32)
+son_n = int(0.6 * SR)
+mix[-son_n:] *= np.linspace(1, 0, son_n)[:, None]
+rms = 20 * np.log10(np.sqrt(np.mean(mix ** 2)) + 1e-9)
+print("ses rms %.1f dBFS, tepe %.2f" % (rms, float(np.abs(mix).max())))
+for ad in ("marka", "terminal1", "yuz", "kart1", "keles", "sokak", "karartma", "golge", "polis", "kart_yanki", "y_kayit", "y_geri", "y_dogus", "y_bolunmus", "y_rezonans", "y_kayip",
+           "kart_yanki2", "boss_vurus", "boss_soz", "boss_yanki", "boss_ofke", "suru", "kil_ucus", "baslik", "son_sessiz", "buton", "son"):
+    sh = etiketler[ad]; a_, b_ = int(sh["k0"] / FPS * SR), int((sh["k0"] + sh["n"]) / FPS * SR)
+    print("  %-12s rms %6.1f  tepe %.2f" % (ad, 20 * np.log10(np.sqrt(np.mean(mix[a_:b_] ** 2)) + 1e-9), float(np.abs(mix[a_:b_]).max())))
+sesyol = os.path.join(OUT6, "fragman4_ses.wav")
+with wave.open(sesyol, "wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes())
+subprocess.run([FF, "-hide_banner", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(KARE, "f_%05d.jpg"), "-i", sesyol,
+                "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "slow", "-crf", "20", "-g", "30",
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+                "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", CIKTI], check=True)
+print("yazildi", CIKTI, os.path.getsize(CIKTI) // 1024, "KB")

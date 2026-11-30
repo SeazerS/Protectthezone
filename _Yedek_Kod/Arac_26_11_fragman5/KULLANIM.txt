@@ -1,0 +1,53 @@
+ARAC 26-27.11 - FRAGMAN 5. SURUM (Yanki merkezli, 110-140 sn bandi)  (OKU madde 132)
+Teslim: masaustu Fragman_LinkedIn5.mp4 (+ _kucuk), ~114 sn, 1080p, 2.39 serit. 1-4. surum dosyalari duruyor.
+
+Kullanici (26.11 aksam): "Fragman biraz fazla uzun, 110-140 sn arasi olsun. Yanki protokolunu vurgula, oyunun en buyuk mekanigi ve farki.
+Bazi zombileri binanin icinde oldurmussun, orayi duzenle. Ilk vurus noktasi burasi olacak, kusursuzunu ver."
+
+NEDEN "BINANIN ICINDE": 4. surumun Yanki perdesi 19.11 yanki6 cekimiydi (Sehir (-10,-68.5), YerSec): kamera ve zombiler sutunlu kirmizi
+cephenin dibinde, ic mekan gibi. Ayrica 4. surum boss kesitlerinde (boss_bomba, boss_ofke) yanki hologrami beton elektrik dolabinin icinden
+gorunuyordu; Sehir golge / bombaci kesitlerinde bir zombi yesil arabanin TAVANINDA duruyordu (NavMesh tavani yurunur sayiyor).
+
+CEKIM (kopyada, sessiz): .\cek7.ps1 -Gercek E:\ptz_snap -Mod <mod> [-Kopya E:\ptz_kopyaN] [-Cikti klasor] [-Ek "-tcPay 4 ..."] [-Esitleme]
+  TanitimCek7.cs = TanitimCek6 + 4 mod (yanki7boss: yalniz bossa ates eden yanki, kukreme kapali, kilitsiz atis; 4. surumde boss T-poz gibi
+  kollarini acip donuyor, nisan kilidi kamerayi zipliyordu):
+  yanki7  Karantina gece, acik sokak (P0 = oyuncu baslangici, 90 m acik): oyunun kendi dalga 1 karti (YANKI: BU DALGA KAYDEDILIYOR) ->
+          dalga 1 KAYIT (oyuncu gozu, 6 zombi) -> oyunun dalga 2 karti (ONCEKI DALGADAKI SEN YANINDA - 0:09 KAYIT - 13 ISABET) -> AYNI kayit
+          dort aciyla: profil (dogus agir cekim), tele (sag-arka 9 m, FOV 30: kahraman karesi), omuz (arka-sol 8.5 m: bolunmus ekranin sag
+          yarisi + sonme), yanyana (oyuncu 4.6 m arkada: REZONANS) -> kirmizi kayip yanki -> mudahale -> bossa ates eden yanki.
+          HUD seviyesi cekim basina (0 kapali / 1 sade / 2 tam); her seviyede isaretler, ipucu, silah seridi, ikmal satiri, destek cipi,
+          kutu isik sutunlari gizli; dalga karti 2.39 seridinin altina iner (capa 0.85).
+  yeni_k2 / sehir6: yeni_k / sehir5 tekrari, HUD sade; ZombiKoyMutlak artik oyuncunun ayak hizasina (0.45 m) yakin zemin noktasini secer.
+  Turlar: E:\ptz_out\fragman7\yanki7 (1. tur: HUD kalabalik, kayip / mudahale karanlik), yanki7b (2. tur), yanki7c (3. tur), yanki7d (4. tur:
+  ikmal kutulari / ureticileri kapali, kayit bos sokakta 10x ~55 sn daha surer -> kart "1:04 KAYIT"), yanki7e (5. tur, -Ek "-tcPay 2.0":
+  oyuncunun dogdugu yerde yerde alcak acik bir cephane sandigi var, yanki onun icinde doguyordu), yanki7f (6. tur, KULLANILAN, -Ek "-tcPay 2.0
+  -tcYanSag 3.6": sandik disinda kayittaki saga kayis engelsiz ~2.6 m oldu, yan yanada yanki silahin arkasina giriyordu), yanki7boss, yeni_k2, sehir6.
+KISMI RENDER: .\kismi_render.ps1 -Etiket "y_kayit,y_tele,..." (sureler degismediyse yalniz o kesitlerin kareleri + ses + kucuk kopya).
+YARDIMCI: zaman_cizelgesi.py <fragman_surum5.py> (render etmeden kesit listesi), kontak_bolum.py <kare> <cizelge> <cikti> (bolum bolum kontak,
+  ajan denetimi bununla), secme.py <kare> <cizelge> <cikti> etiket:oran ... (secilmis kareler), sayfa.py <klasor> <cikti> <sutun> <en> kareler.
+  kareler\son_kontrol*.jpg = son render'in degisen kesitleri, kareler\cizelge5.txt = son kesit listesi. Paralel cekim icin baska kopya: -Kopya E:\ptz_kopya3 -Esitleme (urun adi kopyadan: "Protect The Zone Kopya3").
+KURGU: fragman_surum5.py (4. surum motoru + yeni sira, KF sozlugu seg goreli), render_surum5.ps1 (8 parca + ses + kucuk kopya).
+  python fragman_surum5.py x.mp4 -kontak -> E:\ptz_out\fragman7\kontak5.jpg ; -ornek sn,sn ; -sadece etiket ; -sadeceSes
+  Sira: marka (sarjdan) -> kanca (dev, pompali, KATLIAM, aciklamasiz yanki, patlama, yuz) -> acil yayin (TAKVIYE GELMEYECEK) -> guvenlik
+  kamerasinda isiktan asker (CANLI - KAM 03) -> YANKI PROTOKOLU (~36 sn) -> oyun (silahlar, inceleme, FIRSAT, bomba 2.0, Sehir) -> boss
+  (yanki CELLAT'a ates eder) -> dusus (sonda yine yanki) -> son mermi -> baslik (yanki kopyasi basliga oturur) -> KAYIT isigi -> dugme.
+DENETIM (26.11 aksam, ajanli): 4. surum karelerinde ~60 bulgu, dogrulayici ajanlar cogunu teyit etti; 5. surumde: durbun (siyah), gece
+  blogu (helikopter ay gibi), sok, menu, sicil, bombaci, sehir patlamasi, yuz2, kil isabet, boss_isaret / bomba / ofke / sersem cikti;
+  pompali, balta, magnum, boss vurus / soz / kukreme, terminal, marka kirpildi; karanlik kesitler aydinlatildi; kart3 vurgusu camgobegi
+  degil amber (camgobegi yalniz Yanki); firsat patlamasinin yaricap kubbesi (cam fanus gibi) flas kesmesiyle atlandi.
+  2. denetim (ilk 5. surum render'i, 4 ajan): bolunmus ekran cift goruntu (BOLUNMUS kesirli kaynak karesi harmanliyordu -> np.round),
+  sonmede zombi yankinin icine yuruyordu (kesit cikti), kayip yankida zombi yankiya degiyordu (can 20), yan yanada yazi yigini (olum
+  etiketleri / seri gizli, oyunun REZONANS bandi kaldi), mudahale hedefi kadraj disi (yeni aci), boss T-poz + kamera ziplamasi (yanki7boss),
+  kanca / dusus tekrarlari, vinc karanlik, son mermide kafa ust seritte, holo kart okuma suresi kisa (cozulme hizlandi), zaman kodu altyaziya
+  degiyordu (altyazili kesitte sag ustte). Dusus patlamasi eski kaynakta olmayan karelere dusuyordu (fragman1c patlama yalniz +33..+82).
+ELLE IZLENMEDI, SES DINLENMEDI.
+
+6. SURUM (27.11, OKU madde 133): kullanici "fragmanlar cok uzun geldi; ortalama, kisa ve oz, etkisi yuksek, anlasilir dille; vurgu noktalarini
+unutma". masaustu Fragman_LinkedIn6.mp4 (+ _kucuk), ~70 sn (5. surum 114 sn). Yeni cekim yok; 5. surumun kaynaklari.
+  yama6.py: fragman_surum5.py + kurgu6_blok.py -> fragman_surum6.py, render_surum6.ps1 (kareler E:\ptz_out\fragman7\fragman_kare6).
+  Sira: marka 2.6 -> kanca 3.3 (dev, pompali, KATLIAM, yanki, patlama, yuz) -> kisa acil yayin + guvenlik kamerasinda yanki 5.5 ->
+  YANKI ~21 sn (YANKI PROTOKOLU / HER DALGA KAYDEDILIR., kayit, geri sar, oyunun dalga 2 karti, dogus, bolunmus ekran, tele, yan yana,
+  kayip, GECMISIN SENINLE SAVASIR.) -> oyun montaji ~13 sn (SON JENERATORU KORU., silahlar, FIRSAT, bomba, BOLUM 2, golge kadin, dev,
+  KABUS) -> boss ~6.6 sn (TAKVIYE YOK. YANKIN VAR.) -> dusus 4 -> son mermi 5.8 -> baslik + KAYIT + dugme 7.5.
+  Yazilar sadelesti: yalniz Yanki aciklamasi, bolum / tehdit kartlari, baslik.
+  6. surum notlari: zarf() kisa kesitte sureye gore sinirli (zorluk karti 1.1 sn'de ses hatasi verdi); terminal3 t:9.6 (sonunda ekran siliniyor); kismi render: .\kismi_render.ps1 -Etiket ... -Betik fragman_surum6.py -Cikti masaustu\Fragman_LinkedIn6.mp4

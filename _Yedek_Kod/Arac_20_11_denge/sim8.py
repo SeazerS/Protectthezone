@@ -1,3 +1,4 @@
+# 23.11: ZOR / KABUS carpanlari Zorluk.cs ile birlikte yumusatildi (Arac_23_11_zorluk), KAFA AVI modeli eklendi
 # 20.11 sim8 = sim7 + 19-20.11 eklenenler: kosu yorgunlugu (kutu yolu uzar), boss Sehir'de 145 m'den, boss kukremesi (2.2 sn durur, 35 m icindeki
 # zombiler 6 sn x1.45 kudurur, oyuncu korkusu 4 sn atis gucu x0.8), dalga arasi onarim (onarimDalga), tablo SEHIR_18 (18.11 gece son hal).
 # 18.11 dalga simulasyonu (zamana bagli): jenerator baskisi, boss evreleri / cagrilari, bombaci, ciglikci, kutu / kit / bomba akisi
@@ -19,15 +20,15 @@ GECE_CAN, GECE_HIZ = 1.075, 1.05   # gece agirligi ortalama (GeceCan 1.15, GeceH
 Z = {
  "KOLAY": dict(adet=0.75, guclu=0.6, dogum=1.3, azami=0.8, can=0.8, hiz=0.95, hasar=0.55, kutuMermi=1.45, kutuAraligi=0.75, kitAraligi=0.75,
                bombaAraligi=0.75, basMermi=1.35, basBomba=2, bossCan=0.6, bossBomba=1.6, devBomba=1.3, cagri=[1,1,2,1], cagriAraligi=45, yanki=0.45,
-               dalgaArasi=30, onarim=0.40, onarimSure=2.6, destek=1.2),
+               dalgaArasi=30, onarim=0.40, onarimSure=2.6, destek=1.25),
  "ORTA":  dict(adet=1, guclu=1, dogum=1, azami=1, can=1, hiz=1, hasar=0.85, kutuMermi=1, kutuAraligi=1, kitAraligi=1, bombaAraligi=1, basMermi=1,
-               basBomba=0, bossCan=1, bossBomba=1, devBomba=1, cagri=[2,3,4,2], cagriAraligi=35, yanki=0.33, dalgaArasi=24, onarim=0.30, onarimSure=3.2, destek=1.15),
- "ZOR":   dict(adet=1.25, guclu=1.35, dogum=0.8, azami=1.3, can=1.15, hiz=1.08, hasar=1.25, kutuMermi=0.8, kutuAraligi=1.2, kitAraligi=1.3,
-               bombaAraligi=1.3, basMermi=0.8, basBomba=0, bossCan=1.35, bossBomba=0.8, devBomba=1, cagri=[4,5,6,3], cagriAraligi=20, yanki=0.25,
-               dalgaArasi=16, onarim=0.22, onarimSure=3.8, destek=1.1),
- "KABUS": dict(adet=1.4, guclu=1.5, dogum=0.75, azami=1.4, can=1.25, hiz=1.12, hasar=1.4, kutuMermi=0.75, kutuAraligi=1.3, kitAraligi=1.4,
-               bombaAraligi=1.4, basMermi=0.75, basBomba=-2, bossCan=1.5, bossBomba=0.8, devBomba=0.9, cagri=[4,6,7,3], cagriAraligi=18, yanki=0.2,
-               dalgaArasi=12, onarim=0.18, onarimSure=4.0, destek=1.1),
+               basBomba=0, bossCan=1, bossBomba=1, devBomba=1, cagri=[2,3,4,2], cagriAraligi=35, yanki=0.33, dalgaArasi=24, onarim=0.30, onarimSure=3.2, destek=1.2),
+ "ZOR":   dict(adet=1.2, guclu=1.05, dogum=0.9, azami=1.05, can=1.06, hiz=1.03, hasar=1.05, kutuMermi=0.85, kutuAraligi=1.15, kitAraligi=1.2,
+               bombaAraligi=1.2, basMermi=0.85, basBomba=0, bossCan=1.0, bossBomba=0.9, devBomba=1, cagri=[3,4,5,2], cagriAraligi=28, yanki=0.28,
+               dalgaArasi=18, onarim=0.25, onarimSure=3.6, destek=1.15),
+ "KABUS": dict(adet=1.3, guclu=1.05, dogum=0.88, azami=1.05, can=1.08, hiz=1.05, hasar=1.05, kutuMermi=0.8, kutuAraligi=1.25, kitAraligi=1.3,
+               bombaAraligi=1.3, basMermi=0.8, basBomba=-1, bossCan=1.0, bossBomba=0.8, devBomba=0.9, cagri=[3,5,6,2], cagriAraligi=26, yanki=0.2,
+               dalgaArasi=12, onarim=0.18, onarimSure=4.0, destek=1.12, kafaAvi=3),
 }
 
 # harita: zombi yollari (m, dogma -> jenerator; OKU 83 / 30.10), dogum / hasar carpani (DengeKurulum), gorus mesafesi, yon sayisi
@@ -181,6 +182,8 @@ class Oyun:
     def dalga(self, wi, mola=True):
         w = self.tablo[wi]; z = self.z; h = self.h; rnd = self.rnd; p = self.p
         self.destek = 1.0 + (z['destek'] - 1.0) * 0.6
+        # 23.11: KAFA AVI (kabus): kafadan olduren atis keles mermisi iade eder (Zorluk.kafaAvi); sim kafa payiyla olasiliksal
+        self.kafaAvi = z.get('kafaAvi', 0)
         self.yanki = 1.0 + (z['yanki'] * 0.5 if wi > 0 else 0.0)
         adet = _adetler(w, z)
         sira = _sira(adet, rnd)
@@ -348,6 +351,7 @@ class Oyun:
         if o.yelek > 0:
             e = min(o.yelek, hasar * 0.75); o.yelek -= e; hasar -= e
         o.can -= hasar
+        if o.can <= 0 and self.kafaAvi > 0 and not o.boss and o.tur != DEV and self.rnd.random() < p['kafa']: self.mermi['ak'] += self.kafaAvi
         if o.boss:
             o.biriken += hasar
             if o.biriken >= BOSS_ESIK:

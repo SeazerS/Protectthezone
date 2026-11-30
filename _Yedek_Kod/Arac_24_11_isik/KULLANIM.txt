@@ -1,0 +1,51 @@
+24.11 - GECE ISIKLANDIRMASI + JENERATOR DESTEGI (OKU madde 119)
+
+Kullanici: "oyun icindeki isiklandirma sistemini duzenle ve jeneratorde silahlarimiz guclendiginde daha efektif ve bu oyuna uygun bir
+sistem yap."
+
+TESHIS (kareler\eski, E:\ptz_out\isik_24_11_once)
+  Gece ortam isigi sahnede cok parlak (Karantina trilight 0.30 / 0.34 / 0.47) + gece hacminin pozlamasi +1.15 EV: gece sut gibi duz,
+  sokak lambalarinin isik golu ortamin altinda kaliyor (k01 ort parlaklik 0.137, koyu piksel %21), jeneratör sahasi ayri bir ada gibi
+  okunmuyor, el feneri karanlikta fark edilmiyor, Sehir'de trafo tepesi patliyor (s03 patlak %5.8; YagmurluHava lamba carpanini
+  projektorlere de uyguluyordu). Jeneratör destegi: yalniz +%15 hasar + silah ustunde kor, zombide gorunur bir sey yok.
+
+KOD
+  Script\Harita\IsikYonetmeni.cs   GameManager.Start kurar (ElektrikSebekesi'nden sonra). Sahne / varlik dosyasina dokunmadan calisma aninda:
+      gece ortam x0.5 (yagmurlu x0.55), gece sisi koyulasir ve %15 yogunlasir, GeceAtmosfer / YagmurAtmosfer hacim profilinin KOPYASINDA
+      (volume.profile; sharedProfile degismez) pozlama 0.55 / 0.6 EV, kontrast 10 / 16, bloom esigi 1.0 / 0.95, gucu 0.5 / 0.55;
+      sokak lambalari x1.35 (projektor / kablosuz haric; yagmurlu haritada YagmurluHava zaten 1.35 verdigi icin yarisi: x1.18).
+      Inspector'dan ayarlanir (geceOrtamCarpani, lambaCarpani, gecePozlama ...). Ozet / Uygulandi test icin.
+  Script\Harita\SokakLambasi.cs    isikCarpani (NonSerialized) yogunluga carpilir.
+  Script\Harita\YagmurluHava.cs    lamba carpani projektorlere uygulanmaz (trafo tepesi patlamasi).
+  Script\Elektrik\JeneratorDestegi.cs  (1) CALISMA LAMBASI: her jeneratorun govde kosesinde 1.5 m direk + bas + cam (kodla primitif),
+      sodyum sarisi golgeli spot (118 derece, 10 m). Gece taban 3, dibine girip sarj dolunca +9 (ada olur), uzaklasinca sarjla soner
+      (ORTA 8 sn), jeneratör cani < %40 kirpisir, vurusta kisa coker, cokukse soner. LambaIsigi(sn) test icin.
+      (2) SOK: destek acikken zombiye isabet -> sans (0.3 + 0.45 x sarj; kafada x1.5, en cok 0.95; ayni zombiye 1.4 sn'de bir):
+      zombi 0.6 sn sendeler (Dusman.Sendele + Tepki.Dondur 0.12), dev / boss sendelemez (yalniz gorunur), ZombiSok.Vur, kivilcim, kisa
+      nokta isigi, elektrik_carpmasi sesi. SokSayisi test icin. (3) HasarCarpani Zorluk.jeneratorDestek'ten (+%20).
+      Acildi: SavunmaNoktasi.DestekVerdi (motor devir alir + tepe cakar), ipucu metni sok'u anlatir. Cip: "+%20 HASAR . SOK".
+  Script\Elektrik\ZombiSok.cs      Zombide 0.32 sn kor kirpismasi (MaterialPropertyBlock _BaseColor, Yanma gibi; bitince okudugu rengi
+      geri koyar; GolgeZombi boyanmaz) + vurus noktasindan govde kemiklerine 2 catalli ark (LineRenderer, URP Unlit). Parlama 1.75 / 1.55 / 1.2
+      (2.3 yuzu bembeyaz patlatiyordu).
+  Script\SavunmaNoktasi.cs         DestekVerdi(): canlanma 0.9 sn + tepede Cak.
+  Script\Zorluk.cs                 jeneratorDestek KOLAY 1.25 / ORTA 1.20 / ZOR 1.15 / KABUS 1.12 (eski 1.15 / 1.15 / 1.12 / 1.10).
+  Script\Silahlar\SilahTemel.cs    IsabetIsle: JeneratorDestegi.Isabet(dusman, nokta, yon, kafa, oldu || bagisik) hasardan SONRA.
+
+TEST
+  IsikTest.cs      Kopyada (-isOut, -isSaat 23.2): isik envanteri (isiklar, URP varligi, kamera, RenderSettings, hacimler + override
+                   degerleri, SokakLambasi / SavunmaNoktasi sayilari), Karantina kareleri k01..k15 (sokak on / arka, lamba alti / dibi,
+                   fener (durum satiri), jeneratör uzak / dipte destek / atis, 3.5 m ondeki zombiye 4 atis = sok karesi + sayac,
+                   destek sokaga bak / atis, B jeneratörü, uzaklasinca sure, sarj bosalinca lamba, aksam 19.6, gunduz 13),
+                   Sehir s01..s05 (+ s04b). Her karede ort parlaklik / koyu % / patlak %. Lamba kontrolleri sarja gore
+                   (oyuncu jeneratorun 5 m yakininda doguyor: sarj bastan dolu).
+                   Kuyruk: Arac_22_11_denetim\liste_isik3.txt (isik + akis), cikti E:\ptz_out\isik_24_11*.
+  isik_envanter.py Sahne YAML'inden isik / RenderSettings / hacim dokumu (duzenleme yapmadan teshis): python -I isik_envanter.py <sahne.unity>
+  kareler\eski, kareler\yeni   secilmis once / sonra kareleri + sonuc.txt'ler.
+
+TUZAKLAR
+  - Volume.profile ilk erisimde sharedProfile'in kopyasini uretir: varlik dosyasi degismez, ama ayni profili paylasan baska bir hacim
+    varsa (Karantina'da yok) ona dokunulmaz.
+  - YagmurluHava Awake'te gece degerlerinin ustune yaziyor; IsikYonetmeni Start'ta (sonra) calisir, sira onemli.
+  - Oyuncu Karantina'da jeneratorun yaninda doguyor: destek oyun basinda acik, lamba parlak. Test beklentileri sarja gore.
+  - Kuyruk E:\ptz_snap'ten baslatilir (gercek yoldaki Turkce harf iscileri sessizce olduruyor).
+ELLE OYNANMADI; kareler kopyada cekildi, ses dinlenmedi.

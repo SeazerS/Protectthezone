@@ -38,7 +38,8 @@ public class OyuncuAdimSesi : MonoBehaviour
     {
         if (Time.timeScale == 0f) return;
         bool yerde = fpc != null ? fpc.Grounded : cc.isGrounded;
-        if (yerde && !yerdeydi && havadaSure > 0.3f) Cal(SesKutuphanesi.Al()?.inis, 0.8f);
+        // iniş kaydı adımlardan 13 dB yüksek (27.11): 0.8'de şarjör sesi kadar çıkıyordu
+        if (yerde && !yerdeydi && havadaSure > 0.3f) Cal(SesKutuphanesi.Al()?.inis, 0.45f);
         havadaSure = yerde ? 0f : havadaSure + Time.deltaTime;
         yerdeydi = yerde;
 

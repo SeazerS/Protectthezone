@@ -35,6 +35,7 @@ public class Ak47 : SilahTemel
         savrulma = 4f, kafaSavrulma = 9f, olumItmesi = 0.3f, olumSavrulma = 12f, isaretAgirligi = 0.25f,
     };
     public override VurusHissi Vurus => vurus;
+    public override float GorunenSapma => (currentSpread + (playerController == null || playerController.IsMoving ? movementSpreadBonus : 0f)) * dagilmaCarpani;
 
     [Header("Kovan")]
     public GameObject Kovan_Point;

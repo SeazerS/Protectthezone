@@ -1,26 +1,29 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 21.11 (kullanıcı: "jeneratöre gidince silahların güçlendiğini anlamak için silahların üstünde bir efekt lazım"): jeneratör desteği açıkken eldeki
-// silahın üstünde mavi-beyaz elektrik arkları gezinir, ufak kıvılcımlar sıçrar, silah hafif mavi aydınlanır. Şarj dolarken seyrek, dolunca sık;
-// jeneratörden uzaklaşınca destek söndükçe seyrelir ve söner. Silah değişince yeni silaha geçer. JeneratorDestegi kurar ve her kare günceller
+// 21.11 (kullanıcı: "jeneratöre gidince silahların güçlendiğini anlamak için silahların üstünde bir efekt lazım").
+// 23.11 (kullanıcı: "güçlenen silahlardaki efektleri beğenmedim, bu atmosfere uygun olmalı"): neon mavi arklar kalktı, yerine KISA DEVRE dili:
+// silahın metalinde düzensiz aralıklarla küçük bir "çıt" (bir iki karelik soğuk beyaz çakım) ve yere dökülüp sönen turuncu korlar; şarj doluyken
+// sıklaşır, uzaklaşınca seyrelip biter. Ateş edince namludan ileri kor saçılır, şarjla birlikte kısık bir trafo uğultusu açılır.
+// Silahın çocuğu DEĞİL: SilahTemel.SetGorunurluk çocuk renderer'ları kapattığı için ilk silah değişiminde efekt kalıcı görünmez oluyordu;
+// artık silahı izler, korlar dünyada kalır. JeneratorDestegi kurar ve her kare günceller
 public class SilahGucEfekti : MonoBehaviour
 {
-    const int ArkSayisi = 3;
-    static readonly Color Renk = JeneratorDestegi.Renk;
+    static readonly Color Cakim = new Color(0.86f, 0.93f, 1f);
+    static readonly Color Kor = new Color(1f, 0.6f, 0.2f);
+
+    public static SilahGucEfekti Ornek { get; private set; }
 
     Transform silah;
     Bounds yerel;
-    bool yerelVar;
-    float sonSinir = -10f, sonArk, guc, hedefGuc;
-    bool icerde;
-    readonly LineRenderer[] cekirdek = new LineRenderer[ArkSayisi], hale = new LineRenderer[ArkSayisi];
-    readonly float[] arkBitis = new float[ArkSayisi];
-    ParticleSystem kivilcim;
-    ParticleSystem.EmissionModule kivilcimEmisyon;
+    bool yerelVar, icerde;
+    float sonSinir = -10f, guc, hedefGuc, sonrakiCit, isikGucu, sonSes;
+    int patlamaKalan;
+    Vector3 oncekiKonum, hiz;
+    ParticleSystem kor, cakim;
     Light isik;
+    AudioSource ugultu;
     readonly List<Renderer> parcalar = new List<Renderer>();
-    static Material cizgiMat;
 
     public static SilahGucEfekti Kur()
     {
@@ -30,109 +33,137 @@ public class SilahGucEfekti : MonoBehaviour
 
     void Awake()
     {
-        if (cizgiMat == null)
-        {
-            var kaynak = Resources.Load<Material>("Efektler/Malzeme/NamluYildiz_Ek");
-            cizgiMat = kaynak != null ? new Material(kaynak) : new Material(Shader.Find("Sprites/Default"));
-            cizgiMat.name = "SilahArk";
-            if (cizgiMat.HasProperty("_BaseMap")) cizgiMat.SetTexture("_BaseMap", Texture2D.whiteTexture);
-            if (cizgiMat.HasProperty("_MainTex")) cizgiMat.SetTexture("_MainTex", Texture2D.whiteTexture);
-        }
-        for (int i = 0; i < ArkSayisi; i++)
-        {
-            hale[i] = Cizgi("Hale_" + i, 0.014f);
-            cekirdek[i] = Cizgi("Ark_" + i, 0.0035f);
-        }
-        KivilcimKur();
+        Ornek = this;
+        KorKur();
+        CakimKur();
         var ig = new GameObject("Isik");
         ig.transform.SetParent(transform, false);
         isik = ig.AddComponent<Light>();
         isik.type = LightType.Point;
-        isik.color = Renk;
-        isik.range = 1.1f;
+        isik.color = Cakim;
+        isik.range = 1.4f;
         isik.intensity = 0f;
         isik.shadows = LightShadows.None;
+        ugultu = SesCalar.DonguKaynagi(gameObject, Resources.Load<AudioClip>("Elektrik/destek_akim"), 0f, false);
     }
 
-    LineRenderer Cizgi(string ad, float en)
+    void OnDestroy() { if (Ornek == this) Ornek = null; }
+
+    static Material korMat;
+
+    // kıvılcım malzemesinin sabit sarı-beyaz ışıması parçacık rengini eziyordu (korlar yağmur gibi beyaz çizgi çıkıyordu):
+    // ışıması kapalı kopya, renk ömür boyunca beyaz sıcaktan turuncuya, kızıla döner
+    public static Material KorMalzemesi()
     {
-        var go = new GameObject(ad);
-        go.transform.SetParent(transform, false);
-        var lr = go.AddComponent<LineRenderer>();
-        lr.sharedMaterial = cizgiMat;
-        lr.useWorldSpace = false;
-        lr.positionCount = 0;
-        lr.widthMultiplier = en;
-        lr.numCapVertices = 2;
-        lr.textureMode = LineTextureMode.Stretch;
-        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        lr.receiveShadows = false;
-        lr.alignment = LineAlignment.View;
-        return lr;
+        if (korMat == null)
+        {
+            var kaynak = Resources.Load<Material>("Efektler/Malzeme/MetalSparks_Ek");
+            if (kaynak == null) return null;
+            korMat = new Material(kaynak) { name = "Kor" };
+            korMat.DisableKeyword("_EMISSION");
+            if (korMat.HasProperty("_EmissionColor")) korMat.SetColor("_EmissionColor", Color.black);
+            var parlak = new Color(2.6f, 2.6f, 2.6f, 1f);
+            if (korMat.HasProperty("_BaseColor")) korMat.SetColor("_BaseColor", parlak);
+            if (korMat.HasProperty("_Color")) korMat.SetColor("_Color", parlak);
+        }
+        return korMat;
     }
 
-    void KivilcimKur()
+    // korlar: beyaz sıcak çıkar, turuncuya döner, kızarıp söner; yere düşer, bir kez seker
+    void KorKur()
     {
-        var mat = Resources.Load<Material>("Efektler/Malzeme/MetalSparks_Ek");
-        var go = new GameObject("Kivilcim");
+        var go = new GameObject("Kor");
         go.transform.SetParent(transform, false);
-        kivilcim = go.AddComponent<ParticleSystem>();
-        kivilcim.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var ana = kivilcim.main;
-        ana.loop = true;
+        kor = go.AddComponent<ParticleSystem>();
+        kor.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var ana = kor.main;
+        ana.loop = false;
         ana.playOnAwake = false;
-        ana.startLifetime = new ParticleSystem.MinMaxCurve(0.14f, 0.32f);
-        ana.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.8f);
-        ana.startSize = new ParticleSystem.MinMaxCurve(0.004f, 0.011f);
-        ana.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(Renk, Color.white, 0.6f), Renk);
-        ana.simulationSpace = ParticleSystemSimulationSpace.Local;
-        ana.maxParticles = 80;
-        ana.gravityModifier = 0.35f;
+        ana.simulationSpace = ParticleSystemSimulationSpace.World;
+        ana.maxParticles = 180;
+        ana.gravityModifier = 1.1f;
         ana.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
-        kivilcimEmisyon = kivilcim.emission;
-        kivilcimEmisyon.rateOverTime = 0f;
-        var sh = kivilcim.shape;
-        sh.shapeType = ParticleSystemShapeType.Box;
-        sh.scale = new Vector3(0.3f, 0.08f, 0.08f);
+        var em = kor.emission;
+        em.enabled = false;
+        var sh = kor.shape;
+        sh.enabled = false;
+        var rk = kor.colorOverLifetime;
+        rk.enabled = true;
+        var gr = new Gradient();
+        gr.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.95f, 0.8f), 0f), new GradientColorKey(Kor, 0.12f), new GradientColorKey(new Color(0.75f, 0.16f, 0.04f), 1f) },
+                   new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.55f), new GradientAlphaKey(0f, 1f) });
+        rk.color = gr;
+        var cr = kor.collision;
+        cr.enabled = true;
+        cr.type = ParticleSystemCollisionType.World;
+        cr.mode = ParticleSystemCollisionMode.Collision3D;
+        cr.quality = ParticleSystemCollisionQuality.Medium;
+        cr.collidesWith = 1;
+        cr.bounce = 0.3f;
+        cr.dampen = 0.45f;
+        cr.lifetimeLoss = 0.35f;
+        cr.radiusScale = 0.5f;
         var r = go.GetComponent<ParticleSystemRenderer>();
+        var mat = KorMalzemesi();
         if (mat != null) r.sharedMaterial = mat;
         r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = 0.03f;
+        r.velocityScale = 0.022f;
+        r.lengthScale = 1f;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        kivilcim.Play();
+        kor.Play();
+    }
+
+    void CakimKur()
+    {
+        var go = new GameObject("Cakim");
+        go.transform.SetParent(transform, false);
+        cakim = go.AddComponent<ParticleSystem>();
+        cakim.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var ana = cakim.main;
+        ana.loop = false;
+        ana.playOnAwake = false;
+        ana.simulationSpace = ParticleSystemSimulationSpace.World;
+        ana.maxParticles = 12;
+        ana.startSpeed = 0f;
+        ana.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        var em = cakim.emission;
+        em.enabled = false;
+        var sh = cakim.shape;
+        sh.enabled = false;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        var mat = Resources.Load<Material>("Efektler/Malzeme/NamluYildiz_Ek");
+        if (mat != null) r.sharedMaterial = mat;
+        r.renderMode = ParticleSystemRenderMode.Billboard;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        cakim.Play();
     }
 
     // JeneratorDestegi her kare: eldeki silah, şarj (0-1), jeneratörün dibinde mi
     public void Guncelle(SilahTemel eldeki, float sarj, bool dipte)
     {
-        Transform yeni = eldeki != null ? eldeki.transform : null;
+        // destek yalnız mermiye işler: baltada efekt yok
+        Transform yeni = eldeki != null && !(eldeki is Balta) ? eldeki.transform : null;
         if (yeni != silah) Bagla(yeni);
         hedefGuc = silah != null ? Mathf.Clamp01(sarj) : 0f;
         icerde = dipte;
     }
 
-    // ilk dolum: arklar bir anda sarar, kıvılcım fışkırır, ışık parlar
+    // ilk dolum: art arda üç sert çıt
     public void Patla()
     {
-        if (silah == null || !yerelVar) return;
-        for (int i = 0; i < ArkSayisi; i++) ArkUret(i, 0.16f, 1f);
-        kivilcim.Emit(26);
-        isik.intensity = 1.3f;
+        patlamaKalan = 3;
+        sonrakiCit = Time.time;
     }
 
     void Bagla(Transform yeni)
     {
         silah = yeni;
         yerelVar = false;
-        for (int i = 0; i < ArkSayisi; i++) ArkSil(i);
-        if (silah == null) { transform.SetParent(null, false); gameObject.SetActive(false); return; }
-        gameObject.SetActive(true);
-        transform.SetParent(silah, false);
-        transform.localPosition = Vector3.zero;
-        transform.localRotation = Quaternion.identity;
-        transform.localScale = Vector3.one;
+        if (silah == null) return;
         int katman = silah.gameObject.layer;
         foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = katman;
+        oncekiKonum = silah.position;
+        hiz = Vector3.zero;
         SinirHesapla();
     }
 
@@ -147,11 +178,10 @@ public class SilahGucEfekti : MonoBehaviour
         foreach (var r in silah.GetComponentsInChildren<Renderer>())
         {
             if (!r.enabled || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || r is SkinnedMeshRenderer) continue;
-            if (r.transform.IsChildOf(transform)) continue;
             string ad = r.name.ToLowerInvariant();
             if (ad.Contains("kovan") || ad.Contains("ates") || ad.Contains("alev") || ad.Contains("iz") || ad.Contains("yildiz") || ad.Contains("flash")) continue;
             Bounds w = r.bounds;
-            // kollar / eldiven (deri kemikli) ve metrelerce sınırı olan efekt parçaları dışarıda: arklar silahın kendisinde gezsin
+            // kollar / eldiven (deri kemikli) ve metrelerce sınırı olan efekt parçaları dışarıda: çıtlar silahın kendisinde çaksın
             if (w.size.sqrMagnitude < 1e-8f || w.size.magnitude > 1.6f) continue;
             parcalar.Add(r);
             Vector3 mn = w.min, mx = w.max;
@@ -164,12 +194,7 @@ public class SilahGucEfekti : MonoBehaviour
             }
         }
         yerelVar = var && b.size.magnitude > 0.02f;
-        if (!yerelVar) return;
-        yerel = b;
-        var sh = kivilcim.shape;
-        sh.position = b.center;
-        sh.scale = b.size;
-        isik.transform.localPosition = b.center + Vector3.up * 0.04f;
+        if (yerelVar) yerel = b;
     }
 
     bool SilahGorunur()
@@ -179,74 +204,135 @@ public class SilahGucEfekti : MonoBehaviour
         return false;
     }
 
-    void Update()
+    // şarjlı silahla her atış: namludan ileri kor saçılır (SilahTemel.AtesBaslat çağırır)
+    public static void Atis(Vector3 namlu, Vector3 ileri)
+    {
+        var o = Ornek;
+        if (o == null || o.guc < 0.05f || o.kor == null) return;
+        int n = Random.Range(4, 8);
+        for (int i = 0; i < n; i++)
+        {
+            var e = new ParticleSystem.EmitParams
+            {
+                // namlunun biraz önünden: kameranın dibinde iri leke olmasın
+                position = namlu + ileri * 0.12f,
+                velocity = o.hiz + ileri * Random.Range(2.2f, 5.5f) + Random.insideUnitSphere * 1.1f,
+                startLifetime = Random.Range(0.25f, 0.55f),
+                startSize = Random.Range(0.012f, 0.024f),
+                startColor = Color.white
+            };
+            o.kor.Emit(e, 1);
+        }
+        o.isikGucu = Mathf.Max(o.isikGucu, 0.8f);
+    }
+
+    CharacterController oyuncu;
+    float oyuncuArama;
+
+    void LateUpdate()
     {
         if (silah == null) return;
-        if (GameManager.isGamePaused) return;
-        if (Time.time - sonSinir > 0.5f) SinirHesapla();
+        transform.SetPositionAndRotation(silah.position, silah.rotation);
+        // korlar oyuncunun gövde hızını alır: silah transformunun hızı tepmede sıçrıyor, korları kameraya / göğe savuruyordu
+        if (oyuncu == null && Time.unscaledTime >= oyuncuArama)
+        {
+            oyuncuArama = Time.unscaledTime + 1f;
+            var fpc = FindObjectOfType<StarterAssets.FirstPersonController>();
+            if (fpc != null) oyuncu = fpc.GetComponent<CharacterController>();
+        }
+        float dt = Time.deltaTime;
+        if (oyuncu != null) hiz = oyuncu.velocity;
+        else if (dt > 1e-5f) hiz = Vector3.Lerp(hiz, Vector3.ClampMagnitude((silah.position - oncekiKonum) / dt, 11f), 0.2f);
+        oncekiKonum = silah.position;
+    }
+
+    void Update()
+    {
+        if (silah == null || GameManager.isGamePaused)
+        {
+            if (ugultu != null && silah == null) ugultu.volume = 0f;
+            return;
+        }
+        // 25.11: destek yokken silah taranmaz (bütün oyun boyunca yarım saniyede bir renderer / ad taraması yapıyordu)
+        if (Time.time - sonSinir > 0.5f && (hedefGuc > 0f || guc > 0f)) SinirHesapla();
         bool gorunur = yerelVar && SilahGorunur();
         float dt = Time.deltaTime;
-        // şarj dolarken yavaş artar, uzaklaşınca kalan süreyle söner
+        // şarj dolarken hızlı açılır, uzaklaşınca kalan süreyle söner
         guc = Mathf.MoveTowards(guc, gorunur ? hedefGuc : 0f, dt * 3f);
-        float etkin = guc * (icerde ? 1f : 0.75f);
-        // arklar: güç arttıkça daha sık ve daha uzun; güç 0'a inince kalanlar da silinir
-        for (int i = 0; i < ArkSayisi; i++)
-            if (cekirdek[i].positionCount > 0 && Time.time >= arkBitis[i]) ArkSil(i);
-        if (etkin > 0.02f && Time.time - sonArk > Mathf.Lerp(0.22f, 0.05f, etkin))
+        float etkin = guc * (icerde ? 1f : 0.7f);
+        // çakımın ışığı birkaç karede söner
+        isikGucu *= Mathf.Exp(-dt / 0.07f);
+        if (etkin > 0.03f && gorunur && Time.time >= sonrakiCit)
         {
-            sonArk = Time.time;
-            for (int i = 0; i < ArkSayisi; i++)
+            if (patlamaKalan > 0)
             {
-                if (cekirdek[i].positionCount > 0) continue;
-                if (Random.value < Mathf.Lerp(0.35f, 0.9f, etkin)) ArkUret(i, Random.Range(0.05f, 0.13f), etkin);
-                break;
+                patlamaKalan--;
+                Cit(1.3f);
+                sonrakiCit = Time.time + Random.Range(0.06f, 0.14f);
+            }
+            else
+            {
+                Cit(Mathf.Lerp(0.6f, 1f, etkin));
+                // dolu şarjda ortalama yarım saniyede bir, sönerken seyrek; düzensiz olsun diye geniş aralık
+                sonrakiCit = Time.time + Random.Range(0.2f, 0.85f) / Mathf.Lerp(0.4f, 1f, etkin);
             }
         }
-        // arkların parlaklığı titrer
-        float titre = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 23f, 0.37f);
-        for (int i = 0; i < ArkSayisi; i++)
+        if (hedefGuc <= 0f && etkin <= 0.03f) patlamaKalan = 0;
+        // silah akım altındayken sokak lambası gibi titreyen sıcak bir ışık alır (ara ara kısa kesilir), çıt anında soğuk beyaza çakar
+        float titreme = 0.6f + 0.4f * Mathf.PerlinNoise(Time.time * 13f, 0.31f);
+        if (Mathf.PerlinNoise(Time.time * 3.1f, 7.7f) > 0.74f) titreme *= 0.35f;
+        float sicak = gorunur ? etkin * 0.55f * titreme : 0f;
+        float cak = gorunur ? isikGucu : 0f;
+        isik.intensity = sicak + cak;
+        isik.color = Color.Lerp(JeneratorDestegi.Renk, Cakim, cak / Mathf.Max(0.001f, sicak + cak));
+        // sıcak ışık silahın ortasından, çakım çıtın olduğu yerden
+        if (cak < 0.05f && yerelVar) isik.transform.position = silah.TransformPoint(yerel.center + Vector3.up * 0.05f);
+        if (ugultu != null)
         {
-            if (cekirdek[i].positionCount == 0) continue;
-            float kalan = Mathf.Clamp01((arkBitis[i] - Time.time) / 0.06f);
-            cekirdek[i].startColor = cekirdek[i].endColor = new Color(0.9f, 0.98f, 1f, 0.95f * kalan * titre);
-            hale[i].startColor = hale[i].endColor = new Color(Renk.r, Renk.g, Renk.b, 0.32f * kalan * titre);
+            float hedef = gorunur ? etkin * 0.1f : 0f;
+            ugultu.volume = Mathf.MoveTowards(ugultu.volume, hedef, dt * 0.35f);
+            if (ugultu.volume > 0.001f && !ugultu.isPlaying) ugultu.Play();
+            else if (ugultu.volume <= 0.001f && ugultu.isPlaying) ugultu.Stop();
         }
-        kivilcimEmisyon.rateOverTime = gorunur ? Mathf.Lerp(0f, icerde ? 22f : 12f, etkin) : 0f;
-        // eller maviye boyanmasın: ışık hafif, sadece silahın çevresini yalar
-        float hedefIsik = gorunur ? etkin * (0.4f + 0.2f * Mathf.PerlinNoise(Time.time * 17f, 0.8f)) : 0f;
-        isik.intensity = Mathf.MoveTowards(isik.intensity, hedefIsik, dt * 6f);
     }
 
-    void ArkSil(int i)
+    // silahın rastgele bir yüzünde küçük kısa devre: çakım + dökülen korlar + bazen cızırtı
+    void Cit(float siddet)
     {
-        cekirdek[i].positionCount = 0;
-        hale[i].positionCount = 0;
-    }
-
-    // kutunun iki rastgele yüzünden iki nokta arasında zikzak: 6-9 nokta, ortaya doğru sapma büyür
-    void ArkUret(int i, float sure, float etkin)
-    {
-        if (!yerelVar) return;
-        Vector3 a = YuzeyNoktasi(), b = YuzeyNoktasi();
-        if ((a - b).sqrMagnitude < 0.0004f) b = YuzeyNoktasi();
-        int n = Random.Range(6, 10);
-        float sapma = Mathf.Max(0.006f, yerel.size.magnitude * 0.035f);
-        Vector3 yon = (b - a).normalized;
-        Vector3 dik1 = Vector3.Cross(yon, Vector3.up).normalized;
-        if (dik1.sqrMagnitude < 0.1f) dik1 = Vector3.Cross(yon, Vector3.right).normalized;
-        Vector3 dik2 = Vector3.Cross(yon, dik1);
-        var p = new Vector3[n];
-        for (int k = 0; k < n; k++)
+        Vector3 p = silah.TransformPoint(YuzeyNoktasi());
+        Vector3 disari = p - silah.TransformPoint(yerel.center);
+        disari = disari.sqrMagnitude > 1e-6f ? disari.normalized : Vector3.up;
+        var c = new ParticleSystem.EmitParams
         {
-            float u = k / (n - 1f);
-            float z = Mathf.Sin(u * Mathf.PI);
-            p[k] = Vector3.Lerp(a, b, u) + (dik1 * Random.Range(-1f, 1f) + dik2 * Random.Range(-1f, 1f)) * sapma * z;
+            position = p,
+            velocity = hiz,
+            startLifetime = Random.Range(0.05f, 0.09f),
+            startSize = Random.Range(0.06f, 0.11f) * siddet,
+            startColor = Cakim,
+            rotation = Random.Range(0f, 360f)
+        };
+        cakim.Emit(c, 1);
+        int n = Mathf.RoundToInt(Random.Range(6, 12) * siddet);
+        for (int i = 0; i < n; i++)
+        {
+            var e = new ParticleSystem.EmitParams
+            {
+                position = p,
+                velocity = hiz * 0.85f + disari * Random.Range(0.4f, 1.4f) + Random.insideUnitSphere * 0.9f + Vector3.up * Random.Range(0.3f, 1.1f),
+                startLifetime = Random.Range(0.4f, 0.95f),
+                startSize = Random.Range(0.009f, 0.02f),
+                startColor = Color.white
+            };
+            kor.Emit(e, 1);
         }
-        cekirdek[i].positionCount = n; cekirdek[i].SetPositions(p);
-        hale[i].positionCount = n; hale[i].SetPositions(p);
-        cekirdek[i].widthMultiplier = 0.0035f * Mathf.Lerp(0.7f, 1.2f, etkin);
-        hale[i].widthMultiplier = 0.014f * Mathf.Lerp(0.7f, 1.2f, etkin);
-        arkBitis[i] = Time.time + sure;
+        isik.transform.position = p;
+        isikGucu = Mathf.Max(isikGucu, Random.Range(0.9f, 1.5f) * siddet);
+        if (Time.time - sonSes > 0.25f && (siddet > 1.2f || Random.value < 0.55f))
+        {
+            sonSes = Time.time;
+            var k = SesKutuphanesi.Al();
+            if (k != null) SesCalar.Cal(k.elektrikCarpmasi, p, 0.1f * siddet, 1.5f, 2f, 1f, 8f);
+        }
     }
 
     Vector3 YuzeyNoktasi()

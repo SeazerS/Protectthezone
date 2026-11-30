@@ -73,7 +73,7 @@ public class SilahDegistirme : MonoBehaviour
             iniyor = true;
             bekleme = 0f;
             hedef = yeni;
-            if (gm.ChangeWeaponSound != null) gm.ChangeWeaponSound.Play();
+            SesIndir();
             return;
         }
         if (yeni == hedef) return;
@@ -86,9 +86,33 @@ public class SilahDegistirme : MonoBehaviour
         }
         // kalkarken başka silah: kaldığı yerden yeniden insin
         hedef = yeni;
+        // 25.11: ele alma beklemesindeyken (silah zaten aşağıda) iniş sesi çalmasın; bekleme sıfırlanır, kalkış sesi iki kez çalmıyordu
+        bool asagida = bekleme > 0f || inis >= 0.999f;
+        bekleme = 0f;
         inis = TersInis(Mathf.Pow(inis, 3f));
         iniyor = true;
-        if (gm.ChangeWeaponSound != null) gm.ChangeWeaponSound.Play();
+        if (!asagida) SesIndir();
+    }
+
+    SilahTemel Silah(int i) => gm != null && i >= 0 && i < gm.Weapons.Length && gm.Weapons[i] != null ? gm.Weapons[i].GetComponent<SilahTemel>() : null;
+
+    // 23.11 akşam: değişim sesi tek "klak" değil; iner (kayış / kumaş + toka), kalkarken silaha özgü kurma (keleş kolu, pompa, tambur, sürgü).
+    // Balta kendi sesini çalar (baltaCek). Kütüphanede klip yoksa sahnedeki eski ChangeWeaponSound
+    public static void SesIndir()
+    {
+        var k = SesKutuphanesi.Al();
+        if (k != null && k.silahIndir != null) { SesCalar.Cal2B(k.silahIndir, 0.55f); return; }
+        var gm = GameManager.Instance;
+        if (gm != null && gm.ChangeWeaponSound != null) gm.ChangeWeaponSound.Play();
+    }
+
+    public static void SesKaldir(SilahTemel s)
+    {
+        if (s == null || s is Balta) return;
+        var k = SesKutuphanesi.Al();
+        if (k == null) return;
+        AudioClip klip = s is Pompalı ? k.silahKaldirPompali : s is Magnum ? k.silahKaldirMagnum : s is Sniper ? k.silahKaldirSniper : k.silahKaldirKeles;
+        if (klip != null) SesCalar.Cal2B(klip, 0.6f);
     }
 
     // eldeki silah aşağıda başlar, gecikmeden sonra kalkar (oyun başı / giriş sonu)
@@ -151,9 +175,15 @@ public class SilahDegistirme : MonoBehaviour
                 eldeki = hedef;
                 iniyor = false;
                 kalkisSure = kalkisSuresi * Carpan(eldeki);
+                SesKaldir(Silah(eldeki));
             }
         }
-        else if (bekleme > 0f) bekleme -= dt;
+        else if (bekleme > 0f)
+        {
+            bekleme -= dt;
+            // ele alma (oyun başı / giriş sonu): silah kalkmaya başlarken kurma sesi
+            if (bekleme <= 0f) SesKaldir(Silah(eldeki));
+        }
         else
         {
             inis = Mathf.MoveTowards(inis, 0f, dt / Mathf.Max(0.01f, kalkisSure));

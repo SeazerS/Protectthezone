@@ -101,10 +101,10 @@ public class HasarSayilari : MonoBehaviour
         s.buyuk |= buyuk;
         s.yazi.text = Mathf.RoundToInt(s.toplam).ToString();
         s.yazi.fontSize = s.buyuk ? 34f : 27f;
-        if (hasar > 0f && d.GetComponent<BossZombi>() == null) CubukGoster(d);
+        if (hasar > 0f && d.GetComponent<BossZombi>() == null) CubukGoster(d, hasar);
     }
 
-    void CubukGoster(Dusman d)
+    void CubukGoster(Dusman d, float hasar)
     {
         Cubuk c = null;
         foreach (var x in cubuklar) if (x.acik && x.d == d) { c = x; break; }
@@ -118,7 +118,8 @@ public class HasarSayilari : MonoBehaviour
             }
             c.acik = true;
             c.d = d;
-            c.izOran = Mathf.Clamp01(d.CanOrani + 0.001f);
+            // çubuk hasar işlendikten sonra açılıyor: ilk isabetin götürdüğü can da açık renkte erisin
+            c.izOran = d.MaxCan > 0f ? Mathf.Clamp01((d.heal + hasar) / d.MaxCan) : Mathf.Clamp01(d.CanOrani + 0.001f);
             c.olum = -1f;
             c.rt.gameObject.SetActive(true);
         }

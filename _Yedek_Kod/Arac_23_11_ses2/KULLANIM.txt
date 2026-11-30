@@ -1,0 +1,31 @@
+23.11 aksam - oyuna yabanci sesler yenilendi (OKU madde 115)
+
+Kullanici: "Oyun icindeki bazi sesler bu oyuna hala uygun vaziyette degil. Silah degisimde cikan ses bunlardan biri. Buna benzer sesleri
+degistir ve bu oyuna uygun yap." Olcut: sentez "cin" / nota / bip olan geri bildirim sesleri (spektrogramda yatay duz cizgi) gitti;
+yerine oyundaki GERCEK kayitlardan dilimler (sarjor, surgu, kovan, telsiz paraziti, siren, jenerator) + gurultu govdesi.
+
+ses_uret2.py   python ses_uret2.py <proje kok> <kaynak wav klasoru> <cikti klasoru>
+               Kaynak klasor: 44.1k mono wav'lar (Arac_23_11_efekt_ses\KULLANIM.txt'deki gibi: reload1-3, surgu, sarjor, kovan9, cizirti1;
+               mp3'ler ffmpeg ile cevrilir). telsiz_1-4, dalga_sireni, jenerator_ugultu projeden okunur.
+               Cikti: 25 wav -> Assets\Audio\Uretilen (ayni adla ustune: meta / GUID korunur; 6 yeni dosya: silah_indir, silah_kaldir_keles /
+               _pompali / _magnum / _sniper, hata_bos -> metalari 6a1f3c2e8b5d4f70a9c1e2d3b4a5f611..616),
+               Arayuz\bolge_uyari.wav -> Assets\Resources\Arayuz, Elektrik\onarim_tamam.wav -> Assets\Resources\Elektrik.
+spektro.py     python spektro.py <cikti.png> a.wav b.wav ...  Spektrogram izgarasi (dinleyemedigim icin goz kontrolu: yatay cizgi = nota / bip).
+SesTest.cs     Kopyada (-stOut): kutuphane klipleri dolu mu + yeni klipler bagli mi; oyunda silah degisiminde silah_indir -> silah_kaldir_*,
+               baltada balta_cek, hata sesi arayuz kanali, fener, vurus tik / kafa / oldurme, seri basamagi, bolge uyarisi.
+               Kuyruk: Arac_22_11_denetim\liste_ses.txt (ses + saglik + akis), cikti E:\ptz_out\ses_23_11.
+eski\          Degistirilen 21 eski wav (geri almak icin ayni ada kopyala). silah_degistir.wav Assets'te duruyor (sahnedeki ChangeWeaponSound
+               kaynagi; kutuphanede klip yoksa yedek olarak calar), miraclei "error input" mp3'u de duruyor (AudioManager.Error yedek).
+
+KOD
+  SesKutuphanesi: silahIndir, silahKaldirKeles / Pompali / Magnum / Sniper, hataSesi alanlari.
+  SilahDegistirme.SesIndir() / SesKaldir(silah): iner (kayis / toka), yenisi kalkarken silaha ozgu kurma (keles kolu, pompa, tambur, surgu);
+    Degistir / LateUpdate (inis bitince, ElineAl beklemesi bitince), GameManager.WeaponsChanged yedek yolu, BombaAtici (atis basi / silah kalkarken),
+    JeneratorOnarim (baslarken / Bitir). Balta kendi baltaCek'ini calar.
+  AudioManager.ErrorSound -> kutuphane hataSesi (SesCalar.Arayuz, duraklatmada da duyulur); AnaMenu.HataSesi ayni klip.
+
+SES DINLENMEDI: olcu (ses_incele.py "pay") ve spektrogramla ayarlandi; kullanici begenmezse ses_uret2.py'deki dilim / kazanc degisir.
+
+SONUC (23.11 aksam): ses2 101 TAMAM / hata 0, saglik 54 HATA (= 23.11 tabani), akis BITTI tamam HATA 0, derleme 0. E:\ptz_out\ses_23_11.
+TUZAK: kuyrugu gercek proje yolundan (Turkce i iceren YeniOyun klasoru) baslatma: Start-Process arguman kodlamasi bozuluyor, isciler sessizce oluyor;
+       once E:\ptz_snap'e robocopy, baslat.ps1'i oradan ve -Gercek E:\ptz_snap ile cagir.

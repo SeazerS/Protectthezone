@@ -27,7 +27,7 @@ public class UzakIsik : MonoBehaviour
         }
         // giriş sinematiğinde hep tam
         float m = 1f;
-        if (SokakLambasi.mesafeKirpma && !GirisSahnesi.Oynuyor)
+        if (SokakLambasi.mesafeKirpma && !GirisSahnesi.Oynuyor && !SonVurusKamerasi.Suruyor)
         {
             float uzak = Vector3.Distance(kamera.position, transform.position) - isik.range;
             m = Mathf.Clamp01(Mathf.InverseLerp(mesafe, mesafe - 10f, uzak));

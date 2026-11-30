@@ -40,6 +40,7 @@ public class HarfSlam : MonoBehaviour
         if (yazi == null) yazi = GetComponent<TMP_Text>();
         yazi.text = metin;
         kirli = true;
+        durgunCizildi = false;
         bas = Simdi;
         int n = 0;
         foreach (char c in metin) if (!char.IsWhiteSpace(c)) n++;
@@ -47,9 +48,18 @@ public class HarfSlam : MonoBehaviour
         Ciz();
     }
 
+    float sonAlfa = -1f;
+    bool durgunCizildi;
+
     void LateUpdate()
     {
-        if (bas >= 0f && yazi.isActiveAndEnabled) Ciz();
+        if (bas < 0f || !yazi.isActiveAndEnabled) return;
+        // 25.11: harfler oturduktan sonra (metin / alfa değişmedikçe) yeniden çizilmez; seri yazısı gizliyken de maç boyu her karede çiziliyordu
+        bool durgun = Gecen > Sure + 1f;
+        if (durgun && durgunCizildi && !kirli && alfa == sonAlfa) return;
+        Ciz();
+        sonAlfa = alfa;
+        durgunCizildi = durgun;
     }
 
     void Ciz()

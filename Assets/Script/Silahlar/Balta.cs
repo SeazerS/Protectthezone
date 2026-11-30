@@ -74,7 +74,7 @@ public class Balta : SilahTemel
     [Header("Dayaniklilik (can)")]
     [Tooltip("Baltanin cani: her isabette azalir, 0'da kirilir; bu kosuda onarilmaz (denge: DengeKurulum yazar).")]
     public float azamiCan = 100f;
-    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya. 19.11: balta hic kirilmiyordu -> sol tik 3.5, sag tik 6 (DengeKurulum yazar).")]
+    [Tooltip("Asinma: hafif / agir isabet, ayni savurustaki her ek zombi, duvar / sert yuzey, esya. 19.11: balta hic kirilmiyordu -> sol tik 3.5, sag tik 6 (DengeKurulum yazar). Zorluk carpani Zorluk.baltaAsinma (ZOR 0.75, KABUS 0.65).")]
     public float hafifAsinma = 3.5f, agirAsinma = 6f, ekHedefAsinma = 1.5f, duvarAsinma = 4f, esyaAsinma = 1f;
     [Tooltip("Mermi kutusu alininca onarim (azami canin orani); 14.11: azicik, %5 (denge: DengeKurulum yazar).")]
     public float kutuOnarimi = 0.05f;
@@ -101,24 +101,48 @@ public class Balta : SilahTemel
     // (14.11: her seviyede / denemede yenilenmesin). yeni oyun ve zaferde sıfırlanır (GameManager)
     float can = -1f;
     static float tasinanCan = -1f;
+    // 25.11: kaybedip TEKRAR OYNA deyince yıpranmış / kırık balta %50-60'a bilenir (daha iyiyse dokunulmaz); dalga kartında bir kez söylenir
+    static float kayipTabani = -1f;
+    static int bilendiYuzde = -1;
     bool birakildi;
     float uyariSonra;
     public float Can
     {
         get
         {
-            if (can < 0f) can = GameManager.KosuSuruyor && tasinanCan >= 0f ? tasinanCan : azamiCan;
+            if (can < 0f)
+            {
+                can = GameManager.KosuSuruyor && tasinanCan >= 0f ? tasinanCan : azamiCan;
+                if (kayipTabani > 0f && can < azamiCan * kayipTabani)
+                {
+                    can = azamiCan * kayipTabani;
+                    bilendiYuzde = Mathf.RoundToInt(kayipTabani * 100f);
+                }
+                kayipTabani = -1f;
+            }
             return can;
         }
     }
 
-    public static void CaniSifirla() { tasinanCan = -1f; }
+    public static void CaniSifirla() { tasinanCan = -1f; kayipTabani = -1f; bilendiYuzde = -1; }
+    public static void KayiptanDonus() { kayipTabani = Random.Range(0.5f, 0.6f); }
+
+    // bu denemede kayıp yüzünden bilendiyse yeni yüzde (bir kez), yoksa -1
+    public int KayiptanBilendi()
+    {
+        if (Can < 0f) return -1;
+        int y = bilendiYuzde;
+        bilendiYuzde = -1;
+        return y;
+    }
 
     void OnDestroy()
     {
         if (can >= 0f) tasinanCan = can;
     }
     public float CanOrani => azamiCan > 0f ? Mathf.Clamp01(Can / azamiCan) : 0f;
+    // mermi paneli ve silah şeridi aynı sayıyı göstersin (biri yuvarlıyor, öbürü tavana çıkarıyordu); kırık değilken %0 olmaz
+    public int CanYuzdesi => Mathf.Clamp(Mathf.RoundToInt(CanOrani * 100f), 1, 100);
     public bool Kirik => Can <= 0f;
     public static event System.Action<Balta> Kirildi;
 
@@ -198,6 +222,8 @@ public class Balta : SilahTemel
     void Asin(float miktar, bool agir = false)
     {
         if (miktar <= 0f || Kirik) return;
+        // 23.11 akşam: zor seviyelerde her isabet daha az can götürür (Zorluk.baltaAsinma: ZOR 0.75, KÂBUS 0.65); mermi kıtken balta çaresi
+        miktar *= Zorluk.Simdiki.baltaAsinma;
         can = Mathf.Max(0f, Can - miktar);
         // yıprandıkça kırılma şansı artar: sıfıra inmeden de kırılabilir
         if (can > 0f && kirilmaSansi > 0f)
@@ -319,7 +345,7 @@ public class Balta : SilahTemel
         float o = CanOrani;
         Color renk = Kirik ? CanKirmizi : o < 0.25f ? CanKirmizi : o < 0.5f ? Color.Lerp(CanKirmizi, CanAmber, (o - 0.25f) / 0.25f) : CanAmber;
         // kırık değilken %0 görünmesin (0.3f * 100 tavana yuvarlanınca 31 çıkıyordu)
-        canYazi.text = Kirik ? "KIRIK" : "%" + Mathf.Clamp(Mathf.RoundToInt(o * 100f), 1, 100);
+        canYazi.text = Kirik ? "KIRIK" : "%" + CanYuzdesi;
         canYazi.color = Kirik ? CanKirmizi : Color.white;
         canDolgu.rectTransform.anchorMax = new Vector2(Mathf.Max(0.001f, o), 1f);
         canDolgu.color = renk;
@@ -337,8 +363,11 @@ public class Balta : SilahTemel
     protected override void Update()
     {
         if (!silahAktif) return;
+        // base.Update çağrılmadığı için Eldeki önceki silahta kalıyordu (nişangâh, jeneratör efekti baltayı görmüyordu)
+        Eldeki = this;
         bool durdu = GameManager.isGamePaused;
-        bool elMesgul = BombaAtici.Mesgul || SilahDegistirme.Mesgul || JeneratorOnarim.Mesgul;
+        // zafer / kayıp sahnesi de kilitler (ZaferSahnesi.Aktif buradan düşmüştü, aşağıdaki kontrol hiç çalışmıyordu)
+        bool elMesgul = ElMesgul;
         OrtakGirdi(durdu);
         if (durdu) { istek = Istek.Yok; return; }
 
@@ -651,8 +680,19 @@ public class Balta : SilahTemel
     protected override void LateUpdate()
     {
         if (kollar == null || !silahAktif) return;
+        // inceleme (G, 23.11): savuruş yokken kollar inceleme izini oynar; iptalde kaldığı pozdan Bosta'ya karışır
+        if (darbe == null && SilahInceleme.Instance != null && SilahInceleme.Instance.BaltaPozu(out float izZamani, out float geri))
+        {
+            var p = BaltaKollari.Ornekle(BaltaKollari.Inceleme, izZamani);
+            if (geri > 0f) p = BaltaKollari.Poz.Karistir(p, BaltaKollari.PozAl(BaltaKollari.Bosta), geri);
+            kollar.Uygula(p, izZamani, 1f - geri);
+            return;
+        }
         // isabette balta saplanmış gibi titrer
         Vector3 titreme = Time.time < donmaBitis ? Random.insideUnitSphere * 0.0025f : Vector3.zero;
         kollar.Oynat(darbe != null ? darbe.iz : null, t, titreme);
     }
+
+    // inceleme başlarken süren savuruş yok (SilahInceleme ateş / tuş varken başlamıyor); sayaçlar sıfır
+    public void IncelemeBasladi() { istek = Istek.Yok; }
 }

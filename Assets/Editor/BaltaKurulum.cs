@@ -446,6 +446,8 @@ public static class BaltaKurulum
         k.baltaKemik = Ses("balta_kemik");
         k.baltaDuvar = Liste("balta_duvar", 2);
         k.baltaCek = Ses("balta_cek");
+        k.baltaSuzme = Ses("balta_suzme");
+        k.magnumCevir = Ses("magnum_cevir");
         EditorUtility.SetDirty(k);
         AssetDatabase.SaveAssets();
         Debug.Log($"BaltaKurulum: sesler savur {k.baltaSavur.Length}, agir {k.baltaAgirSavur != null}, et {k.baltaEt.Length}, kemik {k.baltaKemik != null}, duvar {k.baltaDuvar.Length}, cek {k.baltaCek != null}");

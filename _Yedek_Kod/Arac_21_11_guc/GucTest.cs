@@ -132,16 +132,23 @@ public static class GucTest
             if (kare - sonLog >= 30) { sonLog = kare; L($"  nefes {fpc.Dayaniklilik:F2} yorgun {fpc.Yorgun} kosuyor {k} hiz {Hiz:F1} carpan {fpc.HizCarpani:F2} kart {(HudGorunum.Aktif != null && HudGorunum.Aktif.KosuCubuguGorunur)}"); }
         }
         var ef = Object.FindObjectOfType<SilahGucEfekti>();
+        // 23.11: arklar kalkti; kisa devre korlari (Kor parcacik sistemi) + cakim isigi olculur
         if (ef != null && ef.gameObject.activeInHierarchy)
         {
             arkOrnek++;
-            int ark = ef.GetComponentsInChildren<LineRenderer>().Count(l => l.positionCount > 0);
-            if (ark > 0) arkGorulen++;
+            var kor = KorSistemi(ef);
+            if (kor != null) { if (kor.particleCount > 0) arkGorulen++; kivilcimEnYuksek = Mathf.Max(kivilcimEnYuksek, kor.particleCount); }
             var l_ = ef.GetComponentInChildren<Light>(); if (l_ != null) isikEnYuksek = Mathf.Max(isikEnYuksek, l_.intensity);
-            var ps = ef.GetComponentInChildren<ParticleSystem>(); if (ps != null) kivilcimEnYuksek = Mathf.Max(kivilcimEnYuksek, ps.emission.rateOverTime.constant);
         }
     }
 
+    static ParticleSystem KorSistemi(SilahGucEfekti ef)
+    {
+        var t = ef != null ? ef.transform.Find("Kor") : null;
+        return t != null ? t.GetComponent<ParticleSystem>() : null;
+    }
+
+    static int korOnce;
     static GameObject bossGo;
 
     static void Kur()
@@ -274,21 +281,55 @@ public static class GucTest
             var jd = JeneratorDestegi.Instance;
             Kontrol(jd != null && jd.Icerde, $"destek icerde (0.5 sn): sarj {(jd != null ? jd.Sarj : -1f):F2}");
             Kontrol(jd != null && jd.Sarj > 0.2f && jd.Sarj < 0.95f, $"sarj doluyor: {(jd != null ? jd.Sarj : -1f):F2}");
-            Kontrol(Mathf.Approximately(JeneratorDestegi.HasarCarpani, 1.15f), $"hasar carpani ilk kareden {JeneratorDestegi.HasarCarpani:F2}");
+            // 24.11: ORTA +%15 -> +%20
+            Kontrol(Mathf.Approximately(JeneratorDestegi.HasarCarpani, 1.2f), $"hasar carpani ilk kareden {JeneratorDestegi.HasarCarpani:F2}");
         });
         Sonra(30, () =>
         {
             var jd = JeneratorDestegi.Instance;
             Kontrol(jd != null && jd.Sarj >= 0.99f, $"1.5 sn sonra sarj dolu: {(jd != null ? jd.Sarj : -1f):F2}");
             var ef = Object.FindObjectOfType<SilahGucEfekti>();
-            Kontrol(ef != null && ef.gameObject.activeInHierarchy && SilahTemel.Eldeki != null && ef.transform.parent == SilahTemel.Eldeki.transform, "silah efekti eldeki silaha bagli: " + (ef != null && ef.transform.parent != null ? ef.transform.parent.name : "-"));
-            Kontrol(arkOrnek > 0 && arkGorulen > arkOrnek / 4, $"arklar goruldu: {arkGorulen}/{arkOrnek} karede");
-            Kontrol(isikEnYuksek > 0.3f, $"silah isigi en yuksek {isikEnYuksek:F2}");
-            Kontrol(kivilcimEnYuksek > 5f, $"kivilcim orani en yuksek {kivilcimEnYuksek:F1}/sn");
+            Kontrol(ef != null && ef.gameObject.activeInHierarchy && ef.transform.parent == null, "silah efekti silahin cocugu degil (SetGorunurluk kapatamaz)");
+            Kontrol(arkOrnek > 0 && arkGorulen > arkOrnek / 4, $"korlar goruldu: {arkGorulen}/{arkOrnek} karede");
+            Kontrol(isikEnYuksek > 0.3f, $"cakim isigi en yuksek {isikEnYuksek:F2}");
+            Kontrol(kivilcimEnYuksek >= 3f, $"ayni anda en cok kor {kivilcimEnYuksek:F0}");
+            var ug = ef != null ? ef.GetComponent<AudioSource>() : null;
+            Kontrol(ug != null && ug.clip != null && ug.volume > 0.02f, $"trafo ugultusu: klip {(ug != null && ug.clip != null ? ug.clip.name : "-")}, ses {(ug != null ? ug.volume : 0f):F2}");
+            var kut = SesKutuphanesi.Al();
+            Kontrol(kut != null && kut.kutuMermiAl != null && kut.kutuKitAl != null && kut.kutuBombaAl != null && kut.kutuDolu != null && kut.jeneratorDestek != null,
+                $"kutu / destek klipleri atanmis; mermi {(kut != null && kut.kutuMermiAl != null ? kut.kutuMermiAl.length : 0f):F2} sn, kit {(kut != null && kut.kutuKitAl != null ? kut.kutuKitAl.length : 0f):F2} sn, bomba {(kut != null && kut.kutuBombaAl != null ? kut.kutuBombaAl.length : 0f):F2} sn");
             Cek("3_destek_silah_dipte");
         });
         Sonra(8, () => { Bak(jenGovde.center + Vector3.up * 0.3f + Vector3.right * 2f); });
         Sonra(4, () => Cek("3_destek_silah_dipte_b"));
+        // silah degisince efekt kaybolmasin (22.11 denetimi: ilk degisimde kalici gorunmez oluyordu)
+        Sonra(2, () => { gm.SilahiAnindaDegistir(1); arkGorulen = 0; arkOrnek = 0; isikEnYuksek = 0f; kivilcimEnYuksek = 0f; L("silah degisti: " + (SilahTemel.Eldeki != null ? SilahTemel.Eldeki.SilahAdı : "-")); });
+        Sonra(75, () =>
+        {
+            var ef = Object.FindObjectOfType<SilahGucEfekti>();
+            var kor = KorSistemi(ef);
+            var r = kor != null ? kor.GetComponent<ParticleSystemRenderer>() : null;
+            Kontrol(r != null && r.enabled && kor.gameObject.activeInHierarchy, "silah degisince kor renderer'i acik");
+            Kontrol(arkOrnek > 0 && arkGorulen > arkOrnek / 4 && isikEnYuksek > 0.3f, $"silah degisiminden sonra da korlar: {arkGorulen}/{arkOrnek} karede, isik {isikEnYuksek:F2}, eldeki {(SilahTemel.Eldeki != null ? SilahTemel.Eldeki.SilahAdı : "-")}");
+            Cek("3_destek_silah_degisti");
+            if (ef != null) ef.Patla();
+        });
+        // cit ani: ust uste uc kisa devre (goruntude kor + cakim gorunsun diye)
+        Sonra(5, () => Cek("3_destek_cit_ani"));
+        Sonra(6, () => Cek("3_destek_cit_sonrasi"));
+        Sonra(20, () =>
+        {
+            var kor = KorSistemi(Object.FindObjectOfType<SilahGucEfekti>());
+            korOnce = kor != null ? kor.particleCount : 0;
+            var cam = Camera.main;
+            SilahGucEfekti.Atis(cam.transform.position + cam.transform.forward * 0.7f - cam.transform.up * 0.1f, cam.transform.forward);
+        });
+        Sonra(1, () =>
+        {
+            var kor = KorSistemi(Object.FindObjectOfType<SilahGucEfekti>());
+            Kontrol(kor != null && kor.particleCount >= korOnce + 2, $"atista namludan kor sacildi: {korOnce} -> {(kor != null ? kor.particleCount : -1)}");
+            Cek("3_destek_atis_kor");
+        });
         Sonra(2, () =>
         {
             Vector3 yon = (fpc.transform.position - jenGovde.center); yon.y = 0f; yon.Normalize();
@@ -315,8 +356,8 @@ public static class GucTest
             var ef = Object.FindObjectOfType<SilahGucEfekti>();
             var l_ = ef != null ? ef.GetComponentInChildren<Light>() : null;
             Kontrol(l_ == null || l_.intensity < 0.05f, $"sondukten sonra silah isigi {(l_ != null ? l_.intensity : 0f):F2}");
-            int ark = ef != null ? ef.GetComponentsInChildren<LineRenderer>().Count(l => l.positionCount > 0) : 0;
-            Kontrol(ark == 0, "sondukten sonra ark yok");
+            var ug = ef != null ? ef.GetComponent<AudioSource>() : null;
+            Kontrol(ug == null || ug.volume < 0.02f, $"sondukten sonra ugultu sustu: {(ug != null ? ug.volume : 0f):F2}");
             Cek("3_destek_sondu");
         });
     }

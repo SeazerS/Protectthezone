@@ -1,0 +1,27 @@
+30.11 - BOSS GIRIS SOZU: CANAVAR SESI + YENI REPLIK (OKU madde 135)
+
+Kullanici: "bossun ilk sahneye girisindeki ses tonunu degistirip cok daha canavarimsi bir ses tonu ve daha gerilim verici ufak konusma yapsin".
+Eski: "SON ISIK DA SONECEK." (12.11, derin insan + hafif canavar zinciri). Yeni: "ISIKLARI BEN SONDURDUM... SIRA SENDE."
+  (lambalarin sonmesiyle baglantili; adaylar: isik / kacis "Kacacak yer yok... Burasi artik mezarin." / koku / kimse / jen - soz_uret8.py METINLER).
+
+ORTAM (gecici klasordeki venv / modeller / FLEURS silinmisti; 30.11 yeniden, KALICI yerde):
+  E:\ptz_tts\venv (Python 3.12, torch 2.9.1+rocm7.2.1 repo.radeon.com wheel'leri, chatterbox-tts 0.1.7 --no-deps + bagimliliklar, praat-parselmouth)
+  E:\ptz_tts\hf (HF_HOME: ResembleAI/chatterbox, openai/whisper-large-v3-turbo, openai/whisper-medium), E:\ptz_tts\referans (FLEURS tr_tr dev, CC BY 4.0)
+  Kurulum betigi: E:\ptz_tts\kur.ps1 + model_indir.py (req_torch.txt / req_rest.txt tts_rocm_paketler.txt'ten). Ses calmaz, hepsi gizli pencere.
+
+ZINCIR (venv python, HF_HUB_OFFLINE=1, PYTHONIOENCODING=utf-8):
+  1. ref_tara8.py <cikti.json>        FLEURS erkek kayitlari: perde medyani vs. (en derinler 3490740693686601995 ~94 Hz, 9440291734787576132 ~100 Hz)
+  2. soz_uret8.py <cikti> [--ref id] [--metin anahtar] [--ek n]   5 metin x 2 referans x 3 ayar x 2 tohum = 60 aday (~8 sn / aday GPU'da)
+  3. olc8.py <klasor> [--model turbo|medium] [--metin "..."]       whisper yazisi + harf hatasi + lp + perde -> olcum_<model>.json
+  4. canavar_isle8.py <aday.wav> <cikti> --siddet 1..6 --ad <ad>   CANAVAR zinciri: PSOLA bicimlendirici 0.80 + perde 58 Hz, alt oktav govde,
+     bogaz hirlamasi (28-36 Hz kayan genlik modulasyonu), ust bant hiriltisi, nefes, oyunun zombi homurtusu (Normal.wav) sozun zarfiyla,
+     gogus rafi, sikistirma, kisa sokak yankisi -> <ad>.wav + <ad>_zarf.txt (cene zarfi 60 Hz). Ikizleme / tarak suzgec YOK.
+  5. kapi: islenmis dosyalar iki whisper'da (turbo + medium) harf hatasi 0 olmali. Siddet 3 (bicim 0.76 / 50 Hz) her ikisinde cozulemedi
+     (hata 0.46-0.88), siddet 2 sinirda; siddet 5 (0.80 / 58 Hz, hirlama 0.3) secildi: isik_r3490_e60_c30_s11__s5 (turbo 0 / medium 0).
+  6. boss_kur.ps1 -Kaynak <boss_soz.wav> -Metin "..." [-Cekim]    oyuna koyar (Resources\BossGirisi\boss_soz.wav + boss_soz_zarf.txt; eskisi eski\),
+     ekrandaki sozu prefaba yazar (boss_soz_yaz.py: enes_baba.prefab BossZombi.soz, YAML \u kacislari), E:\ptz_snap'i esitler, boss8 cekimi.
+  Ciktilar: E:\ptz_tts\aday8 (60 ham aday + olcum), islenmis8 / islenmis8b (isleme turlari), son8 (secilen: boss_soz.wav 3.9 sn, 58 Hz, ham aday).
+
+OYUNDA: BossGirisi sozu boss_soz_zarf.txt'ten olcer (sozSure ~3.9 sn, eski 3.1), kukreme sozden sonra; BossZombi.soz prefabta (kod varsayilani da ayni).
+SES DINLENMEDI: olcu (iki whisper, perde, spektrogram E:\ptz_tts\spektro8.png) ile secildi. Begenilmezse: daha sert = islenmis8\*__s2 / __s3 (whisper
+  cozemedi ama ekranda yazi var), baska replik = soz_uret8.py METINLER (kacis / koku / kimse / jen adaylari aday8'de hazir, olcumleri olcum_turbo.json).

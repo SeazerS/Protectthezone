@@ -211,7 +211,7 @@ public class SilahSeridi : MonoBehaviour
             if (y.silah == null) m = "";
             else if (y.balta != null)
             {
-                m = kirik ? "<color=#FF5A4D>KIRIK</color>" : "%" + Mathf.CeilToInt(y.balta.CanOrani * 100f);
+                m = kirik ? "<color=#FF5A4D>KIRIK</color>" : "%" + y.balta.CanYuzdesi;
                 float o = y.balta.CanOrani;
                 y.canDolgu.rectTransform.sizeDelta = new Vector2(56f * o, 0f);
                 y.canDolgu.color = kirik ? Kritik : o > 0.5f ? Amber : Color.Lerp(Kritik, Amber, Mathf.InverseLerp(0.15f, 0.5f, o));

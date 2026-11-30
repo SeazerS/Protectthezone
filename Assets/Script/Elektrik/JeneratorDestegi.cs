@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,27 +8,50 @@ using UnityEngine.UI;
 // 21.11 (kullanıcı: "süreyi ayarla, çıkınca ne kadar süreceğini ayarla, silahın üstünde güçlendiğini gösteren efekt lazım"): ŞARJ modeli:
 // dibinde dolumSuresi'nde dolar (hasar bonusu ilk kareden açık), uzaklaşınca jeneratorDestekSuresi'nde boşalır (ORTA 8 sn), çip çubuğu şarjı
 // gösterir; eldeki silahın üstünde elektrik arkları / kıvılcım / mavi ışık (SilahGucEfekti) şarjla sıklaşır, uzaklaşınca seyrelip söner.
-// Diğer görünür yanlar: mermi izi / namlu ışığı mavi-beyaz, zombide isabet kıvılcımı, jeneratörün çevresinde yerde ince halka.
-// Çökmüş (canı sıfır) jeneratör destek vermez. GameManager.Start ekler
+// Diğer görünür yanlar: mermi izi / namlu ışığı, zombide isabet kıvılcımı, jeneratörün çevresinde yerde ince halka.
+// 23.11 (kullanıcı: "efektleri beğenmedim, bu atmosfere uygun olmalı"): neon mavi gitti. Renk sokak lambalarının sodyum sarısı (şebekenin rengi),
+// silahta kısa devre çıtları + dökülen korlar (SilahGucEfekti), isabette kor saçılır, yerdeki halka aşınmış kesikli emniyet çizgisi, nabız atmaz;
+// giriş sesi kontaktör klankı + trafo uğultusu. Çökmüş (canı sıfır) jeneratör destek vermez. GameManager.Start ekler
+// 24.11 (kullanıcı: "jeneratörde silahlarımız güçlendiğinde daha efektif ve bu oyuna uygun bir sistem"): üç ek: (1) her jeneratörün tepesinde
+// sodyum sarısı ÇALIŞMA LAMBASI (gölgeli spot): gece kısık yanar, oyuncu dibine girip şarj dolunca parlar (saha ışık adası olur), jeneratör
+// hasarlıysa kırpışır, çökükse söner; (2) ŞOK: şebekeye bağlı mermi zombiye akım taşır, zombi bir an sendeler (dev / boss sadece görünür),
+// gövdesi kor gibi kırpışır, vuruş yerinden ark atlar (ZombiSok); (3) hasar +%15 -> +%20 (Zorluk), girişte jeneratörün motoru devir alır
 public class JeneratorDestegi : MonoBehaviour
 {
     public static JeneratorDestegi Instance { get; private set; }
     // SilahTemel.IsabetIsle bununla çarpıyor
     public static float HasarCarpani => Instance != null && Instance.Aktif ? Zorluk.Simdiki.jeneratorDestek : 1f;
     public static bool Etkin => Instance != null && Instance.Aktif;
-    public static readonly Color Renk = new Color(0.45f, 0.82f, 1f);
+    public static readonly Color Renk = new Color(1f, 0.7f, 0.34f);
+    const string RenkKodu = "#F2B45C";
 
     [Tooltip("Govde yuzeyine bu kadar (m, yatay) yakinken destek acik.")]
     public float yaricap = 6f;
     [Tooltip("21.11: dibine girince sarjin dolmasi (sn). Hasar bonusu ilk kareden acik; silah ustundeki arklar bu surede sarar.")]
     public float dolumSuresi = 1f;
+    [Header("Calisma lambasi (24.11)")]
+    [Tooltip("Gece kisik taban gucu ve sarj doluyken eklenen guc.")]
+    public float lambaTaban = 3f, lambaDestek = 9f;
+    [Header("Sok (24.11)")]
+    [Tooltip("Sok olasiligi: taban + sarjla artan pay; kafada x1.5. Ayni zombiye en az bu kadar sn ara; sendeleme suresi.")]
+    public float sokTaban = 0.3f, sokSarjPayi = 0.45f, sokAraligi = 1.4f, sokSuresi = 0.6f;
+    // test: bu oturumda kaç şok
+    public static int SokSayisi;
 
     GameManager gm;
     Transform oyuncu;
-    float sarj, sure = 8f, sonTarama, sonKivilcim, acilis = -10f;
+    GeceGunduzSistemi gun;
+    float sarj, sure = 8f, sonTarama, sonKivilcim, acilis = -10f, sonTemizlik;
     bool icerde;
     SavunmaNoktasi yakin;
     SilahGucEfekti silahEfekti;
+    // çalışma lambaları (jeneratör başına)
+    class Lamba { public SavunmaNoktasi nokta; public Light isik; public Renderer cam; public MaterialPropertyBlock mpb; public float tohum; }
+    readonly List<Lamba> lambalar = new List<Lamba>();
+    Light sokIsigi;
+    float sokIsikGucu;
+    readonly Dictionary<Dusman, float> sokZamani = new Dictionary<Dusman, float>();
+    static readonly int RenkId = Shader.PropertyToID("_BaseColor");
 
     public bool Aktif => sarj > 0f;
     public bool Icerde => icerde;
@@ -59,8 +83,10 @@ public class JeneratorDestegi : MonoBehaviour
         gm = GetComponent<GameManager>() != null ? GetComponent<GameManager>() : GameManager.Instance;
         var fpc = FindObjectOfType<StarterAssets.FirstPersonController>();
         if (fpc != null) oyuncu = fpc.transform;
+        gun = FindObjectOfType<GeceGunduzSistemi>();
         CipKur();
         KivilcimKur();
+        SokIsigiKur();
         silahEfekti = SilahGucEfekti.Kur();
     }
 
@@ -79,29 +105,34 @@ public class JeneratorDestegi : MonoBehaviour
         sarj = icerde ? Mathf.Min(1f, sarj + dt / Mathf.Max(0.05f, dolumSuresi)) : Mathf.Max(0f, sarj - dt / sure);
         if (!icerde && sarj <= 0f) yakin = null;
         HalkalariGuncelle();
+        LambalariGuncelle();
+        sokIsikGucu *= Mathf.Exp(-dt / 0.08f);
+        if (sokIsigi != null) { sokIsigi.intensity = sokIsikGucu; sokIsigi.enabled = sokIsikGucu > 0.03f; }
+        if (Time.time - sonTemizlik > 5f) { sonTemizlik = Time.time; SokListesiniTemizle(); }
         CipGuncelle();
     }
 
     void Tara()
     {
-        if (halkalar == null && SavunmaNoktasi.Hepsi.Count > 0) HalkalariKur();
+        if (halkalar == null && SavunmaNoktasi.Hepsi.Count > 0) { HalkalariKur(); LambalariKur(); }
         SavunmaNoktasi en = null;
         float enUzak = float.MaxValue;
         Vector3 p = oyuncu.position;
         foreach (var sn in SavunmaNoktasi.Hepsi)
         {
-            if (sn == null || !sn.isActiveAndEnabled) continue;
+            // çökmüş jeneratör aramaya girmez: iki jeneratör yan yanayken çökük olan daha yakınsa sağlamın desteği de kesiliyordu
+            if (sn == null || !sn.isActiveAndEnabled || sn.KendiCan <= 0.05f) continue;
             Vector3 y = sn.YuzeyNoktasi(p + Vector3.up * 0.9f);
             float d = new Vector2(y.x - p.x, y.z - p.z).magnitude;
             if (d < enUzak) { enUzak = d; en = sn; }
         }
-        bool simdi = en != null && enUzak <= yaricap && en.KendiCan > 0.05f && !GirisSahnesi.Oynuyor && !ZaferSahnesi.Aktif;
+        bool simdi = en != null && enUzak <= yaricap && !GirisSahnesi.Oynuyor && !ZaferSahnesi.Aktif;
         if (simdi) yakin = en;
         if (simdi && !icerde && sarj <= 0f) Acildi(en);
         icerde = simdi;
     }
 
-    // ilk giriş: dolum sesi, silah üstünde arklar bir anda sarar, çip belirir, ilk oyunlarda alt şeritte açıklama
+    // ilk giriş: kontaktör klankı + uğultu, silahta art arda üç çıt, çip belirir, ilk oyunlarda alt şeritte açıklama
     void Acildi(SavunmaNoktasi sn)
     {
         acilis = Time.time;
@@ -112,14 +143,138 @@ public class JeneratorDestegi : MonoBehaviour
             if (sn != null) SesCalar.Cal(k.elektrikCarpmasi, sn.GovdeSiniri.center, 0.35f, 1.05f, 1.2f, 2f, 25f);
         }
         if (silahEfekti != null) silahEfekti.Patla();
+        // jeneratör de tepki verir: motor devir alır, tepesi çakar
+        if (sn != null) sn.DestekVerdi();
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
-        GeriBildirimHUD.IpucuGoster("JeneratorDestek", "", "JENERATÖRÜN DİBİNDE MERMİLERİN %" + yuzde + " DAHA SERT VURUYOR  ·  uzaklaşınca " + Mathf.RoundToInt(sure) + " sn daha sürer", 3, 5f);
+        GeriBildirimHUD.IpucuGoster("JeneratorDestek", "", "JENERATÖRÜN DİBİNDE MERMİLERİN %" + yuzde + " DAHA SERT VURUYOR, AKIM ZOMBİYİ SENDELETİR  ·  uzaklaşınca " + Mathf.RoundToInt(sure) + " sn daha sürer", 3, 5f);
+    }
+
+    // ---------------------------------------------------------------- çalışma lambası (24.11)
+    void LambalariKur()
+    {
+        var g = SavunmaGorselleri.Al();
+        foreach (var sn in SavunmaNoktasi.Hepsi)
+        {
+            if (sn == null) continue;
+            Bounds b = sn.GovdeSiniri;
+            var kok = new GameObject("CalismaLambasi_" + sn.name).transform;
+            kok.SetParent(transform, false);
+            // direk gövdenin bir köşesinde (döner lamba ortada), 1.5 m boy, başı sahaya dönük
+            kok.position = new Vector3(b.max.x - 0.22f, b.max.y, b.min.z + 0.22f);
+            const float boy = 1.5f;
+            Parca(PrimitiveType.Cylinder, kok, new Vector3(0f, boy * 0.5f, 0f), new Vector3(0.028f, boy * 0.5f, 0.028f), g != null ? g.lambaGovdeMalzemesi : null);
+            Parca(PrimitiveType.Cube, kok, new Vector3(0f, boy + 0.04f, 0.07f), new Vector3(0.26f, 0.09f, 0.17f), g != null ? g.lambaGovdeMalzemesi : null);
+            var cam = Parca(PrimitiveType.Cube, kok, new Vector3(0f, boy - 0.015f, 0.07f), new Vector3(0.21f, 0.02f, 0.13f), g != null ? g.lambaCamMalzemesi : null);
+            var l = new GameObject("Isik").AddComponent<Light>();
+            l.transform.SetParent(kok, false);
+            l.transform.localPosition = new Vector3(0f, boy - 0.06f, 0.07f);
+            l.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            l.type = LightType.Spot;
+            l.spotAngle = 118f;
+            l.innerSpotAngle = 55f;
+            l.range = 10f;
+            l.color = Renk;
+            l.intensity = 0f;
+            l.shadows = LightShadows.Soft;
+            l.shadowStrength = 0.7f;
+            l.renderMode = LightRenderMode.ForcePixel;
+            lambalar.Add(new Lamba { nokta = sn, isik = l, cam = cam, mpb = new MaterialPropertyBlock(), tohum = Random.value * 10f });
+        }
+    }
+
+    static Renderer Parca(PrimitiveType tur, Transform ebeveyn, Vector3 konum, Vector3 olcek, Material m)
+    {
+        var g = GameObject.CreatePrimitive(tur);
+        Destroy(g.GetComponent<Collider>());
+        g.transform.SetParent(ebeveyn, false);
+        g.transform.localPosition = konum;
+        g.transform.localScale = olcek;
+        var r = g.GetComponent<Renderer>();
+        if (m != null) r.sharedMaterial = m;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return r;
+    }
+
+    void LambalariGuncelle()
+    {
+        if (lambalar.Count == 0) return;
+        float gece = gun != null ? gun.GeceAgirligi : 1f;
+        foreach (var la in lambalar)
+        {
+            if (la.isik == null || la.nokta == null) continue;
+            float can = la.nokta.KendiCan;
+            bool cokuk = can <= 0.05f;
+            bool bu = Aktif && la.nokta == yakin;
+            float taban = lambaTaban * Mathf.Lerp(0.25f, 1f, gece);
+            float destek = bu ? lambaDestek * sarj : 0f;
+            float titreme = 0.93f + 0.07f * Mathf.PerlinNoise(Time.time * 9f, la.tohum);
+            // voltaj düşükse kırpışır, vuruşta kısa çöker
+            if (can < 0.4f && Mathf.PerlinNoise(Time.time * 4f, la.tohum + 5f) > 0.68f) titreme *= 0.3f;
+            if (Time.time - la.nokta.SonVurus < 0.4f) titreme *= 0.45f;
+            float guc = cokuk ? 0f : (taban + destek) * titreme;
+            la.isik.intensity = guc;
+            la.isik.enabled = guc > 0.02f;
+            if (la.cam != null)
+            {
+                la.mpb.SetColor(RenkId, Renk * (cokuk ? 0.05f : (0.9f + 0.25f * destek) * titreme));
+                la.cam.SetPropertyBlock(la.mpb);
+            }
+        }
+    }
+
+    // test: jeneratörün çalışma lambası
+    public Light LambaIsigi(SavunmaNoktasi sn)
+    {
+        foreach (var la in lambalar) if (la.nokta == sn) return la.isik;
+        return null;
+    }
+
+    // ---------------------------------------------------------------- şok (24.11)
+    void SokIsigiKur()
+    {
+        sokIsigi = new GameObject("SokIsigi").AddComponent<Light>();
+        sokIsigi.transform.SetParent(transform, false);
+        sokIsigi.type = LightType.Point;
+        sokIsigi.range = 2.6f;
+        sokIsigi.color = new Color(0.95f, 0.92f, 0.8f);
+        sokIsigi.shadows = LightShadows.None;
+        sokIsigi.intensity = 0f;
+        sokIsigi.enabled = false;
+    }
+
+    void Sok(Dusman d, Vector3 nokta, bool kafa)
+    {
+        if (d == null || d.OlduMu || d.Donuk) return;
+        if (sokZamani.TryGetValue(d, out float son) && Time.time - son < sokAraligi) return;
+        float sans = Mathf.Min(0.95f, (sokTaban + sokSarjPayi * sarj) * (kafa ? 1.5f : 1f));
+        if (Random.value > sans) return;
+        sokZamani[d] = Time.time;
+        // dev / boss sendelemez, akım yalnız görünür
+        bool iri = d.bombaHasari > 0f;
+        if (!iri)
+        {
+            d.Sendele(sokSuresi, 0.2f);
+            if (d.Tepki != null) d.Tepki.Dondur(0.12f, false);
+        }
+        ZombiSok.Vur(d, nokta, iri ? 0.6f : 1f);
+        Kivilcim(nokta, Vector3.up, 10);
+        if (sokIsigi != null) { sokIsigi.transform.position = nokta + Vector3.up * 0.15f; sokIsikGucu = 3f; }
+        var k = SesKutuphanesi.Al();
+        if (k != null) SesCalar.Cal(k.elektrikCarpmasi, nokta, 0.45f, 0.85f, 1.05f, 2f, 28f);
+        SokSayisi++;
+    }
+
+    void SokListesiniTemizle()
+    {
+        var olu = new List<Dusman>();
+        foreach (var kv in sokZamani) if (kv.Key == null || kv.Key.OlduMu || Time.time - kv.Value > 30f) olu.Add(kv.Key);
+        foreach (var d in olu) sokZamani.Remove(d);
     }
 
     // ---------------------------------------------------------------- isabet efekti
     void KivilcimKur()
     {
-        var mat = Resources.Load<Material>("Efektler/Malzeme/MetalSparks_Ek");
+        var mat = SilahGucEfekti.KorMalzemesi();
         if (mat == null) return;
         var go = new GameObject("DestekKivilcimi");
         go.transform.SetParent(transform, false);
@@ -129,13 +284,20 @@ public class JeneratorDestegi : MonoBehaviour
         ana.loop = false;
         ana.playOnAwake = false;
         ana.duration = 1f;
-        ana.startLifetime = new ParticleSystem.MinMaxCurve(0.12f, 0.3f);
+        ana.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.45f);
         ana.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
-        ana.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.035f);
-        ana.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(Renk, Color.white, 0.5f), Renk);
+        ana.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.028f);
+        ana.startColor = Color.white;
         ana.simulationSpace = ParticleSystemSimulationSpace.World;
         ana.maxParticles = 200;
-        ana.gravityModifier = 0.4f;
+        ana.gravityModifier = 1f;
+        // beyaz sıcak çıkar, turuncuya döner, kızarıp söner
+        var rk = kivilcim.colorOverLifetime;
+        rk.enabled = true;
+        var gr = new Gradient();
+        gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.6f, 0.2f), 0.25f), new GradientColorKey(new Color(0.75f, 0.16f, 0.04f), 1f) },
+                   new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.55f), new GradientAlphaKey(0f, 1f) });
+        rk.color = gr;
         var em = kivilcim.emission;
         em.enabled = false;
         var sh = kivilcim.shape;
@@ -149,29 +311,43 @@ public class JeneratorDestegi : MonoBehaviour
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
-    // SilahTemel: destek açıkken zombiye gelen her mermi
-    public static void Isabet(Vector3 nokta, Vector3 yon)
+    // SilahTemel: destek açıkken zombiye gelen her mermi (kor + cızırtı); ölmediyse / bağışık değilse şok şansı (24.11)
+    public static void Isabet(Dusman d, Vector3 nokta, Vector3 yon, bool kafa, bool olduVeyaBagisik)
     {
         var o = Instance;
         if (o == null || !o.Aktif) return;
-        if (o.kivilcim != null)
-        {
-            o.kivilcim.transform.SetPositionAndRotation(nokta, Quaternion.LookRotation(-yon + Random.insideUnitSphere * 0.3f));
-            o.kivilcim.Emit(6);
-        }
+        o.Kivilcim(nokta, -yon, 6);
         if (Time.time - o.sonKivilcim > 0.22f)
         {
             o.sonKivilcim = Time.time;
             var k = SesKutuphanesi.Al();
             if (k != null) SesCalar.Cal(k.elektrikCarpmasi, nokta, 0.18f, 1.25f, 1.5f, 2f, 20f);
         }
+        if (d != null && !olduVeyaBagisik) o.Sok(d, nokta, kafa);
+    }
+
+    public static void Isabet(Vector3 nokta, Vector3 yon) => Isabet(null, nokta, yon, false, true);
+
+    void Kivilcim(Vector3 nokta, Vector3 yon, int adet)
+    {
+        if (kivilcim == null) return;
+        kivilcim.transform.SetPositionAndRotation(nokta, Quaternion.LookRotation(yon + Random.insideUnitSphere * 0.3f));
+        kivilcim.Emit(adet);
     }
 
     // ---------------------------------------------------------------- yerdeki halka
     void HalkalariKur()
     {
         halkalar = new LineRenderer[SavunmaNoktasi.Hepsi.Count];
-        if (halkaMat == null) halkaMat = new Material(Shader.Find("Sprites/Default")) { name = "DestekHalkasi" };
+        if (halkaMat == null)
+        {
+            // yere boyanmış kesikli emniyet çizgisi: 0.6 m dolu, 0.6 m boş
+            var doku = new Texture2D(4, 1, TextureFormat.RGBA32, false) { name = "DestekHalkasi", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+            doku.SetPixels32(new[] { new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 0), new Color32(255, 255, 255, 0) });
+            doku.Apply(false, true);
+            halkaMat = new Material(Shader.Find("Sprites/Default")) { name = "DestekHalkasi", mainTexture = doku };
+            halkaMat.mainTextureScale = new Vector2(1f / 1.2f, 1f);
+        }
         for (int i = 0; i < halkalar.Length; i++)
         {
             var sn = SavunmaNoktasi.Hepsi[i];
@@ -183,7 +359,8 @@ public class JeneratorDestegi : MonoBehaviour
             lr.sharedMaterial = halkaMat;
             lr.useWorldSpace = true;
             lr.loop = true;
-            lr.widthMultiplier = 0.06f;
+            lr.textureMode = LineTextureMode.Tile;
+            lr.widthMultiplier = 0.07f;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;
             // gövde sınırının yaricap kadar dışından dolanan yuvarlatılmış dikdörtgen
@@ -220,7 +397,8 @@ public class JeneratorDestegi : MonoBehaviour
             var sn = i < SavunmaNoktasi.Hepsi.Count ? SavunmaNoktasi.Hepsi[i] : null;
             bool bu = Aktif && sn == yakin;
             float cokuk = sn != null && sn.KendiCan <= 0.05f ? 0f : 1f;
-            float a = bu ? (0.35f + 0.25f * Mathf.Abs(Mathf.Sin(Time.time * 4f))) * Mathf.Lerp(0.5f, 1f, sarj) : 0.09f;
+            // nabız atan neon değil: içindeyken biraz belirginleşen, lamba gibi hafif kırpışan boya
+            float a = bu ? (0.3f + 0.06f * Mathf.PerlinNoise(Time.time * 9f, i * 3.1f)) * Mathf.Lerp(0.5f, 1f, sarj) : 0.1f;
             lr.startColor = lr.endColor = new Color(Renk.r, Renk.g, Renk.b, a * cokuk);
         }
     }
@@ -241,7 +419,7 @@ public class JeneratorDestegi : MonoBehaviour
         grup.blocksRaycasts = false;
         grup.interactable = false;
         var z = cip.gameObject.AddComponent<Image>();
-        z.color = new Color(0.02f, 0.06f, 0.1f, 0.62f);
+        z.color = new Color(0.05f, 0.045f, 0.035f, 0.66f);
         z.raycastTarget = false;
 
         var srt = Rt("Simge", cip);
@@ -297,15 +475,15 @@ public class JeneratorDestegi : MonoBehaviour
         if (cipAlfa <= 0f) return;
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
         string m = icerde
-            ? "JENERATÖR DESTEĞİ  <color=#73D1FF>+%" + yuzde + " HASAR</color>" + (sarj < 0.999f ? "  <color=#8E9BA9>şarj</color>" : "")
-            : "JENERATÖR DESTEĞİ  <color=#73D1FF>+%" + yuzde + "</color>  <color=#8E9BA9>" + Kalan.ToString("0.0") + " sn</color>";
+            ? "JENERATÖR DESTEĞİ  <color=" + RenkKodu + ">+%" + yuzde + " HASAR · ŞOK</color>" + (sarj < 0.999f ? "  <color=#8E9BA9>şarj</color>" : "")
+            : "JENERATÖR DESTEĞİ  <color=" + RenkKodu + ">+%" + yuzde + " · ŞOK</color>  <color=#8E9BA9>" + Kalan.ToString("0.0") + " sn</color>";
         if (yazi.text != m) yazi.text = m;
         // çubuk şarjı gösterir: dibinde dolar, uzaklaşınca boşalır
         dolgu.anchorMax = new Vector2(Mathf.Max(0.001f, sarj), 1f);
         // açılışta çip bir an büyür, simge nabız atar
         float pop = Mathf.Clamp01(1f - (Time.time - acilis) / 0.35f);
         cip.localScale = Vector3.one * (1f + 0.08f * pop);
-        simge.color = Color.Lerp(Renk, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.time * 7f));
+        simge.color = Color.Lerp(Renk * 0.7f, Renk, Mathf.PerlinNoise(Time.time * 11f, 0.2f));
     }
 
     static bool GirisSahnisi() => GirisSahnesi.Oynuyor;

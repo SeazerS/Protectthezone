@@ -3,13 +3,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// F ile el feneri: yumuşak açılış (kısa titreme), kamerayı gecikmeli izler, yürüyüşte hafif salınır; dar ana huzme + geniş yayılma;
-// ilk gece bir ipucu; sol altta kit / bomba satırının altında F göstergesi.
+// G ile el feneri (24.11'e kadar F; tuş Ayarlar > TUŞLAR'dan değişir, Tuslar.Fener): yumuşak açılış (kısa titreme), kamerayı gecikmeli izler,
+// yürüyüşte hafif salınır; dar ana huzme + geniş yayılma; ilk gece bir ipucu; sol altta kit / bomba satırının altında fener göstergesi.
 // 19.11: kullanıcı "fener bir işe yaramıyor": huzmenin ortasında yakındaki zombinin gözü kamaşır (sendeler, o anki vuruşu iner, dev / boss hariç),
 // gölge kadın karanlıkta mermiyi az alır (GolgeZombi); pil açıkken biter, kapalıyken dolar (sürekli açık kalmasın)
 public class ElFeneri : MonoBehaviour
 {
-    public KeyCode tus = KeyCode.F;
+    static string Tus => Tuslar.Ad(Tuslar.Eylem.Fener);
     [Tooltip("Bos = calisma aninda bu objenin altinda olusturulur.")]
     public Light isik;
     // (eski adı parlaklik: sahnelerde 45 kayıtlıydı, 4 m'de duvarı bembeyaz yakıyordu; yeni ad sahne dosyasına dokunmadan 24'e indirdi)
@@ -147,7 +147,7 @@ public class ElFeneri : MonoBehaviour
             if (Time.time - sonUyari > 1.5f)
             {
                 sonUyari = Time.time;
-                GeriBildirimHUD.Bildir("F", "fener pili bitti  ·  kapalıyken şarj oluyor  %" + Mathf.FloorToInt(Pil * 100f), 2f);
+                GeriBildirimHUD.Bildir(Tus, "fener pili bitti  ·  kapalıyken şarj oluyor  %" + Mathf.FloorToInt(Pil * 100f), 2f);
             }
             SesKutuphanesi ks = SesKutuphanesi.Al();
             if (ks != null) SesCalar.Cal2B(ks.fenerKapa, 0.35f);
@@ -163,12 +163,14 @@ public class ElFeneri : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!GameManager.isGamePaused && !GirisSahnesi.Oynuyor && Input.GetKeyDown(tus)) Ac(!acik);
+        if (!GameManager.isGamePaused && !GirisSahnesi.Oynuyor && Input.GetKeyDown(Tuslar.Fener)) Ac(!acik);
         Ipucu();
 
         float dt = Time.deltaTime;
         if (!GameManager.isGamePaused) PilGuncelle(dt);
-        guc = Mathf.MoveTowards(guc, acik ? 1f : 0f, dt / Mathf.Max(0.01f, acik ? acilisSuresi : kapanisSuresi));
+        // 25.11: boss videosunda fener söner (aynı kamera çekimden çekime gidiyor, boss'un yüzünü önden aydınlatıyordu)
+        bool yanar = acik && !BossGirisi.Oynuyor;
+        guc = Mathf.MoveTowards(guc, yanar ? 1f : 0f, dt / Mathf.Max(0.01f, yanar ? acilisSuresi : kapanisSuresi));
         bool gorunur = guc > 0.001f;
         if (isik.enabled != gorunur) isik.enabled = yayilma.enabled = gorunur;
         GostergeGuncelle();
@@ -199,7 +201,10 @@ public class ElFeneri : MonoBehaviour
         float s1 = Mathf.Clamp01(hiz / 3f) * salinim;
         Quaternion hedef = kamera.rotation * Quaternion.Euler(Mathf.Sin(faz * 2f) * s1 * 0.6f, Mathf.Sin(faz) * s1, 0f);
         donus = Quaternion.Slerp(donus, hedef, 1f - Mathf.Exp(-takip * dt));
-        Vector3 yer = kamera.position + kamera.forward * 0.85f + kamera.right * 0.12f - kamera.up * 0.08f;
+        // duvara dayanınca kaynak duvarın arkasına düşüyordu (önü kararıyor, ışık öbür tarafa sızıyordu): önü kapalıysa geri çek
+        float ileri = 0.85f;
+        if (Physics.Raycast(kamera.position, kamera.forward, out RaycastHit onu, 0.95f, GorusMaskesi, QueryTriggerInteraction.Ignore)) ileri = Mathf.Max(0.05f, onu.distance - 0.15f);
+        Vector3 yer = kamera.position + kamera.forward * ileri + kamera.right * 0.12f - kamera.up * 0.08f;
         isik.transform.SetPositionAndRotation(yer, donus);
         yayilma.transform.SetPositionAndRotation(yer, donus);
 
@@ -230,7 +235,7 @@ public class ElFeneri : MonoBehaviour
         sonAcik = Time.time;
         SesKutuphanesi k = SesKutuphanesi.Al();
         if (k != null) SesCalar.Cal2B(k.fenerKapa, 0.6f);
-        GeriBildirimHUD.Bildir("F", "FENER PİLİ BİTTİ  ·  kapalıyken şarj olur", 2.5f);
+        GeriBildirimHUD.Bildir(Tus, "FENER PİLİ BİTTİ  ·  kapalıyken şarj olur", 2.5f);
     }
 
     // huzmenin ortasında, menzil içinde ve önü açık zombi kamaşmaEsigi kadar ışıkta kalınca gözü kamaşır
@@ -261,7 +266,7 @@ public class ElFeneri : MonoBehaviour
                     Pil = Mathf.Max(0f, Pil - kamastirmaPili);
                     KamastirmaSayisi++;
                     GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=75%>KAMAŞTI</size>", new Color(1f, 0.95f, 0.72f));
-                    GeriBildirimHUD.IpucuGoster("Kamastirma", "F", "KAMAŞTIRMA · feneri yüzüne tuttuğun zombi sendeler, vuruşu kesilir  ·  pil harcar", 3, 5.5f);
+                    GeriBildirimHUD.IpucuGoster("Kamastirma", Tus, "KAMAŞTIRMA · feneri yüzüne tuttuğun zombi sendeler, vuruşu kesilir  ·  pil harcar", 3, 5.5f);
                     if (Pil <= 0f) PilBitir();
                 }
             }
@@ -304,7 +309,7 @@ public class ElFeneri : MonoBehaviour
         var gm = GameManager.Instance;
         if (gm == null || gm.gunSistemi == null || !gm.gunSistemi.GeceMi) return;
         ipucuVerildi = true;
-        GeriBildirimHUD.IpucuGoster("Fener2", "F", "EL FENERİ  ·  yakındaki zombinin yüzüne tut: gözü kamaşır  ·  gölge kadın ışıkta tam hasar alır", 3, 6f);
+        GeriBildirimHUD.IpucuGoster("Fener2", Tus, "EL FENERİ  ·  yakındaki zombinin yüzüne tut: gözü kamaşır  ·  gölge kadın ışıkta tam hasar alır", 3, 6f);
     }
 
     // ---------------------------------------------------------------- HUD göstergesi
@@ -327,7 +332,7 @@ public class ElFeneri : MonoBehaviour
             if (gostergeYazi == null || t.fontSize > gostergeYazi.fontSize) { if (gostergeYazi != null) tus = gostergeYazi; gostergeYazi = t; }
             else tus = t;
         }
-        if (tus != null) tus.text = this.tus.ToString();
+        if (tus != null) TusRozeti.Bagla(tus, Tuslar.Eylem.Fener);
         if (gostergeYazi != null)
         {
             gostergeYazi.text = "KAPALI";

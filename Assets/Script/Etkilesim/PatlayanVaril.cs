@@ -138,11 +138,13 @@ public class PatlayanVaril : MonoBehaviour
             Destroy(ps.gameObject, 8f);
         }
         var kut = SesKutuphanesi.Al();
-        if (kut != null) SesCalar.Cal(kut.bombaPatlamasi, merkez, 1f, tup ? 1.08f : 0.85f, tup ? 1.2f : 0.95f, 8f, 180f);
+        if (kut != null) SesCalar.Cal(kut.bombaPatlamasi, merkez, 1f, tup ? 1.08f : 0.85f, tup ? 1.2f : 0.95f, 14f, 180f);
         if (BombaAtici.Instance != null) BombaAtici.Instance.PatlamaSarsintisi(merkez);
 
         // varil yok olur; önce kapat ki ışınlar ona takılmasın
         foreach (var r in rs) if (r != null) r.enabled = false;
+        // üstüne yapışan kurşun izleri sonradan geliyor (rs'de yok): varil gidince havada asılı kalmasın
+        foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
         foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
         var ob = GetComponent<NavMeshObstacle>();
         if (ob != null) ob.enabled = false;
@@ -151,24 +153,18 @@ public class PatlayanVaril : MonoBehaviour
         if (alev != null) Destroy(alev);
         Physics.SyncTransforms();
 
-        var vurulan = new HashSet<Dusman>();
-        int olen = 0;
-        foreach (var c in Physics.OverlapSphere(merkez, yaricap, ~0, QueryTriggerInteraction.Ignore))
+        // 24.11 akşam: hasar modeli bombayla ortak (Patlama): dibindeki ölür, uzaklaştıkça azalır, sağ kalan sendeler ve yanar; boss / dev
+        // bomba hasarının bir kısmını alır; duvar arkasına geçmez; yakındaki varil / tüp de alev alır
+        Patlama.Uygula(merkez, new Patlama.Ayar
         {
-            var d = c.GetComponentInParent<Dusman>();
-            if (d != null && !d.OlduMu && vurulan.Add(d) && Gorunur(merkez, d))
-            {
-                Carp(d, merkez);
-                if (d.OlduMu) olen++;
-            }
-            var rb = c.attachedRigidbody;
-            if (rb != null && !rb.isKinematic) rb.AddExplosionForce(itme, merkez, yaricap * 1.3f, 1.2f, ForceMode.Impulse);
-        }
-        GeriBildirimHUD.PatlamaOldurmesi(merkez, olen, tup ? "TÜP" : "VARİL");
-        // yakındaki varil / tüp de alev alır
-        foreach (var v in Hepsi.ToArray())
-            if (v != this && !v.patladi && (v.Sinir().center - merkez).sqrMagnitude < yaricap * yaricap * 0.7f)
-                v.Tutustur(Random.Range(0.25f, 0.5f));
+            ad = tup ? "TÜP" : "VARİL",
+            yaricap = yaricap, olumYaricapi = yaricap * 0.45f,
+            hasarIc = 220f, hasarDis = 70f,
+            bossCarpani = bossCarpani, bossKenar = 0.4f,
+            itme = itme, itmeYukari = 1.2f,
+            yanmaSure = 5f, gorusGerek = true,
+        });
+        Patlama.VarilleriTutustur(merkez, yaricap, 0.7f, this, 0.25f, 0.5f);
 
         GameObject zemin = null;
         if (ayar != null && ayar.zeminAtesi != null)
@@ -181,40 +177,6 @@ public class PatlayanVaril : MonoBehaviour
         }
         StartCoroutine(Flas(merkez));
         StartCoroutine(Sondur(zemin, ayar != null ? ayar.zeminAtesiSuresi : 0f));
-    }
-
-    // dibindeki ölür, uzaklaştıkça hasar azalır; sağ kalan sendeler ve yanar. boss / dev bomba hasarının bir kısmını alır
-    void Carp(Dusman d, Vector3 merkez)
-    {
-        float uzak = Vector3.Distance(merkez, d.GovdeSiniri.ClosestPoint(merkez));
-        float u = Mathf.InverseLerp(yaricap * 0.45f, yaricap, uzak);
-        bool sagdi = !d.OlduMu;
-        if (d.bombaHasari > 0f) d.EnemyHeal(d.bombaHasari * bossCarpani * Mathf.Lerp(1f, 0.4f, u));
-        else if (u <= 0f) d.Death();
-        else d.EnemyHeal(Mathf.Lerp(220f, 70f, u));
-        if (sagdi && d.OlduMu) Parcalanma.Patlama(d, merkez, yaricap);
-        if (!d.OlduMu)
-        {
-            Vector3 yon = d.transform.position - merkez;
-            if (d.Tepki != null) d.Tepki.Vur(yon, Mathf.Lerp(16f, 8f, u), Mathf.Lerp(0.35f, 0.1f, u), 10f, d.GovdeSiniri.center);
-            d.Sendele(Mathf.Lerp(1f, 0.5f, u), 0.35f);
-        }
-        Yanma.Tutustur(d, Mathf.Lerp(5f, 3f, u), Yanma.Dps(d));
-    }
-
-    // duvar / araç arkasındaki zombiye geçmesin (tel çit Ignore Raycast, geçer)
-    static bool Gorunur(Vector3 merkez, Dusman d)
-    {
-        Vector3 bas = merkez + Vector3.up * 0.3f;
-        Vector3 hedef = d.GovdeSiniri.center;
-        Vector3 fark = hedef - bas;
-        if (fark.sqrMagnitude < 0.01f) return true;
-        foreach (var h in Physics.RaycastAll(bas, fark.normalized, fark.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-        {
-            if (h.collider.attachedRigidbody != null || h.collider is CharacterController || h.collider.GetComponentInParent<Dusman>() != null) continue;
-            return false;
-        }
-        return true;
     }
 
     IEnumerator Flas(Vector3 merkez)

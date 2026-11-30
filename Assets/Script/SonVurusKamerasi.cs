@@ -1173,7 +1173,9 @@ public class SonVurusKamerasi : MonoBehaviour
         }
         BolgeTepkisi();
         // ölmediyse: ZAFER yok, kısa ağır çekim, sonra oyuna dönülür; öldüyse süre düşüşe göre
-        olumSure = zafer ? 99f : 1.1f;
+        // 25.11: dalga sonu GameManager.LateUpdate'te işleniyor, ZaferiBekle bu kareden sonra gelir: son zombi düştüyse zafer bekleniyor
+        bool zaferGelecek = zafer || (dusman != null && dusman.OlduMu && gm != null && gm.ZaferBekliyor);
+        olumSure = zaferGelecek ? 99f : 1.1f;
         gogus = GogusNoktasi();
         zeminY = Physics.Raycast(gogus + Vector3.up * 0.5f, Vector3.down, out RaycastHit z, 6f, engelMaskesi, QueryTriggerInteraction.Ignore)
             ? z.point.y : (dusman != null ? dusman.transform.position.y : gogus.y - 1.3f);

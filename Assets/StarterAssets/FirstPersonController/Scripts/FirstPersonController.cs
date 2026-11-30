@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -282,9 +282,9 @@ namespace StarterAssets
         }
 
         // koşarken nefes tükenir, durunca dolar
-        void YorgunlukGuncelle(float dt)
+        void YorgunlukGuncelle(float dt, bool harcar)
         {
-            if (Kosuyor)
+            if (harcar)
             {
                 _sonKosu = Time.time;
                 Dayaniklilik = Mathf.Max(0f, Dayaniklilik - dt / Mathf.Max(0.1f, KosuSuresi));
@@ -380,7 +380,8 @@ namespace StarterAssets
             _olculenYatayHiz = yatayKayma.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             // gerçekten hızlanınca koşu pozu (duvara dayanıp yerinde koşmasın)
             Kosuyor = kos && Grounded && _olculenYatayHiz > MoveSpeed * 0.9f;
-            YorgunlukGuncelle(Time.deltaTime);
+            // nefes havada da harcanır: zıplaya zıplaya koşmak bedavaydı
+            YorgunlukGuncelle(Time.deltaTime, kos && _olculenYatayHiz > MoveSpeed * 0.9f);
         }
 
         // Son karede gercekten gidilen yatay hiz (m/s); disaridan itilme cikarilmis.

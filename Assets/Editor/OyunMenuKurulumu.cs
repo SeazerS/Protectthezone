@@ -417,9 +417,9 @@ public static class OyunMenuKurulumu
         menu.arkaPlan = ap;
         menu.uzerineSesi = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Uretilen/ui_uzerine.wav");
         menu.onaySesi = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Uretilen/ui_onay.wav");
-        if (muzik != null) Kaynak(menuGo, "Muzik", muzik, 0.5f, muzikGrubu);
+        if (muzik != null) Kaynak(menuGo, "Muzik", muzik, 1f, muzikGrubu);
         var ruzgar = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Karantina/ruzgar_gece.wav");
-        if (ruzgar != null) Kaynak(menuGo, "Ruzgar", ruzgar, 0.35f, efektGrubu);
+        if (ruzgar != null) Kaynak(menuGo, "Ruzgar", ruzgar, 0.7f, efektGrubu);
 
         var ana = Rt("AnaPanel", kok, Vector2.zero, Vector2.zero);
         Gerg(ana);
@@ -476,7 +476,7 @@ public static class OyunMenuKurulumu
         else L("UYARI: SampleScene'de ayarlar paneli bulunamadi");
 
         var nasil = OrtaPanel(kok, "NasilPanel", "NASIL OYNANIR", font, new Vector2(1180f, 780f));
-        var solTus = new[] { ("W A S D", "Hareket"), ("SHIFT", "Koş (dürbünde: nefes tut)"),("SPACE", "Zıpla"), ("SOL TIK", "Ateş et / balta: savur"), ("SAĞ TIK", "Nişan al / ağır balta"), ("R", "Şarjör değiştir"), ("1 - 5", "Silah seç (5: balta)") };
+        var solTus = new[] { ("W A S D", "Hareket"), ("SHIFT", "Koş (dürbünde: nefes tut)"),("SPACE", "Zıpla"), ("SOL TIK", "Ateş et / balta: savur"), ("SAĞ TIK", "Nişan al / çift namlu / ağır balta"), ("R", "Şarjör değiştir"), ("1 - 5", "Silah seç (5: balta)") };
         var sagTus = new[] { ("E", "Kutu al (ya da üstüne yürü)"), ("E (basılı)", "Jeneratörün yanında: onar (1 kit)"), ("T", "Bomba (basılı tut: nişan)"), ("F", "El feneri"), ("ENTER", "Dalga arası molayı atla"), ("ESC", "Duraklat") };
         for (int i = 0; i < solTus.Length; i++) TusSatiri(nasil, solTus[i].Item1, solTus[i].Item2, new Vector2(-520f, 222f - i * 50f), font);
         for (int i = 0; i < sagTus.Length; i++) TusSatiri(nasil, sagTus[i].Item1, sagTus[i].Item2, new Vector2(10f, 222f - i * 50f), font);

@@ -1,0 +1,30 @@
+24.11 - KARANTINA PATLAYICILARI ZOMBI YOLUNA (OKU madde 121)
+
+Kullanici: "karantina bolgesindeki patlayicilari biraz daha oyun icine dahil et. Ise yarar yerlerde olsunlar."
+
+TESHIS (PatlayiciHarita.cs, E:\ptz_out\patlayici_24_11): 8 patlayici (6 varil, 2 tup). Dordu jeneratorlerin dibinde (oyuncuya 3-5 m), dordu
+90-140 m otede (dogma noktasi, dogu avlusu, yol ortasi). 6 dogma noktasindan 2 saldiri noktasina 12 NavMesh yolu: hepsi kavsaktan (z ~35)
+sonra caddenin dogu yarisinda tek seride iniyor (z -8'de x ~4.7, z -18'de ~4, barikat onunde ~2), barikatta ikiye ayriliyor.
+
+KOD
+  Script\Etkilesim\PatlayiciYerlesim.cs  (GameManager.Start -> PatlayiciYerlesim.Kur; sadece KarantinaSokagi; sahne dosyasi DEGISMEZ)
+      10 nokta (once us): us_sol_tup / us_sag_tup (son care, yerinde), sol_yakin, barikat_onu (18 m), zincir1 varil + tup (27-28 m, 3 m ara:
+      zincirleme), orta (36 m), zincir2 varil + tup (40-42 m), kavsak_yolu (60 m). Mevcutlar en yakin noktaya tasinir, eksik tur sahnedekinin
+      pasif kopyasindan (sablon) uretilir. Zemin: once sokak seviyesi (kaldirim 0.15 yukarida), bos olmali (baska esya / bina / kaldirim kenari
+      degil), yurunebilir; 2.4 m'ye kadar aranir. Rigidbody kinematik: zombi / mermi yoldan itemez.
+      Ikmal: GameManager.DalgaYuklendi (yeni olay, LoadStage sonu) -> dalga gecisinde patlamis ve atesi sonmus noktalara yenisi (25 sn boyunca
+      saniyede bir dener), alt seritte "IKMAL · N PATLAYICI YERINE KONDU".
+      FIRSAT: 4 Hz'de her patlayicinin yaricapinin %80'inde kac canli zombi var (YakinZombi); 3+ olunca isaret ve ilk oyunlarda bir kez ipucu.
+      Ilk oyunlarda 8. sn'de "YOL BOYUNCA PATLAYICILAR VAR" ipucu.
+  Script\VarilIsaretleri.cs  menzil 55 -> 70 m; FIRSAT durumu (turuncu nabiz, "FIRSAT · N ZOMBI").
+  Script\GameManager.cs      DalgaYuklendi olayi + PatlayiciYerlesim.Kur.  AnaMenu yukleme ipucu guncellendi.
+
+TEST (kopyada, sessiz)
+  PatlayiciHarita.cs (-phOut) olcum: oyuncu / dogma / saldiri / jenerator / patlayici konumlari, yollar, kusbakisi ust.png (+ust.txt izdusum).
+  PatlayiciTest.cs   (-ptOut) 10 nokta, tasarim yerine yakin, zemine oturuyor, ust uste degil, zincir ciftleri < 3.6 m, digerleri zincir
+                     mesafesinde degil, 12/12 yol acik, oyuncu bakisinda isaretler, FIRSAT (4 zombi), patlama oldurur, zincirleme, ikmal.
+  Kuyruk: Arac_22_11_denetim\liste_patlayici.txt / liste_24_11_tus*.txt / liste_24_11_patlayici2.txt.
+TUZAK: Karantina sokagi y 0, kaldirim 0.15-0.17; kaldirim kenarina konan dinamik varil sokaga dusuyordu (kinematik + once sokak).
+       z -8, x ~3.3'te park etmis araba var. Varil tutusturma menzili yaricap x 0.84 (varil 3.76 m, tup 3.0 m).
+GERI ALMA: GameManager.Start'taki PatlayiciYerlesim.Kur satiri silinirse patlayicilar sahnedeki eski yerlerinde kalir.
+ELLE OYNANMADI.

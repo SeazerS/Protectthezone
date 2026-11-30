@@ -1,0 +1,39 @@
+ARAC 25.11 - OYUN GENELI DENETIM + OPTIMIZASYON + ATMOSFER  (OKU madde 127)
+
+Kullanici: "Oyun icindeki herseyi birer kez kontrol et, hata ya da gereksiz olani duzelt ya da kaldir. Optimizasyon ayarlarina bak.
+Oyun atmosferini guzellestir, tamamen senin hayal gucune dayali olsun."
+
+DOSYALAR
+  OrtamTest.cs        -otOut <klasor> [-otKalite High]  (kopyada, sessiz; kuyruk Arac_22_11_denetim\liste_25_11_son.txt satiri "ortam")
+                      OrtamYonetmeni'nin alti parcasini zorla tetikler, kare ceker, olcer: lamba baslarinda emisyon (LOD dahil), kul zerresi,
+                      lambada pervane, nefes buhari, helikopter (kalkis, ses klibi, isildak, oyuncuyu izleme + isildak -> oyuncu gorus / aci,
+                      yakin geciste ruzgar, gecis bitince isik soner, duraklatmada durur), ufuk catismasi (isik, ortam isigi turuncuya kayar
+                      ve geri doner = birikme yok), ruzgar hamlesi (kagit, ruzgar sesi carpani kabarir / normale doner), acik / kapali kare
+                      suresi; sonra Sehir (yagmur: kul yok, isildak, ufuk, hamle, nefes). Otomatik olaylar test boyunca ertelenir (Ertele).
+  kullanilmayan_cs.py <proje kok>   sahne / prefab / asset'te guid'i ve baska .cs'de sinif adi gecmeyen calisma betikleri
+                      (DIKKAT: uzanti yontemleri sinif adi gecmeden kullanilir; tasimadan once yontem adlarini da ara)
+  ithal_tara.py       doku (sikistirmasiz / okunur / mipmapsiz) + ses (yukleme turu, bicim, onceden yukleme) ithal ayarlari
+  sahne_isik.py       sahne YAML'inda isiklar (tur, golge, acik), yansima probu, parcacik, AudioSource, LODGroup sayisi
+  lamba_tara.py / lamba_mat.py   SokakLambasi bilesenlerinin parlayan renderer / malzeme / parlayanSira dokumu
+  yama.py             toplu metin yamasi (@@@ dosya / <<< eski / === yeni / >>>), tek eslesme sart, BOM ve satir sonu korunur
+                      (karisik satir sonlu dosyada cogunluk)
+  kareler\            son tur (E:\ptz_out\denetim_25_11_son\ortam): k_* Karantina, s_* Sehir; ortam_sonuc.txt
+
+KUYRUK
+  Tam denetim: E:\ptz_out\denetim_25_11 (73 test, duzeltme oncesi), E:\ptz_out\denetim_25_11_son (74 test, duzeltme sonrasi: 827 TAMAM,
+  derleme / istisna / zaman asimi 0, HATA yalniz asagidaki eskimis testlerde).
+  Gercek = E:\ptz_snap (robocopy /MIR Assets ProjectSettings Packages _Yedek_Kod); kuyruk calisirken gercek proje duzenlenebilir.
+
+ESKIMIS / KARE HIZINA BAGLI TESTLER (HATA'lari oyun hatasi degil)
+  incele24 (inceleme sureleri 24.11'de uzadi: sniper 2.8 -> dugme, balta 2.4 -> 3.2), acilis8_tam (eski acilis; guncel acilis9),
+  oyunici "oyun sonu karti acik" (kayip sahnesi 2.75 sn, test 100 kare bekliyor: hizli makinede erken bakar),
+  akis / akis_sehir "timeScale 0.3/0.35 5 sn" (kayip sahnesi / boss olum agir cekimi, tasarim) ve "giristen sonra yagmur caliyor" (eski beklenti),
+  saglik 54 HATA (23.11'den beri ayni: modeli projede olmayan, kapatilmis 11 cevre nesnesinin kopuk referanslari).
+
+TUZAKLAR
+  - "GetComponent<T>() ?? AddComponent<T>()" editorde sahte null dondurur, hic eklemez: TryGetComponent kullan (SilahMekanik ve KokDevri
+    editorde hic calismiyordu).
+  - Statik birlestirilmis lambada MaterialPropertyBlock emisyonu gorunmedi: lamba basina malzeme kopyasi (SokakLambasi.ParlamaKur).
+  - Fener cami neredeyse opak: ampul parlasa da gorunmez, cam da parlamali (camPayi).
+  - Test: FPC kamera yonu LateUpdate'te uygulanir: Bak / Nisan'dan iki kare sonra Cek.
+  - Isildak hep bina arkasindan gecerse oyuncu hic aydinlanmaz: rota oyuncunun tepesini goren yonden (12 deneme), izleme gorus hattiyla.

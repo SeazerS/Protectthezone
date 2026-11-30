@@ -1,0 +1,28 @@
+[k70 t2,3] boss: enes_baba(Clone) can 9900
+[k151 t5,0] TAMAM boss'ta BossSersemleme var (sure 3,5 sn, ORTA)
+[k171 t5,7] kare 00_once
+[k171 t5,7] boss can %74
+[k174 t5,8] TAMAM %74: boss sersemledi (Sersem True, sayi 1, kalan 3,4)
+[k174 t5,8] TAMAM sersemken evre henuz degismedi (0)
+[k174 t5,8] animator hizi 0,30, sayac: 'SERSEMLEDİ  ·  3,4 sn', evre yazisi: '(gizli)'
+[k174 t5,8] TAMAM boss barinin altinda SERSEMLEDI sayaci: SERSEMLEDİ  ·  3,4 sn
+[k178 t5,9] kare 01_sersem_bas
+[k218 t7,2] kare 02_sersem_orta
+[k218 t7,2] TAMAM sersemken yerinden kipirdamadi (0,00 m)
+[k218 t7,2] TAMAM sersemken savunmaya vurmadi
+[k218 t7,2] sayac: SERSEMLEDİ  ·  1,9 sn
+[k276 t9,2] sersemlik bitti: evre 1, sayac '(gizli)', evre yazisi 'EVRE 2 / 4  ·  YARALI'
+[k276 t9,2] TAMAM sersemlik bitince evre 1 (1)
+[k276 t9,2] TAMAM sayac kalkti
+[k276 t9,2] TAMAM ORTA sersemlik suresi 3.5 sn (3,5)
+[k296 t9,8] kare 03_sersem_sonrasi
+[k296 t9,8] kukreme sayisi 1, kukruyor True
+[k296 t9,8] TAMAM sersemlikten kukreyerek toparlandi
+[k356 t11,8] boss can %49
+[k360 t12,0] TAMAM %49: ikinci sersemlik (sayi 2)
+[k380 t12,6] boss can %24
+[k384 t12,8] TAMAM sersemken %24'e indi: yeni sersemlik acilmadi (sayi 2)
+[k384 t12,8] kare 04_ikinci_sersem
+[k461 t15,3] TAMAM bitince iki evre birden: evre 3
+[k481 t16,0] kare 05_son_guc
+[k482 t16,0] BITTI hata=0

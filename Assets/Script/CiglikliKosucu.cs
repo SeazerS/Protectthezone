@@ -28,7 +28,11 @@ public class CiglikliKosucu : MonoBehaviour
 
     Dusman dusman;
     Animator animator;
+    BossKukremesi kukreme;
     bool tetiklendiMi, bekliyor;
+    float beklemeBas;
+    // BossZombi: çığlık sırada bekliyorsa ayrıca kükretme
+    public bool Bekliyor => bekliyor;
 
     void Awake()
     {
@@ -52,12 +56,22 @@ public class CiglikliKosucu : MonoBehaviour
         if (maksimumCan <= 0f || guncelCan <= 0f || dusman.OlduMu) return;
 
         // hemen değil, kare sonunda: pompalının aynı atıştaki saçmaları boşa gitmesin
-        if (guncelCan / maksimumCan < esikYuzde) bekliyor = true;
+        if (guncelCan / maksimumCan < esikYuzde)
+        {
+            bekliyor = true;
+            beklemeBas = Time.time;
+            kukreme = GetComponent<BossKukremesi>();
+        }
     }
 
     void LateUpdate()
     {
         if (!bekliyor) return;
+        // boss düzenli kükremesinin ortasındaysa bitmesini bekle (en çok 5 sn): aynı Roar durumu ve tetik, öfke çığlığı ikinci kez kayarak oynuyordu
+        if (kukreme != null && !dusman.OlduMu && Time.time - beklemeBas < 5f
+            && (kukreme.Kukruyor || (animator != null && animator.GetCurrentAnimatorStateInfo(0).IsName("Roar")))) return;
+        // 24.11: evre çentiğinde sersemliyse öfke çığlığı sersemlik bitince (en çok 9 sn)
+        if (!dusman.OlduMu && dusman.Sersem && Time.time - beklemeBas < 9f) return;
         bekliyor = false;
         if (dusman.OlduMu || tetiklendiMi) return;
         tetiklendiMi = true;
@@ -70,6 +84,15 @@ public class CiglikliKosucu : MonoBehaviour
         // çığlık atarken yerinde dursun, kayarak yürümesin
         dusman.Durdur(true);
 
+        // izci kızın çığlığı 2B'ydi: haritanın her yerinden kulağın dibindeymiş gibi geliyordu. Artık yönü belli, 10 m içinde yine tam (27.11)
+        if (ciglikSesi != null && ciglikSesi.spatialBlend < 0.5f)
+        {
+            ciglikSesi.spatialBlend = 1f;
+            ciglikSesi.rolloffMode = AudioRolloffMode.Logarithmic;
+            ciglikSesi.minDistance = 10f;
+            ciglikSesi.maxDistance = 120f;
+            ciglikSesi.dopplerLevel = 0f;
+        }
         if (ciglikSesi != null) ciglikSesi.Play();
         if (animator != null) animator.SetTrigger(ciglikTetikleyici);
 
@@ -79,21 +102,26 @@ public class CiglikliKosucu : MonoBehaviour
     // çığlık animasyonunun sonundaki event
     public void CiglikBitti()
     {
-        // boss girişindeki kükreme de bu olayı yolluyor: kendi çığlığımız değilse koşuya geçme
-        if (!tetiklendiMi) return;
+        // boss girişindeki kükreme de bu olayı yolluyor: kendi çığlığımız değilse koşuya geçme.
+        // 25.11: düzenli kükremeler de aynı olayı yolluyor; koşuya bir kez geçilir (her kükremede sersemliği / son mermi korumasını bozuyordu)
+        if (!tetiklendiMi || kostu) return;
         CancelInvoke(nameof(GuvenlikIcinBitir));
         KosuyaGec();
     }
 
     void GuvenlikIcinBitir()
     {
+        if (kostu) return;
         // boss videosunda donmuşken çığlık yarıda kesilmesin
         if (dusman.Donuk) { Invoke(nameof(GuvenlikIcinBitir), 0.1f); return; }
         KosuyaGec();
     }
 
+    bool kostu;
+
     void KosuyaGec()
     {
+        kostu = true;
         dusman.zararGormezMi = false;
         if (dusman.OlduMu) return;
         bool kendiKlibi = !string.IsNullOrEmpty(kosmaBoolu) && animator != null;

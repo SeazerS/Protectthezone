@@ -1,0 +1,20 @@
+23.11 - jenerator destegi efekti + yerden alma sesleri (OKU madde 113)
+
+ses_uret.py     Kutu alma sesleri (kutu_mermi_al / kutu_kit_al / kutu_bomba_al / kutu_dolu), jenerator_destek ve destek_akim (2 sn dongu).
+                Melodisiz: oyundaki gercek kayitlardan (sarjor, kovan, surgu) dilimler + modal govde tinisi + kumas hisirtisi.
+                Kaynaklar once 44.1 kHz mono wav'a cevrilir (ffmpeg), ayni klasore su adlarla konur:
+                  reload1 = Audio\Weapons\dragon-studio-gun-reload-504026.mp3      reload2 = ...gun-reload-2-511308.mp3
+                  reload3 = Audio\Weapons\freesounds-4u-gun-reload-2-395177.mp3    kovan9  = Audio\Weapons\BLLTShel_Bullet case 9 mm...mp3
+                  surgu   = Audio\Weapons\u_azd0z4ksl5-kar98_rechamber-506178.mp3  sarjor  = Audio\Weapons\Sarjordoldurma.wav
+                  cizirti1 = Audio\Karantina\lamba_cizirti_1.wav
+                  ffmpeg -y -i <kaynak> -ac 1 -ar 44100 -sample_fmt s16 <klasor>\reload1.wav
+                python ses_uret.py <kaynak wav klasoru> <cikti klasoru>
+                Cikti: kutu_*.wav + jenerator_destek.wav -> Assets\Audio\Uretilen\ (ayni adla ustune; meta / GUID ayni kalir),
+                       destek_akim.wav -> Assets\Resources\Elektrik\ (SilahGucEfekti Resources.Load ile alir).
+ses_incele.py   Bir wav'in suresi, tepe / RMS, spektral merkezi, en guclu frekansin enerji payi ("pay") ve gecici olaylari (-olay).
+                Olcut: melodili "atari" sesi pay 0.2-0.4 (tek nota baskin); elle tutulur ses 0.01-0.15. Eski kutu sesleri 0.22-0.38'di.
+                python ses_incele.py a.wav b.wav [-olay]
+
+Eski sesler (16.11, cinli): _Yedek_Kod\Arac_16_11_sehir\kutu_ses.py ile yeniden uretilebilir.
+Efekt testi: _Yedek_Kod\Arac_21_11_guc\GucTest.cs (23.11'de guncellendi: kor / cakim / ugultu / silah degisimi / atis koru).
+SES DINLENMEDI: sesler olculerek ayarlandi; kullanici dinleyip begenmezse ses_uret.py'deki kazanclar / dilimler degistirilir.

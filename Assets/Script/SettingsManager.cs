@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Audio;
+using UnityEngine.Events;
 
 public class SettingsManager : MonoBehaviour
 {
@@ -64,6 +65,8 @@ public class SettingsManager : MonoBehaviour
         savedDurbun = PlayerPrefs.GetFloat("DurbunHassasiyeti", DEFAULT_DURBUN);
         savedFullscreen = PlayerPrefs.GetInt("TamEkran", DEFAULT_FULLSCREEN ? 1 : 0) == 1;
         savedKalite = Mathf.Clamp(PlayerPrefs.GetInt("GrafikKalitesi", varsayilanKalite), 0, QualitySettings.names.Length - 1);
+        savedParlaklik = Mathf.Clamp01(PlayerPrefs.GetFloat("Parlaklik", Parlaklik.Varsayilan));
+        Parlaklik.Uygula(savedParlaklik);
 
         DuzeniKur();
         GorunumuGiydir();
@@ -233,12 +236,18 @@ public class SettingsManager : MonoBehaviour
     // bölüm başlıkları (SES / KONTROL / GÖRÜNTÜ), kaydırıcının yanında değeri (%50, 1.00x), alt düğmeler pahlı çelik levha (MenuDugmesi, KAYDET amber).
     // Çalışma anında ve menü önizlemesinde kurulur, sahneye yazılmaz (MenuDugmesi dokuları kaydedilemez); ikinci çağrı bir şey yapmaz
     static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF), Celik = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
+    // 24.11: TUŞLAR bölümü (satırları sahnede yok, TuslarBolumu kurar) ve GÖRÜNTÜ'ye Parlaklık
     static readonly (string ad, string[] satirlar)[] Bolumler =
     {
         ("SES", new[] { "General_Audio", "Music", "EffecktAudio" }),
         ("KONTROL", new[] { "MouseSensitive", "DurbunHassasiyeti" }),
-        ("GÖRÜNTÜ", new[] { "FullScreen", "GrafikKalitesi" }),
+        ("TUŞLAR", new string[0]),
+        ("GÖRÜNTÜ", new[] { "FullScreen", "GrafikKalitesi", "Parlaklik" }),
     };
+    const float TusSatirAdim = 46f;
+    static readonly Tuslar.Eylem[] TusSirasi = { Tuslar.Eylem.Fener, Tuslar.Eylem.Incele, Tuslar.Eylem.Etkilesim, Tuslar.Eylem.Bomba, Tuslar.Eylem.Sarjor, Tuslar.Eylem.Alarm };
+    Slider parlaklikSlider;
+    float savedParlaklik = Parlaklik.Varsayilan;
     readonly Dictionary<Slider, TextMeshProUGUI> degerYazilari = new Dictionary<Slider, TextMeshProUGUI>();
     bool giydirildi;
 
@@ -248,6 +257,15 @@ public class SettingsManager : MonoBehaviour
         if (panel == null || giydirildi) return;
         giydirildi = true;
         PaneliGiydir(panel, degerYazilari);
+        // parlaklık satırı PaneliGiydir'de kuruldu (sahnede yok): kaydırıcısını bağla
+        var ps = panel.Find("Parlaklik");
+        parlaklikSlider = ps != null ? ps.GetComponentInChildren<Slider>(true) : null;
+        if (parlaklikSlider != null)
+        {
+            parlaklikSlider.minValue = 0f; parlaklikSlider.maxValue = 1f;
+            parlaklikSlider.SetValueWithoutNotify(savedParlaklik);
+            parlaklikSlider.onValueChanged.AddListener(Parlaklik.Uygula);
+        }
         foreach (var kv in degerYazilari)
         {
             Slider s = kv.Key; TextMeshProUGUI y = kv.Value;
@@ -261,7 +279,12 @@ public class SettingsManager : MonoBehaviour
         foreach (var kv in degerYazilari) if (kv.Key != null && kv.Value != null) kv.Value.text = DegerYazisi(kv.Key);
     }
 
-    static string DegerYazisi(Slider s) => s.maxValue <= 1.001f ? "%" + Mathf.RoundToInt(s.value * 100f) : s.value.ToString("0.00", CultureInfo.InvariantCulture) + "x";
+    static string DegerYazisi(Slider s)
+    {
+        // parlaklık: ortası 0, -5 .. +5
+        if (s.transform.parent != null && s.transform.parent.name == "Parlaklik") return Mathf.RoundToInt((s.value - Parlaklik.Varsayilan) * 10f).ToString("+0;-0;0");
+        return s.maxValue <= 1.001f ? "%" + Mathf.RoundToInt(s.value * 100f) : s.value.ToString("0.00", CultureInfo.InvariantCulture) + "x";
+    }
 
     // sahnedeki ayar panelini (menü ya da oyun; önizlemede kopyasını) giydirir. degerler: kaydırıcı -> değer yazısı (null = sadece görünüm)
     public static void PaneliGiydir(RectTransform panel, Dictionary<Slider, TextMeshProUGUI> degerler)
@@ -270,11 +293,16 @@ public class SettingsManager : MonoBehaviour
         var baslik = panel.Find("Baslik") != null ? panel.Find("Baslik").GetComponent<TextMeshProUGUI>() : null;
         TMP_FontAsset font = baslik != null ? baslik.font : null;
         if (baslik != null) baslik.characterSpacing = 5f;
-        const float ustPay = 124f, baslikBoy = 30f, satirAdim = 60f, bolumArasi = 8f, dugmeBoy = 54f;
+        ParlaklikSatiriKur(panel);
+        // 24.11: bölüm başlığı ve satırlar sıkıldı (TUŞLAR + parlaklık sığsın, 768 yükseklikte de)
+        const float ustPay = 112f, baslikBoy = 28f, satirAdim = 52f, bolumArasi = 6f, dugmeBoy = 54f;
         int satirSayisi = 0;
-        foreach (var b in Bolumler) satirSayisi += b.satirlar.Length;
-        float boy = ustPay + Bolumler.Length * baslikBoy + satirSayisi * satirAdim + (Bolumler.Length - 1) * bolumArasi + 20f + dugmeBoy + 30f;
+        foreach (var b in Bolumler) foreach (var s in b.satirlar) if (panel.Find(s) != null) satirSayisi++;
+        float tusBoy = Mathf.Ceil(TusSirasi.Length / 2f) * TusSatirAdim;
+        float boy = ustPay + Bolumler.Length * baslikBoy + satirSayisi * satirAdim + tusBoy + (Bolumler.Length - 1) * bolumArasi + 20f + dugmeBoy + 30f;
         panel.sizeDelta = new Vector2(panel.sizeDelta.x, boy);
+        // satır eklenince panel yarım satır aşağı kayıyordu (SatirCogalt): ekranın ortasında dursun (21:9'da alttan taşmasın)
+        panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, 0f);
         float ust = boy * 0.5f;
         Yerlestir(panel.Find("Baslik"), ust - 62f);
         Yerlestir(panel.Find("Ayirac"), ust - 112f);
@@ -283,6 +311,7 @@ public class SettingsManager : MonoBehaviour
         {
             BolumBasligi(panel, ad, font, cur - baslikBoy * 0.5f);
             cur -= baslikBoy;
+            if (satirlar.Length == 0) { TuslarBolumu(panel, font, cur); cur -= tusBoy + bolumArasi; continue; }
             foreach (string s in satirlar)
             {
                 var satir = panel.Find(s) as RectTransform;
@@ -364,6 +393,77 @@ public class SettingsManager : MonoBehaviour
         var im = go.AddComponent<Image>();
         im.color = new Color(1f, 1f, 1f, 0.08f);
         im.raycastTarget = false;
+    }
+
+    // parlaklık: genel ses satırının kopyası (sahnede yok; menü önizlemesinde de kurulur)
+    static void ParlaklikSatiriKur(RectTransform panel)
+    {
+        if (panel.Find("Parlaklik") != null) return;
+        var ornek = panel.Find("General_Audio") as RectTransform;
+        if (ornek == null) return;
+        var yeni = Object.Instantiate(ornek, panel);
+        yeni.name = "Parlaklik";
+        var deger = yeni.Find("Deger");
+        if (deger != null) Object.DestroyImmediate(deger.gameObject);
+        var etiket = yeni.Find("Text (TMP)") != null ? yeni.Find("Text (TMP)").GetComponent<TextMeshProUGUI>() : null;
+        if (etiket != null) etiket.text = "Parlaklık";
+        var s = yeni.GetComponentInChildren<Slider>(true);
+        if (s != null)
+        {
+            // kopyalanan genel ses kaydırıcısının sahnedeki bağlantısı parlaklığı değiştirirken sesi de oynatmasın
+            for (int i = 0; i < s.onValueChanged.GetPersistentEventCount(); i++) s.onValueChanged.SetPersistentListenerState(i, UnityEventCallState.Off);
+            s.onValueChanged.RemoveAllListeners(); s.minValue = 0f; s.maxValue = 1f; s.SetValueWithoutNotify(Parlaklik.Deger);
+        }
+    }
+
+    // tuşlar: iki sütun, her hücrede eylem adı + tuş düğmesi (tıkla, yeni tuşa bas); çalışma anında ve önizlemede kurulur
+    static void TuslarBolumu(RectTransform panel, TMP_FontAsset font, float ust)
+    {
+        if (panel.Find("TusHucre_0") != null) return;
+        Sprite dolgu = MenuDugmesi.Pahli(8, 0f, 0f), cerceve = MenuDugmesi.Pahli(8, 1.6f, 0f);
+        for (int i = 0; i < TusSirasi.Length; i++)
+        {
+            var e = TusSirasi[i];
+            int sutun = i % 2, sira = i / 2;
+            float x = sutun == 0 ? -330f : 20f, y = ust - TusSatirAdim * (sira + 0.5f);
+            var hucre = new GameObject("TusHucre_" + i, typeof(RectTransform)) { layer = panel.gameObject.layer };
+            var hr = (RectTransform)hucre.transform;
+            hr.SetParent(panel, false);
+            hr.anchorMin = hr.anchorMax = new Vector2(0.5f, 0.5f);
+            hr.pivot = new Vector2(0f, 0.5f);
+            hr.anchoredPosition = new Vector2(x, y);
+            hr.sizeDelta = new Vector2(310f, 40f);
+            var ad = Yazi(hr, "Ad", Tuslar.Adlar[(int)e], font, 19f, new Color(0.92f, 0.94f, 0.96f), new Vector2(0f, 0f), new Vector2(200f, 34f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f));
+            ad.rectTransform.anchorMin = ad.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            ad.characterSpacing = 1f;
+            ad.enableAutoSizing = true; ad.fontSizeMax = 19f; ad.fontSizeMin = 13f;
+            // tuş düğmesi: pahlı koyu levha + amber çerçeve, içinde tuş adı
+            var d = new GameObject("Tus", typeof(RectTransform)) { layer = panel.gameObject.layer };
+            var dr = (RectTransform)d.transform;
+            dr.SetParent(hr, false);
+            dr.anchorMin = dr.anchorMax = new Vector2(0f, 0.5f);
+            dr.pivot = new Vector2(1f, 0.5f);
+            dr.anchoredPosition = new Vector2(310f, 0f);
+            dr.sizeDelta = new Vector2(104f, 36f);
+            var zemin = d.AddComponent<Image>();
+            zemin.sprite = dolgu; zemin.type = Image.Type.Sliced; zemin.color = new Color(0.08f, 0.1f, 0.12f, 0.95f);
+            var cg = new GameObject("Cerceve", typeof(RectTransform)) { layer = panel.gameObject.layer };
+            var cr = (RectTransform)cg.transform;
+            cr.SetParent(dr, false);
+            cr.anchorMin = Vector2.zero; cr.anchorMax = Vector2.one; cr.offsetMin = cr.offsetMax = Vector2.zero;
+            var ci = cg.AddComponent<Image>();
+            ci.sprite = cerceve; ci.type = Image.Type.Sliced; ci.color = new Color(Amber.r, Amber.g, Amber.b, 0.85f); ci.raycastTarget = false;
+            var t = Yazi(dr, "Harf", Tuslar.Ad(e), font, 17f, Amber, Vector2.zero, new Vector2(100f, 34f), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f));
+            t.fontStyle = FontStyles.Bold; t.characterSpacing = 2f;
+            t.enableAutoSizing = true; t.fontSizeMax = 17f; t.fontSizeMin = 10f;
+            TusRozeti.Bagla(t, e);
+            var b = d.AddComponent<Button>();
+            b.targetGraphic = zemin;
+            var renk = b.colors; renk.highlightedColor = new Color(1.25f, 1.2f, 1.1f); renk.pressedColor = new Color(0.8f, 0.8f, 0.8f); b.colors = renk;
+            var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav;
+            var at = d.AddComponent<TusAtama>();
+            at.eylem = e; at.yazi = t; at.cerceve = ci;
+        }
     }
 
     static TextMeshProUGUI Yazi(Transform ust, string ad, string metin, TMP_FontAsset font, float px, Color renk, Vector2 konum, Vector2 boyut, TextAlignmentOptions hiza, Vector2 pivot)
@@ -457,7 +557,10 @@ public class SettingsManager : MonoBehaviour
         PlayerPrefs.SetFloat("DurbunHassasiyeti", savedDurbun);
         PlayerPrefs.SetInt("TamEkran", savedFullscreen ? 1 : 0);
         PlayerPrefs.SetInt("GrafikKalitesi", savedKalite);
+        if (parlaklikSlider != null) savedParlaklik = parlaklikSlider.value;
+        PlayerPrefs.SetFloat("Parlaklik", savedParlaklik);
         PlayerPrefs.Save();
+        Tuslar.Kaydet();
     }
 
     public void ResetToDefaults()
@@ -466,6 +569,11 @@ public class SettingsManager : MonoBehaviour
         UpdateUIFromValues(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN, k);
         ApplyAll(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN, k);
         DurbunUygula(DEFAULT_DURBUN, true);
+        // 24.11: parlaklık ortaya, tuşlar varsayılana (fener G, incele F ...)
+        if (parlaklikSlider != null) parlaklikSlider.SetValueWithoutNotify(Parlaklik.Varsayilan);
+        Parlaklik.Uygula(Parlaklik.Varsayilan);
+        Tuslar.Sifirla();
+        DegerleriYaz();
         SaveSettings();
     }
 
@@ -475,6 +583,10 @@ public class SettingsManager : MonoBehaviour
         UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
         ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
         DurbunUygula(savedDurbun, true);
+        if (parlaklikSlider != null) parlaklikSlider.SetValueWithoutNotify(savedParlaklik);
+        Parlaklik.Uygula(savedParlaklik);
+        Tuslar.GeriAl();
+        DegerleriYaz();
     }
 
     float LinearToDecibel(float linear)

@@ -63,8 +63,6 @@ public class GeceGunduzSistemi : MonoBehaviour
     public float gunduzFogYog = 0.008f;
     public float geceFogYog = 0.022f;
 
-    [Header("UI")]
-    public TMPro.TextMeshProUGUI saatText;
 
     [Header("Skybox Parlaklik")]
     public float gunduzParlaklik = 1f;
@@ -147,7 +145,13 @@ public class GeceGunduzSistemi : MonoBehaviour
         IsikGuncelle(yukseklik, yatayOran);
         AmbientFogGuncelle(gunduzAgirligi);
         SkyboxGuncelle(gunduzAgirligi);
-        UIGuncelle();
+    }
+
+    // gökyüzü kopyaları sahneyle gitsin
+    void OnDestroy()
+    {
+        if (gunduzInst != null) Destroy(gunduzInst);
+        if (aksamInst != null) Destroy(aksamInst);
     }
 
     void GokHesapla(float saat, out float yukseklik, out float yatayOran)
@@ -263,11 +267,6 @@ public class GeceGunduzSistemi : MonoBehaviour
         }
     }
 
-    void UIGuncelle()
-    {
-        if (saatText == null) return;
-        saatText.text = SaatiAl();
-    }
 
     public string SaatiAl()
     {
@@ -276,9 +275,5 @@ public class GeceGunduzSistemi : MonoBehaviour
         return string.Format("{0:00}:{1:00}", s, d);
     }
 
-    public void SabahOldu()
-    {
-        mevcutSaat = gunDogumu;
-        HerSeyiGuncelle();
-    }
+
 }

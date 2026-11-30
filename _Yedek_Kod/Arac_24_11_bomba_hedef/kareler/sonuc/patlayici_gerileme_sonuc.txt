@@ -1,0 +1,55 @@
+[k60 t2,0] TAMAM PatlayiciYerlesim kuruldu (Karantina)
+[k60 t2,0] ozet: 10 nokta: 8 taşındı, 2 kopya; kalan varil 0 tüp 0 | us_sol_tup (-3.1, 0.0, -50.2); us_sag_tup (3.9, 0.0, -50.2); sol_yakin (-4.4, 0.0, -43.0); barikat_onu (0.2, 0.0, -35.0); zincir1_varil (4.3, 0.0, -26.7); zincir1_tup(kopya) (1.6, 0.0, -25.4); orta (1.4, 0.0, -19.0); zincir2_varil (2.6, 0.0, -11.6); zincir2_tup(kopya) (3.2, 0.0, -14.6); kavsak_yolu (7.2, 0.2, 6.0); 
+[k60 t2,0] TAMAM 10 patlayici noktasi (10)
+[k60 t2,0] patlayici us_sol_tup tup -3.10 0.00 -50.20 sapma 0,40 m oyuncuya 4,5 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM us_sol_tup: tasarim yerinin 0,40 m yakininda
+[k60 t2,0] TAMAM us_sol_tup: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici us_sag_tup tup 3.90 0.00 -50.20 sapma 0,40 m oyuncuya 5,1 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM us_sag_tup: tasarim yerinin 0,40 m yakininda
+[k60 t2,0] TAMAM us_sag_tup: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici sol_yakin varil -4.40 0.00 -43.00 sapma 0,00 m oyuncuya 11,4 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM sol_yakin: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM sol_yakin: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici barikat_onu varil 0.20 0.00 -35.00 sapma 0,00 m oyuncuya 18,5 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM barikat_onu: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM barikat_onu: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici zincir1_varil varil 4.32 0.00 -26.72 sapma 0,40 m oyuncuya 27,1 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM zincir1_varil: tasarim yerinin 0,40 m yakininda
+[k60 t2,0] TAMAM zincir1_varil: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici zincir1_tup tup 1.60 0.00 -25.40 sapma 0,00 m oyuncuya 28,1 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM zincir1_tup: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM zincir1_tup: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici orta varil 1.40 0.00 -19.00 sapma 0,00 m oyuncuya 34,5 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM orta: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM orta: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici zincir2_varil varil 2.60 0.00 -11.60 sapma 0,00 m oyuncuya 42,0 m alt 0,00 zemin 0,00
+[k60 t2,0] TAMAM zincir2_varil: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM zincir2_varil: zemine oturuyor (alt 0,00, zemin 0,00)
+[k60 t2,0] patlayici zincir2_tup tup 3.20 0.00 -14.60 sapma 0,00 m oyuncuya 39,0 m alt 0,01 zemin 0,00
+[k60 t2,0] TAMAM zincir2_tup: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM zincir2_tup: zemine oturuyor (alt 0,01, zemin 0,00)
+[k60 t2,0] patlayici kavsak_yolu varil 7.20 0.15 6.00 sapma 0,00 m oyuncuya 59,9 m alt 0,16 zemin 0,15
+[k60 t2,0] TAMAM kavsak_yolu: tasarim yerinin 0,00 m yakininda
+[k60 t2,0] TAMAM kavsak_yolu: zemine oturuyor (alt 0,16, zemin 0,15)
+[k60 t2,0] TAMAM patlayicilar ust uste degil
+[k60 t2,0] TAMAM zincir1: varil ile tup arasi 3,02 m (zincirleme patlar)
+[k60 t2,0] TAMAM zincir2: varil ile tup arasi 3,06 m (zincirleme patlar)
+[k60 t2,0] TAMAM sahnedeki patlayici sayisi 10
+[k80 t2,6] TAMAM dogma -> saldiri yollari acik (12 / 12)
+[k80 t2,6] kare 00_ust
+[k93 t3,1] kare 01_oyuncu_bakis
+[k93 t3,1] isaretler: 8 gorunuyor
+[k93 t3,1] TAMAM oyuncu bakisinda en az 5 patlayici isareti (8)
+[k116 t3,8] kare 02_firsat
+[k116 t3,8] TAMAM FIRSAT: varilin yaninda 4 zombi sayildi
+[k116 t3,8] TAMAM isarette FIRSAT yaziyor: 12 m | FIRSAT  ·  4 ZOMBİ
+[k136 t4,5] kare 03_alev
+[k176 t5,8] kare 04_patlama
+[k176 t5,8] TAMAM patlama dibindeki zombileri oldurdu (4 / 4)
+[k176 t5,8] TAMAM barikat onu varili patladi
+[k251 t8,3] kare 05_zincir
+[k251 t8,3] TAMAM zincirleme: zincir1 varili patlayinca yanindaki tup de patladi
+[k581 t19,3] ates sondu: bos nokta 3
+[k626 t20,8] TAMAM dalga gecisinde ikmal: 3 yenilendi, dolu 10 / 10
+[k632 t21,0] kare 06_ikmal_sonrasi
+[k633 t21,1] BITTI hata=0

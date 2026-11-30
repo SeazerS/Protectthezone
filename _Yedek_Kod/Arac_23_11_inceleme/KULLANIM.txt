@@ -1,0 +1,35 @@
+23.11 aksam - SILAH INCELEME (G) (OKU madde 118)
+
+Kullanici: "her silah icin gorunum animasyonu istiyorum, CS:GO'da F'ye basinca silahlari gosteren ufak animasyonlar gibi; magnum icin
+cevirmeli animasyon yap." F el fenerinde oldugu icin tus G.
+
+KOD
+  Script\Silahlar\SilahInceleme.cs  GameManager.Start ekler. G: eldeki silah incelenir. Tufekler (keles / pompali / sniper): silah koku
+      (BombaAtici.SilahKoku) sag elin tuttugu noktanin (hand_r) etrafinda doner: kalkar, ust / sol yuzu kameraya yatar (0.5-1.0 sn), namlu
+      saga-asagi inip obur yuz (1.5-1.9), oturur (2.4). 0.75 sn'de keleste kurma kolu cekilir (SilahMekanik.Ates(0) + silah_kaldir_keles sesi),
+      pompali / sniper kendi kurma sesini verir. Magnum: govde (gun_complete_v2) tetik korkulugunun etrafinda (kamera sag ekseni) 2 tur
+      doner (0.4-1.35 sn, yavas-hizli-yavas), orta / yuzuk / serce + bas parmak acilir (isaret parmagi korkulukta), yakalaninca kapanir +
+      horoz tiki + kucuk sarsinti. Balta: BaltaKollari.Inceleme izi (kamera uzayi anahtarlar): iki elle kaldirir, agzin bir yuzu, sonra tek
+      elle sap ekseninde cevrilip obur yuzu, bosta pozuna iner (Balta.LateUpdate SilahInceleme.BaltaPozu ile okur).
+      Iptal: ates / sag tik / R / silah degistirme / bomba / onarim / sarjor / durbun / duraklatma -> 0.2 sn'de yerine doner.
+      Baslamaz: mesgulken, nisandayken, durbundeyken, sarjor degisirken. 30 sn sonra bir kez "G SILAHI INCELE" ipucu.
+      Parmak acma ekseni kemik adlarindan degil kavrama pozundaki bukulmeden hesaplanir (bogum yonu x avuca sapma), + yon acilma olacak
+      sekilde isaretlenir; her bogumun ekseni ust kemiginin uzayinda saklanir.
+  Script\Silahlar\BaltaKollari.cs  Inceleme anahtarlari.  Script\Silahlar\Balta.cs  LateUpdate'te inceleme pozu, IncelemeBasladi().
+  Script\Silahlar\SilahTemel.cs    IncelemeKurma() (keles surgusu).
+
+TEST
+  InceleTest.cs   Kopyada (-itOut): her silahta inceleme baslatilir, 9 kare (0.1-2.3 sn) + sag alt 2x kesit (*_el.jpg), bitis kontrolu;
+                  iptal (Iptal() -> 0.4 sn'de bitti, kok yerinde), sarjor degisirken baslamaz. -itParmak 1: magnum dururken parmak acma
+                  kapali / yarim / tam kareleri. Kuyruk: Arac_22_11_denetim\liste_incele.txt, cikti E:\ptz_out\incele_23_11*.
+  agac.py         Prefab / sahne YAML'inden bir nesnenin alt agaci (ad, yerel konum, bilesenler): python -I agac.py <kok> <dosya> <ad> [derinlik]
+
+TUZAKLAR
+  - Magnum govde dugumu (gun_complete_v2) modelde 180 derece donuk: kendi right / up eksenleri ters -> cevirme ekseni ve pivot kaymasi KAMERA
+    eksenleriyle veriliyor (magnumYon +1 = namlu once asagi).
+  - Tufeklerde kollar derili (IK yok): silah kokunu 30-40 derece yatirinca sol kol ekranin ortasina geliyor; ikinci yuz icin kucuk acilar.
+  - Balta kollari kamera uzayinda IK ile kuruldugu icin kok dondurulmez; anahtar pozlari gorus 40 derece / 0.5 m derinlikte +-0.17 m icinde kalmali.
+ELLE OYNANMADI; kareler kopyada cekildi.
+
+SONUC (23.11 aksam): InceleTest 14 TAMAM / hata 0 (5 tur: incele_23_11 .. e), BaltaTest18 hata 0, HisTest bitti, derleme 0.
+kareler\  secilmis kareler (keles / pompali / sniper / balta 0.63 ve 1.43 sn, magnum cevirme kesitleri, parmak kapali / tam, iptal).

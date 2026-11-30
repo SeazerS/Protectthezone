@@ -145,6 +145,8 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
 
     public float HasarCarpani(bool yakinDovus) => yakinDovus ? 1f : Mathf.Lerp(karanlikHasar, 1f, Mathf.Clamp01(isikDegeri / Mathf.Max(0.05f, tamHasarIsigi)));
     public float IsikDegeri => isikDegeri;
+    // yanınca kararma / kor rengi (Yanma yazar): rengi tek yerden biz veriyoruz, yoksa blok saydamlığı eziyor
+    [System.NonSerialized] public Color yanikRenk = Color.white;
 
     public float Suz(float hasar, Transform kemik, bool kafa, Vector3 nokta, bool yakinDovus)
     {
@@ -157,7 +159,7 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
                 sonGolgeYazisi = Time.time;
                 GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=75%>GÖLGEDE</size>", new Color(0.62f, 0.66f, 0.9f));
             }
-            GeriBildirimHUD.IpucuGoster("Golge2", "F", "GÖLGE ZOMBİ · karanlıkta mermi az işler  ·  feneri üstüne tut, ışıkta tam vurursun", 3, 6f);
+            GeriBildirimHUD.IpucuGoster("Golge2", Tuslar.Ad(Tuslar.Eylem.Fener), "GÖLGE ZOMBİ · karanlıkta mermi az işler  ·  feneri üstüne tut, ışıkta tam vurursun", 3, 6f);
         }
         return hasar * c;
     }
@@ -176,19 +178,25 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
     Transform oyuncu;
     GeceGunduzSistemi gun;
 
+    // 25.11: saydam kopyalar zombiyle birlikte silinir (her gölge kadında birikiyordu)
+    void OnDestroy()
+    {
+        foreach (var m in malzemeler) if (m != null) Destroy(m);
+    }
+
     void Start()
     {
         d = GetComponent<Dusman>();
         enAz = Zorluk.Simdiki.golge;
         gun = FindObjectOfType<GeceGunduzSistemi>();
-        var fpc = FindObjectOfType<StarterAssets.FirstPersonController>();
+        var fpc = StarterAssets.FirstPersonController.Aktif;
         if (fpc != null) oyuncu = fpc.transform;
         if (d != null) d.CanDegisti += (c, m) => vurulma = Time.time;
         Topla();
         if (!ipucu && gun != null && gun.GeceAgirligi > 0.5f)
         {
             ipucu = true;
-            GeriBildirimHUD.IpucuGoster("Golge", "F", "GÖLGE ZOMBİ · karanlıkta görünmez, ışıkta belirir  ·  fenerle ara", 3, 6f);
+            GeriBildirimHUD.IpucuGoster("Golge", Tuslar.Ad(Tuslar.Eylem.Fener), "GÖLGE ZOMBİ · karanlıkta görünmez, ışıkta belirir  ·  fenerle ara", 3, 6f);
         }
     }
 
@@ -198,7 +206,8 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
         foreach (var r in GetComponentsInChildren<Renderer>())
         {
             if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || gorseller.Contains(r)) continue;
-            if (r.name.StartsWith("Yara") || r.name.StartsWith("Kan")) continue;
+            // kan akıntısı "Akinti" adıyla geliyor: o da yara gibi görünür kalsın, her yarada malzeme kopyası da birikmesin
+            if (r.name.StartsWith("Yara") || r.name.StartsWith("Kan") || r.name.StartsWith("Akinti")) continue;
             var ms = r.materials;
             bool oldu = false;
             foreach (var m in ms)
@@ -290,7 +299,7 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
             Color c = taban[i];
             // gölgede kararır
             float k = Mathf.Lerp(0.3f, 1f, alfa);
-            m.SetColor(RenkId, new Color(c.r * k, c.g * k, c.b * k, alfa));
+            m.SetColor(RenkId, new Color(c.r * k * yanikRenk.r, c.g * k * yanikRenk.g, c.b * k * yanikRenk.b, alfa));
         }
         var golge = alfa > 0.5f ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         foreach (var r in gorseller) if (r != null && r.shadowCastingMode != golge) r.shadowCastingMode = golge;

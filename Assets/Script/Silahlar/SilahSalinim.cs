@@ -68,7 +68,7 @@ public class SilahSalinim : MonoBehaviour
     Quaternion oncekiKamera;
     Vector2 donusHizi;
     Vector2 bakisSuzgec;
-    float faz, hareket, inis, inisHiz, havadaSure;
+    float faz, nefesFaz, hareket, inis, inisHiz, havadaSure;
     bool kuruldu;
 
     void Start()
@@ -91,7 +91,8 @@ public class SilahSalinim : MonoBehaviour
 
         // kamera dönüş hızı (yaw, pitch) derece/sn
         Quaternion q = kamera.rotation;
-        Quaternion fark = q * Quaternion.Inverse(oncekiKamera);
+        // fark kameranın kendi ekseninde: dünya ekseninde alınınca yukarı-aşağı bakış gecikmesi sadece kuzeye bakarken doğruydu (doğu / batıda yok, güneyde ters)
+        Quaternion fark = Quaternion.Inverse(oncekiKamera) * q;
         oncekiKamera = q;
         Vector3 e = fark.eulerAngles;
         float yaw = Mathf.DeltaAngle(0f, e.y) / dt;
@@ -135,7 +136,9 @@ public class SilahSalinim : MonoBehaviour
         if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.KosuFov = kosuFov * kw;
         // yorgunken nefes derin ve hızlı (19.11: koşu yorgunluğu)
         float yorgun = fps != null ? fps.Yorgunluk : 0f;
-        konum.y += Mathf.Sin(Time.time * Mathf.Lerp(1.3f, 2.6f, yorgun)) * nefesKonum * Mathf.Lerp(1f - hareket, 3.5f, yorgun);
+        // faz birikir: hız yorgunlukla değişirken Time.time ile çarpınca geçiş boyunca silah titriyordu (HareketHissi'ndeki kamera nefesiyle aynı düzeltme)
+        nefesFaz += dt * Mathf.Lerp(1.3f, 2.6f, yorgun);
+        konum.y += Mathf.Sin(nefesFaz) * nefesKonum * Mathf.Lerp(1f - hareket, 3.5f, yorgun);
         aci.x += Mathf.Sin(Time.time * 2.6f) * 0.35f * yorgun;
 
         // iniş: havada geçen süreye göre çöküş, yay ile toparlanır

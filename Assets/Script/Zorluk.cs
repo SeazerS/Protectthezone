@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // kolay / orta / zor / kâbus: dalga dosyaları (Stage_1..5) ORTA, diğerleri onun üstüne çarpan; seçim menüde, PlayerPrefs "Zorluk".
 // 16.11 gece: KÂBUS (ZOR temizlenince açılır) + EK KURALLAR (PlayerPrefs "ZorlukKurallar", seviyenin üstüne biner, zaferde nişan)
@@ -47,13 +48,16 @@ public static class Zorluk
         // yankı gücü (oyuncunun isabetli atışının payı); YALNIZ kuralı: protokol hiç çalışmaz
         public float yanki = 0.33f;
         public bool yankiKapali;
-        // balta hasar çarpanı (mermisiz silah: kolayda daha keskin, zorda daha kör), yıpranmış baltanın kırılma şansı çarpanı
-        public float balta = 1f, baltaKirilma = 1f;
+        // balta hasar çarpanı (mermisiz silah: kolayda daha keskin, zorda daha kör), yıpranmış baltanın kırılma şansı çarpanı,
+        // her isabetteki aşınma çarpanı (23.11 akşam, kullanıcı: "zor seviyelerde balta vurunca az can gitsin": mermi kıtken balta
+        // çaresi; ZOR 0.75 / KÂBUS 0.65, ani kırılma payı da ORTA'ya yakın)
+        public float balta = 1f, baltaKirilma = 1f, baltaAsinma = 1f;
         // kadın zombinin tam karanlıkta kalan görünürlüğü (polis yeleği ayrıca can çarpanıyla ölçeklenir)
         public float golge = 0.15f;
         // jeneratörün dibinde ateş edince mermi hasarı çarpanı (JeneratorDestegi), yanından ayrılınca kaç sn sürer (21.11: 5 -> 8, yanına
-        // gidip bir kanadı süpürüp dönecek kadar; dolum süresi JeneratorDestegi.dolumSuresi)
-        public float jeneratorDestek = 1.15f, jeneratorDestekSuresi = 8f;
+        // gidip bir kanadı süpürüp dönecek kadar; dolum süresi JeneratorDestegi.dolumSuresi). 24.11: +%15 -> +%20 (kullanıcı "daha efektif";
+        // mermi ayrıca zombiye akım taşıyıp sendeletiyor: JeneratorDestegi.Sok)
+        public float jeneratorDestek = 1.2f, jeneratorDestekSuresi = 8f;
         // dalga arası mola (sn): mermi toplama, onarım; jeneratör onarımı (E, yanında, bir onarım kiti harcar): kit başına en çok eklenen
         // oran, süresi (sn), aynı jeneratörde tekrar için bekleme (sn; 0 = yok, kit zaten sınırlıyor)
         public float dalgaArasi = 24f, onarimMiktari = 0.30f, onarimSuresi = 3.2f, onarimBeklemesi = 0f;
@@ -83,7 +87,7 @@ public static class Zorluk
             adet = 0.75f, gucluAdet = 0.6f, dogumAraligi = 1.3f, azamiCanli = 0.8f, can = 0.8f, hiz = 0.95f, hasar = 0.55f,
             kutuMermi = 1.45f, kutuAraligi = 0.75f, kitAraligi = 0.75f, bombaAraligi = 0.75f,
             baslangicMermi = 1.35f, baslangicBomba = 2, bossCan = 0.6f, bossBomba = 1.6f, devBomba = 1.3f, bossCagri = new[] { 1, 1, 2, 1 }, bossCagriAraligi = 45f,
-            yanki = 0.45f, balta = 1.25f, baltaKirilma = 0.6f, golge = 0.3f, jeneratorDestek = 1.2f, jeneratorDestekSuresi = 10f,
+            yanki = 0.45f, balta = 1.25f, baltaKirilma = 0.6f, golge = 0.3f, jeneratorDestek = 1.25f, jeneratorDestekSuresi = 10f,
             dalgaArasi = 30f, onarimMiktari = 0.40f, onarimSuresi = 2.6f, onarimBeklemesi = 0f,
         },
         new Ayar
@@ -94,13 +98,20 @@ public static class Zorluk
         },
         new Ayar
         {
-            ad = "ZOR", aciklama = "Daha kalabalık ve hızlı sürü, kıt mermi, zayıf yankı, boss durmadan sürü çağırır. Hata affetmez.",
+            ad = "ZOR", aciklama = "Daha kalabalık sürü, kıt mermi ve kit, zayıf yankı, kısa mola, boss sık sürü çağırır. Hata affetmez.",
             renk = new Color32(0xFF, 0x6A, 0x3D, 0xFF),
-            adet = 1.25f, gucluAdet = 1.35f, dogumAraligi = 0.8f, azamiCanli = 1.3f, can = 1.15f, hiz = 1.08f, hasar = 1.25f,
-            kutuMermi = 0.8f, kutuAraligi = 1.2f, kitAraligi = 1.3f, bombaAraligi = 1.3f,
-            baslangicMermi = 0.8f, bossCan = 1.35f, bossBomba = 0.8f, bossCagri = new[] { 4, 5, 6, 3 }, bossCagriAraligi = 20f,
-            yanki = 0.25f, balta = 0.85f, baltaKirilma = 1.5f, golge = 0.08f, jeneratorDestek = 1.1f, jeneratorDestekSuresi = 6f,
-            dalgaArasi = 16f, onarimMiktari = 0.22f, onarimSuresi = 3.8f, onarimBeklemesi = 0f,
+            // 23.11: eski ZOR (adet 1.25 / güçlü 1.35 / doğum 0.8 / can 1.15 / hasar 1.25 / boss 1.35) her iki haritada beceri 2.0'da bile %0'dı;
+            // ORTA -> ZOR uçurumdu. Duvarı yapan boss canı, güçlü zombi sayısı, savunma hasarı ve aynı anda canlı sınırıydı (duyarlılık taraması,
+            // Arac_23_11_zorluk): onlar ORTA'ya yakın bırakıldı, zorluk kalabalık + kıtlık + kısa molayla verildi. Sim: ORTA'nın bir beceri basamağı üstü
+            // 24.11 akşam (kullanıcı: "zorluk seviyelerini tekrar dengele"): kullanıcının son ZOR oyunu keleş / pompalı / kit / bomba sıfırda
+            // bitti; sim (Arac_24_11_zorluk2, sim9: sersemlik + patlayıcı + şok) kaybı hep baskıdan görüyor. Kıtlık hafifledi (kutu 0.85 -> 0.95,
+            // aralık 1.15 -> 1.1, kit / bomba 1.2 -> 1.1, başlangıç 0.85 -> 0.95), boss çağrı aralığı 28 -> 26 (sim'de kazanma oranı aynı kaldı)
+            adet = 1.2f, gucluAdet = 1.05f, dogumAraligi = 0.9f, azamiCanli = 1.05f, can = 1.06f, hiz = 1.03f, hasar = 1.05f,
+            kutuMermi = 0.95f, kutuAraligi = 1.1f, kitAraligi = 1.1f, bombaAraligi = 1.1f,
+            baslangicMermi = 0.95f, bossCan = 1f, bossBomba = 0.9f, bossCagri = new[] { 3, 4, 5, 2 }, bossCagriAraligi = 26f,
+            // 23.11 akşam: balta aşınması 0.75 (eski 1.0), ani kırılma 1.3 -> 1.0 (kullanıcı: zorda vurunca az can gitsin)
+            yanki = 0.28f, balta = 0.9f, baltaKirilma = 1f, baltaAsinma = 0.75f, golge = 0.08f, jeneratorDestek = 1.15f, jeneratorDestekSuresi = 6f,
+            dalgaArasi = 18f, onarimMiktari = 0.25f, onarimSuresi = 3.6f, onarimBeklemesi = 0f,
         },
         // 16.11 gece 2: bütçe (Arac_16_11_menu\butce_zorluk.py): ikmal / can oranı ZOR'un ~%83'ü (ilk taslak %66 idi, kazanılamazdı),
         // savunma baskısı ZOR x1.35; KAFA AVI kafadan vuran oyuncuya mermiyi geri verir -> kazanılabilir ama ZOR'dan az olasılıkla
@@ -109,31 +120,66 @@ public static class Zorluk
             ad = "KÂBUS", aciklama = "Sürü daha kalabalık ve dayanıklı, kutular seyrek, yankı silik, boss hiç susmaz. Kafaya nişan alan hayatta kalır.",
             ozelKural = "KAFA AVI: kafadan öldüren atış mermi iade eder (keleş +3). Mola 12 sn, onarım kiti %18, lambalar erken söner.",
             renk = new Color32(0xE0, 0x29, 0x4A, 0xFF),
-            adet = 1.4f, gucluAdet = 1.5f, dogumAraligi = 0.75f, azamiCanli = 1.4f, can = 1.25f, hiz = 1.12f, hasar = 1.4f,
-            kutuMermi = 0.75f, kutuAraligi = 1.3f, kitAraligi = 1.4f, bombaAraligi = 1.4f,
-            baslangicMermi = 0.75f, baslangicBomba = 0, bossCan = 1.5f, bossBomba = 0.8f, devBomba = 0.9f, bossCagri = new[] { 4, 6, 7, 3 }, bossCagriAraligi = 18f,
-            yanki = 0.2f, balta = 0.8f, baltaKirilma = 1.75f, golge = 0.05f, jeneratorDestek = 1.1f, jeneratorDestekSuresi = 5f,
+            // 23.11: ZOR'un bir basamak üstü (sim: Karantina beceri 2.0'da %38, Şehir 2.0'da %18); eskisi (adet 1.4 / can 1.25 / hasar 1.4 / boss 1.5) hiç geçilemiyordu
+            // 24.11 akşam: Karantina'da yeni yardımlarla (sersemlik, patlayıcılar, jeneratör şoku) ZOR'a fazla yaklaşmıştı (sim beceri 1.6'da
+            // ZOR %92 / KÂBUS %70) -> baskı: hasar 1.05 -> 1.12, boss canı 1.0 -> 1.12, düzenli çağrı 2 -> 3; kıtlık biraz hafif (kutu 0.8 -> 0.85,
+            // aralık 1.25 -> 1.2, kit / bomba 1.3 -> 1.25, başlangıç 0.8 -> 0.85). Sim: Karantina 1.6 %35 / 2.0 %78, Şehir 2.0 %45
+            adet = 1.3f, gucluAdet = 1.05f, dogumAraligi = 0.88f, azamiCanli = 1.05f, can = 1.08f, hiz = 1.05f, hasar = 1.12f,
+            kutuMermi = 0.85f, kutuAraligi = 1.2f, kitAraligi = 1.25f, bombaAraligi = 1.25f,
+            baslangicMermi = 0.85f, baslangicBomba = -1, bossCan = 1.12f, bossBomba = 0.8f, devBomba = 0.9f, bossCagri = new[] { 3, 5, 6, 3 }, bossCagriAraligi = 26f,
+            // 23.11 akşam: balta aşınması 0.65 (eski 1.0), ani kırılma 1.75 -> 1.2
+            yanki = 0.2f, balta = 0.8f, baltaKirilma = 1.2f, baltaAsinma = 0.65f, golge = 0.05f, jeneratorDestek = 1.12f, jeneratorDestekSuresi = 5f,
             dalgaArasi = 12f, onarimMiktari = 0.18f, onarimSuresi = 4f, onarimBeklemesi = 0f, sebekeEgrisi = 1.4f, kafaAvi = 3,
         },
     };
 
     const string Anahtar = "Zorluk", KuralAnahtari = "ZorlukKurallar";
 
+    // Simdiki her karede soruluyor: seçim Play'de bellekte durur; yazan her yol, sahne değişimi ve zafer kaydı (kâbus kilidi) Yenile ile sıfırlar
+    static bool seviyeHazir, kuralHazir;
+    static Seviye onbellekSeviye;
+    static Kural onbellekKural;
+
+    public static void Yenile() { seviyeHazir = false; kuralHazir = false; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void OnbellekKur()
+    {
+        Yenile();
+        SceneManager.sceneLoaded -= SahneYuklendi;
+        SceneManager.sceneLoaded += SahneYuklendi;
+        SceneManager.sceneUnloaded -= SahneBosaldi;
+        SceneManager.sceneUnloaded += SahneBosaldi;
+    }
+
+    static void SahneYuklendi(Scene s, LoadSceneMode m) => Yenile();
+    static void SahneBosaldi(Scene s) => Yenile();
+
     // kâbus açık değilse kayıtta kâbus yazsa bile ZOR
     public static Seviye Secili
     {
         get
         {
+            if (seviyeHazir && Application.isPlaying) return onbellekSeviye;
             var s = (Seviye)Mathf.Clamp(PlayerPrefs.GetInt(Anahtar, (int)Seviye.Orta), 0, Tablo.Length - 1);
-            return s == Seviye.Kabus && !KabusAcik ? Seviye.Zor : s;
+            if (s == Seviye.Kabus && !KabusAcik) s = Seviye.Zor;
+            onbellekSeviye = s;
+            seviyeHazir = true;
+            return s;
         }
-        set { PlayerPrefs.SetInt(Anahtar, (int)value); PlayerPrefs.Save(); }
+        set { PlayerPrefs.SetInt(Anahtar, (int)value); PlayerPrefs.Save(); Yenile(); }
     }
 
     public static Kural SeciliKurallar
     {
-        get => (Kural)PlayerPrefs.GetInt(KuralAnahtari, 0);
-        set { PlayerPrefs.SetInt(KuralAnahtari, (int)value); PlayerPrefs.Save(); }
+        get
+        {
+            if (kuralHazir && Application.isPlaying) return onbellekKural;
+            onbellekKural = (Kural)PlayerPrefs.GetInt(KuralAnahtari, 0);
+            kuralHazir = true;
+            return onbellekKural;
+        }
+        set { PlayerPrefs.SetInt(KuralAnahtari, (int)value); PlayerPrefs.Save(); Yenile(); }
     }
 
     public static bool KuralAcik(Kural k) => (SeciliKurallar & k) != 0;

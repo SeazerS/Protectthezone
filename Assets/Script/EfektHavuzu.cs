@@ -31,9 +31,11 @@ public static class EfektHavuzu
             yeni = true;
         }
 
+        var h = efekt.GetComponent<HavuzluEfekt>();
         if (ebeveyn != null)
         {
-            if (yeni) YerelUzayaAl(efekt);
+            // kemiğe bağlı kan kemikle gitsin: yerel uzay (yeniden kullanılan dünya uzaylı örnek de)
+            if (!h.Yerel) { YerelUzayaAl(efekt); h.Yerel = true; }
             efekt.transform.SetParent(ebeveyn, true);
         }
         else if (efekt.transform.parent != null)
@@ -45,7 +47,7 @@ public static class EfektHavuzu
         efekt.gameObject.SetActive(true);
         efekt.Clear(true);
         efekt.Play(true);
-        efekt.GetComponent<HavuzluEfekt>().Baslat(sure);
+        h.Baslat(sure);
     }
 
     static void YerelUzayaAl(ParticleSystem efekt)
@@ -59,6 +61,8 @@ public static class EfektHavuzu
 
     internal static void IadeEt(ParticleSystem prefab, ParticleSystem efekt)
     {
+        // 25.11: zombi kemiğine bağlı efekt cesetle birlikte yok oluyordu (havuz ölü kayıtla doluyor, hep yeniden üretiliyordu): bağdan çöz
+        if (efekt.transform.parent != null) efekt.transform.SetParent(null, false);
         efekt.gameObject.SetActive(false);
         if (havuzlar.TryGetValue(prefab, out Queue<ParticleSystem> kuyruk))
         {

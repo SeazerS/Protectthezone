@@ -1,0 +1,29 @@
+ARAC 24.11 AKSAM - INCELEME 2. TUR: KELES OMUZ, SNIPER DUGME TUTUSU, BALTA IKI PARMAK SUZME  (OKU madde 123)
+
+Kullanici: "Sniper animasyonunda elle cevirme kisminda bir sorun var onu duzelt. Keleste hala el kameranin icine geciyor. Balta animasyonu
+icinde keskin olan kisma karakterimiz orayi iki parmagiyla suzsun."
+
+TESTLER (kopyada, sessiz, gizli kuyruk; Arac_22_11_denetim\baslat.ps1, liste_24_11_*.txt)
+  TaniTest.cs      -tnOut   tani: sniper aglari (aktif mi, sinirlar), durbun yakin cekimleri (yan / ust / on), dugme noktasi ve sol el
+                            kemikleri kamera uzayinda; balta kafasinin poz uzayinda agiz profili (1 cm dilimlerde en uc z), sol el kemikleri.
+                            (deri bake olcumu bu rigde bos dondu: kol kemik kapsulleri InceleTest25'te)
+  InceleTest25.cs  -i5Out   her silah: kol kemik kapsulleri (ust kol = omuz ucu, on kol) gorus konisine giriyor mu, kameraya en yakin;
+                            omuz sabitleme kapali (eski) / acik (yeni) karsilastirma (SilahInceleme.TestGovdeSabitKapali); sniper: el
+                            dugmedeyken parmak uclari dugmenin cevresinde mi + sol bilek; balta: iki parmak ucu - agiz kenari uzakligi, sol
+                            bilek (dogrulanmis olcu: dirsek->el ile el->orta parmak koku, BaltaIncelemeBilek.Bukulme gibi). Kareler 0.2 sn'de bir,
+                            sniper dugme ve balta parmak yakin cekimleri.
+  NOT: Arac_24_11_boss_incele\InceleTest24b.cs balta suresini 2.4 bekler (artik 3.2), o kontrol eskidi.
+
+BULGULAR
+  KELES: SilahKoku donunce kollar omuzlariyla birlikte donuyor; sol kolun acik omuz ucu goruntuye giriyordu (ust kol 44/77 karede gorus
+         konisinde). Sadece el kemigine bakan eski olcum (InceleTest24b) bunu kacirmisti. Simdi omuzlar govdede: 4/77 (ekran kenarinda kapsul
+         payi), sniper 10 -> 0, pompali omuz ucu artik bosta durusundan yakin degil (eski 0.12 m, simdi 0.19 = bosta).
+  SNIPER: durbunun ustunde gercekten dugme var (altin tirtilli kapak; yakin cekim kareler\sniper_durbun_yan / ust). Dugme dogru bulunuyordu;
+         el avucu ters donuk oldugu icin parmaklar dugmenin 2 cm ustunde havada kivriliyordu. Simdi el kundagi nasil kavriyorsa dugmeyi oyle
+         kavrar (tutus merkezi = kundak kesitinin ortasi -> dugmenin ortasi): parmak uclari dugmenin cevresinde (en kotu tasma 0.8 cm), sol
+         bilek 47-49.
+  BALTA: parmaklar bicagin yuzune yatinca bilek 95-110 derece geriye kiriliyordu (kol ileri uzanirken avuc kameraya bakan yuze); avuc kenara,
+         parmaklar kol yonunde olunca el kameraya 26 cm gelip baltayi kapatiyordu. Son hal: parmaklar kol yonu ile agiza dogru arasinda
+         (SuzmeAgizPayi 0.8; 0.6 -> bilek 29, 1.0 -> 49, bosta 35), uclar kenara 1.0 cm.
+
+KARELER: kareler\ (keles eski / yeni, sniper dugme, balta pay karsilastirmasi, yakin cekimler), sonuc\ (sonuc.txt'ler)

@@ -1,0 +1,56 @@
+24.11 - ACILIS GIRISI 9: 8. SURUMUN CILASI (OKU madde 120)
+
+Kullanici: "Oyun icindeki giris ekranindaki video kismini guzellestir. Marka animasyonundan sonraki videodan bahsediyorum."
+Kavram, yazilar, zaman cizelgesi (16.3 sn) ve SES DEGISMEDI (acilis_ses.wav, tik_*.wav ayni). Degisen yalniz goruntu.
+
+TESHIS (kareler\eski)
+  - Yazi ekranlari: kirmizi alarm vinyeti ekranin yarisini kapliyor, ortada kara bir elips leke kaliyordu (dogrusal renk uzayinda dusuk
+    saydamlik bile kalin kirmizi cerceve veriyor). 16 saniyenin cogu bu ekranda geciyor.
+  - Yuz klibi: kameranin 0.25 m onundeki dolgu isigi (2.6) yuzu yakiyor, kamera 0.85 m'de sapkanin icini goruyordu -> beyaz maske.
+  - kam1: suru 22-28 m'de, figurler okunmuyordu. Klipler 960x540.
+  - Finalde 1-2 karelik gri tam ekran parlama (beyaz 0.09 saydamlik dogrusal uzayda %26 gri).
+
+KOD (Assets\Script\AcilisGirisi.cs; API ayni: Baslat / Atla / Calisiyor / Tuval / Zamani)
+  - Tup acilisi 0-0.45 sn: ortada cizgi yanar, ekrana acilir (TupGuncelle).
+  - Arka: Resources\Acilis\arka.png (bulanik renkli gece sokagi) yayinin arkasinda; yavasca yaklasir, citirtida kirpisir, kamera kesitinde
+    ve guc kesilince kapanir (ArkaGuncelle). Soldan koyu perde yazinin altini karartir.
+  - Kirmizi nabiz: yeni maske kenarlara yapisir (super elips), saydamlik karesel (al*al*1.6 + al*0.15): sakinken hafif, kalp atisinda cakar;
+    kamera kesitinde x0.25 (goruntu kirmiziya boyanmasin).
+  - Tup cercevesi: yuvarlak koseler (dilimli sprite), yukari yuvarlanan hafif parlak bant.
+  - Final: TBoom'da (15.4) BOLGEYI KORU. akkor beyaza doner, 0.12 sn'de yatay cizgiye ezilir, cizgi noktaya kuculup soner (TCokme);
+    tam ekran beyaz parlama kaldirildi (bayrak hep 0).
+  - Atlaninca arka / perde / bant / tup kapanir.
+
+KLIPLER (Assets\StreamingAssets\Acilis\kam1.mp4, kam2.mp4, yuz.mp4 + Resources\Acilis\kam1/kam2/yuz.png yedek resim 960x540)
+  KameraCekim9.cs  Kopyada Play (KarantinaSokagi, -kcOut). 8. surumun kurulumu + : kizilotesi goz parlamasi (insansi goz kemiginin
+                   onunde kucuk aydinlik kure, kemik yoksa kafa kemiginden tahmin; uzakta buyur), her karede figurlerin kemik kutusu
+                   (<ad>_kutu.txt; deri sinirlari cok genisti), kam1 kamerasi suruye yakin (4.3, 4.3, -49.5), yuz 1.05 m + dolgu 0.75,
+                   iki yuz adayi (yuz = kadin zombi, kam2'de kameraya yuruyen; yuz_b = polis), arka (renkli sokak). Calisma lambasi /
+                   destek halkasi (24.11 kodla kurulanlar) ve IsikYonetmeni cekimde kapali.
+  kamera_isle9.py  python -I kamera_isle9.py <kare klasoru> <cikti> <ffmpeg>: 640x360 sensor -> 1280x720, genis aci bukulmesi (fici),
+                   klip boyu sabit otomatik seviye, yumusak omuz + koyu ayak (siyahlar griye kaymasin), halo, kazanc nefesi, yuvarlanan
+                   bant, satir kaymasi, gren; kayit cihazinin kirmizi hareket kutulari (3 karede bir, "HAREKET #18", Consolas);
+                   libx264 crf 20; arka.png (480'de bulanik, 960x540).
+  Secilen: yuz = kadin (gozler parliyor, yuz okunuyor); yuz_b cikti\ klasorunde duruyor.
+  arka.png meta'si: python ..\Arac_17_11_acilis4\meta_yaz.py Assets\Resources\Acilis\arka.png 0
+
+TEST (kopyada, sessiz, kuyruk E:\ptz_snap'ten)
+  AcilisTest9.cs  8. surumun testi + tup acilisi (0.25), arka sokak + perde + kliplerin 1280x720 hazir olmasi (3.0), kesitte / guc kesilince
+                  arka kapali, finalde kelimelerin cizgiye ezilmesi (15.5), gri parlama yok (15.42 ort parlaklik), her karenin parlakligi.
+                  Son satir kontrolu artik en uzun hali alir (citirtida satirin yerine hayalet kelime gelince yanlis HATA veriyordu).
+  Kuyruk: Arac_22_11_denetim\liste_acilis9.txt (tam / video / atla / batch), liste_acilis9_kamera.txt (cekim).
+          robocopy Assets + _Yedek_Kod -> E:\ptz_snap, sonra
+          & "E:\ptz_snap\_Yedek_Kod\Arac_22_11_denetim\baslat.ps1" -Gercek "E:\ptz_snap" -Liste ...\liste_acilis9.txt -Kok E:\ptz_out\acilis9b -Temizle -Iscler "1,2,3"
+  kodla9.ps1      video kipi kareleri + 8. surumun ses miksi (video_ses8.py) -> masaustu protectsplash9.mp4.
+
+DOSYALAR: eski\ (8. surum AcilisGirisi_v8.cs, kam1/kam2/yuz mp4 + png: GERI ALMA), cikti\ (islenmis klipler, yuz_b, arka, kutu verisi),
+          kareler\eski + yeni (levhalar, secilmis kareler, sonuc_tam.txt, ozet.tsv).
+GERI ALMA: eski\AcilisGirisi_v8.cs -> Assets\Script\AcilisGirisi.cs; eski\*.mp4 -> Assets\StreamingAssets\Acilis; eski\*.png -> Assets\Resources\Acilis;
+           Assets\Resources\Acilis\arka.png (+ .meta) silinir (silinmese de v8 kodu kullanmaz).
+
+TUZAKLAR
+  - Unity dogrusal renk uzayinda UI karistiriyor: siyah ustune 0.04 saydam kirmizi bile belirgin kirmizi, 0.09 beyaz %26 gri. Saydamligi
+    algiya gore karesel ver.
+  - SkinnedMeshRenderer.bounds kutusu figurden cok genis: kutu icin kemik konumlari.
+  - Yuz cekiminde kamera dibindeki dolgu isigi yuzu yakar; IR gorunumu otomatik seviyeyle zaten aciliyor, dolgu kisik kalsin.
+ELLE OYNANMADI; ses degismedi ve dinlenmedi. Masaustu protectsplash9.mp4 kopyada kare kare cekildi.

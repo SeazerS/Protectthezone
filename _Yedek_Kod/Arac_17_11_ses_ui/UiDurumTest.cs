@@ -208,7 +208,8 @@ public static class UiDurumTest
                 if (A == 1) BarAyarla(0.5f);
                 if (A == 20) { }
                 if (A == 40) { var kf = Al<UnityEngine.UI.Image>(hud, "kritikFlasi"); Kontrol(kf.color.a <= 0.001f, $"bar %50: kritik nabiz kapali (alfa {kf.color.a:F3})"); BarAyarla(0.04f); }
-                if (A == 70) { var kf = Al<UnityEngine.UI.Image>(hud, "kritikFlasi"); Kontrol(Al<float>(hud, "kritikSeviye") > 0.9f, $"bar %4: kritik seviye {Al<float>(hud, "kritikSeviye"):F2} (>0.9 olmali), alfa {kf.color.a:F2}"); etiket = "kritik_yuzde4"; Cek(); BarAyarla(0.6f); Ilerle(); }
+                // 23.11: nabiz gercek zamanla (unscaledDeltaTime) yukselir; batch'te kareler hizli akinca 30 kare yetmiyordu: 0.9'u ya da 400. kareyi bekle
+                if (A >= 70 && (Al<float>(hud, "kritikSeviye") > 0.9f || A >= 400)) { var kf = Al<UnityEngine.UI.Image>(hud, "kritikFlasi"); Kontrol(Al<float>(hud, "kritikSeviye") > 0.9f, $"bar %4: kritik seviye {Al<float>(hud, "kritikSeviye"):F2} (>0.9 olmali), alfa {kf.color.a:F2}"); etiket = "kritik_yuzde4"; Cek(); BarAyarla(0.6f); Ilerle(); }
                 break;
             case 3: // hasar flasi (savunmaya vurus), bar normal
                 if (A == 6) hud.HasarAl();

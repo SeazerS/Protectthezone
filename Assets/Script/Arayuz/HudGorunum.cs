@@ -16,21 +16,27 @@ public class HudGorunum : MonoBehaviour
     public static bool Kuruldu => Aktif != null;
 
     static readonly Color Amber = new Color(1f, 0.69f, 0.12f), Metin = new Color(0.918f, 0.941f, 0.961f), Soluk = new Color(0.557f, 0.608f, 0.663f);
-    static readonly Color Iyi = new Color(0.24f, 0.86f, 0.52f), Orta = new Color(1f, 0.69f, 0.13f), Kritik = new Color(1f, 0.35f, 0.30f);
+    // 23.11: "iyi" rengi neon yeşilden soluk adaçayı yeşiline (gece atmosferine uysun; SavunmaIsaretleri / SavunmaBariRenk ile aynı)
+    static readonly Color Iyi = new Color(0.60f, 0.78f, 0.58f), Orta = new Color(1f, 0.69f, 0.13f), Kritik = new Color(1f, 0.35f, 0.30f);
     static readonly Color Zemin = new Color(0.04f, 0.06f, 0.08f, 0.82f);
+    // kaynak satırı simgeleri tek renk (eskiden kırmızı anahtar, yeşil bomba)
+    static readonly Color Simge = new Color(0.80f, 0.84f, 0.88f);
 
     GameManager gm;
     TMP_FontAsset font;
     Sprite duz, cerceve, rozet, rozetCerceve;
 
     // jeneratör satırları
-    class JenSatiri { public SavunmaNoktasi nokta; public RectTransform kok; public Image rozet, dolgu, uyari; public TextMeshProUGUI harf, yuzde; public float pop; }
+    class JenSatiri { public SavunmaNoktasi nokta; public RectTransform kok; public Image rozet, dolgu, uyari; public TextMeshProUGUI harf, yuzde; public float pop; public int sonYuzde = 100; }
     readonly List<JenSatiri> jenler = new List<JenSatiri>();
     RectTransform jenKok;
     bool jenKuruldu;
 
     // dalga şeridi
     Image dalgaDolgu;
+    // kalan düşman yazısı sayı değişince kurulur (her kare ToString çöp üretiyordu)
+    int sonDusman;
+    string sonDusmanYazi;
 
     // mermi paneli
     TextMeshProUGUI silahAdi, kalan;
@@ -261,6 +267,8 @@ public class HudGorunum : MonoBehaviour
         if (arka != null) { arka.anchoredPosition = new Vector2(82f, -48f); arka.sizeDelta = new Vector2(504f, 24f); if (arka.TryGetComponent(out Image ai)) duz = ai.sprite; }
         var on = Rt(panel, "Front");
         if (on != null) { on.anchoredPosition = new Vector2(85f, -51f); on.sizeDelta = new Vector2(498f, 18f); if (duz == null && on.TryGetComponent(out Image oi)) duz = oi.sprite; }
+        // çubuğun rengi sahnede kayıtlı (neon yeşil): paletle aynı olsun
+        if (on != null && on.TryGetComponent(out SavunmaBariRenk sbr)) { sbr.iyi = Iyi; sbr.orta = Orta; sbr.kritik = Kritik; }
         // %10 çentikleri çubuğun üstünde
         if (arka != null)
         {
@@ -294,7 +302,8 @@ public class HudGorunum : MonoBehaviour
             string h = string.IsNullOrEmpty(liste[i].harf) ? ((char)('A' + i)).ToString() : liste[i].harf;
             j.harf = Yazi("Harf", j.kok, h, 14f, Metin, TextAlignmentOptions.Center, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24f, 24f));
             j.harf.fontStyle = FontStyles.Bold;
-            float barGen = gen - 8f - 32f - 52f;
+            // yan yana satırlarda uyarı üçgeni satırın içinde kalsın (sonraki satırın rozetinin altına giriyordu)
+            float barGen = gen - 8f - 32f - 52f - (n > 1 ? 18f : 0f);
             var zemin = Resim("Zemin", j.kok, duz, new Color(1f, 1f, 1f, 0.12f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(barGen, 10f));
             j.dolgu = Resim("Dolgu", zemin.transform, duz, Iyi, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(barGen, 10f));
             j.dolgu.type = Image.Type.Filled;
@@ -325,8 +334,8 @@ public class HudGorunum : MonoBehaviour
             j.dolgu.fillAmount = Mathf.Max(0.01f, can);
             j.dolgu.color = c;
             int y = Mathf.CeilToInt(can * 100f);
-            string m = "%" + y;
-            if (j.yuzde.text != m) { j.yuzde.text = m; j.pop = 1f; }
+            // yazı yalnız değer değişince kurulur (her kare yeni string çöp üretiyordu)
+            if (y != j.sonYuzde) { j.sonYuzde = y; j.yuzde.text = "%" + y; j.pop = 1f; }
             j.pop = Mathf.MoveTowards(j.pop, 0f, Time.unscaledDeltaTime * 3f);
             j.yuzde.color = Color.Lerp(Metin, c, 0.6f);
             j.yuzde.rectTransform.localScale = Vector3.one * (1f + 0.25f * j.pop);
@@ -386,7 +395,9 @@ public class HudGorunum : MonoBehaviour
         if (gm.EnemyCounter != null)
         {
             bool var = SavunmaNoktasi.HaberlesmeVar;
-            string m = var ? gm.KalanDusman.ToString() : (Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.3f ? "?" : "--");
+            int kd = gm.KalanDusman;
+            if (kd != sonDusman || sonDusmanYazi == null) { sonDusman = kd; sonDusmanYazi = kd.ToString(); }
+            string m = var ? sonDusmanYazi : (Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.3f ? "?" : "--");
             if (gm.EnemyCounter.text != m) gm.EnemyCounter.text = m;
             gm.EnemyCounter.color = var ? Metin : Kritik;
         }
@@ -491,15 +502,15 @@ public class HudGorunum : MonoBehaviour
         }
     }
 
-    // ---------------------------------------------------------------- kaynak satırları (sol alt): onarım kiti (E), bomba (T); fener (F) ElFeneri kopyalar
+    // ---------------------------------------------------------------- kaynak satırları (sol alt): onarım kiti, bomba; fener ElFeneri kopyalar. Tuş rozetleri Tuslar'dan (TusRozeti, ayarda değişince güncellenir)
     void KaynakSatirlari(RectTransform hud)
     {
         if (hud == null) return;
         hud.sizeDelta = new Vector2(266f, 136f);
         var kit = Rt(hud, "Health_Panel");
         var bomba = Rt(hud, "Bomb_Panel");
-        if (kit != null) { kit.anchoredPosition = new Vector2(0f, 76f); Satir(kit, "ONARIM KİTİ", "E", AnahtarSprite()); kitSayi = Tmp(kit, "Health_Counter"); }
-        if (bomba != null) { bomba.anchoredPosition = new Vector2(0f, 0f); Satir(bomba, "BOMBA", "T", null); }
+        if (kit != null) { kit.anchoredPosition = new Vector2(0f, 76f); Satir(kit, "ONARIM KİTİ", Tuslar.Eylem.Etkilesim, AnahtarSprite()); kitSayi = Tmp(kit, "Health_Counter"); }
+        if (bomba != null) { bomba.anchoredPosition = new Vector2(0f, 0f); Satir(bomba, "BOMBA", Tuslar.Eylem.Bomba, null); }
         // ikmal satırı: sonraki kutulara kalan süre (fener satırının üstü); arkasında okunurluk zemini (yazıdan önce, altta kalsın)
         ikmalZemin = Resim("IkmalZemin", hud, null, new Color(0.04f, 0.06f, 0.08f, 0.72f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 230f), new Vector2(10f, 28f));
         ikmalYazi = Yazi("Ikmal", hud, "", 16f, Metin, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(6f, 232f), new Vector2(560f, 24f), 2f);
@@ -512,39 +523,47 @@ public class HudGorunum : MonoBehaviour
 
     static string Sn(float s) { int k = Mathf.CeilToInt(Mathf.Max(0f, s)); return (k / 60) + ":" + (k % 60).ToString("00"); }
 
+    // ikmal yazısına giren değerlerin son hali: saniyeler, hat, hız yüzdesi aynıysa metin yeniden kurulmaz (her kare liste + string çöpü çıkıyordu)
+    int sonIkmalA = int.MinValue, sonIkmalK, sonIkmalB, sonIkmalHiz;
+    bool sonIkmalHat;
+
     void IkmalGuncelle()
     {
         if (ikmalYazi == null) return;
-        string m;
-        if (!SavunmaNoktasi.HaberlesmeVar) m = "<color=#FF5A4D>İKMAL HATTI KESİK  ·  sinyal yok</color>";
-        else
+        bool hat = SavunmaNoktasi.HaberlesmeVar;
+        float a = gm.AmmoBox != null ? gm.AmmoBox.KalanSure : -1f;
+        float k = gm.HealthBox != null ? gm.HealthBox.KalanSure : -1f;
+        float b = gm.GranateBoxSpawner != null ? gm.GranateBoxSpawner.KalanSure : -1f;
+        float hiz = SavunmaNoktasi.IkmalHizi;
+        int ia = a >= 0f ? Mathf.CeilToInt(a) : -1, ik = k >= 0f ? Mathf.CeilToInt(k) : -1, ib = b >= 0f ? Mathf.CeilToInt(b) : -1;
+        int ih = hiz < 0.99f ? Mathf.RoundToInt(hiz * 100f) : -1;
+        if (hat != sonIkmalHat || ia != sonIkmalA || ik != sonIkmalK || ib != sonIkmalB || ih != sonIkmalHiz)
         {
-            var p = new List<string>();
-            float a = gm.AmmoBox != null ? gm.AmmoBox.KalanSure : -1f;
-            float k = gm.HealthBox != null ? gm.HealthBox.KalanSure : -1f;
-            float b = gm.GranateBoxSpawner != null ? gm.GranateBoxSpawner.KalanSure : -1f;
-            if (a >= 0f) p.Add("MERMİ " + Sn(a));
-            if (k >= 0f) p.Add("KİT " + Sn(k));
-            if (b >= 0f) p.Add("BOMBA " + Sn(b));
-            if (p.Count == 0) m = "";
+            sonIkmalHat = hat; sonIkmalA = ia; sonIkmalK = ik; sonIkmalB = ib; sonIkmalHiz = ih;
+            string m;
+            if (!hat) m = "<color=#FF5A4D>İKMAL HATTI KESİK  ·  sinyal yok</color>";
             else
             {
-                float hiz = SavunmaNoktasi.IkmalHizi;
-                m = "<color=#FFAF1F>İKMAL</color>  " + string.Join("  ·  ", p) + (hiz < 0.99f ? "  <color=#FF5A4D>(yavaş %" + Mathf.RoundToInt(hiz * 100f) + ")</color>" : "");
+                var p = new List<string>();
+                if (a >= 0f) p.Add("MERMİ " + Sn(a));
+                if (k >= 0f) p.Add("KİT " + Sn(k));
+                if (b >= 0f) p.Add("BOMBA " + Sn(b));
+                if (p.Count == 0) m = "";
+                else m = "<color=#FFAF1F>İKMAL</color>  " + string.Join("  ·  ", p) + (hiz < 0.99f ? "  <color=#FF5A4D>(yavaş %" + ih + ")</color>" : "");
+            }
+            if (ikmalYazi.text != m)
+            {
+                ikmalYazi.text = m;
+                // parlak duvarın (Şehir'deki beton) önünde okunmuyordu: yazının arkasında yarı saydam koyu zemin (TMP <mark> yazıyı üstten örtüyor)
+                if (ikmalZemin != null && m.Length > 0) ikmalZemin.rectTransform.sizeDelta = new Vector2(ikmalYazi.GetPreferredValues(m).x + 18f, 28f);
             }
         }
-        if (ikmalYazi.text != m)
-        {
-            ikmalYazi.text = m;
-            // parlak duvarın (Şehir'deki beton) önünde okunmuyordu: yazının arkasında yarı saydam koyu zemin (TMP <mark> yazıyı üstten örtüyor)
-            if (ikmalZemin != null && m.Length > 0) ikmalZemin.rectTransform.sizeDelta = new Vector2(ikmalYazi.GetPreferredValues(m).x + 18f, 28f);
-        }
-        bool goster = m.Length > 0 && !GameManager.isGamePaused;
+        bool goster = !string.IsNullOrEmpty(ikmalYazi.text) && !GameManager.isGamePaused;
         if (ikmalYazi.enabled != goster) ikmalYazi.enabled = goster;
         if (ikmalZemin != null && ikmalZemin.enabled != goster) ikmalZemin.enabled = goster;
     }
 
-    void Satir(RectTransform satir, string etiket, string tus, Sprite ikonSprite)
+    void Satir(RectTransform satir, string etiket, Tuslar.Eylem tus, Sprite ikonSprite)
     {
         satir.sizeDelta = new Vector2(266f, 62f);
         var im = satir.GetComponent<Image>();
@@ -554,7 +573,11 @@ public class HudGorunum : MonoBehaviour
         {
             ikon.anchoredPosition = new Vector2(30f, 0f);
             ikon.sizeDelta = new Vector2(34f, 34f);
-            if (ikonSprite != null && ikon.TryGetComponent(out Image ii)) { ii.sprite = ikonSprite; ii.preserveAspect = true; }
+            if (ikon.TryGetComponent(out Image ii))
+            {
+                if (ikonSprite != null) { ii.sprite = ikonSprite; ii.preserveAspect = true; }
+                ii.color = Simge;
+            }
         }
         TextMeshProUGUI sayi = null;
         foreach (var t in satir.GetComponentsInChildren<TextMeshProUGUI>(true))
@@ -578,7 +601,7 @@ public class HudGorunum : MonoBehaviour
             if (tusRt.TryGetComponent(out Image ti)) ti.color = new Color(0.1f, 0.12f, 0.15f, 0.95f);
             Resim("TusCerceve", tusRt, cerceve, Amber, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f));
             var harf = Tmp(tusRt, "Harf");
-            if (harf != null) { Boyut(harf, 20f, true); harf.text = tus; harf.color = Amber; harf.transform.SetAsLastSibling(); }
+            if (harf != null) { Boyut(harf, 20f, true); TusRozeti.Bagla(harf, tus); harf.color = Amber; harf.transform.SetAsLastSibling(); }
         }
     }
 

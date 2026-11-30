@@ -27,6 +27,9 @@ public class AudioManager : MonoBehaviour
 
     public void ErrorSound()
     {
+        // 23.11 akşam: sahnedeki "error input" mp3'ü atari sesiydi; kütüphanedeki boş tetik tıkı (duraklatma / menüde de duyulur)
+        var k = SesKutuphanesi.Al();
+        if (k != null && k.hataSesi != null) { SesCalar.Arayuz(k.hataSesi, 0.6f, Random.Range(0.97f, 1.03f)); return; }
         if (Error != null) Error.Play();
     }
 

@@ -23,7 +23,7 @@
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>Temp\bin\Debug\</OutputPath>
-    <DefineConstants>UNITY_2022_3_59;UNITY_2022_3;UNITY_2022;UNITY_5_3_OR_NEWER;UNITY_5_4_OR_NEWER;UNITY_5_5_OR_NEWER;UNITY_5_6_OR_NEWER;UNITY_2017_1_OR_NEWER;UNITY_2017_2_OR_NEWER;UNITY_2017_3_OR_NEWER;UNITY_2017_4_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_2018_2_OR_NEWER;UNITY_2018_3_OR_NEWER;UNITY_2018_4_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2019_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_2019_4_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2022_3_OR_NEWER;PLATFORM_ARCH_64;UNITY_64;UNITY_INCLUDE_TESTS;ENABLE_AR;ENABLE_AUDIO;ENABLE_CACHING;ENABLE_CLOTH;ENABLE_EVENT_QUEUE;ENABLE_MICROPHONE;ENABLE_MULTIPLE_DISPLAYS;ENABLE_PHYSICS;ENABLE_TEXTURE_STREAMING;ENABLE_VIRTUALTEXTURING;ENABLE_LZMA;ENABLE_UNITYEVENTS;ENABLE_VR;ENABLE_WEBCAM;ENABLE_UNITYWEBREQUEST;ENABLE_WWW;ENABLE_CLOUD_SERVICES;ENABLE_CLOUD_SERVICES_ADS;ENABLE_CLOUD_SERVICES_USE_WEBREQUEST;ENABLE_CLOUD_SERVICES_CRASH_REPORTING;ENABLE_CLOUD_SERVICES_PURCHASING;ENABLE_CLOUD_SERVICES_ANALYTICS;ENABLE_CLOUD_SERVICES_BUILD;ENABLE_EDITOR_GAME_SERVICES;ENABLE_UNITY_GAME_SERVICES_ANALYTICS_SUPPORT;ENABLE_CLOUD_LICENSE;ENABLE_EDITOR_HUB_LICENSE;ENABLE_WEBSOCKET_CLIENT;ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API;ENABLE_DIRECTOR_AUDIO;ENABLE_DIRECTOR_TEXTURE;ENABLE_MANAGED_JOBS;ENABLE_MANAGED_TRANSFORM_JOBS;ENABLE_MANAGED_ANIMATION_JOBS;ENABLE_MANAGED_AUDIO_JOBS;ENABLE_MANAGED_UNITYTLS;INCLUDE_DYNAMIC_GI;ENABLE_SCRIPTING_GC_WBARRIERS;PLATFORM_SUPPORTS_MONO;RENDER_SOFTWARE_CURSOR;ENABLE_VIDEO;ENABLE_ACCELERATOR_CLIENT_DEBUGGING;ENABLE_NAVIGATION_PACKAGE_DEBUG_VISUALIZATION;ENABLE_NAVIGATION_HEIGHTMESH_RUNTIME_SUPPORT;ENABLE_NAVIGATION_UI_REQUIRES_PACKAGE;PLATFORM_STANDALONE;TEXTCORE_1_0_OR_NEWER;PLATFORM_STANDALONE_WIN;UNITY_STANDALONE_WIN;UNITY_STANDALONE;ENABLE_RUNTIME_GI;ENABLE_MOVIES;ENABLE_NETWORK;ENABLE_NVIDIA;ENABLE_CRUNCH_TEXTURE_COMPRESSION;ENABLE_OUT_OF_PROCESS_CRASH_HANDLER;ENABLE_CLUSTER_SYNC;ENABLE_CLUSTERINPUT;PLATFORM_UPDATES_TIME_OUTSIDE_OF_PLAYER_LOOP;GFXDEVICE_WAITFOREVENT_MESSAGEPUMP;PLATFORM_INITIALIZES_MEMORY_MANAGER_EXPLICITLY;ENABLE_MONO;NET_STANDARD_2_0;NET_STANDARD;NET_STANDARD_2_1;NETSTANDARD;NETSTANDARD2_1;ENABLE_PROFILER;DEBUG;TRACE;UNITY_ASSERTIONS;UNITY_EDITOR;UNITY_EDITOR_64;UNITY_EDITOR_WIN;ENABLE_UNITY_COLLECTIONS_CHECKS;ENABLE_BURST_AOT;UNITY_TEAM_LICENSE;ENABLE_CUSTOM_RENDER_TEXTURE;ENABLE_DIRECTOR;ENABLE_LOCALIZATION;ENABLE_SPRITES;ENABLE_TERRAIN;ENABLE_TILEMAP;ENABLE_TIMELINE;ENABLE_INPUT_SYSTEM;ENABLE_LEGACY_INPUT_MANAGER;TEXTCORE_FONT_ENGINE_1_5_OR_NEWER;UNITY_POST_PROCESSING_STACK_V2;CSHARP_7_OR_LATER;CSHARP_7_3_OR_NEWER</DefineConstants>
+    <DefineConstants>UNITY_2022_3_59;UNITY_2022_3;UNITY_2022;UNITY_5_3_OR_NEWER;UNITY_5_4_OR_NEWER;UNITY_5_5_OR_NEWER;UNITY_5_6_OR_NEWER;UNITY_2017_1_OR_NEWER;UNITY_2017_2_OR_NEWER;UNITY_2017_3_OR_NEWER;UNITY_2017_4_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_2018_2_OR_NEWER;UNITY_2018_3_OR_NEWER;UNITY_2018_4_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2019_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_2019_4_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2022_3_OR_NEWER;PLATFORM_ARCH_64;UNITY_64;UNITY_INCLUDE_TESTS;ENABLE_AR;ENABLE_AUDIO;ENABLE_CACHING;ENABLE_CLOTH;ENABLE_EVENT_QUEUE;ENABLE_MICROPHONE;ENABLE_MULTIPLE_DISPLAYS;ENABLE_PHYSICS;ENABLE_TEXTURE_STREAMING;ENABLE_VIRTUALTEXTURING;ENABLE_LZMA;ENABLE_UNITYEVENTS;ENABLE_VR;ENABLE_WEBCAM;ENABLE_UNITYWEBREQUEST;ENABLE_WWW;ENABLE_CLOUD_SERVICES;ENABLE_CLOUD_SERVICES_ADS;ENABLE_CLOUD_SERVICES_USE_WEBREQUEST;ENABLE_CLOUD_SERVICES_CRASH_REPORTING;ENABLE_CLOUD_SERVICES_PURCHASING;ENABLE_CLOUD_SERVICES_ANALYTICS;ENABLE_CLOUD_SERVICES_BUILD;ENABLE_EDITOR_GAME_SERVICES;ENABLE_UNITY_GAME_SERVICES_ANALYTICS_SUPPORT;ENABLE_CLOUD_LICENSE;ENABLE_EDITOR_HUB_LICENSE;ENABLE_WEBSOCKET_CLIENT;ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API;ENABLE_DIRECTOR_AUDIO;ENABLE_DIRECTOR_TEXTURE;ENABLE_MANAGED_JOBS;ENABLE_MANAGED_TRANSFORM_JOBS;ENABLE_MANAGED_ANIMATION_JOBS;ENABLE_MANAGED_AUDIO_JOBS;ENABLE_MANAGED_UNITYTLS;INCLUDE_DYNAMIC_GI;ENABLE_SCRIPTING_GC_WBARRIERS;PLATFORM_SUPPORTS_MONO;RENDER_SOFTWARE_CURSOR;ENABLE_VIDEO;ENABLE_ACCELERATOR_CLIENT_DEBUGGING;ENABLE_NAVIGATION_PACKAGE_DEBUG_VISUALIZATION;ENABLE_NAVIGATION_HEIGHTMESH_RUNTIME_SUPPORT;ENABLE_NAVIGATION_UI_REQUIRES_PACKAGE;PLATFORM_STANDALONE;TEXTCORE_1_0_OR_NEWER;PLATFORM_STANDALONE_WIN;UNITY_STANDALONE_WIN;UNITY_STANDALONE;ENABLE_RUNTIME_GI;ENABLE_MOVIES;ENABLE_NETWORK;ENABLE_NVIDIA;ENABLE_CRUNCH_TEXTURE_COMPRESSION;ENABLE_OUT_OF_PROCESS_CRASH_HANDLER;ENABLE_CLUSTER_SYNC;ENABLE_CLUSTERINPUT;PLATFORM_UPDATES_TIME_OUTSIDE_OF_PLAYER_LOOP;GFXDEVICE_WAITFOREVENT_MESSAGEPUMP;PLATFORM_INITIALIZES_MEMORY_MANAGER_EXPLICITLY;ENABLE_MONO;NET_STANDARD_2_0;NET_STANDARD;NET_STANDARD_2_1;NETSTANDARD;NETSTANDARD2_1;ENABLE_PROFILER;DEBUG;TRACE;UNITY_ASSERTIONS;UNITY_EDITOR;UNITY_EDITOR_64;UNITY_EDITOR_WIN;ENABLE_UNITY_COLLECTIONS_CHECKS;ENABLE_BURST_AOT;UNITY_TEAM_LICENSE;ENABLE_CUSTOM_RENDER_TEXTURE;ENABLE_DIRECTOR;ENABLE_LOCALIZATION;ENABLE_SPRITES;ENABLE_TERRAIN;ENABLE_TILEMAP;ENABLE_TIMELINE;ENABLE_INPUT_SYSTEM;ENABLE_LEGACY_INPUT_MANAGER;TEXTCORE_FONT_ENGINE_1_5_OR_NEWER;CSHARP_7_OR_LATER;CSHARP_7_3_OR_NEWER</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <NoWarn>0169;USG0001</NoWarn>
@@ -83,18 +83,20 @@
     <Compile Include="Assets\Script\ZeminOturtma.cs" />
     <Compile Include="Assets\Script\GeceGunduzSistemi.cs" />
     <Compile Include="Assets\Script\SarkacKemikler.cs" />
-    <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\CameraTarget.cs" />
+    <Compile Include="Assets\Script\Harita\OrtamYonetmeni.cs" />
     <Compile Include="Assets\Script\DusmeKorumasi.cs" />
     <Compile Include="Assets\Script\SavunmaIsaretleri.cs" />
     <Compile Include="Assets\Script\Yanki\YankiAnlatimi.cs" />
+    <Compile Include="Assets\Script\Etkilesim\PatlayiciYerlesim.cs" />
+    <Compile Include="Assets\Script\Parlaklik.cs" />
     <Compile Include="Assets\Script\Granate.cs" />
     <Compile Include="Assets\Script\Harita\OrtamSesleri.cs" />
     <Compile Include="Assets\Script\MarkaGirisi.cs" />
+    <Compile Include="Assets\Script\Ses\SesOrtami.cs" />
     <Compile Include="Assets\Script\SavunmaNoktasi.cs" />
     <Compile Include="Assets\Script\DogmaNoktasi.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahTemel.cs" />
     <Compile Include="Assets\Script\BossIsareti.cs" />
-    <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectDemo.cs" />
     <Compile Include="Assets\Script\Kaynaklar.cs" />
     <Compile Include="Assets\Script\Silahlar\KameraTepmesi.cs" />
     <Compile Include="Assets\Script\KutuIsaretleri.cs" />
@@ -113,22 +115,20 @@
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Ramps\Runtime\RampAsset.cs" />
     <Compile Include="Assets\Script\Silahlar\NisanYardimi.cs" />
     <Compile Include="Assets\Script\Arayuz\MenuDugmesi.cs" />
-    <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\AdjustTimeScale.cs" />
     <Compile Include="Assets\Script\HarfSlam.cs" />
     <Compile Include="Assets\Script\AcilisGirisi.cs" />
     <Compile Include="Assets\Script\Harita\UzakIsik.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahSalinim.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectShaderPropertyStr.cs" />
-    <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\SimpleCameraController.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahDegistirme.cs" />
     <Compile Include="Assets\Script\kovanSc.cs" />
-    <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\SimpleCharacterMotor.cs" />
     <Compile Include="Assets\Script\Silahlar\Balta.cs" />
     <Compile Include="Assets\Script\SettingsManager.cs" />
     <Compile Include="Assets\Script\Giris\GirisPlani.cs" />
     <Compile Include="Assets\Script\StageData.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualButton.cs" />
     <Compile Include="Assets\Script\Arayuz\OyunMenuGorunum.cs" />
+    <Compile Include="Assets\Script\TusRozeti.cs" />
     <Compile Include="Assets\Script\Silahlar\Sniper.cs" />
     <Compile Include="Assets\Script\YereVurus.cs" />
     <Compile Include="Assets\Script\Etkilesim\EtkilesimAyarlari.cs" />
@@ -139,18 +139,24 @@
     <Compile Include="Assets\Script\Giris\GirisArayuzu.cs" />
     <Compile Include="Assets\Script\Zorluk.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahEfektleri.cs" />
+    <Compile Include="Assets\Script\Ses\SesSinirlayici.cs" />
+    <Compile Include="Assets\Script\Silahlar\KokDevri.cs" />
+    <Compile Include="Assets\Script\Elektrik\ZombiSok.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualJoystick.cs" />
     <Compile Include="Assets\Script\MenuBasligi.cs" />
     <Compile Include="Assets\Script\Etkilesim\Yanma.cs" />
     <Compile Include="Assets\Script\BombaciAsker.cs" />
-    <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Scripts\ProximityActivate.cs" />
     <Compile Include="Assets\Script\Arayuz\UiYardim.cs" />
     <Compile Include="Assets\Script\ParticleTimeOut.cs" />
+    <Compile Include="Assets\Script\Etkilesim\Patlama.cs" />
     <Compile Include="Assets\Script\Silahlar\Pompalı.cs" />
+    <Compile Include="Assets\Script\Harita\IsikYonetmeni.cs" />
     <Compile Include="Assets\Script\BossZombi.cs" />
     <Compile Include="Assets\Script\Etkilesim\PatlayanVaril.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\Utilities\MobileDisableAutoSwitchControls.cs" />
     <Compile Include="Assets\Script\Silahlar\KursunIzi.cs" />
+    <Compile Include="Assets\Script\Arayuz\TusAtama.cs" />
+    <Compile Include="Assets\Script\Arayuz\NisangahHissi.cs" />
     <Compile Include="Assets\Script\VurusTepkisi.cs" />
     <Compile Include="Assets\Script\Health.cs" />
     <Compile Include="Assets\Script\Silahlar\VurusHissi.cs" />
@@ -161,6 +167,7 @@
     <Compile Include="Assets\Script\KorkuEtkisi.cs" />
     <Compile Include="Assets\Script\ElFeneri.cs" />
     <Compile Include="Assets\Script\BossKukremesi.cs" />
+    <Compile Include="Assets\Script\Tuslar.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahMekanik.cs" />
     <Compile Include="Assets\Script\Yanki\YankiMenuSayfasi.cs" />
     <Compile Include="Assets\Script\EkranGoruntusu.cs" />
@@ -170,13 +177,14 @@
     <Compile Include="Assets\Script\MermiKutusu.cs" />
     <Compile Include="Assets\Script\Silahlar\Magnum.cs" />
     <Compile Include="Assets\Script\HareketHissi.cs" />
-    <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\TransformExtension.cs" />
     <Compile Include="Assets\Script\Harita\OrtamIsigiUyumu.cs" />
     <Compile Include="Assets\Script\Arayuz\RutbeRozeti.cs" />
     <Compile Include="Assets\Script\HavuzluEfekt.cs" />
+    <Compile Include="Assets\Script\Dalga\DalgaHedefleri.cs" />
     <Compile Include="Assets\StarterAssets\FirstPersonController\Scripts\BasicRigidBodyPush.cs" />
     <Compile Include="Assets\Script\SavunmaBariRenk.cs" />
     <Compile Include="Assets\Script\Silahlar\BaltaKollari.cs" />
+    <Compile Include="Assets\Script\Dalga\EmniyetValfi.cs" />
     <Compile Include="Assets\StarterAssets\FirstPersonController\Scripts\FirstPersonController.cs" />
     <Compile Include="Assets\Script\Ses\YuzeySesi.cs" />
     <Compile Include="Assets\Script\Dusman.cs" />
@@ -184,13 +192,13 @@
     <Compile Include="Assets\Script\Harita\GeceAtmosferi.cs" />
     <Compile Include="Assets\Script\Parcalanma.cs" />
     <Compile Include="Assets\Script\BossGirisi.cs" />
+    <Compile Include="Assets\Script\Silahlar\SilahInceleme.cs" />
     <Compile Include="Assets\Script\Arayuz\SilahSeridi.cs" />
     <Compile Include="Assets\Script\Harita\YagmurDamlalari.cs" />
     <Compile Include="Assets\Script\Harita\AracIsigi.cs" />
     <Compile Include="Assets\Script\Elektrik\JeneratorDestegi.cs" />
     <Compile Include="Assets\Script\Giris\GirisSahnesi.cs" />
     <Compile Include="Assets\Script\Etkilesim\OyuncuItme.cs" />
-    <Compile Include="Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Scripts\SpawnEffect.cs" />
     <Compile Include="Assets\Script\BossAtmosferi.cs" />
     <Compile Include="Assets\Script\HaritaKartiAtmosfer.cs" />
     <Compile Include="Assets\Script\MermiPoint.cs" />
@@ -207,6 +215,7 @@
     <Compile Include="Assets\Script\BombaAtici.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\RenderEffect.cs" />
     <Compile Include="Assets\Script\Silahlar\GeriTepme.cs" />
+    <Compile Include="Assets\Script\BossSersemleme.cs" />
     <Compile Include="Assets\Script\AnaMenu.cs" />
     <Compile Include="Assets\Script\Silahlar\NamluEfekti.cs" />
   </ItemGroup>

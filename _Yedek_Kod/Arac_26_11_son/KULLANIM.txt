@@ -1,0 +1,21 @@
+ARAC 26.11 - SON OYUN ICI KONTROL + MAGNUM CEVIRME SESI  (OKU madde 131)
+
+Kullanici: "Oyun ici son kontrolleri yapip ardindan oyunun fragmanini da guncelle. Son yaptigimiz ekstralari da eklersin. Magnumun donme
+animasyonuna da bir ses ekle" (fragman: Arac_26_11_fragman).
+
+SES: ses_uret_magnum.py <proje kok> -> Assets\Audio\Uretilen\magnum_cevir.wav (1.18 sn, meta guid 4c8d2a6e9f1b47e3a5d0c7b2e1f69a38)
+  Gercek kayitlardan: her turda bir hava savrulusu (balta_savur_1..3, perde x1.55, 700-7000 Hz, siddet acisal hizla; tepe ani = aci 180 + 360k),
+  turlar arasi hava govdesi (savurus kuyrugu), korkuluk-parmak surtunmesi (lamba_cizirti kirpintilari), basta parmak korkulugu girer
+  (magnum_horoz ilk 25 ms, 3 kHz ustu), sonda kabza avuca (carpma_karton 220-2500 Hz + silah_kaldir_magnum hisirtisi). Zamanlama
+  SilahInceleme ile ayni (0.9 sn, 720 derece, son hiz 0.22). Olcu: tepe/medyan 946.
+  DENEMELER: 1) 8644: yakalamadaki karton darbesinin 86 Hz gobdesi -> 220 Hz alt kesim (1021); 2) spektrogramda 2.7 / 4.5 kHz YATAY CIZGI
+  (metal_gicirti_1 katmani, kisik olsa da) -> gicirti cikarildi, yerine cizirti kirpintilari (946, cizgi yok). magnum_cevir_spektro.png.
+  Kod: SesKutuphanesi.magnumCevir (+ .asset satiri, BaltaKurulum.SesleriBagla), SilahInceleme: cevirme basinda (0.4 sn) calar, perde
+  0.9 / magnumCevirmeSuresi; inceleme yarida kesilince (Iptal / HemenBitir) 0.08 sn sonumle susar (havuzdaki kaynak baska sese gectiyse dokunmaz).
+  MagnumCevirTest.cs -mcOut (kuyruk satiri magnumcevir): klip, 0.38-0.50 sn'de verilir, yakalama horozu 1.30, yarida kesme hatasiz. 7 / 0.
+  SES DINLENMEDI.
+
+SON KONTROL (kopyalarda, sessiz): liste_26_11_son.txt (25.11 tam liste 74 + magnumcevir / valf / rutbe / kartbalta) 78 test, 965 TAMAM,
+  derleme / istisna / zaman asimi 0. HATA: oyunici 1, saglik 54, incele24 4 (bilinen eski beklentiler); parcalanma 1 (hasar sayisi vurustan
+  6 kare sonra sonmus), fener 1 (isabet sayisi 5 -> 6), guc 1 (kor 20 -> 21) -> kuyruk fragman cekimiyle ayni anda ve makine yuklu kostu;
+  bos makinede yeniden (liste_26_11_tekrar.txt): 21 / 0, 21 / 0, 32 / 0 -> yuk kaynakli. Akis bulgulari onceki turlarla ayni.

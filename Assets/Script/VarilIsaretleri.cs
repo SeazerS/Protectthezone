@@ -10,7 +10,8 @@ public class VarilIsaretleri : MonoBehaviour
 {
     class Isaret { public PatlayanVaril varil; public RectTransform kok, govde; public Image ikon, zemin; public TextMeshProUGUI yazi; public float alfa; }
 
-    const float Boy = 30f, Menzil = 55f, YakindaGizle = 3.5f, NisanYaricapi = 70f;
+    // 24.11: menzil 55 -> 70 (Karantina'da patlayıcılar yol boyunca 60 m'ye kadar dizili)
+    const float Boy = 30f, Menzil = 70f, YakindaGizle = 3.5f, NisanYaricapi = 70f;
     const int EnCok = 10;
     static readonly Color Amber = new Color(1f, 0.69f, 0.12f), Kizil = new Color(1f, 0.25f, 0.15f);
     static readonly Color Zemin = new Color(0.04f, 0.06f, 0.08f, 0.6f);
@@ -96,22 +97,25 @@ public class VarilIsaretleri : MonoBehaviour
 
         bool yaniyor = i.varil.Yaniyor;
         bool nisanda = yerel.sqrMagnitude < NisanYaricapi * NisanYaricapi;
-        float hedefAlfa = yaniyor ? 1f : nisanda ? 1f : Mathf.Lerp(0.95f, 0.5f, Mathf.InverseLerp(12f, Menzil, uzaklik));
+        // 24.11: yanında 3+ zombi varsa FIRSAT (PatlayiciYerlesim sayar)
+        int yz = yaniyor ? 0 : PatlayiciYerlesim.YakinZombi(i.varil);
+        bool firsat = yz >= 3;
+        float hedefAlfa = yaniyor || firsat ? 1f : nisanda ? 1f : Mathf.Lerp(0.95f, 0.5f, Mathf.InverseLerp(12f, Menzil, uzaklik));
         i.alfa = Mathf.MoveTowards(i.alfa, hedefAlfa, Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime) * 4f);
-        float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (yaniyor ? 14f : 3f));
-        float olcek = yaniyor ? 1.25f + 0.15f * nabiz : nisanda ? 1.15f : Mathf.Lerp(1f, 0.8f, Mathf.InverseLerp(10f, Menzil, uzaklik));
+        float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (yaniyor ? 14f : firsat ? 8f : 3f));
+        float olcek = yaniyor ? 1.25f + 0.15f * nabiz : firsat ? 1.2f + 0.1f * nabiz : nisanda ? 1.15f : Mathf.Lerp(1f, 0.8f, Mathf.InverseLerp(10f, Menzil, uzaklik));
         i.govde.localScale = new Vector3(olcek, olcek, 1f);
-        Color c = yaniyor ? Color.Lerp(Kizil, Color.white, 0.5f * nabiz) : Color.white;
+        Color c = yaniyor ? Color.Lerp(Kizil, Color.white, 0.5f * nabiz) : firsat ? Color.Lerp(Color.white, new Color(1f, 0.62f, 0.3f), nabiz) : Color.white;
         c.a = i.alfa;
         i.ikon.color = c;
         i.zemin.color = new Color(Zemin.r, Zemin.g, Zemin.b, Zemin.a * i.alfa);
-        bool yaziVar = yaniyor || nisanda || uzaklik < 16f;
+        bool yaziVar = yaniyor || firsat || nisanda || uzaklik < 16f;
         if (i.yazi.enabled != yaziVar) i.yazi.enabled = yaziVar;
         if (yaziVar)
         {
-            string m = yaniyor ? "PATLIYOR!" : nisanda ? "PATLAYICI  ·  " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
+            string m = yaniyor ? "PATLIYOR!" : firsat ? "FIRSAT  ·  " + yz + " ZOMBİ" : nisanda ? "PATLAYICI  ·  " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
             if (i.yazi.text != m) i.yazi.text = m;
-            i.yazi.color = yaniyor ? new Color(1f, 0.8f, 0.7f, i.alfa) : new Color(0.95f, 0.9f, 0.8f, i.alfa);
+            i.yazi.color = yaniyor ? new Color(1f, 0.8f, 0.7f, i.alfa) : firsat ? new Color(1f, 0.78f, 0.45f, i.alfa) : new Color(0.95f, 0.9f, 0.8f, i.alfa);
         }
     }
 

@@ -25,9 +25,10 @@ public class KutuIsaretleri : MonoBehaviour
     // yeni kutu: bu kadar saniye işaret nabız atar, adı yazar
     const float YeniSure = 4.5f;
 
-    static readonly Color[] Renk = { new Color(0.45f, 0.80f, 1f), new Color(0.40f, 0.92f, 0.50f), new Color(1f, 0.62f, 0.25f) };
-    // silah resimleri koyu, açık zeminde seçiliyor; kit ve bomba simgeleri beyaz, onlara koyu zemin
-    static readonly Color AcikZemin = new Color(0.82f, 0.90f, 0.97f, 0.6f);
+    // 23.11: açık mavi / neon yeşil / turuncu yerine paletten: mermi ikmal etiketi kâğıdı (sıcak kemik), kit adaçayı, bomba amber
+    static readonly Color[] Renk = { new Color(0.86f, 0.82f, 0.72f), new Color(0.60f, 0.78f, 0.58f), new Color(1f, 0.69f, 0.12f) };
+    // silah resimleri koyu, açık zeminde seçiliyor (ikmal etiketi kâğıdı gibi); kit ve bomba simgeleri beyaz, onlara koyu zemin
+    static readonly Color AcikZemin = new Color(0.86f, 0.82f, 0.72f, 0.72f);
     static readonly Color KoyuZemin = new Color(0.04f, 0.06f, 0.08f, 0.75f);
     const float Boy = 50f;
     const float Kenar = 64f;

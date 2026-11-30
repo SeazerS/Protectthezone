@@ -76,6 +76,20 @@ public class SilahMekanik : MonoBehaviour
         sag.Ayarla(1f, horozKurmaSuresi, horozKurmaAni + 0.06f);
     }
 
+    // 24.11 inceleme (pompalı): başparmak kurulu horozları yavaşça indirir, sonra eski hallerine geri kurar (boş namlunun horozu inik kalır)
+    float solOnce = 1f, sagOnce = 1f;
+    public void IncelemeHorozIndir(float sure)
+    {
+        solOnce = sol.Deger; sagOnce = sag.Deger;
+        sol.Ayarla(solOnce * 0.3f, sure);
+        sag.Ayarla(sagOnce * 0.3f, sure, 0.06f);
+    }
+    public void IncelemeHorozKur(float sure, float arada)
+    {
+        sol.Ayarla(solOnce, sure);
+        sag.Ayarla(sagOnce, sure, arada);
+    }
+
     public void SarjorBitti()
     {
         sol.Ayarla(1f, 0.01f);

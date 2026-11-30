@@ -10,6 +10,9 @@ public class MenuDugmeSesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public Color normal = new Color(1f, 1f, 1f, 0.14f);
     public Color vurgulu = new Color(1f, 0.69f, 0.13f, 0.95f);
 
+    // true dönerse tıkta onay sesi çalmaz (kilitli bölüm / zorluk: hata sesini menü çalıyor)
+    public System.Func<bool> kilitli;
+
     bool secili;
 
     public bool Secili
@@ -47,6 +50,7 @@ public class MenuDugmeSesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerClick(PointerEventData e)
     {
+        if (kilitli != null && kilitli()) return;
         AnaMenu.Ses(true);
     }
 }

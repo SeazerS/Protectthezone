@@ -39,7 +39,7 @@ public class HareketHissi : MonoBehaviour
     [Range(0.3f, 1f)] public float yaySonumu = 0.75f;
     [Tooltip("Inis cokusu daha agir ve uzun: kendi yayi (Hz).")]
     public float inisYayFrekansi = 4f;
-    float inisYay, inisYayHiz;
+    float inisYay, inisYayHiz, nefesFaz;
 
     FirstPersonController fpc;
     CharacterController cc;
@@ -97,12 +97,12 @@ public class HareketHissi : MonoBehaviour
         else sonAdimYarim = Mathf.FloorToInt((Faz - Mathf.PI * 0.5f) / Mathf.PI);
 
         // koşuya geçiş: öne dalış; sert durma: oturma
-        if (kosu && !kosuyordu) Vur(new Vector3(0f, -kosuDalisKonum, 0.004f), new Vector3(kosuDalisEgim, 0f, Random.Range(-0.4f, 0.4f)));
+        if (kosu && !kosuyordu) Vur(new Vector3(0f, -kosuDalisKonum, 0.004f), new Vector3(-kosuDalisEgim, 0f, Random.Range(-0.4f, 0.4f)));
         kosuyordu = kosu;
         if (oncekiHiz > 2.5f && hiz < 0.6f)
         {
             float g = Mathf.Clamp01(oncekiHiz / fpc.SprintSpeed) * 1.5f;
-            Vur(new Vector3(0f, -durusKonum * g, 0.006f), new Vector3(durusEgim * g, 0f, 0f));
+            Vur(new Vector3(0f, -durusKonum * g, 0.006f), new Vector3(-durusEgim * g, 0f, 0f));
         }
         oncekiHiz = hiz;
 
@@ -117,7 +117,7 @@ public class HareketHissi : MonoBehaviour
                 SonHavadaSure = havadaSure; SonInisGucu = g;
                 // çöküş yavaş yayda (dizler bükülür), yatma darbesi hızlı yayda
                 inisYayHiz -= inisKonum * g * (2f * Mathf.PI * inisYayFrekansi * 1.6f);
-                Vur(Vector3.zero, new Vector3(inisEgim * g * 0.4f, 0f, Random.Range(-1f, 1f) * 0.8f * g));
+                Vur(Vector3.zero, new Vector3(-inisEgim * g * 0.4f, 0f, Random.Range(-1f, 1f) * 0.8f * g));
             }
             havadaSure = 0f;
         }
@@ -149,12 +149,15 @@ public class HareketHissi : MonoBehaviour
         // dururken nefes (yorgunken derin ve hızlı)
         float nefes = (1f - Hareket) * (1f + 2f * yorgun);
         float nefesHizi = Mathf.Lerp(1.6f, 3.2f, yorgun);
-        konum.y += Mathf.Sin(Time.time * nefesHizi) * 0.0025f * nefes;
-        aci.x += Mathf.Sin(Time.time * nefesHizi + 0.4f) * 0.12f * nefes;
+        // faz birikir: hız yorgunlukla değişirken Time.time ile çarpınca nefes sıçrıyordu
+        nefesFaz += dt * nefesHizi;
+        konum.y += Mathf.Sin(nefesFaz) * 0.0025f * nefes;
+        aci.x += Mathf.Sin(nefesFaz + 0.4f) * 0.12f * nefes;
 
         // iniş çöküşü: kamera iner, bakış hafif aşağı
         konum.y += inisYay;
-        aci.x += -inisYay * 45f;
+        // EkDarbe.x artı = bakış yukarı (FPC: eğim - darbe.x); iniş, basış, dalış, duruş hepsi bakışı AŞAĞI iter (23.11: işaretler tersti)
+        aci.x += inisYay * 45f;
         SonKonum = (konum + yayKonum) * carpan;
         SonAci = (aci + yayAci) * carpan;
         tepme.EkKonum = SonKonum;
@@ -165,7 +168,7 @@ public class HareketHissi : MonoBehaviour
     {
         AdimSayisi++;
         float g = Mathf.Lerp(0.8f, 1.6f, kw) * Mathf.Lerp(1f, 1.35f, agir);
-        Vur(new Vector3(0f, -basisKonum * g, 0f), new Vector3(basisEgim * g, 0f, (AdimSayisi % 2 == 0 ? 1f : -1f) * 0.15f * g));
+        Vur(new Vector3(0f, -basisKonum * g, 0f), new Vector3(-basisEgim * g, 0f, (AdimSayisi % 2 == 0 ? 1f : -1f) * 0.15f * g));
         if (adimSesi != null) adimSesi.Adim(hiz);
     }
 

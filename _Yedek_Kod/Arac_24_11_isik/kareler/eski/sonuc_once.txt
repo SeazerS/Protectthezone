@@ -1,0 +1,167 @@
+[k85 t2,8] --- ISIK ENVANTERI Karantina gece: 44 isik, 21 acik; kalite High, boru hatti High_PipelineAsset
+[k85 t2,8]     URP: ek isik/nesne 4, ek golge True, golge mesafe 40, HDR True, MSAA 1, yumusak golge True
+[k85 t2,8]     kamera: post True, AA None, golge True, volumeMask 1
+[k85 t2,8]     RenderSettings: ambientMode Trilight, ambient RGBA(0.345, 0.391, 0.541, 1.150), gok RGBA(0.345, 0.391, 0.541, 1.150), ufuk RGBA(0.255, 0.289, 0.400, 0.850), zemin RGBA(0.150, 0.170, 0.235, 0.500), sis True ExponentialSquared RGBA(0.055, 0.070, 0.100, 1.000) yog 0,0150, yansima 0,70 Custom
+[k85 t2,8]     VOLUME KarantinaSokagi_Atmosfer: global True, agirlik 1,00, aktif True, profil KarantinaSokagi_Atmosfer: Tonemapping, ColorAdjustments, WhiteBalance, Bloom, Vignette, FilmGrain
+[k85 t2,8]       Bloom aktif True: esik 1,10 (True), yogunluk 0,35 (True), sacilma 0,60
+[k85 t2,8]       ColorAdjustments aktif True: pozlama 0,30 (True), kontrast 12,0, doygunluk -12,0, filtre RGBA(1.000, 0.980, 0.950, 1.000)
+[k85 t2,8]       Tonemapping aktif True: ACES (True)
+[k85 t2,8]       Vignette aktif True: 0,26 (True) yumusak 0,45
+[k85 t2,8]       FilmGrain aktif True: 0,15
+[k85 t2,8]     VOLUME KarantinaSokagi_GeceAtmosfer: global True, agirlik 1,00, aktif True, profil KarantinaSokagi_GeceAtmosfer: ColorAdjustments, WhiteBalance, Bloom, Vignette
+[k85 t2,8]       Bloom aktif True: esik 0,85 (True), yogunluk 0,65 (True), sacilma 0,68
+[k85 t2,8]       ColorAdjustments aktif True: pozlama 1,15 (True), kontrast 6,0, doygunluk -36,0, filtre RGBA(0.840, 0.910, 1.000, 1.000)
+[k85 t2,8]       Vignette aktif True: 0,34 (True) yumusak 0,50
+[k85 t2,8]     ACIK  Spot        Projektor_Isik         ust security_light_Duvar     yog 160,00 menzil  46,0 aci  64 renk (0,93,0,95,1,00) golge Soft mod Auto uzak 13 m
+[k85 t2,8]     ACIK  Spot        Projektor_Isik         ust security_light_Duvar     yog 160,00 menzil  46,0 aci  64 renk (0,93,0,95,1,00) golge Soft mod Auto uzak 13 m
+[k85 t2,8]     ACIK  Spot        Koni1                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 5 m
+[k85 t2,8]     ACIK  Spot        Koni0                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 5 m
+[k85 t2,8]     ACIK  Spot        Koni1                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 5 m
+[k85 t2,8]     ACIK  Spot        Koni0                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 5 m
+[k85 t2,8]     kapali Spot        ElFeneriIsigi          ust -                        yog  24,00 menzil  45,0 aci  46 renk (1,00,0,95,0,86) golge Soft mod Auto uzak 54 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  14,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 6 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  14,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 17 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  14,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 34 m
+[k85 t2,8]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   5,60 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 138 m
+[k85 t2,8]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   5,48 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 104 m
+[k85 t2,8]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   5,38 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 106 m
+[k85 t2,8]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   5,33 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 4 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   4,50 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 28 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   4,50 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 9 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   4,23 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 25 m
+[k85 t2,8]     ACIK  Point       Kor_Isik               ust YanmisArac               yog   2,44 menzil   7,0 aci  30 renk (1,00,0,45,0,18) golge None mod Auto uzak 95 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog   0,53 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 51 m
+[k85 t2,8]     ACIK  Point       Isik                   ust SilahGucEfekti           yog   0,44 menzil   1,4 aci  30 renk (1,00,0,70,0,34) golge None mod Auto uzak 1 m
+[k85 t2,8]     ACIK  Directional Directional Light      ust -                        yog   0,22 menzil  10,0 aci  30 renk (0,42,0,50,0,78) golge None mod Auto uzak 54 m
+[k85 t2,8]     ACIK  Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   0,19 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 54 m
+[k85 t2,8]     kapali Spot        ElFeneriYayilma        ust -                        yog   0,00 menzil  24,8 aci 100 renk (1,00,0,95,0,86) golge None mod Auto uzak 54 m
+[k85 t2,8]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   7,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 2 m
+[k85 t2,8]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   8,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 1 m
+[k85 t2,8]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   9,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 1 m
+[k85 t2,8]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   6,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 1 m
+[k85 t2,8]     kapali Point       VurusIsigi             ust SaldiriNoktasi_Sol       yog   0,00 menzil   7,0 aci  30 renk (0,62,0,78,1,00) golge None mod Auto uzak 6 m
+[k85 t2,8]     kapali Point       VurusIsigi             ust SaldiriNoktasi_Sag       yog   0,00 menzil   7,0 aci  30 renk (0,62,0,78,1,00) golge None mod Auto uzak 6 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 103 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 116 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust security_light_Duvar     yog   0,00 menzil  14,0 aci  30 renk (0,90,0,93,1,00) golge None mod Auto uzak 82 m
+[k85 t2,8]     kapali Point       Pencere_Isigi          ust Pencere_Isik_2           yog   0,00 menzil   5,5 aci  30 renk (1,00,0,66,0,38) golge None mod Auto uzak 116 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust security_light_Duvar     yog   0,00 menzil  14,0 aci  30 renk (0,90,0,93,1,00) golge None mod Auto uzak 74 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   0,00 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 78 m
+[k85 t2,8]     kapali Point       Garaj_Ampul            ust Isiklar                  yog   0,00 menzil   8,0 aci  30 renk (1,00,0,62,0,35) golge None mod Auto uzak 151 m
+[k85 t2,8]     kapali Point       Pencere_Isigi          ust Pencere_Isik_1           yog   0,00 menzil   5,5 aci  30 renk (1,00,0,66,0,38) golge None mod Auto uzak 106 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 134 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 142 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   0,00 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 114 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 69 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 93 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_02_Duvar     yog   0,00 menzil  10,0 aci  30 renk (1,00,0,72,0,45) golge None mod Auto uzak 111 m
+[k85 t2,8]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,00 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 80 m
+[k85 t2,8]     SokakLambasi 32: parlayan 31, titrek 4, projektor 3, hepYanik 1
+[k85 t2,8]     SavunmaNoktasi 2; sebeke 28/28
+[k85 t2,8] kare k01_sokak_on: ort parlaklik 0,137, koyu %21, patlak %0,0; saat 23:13
+[k95 t3,1] kare k02_sokak_arka: ort parlaklik 0,081, koyu %32, patlak %0,0; saat 23:16
+[k97 t3,2] lamba street_lamp_01: isik yog 14,0 menzil 20,0 parlaklik 1,00
+[k107 t3,5] kare k03_lamba_alti: ort parlaklik 0,214, koyu %18, patlak %0,0; saat 23:20
+[k117 t3,9] kare k04_lamba_dibinden: ort parlaklik 0,177, koyu %17, patlak %0,0; saat 23:24
+[k133 t4,4] kare k05_fener: ort parlaklik 0,141, koyu %21, patlak %0,0; saat 23:29
+[k155 t5,1] kare k06_jenerator_uzak: ort parlaklik 0,108, koyu %31, patlak %0,0; saat 23:36
+[k232 t7,7] kare k07_jenerator_destek: ort parlaklik 0,156, koyu %18, patlak %0,0; saat 00:02
+[k232 t7,7] destek: etkin True, sarj 1,00, carpan 1,15
+[k233 t7,7] kare k08_jenerator_atis: ort parlaklik 0,163, koyu %18, patlak %0,0; saat 00:02
+[k234 t7,8] kare k09_jenerator_atis2: ort parlaklik 0,160, koyu %18, patlak %0,0; saat 00:03
+[k252 t8,4] kare k10_destek_sokaga_bak: ort parlaklik 0,083, koyu %32, patlak %0,0; saat 00:09
+[k253 t8,4] kare k11_destek_sokaga_atis: ort parlaklik 0,090, koyu %32, patlak %0,0; saat 00:09
+[k298 t9,9] kare k12_jenerator_b: ort parlaklik 0,109, koyu %37, patlak %0,0; saat 00:24
+[k330 t11,0] kare k13_destek_uzakta: ort parlaklik 0,140, koyu %22, patlak %0,0; saat 00:35
+[k330 t11,0] destek uzakta: etkin True, kalan 8,0
+[k342 t11,4] kare k14_aksam_19_6: ort parlaklik 0,155, koyu %20, patlak %0,0; saat 19:39
+[k354 t11,8] kare k15_gunduz_13: ort parlaklik 0,295, koyu %4, patlak %0,0; saat 13:03
+[k441 t14,7] --- ISIK ENVANTERI Sehir: 89 isik, 46 acik; kalite High, boru hatti High_PipelineAsset
+[k441 t14,7]     URP: ek isik/nesne 4, ek golge True, golge mesafe 40, HDR True, MSAA 1, yumusak golge True
+[k441 t14,7]     kamera: post True, AA None, golge True, volumeMask 1
+[k441 t14,7]     RenderSettings: ambientMode Trilight, ambient RGBA(0.541, 0.609, 0.771, 1.150), gok RGBA(0.541, 0.609, 0.771, 1.150), ufuk RGBA(0.400, 0.451, 0.570, 0.850), zemin RGBA(0.235, 0.265, 0.335, 0.500), sis True ExponentialSquared RGBA(0.150, 0.175, 0.220, 1.000) yog 0,0200, yansima 0,30 Custom
+[k441 t14,7]     VOLUME Sehir_GeceAtmosfer: global True, agirlik 1,00, aktif True, profil Sehir_GeceAtmosfer: ColorAdjustments, WhiteBalance, Bloom, Vignette
+[k441 t14,7]       Bloom aktif True: esik 0,85 (True), yogunluk 0,65 (True), sacilma 0,68
+[k441 t14,7]       ColorAdjustments aktif True: pozlama 1,15 (True), kontrast 6,0, doygunluk -36,0, filtre RGBA(0.840, 0.910, 1.000, 1.000)
+[k441 t14,7]       Vignette aktif True: 0,34 (True) yumusak 0,50
+[k441 t14,7]     VOLUME Sehir_Atmosfer: global True, agirlik 1,00, aktif True, profil Sehir_Atmosfer: Tonemapping, ColorAdjustments, WhiteBalance, Bloom, Vignette, FilmGrain
+[k441 t14,7]       Bloom aktif True: esik 1,10 (True), yogunluk 0,35 (True), sacilma 0,60
+[k441 t14,7]       ColorAdjustments aktif True: pozlama 0,30 (True), kontrast 12,0, doygunluk -12,0, filtre RGBA(1.000, 0.980, 0.950, 1.000)
+[k441 t14,7]       Tonemapping aktif True: ACES (True)
+[k441 t14,7]       Vignette aktif True: 0,26 (True) yumusak 0,45
+[k441 t14,7]       FilmGrain aktif True: 0,15
+[k441 t14,7]     VOLUME Sehir_YagmurAtmosfer: global True, agirlik 1,00, aktif True, profil Sehir_YagmurAtmosfer: ColorAdjustments, WhiteBalance, Vignette, FilmGrain, Bloom
+[k441 t14,7]       Bloom aktif True: esik 0,80 (True), yogunluk 0,75 (True), sacilma 0,72
+[k441 t14,7]       ColorAdjustments aktif True: pozlama 1,10 (True), kontrast 16,0, doygunluk -30,0, filtre RGBA(0.860, 0.950, 0.980, 1.000)
+[k441 t14,7]       Vignette aktif True: 0,40 (True) yumusak 0,50
+[k441 t14,7]       FilmGrain aktif True: 0,28
+[k441 t14,7]     ACIK  Spot        Projektor_Isik         ust security_light_Duvar     yog 216,00 menzil  34,0 aci  72 renk (0,93,0,95,1,00) golge Soft mod Auto uzak 7 m
+[k441 t14,7]     ACIK  Spot        Projektor_Isik         ust security_light_Duvar     yog 216,00 menzil  34,0 aci  72 renk (0,93,0,95,1,00) golge Soft mod Auto uzak 7 m
+[k441 t14,7]     ACIK  Spot        Koni1                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 9 m
+[k441 t14,7]     ACIK  Spot        Koni0                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 9 m
+[k441 t14,7]     ACIK  Spot        Koni1                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 11 m
+[k441 t14,7]     ACIK  Spot        Koni0                  ust Donen                    yog  30,00 menzil  16,0 aci  46 renk (1,00,0,52,0,08) golge None mod ForcePixel uzak 11 m
+[k441 t14,7]     ACIK  Spot        Far_Sol                ust Arac_Farlari_1           yog  29,70 menzil  20,0 aci  58 renk (1,00,0,92,0,75) golge None mod Auto uzak 34 m
+[k441 t14,7]     ACIK  Spot        Far_Sag                ust Arac_Farlari_3           yog  29,70 menzil  20,0 aci  58 renk (1,00,0,92,0,75) golge None mod Auto uzak 40 m
+[k441 t14,7]     ACIK  Spot        Far_Sag                ust Arac_Farlari_1           yog  29,70 menzil  20,0 aci  58 renk (1,00,0,92,0,75) golge None mod Auto uzak 34 m
+[k441 t14,7]     ACIK  Spot        Far_Sol                ust Arac_Farlari_3           yog  29,70 menzil  20,0 aci  58 renk (1,00,0,92,0,75) golge None mod Auto uzak 40 m
+[k441 t14,7]     kapali Spot        ElFeneriIsigi          ust -                        yog  24,00 menzil  45,0 aci  46 renk (1,00,0,95,0,86) golge Soft mod Auto uzak 69 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  21,60 menzil  22,0 aci  30 renk (1,00,0,78,0,52) golge None mod Auto uzak 43 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  21,60 menzil  22,0 aci  30 renk (1,00,0,78,0,52) golge None mod Auto uzak 46 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 24 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 43 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 15 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 24 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 28 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 15 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,90 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 39 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  18,54 menzil  22,0 aci  30 renk (1,00,0,78,0,52) golge None mod Auto uzak 54 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  16,20 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 7 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog  16,20 menzil  20,0 aci  30 renk (1,00,0,77,0,50) golge None mod Auto uzak 7 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (6)             yog  16,20 menzil  14,0 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 27 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (6)             yog  16,20 menzil  14,0 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 27 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (1)             yog   9,59 menzil  14,0 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 50 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (1)             yog   9,25 menzil  14,0 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 50 m
+[k441 t14,7]     ACIK  Point       Lamba_Isik             ust street_lamp_01           yog   7,17 menzil  22,0 aci  30 renk (1,00,0,78,0,52) golge None mod Auto uzak 62 m
+[k441 t14,7]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   6,59 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 4 m
+[k441 t14,7]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   6,19 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 87 m
+[k441 t14,7]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   5,67 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 126 m
+[k441 t14,7]     ACIK  Point       Ates_Isik              ust Isiklar                  yog   5,29 menzil  11,0 aci  30 renk (1,00,0,55,0,22) golge None mod Auto uzak 58 m
+[k441 t14,7]     ACIK  Point       Kor_Isik               ust YanmisArac               yog   1,74 menzil   7,0 aci  30 renk (1,00,0,45,0,18) golge None mod Auto uzak 87 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (3)             yog   1,58 menzil  14,0 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 58 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (2)             yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 60 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (1)             yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 50 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (3)             yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 58 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (6)             yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 27 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (4)             yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 60 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp                 yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 61 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (5)             yog   1,37 menzil   0,7 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 69 m
+[k441 t14,7]     ACIK  Spot        Far_Sol                ust Arac_Farlari_2           yog   1,19 menzil  20,0 aci  58 renk (1,00,0,92,0,75) golge None mod Auto uzak 36 m
+[k441 t14,7]     ACIK  Spot        Far_Sag                ust Arac_Farlari_2           yog   1,19 menzil  20,0 aci  58 renk (1,00,0,92,0,75) golge None mod Auto uzak 34 m
+[k441 t14,7]     ACIK  Point       Point light            ust ParkLamp (3)             yog   0,98 menzil  14,0 aci  30 renk (0,99,0,68,0,00) golge None mod Auto uzak 58 m
+[k441 t14,7]     ACIK  Point       Isik_Mavi              ust Polis_TepeLambasi        yog   0,95 menzil  16,0 aci  30 renk (0,30,0,50,1,00) golge None mod Auto uzak 30 m
+[k441 t14,7]     ACIK  Directional Directional Light      ust -                        yog   0,45 menzil  10,0 aci  30 renk (0,52,0,60,0,74) golge None mod Auto uzak 69 m
+[k441 t14,7]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,04 menzil  22,0 aci  30 renk (1,00,0,78,0,52) golge None mod Auto uzak 67 m
+[k441 t14,7]     kapali Point       Lamba_Isik             ust street_lamp_01           yog   0,04 menzil  22,0 aci  30 renk (1,00,0,78,0,52) golge None mod Auto uzak 67 m
+[k441 t14,7]     ACIK  Point       Isik                   ust SilahGucEfekti           yog   0,00 menzil   1,4 aci  30 renk (1,00,0,70,0,34) golge None mod Auto uzak 1 m
+[k441 t14,7]     kapali Spot        ElFeneriYayilma        ust -                        yog   0,00 menzil  24,8 aci 100 renk (1,00,0,95,0,86) golge None mod Auto uzak 69 m
+[k441 t14,7]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   6,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 1 m
+[k441 t14,7]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   9,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 1 m
+[k441 t14,7]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   8,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 1 m
+[k441 t14,7]     kapali Point       Isik                   ust NamluAlevi               yog   0,00 menzil   7,0 aci  30 renk (1,00,0,74,0,45) golge None mod Auto uzak 2 m
+[k441 t14,7]     kapali Point       VurusIsigi             ust AttackPoint              yog   0,00 menzil   7,0 aci  30 renk (0,62,0,78,1,00) golge None mod Auto uzak 10 m
+[k441 t14,7]     kapali Point       VurusIsigi             ust AttackPoint2             yog   0,00 menzil   7,0 aci  30 renk (0,62,0,78,1,00) golge None mod Auto uzak 10 m
+[k441 t14,7]     kapali Point       Pencere_Isigi          ust Pencere_Isik_1           yog   0,00 menzil   5,5 aci  30 renk (1,00,0,66,0,38) golge None mod Auto uzak 145 m
+[k441 t14,7]     kapali Point       Green light            ust LampPost_C               yog   0,00 menzil  10,0 aci  30 renk (1,00,1,00,1,00) golge None mod Auto uzak 88 m
+[k441 t14,7]     kapali Point       Green light            ust LampPost_C               yog   0,00 menzil  10,0 aci  30 renk (1,00,1,00,1,00) golge None mod Auto uzak 91 m
+[k441 t14,7]     kapali Point       Yelow light            ust LampPost_C               yog   0,00 menzil  10,0 aci  30 renk (1,00,1,00,1,00) golge None mod Auto uzak 91 m
+[k441 t14,7]     ...
+[k441 t14,7]     SokakLambasi 46: parlayan 45, titrek 4, projektor 2, hepYanik 1
+[k441 t14,7]     SavunmaNoktasi 2; sebeke 46/46
+[k441 t14,7] kare s01_on: ort parlaklik 0,145, koyu %17, patlak %0,0; saat 23:00
+[k451 t15,0] kare s02_sag: ort parlaklik 0,397, koyu %8, patlak %0,0; saat 23:00
+[k528 t17,6] kare s03_jenerator_destek: ort parlaklik 0,367, koyu %21, patlak %5,8; saat 23:00
+[k529 t17,6] kare s04_jenerator_atis: ort parlaklik 0,375, koyu %21, patlak %6,8; saat 23:00
+[k541 t18,0] kare s05_lamba: ort parlaklik 0,123, koyu %31, patlak %0,1; saat 23:00
+[k546 t18,2] tamamlandi
+[k547 t18,2] BITTI hata=0

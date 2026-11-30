@@ -24,6 +24,8 @@ public class ZombiYuruyus : MonoBehaviour
 
     Dusman dusman;
     Animator animator;
+    BombaciAsker bombaci;
+    int geriAlmaKaresi = -1;
     readonly Transform[] kemikler = new Transform[7];
     readonly Quaternion[] taban = new Quaternion[7];
     bool yazildi, hazir, kosucu, kolSol;
@@ -34,6 +36,7 @@ public class ZombiYuruyus : MonoBehaviour
         dusman = GetComponent<Dusman>();
         animator = GetComponent<Animator>();
         if (dusman == null || animator == null || !animator.isHuman || GetComponent<BossZombi>() != null || dusman.bombaHasari > 0f) { enabled = false; return; }
+        bombaci = GetComponent<BombaciAsker>();
         string ad = gameObject.name;
         kosucu = ad.StartsWith("Parasite");
         tohum = Random.value * 100f;
@@ -76,13 +79,27 @@ public class ZombiYuruyus : MonoBehaviour
     void Update()
     {
         if (!yazildi) return;
-        for (int i = 0; i < kemikler.Length; i++) if (kemikler[i] != null) kemikler[i].localRotation = taban[i];
+        TabaniYaz();
         yazildi = false;
+        geriAlmaKaresi = Time.frameCount;
+    }
+
+    void TabaniYaz()
+    {
+        for (int i = 0; i < kemikler.Length; i++) if (kemikler[i] != null) kemikler[i].localRotation = taban[i];
+    }
+
+    // VurusTepkisi tabanını bizim katmanın üstünden alıp bizden sonra geri yazıyor: o bitince bizimki bir daha yazılır (ekran dışında katman birikiyordu)
+    public void YenidenGeriAl()
+    {
+        if (geriAlmaKaresi == Time.frameCount) TabaniYaz();
     }
 
     bool Yuruyor()
     {
         if (dusman.OlduMu || dusman.SaldiriyorMu || dusman.VuruyorMu || dusman.zararGormezMi || Dusman.DunyaDonuk) return false;
+        // bombacı pimi çekerken / bombayı taşırken kol ve gövde onun (el ağza gitmiyor, bomba sarkık kolla eğiliyordu)
+        if (bombaci != null && bombaci.Mesgul) return false;
         var s = animator.GetCurrentAnimatorStateInfo(0);
         return s.IsName("Walk") || s.IsName("Run") || s.IsName("Kos");
     }
@@ -91,17 +108,20 @@ public class ZombiYuruyus : MonoBehaviour
     {
         if (!hazir) return;
         float dt = Time.deltaTime;
-        if (dt <= 0f) return;
-        bool yuru = Yuruyor();
-        agirlik = Mathf.MoveTowards(agirlik, yuru ? 1f : 0f, dt * (yuru ? 2f : 5f));
-        // tökezleme: yaralı yürüyüşe yakın olanlar ara ara sendeler (yürüyüş kısa süre yavaşlar, gövde öne çöker)
-        if (yuru && Yuruyus > 0.5f && Yuruyus < 1.5f && Time.time >= sonrakiTokezleme)
+        // zaman durunca (duraklatma, son mermi kamerası) ağırlık ilerlemez ama katman yerinde kalır: poz sıçramasın
+        if (dt > 0f)
         {
-            sonrakiTokezleme = Time.time + Random.Range(7f, 18f);
-            dusman.Sendele(0.35f, 0.45f);
-            tokezleme = 1f;
+            bool yuru = Yuruyor();
+            agirlik = Mathf.MoveTowards(agirlik, yuru ? 1f : 0f, dt * (yuru ? 2f : 5f));
+            // tökezleme: yaralı yürüyüşe yakın olanlar ara ara sendeler (yürüyüş kısa süre yavaşlar, gövde öne çöker)
+            if (yuru && Yuruyus > 0.5f && Yuruyus < 1.5f && Time.time >= sonrakiTokezleme)
+            {
+                sonrakiTokezleme = Time.time + Random.Range(7f, 18f);
+                dusman.Sendele(0.35f, 0.45f);
+                tokezleme = 1f;
+            }
+            tokezleme = Mathf.MoveTowards(tokezleme, 0f, dt * 2.2f);
         }
-        tokezleme = Mathf.MoveTowards(tokezleme, 0f, dt * 2.2f);
         if (agirlik <= 0.001f) return;
         for (int i = 0; i < kemikler.Length; i++) if (kemikler[i] != null) taban[i] = kemikler[i].localRotation;
         yazildi = true;

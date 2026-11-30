@@ -11,12 +11,15 @@ public class GeriBildirimHUD : MonoBehaviour
     public Color hasarFlasRengi = new Color(0.9f, 0.1f, 0.08f, 0.6f);
 
     static readonly Color Metin = new Color(0.918f, 0.941f, 0.961f);
+    // şablon levha harf rengi (duyuru kartı, seri vurgusu); yankı vurgusu soğuk gri-mavi (kayıt / sayısal kimliği kalsın)
+    static readonly Color32 Kemik = new Color32(236, 228, 208, 255), YankiHarf = new Color32(196, 224, 232, 255);
 
     [Tooltip("Vurus sesleri (tik / kafa / oldurme) acik mi ve ses seviyeleri.")]
     public bool vurusSesleri = true;
     [Range(0f, 1f)] public float tikSesi = 0.3f;
     [Range(0f, 1f)] public float kafaSesi = 0.45f;
-    [Range(0f, 1f)] public float oldurmeSesi = 0.5f;
+    // 27.11: 0.5'te silah atışına 5 dB yakındı, her öldürmede üst üste biniyordu
+    [Range(0f, 1f)] public float oldurmeSesi = 0.3f;
 
     Image hasarFlasi;
     // 17.11: savunma kritikken (alarm eşiğinin altı) ekran kenarları alarm döngüsüyle kızıl nabız atar
@@ -244,15 +247,16 @@ public class GeriBildirimHUD : MonoBehaviour
         vurguGrup.blocksRaycasts = false;
         vurguGrup.interactable = false;
 
-        TextMeshProUGUI ad = YeniYazi("Ad", vurguKok, font, 60f, new Vector2(0f, 12f), new Vector2(1200f, 76f));
+        // 23.11: altın gradyan yerine tek renk kemik beyazı (duyuru kartıyla aynı şablon dili), biraz daha küçük
+        TextMeshProUGUI ad = YeniYazi("Ad", vurguKok, font, 54f, new Vector2(0f, 12f), new Vector2(1200f, 76f));
         ad.fontStyle = FontStyles.Bold;
-        ad.characterSpacing = 16f;
+        ad.characterSpacing = 12f;
         ad.enableWordWrapping = false;
         ad.outlineWidth = 0.22f;
         ad.outlineColor = new Color32(0, 0, 0, 230);
         vurguSlam = ad.gameObject.AddComponent<HarfSlam>();
-        vurguSlam.ust = new Color32(255, 228, 150, 255);
-        vurguSlam.alt = new Color32(255, 150, 40, 255);
+        vurguSlam.ust = Kemik;
+        vurguSlam.alt = Kemik;
         vurguSlam.gecikme = 0.022f;
         vurguSlam.inis = 0.15f;
 
@@ -417,6 +421,23 @@ public class GeriBildirimHUD : MonoBehaviour
         bossEvre.fontSizeMax = 16f; bossEvre.fontSizeMin = 11f;
         bossEvre.color = new Color(0.918f, 0.941f, 0.961f, 0.8f);
 
+        // 24.11 evre çentiğinde sersemlik: barın sağ altında geri sayım (evre yazısının yerini o süre alır; ortada altına gelen duyuru
+        // kartının etiketine değiyordu)
+        bossSersem = YeniYazi("Sersem", kok, font, 20f, Vector2.zero, new Vector2(420f, 26f));
+        RectTransform srt = bossSersem.rectTransform;
+        srt.anchorMin = srt.anchorMax = new Vector2(1f, 0f);
+        srt.pivot = new Vector2(1f, 0f);
+        srt.anchoredPosition = new Vector2(-2f, -3f);
+        bossSersem.alignment = TextAlignmentOptions.MidlineRight;
+        bossSersem.enableAutoSizing = true;
+        bossSersem.fontSizeMax = 20f; bossSersem.fontSizeMin = 13f;
+        bossSersem.characterSpacing = 6f;
+        bossSersem.fontStyle = FontStyles.Bold;
+        bossSersem.outlineWidth = 0.2f;
+        bossSersem.outlineColor = new Color32(0, 0, 0, 210);
+        bossSersem.color = SersemRengi;
+        bossSersem.gameObject.SetActive(false);
+
         RectTransform cerceve = YeniObje("Cerceve", kok);
         cerceve.anchorMin = new Vector2(0f, 1f);
         cerceve.anchorMax = new Vector2(1f, 1f);
@@ -426,6 +447,18 @@ public class GeriBildirimHUD : MonoBehaviour
         Image cerceveResim = cerceve.gameObject.AddComponent<Image>();
         cerceveResim.color = new Color(1f, 1f, 1f, 0.22f);
         cerceveResim.raycastTarget = false;
+        bossCerceveResim = cerceveResim;
+        // sersemlik süresi: barın hemen altında ortadan kısalan amber çizgi
+        bossSersemCizgi = YeniObje("SersemCizgi", cerceve);
+        bossSersemCizgi.anchorMin = new Vector2(0f, 0f);
+        bossSersemCizgi.anchorMax = new Vector2(1f, 0f);
+        bossSersemCizgi.pivot = new Vector2(0.5f, 1f);
+        bossSersemCizgi.sizeDelta = new Vector2(0f, 4f);
+        bossSersemCizgi.anchoredPosition = new Vector2(0f, -3f);
+        var sci = bossSersemCizgi.gameObject.AddComponent<Image>();
+        sci.color = SersemRengi;
+        sci.raycastTarget = false;
+        bossSersemCizgi.gameObject.SetActive(false);
 
         RectTransform zemin = YeniObje("Zemin", cerceve);
         zemin.anchorMin = Vector2.zero;
@@ -470,6 +503,28 @@ public class GeriBildirimHUD : MonoBehaviour
         }
 
         bossKok.SetActive(false);
+    }
+
+    // 24.11 boss sersemliği: kalan > 0 iken "SERSEMLEDİ · 2.4 sn" + kısalan çizgi, çerçeve amber nabız; 0 = kapalı (BossSersemleme)
+    TextMeshProUGUI bossSersem;
+    RectTransform bossSersemCizgi;
+    Image bossCerceveResim;
+    static readonly Color SersemRengi = new Color(1f, 0.69f, 0.12f);
+    public void BossSersem(float kalan, float toplam)
+    {
+        if (bossSersem == null) return;
+        bool acik = kalan > 0.01f && bossBariAcik;
+        if (bossSersem.gameObject.activeSelf != acik) bossSersem.gameObject.SetActive(acik);
+        if (bossSersemCizgi != null && bossSersemCizgi.gameObject.activeSelf != acik) bossSersemCizgi.gameObject.SetActive(acik);
+        if (bossEvre != null) bossEvre.enabled = !acik;
+        if (bossCerceveResim != null) bossCerceveResim.color = acik ? Color.Lerp(new Color(1f, 1f, 1f, 0.22f), new Color(SersemRengi.r, SersemRengi.g, SersemRengi.b, 0.75f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 9f)) : new Color(1f, 1f, 1f, 0.22f);
+        if (!acik) return;
+        string m = "SERSEMLEDİ  ·  " + kalan.ToString("0.0") + " sn";
+        if (bossSersem.text != m) bossSersem.text = m;
+        bossSersem.color = Color.Lerp(SersemRengi, Color.white, 0.25f + 0.25f * Mathf.Sin(Time.unscaledTime * 9f));
+        float u = Mathf.Clamp01(kalan / Mathf.Max(0.01f, toplam));
+        bossSersemCizgi.anchorMin = new Vector2(0.5f - 0.5f * u, 0f);
+        bossSersemCizgi.anchorMax = new Vector2(0.5f + 0.5f * u, 0f);
     }
 
     // evre: 0 tam, 1 yaralı, 2 öfke, 3 son güç (BossZombi)
@@ -634,17 +689,17 @@ public class GeriBildirimHUD : MonoBehaviour
         if (oncelik == 0)
         {
             // dokunulmaz (çığlık atan): boğuk tok
-            AudioSource b = SesCalar.Cal2B(k.vurusTik, tikSesi * 0.8f);
+            AudioSource b = SesCalar.Cal2B(k.vurusTik, tikSesi * 0.8f, true);
             if (b != null) b.pitch = 0.55f;
             return;
         }
         float tikSes = tikSesi * (hafif ? 0.55f : 1f);
-        AudioSource tik = SesCalar.Cal2B(k.vurusTik, oncelik == 3 ? tikSes * 0.8f : tikSes);
+        AudioSource tik = SesCalar.Cal2B(k.vurusTik, oncelik == 3 ? tikSes * 0.8f : tikSes, true);
         if (tik != null) tik.pitch = Random.Range(0.97f, 1.03f);
         sonTik = Time.unscaledTime;
         if (kafa)
         {
-            AudioSource cin = SesCalar.Cal2B(k.vurusKafa, kafaSesi * (hafif ? 0.6f : 1f));
+            AudioSource cin = SesCalar.Cal2B(k.vurusKafa, kafaSesi * (hafif ? 0.6f : 1f), true);
             if (cin != null) cin.pitch = Mathf.Min(1.26f, 1f + 0.06f * kafaSerisi);
         }
         if (oncelik == 3)
@@ -801,6 +856,9 @@ public class GeriBildirimHUD : MonoBehaviour
     TextMeshProUGUI ipucuYazi;
     float ipucuBas = -10f, ipucuSure;
     static readonly System.Collections.Generic.HashSet<string> gosterilenIpuclari = new System.Collections.Generic.HashSet<string>();
+    // şeritteki sayaçlı ipucu (bildirimde null) ve sırada bekleyen tek ipucu: şerit doluyken gelen, öndekini silip kendi hakkını da yakıyordu
+    class Ipucu { public string anahtar, tus, metin; public int azami; public float sure; }
+    Ipucu seritIpucu, bekleyenIpucu;
 
     void IpucuKur(RectTransform ust, TMP_FontAsset font)
     {
@@ -829,11 +887,19 @@ public class GeriBildirimHUD : MonoBehaviour
     public static void IpucuGoster(string anahtar, string tus, string metin, int azami, float sure = 5f)
     {
         if (etkin == null || etkin.ipucuYazi == null || gosterilenIpuclari.Contains(anahtar)) return;
+        if (etkin.bekleyenIpucu != null && etkin.bekleyenIpucu.anahtar == anahtar) return;
         string k = "Ipucu_" + anahtar;
         int n = PlayerPrefs.GetInt(k, 0);
         if (n >= azami) return;
+        // şerit doluysa (ipucu ya da bildirim) sırada bekler; sayaç ancak ekrana çıkınca harcanır
+        if (Time.unscaledTime - etkin.ipucuBas < etkin.ipucuSure)
+        {
+            if (etkin.bekleyenIpucu == null) etkin.bekleyenIpucu = new Ipucu { anahtar = anahtar, tus = tus, metin = metin, azami = azami, sure = sure };
+            return;
+        }
         gosterilenIpuclari.Add(anahtar);
         PlayerPrefs.SetInt(k, n + 1);
+        etkin.seritIpucu = new Ipucu { anahtar = anahtar, tus = tus, metin = metin, azami = azami, sure = sure };
         etkin.ipucuYazi.text = (string.IsNullOrEmpty(tus) ? "" : "<color=#FFAF1F><b>" + tus + "</b></color>    ") + metin;
         etkin.ipucuYazi.ForceMeshUpdate();
         etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
@@ -845,6 +911,7 @@ public class GeriBildirimHUD : MonoBehaviour
     public static void Bildir(string tus, string metin, float sure = 2.5f)
     {
         if (etkin == null || etkin.ipucuYazi == null) return;
+        etkin.IpucuKesildi();
         etkin.ipucuYazi.text = "<color=#FFAF1F><b>" + tus + "</b></color>    " + metin;
         etkin.ipucuYazi.ForceMeshUpdate();
         etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
@@ -852,10 +919,30 @@ public class GeriBildirimHUD : MonoBehaviour
         etkin.ipucuSure = sure;
     }
 
+    // bildirim hemen çıkar; yarısına gelmemiş bir ipucunun üstüne yazdıysa o ipucunun hakkı geri verilir, yuva boşsa bildirimden sonra yeniden çıkar
+    void IpucuKesildi()
+    {
+        Ipucu i = seritIpucu;
+        seritIpucu = null;
+        if (i == null || Time.unscaledTime - ipucuBas >= i.sure * 0.5f) return;
+        gosterilenIpuclari.Remove(i.anahtar);
+        string k = "Ipucu_" + i.anahtar;
+        PlayerPrefs.SetInt(k, Mathf.Max(0, PlayerPrefs.GetInt(k, 0) - 1));
+        if (bekleyenIpucu == null) bekleyenIpucu = i;
+    }
+
     void IpucuGuncelle()
     {
         if (ipucuGrup == null) return;
         float t = Time.unscaledTime - ipucuBas;
+        // şerit boşaldı: sırada bekleyen ipucu çıkar
+        if (t >= ipucuSure && bekleyenIpucu != null && !GameManager.isGamePaused)
+        {
+            Ipucu b = bekleyenIpucu;
+            bekleyenIpucu = null;
+            IpucuGoster(b.anahtar, b.tus, b.metin, b.azami, b.sure);
+            t = Time.unscaledTime - ipucuBas;
+        }
         if (t >= ipucuSure || GameManager.isGamePaused)
         {
             ipucuGrup.alpha = 0f;
@@ -875,7 +962,7 @@ public class GeriBildirimHUD : MonoBehaviour
     public void YankiVurgu(string ad, string alt)
     {
         if (vurguSlam == null) return;
-        VurguRenk(new Color32(214, 248, 255, 255), new Color32(60, 190, 255, 255), new Color(0.44f, 0.89f, 1f));
+        VurguRenk(YankiHarf, YankiHarf, new Color(0.55f, 0.78f, 0.86f));
         vurguOmru = 2.2f;
         vurguBas = Time.unscaledTime;
         vurguSlam.Oynat(ad);
@@ -897,7 +984,7 @@ public class GeriBildirimHUD : MonoBehaviour
 
     void VurguGoster(string ad, int sayi, int basamak)
     {
-        VurguRenk(new Color32(255, 228, 150, 255), new Color32(255, 150, 40, 255), kafaIsabetRengi);
+        VurguRenk(Kemik, Kemik, kafaIsabetRengi);
         vurguOmru = 1.25f;
         vurguBas = Time.unscaledTime;
         vurguSlam.Oynat(ad);
@@ -910,7 +997,7 @@ public class GeriBildirimHUD : MonoBehaviour
         if (!vurusSesleri) return;
         SesKutuphanesi k = SesKutuphanesi.Al();
         if (k == null) return;
-        AudioSource s = SesCalar.Cal2B(k.seriBasamak != null ? k.seriBasamak : k.vurusKafa, k.seriBasamak != null ? 0.75f : kafaSesi * 0.8f);
+        AudioSource s = SesCalar.Cal2B(k.seriBasamak != null ? k.seriBasamak : k.vurusKafa, k.seriBasamak != null ? 0.55f : kafaSesi * 0.8f, true);
         if (s != null) s.pitch = 0.94f + 0.06f * basamak;
     }
 
@@ -936,6 +1023,9 @@ public class GeriBildirimHUD : MonoBehaviour
         vurguSlam.alfa = 1f;
     }
 
+    // 24.11 akşam: dalga hedefleri (SERİ ×N) dinler
+    public static event System.Action<int> SeriDegisti;
+
     void SeriArttir(int n)
     {
         int onceki = seri;
@@ -943,6 +1033,7 @@ public class GeriBildirimHUD : MonoBehaviour
         // oyun saati: duraklatmada kendiliğinden durur
         seriBitis = Time.time + SeriPenceresi;
         seriSonme = -1f;
+        SeriDegisti?.Invoke(seri);
         if (seri < 2) return;
         // yeni basamağa çıkınca büyüyüp oturur, tiz bir çın
         string ad = "SERİ";
@@ -998,7 +1089,7 @@ public class GeriBildirimHUD : MonoBehaviour
     {
         if (bekleyenZaman > 0f && Time.unscaledTime >= bekleyenZaman)
         {
-            AudioSource tok = SesCalar.Cal2B(bekleyenKlip, bekleyenSes);
+            AudioSource tok = SesCalar.Cal2B(bekleyenKlip, bekleyenSes, true);
             if (tok != null) tok.pitch = bekleyenPerde;
             bekleyenZaman = -1f;
         }

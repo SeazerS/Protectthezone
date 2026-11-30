@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // gece yanan lambalar
 public class SokakLambasi : MonoBehaviour
@@ -25,6 +25,8 @@ public class SokakLambasi : MonoBehaviour
     [System.NonSerialized] public float disCarpan = 1f;
     // jeneratör şebekesi (ElektrikSebekesi): savunma düştükçe 0'a iner, onarılınca 1
     [System.NonSerialized] public float sebekeCarpani = 1f;
+    // ışık yönetmeni (24.11): lambanın ışık gücü çarpanı (ampul parlaması değişmez)
+    [System.NonSerialized] public float isikCarpani = 1f;
     // şu an ne kadar yanıyor (0-1)
     public float Parlaklik { get; private set; }
     [Tooltip("Lambanin aydinlattigi alan kameradan bu kadar (m) uzaktaysa isik soner, son 15 m'de yumusakca kisilir; ampul parlamasi kalir. 0 = hep yanar.")]
@@ -40,20 +42,106 @@ public class SokakLambasi : MonoBehaviour
     public AudioClip[] cizirtilar = new AudioClip[0];
 
     float viziltiSes;
+    float sonParlama = -1f;
     bool yanikti;
     bool ilkKare = true;
     float sonCizirti, sonukBaslangic;
     float[] tamYogunluk;
-    MaterialPropertyBlock mpb;
     float tohum;
     static GeceGunduzSistemi gun;
     static readonly int EmisyonId = Shader.PropertyToID("_EmissionColor");
 
+    // 25.11: lamba başları yanmıyordu: lambalar statik birleştirilmiş ağda, özellik bloğundaki parlaklık ampule ulaşmıyor, ışık saçan lambanın
+    // başı ölü duruyordu (bazı ampul malzemelerinde emisyon anahtarı da kapalı). Her lambaya ampul malzemesinin kendi kopyası takılır, parlaklık
+    // doğrudan ona yazılır (varlık dosyası değişmez); uzak LOD seviyelerindeki aynı ampul de aynı kopyayı alır
+    readonly System.Collections.Generic.List<Material> parlamaMalzemeleri = new System.Collections.Generic.List<Material>();
+    readonly System.Collections.Generic.List<Color> parlamaPayi = new System.Collections.Generic.List<Color>();
+    [Tooltip("Yanan fenerin cami ampulun bu kadari parlar.")]
+    public float camPayi = 0.35f;
+
+    Material Kopya(Material m)
+    {
+        var k = new Material(m) { name = m.name + " (" + name + ")" };
+        k.EnableKeyword("_EMISSION");
+        k.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        return k;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Temizle() { kamera = null; gun = null; }
+
+    void ParlamaKur()
+    {
+        var rs = new System.Collections.Generic.List<Renderer>(parlayanlar);
+        var sl = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < rs.Count; i++) sl.Add(i < parlayanSira.Length ? parlayanSira[i] : 0);
+        var lod = GetComponentInChildren<LODGroup>();
+        if (lod != null)
+        {
+            int n0 = rs.Count;
+            foreach (var l in lod.GetLODs())
+                foreach (var r in l.renderers)
+                {
+                    if (r == null || rs.Contains(r)) continue;
+                    var ms = r.sharedMaterials;
+                    for (int i = 0; i < n0; i++)
+                    {
+                        if (rs[i] == null) continue;
+                        var kms = rs[i].sharedMaterials;
+                        if (sl[i] < 0 || sl[i] >= kms.Length) continue;
+                        int j = System.Array.IndexOf(ms, kms[sl[i]]);
+                        if (j >= 0) { rs.Add(r); sl.Add(j); break; }
+                    }
+                }
+        }
+        var kopyalar = new System.Collections.Generic.Dictionary<Material, Material>();
+        for (int i = 0; i < rs.Count; i++)
+        {
+            var r = rs[i];
+            if (r == null) continue;
+            var ms = r.sharedMaterials;
+            int s = sl[i];
+            if (s < 0 || s >= ms.Length || ms[s] == null) continue;
+            var m = ms[s];
+            if (!kopyalar.TryGetValue(m, out var kopya))
+            {
+                kopya = Kopya(m);
+                kopyalar[m] = kopya;
+                parlamaMalzemeleri.Add(kopya);
+                parlamaPayi.Add(Color.white);
+            }
+            ms[s] = kopya;
+            // fener camı neredeyse opak, gökyüzünü yansıtıp ampulü örtüyor: yanan fenerin camı da sıcak parlar (daha zayıf)
+            for (int j = 0; j < ms.Length; j++)
+            {
+                if (j == s || ms[j] == null) continue;
+                string ad = ms[j].name.ToLowerInvariant();
+                if (!ad.Contains("glass") && !ad.Contains("cam")) continue;
+                if (!kopyalar.TryGetValue(ms[j], out var cam))
+                {
+                    cam = Kopya(ms[j]);
+                    kopyalar[ms[j]] = cam;
+                    parlamaMalzemeleri.Add(cam);
+                    // cam beyaza kaçmasın: sodyum sarısına çekilir
+                    parlamaPayi.Add(new Color(camPayi, camPayi * 0.72f, camPayi * 0.4f, 1f));
+                }
+                ms[j] = cam;
+            }
+            r.sharedMaterials = ms;
+        }
+        parlayanlar = rs.ToArray();
+        parlayanSira = sl.ToArray();
+    }
+
+    void OnDestroy()
+    {
+        foreach (var m in parlamaMalzemeleri) if (m != null) Destroy(m);
+    }
     void Start()
     {
+        if (parlayanlar != null && parlayanlar.Length > 0) ParlamaKur();
         tamYogunluk = new float[isiklar.Length];
         for (int i = 0; i < isiklar.Length; i++) tamYogunluk[i] = isiklar[i] != null ? isiklar[i].intensity : 0f;
-        mpb = new MaterialPropertyBlock();
         tohum = Random.value * 100f;
         if (gun == null) gun = FindObjectOfType<GeceGunduzSistemi>();
         if (vizilti != null)
@@ -80,17 +168,14 @@ public class SokakLambasi : MonoBehaviour
             if (isiklar[i] == null) continue;
             // uzaktaki lambanın ışığı görünmüyor ama her pikselde hesaplanıyordu: uzakta söner, ampul yine parlar
             float m = k > 0.01f ? MesafeCarpani(isiklar[i]) : 0f;
-            isiklar[i].intensity = tamYogunluk[i] * k * m;
+            isiklar[i].intensity = tamYogunluk[i] * k * m * isikCarpani;
             isiklar[i].enabled = k * m > 0.01f;
         }
-        for (int i = 0; i < parlayanlar.Length; i++)
-        {
-            if (parlayanlar[i] == null) continue;
-            int sira = i < parlayanSira.Length ? parlayanSira[i] : 0;
-            parlayanlar[i].GetPropertyBlock(mpb, sira);
-            mpb.SetColor(EmisyonId, parlamaRengi * (parlamaGucu * k));
-            parlayanlar[i].SetPropertyBlock(mpb, sira);
-        }
+        // 25.11: parlaklık değişmediyse ampul yeniden yazılmaz; lambanın kendi malzeme kopyasına (her karede bütün lambalar blok yazıyordu)
+        if (Mathf.Abs(k - sonParlama) < 0.002f) return;
+        sonParlama = k;
+        Color e = parlamaRengi * (parlamaGucu * k);
+        for (int i = 0; i < parlamaMalzemeleri.Count; i++) if (parlamaMalzemeleri[i] != null) parlamaMalzemeleri[i].SetColor(EmisyonId, new Color(e.r * parlamaPayi[i].r, e.g * parlamaPayi[i].g, e.b * parlamaPayi[i].b, 1f));
     }
 
     void Sesler(float k)
@@ -116,7 +201,8 @@ public class SokakLambasi : MonoBehaviour
     // giriş sinematiğinde hep tam
     float MesafeCarpani(Light l)
     {
-        if (!mesafeKirpma || isikMesafesi <= 0f || GirisSahnesi.Oynuyor) return 1f;
+        // son mermi kamerası hedefe uçarken de tam (25.11: uzaktaki zombinin çevresindeki lambalar sönük kalıyordu)
+        if (!mesafeKirpma || isikMesafesi <= 0f || GirisSahnesi.Oynuyor || SonVurusKamerasi.Suruyor) return 1f;
         if (kamera == null)
         {
             Camera c = Camera.main;

@@ -1,0 +1,62 @@
+27.11 aksam - oyun ici seslerin atmosfere gore ayari (OKU madde 134)
+
+Kullanici: "oyun icindeki butun sesleri oyuna uygun atmosfere uygun olarak ayarla".
+Uc ayak: (1) kalan sentez "cin" sesleri kayittan yeniden, (2) duzey dengesi (cagri noktalari), (3) ortam: sokak yankisi, mesafe boguklugu,
+zombi seslerinin uzakta sonmesi, ana cikista tepe sinirlayici.
+
+OLCUM
+  ses_olc.py      python ses_olc.py <proje kok> <cikti.csv>  -> olcum.csv (187 klip: sure, tepe, etkin dB (sessiz kisimlar haric), tepe/etkin,
+                  DC, bas/son sessizlik, tonal pay, bas / tiz orani). DIKKAT: stereo klipler tek kanala inerken +3 dB gorunur (ffmpeg -ac 1
+                  L+R'yi 0.707 ile toplar); karsilastirma icin kanal basina olcu: kaynak_duzelt.py'deki etkin() (-ac 2 ortalamasi).
+  ton_olc.py      python ton_olc.py <proje kok> <olcum.csv> -> ton.csv: her karede en guclu tepe / cevresindeki 1/3 oktav medyani (dB) ve ayni
+                  frekansta suren tonlu karelerin orani. Saf sinus cin / bip: yerel 30-90 dB + oran ~1. Gercek kayit: < 15 dB.
+  olay_bul.py     python olay_bul.py a.wav ... : kayittaki darbe anlari (dilim secmek icin). kaynak_oku.py: her bicimi 44.1k float'a ceviren ortak okuyucu.
+  spektro_yeni.png  yeni 12 sesin spektrogrami (..\Arac_23_11_ses2\spektro.py).
+
+1) YENIDEN URETILEN SESLER (ses_uret3.py <proje kok> <cikti>; eskileri eski\ altinda, geri almak icin ayni ada kopyala; meta / GUID ayni)
+  Bulunan sentez cinlar (ton_olc yerel tepe): isabet_metal_1-3 87-91 dB (2-4 kHz saf sinus, 1.35 sn), sonmermi_donma 82 (6.9 kHz kulak
+  cinlamasi), bomba_sekme 39-43, balta_duvar 41-43, sebeke_pop 33, bomba_firlat 26, magnum_gumleme 29; ayrica kodda sinus olan
+  sebeke_donus (1760 Hz ping), sebeke_kesinti (100/200/300 Hz), onarim_anahtar_1-3 (480 / 1230 Hz tok), sonmermi_ucus (islik tonlari),
+  sonmermi_isabet (220/233/330 Hz cam akoru). Hepsi oyundaki gercek kayitlardan dilim + gurultu govdesi; yenilerde yerel tepe <= 11 dB:
+    isabet_metal_1-3  : tabanca atisinin catlamasi + keles kolu klanki + kisa sac titremesi + kisa kovan halkasi (0.7-0.85 sn)
+    bomba_sekme_1-3   : dusme gumu (Land) + donuk demir tiki (kovan asagi) + cakil (lamba citirtisi taneleri)
+    balta_duvar_1-2   : agir darbe + kisa celik klanki + siva / tas dokuntusu
+    bomba_firlat      : savurma havasi + kumas + kasik tiki; magnum_gumleme: alt vurus + catirti, cerceve cinlamasi yerine kayittan klank
+    Resources\Elektrik: sebeke_pop (cat + cam kirintisi + kivilcim), sebeke_kesinti (role + jenerator ugultusu duser), sebeke_donus (role +
+                        jenerator devri + titrek citirti), onarim_anahtar_1-3 (kayittan circir tikleri + somun klanki)
+    Resources\Zafer   : sonmermi_donma (cinlama yerine basinc hisirtisi), sonmermi_ucus (islik yerine dar bant gurultu), sonmermi_isabet
+                        (cam akoru yerine yarim hizda gercek tufek yankisi)
+  Normal.mp3 -> Normal.wav (kaynak_duzelt.py): siradan zombilerin (polis, izci kiz, asker, kiz) homurtu dongusu kanal basina -33 dB'ydi
+    (kosucu -18, dev -18), yakinda bile duyulmuyordu: +10.9 dB, bagli yumusak sinirlama (%0.02 ornek), kenar yumusatma yok (dongu dikissiz).
+    .meta yeniden adlandirildi (GUID ayni: prefablar bagli kaldi). Eski mp3 eski\Enemy\.
+
+2) DUZEY DENGESI (kanal basina etkin dB; silah atisi -13..-16 referans)
+  GeriBildirimHUD oldurmeSesi 0.5 -> 0.3 (atisa 5 dB yakindi), seri basamagi 0.75 -> 0.55; vurus tik / kafa / oldurme / seri KURU (yankisiz)
+  SilahTemel kutu alma 0.9 -> 0.55, kutu dolu 0.8 -> 0.45 (sarjor sesinden yuksekti)
+  SilahTemel.SarjorDuzeyi(klip): AK Sarjordoldurma 0.45, pompali reload-2 0.52, sniper kar98 0.75 (AK'ninki atis kadar yuksekti; hepsi
+    atisin ~7-8 dB altinda); Sniper.sniper_dolum ayni yoldan
+  GameManager savunma alarmi dongusu 0.4 -> 0.28; OyuncuAdimSesi inis 0.8 -> 0.45 (adimdan 13 dB yuksekti)
+  CiglikliKosucu: izci kizin cigligi 2B'ydi (haritanin her yerinden kulagin dibinde) -> 3B, 10 / 120 m
+  Patlama (Granate, PatlayanVaril, BombaciAsker) tam ses mesafesi 8 -> 14 m (20 m'deki patlama atistan 10 dB zayifti)
+  BombaAtici fitil dongusu efekt grubuna bagli degildi (ses kaydiricisi kismiyordu) -> efektGrubu, yankisiz
+  Zombi dongusu: Ghost_Run x0.6, Steps x0.8 (SesOrtami.ZombiSesleri)
+  Dalga molasi geri sayim tiki ve bolge uyarisi KURU.
+
+3) ORTAM (Assets\Script\Ses\SesOrtami.cs + SesSinirlayici.cs, calisma aninda kendini kurar)
+  Yanki: dinleyicinin cocugu AudioReverbZone (User). Karantina dar sokak: room -1000, roomHF -900, sonum 1.35 sn, HF orani 0.55, yansima
+    -1000 / 12 ms, kuyruk -600 / 24 ms. Sehir genis meydan: room -1100, roomHF -1100, sonum 2.0, yansima -1400 / 25 ms, kuyruk -650 / 45 ms.
+    Ana menude yok. Muzik grubu, 2B donguler (ruzgar, bocek, yagmur, alarm, destek akimi, fitil) yankisiz (3 kez supurur + DonguKaynagi 2B);
+    Arayuz kanali yankisiz, Onemli kanal 0.35.
+  Sinirlayici: dinleyicideki OnAudioFilterRead; -1 dBFS esik, 0.8 ms atak, 180 ms birakma, 0.95 ustu yumusak kesme (TepeGiris / EnCokKisma).
+  Mesafe boguklugu: SesCalar.Cal her 3B kisa seste dinleyiciye uzakliga gore alcak geciren (12 m'ye kadar acik, 40 m ~7 kHz, 100 m ~3 kHz,
+    200 m+ 1.8 kHz); Cal2B'de kapali.
+  Zombi sesleri (Dusman.Start, boss haric): logaritmik egri en uzak mesafeden sonra hic azalmiyordu (haritanin obur ucundaki kalabalik hep
+    -12 dB'de) -> ozel egri: min'e kadar tam, sonra min/d, en uzak mesafenin %55'inden sonra sifira; en uzak = eski x2.2 (en az 35 m).
+    Dongulerin perdesi 0.93-1.07, baslangici rastgele (kalabalik ayni agizdan homurdanmasin).
+
+TEST: SesTest27.cs (-s7Out): yeni klipler / sureler / Normal.wav prefablarda, SesOrtami, sinirlayici birim testi (+6 dB sinus), havuz
+  suzgeci (100 m ~2.9 kHz, 40 m ~7 kHz, 5 m acik), kuru 2B, arayuz yankisiz, 2B donguler / muzik yankisiz, zombi egrisi, izci kiz 3B,
+  sarjor duzeyi, oldurme sesi, Sehir / menu yankisi. Kuyruk: Arac_22_11_denetim\liste_27_11_ses.txt, cikti E:\ptz_out\ses_27_11.
+
+SES DINLENMEDI: olcu, spektrogram ve kodla ayarlandi. Begenilmezse: yanki SesOrtami.YankiKur'daki degerler (room / reverb daha negatif = daha kuru),
+  bogukluk SesOrtami.Kesim, zombi sonmesi SonenEgri, yeni sesler ses_uret3.py'deki dilim / kazanclar.

@@ -1,0 +1,27 @@
+ARAC 24.11 AKSAM 2 - BALTA: KESKIN KENAR PARMAK UCLARINDAN GECER + INCELEME SESLERI  (OKU madde 125)
+
+Kullanici: "yaptigin animasyonlarin sesini unutma. Ayni zamanda baltayi iki parmak ucundan keskin kismi gececek sekilde ayarla animasyonu."
+
+ANIMASYON (Script\Silahlar\BaltaKollari.cs)
+  Eski (OKU 123): sol elin iki parmagi sabit duran baltanin kenari boyunca ustten alta kayiyordu.
+  Simdi: parmaklar yerinde durur (kenarin ALT ucunda), balta sag elle ASAGI cekilir, kenar alttan uste parmak uclarinin ustunden gecer.
+  Kenar hareketinin %65'i baltaya (SuzmeBaltaPayi), %35'i parmaklara dusar (parmak tamamen sabit kalsa balta 14 cm inip sag el ekrandan
+  cikiyordu). Uygula(): suzme sirasinda kameraPozu.konum, kenar noktalarinin farki kadar kaydirilir (SuzmeKayma), ParmakSuz temas
+  noktasini kaydirilmis baltanin kenarinda alir. Olcum: kavrama 7.1 cm indi, parmak ucu 4.7 cm oynadi, temas balta ekseninde 13.5 -> 25.5 cm
+  ilerledi, parmak ucu - kenar 1.0 cm (en kotu 1.3), sol bilek en cok 41 derece, kafa goruste (vp y 0.70).
+
+SES (SesKutuphanesi.baltaSuzme, Assets\Audio\Uretilen\balta_suzme.wav 0.78 sn, meta guid 7b2e9c41a5d34f6e8b1c0d2e3f4a5b61)
+  ses_uret_suzme.py <proje kok>: gercek kayitlardan (balta_cek celik surtunmesi yavaslatilmis 2-9 kHz govde, metal_gicirti_1 dilimi cok
+  kisik, lamba_cizirti kirpintilari = deri tanecikleri, sonda balta_cek'in tiki); sinus / nota YOK. Olcu: 2048'lik pencere ortalama
+  spektrumunda tepe/medyan 1725, tepe/bant 2.3 (kabul edilmis seri_basamak 1207 / 2.2, balta_cek 222 / 1.7; metal_gicirti ham 456822).
+  Ilk deneme (gicirti 0.16) 4601'di -> 0.05'e indi. Kutuphaneye baglama: SesKutuphanesi.asset'e YAML satiri (23.11'deki gibi),
+  Oyun > Balta > Sesleri bagla menusune de eklendi.
+  SilahInceleme.BaltaOlay: 0.82 sn balta_suzme (0.55), 1.82 sn balta_savur rastgele (0.16, perde 1.35; ikinci yuze cevirme).
+  Balta dalinda olaylar islenmiyordu (erken return) -> OlaylariIsle() ortak.
+  Oteki animasyonlarin sesleri zaten vardi: sniper durbun dugmesi 3 tik (magnumHoroz tiz), keles kurma + sarjor tiki, pompali horozlar,
+  bomba fitili cizirtisi (varil tislamasi, perde yukselir) + pim + firlatma, hedef tamam (kutu alma sesleri), boss sersemligi (darbe).
+  SES DINLENMEDI.
+
+TEST (kopyada, sessiz): BaltaSuzmeTest.cs -bsOut: kutuphanede klip, inceleme basladi / bitti, parmak uclari kenarda, balta cekildi >= 5 cm,
+  parmak < balta, temas alttan uste, kafa goruste, sol bilek < 55, balta_suzme kaynaga verildi (0.7-1.05 sn), savrulus 1.6-2.3 sn
+  (kopyada ses kapali: isPlaying degil klip atamasi). Kareler 0.5-1.9 sn + 3 yakin cekim (kareler\). Gerileme: InceleTest25 25 / 0.

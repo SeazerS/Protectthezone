@@ -9,7 +9,8 @@ public class SavunmaBariRenk : MonoBehaviour
     public TextMeshProUGUI yuzde;
     [Tooltip("Cubugun yanindaki simge. Bos = kardes objelerde \"Image\" adli simge aranir.")]
     public Image ikon;
-    public Color iyi = new Color(0.24f, 0.86f, 0.52f);
+    // 23.11: varsayılan soluk adaçayı; sahnedeki kayıtlı değeri HudGorunum çalışma anında aynı renge çeker
+    public Color iyi = new Color(0.60f, 0.78f, 0.58f);
     public Color orta = new Color(1f, 0.69f, 0.13f);
     public Color kritik = new Color(1f, 0.35f, 0.30f);
     [Range(0f, 1f)] public float ortaEsik = 0.5f;

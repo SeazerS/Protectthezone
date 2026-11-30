@@ -273,7 +273,8 @@ public static class MenuTest
                         etiket = "zafer_paneli_a"; Cek(gm.benimCam);
                         zaferKare = -kare;
                     }
-                    else if (kare > zaferKare + 900) { L("bitis paneli gelmedi?"); Bitir(); }
+                    // 23.11: zafer sahnesi gercek zamanla (4.85 sn unscaled) surer, batch'te kareler hizli akinca 900 kare yetmiyordu
+                    else if (kare > zaferKare + 6000) { L("bitis paneli gelmedi?"); Bitir(); }
                 }
                 if (zaferKare < 0 && kare == -zaferKare + 90)
                 {

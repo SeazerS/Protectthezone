@@ -95,10 +95,13 @@ public class YagmurluHava : MonoBehaviour
         // yağmur külü yere indirir
         foreach (ParticleSystem p in FindObjectsOfType<ParticleSystem>(true))
             if (p.name == "Kul_Zerrecikleri") p.gameObject.SetActive(false);
-        // lambalar Start'ta tam güçlerini okuyor, ondan önce
+        // lambalar Start'ta tam güçlerini okuyor, ondan önce. 24.11: projektörlere (160) binmesin, trafo tepesi patlıyordu
         foreach (SokakLambasi s in FindObjectsOfType<SokakLambasi>())
+        {
+            if (s.Projektor) continue;
             foreach (Light l in s.isiklar)
                 if (l != null) l.intensity *= lambaCarpani;
+        }
 
         int seviye = QualitySettings.GetQualityLevel(), adet = Mathf.Max(1, QualitySettings.names.Length - 1);
         kalite = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(seviye / (float)adet));
@@ -254,6 +257,9 @@ public class YagmurluHava : MonoBehaviour
 
     Transform Kamera()
     {
+        // son mermi kamerası hedefe uçarken yağmur onun çevresinde
+        var sk = SonVurusKamerasi.Kamera;
+        if (sk != null && sk.isActiveAndEnabled) return sk.transform;
         var gm = GameManager.Instance;
         if (gm != null && gm.benimCam != null && gm.benimCam.gameObject.activeInHierarchy) return gm.benimCam.transform;
         Camera c = Camera.main;
@@ -337,7 +343,7 @@ public class YagmurluHava : MonoBehaviour
             damla.hedef = kam;
             if (kam != null)
             {
-                if (girisTi) damla.Doldur();
+
                 Vector3 ileri = kam.forward;
                 ileri.y = 0f;
                 ileri = ileri.sqrMagnitude > 1e-4f ? ileri.normalized : Vector3.forward;
@@ -389,8 +395,17 @@ public class YagmurluHava : MonoBehaviour
             Light g = gun.gunes;
             g.color = Color.Lerp(g.color, new Color(0.72f, 0.8f, 1f), Mathf.Clamp01(s));
             g.intensity += s * simsekGucu * (simsekYakin ? 1.25f : 1f);
-            g.shadows = LightShadows.Soft;
-            g.shadowStrength = 0.75f;
+            if (g.shadows != LightShadows.None)
+            {
+                g.shadows = LightShadows.Soft;
+                g.shadowStrength = 0.75f;
+            }
+            // gece (gölge kapalı): gölge parlamayla birlikte söner; sönüm kuyruğunda (~1 sn) sönük ay ışığı sabit güçte gölge atıp bir karede kayboluyordu
+            else if (s > 0.05f)
+            {
+                g.shadows = LightShadows.Soft;
+                g.shadowStrength = 0.75f * Mathf.Clamp01((s - 0.05f) / 0.25f);
+            }
         }
         Color ek = new Color(0.3f, 0.36f, 0.5f) * s;
         RenderSettings.ambientSkyColor += ek;

@@ -71,6 +71,8 @@ public class Yanki : MonoBehaviour
 
     static Mesh kure, kapsul, kup;
     static Material duzMalzeme;
+    // ışın oyuncunun kapsülüne (katman 8) takılmasın
+    static readonly int GorusMaskesi = Physics.DefaultRaycastLayers & ~(1 << 8);
 
     public bool Aktif => bitis < 0f;
     public bool Rezonans { get; private set; }
@@ -845,7 +847,7 @@ public class Yanki : MonoBehaviour
         float mesafe = fark.magnitude;
         bool gorunur = mesafe > 0.5f && mesafe < MudahaleMenzili + 8f && Gorunur(goz, fark / mesafe, mesafe, mudahale);
         mudahaleGorunmez = gorunur ? 0f : mudahaleGorunmez + dt;
-        bool bitti = mudahale.OlduMu || !(mudahale.VuruyorMu || mudahale.SaldiriyorMu) || mudahaleGorunmez > 1.2f || Time.time - mudahaleBas > MudahaleAzami;
+        bool bitti = mudahale.OlduMu || mudahale.zararGormezMi || !(mudahale.VuruyorMu || mudahale.SaldiriyorMu) || mudahaleGorunmez > 1.2f || Time.time - mudahaleBas > MudahaleAzami;
         if (bitti) { MudahaleBitir(); return; }
 
         // nişan hedefte, kendi silahının temposunda ateş
@@ -904,7 +906,8 @@ public class Yanki : MonoBehaviour
             Vector3 f = odak.transform.position + Vector3.up * 1.4f - goz;
             if (f.magnitude <= a.menzil) tercih = odak;
         }
-        if (tercih != null && !tercih.OlduMu && a.verilen > 0f)
+        // dokunulmaz zombi (çığlık, son mermi kamerası) hedef olmasın: hasar işlemiyor ama mavi sayı ve isabet yazılıyordu
+        if (tercih != null && !tercih.OlduMu && !tercih.zararGormezMi && a.verilen > 0f)
         {
             Vector3 p = VurusNoktasi(tercih, a.kafa);
             Vector3 f = p - goz;
@@ -914,7 +917,7 @@ public class Yanki : MonoBehaviour
         }
         if (hedef == null && a.verilen > 0f) foreach (var d in Dusman.Hepsi)
         {
-            if (d == null || d.OlduMu) continue;
+            if (d == null || d.OlduMu || d.zararGormezMi) continue;
             Vector3 p = VurusNoktasi(d, a.kafa);
             Vector3 f = p - goz;
             float m = f.magnitude;
@@ -943,7 +946,7 @@ public class Yanki : MonoBehaviour
         }
         else
         {
-            son = Physics.Raycast(goz, yon, out RaycastHit h, a.menzil, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            son = Physics.Raycast(goz, yon, out RaycastHit h, a.menzil, GorusMaskesi, QueryTriggerInteraction.Ignore)
                 ? h.point : goz + yon * a.menzil;
         }
 
@@ -1002,7 +1005,7 @@ public class Yanki : MonoBehaviour
 
     bool Gorunur(Vector3 goz, Vector3 yon, float mesafe, Dusman d)
     {
-        if (!Physics.Raycast(goz, yon, out RaycastHit h, mesafe + 0.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
+        if (!Physics.Raycast(goz, yon, out RaycastHit h, mesafe + 0.5f, GorusMaskesi, QueryTriggerInteraction.Ignore)) return true;
         return h.collider.GetComponentInParent<Dusman>() == d || h.distance > mesafe - 0.6f;
     }
 
@@ -1096,7 +1099,7 @@ public class Yanki : MonoBehaviour
                 hiz *= 1f - 0.05f * dt;
                 Vector3 adim = hiz * dt;
                 if (adim.sqrMagnitude > 1e-8f && Physics.Raycast(transform.position, adim.normalized, out RaycastHit h, adim.magnitude + 0.06f,
-                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Dusman>() == null)
+                        GorusMaskesi, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Dusman>() == null)
                 {
                     transform.position = h.point + h.normal * 0.06f;
                     hiz = Vector3.Reflect(hiz, h.normal) * 0.3f;
@@ -1131,7 +1134,7 @@ public class Yanki : MonoBehaviour
             parca.Emit(90);
             var hg = new GameObject("Halka");
             hg.transform.SetParent(transform, false);
-            if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit zemin, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit zemin, 4f, GorusMaskesi, QueryTriggerInteraction.Ignore))
                 hg.transform.position = zemin.point;
             halka = hg.AddComponent<LineRenderer>();
             halka.sharedMaterial = duzMalzeme;
@@ -1144,7 +1147,7 @@ public class Yanki : MonoBehaviour
             int olen = 0;
             foreach (var d in Dusman.Hepsi.ToArray())
             {
-                if (d == null || d.OlduMu) continue;
+                if (d == null || d.OlduMu || d.zararGormezMi) continue;
                 if (Vector3.Distance(d.transform.position + Vector3.up * 0.8f, transform.position) > 5f) continue;
                 // gerçek bomba sıradan zombiyi tek seferde öldürür; yankı bombası biraz daha zayıf
                 d.EnemyHeal((d.bombaHasari > 0f ? d.bombaHasari * 0.5f : 170f) * carpan);

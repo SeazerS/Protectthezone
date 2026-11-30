@@ -1,17 +1,30 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-// atılan bomba
+// atılan bomba. 24.11 akşam: fitil pim çekilince yanar (BombaAtici pişirip kalan süreyi verir), havada patlarsa HAVA PATLAMASI
+// (daha geniş, duvar arkasına da işler); hasar modeli ortak (Patlama): ölüm yarıçapı içinde ölüm, dışında azalan hasar + sendeleme + yanma
 public class Granate : MonoBehaviour
 {
     [Header("Patlama")]
+    [Tooltip("Fizik cisimlerine itme (varil, parcalar).")]
     public float power = 40f;
+    [Tooltip("Olum yaricapi (m): bu kadar yakindaki normal zombi olur, uzuvlari savrulur.")]
     public float range = 5f;
     public float upForce = 1f;
+    [Tooltip("Olum yaricapi: range'in bu kadari (3.4 m / 5). Disinda kenara kadar azalan hasar.")]
+    [Range(0.3f, 1f)] public float olumPayi = 0.68f;
+    [Tooltip("Etki yaricapi: range x bu (5.6 m). Kenardaki zombi yaralanir, sendeler, yanar.")]
+    public float kenarPayi = 1.12f;
+    [Tooltip("Olum yaricapinin hemen disinda / kenarda verilen hasar.")]
+    public float hasarIc = 220f, hasarDis = 90f;
+    [Tooltip("Sag kalan bu kadar sn yanar.")]
+    public float yanmaSuresi = 3.5f;
+    [Tooltip("Havada patlayan bombanin yaricap carpani (pisirip gec birakinca).")]
+    public float havaCarpani = 1.15f;
+    [Tooltip("Altinda bu kadar yukseklikte zemin yoksa havada sayilir.")]
+    public float havaYuksekligi = 1.1f;
 
     [Header("Fitil (Fuse)")]
-    [Tooltip("Atildiktan kac saniye sonra patlayacagi - gercek oyunlardaki gibi TEMASLA degil SUREYLE patlar, yerde/duvarda seke seke ilerleyebilir.")]
+    [Tooltip("Pim cekildikten sonra kac saniye sonra patlar. Elde tutulan sure de sayilir (BombaAtici pisirme), bomba yerde seke seke ilerleyebilir.")]
     public float fitilSuresi = 3f;
 
     [Header("Ucus")]
@@ -31,12 +44,20 @@ public class Granate : MonoBehaviour
 
     public ParticleSystem BigExplosion;
 
+    public float OlumYaricapi => range * olumPayi;
+    public float DisYaricap => range * kenarPayi;
+    public bool Patladi => patladiMi;
+    public bool HavadaPatladi { get; private set; }
+
     Rigidbody govde;
     Collider kendiCollider;
     bool patladiMi;
     bool firlatildi;
     bool yereDegdi;
     float sonSekmeSesi;
+    float kalanFitil = -1f;
+
+    static PhysicMaterial fizik;
 
     void Awake()
     {
@@ -45,18 +66,18 @@ public class Granate : MonoBehaviour
 
         if (kendiCollider != null)
         {
-            PhysicMaterial pm = new PhysicMaterial("GranatFizik");
-            pm.dynamicFriction = yerSurtunmesi;
-            pm.staticFriction = yerSurtunmesi;
-            pm.bounciness = sekmeMiktari;
-            kendiCollider.material = pm;
+            // 25.11: her bombaya yeni fizik malzemesi yerine ortak olan (her atışta bir tane birikiyordu)
+            if (fizik == null || fizik.bounciness != sekmeMiktari || fizik.dynamicFriction != yerSurtunmesi)
+                fizik = new PhysicMaterial("GranatFizik") { dynamicFriction = yerSurtunmesi, staticFriction = yerSurtunmesi, bounciness = sekmeMiktari };
+            kendiCollider.material = fizik;
         }
     }
 
-    // BombaAtici elden bırakırken çağırıyor
-    public void Firlat(Vector3 hiz, Vector3 acisalHiz, Collider[] yoksay)
+    // BombaAtici elden bırakırken çağırıyor; fitilKalan: pim çekildiğinden beri yanan fitilin kalanı (sn)
+    public void Firlat(Vector3 hiz, Vector3 acisalHiz, Collider[] yoksay, float fitilKalan = -1f)
     {
         firlatildi = true;
+        kalanFitil = fitilKalan;
         if (kendiCollider != null && yoksay != null)
         {
             foreach (Collider c in yoksay)
@@ -77,25 +98,14 @@ public class Granate : MonoBehaviour
 
     void Start()
     {
-        if (!firlatildi)
+        if (!firlatildi && govde != null)
         {
-            if (govde != null)
-            {
-                govde.drag = linearDrag;
-                govde.angularDrag = angularDrag;
-            }
-            GameObject oyuncu = GameObject.Find("Capsule");
-            if (oyuncu != null)
-            {
-                Collider oyuncuCollider = oyuncu.GetComponent<Collider>();
-                if (oyuncuCollider != null && kendiCollider != null)
-                {
-                    Physics.IgnoreCollision(kendiCollider, oyuncuCollider, true);
-                }
-            }
+            govde.drag = linearDrag;
+            govde.angularDrag = angularDrag;
         }
-
-        Invoke(nameof(Patla), fitilSuresi);
+        float f = firlatildi && kalanFitil >= 0f ? kalanFitil : fitilSuresi;
+        if (f <= 0.02f) Patla();
+        else Invoke(nameof(Patla), f);
     }
 
     void OnCollisionEnter(Collision carpisma)
@@ -127,46 +137,39 @@ public class Granate : MonoBehaviour
     {
         if (patladiMi) return;
         patladiMi = true;
+        CancelInvoke(nameof(Patla));
 
-        Vector3 explosionPos = transform.position;
-        ParticleSystem objem = Instantiate(BigExplosion, transform.position, transform.rotation);
-        objem.Play();
+        Vector3 merkez = transform.position;
+        bool havada = Patlama.Havada(merkez, havaYuksekligi);
+        HavadaPatladi = havada;
+        float carpan = havada ? havaCarpani : 1f;
 
-        SesKutuphanesi kutuphane = SesKutuphanesi.Al();
-        if (kutuphane != null) SesCalar.Cal(kutuphane.bombaPatlamasi, explosionPos, 1f, 0.92f, 1.05f, 8f, 180f);
-        if (BombaAtici.Instance != null) BombaAtici.Instance.PatlamaSarsintisi(explosionPos);
-
-        Collider[] colliders = Physics.OverlapSphere(explosionPos, range);
-        HashSet<Dusman> vurulanlar = new HashSet<Dusman>();
-        int olen = 0;
-
-        foreach (Collider collider in colliders)
+        if (BigExplosion != null)
         {
-            if (collider == null) continue;
-
-            Dusman enemy = collider.GetComponentInParent<Dusman>();
-            if (enemy != null && vurulanlar.Add(enemy))
-            {
-                bool sagdi = !enemy.OlduMu;
-                // boss ve dev tek bombada ölmüyor, hasar alıyor
-                if (enemy.bombaHasari > 0f) enemy.EnemyHeal(enemy.bombaHasari);
-                else enemy.Death();
-                if (sagdi && enemy.OlduMu)
-                {
-                    olen++;
-                    // dibindekinin uzuvları savrulur
-                    Parcalanma.Patlama(enemy, explosionPos, range);
-                }
-            }
-
-            Rigidbody rb = collider.attachedRigidbody;
-            if (rb != null && !rb.isKinematic)
-            {
-                rb.AddExplosionForce(power, explosionPos, range, upForce, ForceMode.Impulse);
-            }
+            ParticleSystem ps = Instantiate(BigExplosion, merkez, transform.rotation);
+            if (havada) ps.transform.localScale *= 1.15f;
+            ps.Play();
+            Destroy(ps.gameObject, 8f);
         }
 
-        GeriBildirimHUD.PatlamaOldurmesi(explosionPos, olen, "BOMBA");
+        SesKutuphanesi kutuphane = SesKutuphanesi.Al();
+        // 20 m'deki patlama silah atışından 10 dB zayıftı: tam ses mesafesi 8 -> 14 m (27.11)
+        if (kutuphane != null) SesCalar.Cal(kutuphane.bombaPatlamasi, merkez, 1f, havada ? 0.98f : 0.92f, havada ? 1.1f : 1.05f, 14f, 180f);
+        if (BombaAtici.Instance != null) BombaAtici.Instance.PatlamaSarsintisi(merkez, havada ? 1.2f : 1f);
+
+        Patlama.Uygula(merkez, new Patlama.Ayar
+        {
+            ad = havada ? "HAVA PATLAMASI" : "BOMBA",
+            yaricap = DisYaricap * carpan,
+            olumYaricapi = OlumYaricapi * carpan,
+            hasarIc = hasarIc, hasarDis = hasarDis,
+            bossCarpani = 1f, bossKenar = 0.6f,
+            itme = power, itmeYukari = upForce,
+            yanmaSure = yanmaSuresi,
+            gorusGerek = true,
+        }, havada);
+        // yakındaki kırmızı varil / gaz tüpü de alev alır
+        Patlama.VarilleriTutustur(merkez, DisYaricap, 0.6f, null, 0.2f, 0.45f);
 
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
         if (kendiCollider != null) kendiCollider.enabled = false;

@@ -1,0 +1,27 @@
+24.11 ONCESI INCELEME IZLERI (geri almak icin dosyadaki diziyle degistir)
+
+Script\Silahlar\SilahInceleme.cs  (eski Keles: el yakin kesme duzleminin icine giriyordu)
+    static readonly Anahtar[] Keles =
+    {
+        new Anahtar(0f, Vector3.zero, Vector3.zero),
+        new Anahtar(0.3f, new Vector3(-0.04f, 0.045f, -0.035f), new Vector3(-8f, -12f, 26f)),
+        new Anahtar(0.6f, new Vector3(-0.04f, 0.05f, -0.035f), new Vector3(-9f, -13f, 28f)),
+        new Anahtar(0.68f, new Vector3(-0.04f, 0.052f, -0.052f), new Vector3(-12f, -13f, 27f)),
+        new Anahtar(0.85f, new Vector3(-0.04f, 0.05f, -0.036f), new Vector3(-9f, -13f, 28f)),
+        new Anahtar(1.2f, new Vector3(-0.025f, 0.03f, -0.04f), new Vector3(-4f, -6f, -14f)),
+        new Anahtar(1.36f, new Vector3(-0.025f, 0.03f, -0.04f), new Vector3(-4f, -6f, -13f)),
+        new Anahtar(1.42f, new Vector3(-0.025f, 0.018f, -0.042f), new Vector3(-1f, -6f, -12f)),
+        new Anahtar(1.52f, new Vector3(-0.025f, 0.029f, -0.04f), new Vector3(-4f, -6f, -13f)),
+        new Anahtar(1.95f, Vector3.zero, Vector3.zero),
+    };
+
+Script\Silahlar\BaltaKollari.cs  (eski Inceleme: iki elle sol bilek 138, ikinci yuzde sag bilek 86 derece)
+    public static readonly Anahtar[] Inceleme =
+    {
+        Bosta,
+        new Anahtar(0.5f, new Vector3(0.12f, -0.16f, 0.50f), new Vector3(-0.35f, 0.90f, 0.25f), new Vector3(-0.93f, -0.30f, 0.20f), new Vector3(1f, -1f, -0.3f), 1f),
+        new Anahtar(0.95f, new Vector3(0.12f, -0.15f, 0.50f), new Vector3(-0.37f, 0.89f, 0.26f), new Vector3(-0.93f, -0.32f, 0.20f), new Vector3(1f, -1f, -0.3f), 1f, true),
+        new Anahtar(1.45f, new Vector3(0.14f, -0.17f, 0.49f), new Vector3(-0.30f, 0.92f, 0.22f), new Vector3(0.93f, 0.30f, -0.20f), new Vector3(1f, -1f, -0.3f)),
+        new Anahtar(1.85f, new Vector3(0.14f, -0.17f, 0.49f), new Vector3(-0.30f, 0.92f, 0.22f), new Vector3(0.93f, 0.30f, -0.20f), new Vector3(1f, -1f, -0.3f), 0f, true),
+        new Anahtar(2.4f, Bosta.konum, Bosta.sap, Bosta.agiz, Bosta.dirsek),
+    };

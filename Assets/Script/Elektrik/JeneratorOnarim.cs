@@ -156,10 +156,10 @@ public class JeneratorOnarim : MonoBehaviour
             bool kitVar = gm.OnarimKiti > 0;
             bool olur = aday != null && !sagl && soguma <= 0f && kitVar && !BombaAtici.Mesgul && !SilahDegistirme.Suruyor;
             IstemGuncelle(aday != null && !durdu, olur, sagl, soguma, kitVar);
-            if (olur && Input.GetKey(KeyCode.E)) basiliSure += dt; else basiliSure = 0f;
+            if (olur && Input.GetKey(Tuslar.Etkilesim)) basiliSure += dt; else basiliSure = 0f;
             if (basiliSure >= 0.12f) Baslat(aday);
             // kit yokken E: hata sesi
-            else if (aday != null && !sagl && !kitVar && Input.GetKeyDown(KeyCode.E) && AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
+            else if (aday != null && !sagl && !kitVar && Input.GetKeyDown(Tuslar.Etkilesim) && AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
             return;
         }
 
@@ -175,7 +175,7 @@ public class JeneratorOnarim : MonoBehaviour
             silahInis = Mathf.MoveTowards(silahInis, 1f, dt / Mathf.Max(0.01f, silahInisSuresi));
             // E bırakıldı, çok dönüldü ya da jeneratör yok: iptal
             bool bakiyor = hedef != null && Vector3.Angle(kamera.forward, hedef.GovdeSiniri.center - kamera.position) <= iptalAcisi;
-            bool basili = Input.GetKey(KeyCode.E) || testBasili;
+            bool basili = Input.GetKey(Tuslar.Etkilesim) || testBasili;
             if (!basili || !bakiyor || hedef == null || gm.AttackHeal <= 0f)
             {
                 Bitir(false);
@@ -278,8 +278,8 @@ public class JeneratorOnarim : MonoBehaviour
         // kit baştan harcanır; neredeyse hiç onarmadan bırakılırsa geri verilir (Bitir)
         kitHarcandi = gm.OnarimKitiKullan();
         if (kollar != null) { kollar.gameObject.SetActive(true); kollar.BombaElde(true); }
-        if (gm.ChangeWeaponSound != null) gm.ChangeWeaponSound.Play();
-        GeriBildirimHUD.IpucuGoster("Onarim", "E", "basılı tut  ·  bırakırsan onarım yarıda kalır", 2, 3.5f);
+        SilahDegistirme.SesIndir();
+        GeriBildirimHUD.IpucuGoster("Onarim", Tuslar.Ad(Tuslar.Eylem.Etkilesim), "basılı tut  ·  bırakırsan onarım yarıda kalır", 2, 3.5f);
     }
 
     void Bitir(bool tamam)
@@ -287,12 +287,14 @@ public class JeneratorOnarim : MonoBehaviour
         if (durum != Durum.Onariyor) return;
         tamamlandi = tamam;
         durum = Durum.Bitiyor;
-        int yuzde = Mathf.RoundToInt(oturumOnarilan * 100f);
+        // silah geri kalkarken kurma sesi (23.11)
+        SilahDegistirme.SesKaldir(SilahTemel.Eldeki);
+        int yuzde = KazancYuzde(oturumOnarilan);
         // soğuma (varsa) onarılan payla orantılı (yarıda bırakınca tam bekleme yok)
         if (hedef != null && oturumOnarilan > 0.004f && Zorluk.Simdiki.onarimBeklemesi > 0f)
             sogumalar[hedef] = Time.time + Mathf.Max(4f, Zorluk.Simdiki.onarimBeklemesi * Mathf.Clamp01(oturumOnarilan / oturumSinir));
-        // %2'den az onarıp bırakıldıysa kit boşa gitmesin
-        bool iade = !tamam && kitHarcandi && oturumOnarilan < 0.02f;
+        // %2'den az onarıp bırakıldıysa kit boşa gitmesin; neredeyse sağlam jeneratörde biten ufak onarım da kit yemesin
+        bool iade = kitHarcandi && oturumOnarilan < 0.02f;
         if (iade) gm.OnarimKitiIade();
         kitHarcandi = false;
         if (tamam && hedef != null)
@@ -303,7 +305,7 @@ public class JeneratorOnarim : MonoBehaviour
             if (tamamSesi != null) SesCalar.Cal(tamamSesi, hedef.GovdeSiniri.center, 0.9f, 0.98f, 1.02f, 2f, 40f);
             if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.Titret(0.8f, 0.6f);
             GeriBildirimHUD.Bildir(hedef.ad, (saglam ? "SAĞLAM" : "ONARILDI") + "  <color=#7FD99A>+%" + yuzde + "</color>" +
-                                   (saglam ? "" : "  ·  hasar %" + Mathf.RoundToInt(hedef.Hasar * 100f) + " kaldı"), 3f);
+                                   (saglam ? "" : "  ·  " + CanMetni(hedef, false)) + (iade ? "  ·  kit geri verildi" : ""), 3f);
         }
         else if (!tamam) GeriBildirimHUD.Bildir("ONARIM", "YARIDA KALDI" + (iade ? "  ·  kit geri verildi" : yuzde > 0 ? "  ·  <color=#7FD99A>+%" + yuzde + "</color> kaldı  ·  kit harcandı" : ""), 2.2f);
     }
@@ -415,22 +417,33 @@ public class JeneratorOnarim : MonoBehaviour
         if (istemAlfa <= 0f) return;
         SavunmaNoktasi n = hedef != null ? hedef : aday;
         string ad = n != null ? n.ad : "JENERATÖR";
-        int hasar = n != null ? Mathf.RoundToInt(n.Hasar * 100f) : 0;
         string m;
         float ilerleme = 0f;
         if (durum == Durum.Onariyor)
         {
-            m = "<color=#FFAF1F><b>ONARILIYOR</b></color>   " + ad + "   <color=#7FD99A>+%" + Mathf.RoundToInt(oturumOnarilan * 100f) + "</color>   <size=80%>hasar %" + hasar + "  ·  E basılı tut</size>";
+            m = "<color=#FFAF1F><b>ONARILIYOR</b></color>   " + ad + "   <color=#7FD99A>+%" + KazancYuzde(oturumOnarilan) + "</color>   <size=80%>" + CanMetni(n, false) + "  ·  " + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + " basılı tut</size>";
             ilerleme = Mathf.Clamp01(oturumOnarilan / Mathf.Max(0.01f, oturumSinir));
         }
         else if (saglam) m = "<color=#8E9BA9>" + ad + "  ·  SAĞLAM</color>";
-        else if (!kitVar) m = "<color=#FF5A4D>ONARIM KİTİ YOK</color>   <color=#8E9BA9>" + ad + "  ·  HASAR %" + hasar + "  ·  <size=80%>kutulardan topla</size></color>";
-        else if (soguma > 0f) m = "<color=#8E9BA9>" + ad + "  ·  HASAR %" + hasar + "  ·  SOĞUYOR  " + Mathf.CeilToInt(soguma) + " sn</color>";
-        else if (!olur) m = "<color=#8E9BA9>" + ad + "  ·  HASAR %" + hasar + "</color>";
-        else m = "<color=#FFAF1F><b>E</b></color>  basılı tut   ·   " + ad + " ONAR   <size=80%>hasar %" + hasar + "  ·  <color=#7FD99A>en çok +%" + Mathf.RoundToInt(Zorluk.Simdiki.onarimMiktari * 100f) + "</color>  ·  1 kit (" + gm.OnarimKiti + ")</size>";
+        else if (!kitVar) m = "<color=#FF5A4D>ONARIM KİTİ YOK</color>   <color=#8E9BA9>" + ad + "  ·  " + CanMetni(n, true) + "  ·  <size=80%>kutulardan topla</size></color>";
+        else if (soguma > 0f) m = "<color=#8E9BA9>" + ad + "  ·  " + CanMetni(n, true) + "  ·  SOĞUYOR  " + Mathf.CeilToInt(soguma) + " sn</color>";
+        else if (!olur) m = "<color=#8E9BA9>" + ad + "  ·  " + CanMetni(n, true) + "</color>";
+        else m = "<color=#FFAF1F><b>" + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + "</b></color>  basılı tut   ·   " + ad + " ONAR   <size=80%>" + CanMetni(n, false) + "  ·  <color=#7FD99A>en çok +%" + KazancYuzde(Zorluk.Simdiki.onarimMiktari) + "</color>  ·  1 kit (" + gm.OnarimKiti + ")</size>";
         if (istemYazi.text != m) istemYazi.text = m;
         dolgu.anchorMax = new Vector2(ilerleme, 1f);
         cizgi.gameObject.SetActive(durum == Durum.Onariyor);
+    }
+
+    // istemdeki ve mesajdaki yüzdeler HUD'daki jeneratör satırıyla aynı ölçekte: jeneratörün kendi canı (çubuk payı değil)
+    static int KazancYuzde(float cubukPayi) => Mathf.Min(100, Mathf.RoundToInt(SavunmaNoktasi.KendiOlcek(cubukPayi) * 100f));
+
+    // kendi canı sıfırın altına inmiş jeneratörde satır hemen oynamaz: çalışmasına ne kadar onarım kaldığını yazar
+    static string CanMetni(SavunmaNoktasi n, bool buyuk)
+    {
+        if (n == null) return buyuk ? "CAN %100" : "can %100";
+        float acik = SavunmaNoktasi.KendiOlcek(n.Hasar) - 1f;
+        if (acik > 0.005f) return (buyuk ? "ÇÖKTÜ  ·  %" : "çöktü  ·  %") + Mathf.Max(1, Mathf.RoundToInt(acik * 100f)) + (buyuk ? " ONARINCA ÇALIŞIR" : " onarınca çalışır");
+        return (buyuk ? "CAN %" : "can %") + Mathf.CeilToInt(n.KendiCan * 100f);
     }
 
     static void SesleriBul()

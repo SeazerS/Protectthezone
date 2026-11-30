@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // baltayı tutan kollar: animatör yok, darbeler anahtar pozlardan, iki kemikli IK (bomba kollarıyla aynı dil)
@@ -119,6 +120,29 @@ public class BaltaKollari : MonoBehaviour
         new Anahtar(1.0f, Bosta.konum, Bosta.sap, Bosta.agiz, Bosta.dirsek),
     };
 
+    // 23.11 akşam inceleme (G): balta göz hizasına kalkar, sol el de sapı tutar, sap ekseninde çevrilip ağzı bir sola bir sağa gösterilir,
+    // bosta pozuna iner. Anahtarlar kamera uzayında (Bosta gibi)
+    // görüş 40 derece: 0.5 m derinlikte ±0.17 m görünür; kafa kavramanın 13+ cm üstünde -> kavrama alçakta (y -0.16), sap hafif sola yatık.
+    // ilk poz iki elle, ağzın yüzü kameraya (ağız sola); ikinci poz tek elle sap ekseninde çevrilmiş (ağız sağa), öbür yüz
+    // 24.11 (kullanıcı: "balta animasyonunda bilek tamamen kırılmış gibi"): ölçüm (Arac_24_11_boss_incele\BaltaIncelemeBilek): ilk pozda iki elle
+    // tutarken SOL bilek 138 derece, ikinci yüzde sap ekseninde 180 derece çevrilince SAĞ bilek 86 derece kırılıyordu. Şimdi tek elle: ilk yüz
+    // aynı (sağ bilek 9-10 derece), sol el aşağıda gardda; ikinci yüz bilek açısı eniyileyicisiyle (32 derece; balta 47 derece daha az döner,
+    // dirsek dışarı açılır, bıçağın öbür yüzü yine kameraya)
+    // 24.11 akşam (kullanıcı: "keskin olan kısma karakterimiz iki parmağıyla süzsün"): ilk yüz 1.75 sn'ye kadar tutulur, sol elin işaret ve
+    // orta parmağı düzleşip ağzın kenarı boyunca yukarıdan aşağı süzülür (Suzme*), sonra ikinci yüz ve dönüş eskisi gibi (0.8 sn kaydı)
+    public static readonly Anahtar[] Inceleme =
+    {
+        Bosta,
+        new Anahtar(0.5f, new Vector3(0.12f, -0.16f, 0.50f), new Vector3(-0.35f, 0.90f, 0.25f), new Vector3(-0.93f, -0.30f, 0.20f), new Vector3(1f, -1f, -0.3f)),
+        new Anahtar(1.75f, new Vector3(0.12f, -0.15f, 0.50f), new Vector3(-0.37f, 0.89f, 0.26f), new Vector3(-0.93f, -0.32f, 0.20f), new Vector3(1f, -1f, -0.3f), 0f, true),
+        new Anahtar(2.25f, new Vector3(0.195f, -0.125f, 0.534f), new Vector3(-0.369f, 0.904f, 0.219f), new Vector3(0.794f, 0.184f, 0.579f), new Vector3(0.061f, -0.404f, -0.913f)),
+        new Anahtar(2.65f, new Vector3(0.268f, -0.119f, 0.577f), new Vector3(-0.566f, 0.824f, 0.039f), new Vector3(0.740f, 0.486f, 0.466f), new Vector3(-0.072f, -0.721f, 0.689f), 0f, true),
+        new Anahtar(3.2f, Bosta.konum, Bosta.sap, Bosta.agiz, Bosta.dirsek),
+    };
+    public const float IncelemeSuresi = 3.2f;
+    // parmak süzme zamanları (sn): el gelir, kenarın üst ucunda, kenarın alt ucunda, gardda
+    public const float SuzmeGel = 0.55f, SuzmeBas = 0.85f, SuzmeSon = 1.45f, SuzmeBit = 1.72f;
+
     // duvara çarpıp geri seken balta: o anki pozdan sağa-yukarı geri itilir, sonra toparlanır
     public static readonly Anahtar[] Sekme =
     {
@@ -173,7 +197,119 @@ public class BaltaKollari : MonoBehaviour
             sagTutusKonum = Quaternion.Inverse(b) * (Ic(balta.position) - Ic(sag.bilek.position));
             sagTutusDonus = Quaternion.Inverse(b) * IcDonus(balta.rotation);
         }
+        ParmakHazirla();
+        KenarHazirla();
         hazir = true;
+    }
+
+    // ---------------------------------------------------------------- parmak süzme (24.11 akşam)
+    // sol yumruğun işaret + orta parmağı: yumruk ve düz (hafif kıvrık) yerel dönüşleri; düz haldeki iki parmak ucunun ortası bilek
+    // uzayında; parmak ekseni ve avuç yönü bilek uzayında
+    Transform[] isaret, orta;
+    Quaternion[] isaretYumruk, ortaYumruk, isaretDuz, ortaDuz;
+    Vector3 ucYerel, parmakEkseniB, avucB;
+    bool parmakHazir;
+    // ağız kenarı balta uzayında (y sap boyunca, z ağıza doğru; üstten alta), ağdan ölçülür
+    Vector2[] kenar;
+    // test
+    public Vector3 SonParmakUcu { get; private set; }
+    public Vector3 SonKenarNoktasi { get; private set; }
+    public float SuzmeAgirligi { get; private set; }
+
+    Transform[] ParmakZinciri(Transform el, string ad)
+    {
+        var l = new Transform[4];
+        string[] adlar = { ad + "_01_l", ad + "_02_l", ad + "_03_l", ad + "_03_l_end" };
+        foreach (var t in el.GetComponentsInChildren<Transform>(true))
+            for (int i = 0; i < 4; i++) if (t.name == adlar[i]) l[i] = t;
+        foreach (var t in l) if (t == null) return null;
+        return l;
+    }
+
+    void ParmakHazirla()
+    {
+        parmakHazir = false;
+        if (sol.bilek == null) return;
+        isaret = ParmakZinciri(sol.bilek, "index"); orta = ParmakZinciri(sol.bilek, "middle");
+        if (isaret == null || orta == null) return;
+        isaretYumruk = new Quaternion[3]; ortaYumruk = new Quaternion[3]; isaretDuz = new Quaternion[3]; ortaDuz = new Quaternion[3];
+        for (int i = 0; i < 3; i++) { isaretYumruk[i] = isaret[i].localRotation; ortaYumruk[i] = orta[i].localRotation; }
+        // el ekseni: bilekten parmak köklerine; avuç: yumrukta parmak uçlarının döndüğü taraf
+        Vector3 kok = (isaret[0].position + orta[0].position) * 0.5f;
+        Vector3 eksen = (kok - sol.bilek.position).normalized;
+        Vector3 avuc = Vector3.ProjectOnPlane((isaret[3].position + orta[3].position) * 0.5f - kok, eksen).normalized;
+        Vector3 bukum = Vector3.Cross(eksen, avuc).normalized;
+        float[] kivrim = { 6f, 14f, 22f };
+        foreach (var z in new[] { isaret, orta })
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 simdi = (z[i + 1].position - z[i].position).normalized;
+                Vector3 iste = Quaternion.AngleAxis(kivrim[i], bukum) * eksen;
+                z[i].rotation = Quaternion.FromToRotation(simdi, iste) * z[i].rotation;
+            }
+        for (int i = 0; i < 3; i++) { isaretDuz[i] = isaret[i].localRotation; ortaDuz[i] = orta[i].localRotation; }
+        Vector3 uc = (isaret[3].position + orta[3].position) * 0.5f;
+        Quaternion bInv = Quaternion.Inverse(IcDonus(sol.bilek.rotation));
+        ucYerel = bInv * (Ic(uc) - Ic(sol.bilek.position));
+        parmakEkseniB = (bInv * IcYon(uc - kok)).normalized;
+        avucB = Vector3.ProjectOnPlane(bInv * IcYon(avuc), parmakEkseniB).normalized;
+        for (int i = 0; i < 3; i++) { isaret[i].localRotation = isaretYumruk[i]; orta[i].localRotation = ortaYumruk[i]; }
+        parmakHazir = true;
+    }
+
+    Vector3 IcYon(Vector3 d) => transform.parent != null ? transform.parent.InverseTransformDirection(d) : d;
+
+    // ağız: her 1 cm'lik sap diliminde en öndeki nokta; ağız çizgisi = öndeki en uca 3 cm'den yakın dilimler (üstten alta)
+    void KenarHazirla()
+    {
+        kenar = null;
+        if (balta == null) return;
+        var on = new SortedDictionary<int, float>();
+        foreach (var mf in balta.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+            var m = mf.transform.localToWorldMatrix;
+            foreach (var v in mf.sharedMesh.vertices)
+            {
+                Vector3 p = balta.InverseTransformPoint(m.MultiplyPoint3x4(v));
+                p = Vector3.Scale(p, balta.lossyScale);
+                int dilim = Mathf.FloorToInt(p.y * 100f);
+                if (!on.TryGetValue(dilim, out float z) || p.z > z) on[dilim] = p.z;
+            }
+        }
+        if (on.Count == 0) return;
+        float enUc = float.MinValue;
+        foreach (var kv in on) enUc = Mathf.Max(enUc, kv.Value);
+        var l = new List<Vector2>();
+        foreach (var kv in on) if (kv.Value > enUc - 0.03f) l.Add(new Vector2((kv.Key + 0.5f) / 100f, kv.Value));
+        l.Reverse();
+        if (l.Count >= 3) kenar = l.ToArray();
+    }
+
+    // s: 0 üst uç, 1 alt uç (balta uzayı)
+    Vector3 KenarNoktasi(float s)
+    {
+        if (kenar == null) return new Vector3(0f, Mathf.Lerp(0.245f, 0.135f, s), 0.075f);
+        float f = Mathf.Clamp01(s) * (kenar.Length - 1);
+        int i = Mathf.Min(kenar.Length - 2, Mathf.FloorToInt(f));
+        Vector2 k = Vector2.Lerp(kenar[i], kenar[i + 1], f - i);
+        return new Vector3(0f, k.x, k.y);
+    }
+
+    static float Yumusak(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+
+    // inceleme anında süzmenin ağırlığı (el gelişi / gidişi) ve kenardaki yer
+    public static float SuzmeAgirlik(float t) => t < SuzmeGel ? 0f : t < SuzmeBas ? Yumusak((t - SuzmeGel) / (SuzmeBas - SuzmeGel))
+        : t < SuzmeSon ? 1f : t < SuzmeBit ? 1f - Yumusak((t - SuzmeSon) / (SuzmeBit - SuzmeSon)) : 0f;
+
+    void ParmaklariKur(float w)
+    {
+        if (!parmakHazir) return;
+        for (int i = 0; i < 3; i++)
+        {
+            isaret[i].localRotation = Quaternion.Slerp(isaretYumruk[i], isaretDuz[i], w);
+            orta[i].localRotation = Quaternion.Slerp(ortaYumruk[i], ortaDuz[i], w);
+        }
     }
 
     void KolHazirla(Kol k)
@@ -254,7 +390,8 @@ public class BaltaKollari : MonoBehaviour
         Uygula(p);
     }
 
-    public void Uygula(Poz kameraPozu)
+    // incelemeZamani: inceleme izindeki an (yoksa -1; sol elin parmak süzmesi için), incelemeAgirlik: iptalde sönüş
+    public void Uygula(Poz kameraPozu, float incelemeZamani = -1f, float incelemeAgirlik = 1f)
     {
         Hazirla();
         sonPoz = kameraPozu;
@@ -264,6 +401,13 @@ public class BaltaKollari : MonoBehaviour
         // sol gard pozu kamera uzayında hesaplanır, sonra ikisi de silah kökü uzayına
         Poz g = PozAl(SolBosta);
         g.konum += (kameraPozu.konum - Bosta.konum) * SolIzlemePayi;
+        // silah değiştirme / bomba / onarım silah kökünü indirir: poz kamera uzayında kurulduğu için balta ekranda asılı kalıyordu, kökün hareketi poza da uygulanır
+        Transform koku = BombaAtici.Instance != null ? BombaAtici.Instance.SilahKoku : null;
+        if (koku != null && koku == transform.parent)
+        {
+            KokleTasi(koku, ref kameraPozu);
+            KokleTasi(koku, ref g);
+        }
         // shift ile koşarken iki el de silahlar gibi koşu pozuna (18.11)
         var salinim = SilahSalinim.Etkin;
         if (salinim != null && SilahSalinim.KosuAgirligi > 0.001f)
@@ -271,6 +415,19 @@ public class BaltaKollari : MonoBehaviour
             salinim.KosuDonusu(ref kameraPozu.konum, ref kameraPozu.donus, ref kameraPozu.dirsek);
             salinim.KosuDonusu(ref g.konum, ref g.donus, ref g.dirsek);
         }
+        // 24.11 akşam 2 (kullanıcı: "baltayı iki parmak ucundan keskin kısmı geçecek şekilde ayarla"): parmaklar yerinde durur, balta sağ elle
+        // AŞAĞI çekilir, ağzın kenarı alttan üste parmak uçlarının üstünden geçer (kayma SuzmeBaltaPayi balta / kalanı parmak)
+        float ws = incelemeZamani >= 0f ? SuzmeAgirlik(incelemeZamani) * Mathf.Clamp01(incelemeAgirlik) : 0f;
+        SuzmeKayma = Vector3.zero;
+        if (ws > 0.001f && parmakHazir)
+        {
+            float u = Yumusak((incelemeZamani - SuzmeBas) / (SuzmeSon - SuzmeBas));
+            suzmeE0 = KenarNoktasi(1f);
+            suzmeE = KenarNoktasi(1f - u);
+            SuzmeKayma = kameraPozu.donus * (suzmeE - suzmeE0) * (SuzmeBaltaPayi * ws);
+            kameraPozu.konum -= SuzmeKayma;
+        }
+        Poz kp = kameraPozu;
         Poz p = KameradanIce(kameraPozu);
         g = KameradanIce(g);
 
@@ -285,6 +442,9 @@ public class BaltaKollari : MonoBehaviour
         Vector3 gardKonum = g.konum;
         Quaternion gardBilek = g.donus * Quaternion.Inverse(solTutusDonus);
         Vector3 gardHedef = gardKonum - gardBilek * solTutusKonum;
+        SuzmeAgirligi = ws;
+        ParmaklariKur(Yumusak(ws * 1.3f));
+        if (ws > 0.001f && parmakHazir && Kamera() != null) { ParmakSuz(kp, incelemeZamani, ws, gardHedef, gardBilek, g.dirsek); return; }
         if (w <= 0.001f) { KolCoz(sol, gardHedef, g.dirsek, gardBilek, 1f); return; }
         Vector3 kavrama = p.konum + p.donus * new Vector3(0f, solKavramaY, 0f);
         Quaternion solBilek = p.donus * Quaternion.Inverse(solTutusDonus);
@@ -292,7 +452,52 @@ public class BaltaKollari : MonoBehaviour
         KolCoz(sol, Vector3.Lerp(gardHedef, solHedef, w), Vector3.Slerp(g.dirsek, new Vector3(-1f, -0.6f, -0.3f), w).normalized, Quaternion.Slerp(gardBilek, solBilek, w), 1f);
     }
 
+    // sol el gardan gelir, işaret + orta parmağın uçları ağzın kenarında (kameraya bakan yüzde, kenarın hemen içinde), kenar boyunca üstten
+    // alta süzülür, sonra garda döner. Parmaklar kol yönüyle ağza doğru yön arasında uzanır (SuzmeAgizPayi), avuç bıçağa dönebildiği kadar
+    // döner. Denenenler: parmaklar bıçağın yüzüne yatınca (kol ileri uzanırken) bilek 95-100 derece geriye kırılıyordu; avuç kenara,
+    // parmaklar tam kol yönünde olunca el kameraya 26 cm'ye gelip baltayı kapatıyordu
+    // ölçüm (Arac_24_11_inceleme2): 0.6 -> sol bilek 29 derece, 1.0 -> 49 (bosta 35); 0.8 parmaklar kenara net uzanır
+    public static float SuzmeAgizPayi = 0.8f;
+    // kenar hareketinin baltaya düşen payı (kalanı parmaklar alır); 1 = parmaklar hiç kıpırdamaz
+    public static float SuzmeBaltaPayi = 0.65f;
+    Vector3 suzmeE0, suzmeE;
+    // test: bu karede baltanın süzme için kaydırıldığı miktar (kamera uzayı)
+    public Vector3 SuzmeKayma { get; private set; }
+    void ParmakSuz(Poz kp, float zaman, float ws, Vector3 gardHedef, Quaternion gardBilek, Vector3 gardDirsek)
+    {
+        Transform k = Kamera();
+        // temas noktası: kaydırılmış baltanın kenarındaki nokta (alttan üste); balta kaydığı için parmak ucu az yer değiştirir
+        Vector3 e = suzmeE;
+        Vector3 E = kp.konum + kp.donus * e;
+        Vector3 agiz = kp.donus * Vector3.forward, yan = kp.donus * Vector3.right;
+        Vector3 yuz = Vector3.Dot(yan, -E) >= 0f ? yan : -yan;
+        Vector3 T = E + yuz * 0.009f - agiz * 0.004f;
+        Vector3 omuz = k.InverseTransformPoint(sol.ustKol.position);
+        Vector3 kolYon = (T - omuz).normalized;
+        Vector3 F = (kolYon - agiz * SuzmeAgizPayi).normalized;
+        Vector3 avuc = Vector3.ProjectOnPlane(-yuz, F);
+        if (avuc.sqrMagnitude < 1e-6f) avuc = Vector3.ProjectOnPlane(-agiz, F);
+        Quaternion elKam = Quaternion.LookRotation(F, avuc.normalized) * Quaternion.Inverse(Quaternion.LookRotation(parmakEkseniB, avucB));
+        Quaternion elIc = IcDonus(k.rotation * elKam);
+        Vector3 bilekHedef = Ic(k.TransformPoint(T)) - elIc * ucYerel;
+        // gelişte / gidişte bıçağın içinden değil önünden (kameraya doğru yay)
+        Vector3 yay = IcYon(k.TransformDirection(yuz)) * (0.06f * 4f * ws * (1f - ws));
+        KolCoz(sol, Vector3.Lerp(gardHedef, bilekHedef, ws) + yay, gardDirsek, Quaternion.Slerp(gardBilek, elIc, ws), 1f);
+        SonParmakUcu = (isaret[3].position + orta[3].position) * 0.5f;
+        SonKenarNoktasi = k.TransformPoint(E);
+    }
+
     Vector3 solOlcek = Vector3.one;
+
+    // kökün (SilahKoku) yerel kayması / dönüşü kadar taşır; kök yerindeyken poz değişmez
+    static void KokleTasi(Transform koku, ref Poz p)
+    {
+        Vector3 lp = koku.localPosition;
+        Quaternion lr = koku.localRotation;
+        p.konum = lp + lr * p.konum;
+        p.donus = lr * p.donus;
+        p.dirsek = lr * p.dirsek;
+    }
 
     // iki kemikli IK: omuz sabit, bilek kemiği hedefe; elin dönüşü (agirlik kadar) verilen dönüş, gerisi önkolu izler.
     // önkol, elin kendi ekseni etrafındaki burulmasının yarısını alır (bilek derisi bükülmesin)

@@ -1,0 +1,34 @@
+23.11 aksam - OYUN ICI GRAFIK TASARIMI DUZENI (OKU madde 116)
+
+Kullanici: "Oyun ici grafik tasarimlarini da duzenle." Once butun arayuz durumlarinin karesi alindi (GorselTest), oyuna yabanci duran
+ogeler belirlendi, kodla duzeltildi (sahne dosyalarina dokunulmadi), ayni test yeniden kosulup once / sonra karsilastirildi.
+
+GorselTest.cs    Kopyada (-gtOut): 27 kare 1920x1080 (+ 5:4): HUD, dalga duyurusu (normal / tehlike, 0.8 ve 2 sn), seri vurgusu, ipucu /
+                 bildirim, hasar + kritik nabiz, boss bari, mola (normal / boss), yanki rezonans, dusuk mermi, fener acik, kosu / yorgun,
+                 jenerator destegi, silah seridi, kenardaki isaretler, duraklatma, ayarlar, oyun sonu, zafer, Sehir HUD + duyuru.
+                 Mermi panelinde toplam mermi yazisinin tasmasini olcer (TAMAM). Kuyruk: Arac_22_11_denetim\liste_gorsel.txt,
+                 cikti E:\ptz_out\gorsel_23_11 (once: E:\ptz_out\gorsel_23_11_once). Dogrulama: liste_gorsel_dogrulama.txt (akis + oyunici).
+karsilastirma\   once_* / sonra_* kareleri (HUD, duyuru normal / tehlike, seri, yanki, oyun sonu, zafer, Sehir).
+
+TESHIS (once): dalga basligi parlak altin gradyan + isilti + uzerinden gecen isik bandi (atari / mobil oyun); seri vurgusu ve bitis basligi
+ayni gradyan; yanki vurgusu parlak mavi gradyan; "iyi" rengi neon yesil (savunma cubugu, A / B rozetleri, mini cubuklar); kutu isaretleri
+acik mavi / neon yesil / turuncu beyaz diskler; kaynak satirinda kirmizi anahtar + yesil bomba simgesi; bitis paneli dugmeleri yuvarlak hap
+(duraklatma menusunun pahli levhalariyla uyumsuz), egik "spor yayini" bandi.
+
+DEGISEN
+  Script\DuyuruKarti.cs      tek renk kemik beyazi (tehlikede kan kizili), yazi tipinin kendi malzemesi + koyu kontur (isiltili BaslikZone
+                             malzemesi kullanilmiyor, baslikMat bos), isik bandi yok, damga animasyonu kisa (1.45x, 18 px), 68 px, aralik 10.
+  Script\GeriBildirimHUD.cs  seri vurgusu kemik beyazi 54 px; yanki vurgusu soguk gri-mavi tek renk (Kemik / YankiHarf sabitleri).
+  Script\BitisPaneli.cs      baslik tek renk (zafer sicak kemik, kayip kan kizili); bant duz; dugmeler pahli levha (MenuDugmesi.Pahli:
+                             golge, sol sekme, kenar; TEKRAR OYNA amber), MenuDugmeSesi kenari amber yapar.
+  Script\Arayuz\HudGorunum.cs  Iyi = adacayi (0.60, 0.78, 0.58); SavunmaBariRenk'in sahnedeki rengi calisma aninda ayni palete; kaynak
+                             satiri simgeleri tek renk (Simge sabiti).
+  Script\SavunmaIsaretleri.cs, SavunmaBariRenk.cs  Iyi adacayi.
+  Script\KutuIsaretleri.cs   renkler: mermi ikmal etiketi kagidi (sicak kemik zemin + cerceve), kit adacayi, bomba amber.
+
+GERI ALMA: her dosyada eski degerler "23.11" yorumlarinin yaninda; DuyuruKarti'de baslikMat = new Material(zm) + Yazi(..., baslikMat ...)
+satirlari geri konursa eski isiltili baslik doner.
+ELLE OYNANMADI; kareler kopyada cekildi (tuval ScreenSpaceCamera 0.5 m: silah modeli sag alttaki paneli ortebilir, gercek oyunda Overlay).
+
+SONUC (23.11 aksam): GorselTest sonra 27 kare hata 0; OyunIciTest 15 TAMAM / hata 0; AkisTest BITTI tamam HATA 0; derleme 0.
+Cikti: E:\ptz_out\gorsel_23_11 (sonra), E:\ptz_out\gorsel_23_11_once (once), E:\ptz_out\gorsel_23_11_dogrulama (akis + oyunici).

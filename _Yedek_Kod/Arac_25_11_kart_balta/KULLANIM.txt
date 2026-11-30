@@ -1,0 +1,18 @@
+ARAC 25.11 aksam - GOREV KARTI BRIFING TABLOSU + KAYIPTAN DONUSTE BALTA %50-60  (OKU madde 128)
+
+Kullanici: "gorevlendirme bicimi duzenle daha duzgun ayarla. Eger adam kazanamaz ve tekrar oynamak isterse baltanin canini 50 60 lara cikar"
+
+DOSYALAR
+  KartBaltaTest.cs   -kbOut <klasor>  (kopyada, sessiz; kuyruk satiri:
+                     kartbalta|Arac_25_11_kart_balta\KartBaltaTest.cs|KartBaltaTest.Run|-kbOut||25)
+                     1) Karantina 1. dalga GOREV karti: DALGA / YANKI / HEDEF satirlari, etiket sutunu sag kenarda, degerler sol kenarda hizali,
+                        ayni taban cizgisi, satirlar ust uste binmiyor, aciklamanin altinda, tablo ortada, zemin tabloyu kapliyor; 2. dalga karti.
+                     2) balta %10 -> 3. dalgada kayip -> TEKRAR OYNA: %50-60 + kartta "BALTA  BILENDI %.."; %80 -> aynen; kirik -> %50-60 ve
+                        secilebilir; 1. dalgada kayip (bastan) -> dolu.
+                     Kareler: 0x_*.jpg (gercek akista, batch'te kart gercek saatle ilerledigi icin erken an) + 0x_*_oturmus.jpg (t = 2.2 sn).
+  kareler\           son kosunun kareleri.
+
+TUZAK (test)
+  - Kamera hedef dokusunu yalniz cekim icin takip geri birakma: tuval boyu iki kez degisir, TMP basligi yeniden kurar ve DuyuruKarti'nin
+    harf harf (koseden) boyadigi baslik o karede gorunmez. Hedef dokuyu Kur'da kalici tak (HedefTest24 / GorselTest gibi).
+  - Batch'te DuyuruKarti zamani unscaledDeltaTime (gercek saat) ile ilerler: kare sayisi kartin ne kadar ilerledigini soylemez.

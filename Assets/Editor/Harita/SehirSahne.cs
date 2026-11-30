@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -951,10 +951,10 @@ public static partial class KarantinaSahne
             gg.gunduzFog = new Color(0.66f, 0.64f, 0.60f); gg.geceFog = new Color(0.055f, 0.07f, 0.10f);
             gg.gunduzFogYog = 0.0085f; gg.geceFogYog = 0.015f;
             gg.gunduzParlaklik = 1f; gg.aksamParlaklik = 1f;
-            var ou = gg.GetComponent<OrtamIsigiUyumu>() ?? gg.gameObject.AddComponent<OrtamIsigiUyumu>();
+            if (!gg.TryGetComponent(out OrtamIsigiUyumu ou)) ou = gg.gameObject.AddComponent<OrtamIsigiUyumu>();
             ou.gunduzYansima = kupGunduz; ou.geceYansima = mGeceKup;
             EditorUtility.SetDirty(ou);
-            var gs = gg.GetComponent<GokyuzuGunesi>() ?? gg.gameObject.AddComponent<GokyuzuGunesi>();
+            if (!gg.TryGetComponent(out GokyuzuGunesi gs)) gs = gg.gameObject.AddComponent<GokyuzuGunesi>();
             gs.gunes = gg.gunes;
             EditorUtility.SetDirty(gs);
             EditorUtility.SetDirty(gg);

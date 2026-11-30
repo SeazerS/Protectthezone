@@ -186,7 +186,8 @@ public class BossGirisi : MonoBehaviour
             return;
         }
         // duraklatma / oyun sonu: bekle
-        if (GameManager.isGamePaused || Time.timeScale <= 0f) return;
+        // 25.11: kayıp ağır çekiminde de başlamasın (kayıp perdesini gizleyip duyuru yapıyordu)
+        if (GameManager.isGamePaused || Time.timeScale <= 0f || (GameManager.Instance != null && GameManager.Instance.OyunBitti)) return;
         // karantinada önce gece çöksün
         if (BossAtmosferi.GeceIniyor && !vuruldu) return;
         bekleme += Time.unscaledDeltaTime;
@@ -452,9 +453,35 @@ public class BossGirisi : MonoBehaviour
             gizliDurum.Add(r.enabled);
             r.enabled = false;
         }
+        silah0 = AktifSilah();
     }
 
-    static void GirdiyiSifirla()
+    // video başlarken eldeki silah (devirde görünürlük buna göre düzeltilir)
+    SilahTemel silah0;
+
+    static SilahTemel AktifSilah()
+    {
+        var gm = GameManager.Instance;
+        if (gm == null || gm.Weapons == null) return null;
+        foreach (GameObject w in gm.Weapons)
+        {
+            SilahTemel s = w != null ? w.GetComponent<SilahTemel>() : null;
+            if (s != null && s.silahAktif) return s;
+        }
+        return null;
+    }
+
+    // video başlarken süren silah değişimi videoda tamamlanıyor: kayıtlı durum eski silahı açık, yenisini kapalı bırakıyordu
+    void SilahGorunumunuDuzelt()
+    {
+        SilahTemel simdi = AktifSilah();
+        if (silah0 == null || simdi == null || simdi == silah0) return;
+        foreach (Renderer r in silah0.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+        foreach (Renderer r in simdi.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+    }
+
+    // bitis: basılı tutulan W / Shift yeniden okunur (PlayerInput yalnız değer değişince mesaj yolluyor, bırakıp yeniden basmak gerekiyordu)
+    static void GirdiyiSifirla(bool bitis = false)
     {
         var girdi = FindObjectOfType<StarterAssetsInputs>();
         if (girdi == null) return;
@@ -462,6 +489,23 @@ public class BossGirisi : MonoBehaviour
         girdi.sprint = false;
         girdi.move = Vector2.zero;
         girdi.look = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        if (!bitis) return;
+        try
+        {
+            var pi = girdi.GetComponent<UnityEngine.InputSystem.PlayerInput>();
+            if (pi == null || pi.actions == null) return;
+            var m = pi.actions.FindAction("Move");
+            var s = pi.actions.FindAction("Sprint");
+            if (m != null) girdi.move = m.ReadValue<Vector2>();
+            if (s != null) girdi.sprint = s.IsPressed();
+        }
+        catch (System.Exception e)
+        {
+            // devir yarıda kalmasın: okunamazsa sıfır kalır
+            Debug.LogWarning("Boss girişi: basılı tuşlar okunamadı: " + e.Message);
+        }
+#endif
     }
 
     // kafa kemiğinin kökü boyunda: yüzün ortası kafaya / çeneye bağlı köşelerin ortası (kafa uzayında saklanır)
@@ -1611,7 +1655,8 @@ public class BossGirisi : MonoBehaviour
         for (int i = 0; i < gizliler.Count; i++)
             if (gizliler[i] != null) gizliler[i].enabled = gizliDurum[i];
         gizliler.Clear();
-        GirdiyiSifirla();
+        SilahGorunumunuDuzelt();
+        GirdiyiSifirla(true);
 
         if (animator != null) animator.speed = animHiz0;
         if (boss != null && boss.toz != null)

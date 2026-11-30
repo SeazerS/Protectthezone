@@ -118,14 +118,17 @@ public class Parcalanma : MonoBehaviour
         if (kemik == null) return;
         Bounds b = default;
         bool var = false;
-        var bake = new Mesh();
-        var pts = new List<Vector3>();
+        // her zombi doğarken iki kez çalışıyor: ağırlıklar ağ başına bir kez (Veri), pişirme ağı ve köşe listesi ortak
+        if (pisirAg == null) pisirAg = new Mesh { name = "ParcalanmaPisir" };
+        Mesh bake = pisirAg;
+        List<Vector3> pts = pv;
         Quaternion ters = Quaternion.Inverse(kemik.rotation);
         foreach (var r in deriler)
         {
             Mesh m = r != null ? r.sharedMesh : null;
             if (m == null) continue;
-            var w = m.boneWeights;
+            AgVerisi veri = Veri(m);
+            BoneWeight[] w = veri != null ? veri.w : null;
             Transform[] kemikler = r.bones;
             if (w == null || w.Length != m.vertexCount || kemikler == null) continue;
             var secili = new bool[kemikler.Length];
@@ -151,7 +154,6 @@ public class Parcalanma : MonoBehaviour
                 else b.Encapsulate(yerel);
             }
         }
-        Destroy(bake);
         if (!var || b.size.magnitude < 0.05f) return;
         var g = new GameObject(ad);
         g.layer = IsabetKatmani;

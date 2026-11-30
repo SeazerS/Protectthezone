@@ -70,8 +70,7 @@ public class StageData : ScriptableObject
     [Tooltip("Mermi kutusundan cikan mermi, silah sirasiyla: Keles, Pompali, Magnum, Sniper. Hangi silahin kutusu cikacagi " +
              "oyuncunun yedegine gore secilir (yedegi azalan silah daha sik, GameManager.MermiKutusuIcerigi).")]
     public int[] kutuMermi = { 60, 6, 15, 5 };
-    [Tooltip("Saglik kiti (Y) savunma cubugunun bu oranini doldurur (eskiden rastgele %9-30).")]
-    [Range(0.05f, 1f)] public float saglikKitiOrani = 0.25f;
+
 
     public int ToplamZombi
     {

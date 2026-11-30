@@ -35,7 +35,11 @@ public class KafaAvi : MonoBehaviour
         int azami = int.MaxValue;
         for (int i = 0; i < gm.Weapons.Length; i++)
             if (gm.Weapons[i] == s.gameObject && gm.azamiMermi != null && i < gm.azamiMermi.Length && gm.azamiMermi[i] > 0) azami = gm.azamiMermi[i];
+        // yedek taşıma sınırındaysa mermi eklenmiyor ya da azı ekleniyor: gerçekten eklenen sayılır, hiç eklenmediyse yazı da ses de yok
+        int once = s.YedekMermi;
         s.MermiEkle(n, azami);
+        n = s.YedekMermi - once;
+        if (n <= 0) return;
         KosuIade += n;
         // başının üstünde ("KAFADAN" öldürme etiketinin üstüne gelmesin diye biraz daha yukarıda)
         Vector3 p = d.transform.position + Vector3.up * 2.4f;

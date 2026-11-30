@@ -33,6 +33,8 @@ public static class ZorlukDogrulaTest
         cikti = Arg("-zdOut") ?? "X:/elektrik/zorluk_dogrula";
         int seviye = int.Parse(Arg("-zdSeviye") ?? "1");
         Directory.CreateDirectory(cikti);
+        // 23.11: KABUS kilitliyse Secili ZOR doner; test icin kilidi ac
+        if (seviye >= 3) PlayerPrefs.SetInt("Rekor_KarantinaSokagi_Zafer_Zor", 1);
         Zorluk.Secili = (Zorluk.Seviye)seviye;
         EditorSettings.enterPlayModeOptionsEnabled = true;
         EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;

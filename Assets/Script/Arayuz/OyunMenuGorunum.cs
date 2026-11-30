@@ -13,7 +13,9 @@ public static class OyunMenuGorunum
         var baslik = p.Find("Stopped") != null ? p.Find("Stopped").GetComponent<TextMeshProUGUI>() : null;
         TMP_FontAsset font = baslik != null ? baslik.font : null;
         if (baslik != null) baslik.characterSpacing = 6f;
-        Dugme(p, "Continue", "DEVAM ET", MenuDugmesi.Tur.Birincil, MenuDugmesi.Simge.Oyna, 0, font);
+        var devam = Dugme(p, "Continue", "DEVAM ET", MenuDugmesi.Tur.Birincil, MenuDugmesi.Simge.Oyna, 0, font);
+        // DEVAM ET'in tık sesini ResumePanel çalıyor (ESC ile aynı ses): levha ikincisini çalmasın
+        if (devam != null) devam.tikSesi = false;
         Dugme(p, "AnaMenu", "ANA MENÜ", MenuDugmesi.Tur.Ana, MenuDugmesi.Simge.Menu, 1, font);
         Dugme(p, "Cıkıs", "ÇIKIŞ", MenuDugmesi.Tur.Ana, MenuDugmesi.Simge.Cikis, 2, font);
         // dişli: eski simge kapanır, pahlı küçük düğme kendi dişlisini ortaya çizer
@@ -27,7 +29,7 @@ public static class OyunMenuGorunum
     }
 
     // adıyla, bulunamazsa yazısıyla
-    static void Dugme(Transform p, string ad, string yazi, MenuDugmesi.Tur tur, MenuDugmesi.Simge simge, int sira, TMP_FontAsset font)
+    static MenuDugmesi Dugme(Transform p, string ad, string yazi, MenuDugmesi.Tur tur, MenuDugmesi.Simge simge, int sira, TMP_FontAsset font)
     {
         Transform t = p.Find(ad);
         if (t == null)
@@ -38,6 +40,6 @@ public static class OyunMenuGorunum
                 if (y != null && y.text == yazi) { t = b.transform; break; }
             }
         }
-        if (t != null && t.TryGetComponent(out Button dugme)) MenuDugmesi.Kur(dugme, tur, simge, sira, font);
+        return t != null && t.TryGetComponent(out Button dugme) ? MenuDugmesi.Kur(dugme, tur, simge, sira, font) : null;
     }
 }

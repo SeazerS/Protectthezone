@@ -84,6 +84,8 @@ public static class DengeBot
         EditorSettings.enterPlayModeOptionsEnabled = true;
         EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
         EditorSceneManager.OpenScene(sahne, OpenSceneMode.Single);
+        // 23.11: KABUS kilitliyse Secili ZOR doner; bot icin kilidi ac
+        if (zorluk >= 3) { PlayerPrefs.SetInt("Rekor_KarantinaSokagi_Zafer_Zor", 1); PlayerPrefs.SetInt("ZorlukKurallar", 0); }
         Zorluk.Secili = (Zorluk.Seviye)zorluk;
         GameManager.YeniOyunHazirla();
         typeof(GirisSahnesi).GetField("oynandi", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, true);

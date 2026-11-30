@@ -31,7 +31,7 @@ public class YankiAnlatimi : MonoBehaviour
         "Mavi hologram önceki dalgadaki halin: aynı yoldan yürür, aynı anda ateş eder.",
         "İsabet ettirdiğin atışları tekrarlar, ıskaladıklarını o da ıskalar.",
         "Yanında savaş (7 m): REZONANS, yankı beyaz parlar ve %50 daha sert vurur.",
-        "Savunma zayıfladıkça yankı da zayıflar. Kalan süresi sağ üstte.",
+        "B (İKMAL) hattı zayıfladıkça yankı da zayıflar. Kalan süresi sağ üstte.",
     };
     const string Kayip = "KAYIP YANKI";
     static readonly string[] KayipMaddeleri =
@@ -41,11 +41,14 @@ public class YankiAnlatimi : MonoBehaviour
     };
 
     GameManager gm;
+    YankiProtokolu protokol;
     RectTransform kart;
     CanvasGroup grup;
     Image serit;
     TextMeshProUGUI ust, baslik, govde, alt;
     float bekleme = -1f, gecen, sure;
+    // yankıyı anlatan kart molada çıkıp yankı gelmeden kapanıyordu: yankı sahaya çıkana kadar bekler
+    bool yankiBekliyor;
 
     public static void Sifirla()
     {
@@ -70,6 +73,7 @@ public class YankiAnlatimi : MonoBehaviour
     void Awake()
     {
         gm = GetComponent<GameManager>();
+        protokol = GetComponent<YankiProtokolu>();
     }
 
     // GameManager her dalga başında çağırıyor; duyuru bu kadar saniye ekranda kalıyor
@@ -83,23 +87,24 @@ public class YankiAnlatimi : MonoBehaviour
         if (yankiSayisi > 0 && kayipYanki && !kayipAnlatildi)
         {
             kayipAnlatildi = true;
-            Goster(Kayip, KayipMaddeleri, Kirmizi, gecikme, 10f);
+            Goster(Kayip, KayipMaddeleri, Kirmizi, gecikme, 10f, true);
         }
         else if (yankiSayisi > 0 && !kayipYanki && !klonAnlatildi)
         {
             klonAnlatildi = true;
-            Goster(Klon, KlonMaddeleri, Mavi, gecikme, 14f);
+            Goster(Klon, KlonMaddeleri, Mavi, gecikme, 14f, true);
         }
         else if (dalga == 0 && yankiSayisi == 0 && !kayitAnlatildi)
         {
             kayitAnlatildi = true;
-            Goster(Kayit, KayitMaddeleri, Mavi, gecikme, 12f);
+            Goster(Kayit, KayitMaddeleri, Mavi, gecikme, 12f, false);
         }
     }
 
-    void Goster(string ad, string[] maddeler, Color renk, float gecikme, float kalma)
+    void Goster(string ad, string[] maddeler, Color renk, float gecikme, float kalma, bool yankiyiBekle)
     {
         if (kart == null && !Kur()) return;
+        yankiBekliyor = yankiyiBekle && protokol != null;
         string hex = ColorUtility.ToHtmlStringRGB(renk);
         string metin = "";
         for (int i = 0; i < maddeler.Length; i++)
@@ -133,6 +138,18 @@ public class YankiAnlatimi : MonoBehaviour
         }
         // oyun zamanı: yavaşlatma / durdurma anında kart da bekler
         float dt = Time.deltaTime;
+        if (yankiBekliyor)
+        {
+            // yankı mola bitince, ilk zombiyle çıkıyor; duyurunun süresi bu arada işler
+            if (protokol != null && protokol.YankiSayisi == 0)
+            {
+                bekleme -= dt;
+                grup.alpha = 0f;
+                return;
+            }
+            yankiBekliyor = false;
+            bekleme = Mathf.Max(bekleme, 0.5f);
+        }
         if (bekleme > 0f)
         {
             bekleme -= dt;

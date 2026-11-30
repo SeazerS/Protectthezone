@@ -351,7 +351,8 @@ public class GirisSahnesi : MonoBehaviour
     // ---------------------------------------------------------------- akış
     void Update()
     {
-        if (bitti || atlandi || devredildi || zaman < 1.0f) return;
+        // son 0.35 sn'de atlamak devri öne almıyor, geciktiriyor ve kartın altındaki son vuruşu kesiyordu: yok sayılır
+        if (bitti || atlandi || devredildi || zaman < 1.0f || zaman >= plan.devirAni - 0.35f) return;
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
             Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))
         {
@@ -359,6 +360,8 @@ public class GirisSahnesi : MonoBehaviour
             atlaZamani = zaman;
         }
     }
+
+    float muzikZamani = -1f;
 
     void LateUpdate()
     {
@@ -377,6 +380,12 @@ public class GirisSahnesi : MonoBehaviour
         float dt = Mathf.Min(devredildi ? Time.unscaledDeltaTime : Time.deltaTime, 0.05f);
         zaman += dt;
         kare++;
+        // 25.11: ısınma kareleri / yavaş kareler görüntüyü müziğin gerisinde bırakıyordu (kesme müzikten geç düşüyordu): geride kalınca yetişir
+        if (kare > 4 && !devredildi && !atlandi && muzik != null && muzik.isPlaying && muzikZamani >= 0f)
+        {
+            float hedef = muzikZamani + muzik.time;
+            if (hedef > zaman + 0.03f) zaman = Mathf.Min(hedef, zaman + 0.25f);
+        }
 
         // ilk karede (her şeyin Start'ı çalıştıktan sonra) gece yap; ekran siyahken efektleri bir kez çiz
         if (kare == 1)
@@ -390,6 +399,7 @@ public class GirisSahnesi : MonoBehaviour
             KameraUygula(dt);
             efekt.Isindir(kamera);
             MuzikBaslat();
+            muzikZamani = zaman;
         }
         else if (kare == 4) efekt.IsinmaBitti();
 
@@ -695,11 +705,11 @@ public class GirisSahnesi : MonoBehaviour
         silahGorselleri.Clear();
 
         // atlama tuşu (boşluk) zıplama olarak birikmesin: devirden hemen sonra kendi kendine zıplıyordu
+        // move'a dokunulmaz: basılı tutulan yön tuşu yeni mesaj göndermiyor, sıfırlanınca bırakıp yeniden basana kadar yürünmüyordu
         var girdi = FindObjectOfType<StarterAssetsInputs>();
         if (girdi != null)
         {
             girdi.jump = false;
-            girdi.move = Vector2.zero;
             girdi.look = Vector2.zero;
         }
 
@@ -748,10 +758,8 @@ public class GirisSahnesi : MonoBehaviour
     void OnDestroy()
     {
         if (Aktif == this) Aktif = null;
-        if (!devredildi)
-        {
-            Oynuyor = false;
-            if (arayuz != null) arayuz.Yok();
-        }
+        if (!devredildi) Oynuyor = false;
+        // devirden sonraki 1.8 sn'de sahne kapanırsa da yazıların TMP abonelikleri bırakılsın (Bitir çalışmamış oluyor)
+        if (!bitti && arayuz != null) arayuz.Yok();
     }
 }

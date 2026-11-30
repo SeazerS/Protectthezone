@@ -1,0 +1,43 @@
+22-23.11 - oyun geneli denetim (OKU madde 113)
+
+AMAC: "Oyun icinde yapabilecegin butun testleri yap, eksik / yanlis olani duzelt." Uc ayak:
+  1) eski testlerin tamami + yeni testler, uc kopyada paralel (gizli pencere), kuyruk / isci duzeni
+  2) 16 alt sistemde salt-okunur kod denetimi (ajanlar) + her bulguya 3 bagimsiz dogrulayici; cogunluk onayi olanlar duzeltildi
+  3) duzenleme modunda saglik taramasi (sahne / prefab / varlik tutarliligi)
+
+DOSYALAR
+  esitle_coklu.ps1   Gercek projeyi verilen kopyaya esitler (robocopy /MIR Assets, ProjectSettings, Packages), sesi kapatir, productName'i
+                     "Protect The Zone KopyaN" yapar (kopyalarin editor PlayerPrefs'i ayri kalsin). Kopyadaki test dosyalarini da SILER.
+  kuyruk.ps1         Isci: liste.txt'yi her turda yeniden okur, "_talep\<ad>" dosyasiyla testi uzerine alir, esitler, test .cs'lerini
+                     Assets\Editor'e kopyalar, Unity'yi GIZLI baslatir, dakika sinirinda bekler (asarsa oldurur: ZAMAN_ASIMI), sonuc.txt'yi
+                     (yoksa klasordeki ilk txt'yi: DOSYA:ad) sayar, ozet.tsv'ye kilitli satir ekler.
+                     Sutunlar: ad, isci, cikis kodu, sure, TAMAM, HATA, BULGU, istisna(sonuc), derleme hatasi(log), istisna(log), not, BITTI satiri
+  baslat.ps1         Iscileri baslatir: Start-Process -WindowStyle Hidden (bagimsiz, kabuk kapansa da surer).
+                     .\baslat.ps1 -Gercek <proje kok> [-Liste liste2.txt] [-Kok E:\ptz_out\...] [-Temizle] [-Iscler 1,2,3]
+                     !! WMI Win32_Process.Create KULLANMA: gorunur konsol penceresi aciyor, kullanici "komut istemcisini acmayi birak" dedi.
+                     !! Start-Job da olmaz: cagiran kabuk kapaninca olur.
+  liste.txt          22.11 tam kuyruk (76 test: eski testlerin hepsi + saglik + akis_sehir_orta/kabus). Satir: ad|test dosyalari|Sinif.Metot|cikti arg|ek arg|dk
+  liste2.txt         23.11 duzeltme sonrasi tekrar kuyrugu (55 test; cikti yolu dosya bekleyen / eskimis testler disarida)
+  manifest_once.tsv  Denetim oncesi gercek projenin (Assets, ProjectSettings, Packages) yol / boyut / MD5 listesi: sonunda degisen dosya listesi icin
+  SaglikTaramasi.cs  Duzenleme modu tarama (-stOut): build sahneleri, kalite seviyeleri, mikser acik parametreleri, SesKutuphanesi bos klipler,
+                     ses ithal ayarlari, animator kontrolculeri (bos klip / olmayan parametre), StageData, uc sahnede kopuk script / kopuk referans /
+                     kayip prefab / URP'de pembe eski shader / bos malzeme-mesh / miksersiz AudioSource / kontrolcusuz Animator / TMP Turkce harf,
+                     AudioListener-EventSystem sayisi, GameManager bos alanlari, NavMesh (dogma -> jenerator, oyuncu -> kutu noktalari), prefablar.
+                     Satirlar HATA / UYARI / BILGI; sonda BITTI hata=N uyari=M.
+  SahneOnarim.cs     Sehir'deki kayip modelli nesneler icin (-soOut, -soSahne, -soKuru 1 = sadece rapor): mesh'i kayip LOD seviyeleri atilir,
+                     hic saglam seviyesi kalmayan nesne kapatilir, bos MeshCollider'a saglam LOD mesh'i verilir. 23.11'de 11 nesne kapatildi
+                     (3 agac, 2 bina kabugu, 3 yangin muslugu, rogar: modelleri projede ve yedeklerde YOK; uzaklasinca kayboluyor / hic gorunmuyorlardi).
+  AkisSehirTest.cs   AkisTest'in Sehir varyanti: menu -> Sehir 6 dalga + boss -> zafer -> ana menu; -akZorluk 0-3 (3 = KABUS, kilidi acar)
+  TabloYaz.cs        Denge_Tablosu.txt'yi kopyada yeniden uretir, -tyOut'a kopyalar (gercege elle tasi)
+
+SONUCLAR: E:\ptz_out\denetim_22_11\ (ozet.tsv + test basina klasor), E:\ptz_out\denetim_23_11\ (duzeltme sonrasi)
+KOD DENETIMI: scratchpad'de dogrulanan.json / dogrulanmayan.json (oturumluk); ozet OKU 113'te.
+
+TUZAKLAR
+  - robocopy /MIR kopyaya elle konan her seyi siler: kopyada kalmasi gereken dosyayi her kosudan once yeniden kopyala.
+  - Kuyruk calisirken gercek projede Assets'i duzenleme: sonraki test yarim duzenlemeyi alir.
+  - Eski testlerin bir kismi sonuc.txt yerine baska ad yaziyor (akis.txt, gecis.txt, magnum.txt, salinim.txt): kuyruk 23.11'den beri klasordeki
+    ilk txt'yi sayiyor. "-xxOut" klasor degil dosya bekleyen testler (silahkilit, zombiciglik, yanma, etkilesim, kaydirici) kuyrukta calismaz,
+    log'a erisim hatasi dokup zaman asimina duser; eski KULLANIM'daki gibi elle kosulur.
+  - DengeBot / YeniOzellikTest: GameManager.SaglikKitiKullan yok artik (DengeBot 22.11'de duzeltildi, YeniOzellikTest eski).
+  - TurHTest / YankiTest / BombaTest / BombaciTest(sehir) / BaltaDengeTest / DenetimTest(29.10): beklentileri eski sistemlere gore, HATA'lari oyun hatasi degil.

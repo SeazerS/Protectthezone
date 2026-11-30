@@ -16,10 +16,13 @@ public class SavunmaIsaretleri : MonoBehaviour
         public bool adli;
         public int uzaklik;
         public float genislik;
+        public string adliMetin;
+        public float adliGenislik;
         public float sonSaldiri = -100f;
     }
 
-    static readonly Color Iyi = new Color(0.24f, 0.86f, 0.52f);
+    // 23.11: neon yeşil yerine soluk adaçayı (HudGorunum ile aynı)
+    static readonly Color Iyi = new Color(0.60f, 0.78f, 0.58f);
     static readonly Color Orta = new Color(1f, 0.69f, 0.13f);
     static readonly Color Kritik = new Color(1f, 0.35f, 0.30f);
     static readonly Color Saldiri = new Color(1f, 0.16f, 0.12f);
@@ -167,13 +170,14 @@ public class SavunmaIsaretleri : MonoBehaviour
         {
             var i = isaretler[a];
             if (!i.kok.gameObject.activeSelf) continue;
-            float genA = i.yazi.GetPreferredValues(Metin(i, true)).x * i.govde.localScale.x;
+            // 25.11: yazı genişliği metin değişince ölçülür (her karede n x n tam yerleşim hesabı yapılıyordu)
+            float genA = AdliGenislik(i) * i.govde.localScale.x;
             bool yakinda = false;
             for (int b = 0; b < isaretler.Count && !yakinda; b++)
             {
                 var j = isaretler[b];
                 if (a == b || !j.kok.gameObject.activeSelf) continue;
-                float genB = j.yazi.GetPreferredValues(Metin(j, true)).x * j.govde.localScale.x;
+                float genB = AdliGenislik(j) * j.govde.localScale.x;
                 Vector2 fark = i.kok.anchoredPosition - j.kok.anchoredPosition;
                 yakinda = Mathf.Abs(fark.x) < (genA + genB) * 0.5f + 24f && Mathf.Abs(fark.y) < 70f;
             }
@@ -194,13 +198,20 @@ public class SavunmaIsaretleri : MonoBehaviour
         ZombiIsaretleri(gizle, gorsel, nabiz);
     }
 
+    static float AdliGenislik(Isaret i)
+    {
+        string m = Metin(i, true);
+        if (m != i.adliMetin) { i.adliMetin = m; i.adliGenislik = i.yazi.GetPreferredValues(m).x; }
+        return i.adliGenislik;
+    }
+
     static string Metin(Isaret i, bool adli)
     {
-        // saldırı varken uzaklık yerine kaç zombi vurduğu; hasarlı noktada hasar payı (onarılacak olan belli olsun)
+        // saldırı varken uzaklık yerine kaç zombi vurduğu; hasarlı noktada kendi canı (onarılacak olan belli olsun; HUD satırıyla aynı sayı)
         int n = i.nokta.SaldiranSayisi;
         string sag = n > 0 ? n + " ZOMBİ" : i.uzaklik + " m";
-        int hasar = Mathf.RoundToInt(i.nokta.Hasar * 100f);
-        if (hasar >= 1 && adli) sag += "  ·  HASAR %" + hasar;
+        int can = Mathf.CeilToInt(i.nokta.KendiCan * 100f);
+        if (can < 100 && adli) sag += "  ·  CAN %" + can;
         // hangi hat: A ışık, B ikmal
         return (adli ? i.nokta.ad + " · " + i.nokta.GorevKisa + "  " : "") + sag;
     }
@@ -225,7 +236,7 @@ public class SavunmaIsaretleri : MonoBehaviour
     {
         seritPop = 1f;
         if (!uyariArandi) { uyariArandi = true; uyariSesi = Resources.Load<AudioClip>("Arayuz/bolge_uyari"); }
-        if (uyariSesi != null && !GameManager.isGamePaused) SesCalar.Cal2B(uyariSesi, 0.5f);
+        if (uyariSesi != null && !GameManager.isGamePaused) SesCalar.Cal2B(uyariSesi, 0.5f, true);
     }
 
     // ---------------------------------------------------------------- üst şerit
@@ -276,10 +287,13 @@ public class SavunmaIsaretleri : MonoBehaviour
         seritYazi.outlineColor = new Color32(0, 0, 0, 200);
     }
 
+    readonly List<SavunmaNoktasi> seritHedefleri = new List<SavunmaNoktasi>();
+
     void SeritGuncelle(bool gizle)
     {
         if (serit == null) return;
-        var hedefler = new List<SavunmaNoktasi>();
+        var hedefler = seritHedefleri;
+        hedefler.Clear();
         int toplam = 0;
         foreach (var i in isaretler)
         {
@@ -316,7 +330,7 @@ public class SavunmaIsaretleri : MonoBehaviour
         }
         // dalga başındaki görev kartı açıkken onun altına kayar (üstüne biniyordu)
         if (kart == null) kart = FindObjectOfType<DuyuruKarti>();
-        float y = kart != null && kart.Acik && !kart.Gizli ? SeritKartAlti : SeritY;
+        float y = kart != null && kart.Acik && !kart.Gizli ? Mathf.Min(SeritKartAlti, kart.Alt - 4f) : SeritY;
         serit.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(serit.anchoredPosition.y, y, dt * 900f));
         float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
         seritZemin.color = new Color(0.28f + 0.12f * nabiz, 0.02f, 0.02f, 0.78f);

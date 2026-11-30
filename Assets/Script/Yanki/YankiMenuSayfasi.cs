@@ -23,7 +23,8 @@ public class YankiMenuSayfasi : MonoBehaviour
             "Yankı isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar.",
             ">Gücü ORTA " + Y(Zorluk.Seviye.Orta) + "  ·  KOLAY " + Y(Zorluk.Seviye.Kolay) + "  ·  ZOR " + Y(Zorluk.Seviye.Zor)
                 + "  ·  KÂBUS " + Y(Zorluk.Seviye.Kabus) + "; YALNIZ kuralında kapalı.",
-            "Savunma çubuğu düştükçe yankı zayıflar; savunmayı koru ki yankın da güçlü kalsın.",
+            // yankının gücü ortak çubuğa değil B (ikmal) jeneratörüne bağlı (YankiProtokolu.Guc)
+            "B (İKMAL) jeneratörü hasar aldıkça yankı zayıflar; B'yi koru ki yankın da güçlü kalsın.",
             "<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  yankının 7 m yakınında savaşırsan beyaz parlar,",
             ">aranızda ışık bağı çıkar ve yankı %50 daha sert vurur. Sağ üstte REZONANS yazar.",
             "<color=#FF6A5A>KIRMIZI = KAYIP YANKI</color>  1. dalgada kaybedip TEKRAR OYNA dersen, önceki",

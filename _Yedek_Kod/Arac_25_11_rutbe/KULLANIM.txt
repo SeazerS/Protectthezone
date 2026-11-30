@@ -1,0 +1,21 @@
+ARAC 25.11 aksam 2 - RUTBE ROZETLERI YENIDEN + SICIL MERDIVENI + TERFI  (OKU madde 129)
+
+Kullanici: "rutbeleri de guzellestir gorunumleri daha iyi hale getir"
+
+DOSYALAR
+  RutbeTest.cs      -rtOut <klasor>  (kopyada, sessiz; kuyruk satiri:
+                    rutbe|Arac_25_11_rutbe\RutbeTest.cs|RutbeTest.Run|-rtOut||25)
+                    1) ana menu tuvalinde rozet tabakasi: 8 basamak x 4 boy + kilitli (gri) ; dokular 128x148 mipmapli
+                    2) tecrube 50 / 2400 / 3600 / 8100 / 12500 ile ana menu rutbe blogu + SICIL (buyuk rozet, merdiven kilitli / SIMDI /
+                       esik, rozet-yazi binmesi, hesap satiri tek satir)
+                    3) Karantina'da bitis paneli terfi (rozet damga 0.85 sn sonra iner, TERFI yazisi, ZAFER etiketine binmiyor)
+                    Kopyanin Rekor_*_Zafer_* ve Toplam_Oldurme anahtarlari test sonunda geri yazilir.
+  rozet_taslak.py   ayni geometrinin Python (numpy + PIL) taslagi: python rozet_taslak.py <cikti.png> -> 8 basamak x boylar tabakasi
+                    (tasarimi Unity'siz denemek icin; C# RutbeRozeti.Doku ile birebir: once burada dene, sonra sayilari C#'a tasi)
+  kareler\          son kosu (01 tabaka, 02 ana menu, 03 sicil, 04 terfi) + taslak_tabaka.png
+
+TASARIM (RutbeRozeti.cs)
+  Her basamak bir kez dokuya cizilir (128x148, isaretli uzaklikla kenar yumusatma, mipmap): kontur, metal kenar, ince parlak cizgi, koyu
+  zemin, oyulmus ic cizgi; amblem: CAYLAK cizgi, BEKCI / NOBETCI / AVCI 1-3 sevron; GAZI / KOMUTAN altin + defne dallari + kalkanin
+  ustunde 1 / 2 yildiz; CELLAT AVCISI kizil + capraz cellat baltalari + 3 yildiz; EFSANE kemik kalkan + tam altin defne + buyuk yildiz.
+  Gumus ve efsane cift cerceve. Hale / isilti yok. Kilitli = ayni nisanin gri dokusu (Kilitle). Terfi = Damga(gecikme).

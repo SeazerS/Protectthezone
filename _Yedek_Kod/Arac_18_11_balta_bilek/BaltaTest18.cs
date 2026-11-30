@@ -40,6 +40,8 @@ public static class BaltaTest18
         sahne = Arg("-btSahne") ?? "Assets/Scenes/KarantinaSokagi.unity";
         sadeceGoruntu = Arg("-btGoruntu") == "1";
         Directory.CreateDirectory(cikti);
+        // 23.11: hasar beklentileri ORTA'ya gore; kopyanin PlayerPrefs'inde onceki testin biraktigi zorluk (KABUS balta x0.8) kalmasin
+        Zorluk.Secili = Zorluk.Seviye.Orta; Zorluk.SeciliKurallar = Zorluk.Kural.Yok;
         EditorSettings.enterPlayModeOptionsEnabled = true;
         EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
         EditorSceneManager.OpenScene(sahne, OpenSceneMode.Single);

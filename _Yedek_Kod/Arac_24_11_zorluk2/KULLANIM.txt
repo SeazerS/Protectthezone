@@ -1,0 +1,34 @@
+ARAC 24.11 AKSAM - ZORLUK MERDIVENI 2. TUR (sim9)  (OKU madde 123)
+
+Kullanici: "Zorluk seviyeleri tekrar dengele."
+
+DOSYALAR
+  sim9.py           sim8 (Arac_20_11_denge) + 24.11 eklenenler: boss evre centiginde sersemlik (SERSEM, seviyeye gore 4.5 / 3.5 / 3 / 2.5 sn;
+                    evre / cagri / ofke sersemlik bitince, kukreme bekler), Karantina patlayicilari (PATLAYICI: 8 nokta, 2 zincir cifti,
+                    yaricap 4.5, 2 m icinde olum; oyuncu 3+ zombi biriken noktayi beceriyle orantili olasilikla vurur, dalga basinda yenilenir),
+                    jenerator destegi soku (SOK: vuran zombi vurulunca 0.6 sn sendeler). Her biri {acik: True/False} ile kapatilabilir.
+                    Z sozlugu Zorluk.cs ile esit (24.11 aksam degerleri).
+  tablo_uret9.py    Assets\Data\Stage_* / Sehir_* -> tablo_24_11.py (23.11 tablolarindan fark yok)
+  zorluk_tara9.py   python zorluk_tara9.py <n> "<beceriler>" [aday.json] [-h k,s] [-z ZOR,KABUS]  (Arac_23_11_zorluk\zorluk_tara.py gibi)
+  duman.py          yeni mekaniklerin tek tek etkisi (hepsi / hicbiri / sadece sersemlik / sadece patlayici)
+  kayip_kaynak.py   kaybedilen kosularda kayip anindaki kaynaklar (keles / pompali / magnum / sniper / kit / bomba)
+  aday_A.json       uygulanan paket; aday_B.json daha sert (KABUS Sehir 2.0'da %20, reddedildi)
+  tarama_simdi.txt  degisiklik oncesi (yeni mekaniklerle), tarama_adayA/B.txt, tarama_sonra.txt (uygulandiktan sonra)
+  NOT: seed hash((harita, seviye)) Python'da her kosuda degisir (PYTHONHASHSEED): ayni ayarda +-15 puan gurultu, n=40.
+
+BULGULAR
+  - Yeni yardimlar Karantina'yi belirgin kolaylastirdi (ORTA b1.2 %27 -> %97; tek basina sersemlik %67, tek basina patlayici %62).
+  - Kullanicinin gercek kaydi (salt okundu, 24.11 17:13): son oyun Karantina ZOR, keles / pompali / kit / bomba 0, magnum 22, sniper 6; ZOR
+    zaferi artmadi. Sim oyuncusu ise kaybi hep baskidan aliyor (kayip aninda 3 kit + dolu yedek mermi): gercek oyuncuyu ZOR'da kitlik bitiriyor,
+    sim bunu goremiyor.
+  - KABUS Karantina'da ZOR'a fazla yaklasmisti (b1.6 ZOR %92 / KABUS %70).
+
+UYGULANAN (Script\Zorluk.cs; KOLAY / ORTA degismedi)
+  ZOR:   kutuMermi 0.85 -> 0.95, kutuAraligi 1.15 -> 1.1, kit / bomba araligi 1.2 -> 1.1, baslangicMermi 0.85 -> 0.95, bossCagriAraligi 28 -> 26
+  KABUS: hasar 1.05 -> 1.12, bossCan 1.0 -> 1.12, bossCagri {3,5,6,2} -> {3,5,6,3}, kutuMermi 0.8 -> 0.85, kutuAraligi 1.25 -> 1.2,
+         kit / bomba 1.3 -> 1.25, baslangicMermi 0.8 -> 0.85
+  Sim (tek seferde zafer): Karantina ORTA b1.0 %65 / b1.2 %98; ZOR b1.2 %45 / b1.4 %60 / b1.6 %95; KABUS b1.6 %38 / b1.8 %48 / b2.0 %75.
+  Sehir ORTA b1.0 %35 / b1.2 %100; ZOR b1.2 %8 / b1.4 %75; KABUS b1.8 %18 / b2.0 %40.
+
+GERI ALMA: Zorluk.cs'te iki seviyenin satirlarindaki eski degerler yukarida.
+HALA ZORSA (ZOR): kutuMermi 1.0, kitAraligi 1.0; KOLAYSA: bossCagriAraligi 24, adet 1.25. KABUS cok zorsa: bossCan 1.05.

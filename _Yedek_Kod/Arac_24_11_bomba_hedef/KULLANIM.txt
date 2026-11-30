@@ -1,0 +1,49 @@
+ARAC 24.11 AKSAM - BOMBA 2.0 + DALGA YILDIZ HEDEFLERI  (OKU madde 124)
+
+Kullanici: "bomba mekanigini daha guzel hale getir ve sistemi duzenle. Ayni zamanda seviye tasarimlari daha guzel yap ki arzu ve istegi
+uyandirsin hirsa soksun insanlari o derece guzel olmali"
+
+BOMBA 2.0 (Script\BombaAtici.cs, Granate.cs, Etkilesim\Patlama.cs YENI, Etkilesim\PatlayanVaril.cs)
+  - PISIRME: pim cekilince (kol cizelgesinde 0.24 sn) fitil yanar (Granate.fitilSuresi 3 sn), T basili tutuldukca sure yenir. Nisangahin
+    altinda fitil halkasi + saniye (son saniye kizil, nabiz), elde cizirti (varil tislamasi, perde yukselir), el titrer. Kalan sure bombaya
+    gecer (Granate.Firlat 4. parametre). Son 0.45 sn'de el kendiliginden atar (otomatikAtis). Pisirme kapatilabilir (pisirme = false).
+  - HAVA PATLAMASI: altinda 1.1 m icinde zemin yoksa (zombi / fizik cismi zemin sayilmaz) havada: yaricap x1.15, duvar arkasina da isler,
+    etiket "HAVA PATLAMASI", sarsinti x1.2.
+  - KISA ATIS: sag tik basiliyken 8 m/s, 32 derece (ayak dibi, kose arkasi, ~8.6 m).
+  - YORUNGE: ilk carpmadan sonra sekme / kayma da cizilir (soluk; Granate.ilkCarpmadaKalan, sekmeMiktari, linearDrag ile ayni), kucuk halka
+    durdugu yerde, buyuk halka FITILIN BITECEGI noktada (pisirdikce yol boyunca geri gelir; havadaysa kizil, olum yaricapi boyunda, yatay).
+    Birakma gecikmesi (kurulu -> elden cikis 0.08 sn) hesapta.
+  - HASAR MODELI (Patlama.Uygula, varille ortak): olum yaricapi 3.4 m (range 5 x 0.68) icinde olum + uzuvlar; 3.4-5.6 m arasi 220 -> 90
+    hasar + sendeleme + 3.5 sn yanma; boss / dev bombaHasari x (1 -> 0.6 kenarda); SERSEM boss x1.5 ("SERSEM VURUSU" yazisi); gorus
+    gerek (duvar arkasina gecmez; havada gecer). Varil: olum %45, 220 -> 70, boss x0.6 (1 -> 0.4), 5 sn yanma (eskisiyle ayni sayilar).
+    Eski bomba: 5 m icinde herkes duz oluyordu, yanma yok, sendeleme yok, boss her yerde tam hasar.
+  - Granate.Start'taki GameObject.Find("Capsule") kalintisi kaldirildi; bomba sayaci 0'in altina inmez.
+
+DALGA YILDIZ HEDEFLERI (Script\Dalga\DalgaHedefleri.cs YENI; GameManager, Rekorlar, DalgaMolasi, GeriBildirimHUD, AnaMenu)
+  - Her dalganin iki hedefi (tablo DalgaHedefleri.Tablo): Karantina 1 KAFA 8 / SIZDIRMA YOK, 2 SERI x5 / BOMBAYLA 3, 3 PARAZITLER VARMASIN /
+    SAVUNMA %70, 4 DEVLERI 25 SN / PATLAYICIYLA 4, 5 CELLAT 3 DK / SAVUNMA %50. Sehir 1 KAFA 10 / SIZDIRMA YOK, 2 6 POLIS ZIRHSIZ / SERI x6,
+    3 8 GOLGE FENERDE / SAVUNMA %60, 4 4 BOMBACI PIMSIZ / BOMBAYLA 4, 5 DEVLER 25 SN / 2 HAVA PATLAMASI, 6 CELLAT 3:30 / SAVUNMA %40.
+  - Dalga kartinda "YILDIZ HEDEFLERI ..." satiri; sag ustte dalga panelinin (ve yanki KAYIT etiketinin) altinda panel: yildiz simgesi + ad +
+    sayac; tamam = adacayi + amber yildiz + pop, kacti = ustu cizili soluk. Tamamlaninca anda odul (+1 BOMBA / +1 ONARIM KITI / +40 KELES;
+    dolu olan yerine oburu) + "HEDEF TAMAM" bildirimi + kutu alma sesi.
+  - Savunma esigi bar zaten altindaysa 10 puan asagi (en az %20). Sonda degerlendirilenler: sizdirma, savunma, parazit, dev.
+  - Dalga bitince: yildiz maskesi Rekorlar.YildizKaydet (PlayerPrefs Yildiz_<harita>_<dalga>, zorluktan bagimsiz), dalga sure rekoru
+    (Rekor_<harita>_D<n>_Sure_<zorluk>), KARNE geri sayimin altinda: "DALGA 2 TEMIZLENDI · 1:42 YENI DALGA REKORU (1:35) · YILDIZ 1/2 +1 YENI
+    · KAFA 8 · SERI x8". Bitis panelinde "YILDIZ 7 / 10 (+2)". Menu kartinda rozet "... YILDIZ 3 / 10" (tamamsa amber).
+  - Olaylar: SilahTemel.Vuruldu (kafa / balta), Patlama.Oldurdu (bomba / hava / varil), GeriBildirimHUD.SeriDegisti (yeni), Dusman.Vurdu /
+    Oldu (zombi basina; Dusman.Hepsi taranir), GameManager.DalgaBasladi (yeni: mola bitince), gm.AttackHeal.
+  - Yildiz glifi (U+2605) yazi tipinde yoksa metin "YILDIZ n/m" (HUD fontunda yok; HUD panelinde sprite).
+
+TESTLER (kopyada, sessiz; liste_24_11_bomba*.txt)
+  BombaTest24.cs -b4Out   kume 5 + halka 2 + uzak 1; pisirme (fitil halkasi, yorunge, patlama / dusus tahmini vs gercek), hasar modeli,
+                           hava patlamasi (tahmin + gercek), otomatik atis, kisa atis, sersem boss x1.5 / normal x1.0. Kareler 00-06.
+  HedefTest24.cs -h4Out   hedefler + HUD yeri + kart satiri, 8 kafa -> tamam + odul + bildirim, sizdirma -> KACTI, dalga sonu yildiz / karne /
+                           sure rekoru, 2. dalga seri x5 ve bombayla 3 (+1 bomba), yildiz toplami 3, ana menu kart rozeti "YILDIZ 3 / 10".
+  Gerileme: PatlayiciTest 34/0 (varil ortak modelle ayni), OyunIciTest 15/0 (HUD binme 0; ilk turda "oyun sonu karti" zamanlama, tek basina gecti),
+            AkisTest (bkz OKU 124).
+  Test kancalari: BombaAtici.TestBasili / TestKisa / TestBaslat / TestFitilIleriSar; DalgaHedefleri.TestSizdirma / TestDalgaAc; DalgaMolasi.TestAtla.
+
+GERI ALMA
+  - Pisirme: BombaAtici.pisirme = false (fitil eski gibi elden cikinca baslar). Kisa atis: Update'teki kisa satiri. Yorunge uzantisi: YorungeCiz.
+  - Hasar modeli: Granate.olumPayi = 1, kenarPayi = 1, yanmaSuresi = 0 -> eski "5 m'de herkes olur"e en yakin hal.
+  - Hedefler: GameManager.Start'taki DalgaHedefleri.Kur satiri (LoadStage / EnemyCounterUpdate / ZaferPaneli'ndeki hedefler null kontrollu).

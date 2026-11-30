@@ -1,0 +1,17 @@
+ARAC 26.11 - EMNIYET VALFI (tam AI director yerine)  (OKU madde 130)
+
+Kullanici: AI director sorusu -> "kafanda olan sey her neyse onu uyarla". Karar: tam director yok (dalga plani / rekor / yankiyi bozar),
+iki dar valf: Script\Dalga\EmniyetValfi.cs.
+
+DOSYALAR
+  ValfTest.cs   -vtOut <klasor>  (kopyada, sessiz; kuyruk satiri: valf|Arac_26_11_valf\ValfTest.cs|ValfTest.Run|-vtOut||20)
+                Karantina ORTA: kosul yokken / bomba varken / savunma %50'de acil ikmal yok; savunma %30 + yedek 0 + bomba 0 + sahada kutu
+                yokken siradaki kutu ~12 sn erken + bildirim; ayni dalgada ikinci kez yok; sonraki dalgada yine; canli siniri indirimi
+                kritikte %10 (24 -> 2, 8 -> 1); KABUS'ta ikisi de kapali. Son kosu sonuc.txt: 14 TAMAM / 0 HATA.
+
+TUZAK (test)
+  - Oyun basinda MermiPoint ilk 3 kutuyu 5 sn arayla doldurur: testte durdur, bekleyen listesini temizle, araligi sabitle.
+  - Hic kutu alinmamissa bekleyen yoktur, valf hizlandiracak sey bulamaz (dogru davranis): testte RespawnAfterDelay baslat.
+
+SAYILAR (EmniyetValfi sabitleri): SavunmaEsigi 0.4, KritikEsik 0.25, ErkenSure 12 sn, YedekEsigi 10 mermi, sinir indirimi %10 (en az 1).
+Denge simulasyonu (sim9) bu valfleri modellemiyor (yalniz cokus anlarinda devreye giriyor).
