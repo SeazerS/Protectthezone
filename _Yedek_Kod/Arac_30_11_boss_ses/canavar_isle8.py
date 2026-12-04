@@ -21,6 +21,8 @@ SIDDET = {
     4: dict(bicim=0.82, perde=62, alt=0.45, hirlama=0.30, hirilti=0.25, nefes=0.10, homurtu=0.12, govde=0.55, sure=1.10),
     5: dict(bicim=0.80, perde=58, alt=0.50, hirlama=0.30, hirilti=0.25, nefes=0.10, homurtu=0.12, govde=0.55, sure=1.12),
     6: dict(bicim=0.80, perde=56, alt=0.50, hirlama=0.22, hirilti=0.20, nefes=0.08, homurtu=0.08, govde=0.5, sure=1.12),
+    # 3. tur ("Karantina bitti... Infaz basliyor." kisa heceler hirlamada kayboldu): derinlik ayni, doku hafif, daha yavas
+    7: dict(bicim=0.80, perde=58, alt=0.45, hirlama=0.18, hirilti=0.18, nefes=0.08, homurtu=0.06, govde=0.5, sure=1.15),
 }
 
 

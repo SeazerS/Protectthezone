@@ -1,0 +1,91 @@
+# --- 12. surum: 11'in muzigi; oldurme / patlama anlarindaki alt gumleme 'destek' yolunda (efekt altinda kisilan muzikle birlikte kisilmasin)
+# --- 11. surum muzik: tek tempo (100 bpm), re minor. Giris sessiz (ruzgar, dron) -> kayitta nabiz -> geri sarmada bant durur -> yanki temasi
+#     (arpej kendi yankisini calar) Yanki perdesi boyunca -> mekanikler sabit yogunlukta (hizlanmaz, darbelerde muzik bir an kisilir)
+#     -> KABUS + Sehir (fa minor, yagmur, sebeke coker, kalp) -> boss (asagida 9. surum blogu)
+motif = [146.83, 146.83, 174.61, 146.83, 220.0, 146.83, 261.63, 220.0]        # re minor
+T_bas = T["siluet"]; T_jen = T["jen_yakin"]; T_kay = T["y_kayit"]; T_gr = T["y_geri"]; T_oy = T["y_dogus"]; T_yk = T["kart_yanki"]
+T_bl = T["y_bolunmus"]; T_rz = T["y_rezonans"]; T_kp = T["y_kayip"]; T_mont = T["keles"]; T_sk = T["suru_kosu"]; T_sg = T["karartma"]
+T_gl = T["golge"]
+# --- 1) giris: ilk karede alcak darbe; ruzgar, bocekler, uzak inleme, siluetlerin homurtusu; alt dron + korku dronu
+ekle(kuru, boom(1.0, 55, 26, 2.6), T_bas + 0.03); duck_zaman.append((T_bas + 0.03, 0.5))
+oyun_sesi("ruzgar_gece", T_bas, 0.55, kes_sn=T_oy - T_bas + 0.6)
+oyun_sesi("gece_bocekleri", T_bas, 0.25, kes_sn=T_kay - T_bas + 0.3)
+oyun_sesi("uzak_inleme_4", T_bas + 0.4, 0.6, p=0.9)
+oyun_sesi("Normal", T_bas + 0.1, 0.5, p=0.85, kes_sn=S_("siluet") + 0.3)
+ekle(kuru, sub_dron(T_bas, T_kay + 0.2, D1, 0.7), T_bas)
+ekle(islak, dron_korku(T_kay - T_bas + 0.3, 0.8), T_bas)
+# jenerator: ugultu, motif yavas baslar (kick yok)
+oyun_sesi("jenerator_ugultu", T_jen, 0.6, kes_sn=S_("jen_yakin") + 0.3)
+tt_ = T_jen + 0.1; i = 0
+while tt_ < T_gr - 0.1:
+    ekle(bed, pluck(motif[i % 8], 0.45, 0.35), tt_); tt_ += VUR / 2; i += 1
+# kayit: nabiz gibi kick, geri sarmada kesilir
+ekle(islak, veri_cizirti(0.3, 0.6), T_kay)
+tt_ = T_kay
+while tt_ < T_gr - 0.05:
+    ekle(kuru, kick(88, 36, 0.55, 0.55, 0.25), tt_); tt_ += VUR
+ekle(kuru, bant_dur(0.42, 1.0), T_gr - 0.04)
+ekle(islak, geri_sar(S_("y_geri") + 0.05, 0.9), T_gr)
+# --- 2) yanki dogar: darbe, veri cizirtisi, dogus sesi, parilti; yanki temasi (arpej + pad) Yanki perdesinin sonuna kadar
+ekle(kuru, kick(140, 60, 0.2, 0.7, 0.9), T_oy)
+ekle(islak, veri_cizirti(0.25, 0.6), T_oy)
+oyun_sesi("yanki_dogus", T_oy + 0.12, 1.1)
+ekle(kuru, boom(1.0, 62, 28, 2.6), T_oy + 0.1)
+ekle(islak, shimmer(2.6, 1318.5, 0.9), T_oy + 0.1)
+ekle(bed, yanki_arpej(T_mont - T_oy - 0.5, 1.0, geri_besleme=0.55), T_oy + 0.15)
+ekle(bed, pad(T_oy, T_mont + 0.3, D1, 0.55), T_oy)
+ekle(kuru, sub_dron(T_oy, T_mont + 0.2, D1, 0.8), T_oy)
+# YANKI PROTOKOLU karti
+ekle(kuru, boom(0.9, 70, 32, 2.0), T_yk)
+ekle(islak, veri_cizirti(0.45, 1.0), T_yk)
+ekle(islak, shimmer(2.2, 1174.66, 0.8), T_yk + 0.05)
+# ayni an iki dalga -> rezonans -> kayip: duz kick, ikide bir trampet (yogunluk sabit)
+oyun_sesi("yanki_dogus", T_bl + 0.1, 0.6)
+tt_ = T_bl; i = 0
+while tt_ < T_mont - 0.1:
+    ekle(kuru, kick(92, 38, 0.6, 0.7, 0.3), tt_)
+    if i % 2 == 1: ekle(islak, trampet(0.4), tt_)
+    tt_ += VUR; i += 1
+ekle(islak, shimmer(1.6, 1760.0, 0.7), T_rz)
+oyun_sesi("yanki_rezonans", T_rz + 0.2, 0.55)
+ekle(islak, yayli_darbe(1.2, 0.6, 466.16), T_kp + 0.05)
+oyun_sesi("yanki_sonme", T_kp + 0.1, 0.5, p=0.9)
+ekle(islak, ters_swell(0.9, 0.6), T_mont - 0.9)
+# --- 3) mekanikler: braam, sub + pad, re minor pluck motifi + kick / trampet; yogunluk sabit (hizlanmaz)
+ekle(islak, braam(2.4, D1 * 2, 0.7), T_mont)
+ekle(kuru, sub_dron(T_mont, T_sk + 0.3, D1, 1.0), T_mont)
+ekle(bed, pad(T_mont, T_sk + 0.3, D1, 0.8), T_mont)
+tt_ = T_mont; i = 0
+while tt_ < T_sk - 0.2:
+    u = (tt_ - T_mont) / max(1.0, T_sk - T_mont)
+    ekle(bed, pluck(motif[i % 8] * (2 if (i // 16) % 2 == 1 else 1), 0.45, 0.45 + 0.15 * u), tt_)
+    if i % 2 == 0: ekle(kuru, kick(96, 38, 0.6, 0.7), tt_)
+    if i % 4 == 2: ekle(islak, trampet(0.4), tt_)
+    tt_ += VUR / 2; i += 1
+# oldurme / patlama anlarinda alt gumleme, muzik bir an kisilir (kaynak karelerinden): magnum 500, sniper 204, balta 'oldu', varil 368, bomba 949
+_t_balta = kesit_olay("balta", "oldu")
+# 12: bombanin patlama sesi ve oldurmeler 963'te (949 bomba_hava isareti, gumleme 0.47 sn erken kaliyordu); varil ve bombanin kendi patlama
+#   sesi var, yapay gumleme onu orttugu icin kisik
+HIS_AN = [T["magnum"] + (500 - 455) / FPS, T["sniper"] + (204 - 140) / FPS, T["varil"] + (368 - 330) / FPS, T["bomba_hava"] + (963 - 912) / FPS]
+HIS_G = [0.8, 0.8, 0.45, 0.45]
+if _t_balta is not None: HIS_AN.append(_t_balta); HIS_G.append(0.8)
+for t_, g_ in zip(HIS_AN, HIS_G):
+    ekle(destek, boom(g_, 60, 27, 2.0), t_); duck_zaman.append((t_, 0.8))
+print("balta oldurme ani %.2f" % (_t_balta or -1))
+# --- 4) KABUS: suru kosusu (ciglik, KABUS satirinda darbe); Sehir: fa minor dron, yagmur, gok gurultusu, Shepard yukselisi;
+#     sebeke cokunce (oyunun kendi sesleri) muzik yatagi yok, yalniz yagmur + dron + kalp; fenerde golge kadin
+ekle(islak, riser(1.6, 1.0), T_sk - 0.5)
+oyun_sesi("Ghost_Run", T_sk, 0.5, p=0.95, kes_sn=S_("suru_kosu") + 0.2)
+oyun_sesi("Scream", T_sk + 0.5, 0.6, p=0.75, kes_sn=1.3)
+ekle(kuru, boom(1.3, 60, 26, 2.8), T_sk + 0.7); duck_zaman.append((T_sk + 0.7, 0.9))
+ekle(kuru, sub_dron(T_sg, T_boss + 0.3, F1n, 1.0), T_sg)
+ekle(islak, yagmur(T_boss - T_sg + 0.3, 0.9), T_sg)
+oyun_sesi("uzak_gok_gurultusu_1", T_sg + 0.2, 0.6)
+ekle(islak, shepard(T_boss - T_sg + 0.4, 0.9), T_sg)
+ekle(islak, dron_korku(T_boss - T_sg + 0.3, 0.7), T_sg)
+oyun_sesi("fener_ac", T_gl + 5 / FPS, 0.65)
+ekle(kuru, boom(0.6, 70, 30, 1.5), T_gl + etiketler["golge"].get("darbe_j", 0) / FPS)
+for tb in KALP:
+    ekle(kuru, kalp(1.2), tb)
+ekle(islak, riser(1.2, 0.9), T_boss - 1.2)
+

@@ -134,6 +134,8 @@ public static class SesTest27
         Kontrol(al != null && al.GetComponent<SesSinirlayici>() != null, sahne + ": dinleyicide SesSinirlayici");
         var y = SesOrtami.Yanki;
         if (decay <= 0f) { Kontrol(y == null, sahne + ": yanki yok"); return; }
+        // 02.12 kış: Şehir karlı gecede yankı kısa (kar sesi yutar)
+        if (sahne == "Sehir" && YagmurluHava.KisAktif) decay = 1.3f;
         Kontrol(y != null && y.reverbPreset == AudioReverbPreset.User && Mathf.Abs(y.decayTime - decay) < 0.01f && al != null && y.transform.parent == al.transform,
                 $"{sahne}: yanki User, sonum {(y != null ? y.decayTime : -1):F2} (beklenen {decay}), dinleyicinin cocugu, min {(y != null ? y.minDistance : -1)}");
     }

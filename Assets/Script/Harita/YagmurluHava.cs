@@ -1,10 +1,35 @@
 using UnityEngine;
 
-// şehir: hep akşam, hep yağmur; ara sıra şimşek çakar, gök gürler
+// şehir: hep akşam, hep yağmur; ara sıra şimşek çakar, gök gürler.
+// 02.12 kış (kullanıcı: "yağmurlu havayı kış havasına çevir, etrafı da ona uygun yap"): kis açıkken yağmur yerine kar yağar
+// (KarTaneleri), ıslak yol yerine her yukarı bakan yüzey karla örtülür (KisMalzemeleri + Karantina/Karli Lit), şimşek yerine ara ara
+// tipi hamlesi ve ufukta trafo / hat arkı parlaması (boss ve karartma da bunu çaktırır), yağmur sesi yerine rüzgâr. kis kapatılırsa eski yağmur
 [DefaultExecutionOrder(100)]
 public class YagmurluHava : MonoBehaviour
 {
     public static YagmurluHava Aktif { get; private set; }
+    public static bool KisAktif => Aktif != null && Aktif.kis;
+
+    [Header("Kis (02.12)")]
+    [Tooltip("Acikken yagmur yerine kar, islak yol yerine kar ortusu, simsek yerine tipi + uzak hat arki.")]
+    // 03.12: kullanıcı Şehir'in yağmurlu kalmasını istedi; kış sistemi karlı harita (bölüm 3, yakında) için bekliyor
+    public bool kis = false;
+    [Tooltip("Kar yagisi yogunlugu (Grafik Kalitesi dusukse azalir).")]
+    public float karYogunlugu = 1f;
+    [Range(0f, 1f)] public float karOrtusu = 1f;
+    public Color karRengi = new Color(0.78f, 0.82f, 0.89f);
+    public Color karIsikRengi = new Color(0.6f, 0.68f, 0.82f);
+    public float karIsikYogunlugu = 0.5f;
+    public Color karOrtamRengi = new Color(0.5f, 0.56f, 0.68f);
+    public Color karSisRengi = new Color(0.24f, 0.27f, 0.32f);
+    public float karSisYogunlugu = 0.024f;
+    public Vector2 karRuzgari = new Vector2(-1.1f, 0.35f);
+    [Tooltip("Iki tipi hamlesi arasi (sn).")]
+    public Vector2 tipiAraligi = new Vector2(28f, 60f);
+    [Tooltip("Ufukta iki hat arki parlamasi arasi (sn); karartmada sik.")]
+    public Vector2 arkAraligi = new Vector2(70f, 140f);
+    public float karLambaCarpani = 1.15f;
+    [Range(0f, 1f)] public float ruzgarSes = 0.85f;
 
     [Header("Saat")]
     [Tooltip("Saat burada durur. 19.6'dan sonrasi gunes ufkun altinda kalir, gunduz hic gelmez.")]
@@ -73,6 +98,8 @@ public class YagmurluHava : MonoBehaviour
     void Awake()
     {
         Aktif = this;
+        // kış: ışık, sis, rüzgâr, gök ve şimşek aralığı kış değerlerine (gece-gündüz sistemine geçmeden önce)
+        if (kis) KisDegerleri();
         gun = GetComponent<GeceGunduzSistemi>();
         if (gun == null) gun = FindObjectOfType<GeceGunduzSistemi>();
         if (gun != null)
@@ -89,18 +116,27 @@ public class YagmurluHava : MonoBehaviour
             if (gokyuzu != null) gun.aksamSkybox = gokyuzu;
             gun.aksamParlaklik = 1f;
         }
-        // yağmurda cırcır böceği ötmez
+        // yağmurda / karda cırcır böceği ötmez; kışın rüzgâr tek başına kalır, biraz kabarır
         var ortam = FindObjectOfType<OrtamSesleri>();
-        if (ortam != null) ortam.bocekSes = 0f;
-        // yağmur külü yere indirir
+        if (ortam != null)
+        {
+            ortam.bocekSes = 0f;
+            if (kis)
+            {
+                ortam.geceRuzgarSes = Mathf.Max(ortam.geceRuzgarSes, ruzgarSes);
+                ortam.gunduzRuzgarSes = Mathf.Max(ortam.gunduzRuzgarSes, ruzgarSes);
+            }
+        }
+        // yağmur / kar külü yere indirir
         foreach (ParticleSystem p in FindObjectsOfType<ParticleSystem>(true))
             if (p.name == "Kul_Zerrecikleri") p.gameObject.SetActive(false);
         // lambalar Start'ta tam güçlerini okuyor, ondan önce. 24.11: projektörlere (160) binmesin, trafo tepesi patlıyordu
+        float lc = kis ? karLambaCarpani : lambaCarpani;
         foreach (SokakLambasi s in FindObjectsOfType<SokakLambasi>())
         {
             if (s.Projektor) continue;
             foreach (Light l in s.isiklar)
-                if (l != null) l.intensity *= lambaCarpani;
+                if (l != null) l.intensity *= lc;
         }
 
         int seviye = QualitySettings.GetQualityLevel(), adet = Mathf.Max(1, QualitySettings.names.Length - 1);
@@ -111,6 +147,15 @@ public class YagmurluHava : MonoBehaviour
         var ou = FindObjectOfType<OrtamIsigiUyumu>();
         if (ou != null) ou.geceYansimaGucu = Mathf.Min(ou.geceYansimaGucu, 0.3f);
 
+        if (kis)
+        {
+            KarOrtusuUygula();
+            kar = KarTaneleri.Kur("Kar", ruzgar, karYogunlugu);
+            arkSesleri = new[] { Resources.Load<AudioClip>("Kis/uzak_trafo_1"), Resources.Load<AudioClip>("Kis/uzak_trafo_2") };
+            sonrakiTipi = Random.Range(15f, 30f);
+            sonrakiSimsek = Random.Range(35f, 70f);
+            return;
+        }
         Islat();
         YansimaKur();
         YagmurKur();
@@ -127,6 +172,114 @@ public class YagmurluHava : MonoBehaviour
         sonrakiSimsek = Random.Range(6f, 14f);
     }
 
+    // ---------------------------------------------------------------- kış
+    KarTaneleri kar;
+    Material kisGok;
+    AudioClip[] arkSesleri = new AudioClip[0];
+    float sonrakiTipi, tipiAni = -100f, tipiSure = 1f, tipiTepe, tipi;
+    readonly float[] arkZaman = new float[4], arkGuc = new float[4];
+    public int KarliCizici { get; private set; }
+    public int KarGizlenen { get; private set; }
+    public float Tipi => tipi;
+
+    static readonly int KarMiktariId = Shader.PropertyToID("_KarMiktari");
+
+    void KisDegerleri()
+    {
+        isikRengi = karIsikRengi;
+        isikYogunlugu = karIsikYogunlugu;
+        ortamRengi = karOrtamRengi;
+        sisRengi = karSisRengi;
+        sisYogunlugu = karSisYogunlugu;
+        ruzgar = karRuzgari;
+        // periyodik çakım artık ufukta hat arkı: seyrek
+        simsekAraligi = arkAraligi;
+        if (gokyuzu != null)
+        {
+            // kar yüklü alçak bulut, altından şehrin sodyum ışığı vurur; çakım ufukta soğuk beyaz
+            kisGok = new Material(gokyuzu) { name = "Gokyuzu_Kar" };
+            kisGok.SetColor("_UstRenk", new Color(0.1f, 0.105f, 0.125f));
+            kisGok.SetColor("_UfukRenk", new Color(0.26f, 0.27f, 0.3f));
+            kisGok.SetColor("_BulutAcik", new Color(0.32f, 0.32f, 0.35f));
+            kisGok.SetColor("_BulutKoyu", new Color(0.12f, 0.125f, 0.14f));
+            kisGok.SetColor("_AksamRengi", new Color(0.34f, 0.2f, 0.12f));
+            kisGok.SetFloat("_AksamGucu", 0.7f);
+            kisGok.SetFloat("_BulutHizi", 0.006f);
+            kisGok.SetFloat("_BulutOlcek", 0.9f);
+            kisGok.SetFloat("_SisUyumu", 0.8f);
+            kisGok.SetColor("_SimsekRengi", new Color(0.6f, 0.78f, 0.84f));
+            gokyuzu = kisGok;
+        }
+    }
+
+    // ortam malzemeleri karlı kopyalarıyla değişir (yalnız Şehir'in ortam kökleri; oyuncu, silah, kovan, zombi değişmez)
+    void KarOrtusuUygula()
+    {
+        var h = KisMalzemeleri.Al();
+        if (h == null) { Debug.LogWarning("Kis malzemeleri yok: Oyun > Sehir Haritasi > Kis malzemelerini kur"); return; }
+        var es = new System.Collections.Generic.Dictionary<Material, Material>();
+        int n = Mathf.Min(h.kaynak.Length, h.karli.Length);
+        for (int i = 0; i < n; i++) if (h.kaynak[i] != null && h.karli[i] != null) es[h.kaynak[i]] = h.karli[i];
+        var gizle = new System.Collections.Generic.HashSet<Material>(h.gizle);
+        foreach (GameObject kok in gameObject.scene.GetRootGameObjects())
+        {
+            if (System.Array.IndexOf(h.kokler, kok.name) < 0) continue;
+            foreach (MeshRenderer r in kok.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Material[] ms = r.sharedMaterials;
+                bool degisti = false, gizli = false;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    if (ms[i] == null) continue;
+                    if (gizle.Contains(ms[i])) gizli = true;
+                    else if (es.TryGetValue(ms[i], out Material k)) { ms[i] = k; degisti = true; }
+                }
+                if (gizli) { r.enabled = false; KarGizlenen++; continue; }
+                if (degisti) { r.sharedMaterials = ms; KarliCizici++; }
+            }
+        }
+        if (h.gurultu != null) Shader.SetGlobalTexture("_KarGurultu", h.gurultu);
+        Shader.SetGlobalFloat(KarMiktariId, karOrtusu);
+        Shader.SetGlobalVector("_KarRengi", karRengi);
+        // eşik / yumuşaklık (normal.y), büyük leke 1/9 m, ince doku 1/0.8 m; dik yüzey kırağısı, kar pürüzsüzlüğü, kenar yumuşaklığı
+        Shader.SetGlobalVector("_KarAyar", new Vector4(0.38f, 0.3f, 0.11f, 1.25f));
+        Shader.SetGlobalVector("_KarAyar2", new Vector4(0.06f, 0.3f, 0.12f, 0f));
+    }
+
+    // tipi hamlesi: rüzgâr kabarır, kar yatar ve sıklaşır, görüş kısalır (ara ara kendiliğinden; dışarıdan da başlatılabilir)
+    public void TipiBaslat(float guc, float sure)
+    {
+        if (!kis) return;
+        tipiAni = an;
+        tipiSure = sure;
+        tipiTepe = Mathf.Clamp01(guc);
+    }
+
+    void TipiGuncelle(bool giris)
+    {
+        if (!giris && an >= sonrakiTipi)
+        {
+            TipiBaslat(Random.Range(0.55f, 1f), Random.Range(5f, 9f));
+            sonrakiTipi = an + tipiSure + Random.Range(tipiAraligi.x, tipiAraligi.y);
+        }
+        float d = an - tipiAni;
+        float zarf = d < 0f || d > tipiSure ? 0f : Mathf.SmoothStep(0f, 1f, d / 1.6f) * Mathf.SmoothStep(0f, 1f, (tipiSure - d) / 2.6f);
+        // karartmada (sık çakım) tipi de hiç tam dinmez
+        tipi = Mathf.Max(zarf * tipiTepe, sikSimsek ? 0.3f : 0f);
+    }
+
+    // hat arkı: birkaç hızlı çakım (ark atlar), sonra kısa, sönük soğuk kor
+    float ArkParlamasi(float d)
+    {
+        if (d < 0f || d > 1.3f) return 0f;
+        float f = 0f;
+        for (int i = 0; i < arkZaman.Length; i++)
+            if (d >= arkZaman[i] && d < arkZaman[i] + 0.045f) f = Mathf.Max(f, arkGuc[i]);
+        float son = arkZaman[arkZaman.Length - 1];
+        if (d > son) f = Mathf.Max(f, 0.28f * Mathf.Exp(-(d - son) / 0.22f));
+        return f;
+    }
+
     void OnDestroy()
     {
         if (Aktif == this) Aktif = null;
@@ -135,6 +288,11 @@ public class YagmurluHava : MonoBehaviour
         if (damla != null) Destroy(damla.gameObject);
         if (sicrama != null) Destroy(sicrama.gameObject);
         if (gokYansima != null) Destroy(gokYansima.gameObject);
+        if (kar != null) Destroy(kar.gameObject);
+        if (kisGok != null) Destroy(kisGok);
+        // başka sahnede karlı malzeme kalmasın
+        Shader.SetGlobalFloat(KarMiktariId, 0f);
+        OrtamSesleri.TipiCarpani = 1f;
     }
 
     // yollar ıslak: aynı yolun parlak ve koyu kopyası
@@ -275,18 +433,25 @@ public class YagmurluHava : MonoBehaviour
         if (gurultuAni > 0f && an >= gurultuAni)
         {
             gurultuAni = -1f;
-            if (gokGurultusu.Length > 0)
-                SesCalar.Cal2B(gokGurultusu[Random.Range(0, gokGurultusu.Length)], gurultuSesi);
+            // kışta gök gürültüsü yok: uzak trafonun patlayıp çıtırdaması
+            AudioClip[] sesler = kis ? arkSesleri : gokGurultusu;
+            if (sesler.Length > 0)
+            {
+                AudioClip c = sesler[Random.Range(0, sesler.Length)];
+                if (c != null) SesCalar.Cal2B(c, gurultuSesi);
+            }
         }
 
         bool giris = GirisSahnesi.Oynuyor;
         // giriş kendi şimşeklerini çakıyor; bitince hemen değil, biraz sonra
         if (giris) sonrakiSimsek = Mathf.Max(sonrakiSimsek, an + Random.Range(8f, 16f));
         else if (an >= sonrakiSimsek) Cak(Random.Range(0.45f, 1f), Random.value < 0.25f);
+        if (kis) TipiGuncelle(giris);
 
         float d = an - simsekAni;
         simsek = 0f;
-        if (d >= 0f && d < 1.6f)
+        if (kis) simsek = ArkParlamasi(d) * simsekGuc;
+        else if (d >= 0f && d < 1.6f)
         {
             // çift çakış: kısa parlama, söner, ikinci uzun çakış
             float f;
@@ -330,6 +495,19 @@ public class YagmurluHava : MonoBehaviour
         // ışık önce gelir, ses mesafe kadar geç
         gurultuAni = an + (yakin ? Random.Range(0.15f, 0.5f) : Random.Range(1.2f, 3.8f));
         gurultuSesi = gokGurultusuSes * (yakin ? 1f : Random.Range(0.5f, 0.8f)) * Mathf.Lerp(0.7f, 1f, guc);
+        if (kis)
+        {
+            // hat arkı ufukta, alçakta çakar; çakım sırası her seferinde başka
+            simsekYonu = new Vector3(Mathf.Sin(aci), Random.Range(0.04f, 0.2f), Mathf.Cos(aci)).normalized;
+            float t = 0f;
+            for (int i = 0; i < arkZaman.Length; i++)
+            {
+                arkZaman[i] = t;
+                arkGuc[i] = i == 0 ? 1f : Random.Range(0.35f, 0.9f);
+                t += Random.Range(0.06f, 0.16f);
+            }
+            gurultuSesi = 0.55f * (yakin ? 1f : Random.Range(0.45f, 0.7f)) * Mathf.Lerp(0.7f, 1f, guc);
+        }
     }
 
     void LateUpdate()
@@ -348,6 +526,22 @@ public class YagmurluHava : MonoBehaviour
                 ileri.y = 0f;
                 ileri = ileri.sqrMagnitude > 1e-4f ? ileri.normalized : Vector3.forward;
                 if (sicrama != null && Time.timeScale > 0f) Sicrat(kam.position, ileri);
+            }
+        }
+        // kar: giriş kendi karını yağdırıyor; tipide rüzgâr kabarır, sis koyulaşır ve açılır (karla dolu hava)
+        if (kar != null)
+        {
+            kar.hedef = kam;
+            kar.Hamle(giris ? 0f : tipi);
+        }
+        if (kis)
+        {
+            float tp = giris ? 0f : tipi;
+            OrtamSesleri.TipiCarpani = 1f + 0.9f * tp;
+            if (tp > 0.001f)
+            {
+                RenderSettings.fogDensity *= 1f + 0.6f * tp;
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, karSisRengi * 1.35f, 0.35f * tp);
             }
         }
         // gök ilk karelerde kuruluyor; giriş bitince de bir kez daha
@@ -384,16 +578,19 @@ public class YagmurluHava : MonoBehaviour
         Material gok = RenderSettings.skybox;
         float s = giris ? 0f : simsek;
         if (damla != null) damla.Simsek(s);
+        if (kar != null) kar.Parlama(s);
         if (gok != null && gok.HasProperty(SimsekId))
         {
-            gok.SetFloat(SimsekId, s * 2.2f);
+            gok.SetFloat(SimsekId, s * (kis ? 1.6f : 2.2f));
             gok.SetVector(SimsekYonId, simsekYonu);
         }
         if (s <= 0.001f) return;
+        // kış: ark ışığı şimşekten sönük ve soğuk beyaz (neon mavi değil)
+        if (kis) s *= 0.65f;
         if (gun != null && gun.gunes != null)
         {
             Light g = gun.gunes;
-            g.color = Color.Lerp(g.color, new Color(0.72f, 0.8f, 1f), Mathf.Clamp01(s));
+            g.color = Color.Lerp(g.color, kis ? new Color(0.78f, 0.9f, 0.95f) : new Color(0.72f, 0.8f, 1f), Mathf.Clamp01(s));
             g.intensity += s * simsekGucu * (simsekYakin ? 1.25f : 1f);
             if (g.shadows != LightShadows.None)
             {

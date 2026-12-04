@@ -42,4 +42,33 @@ KURGU: yama7.py -> fragman_surum7.py (6. surumun motoru + yeni KURGU + yeni etik
   duran kollar yerine hamle anlari (+95); boss yuz 2.3 sn. Toplam 90.6 sn, 57 kesit.
   TUZAK: PowerShell Get-Content | Set-Content -Encoding UTF8 ile yapilan tek satirlik degisiklik yama7.py'deki Turkce harfleri bozdu
   ("BÖLÜM" -> "BÃ–LÃœM"); kodlama_onar.py geri cevirdi. Metin dosyalarini Edit / Python ile degistir.
+3. TUR (kullanici "hala ufak tefek takilma var"): takilma_olc.py <kare> <cizelge> [cikti] kesit ici kare tekrari / tek karelik yanip sonme /
+  ani sicrama olcer (kareler\takilma7*.txt). Bulunan: y_dusuk kaynaginda agir cekim (0.35x) 0.9 sn sonra bir anda 1x (hiz rampasi
+  hiz=[(0,1),(0.10,2.9),(0.115,1),(1,1)]), karartma / kart6 bilincalti kareleri (cikti), lamba titremesinin tek karelik %45 kararmasi (%22, seyrek),
+  golge deseninin yanip sonmesi (yumusak acilis), kart floresan titremesi 0.4 -> 0.2 sn, sokak / siluet titremesi (cikti), suru_kosu agir cekim
+  basinda biter, gecislere harman (siluet 8, teleyakin 5, mudahale 5, bombaci 4, karartma 4). Yeni boss repligi ile boss8 yeniden cekildi.
+  Son: 92.5 sn, 57 kesit, son7c_a/b/c.jpg kontaklari. yama7b.py / yama7c.py = 2. ve 3. tur yamalari (sirayla yama7.py'ye uygulanmis).
+4. TUR = 8. SURUM (kullanici: "mekanikleri, vuruslari, hissiyati on plana koy; baltayi daha islevsel kullan"): masaustu Fragman_LinkedIn8.mp4.
+  his8 cekimi (TanitimCek8 His8Plani, yama8c.py): HUD geri bildirimi ACIK (hasar sayilari, KAFADAN, CIFTE / UCLU / KATLIAM), zombiler yakin,
+  vurus anlari agir cekim: keles (govde -> kafa, kosucu kafadan agir cekim), pompali cift namlu (4.8 m, ucar), magnum uc kafa (sonuncusu agir
+  cekim + KAFADAN), balta (agir kafa kesme agir cekimde, iki hafif, tekrar agir), sniper durbun, seri. yama7e.py: gorev kartindan sonra ~18 sn
+  HIS montaji (+ bomba pisirme / hava, FIRSAT, SOK yeni_k2'den), eski kisa silah montaji cikti, diger bolumler kisaldi -> 98.5 sn, 63 kesit.
+  Ses: agir cekim / darbe anlarinda alt gumleme + muzik kisilmasi. yama7_v7.py = 7. surumun yama7'si (geri almak icin).
+  TUZAK: keles kesitinin ilk 3 sn'sinde oyunun GOREV karti (JENERATORLERI KORU) ekranin ustunde -> kesit karttan sonra (+73) baslar.
 ELLE IZLENMEDI, SES DINLENMEDI.
+5. TUR (kullanici: "boss kisminda takilma var, geri sariyormus gibi; sniper ile ilgili ufak bir kisim; sonrasi senin hayal gucun"):
+  Geri sarma: boss_ad (isim karti) kaynakta boss_vurus'un bittigi kareden onceki kareden basliyordu, kukreme sozun kuyruguna biniyordu ->
+  boss kesitleri kaynakta ileri sirali (vurus basla+29 1.0 sn, ad basla+59 1.5 sn, soz 198 5.3 sn, kukreme 358 1.0 sn, yuz seg:yuz+8 2.0 sn).
+  Kural: ayni kaynaktan art arda kesitlerde her kesit bir oncekinin bittigi kareden SONRA baslamali (zaman_cizelgesi + takilma_olc ile bak).
+  sniper8 modu (yama8d.py -> TanitimCek8 Sniper8Plani; cek8.ps1 -Mod sniper8): HudSeviye(2) durbun cercevesi icin, uc uzak hedef (22 / 27 /
+  31 m), TestNisan ile kafa, 1. ve 3. atis Yavas 0.3. Cikti E:\ptz_out\fragman8\sniper8 (249 kare; seg sniper 42, atislar 94 / 160 / 204).
+  TUZAK: ilk ~100 karede GOREV karti durbunun icinde bulanik -> kesitler seg:sniper+62 / +112 / +150. KF: sn_durbun / sn_atis / sn_yavas.
+  yama7f.py = 5. tur kisaltmalari (y_dusuk 3.0, sok 0.8, SON JENERATORU 1.2, BASLIK(4.8,2.3,3.0,4.0), bomba_pisir 0.7) -> 99.2 sn, 65 kesit.
+  Render: render_surum7.ps1 -Cikti masaustu\Fragman_LinkedIn8.mp4 (906 sn, 8 parca); takilma_olc -> kareler\takilma8b.txt (boss / sniper temiz).
+  Kontaklar: kareler\son8b_boss.jpg, son8b_sniper.jpg, sniper8_secim.jpg. ELLE IZLENMEDI, SES DINLENMEDI.
+  TUZAK: render_surum7.ps1 icindeki $FF ffmpeg yolu bir oturumun gecici scratchpad klasorune (AppData\Local\Temp\claude\...\imageio_ffmpeg)
+  bakiyor; o klasor temizlenirse ses / kucuk adimi calismaz -> ffmpeg'i kalici bir yere (orn. E:\ptz_tts\ffmpeg) kopyalayip $FF'i guncelle.
+6. TUR (01.12, oyun testi sirasinda bulundu): boss8 yeniden cekildi (GirisArayuzu.Vurgu sinir %80); boss_soz kesiti artik kukreme olayindan once biter
+  (yama7.py: min(SOZ_SURE + 0.5, (boss_kare("boss_kukreme", -3) - boss_kare("boss_soz", -6)) / 30)). KURAL: ayni kaynaktan art arda kesitlerde bir
+  kesit sonrakinin olay karesine (kukreme / parlama) tasmasin; takilma_olc "tek kare" isaretini kaynak karelerde kontrol et. Cekim degisince yama7.py'yi
+  yeniden calistir (olay kareleri otomatik), zaman_cizelgesi + takilma_olc + sayfa8 ile bak, sonra tam render.

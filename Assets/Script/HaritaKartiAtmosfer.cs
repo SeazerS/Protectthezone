@@ -4,10 +4,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // harita seç kartının resmi canlı bir güvenlik kamerası gibi: titreyen ışık, gren, tarama çizgisi, kayıt yazısı;
-// şehirde yağmur + şimşek, karantinada dönen alarm ışığı + elektrik kesilmesi; üzerine gelince parazit ve yakınlaşma
+// şehirde yağmur + şimşek, karantinada dönen alarm ışığı + elektrik kesilmesi; üzerine gelince parazit ve yakınlaşma.
+// 03.12: Şehir yine yağmurlu; karlı harita "yakında" bölümü (Tur.Kis): iki katman süzülen kar, şimşek yerine ufukta seyrek hat arkı
 public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    public enum Tur { Karantina, Sehir }
+    public enum Tur { Karantina, Sehir, Kis }
 
     Tur tur;
     RectTransform kareRt;
@@ -18,8 +19,8 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
     bool ustunde;
     int olayTuru;
 
-    const float YagmurAlfa = 0.16f, GrenAlfa = 0.03f;
-    static Texture2D yagmurDoku, grenDoku, taramaDoku, vinyetDoku;
+    const float YagmurAlfa = 0.16f, GrenAlfa = 0.03f, KarAlfa = 0.55f;
+    static Texture2D yagmurDoku, grenDoku, taramaDoku, vinyetDoku, karDoku;
     static Sprite isikSprite;
 
     public static void Kur(Transform kart, Tur tur, string kamera, float saat)
@@ -48,10 +49,16 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
         ri.sprite = null;
 
         int sira = 1;
-        if (tur == Tur.Sehir)
+        if (tur == Tur.Kis)
         {
-            yagmur1 = Yagmur(resim, "Yagmur1", sira++, YagmurAlfa, 1.4f);
-            yagmur2 = Yagmur(resim, "Yagmur2", sira++, 0.09f, 2.3f);
+            // uzak ince kar + yakın iri kar
+            yagmur2 = Yagmur(resim, "Kar2", sira++, KarAlfa * 0.6f, 3.2f, karDoku, -4f);
+            yagmur1 = Yagmur(resim, "Kar1", sira++, KarAlfa, 1.9f, karDoku, -7f);
+        }
+        else if (tur == Tur.Sehir)
+        {
+            yagmur1 = Yagmur(resim, "Yagmur1", sira++, YagmurAlfa, 1.4f, yagmurDoku, -11f);
+            yagmur2 = Yagmur(resim, "Yagmur2", sira++, 0.09f, 2.3f, yagmurDoku, -11f);
         }
         else
         {
@@ -111,14 +118,14 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
     }
 
     // eğik yağmur: kartın dışına taşan döndürülmüş katman, maske kırpar
-    RawImage Yagmur(RectTransform ust, string ad, int sira, float alfa, float olcek)
+    RawImage Yagmur(RectTransform ust, string ad, int sira, float alfa, float olcek, Texture2D doku, float aci)
     {
         var r = Katman<RawImage>(ust, ad, sira, 0f);
         var rt = r.rectTransform;
         rt.anchorMin = new Vector2(-0.25f, -0.4f);
         rt.anchorMax = new Vector2(1.25f, 1.4f);
-        rt.localEulerAngles = new Vector3(0f, 0f, -11f);
-        r.texture = yagmurDoku;
+        rt.localEulerAngles = new Vector3(0f, 0f, aci);
+        r.texture = doku;
         r.color = new Color(0.78f, 0.86f, 1f, alfa);
         r.uvRect = new Rect(Random.value, Random.value, olcek * 1.5f, olcek);
         return r;
@@ -190,9 +197,30 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
             olayAni = t;
             o = 0f;
             olayTuru = Random.Range(0, 3);
-            sonrakiOlay = t + Random.Range(tur == Tur.Sehir ? 5f : 6f, tur == Tur.Sehir ? 11f : 13f);
+            sonrakiOlay = t + (tur == Tur.Kis ? Random.Range(7f, 15f) : Random.Range(tur == Tur.Sehir ? 5f : 6f, tur == Tur.Sehir ? 11f : 13f));
         }
-        if (tur == Tur.Sehir)
+        if (tur == Tur.Kis)
+        {
+            // ufukta hat arkı: dört hızlı kırpışma, sonra kısa kor; her olayda değil (karlı gece çoğu zaman sakin)
+            if (olayTuru != 1)
+            {
+                if (o < 0.04f) simsek = 1f;
+                else if (o > 0.09f && o < 0.13f) simsek = 0.5f;
+                else if (o > 0.2f && o < 0.24f) simsek = 0.8f;
+                else if (o > 0.32f && o < 0.36f) simsek = 0.55f;
+                else if (o > 0.36f && o < 1.2f) simsek = 0.25f * Mathf.Exp(-(o - 0.36f) / 0.2f);
+                simsek *= olayTuru == 0 ? 0.5f : 0.8f;
+            }
+            flas.color = new Color(0.85f, 0.93f, 0.95f, 0.08f * simsek);
+            isik = Mathf.Lerp(isik, 1f, simsek * 0.8f);
+            // kar yavaş süzülür, yana salınır (doku yukarı kayınca taneler aşağı iner)
+            float salin = Mathf.Sin(t * 0.7f + tohum) * 0.04f;
+            yagmur1.uvRect = new Rect(salin + t * 0.03f, t * 0.16f, yagmur1.uvRect.width, yagmur1.uvRect.height);
+            yagmur2.uvRect = new Rect(-salin * 0.6f + t * 0.02f, t * 0.09f, yagmur2.uvRect.width, yagmur2.uvRect.height);
+            yagmur1.color = new Color(0.92f, 0.95f, 1f, KarAlfa + 0.25f * simsek);
+            yagmur2.color = new Color(0.9f, 0.93f, 0.98f, KarAlfa * 0.6f + 0.15f * simsek);
+        }
+        else if (tur == Tur.Sehir)
         {
             // çift çakış
             if (o < 0.05f) simsek = 1f;
@@ -258,6 +286,29 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
         }
         yagmurDoku.SetPixels32(px);
         yagmurDoku.Apply(false, true);
+
+        // kar: seyrek, yumuşak kenarlı taneler (iri / ince karışık)
+        karDoku = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, name = "KartKar" };
+        var kp = new Color32[128 * 128];
+        // ilk denemede iri taneler bokeh lekesi gibi duruyordu: küçük ve seyrek
+        for (int i = 0; i < 34; i++)
+        {
+            int cx = r.Next(128), cy = r.Next(128);
+            float yc = 0.55f + (float)r.NextDouble() * (i % 7 == 0 ? 0.9f : 0.45f);
+            float a0 = 0.45f + (float)r.NextDouble() * 0.55f;
+            int ry = Mathf.CeilToInt(yc * 2f);
+            for (int dy = -ry; dy <= ry; dy++)
+                for (int dx = -ry; dx <= ry; dx++)
+                {
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) / yc;
+                    if (d > 2f) continue;
+                    int j = ((cy + dy + 128) % 128) * 128 + (cx + dx + 128) % 128;
+                    byte a = (byte)(255 * a0 * Mathf.Exp(-d * d));
+                    if (a > kp[j].a) kp[j] = new Color32(255, 255, 255, a);
+                }
+        }
+        karDoku.SetPixels32(kp);
+        karDoku.Apply(false, true);
 
         grenDoku = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point, name = "KartGren" };
         px = new Color32[128 * 128];

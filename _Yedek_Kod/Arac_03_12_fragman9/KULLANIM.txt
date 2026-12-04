@@ -1,0 +1,96 @@
+FRAGMAN 9 - 12. SURUM (03.12, OKU madde 142-145) - GUNCEL: Fragman_LinkedIn12.mp4 ~58 sn (madde 7) + Ingilizce Fragman12_EN.mp4 (madde 8);
+  onceki: Fragman_LinkedIn11.mp4 ~56 sn (madde 6), Fragman_LinkedIn10.mp4 45 sn (madde 5), Fragman_LinkedIn9.mp4 ~96 sn
+==========================================================================================
+
+Hepsi KOPYADA (E:\ptz_snap -> E:\ptz_kopya3 / 4), sessiz, gizli pencere. Gercek projede batch Unity yok.
+
+1) CEKIM BETIGI
+   python yama9.py
+     Arac_02_12_keles\KelesTest.cs (TanitimCek8 + keles tetik duzenegi) + his9_plan.cs.txt -> TanitimCek9.cs
+   his9_plan.cs.txt: His9Plani (keles, sekme, balta, etiket) + ZincirPlani (-tcZincir) + yardimcilar
+     (SiyirmaYakin, Yurut, kutuBak, his9Gizle).
+
+2) CEKIM
+   .\cek9.ps1 -Mod his9 [-Kopya E:\ptz_kopya3] [-Cikti E:\ptz_out\fragman9\his9b] [-Ek "-tcZincir 1"] [-Esitleme]
+   Kullanilan cekimler (E:\ptz_out\fragman9):
+     his9b  keles 27, sekme 316-486 (12 sekme), duman 494, etiket 1087-1187 (keles kutusu, 3.4 m)
+     his9c  -tcZincir 1: Polis'e hafif -> hafif -> AGIR (kafa, 190), agir cekim inis-darbe; govde ~262'de yikilir
+     kuzey  KuzeyCek (asagida)
+   KuzeyCek.cs (bolum 3 KUZEY HATTI tanitim plani, bos sahne):
+     .\calistir.ps1 -Betik KuzeyCek.cs -Yontem KuzeyCek.Run -Kopya E:\ptz_kopya4 -Cikti E:\ptz_out\fragman9\kuzey
+        -Ek "-kkOut","E:\ptz_out\fragman9\kuzey","-kkSonme","0.843"
+     -kkSonme: tek yanan lamba cekim suresinin bu oraninda bir kerede soner (olay "lamba_son"); <0 sonmez.
+     -kkTipi / -kkSure / -kkIleri / -kkArk: KisKartCek ile ayni.
+
+3) KURGU
+   python surum9_kopyala.py   (Arac_30_11_fragman7\fragman_surum7.py -> fragman_surum9.py; yollar fragman9, ffmpeg E:\ptz_tts\ffmpeg)
+   python yama9_kurgu.py      (kesit listesi kurgu9_blok.txt ile degisir; bir kez calisir)
+   NOT: fragman_surum9.py sonradan elle de duzenlendi (kar, KUZEY yazisi, son kayit levhasi, ses); yeniden kopyalama bunlari SILER.
+   python fragman_surum9.py x.mp4 -kontak                 -> E:\ptz_out\fragman9\kontak9.jpg
+   python fragman_surum9.py x.mp4 -ornek "balta+52,kuzey_hatti+100"   -> ornek9.jpg (ust 8. surum, alt 9. surum)
+
+4) RENDER
+   powershell -File render_surum9.ps1   (8 paralel parca -> -sadeceSes -> _kucuk crf 24)
+   kareler E:\ptz_out\fragman9\fragman_kare9, ses fragman9_ses.wav, gunluk parca9_*.log / .err
+
+5) 10. SURUM (GUNCEL, 45 sn, yalniz Turkce, Yanki ile giris, logo sonda) - masaustu Fragman_LinkedIn10.mp4 (+ _kucuk)
+   python surum10_yap.py      (fragman_surum9.py -> fragman_surum10.py; her calismada bastan uretir, 9.py degismez)
+     kurgu10_blok.txt  kesit listesi (KUZEY_ZAMAN da burada)
+     ses10_bas.txt     muzik: kanca -> bolunmus -> HIS montaji -> rezonans -> KABUS + Sehir
+     ses10_son.txt     KUZEY HATTI sesleri + logo kapanisi
+     Kesit / muzik degisikligi bu uc dosyada yapilir, sonra surum10_yap.py yeniden calistirilir.
+   python fragman_surum10.py x.mp4 -kontak                -> E:\ptz_out\fragman9\kontak10.jpg
+   python fragman_surum10.py x.mp4 -ornek "marka+2,balta+60"   -> ornek10.jpg (ust 9. surum, alt 10. surum)
+   powershell -File render_surum10.ps1   (kareler fragman_kare10, ses fragman10_ses.wav, gunluk parca10_*.log / .err)
+   Yeni secenekler (V): siyah=[(kaynak_kare, seviye), ...] kaynak karesine gore siyah seviyesi (logonun gri zemini);
+     kisik=[(kaynak_kare, carpan), ...] kaynak karesine gore isik; ykay eksi = icerik yukari.
+
+6) 11. SURUM (GUNCEL, ~56 sn, Yanki perdesi onde, mekanikler, kar sahnesi yok, logo sonda) - masaustu Fragman_LinkedIn11.mp4 (+ _kucuk)
+   python surum11_yap.py      (fragman_surum9.py -> fragman_surum11.py; 10. surumdeki gibi bastan uretir)
+     kurgu11_blok.txt  kesit listesi; ses11_bas.txt giris -> Yanki -> mekanikler -> KABUS + Sehir muzigi; ses11_son.txt logo kapanisi
+   python fragman_surum11.py x.mp4 -kontak / -ornek "y_dogus+3,balta+52"   -> kontak11.jpg / ornek11.jpg (ust 10. surum, alt 11. surum)
+   powershell -File render_surum11.ps1   (kareler fragman_kare11, ses fragman11_ses.wav, gunluk parca11_*.log / .err)
+
+7) 12. SURUM (GUNCEL, ~58 sn: 11 + efekt / muzik dengesi, uzun silah kesitleri, boss sozunde muzik kisma) - masaustu Fragman_LinkedIn12.mp4
+   python surum12_yap.py      (fragman_surum9.py -> fragman_surum12.py)
+     kurgu12_blok.txt  kesitler (keles 2.4, magnum 2.9, durbun 2.9 sn)
+     ses12_bas.txt     muzik (11 + oldurme / patlama gumlemesi 'destek' yolunda, bomba 963)
+     ses11_son.txt     logo kapanisi (11 ile ortak)
+     ses12_miks.txt    miks: efekt / muzik / soz / destek / patlama ayri yollar, efekt zarfiyla muzik kisma, olcum ciktisi
+     ses12_olcum.txt   mekanik perdesi duzeyi (normalizasyondan sonra) + 11 ile mutlak duzey karsilastirmasi
+     Ayarlar surum12_yap.py icinde (EF_*, SC_DERIN, MUZIK_M, MUZIK_YANKI_M, MEK_SEVIYE, SOZ_KURU, PATLAMA_*, PARCA_UST).
+   Yalniz ses denemesi: python fragman_surum12.py x.mp4 -sadeceSes  (kareler yoksa sondaki ffmpeg hata verir; wav ve olcum yazilir)
+     E:\ptz_out\fragman9\etiket12.txt: kesit baslangic / sure listesi.
+   powershell -File render_surum12.ps1   (kareler fragman_kare12, ses fragman12_ses.wav, gunluk parca12_*.log / .err)
+
+8) 12. SURUM INGILIZCE (itch.io / YouTube) - masaustu Fragman12_EN.mp4 (+ _kucuk); kurgu, ses, sureler 12 ile birebir
+   python surum12en_yap.py    (once surum12_yap.py calisir, sonra yalniz ekran yazilari + yollar degisir -> fragman_surum12en.py)
+     12'de yapilan her degisiklik bu calismayla EN'e de gecer. Ceviri listesi surum12en_yap.py icinde (UTF-8, Turkce asillar orada).
+     Sonda denetim: kesit listesinde Turkce harfli yazi kalirsa durur.
+   python fragman_surum12en.py x.mp4 -ornek "y_kayit+40,boss_soz+75"   -> ornek12en.jpg (ust Turkce 12, alt Ingilizce)
+   powershell -File render_surum12en.ps1 (kareler fragman_kare12en, ses fragman12en_ses.wav, gunluk parca12en_*.log / .err)
+   Yanki = ECHO (ECHO PROTOCOL), KAYIT / OYNAT / GERI SAR = REC / PLAY / REWIND, slogan HOLD THE ZONE.
+   Oyunun kendi arayuz yazilari cekime gomulu, Turkce kalir (oyunda dil secenegi yok): SEBEKE COKTU uyarisi, CELLAT boss karti,
+     YANKI - DALGA n / KAYIP YANKI etiketleri, HUD (A BOLGESI, KATLIAM, SERI, KAMASTI). Boss sozu sesi Turkce (alt yazi Ingilizce).
+   Alt yazi genisligi: Russo One 50 px + 9 bosluk ile en uzun Ingilizce satir 1616 px (Turkce en uzun 1570); 1700'u gecme.
+
+TUZAKLAR
+ - yanki8 dogus (oynat_dusuk): 694'ten once ve 744'ten sonra oyunun "YANKI - DALGA 1" etiketi sol ustte OYNAT yazisinin ustune biniyor,
+   ~770'te kenarda kesik. Guvenli aralik 696-742 (11. surumde hiz 0.75 ile 2 sn).
+ - yanki8 858+ (alcak aci rezonans): oyunun REZONANS bandi ust seridin arkasinda kalir (850-857 kamera yer degistiriyor).
+ - sniper8: zoom 1.3'te sol altta HUD kutulari gorunur; 1.45 ile kadraj disi.
+ - Logo videosu (E:\ptz_out\marka\video) beyaz parlamadan ~52. kareye kadar GRI zeminle iner; 36-37 gri parlama, ~50'de alta "SUNAR"
+   gelir. Sonda kullanirken: bas 38, ykay 30 (SUNAR seridin altinda), siyah seviyesi esleme.
+ - Bakis acisi isareti: pitch ARTI = asagi bakar (etiket cekimi once gokyuzune bakti).
+ - ElFeneri kamastirmasi zombiyi durdurur: balta cekiminde kamastirmaMenzili = 0, yoksa balta bosa iner.
+ - Kadin zombi zincir icin fazla yavas; zincir Polis'te (zincir2 Izci tutmadi, kullanilmadi).
+ - Gorev karti / jenerator istemi kareyi kirletir: his9Gizle her kare gizler.
+ - Oyunun yakin kar katmani (60000 tane) bu kadrajda gorunmedi: kar 2B kat (kar_kati), renk sahnenin isigindan.
+ - PIL cizimi numpy sayisini kabul etmez (kar_kati'da .tolist()).
+ - Paralel renderda harman (gecis) onceki kesitin son karesini KENDI uretir (8. surumde baska islemin karesi karisiyordu).
+ - Ayni kaynaktan art arda kesitler zamanda ileri gider; kanca (Y8 kare 960) ileri sarma gibi, y_dusuk (692) sonra gelir.
+ - Ses: patlamayi ortenen muzigin kendisi degil islak yolun biriken yankisiydi (kuru -16 dB, yankili -6 dB). Efekt yankisi da kurusundan
+   yuksek. Patlama karesinde 28 parca sesi (uzuv, et) ust uste binip efekt kirpicisini doyuruyordu -> ayni kare / tur en cok 3.
+ - yeni_k2 bomba: 949 bomba_hava isareti, patlama sesi ve oldurmeler 963'te.
+ - his8 magnum: 534 horoz kurma (silah yana doner), 541'e kadar biter; 444-448 KAMASTI yazisi.
+ - Efekt / muzik oranina bakarken mutlak duzeye de bak: muzigi kismak orani buyutur ama efekti one cikarmaz (ses12_olcum.txt).

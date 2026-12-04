@@ -1,0 +1,17 @@
+01.12 - OYUN GENELI TEST (OKU madde 136)
+
+TAM KONTROL (79 test, 3 kopyada gizli kuyruk):
+  1. robocopy gercek -> E:\ptz_snap (Assets, ProjectSettings, Packages, _Yedek_Kod; /MIR). Kuyruk bu anlik kopyadan calisir, gercek proje duzenlenebilir.
+  2. Arac_22_11_denetim\baslat.ps1 -Gercek E:\ptz_snap -Liste liste_01_12_son.txt -Kok E:\ptz_out\denetim_01_12 -Temizle   (~35 dk)
+  3. ozet.tsv'de hata > 0 / cikis != 0 olanlara bak; tam akis testleri akis.txt'ye "BITTI: tamam" yazar.
+  4. python log_tara.py E:\ptz_out\denetim_01_12 [cikti.txt]  -> her testin log.txt'sinde istisna / derleme hatasi / Debug.LogWarning gruplari
+     (Unity gurultusu suzulur; bilinen: testin kendi yerlestirdigi zombi icin "not close enough to the NavMesh", test isinlanmasinda "Kayma engellendi").
+  5. Kararsiz sanilan test: ayni satirdan _a / _b / _c adli 3 kopya yazip liste_01_12_tekrar.txt gibi kosu. Gercek hata her tekrarda cikar.
+  6. python montaj.py cikti.jpg gorsel1 gorsel2 ...  -> 3 sutunlu kontak sayfasi (testlerin urettigi kareleri hizlica gozle gormek icin).
+BILINEN KARARSIZ / ESKIMIS (oyun hatasi degil): ortam (Sehir helikopter kilidi rastgele), bomba24 (zombi yuruyup halkadan cikiyor), guc (namlu kor sayisi),
+  acilis8_tam, incele24, oyunici "oyun sonu karti acik", saglik 54 (SampleScene'de modeli projede olmayan LOD nesneleri: taban).
+VurguTest.cs: GirisArayuzu.Vurgu icin tuval genisligine gore sigma + kisa soze donus. Liste satiri:
+  vurgutest|Arac_01_12_test\VurguTest.cs|VurguTest.Run|-vgOut||15
+TUZAK: PowerShell -match Turkce yerel ayarda 'i' / 'I' / '?' / '?' eslesmesini karistirir ([^\x00-\x7F] 'i' icerenlere de uydu, 6 test listeden dustu):
+  ASCII suzgeci icin -cmatch kullan ya da Python.
+ELLE OYNANMADI, SES DINLENMEDI.

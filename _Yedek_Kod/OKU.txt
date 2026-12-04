@@ -4264,3 +4264,290 @@ Ne degisti:
      y_dusuk / y_yanyana kirpildi (ust bant etiketi, HUD paneli), karartma karti yerine yagmurlu sokak, karanlik 0.5 sn kesitler cikti,
      y_tele tek, suru kosusu / agir cekim ayri anlar, kartlar uzadi, y_boss hamle anlari, boss yuz 2.3 sn -> 90.6 sn, 57 kesit.
      TUZAK: PowerShell Get-Content | Set-Content yama7.py'deki Turkce harfleri bozdu (kodlama_onar.py geri cevirdi).
+   - 3. TUR (kullanici: "videoda hala ufak tefek takilma ve sorunlar var; bossun lafini begenmedim, cok daha etkili olmali; daha da guzellestir"):
+     takilma_olc.py (kare tekrari / tek kare yanip sonme / sicrama olcumu) + kaynak hiz degisimleri: y_dusuk'ta agir cekim 0.35x'ten 1x'e
+     ani donus -> cikista hiz rampasi; bilincalti tek kareler ve sokak / siluet titremesi kaldirildi; lamba titremesindeki tek karelik sert
+     kararma yumusatildi; golge deseni yumusak fener acilisi; kart floresan titremesi 0.2 sn; gecislere kisa harman; suru kosusu agir cekim
+     basinda biter. BOSS REPLIGI: "KARANTINA BITTI... INFAZ BASLIYOR." (unvanla bagli; 45 aday, --sert; canavar zinciri siddet 6; turbo 0 /
+     medium 0.03 - bir harf). Yeniden cekim boss8, tam render: 92.5 sn, 57 kesit. Masaustu Fragman_LinkedIn7.mp4 + _kucuk guncellendi.
+     NOT: dosya OneDrive'daki masaustunde; esitleme surerken oynatmak takilma yapabilir (yerel kopyadan izle).
+   - 4. TUR = 8. SURUM (kullanici: "mekanikleri, vuruslari, hissiyati on plana koyan fragman; baltayi daha islevsel kullan"): his8 cekimi
+     (HUD geri bildirimi acik: hasar sayilari, KAFADAN, CIFTE / UCLU / KATLIAM; zombiler yakin; vurus anlari agir cekim: keles, pompali cift
+     namlu, magnum kafa, balta agir kafa kesme + hafif seri + agir, sniper durbun, seri) -> gorev kartindan sonra ~18 sn HIS montaji
+     (+ bomba pisirme / hava, FIRSAT, SOK); diger bolumler kisaldi. Masaustu Fragman_LinkedIn8.mp4 (98.5 sn, 63 kesit) + _kucuk; 7. surum duruyor.
+     Duzey: canavar zinciri tepeye normalize ediyordu, yeni sozun govdesi -30 dB'de kaldi (uzun duraksama + tek tepe) -> seviye_duzelt.py
+     (etkin -20 dB, yumusak sinir) oyundaki boss_soz.wav'a; fragman miksinde soz etkin duzeye gore normalize edilir (mikste ~-18 dB).
+     Masaustu Fragman_LinkedIn8.mp4 (1:38.5, 176 MB) + _kucuk (79 MB). ELLE IZLENMEDI, SES DINLENMEDI.
+   - 5. TUR (kullanici: "boss kisminda takilma var, geri sariyormus gibi; sniper ile ilgili ufak bir kisim koy; sonrasi senin hayal gucun"):
+     Geri sarma nedeni: boss_ad kesiti (isim karti) kaynakta boss_vurus kesitinin bittigi kareden ONCEKI bir kareden basliyordu, kukreme de
+     sozun kuyruguna biniyordu -> boss kesitleri kaynakta kesinlikle ileri sirali (vurus 104-134, ad 134-179, soz 198-358, kukreme 358-388,
+     yuz 511+); takilma_olc'de boss ve sniper kesitlerinde tekrar / tek kare / sicrama yok. Sniper: his8'de HUD seviye 1 durbun cercevesini
+     gizliyordu -> sniper8 modu (TanitimCek8 Sniper8Plani, yama8d.py: HUD tam, uc uzak hedef polis / kadin / parazit, 1. ve 3. kafa atisi agir
+     cekim) -> HIS montajinda uc kesit (durbun 1.2 + atis 0.9 + agir cekim 1.5 sn, alt gumleme + muzik kisilmasi). TUZAK: sniper8'in ilk 100
+     karesinde oyunun GOREV karti durbunun icinde bulanik -> kesit +62'den. Kisaltmalar (yama7f.py): y_dusuk 3.0, sok 0.8, SON JENERATORU
+     1.2, baslik kisa, bomba_pisir 0.7 -> 99.2 sn, 65 kesit. Masaustu Fragman_LinkedIn8.mp4 (1:39, 183 MB) + _kucuk (82 MB) ustune yazildi.
+     Kontaklar: Arac_30_11_fragman7\kareler\son8b_boss.jpg, son8b_sniper.jpg, sniper8_secim.jpg. ELLE IZLENMEDI, SES DINLENMEDI.
+
+136. OYUN GENELI TEST (01.12) + ALTYAZI DUZELTMESI
+   Kullanici: "oyunu test et ve sorunlari bul, sonra cozumunu yap, bana soyle". Ucuncu kopya kuyrugu (E:\ptz_snap'ten, gizli, ses yok):
+   liste_01_12_son.txt = 26.11 tam liste (78) + ses27 = 79 test, 3 isci, ~35 dk, sonuc E:\ptz_out\denetim_01_12\ozet.tsv.
+   SONUC: 1019 TAMAM, derleme hatasi 0, calisma aninda istisna 0 (log_tara.py: tum log.txt'ler), cikis kodu != 0 olan: ortam, bomba24, guc,
+   incele24, acilis8_tam (hepsi asagida). Tam akis testleri (Karantina ORTA zafer + kayip, Sehir ORTA / KABUS 6 dalga + boss) "BITTI tamam".
+   KARARSIZ TESTLER (oyun hatasi degil, ayni kodla 3'er tekrar: E:\ptz_out\denetim_01_12_tekrar):
+     - ortam "Sehir: isildak oyuncuyu izledi (0 kare)": 3/3 gecti; helikopter rotasi rastgele (OrtamYonetmeni.HelikopterBaslat), 1 / ~5 kosuda kilit olusmadi.
+     - bomba24 "halkadaki (4,8 m) yaralandi 88/88": 3 tekrarda 1 kez ayni hata (+ hava patlamasi tahmini 4,49 m); zombiler oyuncuya yurudugu icin
+       halka zombisi arac / duvar arkasina (Patlama.GorusVar) ya da bomba yoluna giriyor; test zombileri durdurmuyor.
+     - acilis8_tam "son satir guc kesilince yarida kaldi": 3 tekrarda 1 kez (eski 8. acilis, yazi hizi zamana bagli; acilis9 testleri temiz).
+     - guc "namludan kor sacildi" (26.11'de de ilk kosuda), incele24 (eskimis), oyunici "oyun sonu karti acik" (25.11'den beri bilinen), saglik 54 (taban).
+   BULUNAN + DUZELTILEN (kendi 30.11 degisikligimde):
+     1) GirisArayuzu.Vurgu: uzun sozde kuculen yazi boyutu / harf araligi sonraki kisa soze KALIYORDU (vurguBoyut / vurguAralik / vurguSon eklendi,
+        soz degisince taban olcuye donulur). Su an giris / boss ayri GirisArayuzu ornegi kullandigi icin gorunmuyordu; ayni ornekte ikinci vurgu
+        gelirse kisa soz kucuk cikacakti.
+     2) Boss sozu kenara %93 genislikte oturuyordu (son harfe 62 px bosluk) ve fragmanda BOSS_KIRP (%94 kirpma) sagdaki "OR." harflerini
+        kesiyordu -> sinir genisligin %80'i (0.9 -> 0.8); boss8 yeniden cekildi (656 kare), fragman yeniden render edildi.
+   YENI TEST: Arac_01_12_test\VurguTest.cs (29 kontrol: 1920 / 1440 / 1280 / 1100 tuval, uzun soz sigar, sonraki kisa soz 74 pt'ye doner,
+     alt sinir 30 pt, bos soz) hata 0. Arac: log_tara.py (tum log'lari tarar, gurultu suzulmus), montaj.py (kontak sayfasi), bakis1.jpg.
+   Not: Kuyruk liste3 / liste_01_12_tekrar.txt / liste_01_12_vurgu.txt / liste_01_12_vurgutest.txt (Arac_22_11_denetim). Python kuyruk dosyasi yazarken
+     PowerShell -match TURKCE yerel ayarda 'i' harfini 'I' ile ayni sayar: ASCII suzgeci icin -cmatch / [int] > 127 kullan.
+   ELLE OYNANMADI, SES DINLENMEDI.
+   - Fragman son duzeltmeler (01.12): yeni boss8 cekiminde soz olayi 206, kukreme 358 -> boss_soz kesiti (160 kare, kaynak 200-359) kukremenin ilk
+     parlamasini tasiyordu (takilma_olc: boss_soz tek kare 1.83 sicrama) -> yama7.py: kesit suresi min(SOZ_SURE + 0.5, (kukreme - 3 - (soz - 6)) / 30)
+     = 5.17 sn; toplam 99.07 sn, 65 kesit. Altyazi artik kirpmada kesilmiyor (kenar bosluklari ~%7 / %7). Masaustu Fragman_LinkedIn8.mp4 + _kucuk
+     ustune yazildi (3. render). Diger isaretli kareler tasarim: y_geri (geri sarma efekti), balta_hafif 896 (balta merceginden gecer), buton (son parlama).
+
+137. KELES HISSI: SES, KOVAN, SEKME, TARAMA, VURUS (02.12)
+   Kullanici: "keles'in hissiyatini daha da arttir. Vuruslar, tarama hissi, sekmeler gibi ince ayarlarin hissiyatini arttir, daha guzel yap".
+   BULUNANLAR (once olcum, kopyada KelesTest "once"):
+     - atis sesi tek kaynakta her atista bastan caliyordu: onceki atisin 0.6 sn'lik kuyrugu 0.1 sn'de kesiliyor, seri kesik kesik.
+     - kovan havuzu 6: saniyede 10 atista kovan 0.6 sn sonra havada kaybolup namluya donuyordu; kovanSc kovani yola degdigi an yok
+       ediyordu (yerde hic kovan yok, olcum: yerde 0); firlatma kuvveti ~12 m/s (10 m oteye); kovan mat sari plastik gibi; dusme sesi yok.
+     - sekme yalniz %14 rastgele ses, goruntusu yok; sesi (sekme_1-3) SENTEZ "piuv" (spektrogramda kayan ince cizgi).
+     - BES silahin namlu dumani KARE gorunuyordu: Duman parcaciginin doku sayfasi 2x2 acikti, namlu_duman.png tek bulut (her parcacik
+       bulutun keskin kenarli ceyregini ciziyordu).
+   YAPILAN:
+     - Ak47.cs: atis 4 kaynakta sirayla (kuyruklar ust uste biner, perde +-2.5%, duzey %90-100); her atista surgu cati (keles_mekanik_1-3,
+       atisin ~17 dB alti) + goguse vurus (keles_govde, atisin 170 Hz alti); seri bitince (3+ atis) sokak yankisi keles_kuyruk_1-2 (seri
+       uzadikca 0.5 -> 1.0); seri uzadikca kamera titresimi (KameraTepmesi.Titret 0.04 -> 0.16 derece, 12 atista tam); 8+ atistan sonra
+       namlu tuter (NamluDumani, 1.4-3 sn); kovan havuzu 20 (sahnedeki kovan cogaltilir), kovanSc kaldirilir, oyuncuyla carpisma yok,
+       4-5.5 m/s + oyuncu hizi + donus (yere 3-6 m'de iner), pirinc malzeme (yalniz keles kovanlari, Shell.mat degismedi).
+     - KovanSesi.cs (yeni): kovan zemine degince pirinc sekmesi (kovan_1-4, ilk iki temas, 50 ms sinir).
+     - Sekme.cs (yeni) + SilahTemel.IsabetIsle: sert yuzeyde (beton / metal) gelis acisina bagli sekme: dikte %2.5-6, siyirmada %60-85
+       (sacmada tane payi kadar az); seken yone kizgin kisa iz, kivilcim demeti, kor isigi, yeni vizilti. Hasar YOK (denge). YuzeySesi'ndeki
+       rastgele %14 kaldirildi. Tum mermili silahlarda gecerli.
+     - SilahEfektleri: SekmeEfekti, kisa iz, 3 isiklik kivilcim isigi havuzu (75 ms, kor rengi); metal isabette %60 kor isigi.
+     - VurusHissi seriEsik / seriSavrulma / seriSendeleme(Hizi) + SilahTemel.SeriIsabet: ayni zombiye 0.4 sn arayla 4 mermi -> iri savrulma +
+       0.25 sn %65 hizda sendeleme, sonra 1.4 sn bekleme (dev / boss haric). Yalniz keleste acik.
+     - FPS-AK47.prefab (prefab_yaz.py, eski degerler Arac_02_12_keles\prefab_once.txt): darbe 0.12->0.14, fovVurus 0->0.15, konumVurus
+       0->0.006, geri 0.018->0.021, aci 1.2->1.3, yanAci 0.2->0.25, yatma 0.4->0.5, birikimGeri 0.02->0.024, birikimAci 1.6->1.9;
+       kafaSavrulma 9->11, olumItmesi 0.3->0.4, olumSavrulma 12->15, isaretAgirligi 0.25->0.3. NISAN KALKISI (dikey / yatay / toparlanma) AYNI.
+     - Namlu alevi prefablari (5): Duman UV sayfasi kapatildi (duman_duzelt.py, --geri ile geri).
+     - Sesler (ses_uret_keles.py; hepsi gercek kayitlardan, ton_olc sabit ton 0): keles_mekanik_1-3, keles_govde, keles_kuyruk_1-2, kovan_1-4
+       (yeni, .meta normalize KAPALI); sekme_1-3 USTUNE (eskiler Arac_02_12_keles\eski\). KovanDusmeSesi kaydindaki 7.2 kHz sabit cizgi
+       centikle silindi; 9 mm kovan kaydi uzun cinladigi icin kullanilmadi. SesKutuphanesi: kelesMekanik / kelesGovde / kelesKuyruk / kovanDusme.
+   OLCUM (KelesTest, Karantina gece, once -> sonra): atis kaynagi 1 -> 4; kamera goruntu darbesi 0.017 -> 0.036 (seri sonunda 0.047);
+     kovan havuzu 6 -> 20, yerde kalan 0 -> 20, kovan dusme sesi 158 (3.6-5.9 m'de); 70 derece siyirmada 30 mermide 8-10 sekme, dik duvarda 0-1;
+     seri sarsma 3-7; yanki 3-4; kare suresi ates / bos farki olculemedi (batch, gurultu icinde); hata 0, istisna 0.
+   ELLE OYNANMADI, SES DINLENMEDI.
+138. MERMI KUTUSU ETIKETI: DONEN FOTOGRAF YERINE SABLON SILUET (02.12)
+   Kullanici: "oyundaki mermiler spawnlandiktan sonra hangi silaha ait cikan resimleri de oyunun atmosferine uygun sekilde ayarla".
+   Yorum: mermi kutusunun (Mermiler 1 -> pickup-ammo 1) ustunde 2 sn sonra cikan silah resmi + ekrandaki kutu isaretindeki ayni resim.
+   BULUNANLAR (kopyada EtiketTest "once", Sehir + Karantina gece):
+     - resimler Images\Weapons\*.png: internetten renkli urun fotograflari (Kimber, Benelli 828U yazilari); "pompali" aslinda cift namlu;
+       oyundaki (04.11 ozel tasarim) silahlara hic benzemiyor.
+     - 1 x 1 m kareye SUNDURULMUS (preserveAspect kapali), 40 derece yatik, Mermi_Kutusu_Anim ile 425-548 derece/sn donuyor, yerden 1.35 m;
+       arkadan bakinca ayna gibi ters; isiksiz tam parlak (gece sahnesinde tabela gibi parliyor).
+     - ekrandaki isaret (KutuIsaretleri) ayni fotografi acik "kagit" diskte gosteriyor; 5-7 m'de dunyadaki resimle ust uste biniyor.
+   YAPILAN:
+     - MermiEtiketi.cs (yeni): kutu oturunca (0.7 sn) koyu pahli levha (HUD sablon dili, MenuDugmesi.Pahli) 0.63 x 0.29 m, yerden 1.05 m;
+       ustte silahin SABLON silueti (kemik rengi, 0.4 sn'de soldan saga boyanir gibi), altta ad + "+N" (amber; yedek doluysa soluk "DOLU",
+       kutu zaten alinmiyor). Dik durur, yalniz yatayda oyuncuya doner (yumusak), 0.32 Hz hafif salinim. 1.5-2.6 m'de soner (alirken
+       gorusu kapatmasin), 7-9 m'de soner (ekrandaki isaret devralir); boss girisi / zafer / kayip / son mermi kamerasinda gizli.
+       Donme animatoru kapatilir, prefab DEGISMEDI (eski tuval kodla yeniden kurulur).
+     - MermiKutusu.cs: IcerikAyarla(indeks, adet), SilahIndeksi, Siluet(i) (Resources/Arayuz/Siluet/siluet_<ad>; yoksa eski fotograf).
+     - KutuIsaretleri.cs: mermi isareti de koyu zeminde sicak kemik renginde siluet; kutu ekrandayken 7-9 m arasi etiketle yumusak gecis.
+     - Siluetler (Assets\Resources\Arayuz\Siluet\siluet_keles / pompali / magnum / sniper.png, sabit GUID .meta, mipmap): oyundaki silah
+       prefablarindan kopyada dik izdusumle cekildi (SiluetCek.cs: maske / albedo / normal / derinlik), siluet_isle.py ile namlu yataya,
+       ahsap koyu tonda (iki tonlu sablon; ayrim isiksiz renkten), hafif boya dalgasi + asinma + sprey tasmasi. Kopru bosluklari denendi,
+       murekkep karalamasi gibi durdu, kapali (--bosluk).
+   OLCUM (EtiketTest once -> sonra): donus hizi 425-548 -> 0 derece/sn (yalniz bakis takibi), yatma 40 -> 0 derece, belirme 2 sn -> 0.7 sn
+     (1.2 sn'de tam), 6 m'de ekran boyu ~335 px kare -> 164 x 79 px levha, 14 m'de etiket 0 (isaret gosteriyor), 2.1 m'de %54;
+     "DOLU" yaziyor (keles yedegi dolunca); hata 0 (Sehir + Karantina).
+   REGRESYON (liste_02_12_etiket.txt, 15 test, E:\ptz_out\denetim_02_12_etiket): derleme 0, istisna 0; saglik 54 (taban), bomba24 1
+     (01.12'deki bilinen kararsizlik), akis bulgu 7 / akis_sehir_orta 4 (onceki turlar 8 / 4); log_tara ciddi 0.
+   DEGISMEDI: kutularin acik mavi isik sutunu / isaret dumani / yer halkasi (KutuGorselKurulum Renkler[0]) - kullaniciya soylendi.
+   Arac _Yedek_Kod\Arac_02_12_mermi_etiket (KULLANIM.txt, kareler\karsilastirma.jpg). ELLE OYNANMADI.
+139. SEHIR KIS: YAGMUR YERINE KAR, ETRAF KARLI (02.12)
+   Kullanici: "Yagmurlu havayi kis havasina cevir ve etrafi da ona uygun yap. Hersey kis temasina uygun olmali."
+   Yorum: yagmur yalniz Sehir'de (SampleScene, YagmurluHava) -> Sehir ve ona bagli her sey kisa cevrildi: hava, zemin / cati / araba /
+   bitki, isik, ses, giris sinematigi + muzigi, boss vurusu, menu karti. Karantina zaten yagmursuz gece: DEGISMEDI. Sahne dosyasi DEGISMEDI.
+   YAPILAN:
+     - YagmurluHava.kis (yeni, varsayilan ACIK; false -> eski yagmur aynen): kis isik (0.6/0.68/0.82, 0.5), ortam (0.5/0.56/0.68), sis
+       (0.24/0.27/0.32, 0.024), ruzgar (-1.1, 0.35), gok malzemesinin kopyasi "Gokyuzu_Kar" (kar yuklu alcak bulut, alttan sodyum isigi).
+       Islak yol / yansima / damla sicramasi / yagmur sesi kurulmaz.
+     - Kar ortusu: yeni shader Karantina/Karli Lit (Assets\Material\Shader\KarliLit.shader = URP 14.0.12 Lit'in kopyasi, shader_yaz.py;
+       ileri gecis KarliIleri.hlsl): yukari bakan yuzey karli (normal.y 0.38-0.68), buyuk leke + ince doku kenari tirtiklar, dik yuzeyde
+       %6 kiragi, kar normal haritasini orter. Ayarlar global (_KarMiktari 0 iken Lit'in aynisi). 109 karli malzeme VARLIK olarak
+       Assets\Material\Kis\Kar_*.mat + esleme Resources\Kis\KisMalzemeleri.asset (Oyun > Sehir Haritasi > Kis malzemelerini kur,
+       Editor\Harita\KisKurulum.cs): saydam (cam, leke, grafiti) ve kendi isigiyla yanan (ampul, pencere isigi, led, polis) atlanir; Simple
+       Lit -> Lit; bitki koyu / solgun; agac yapragi opak + kesik alfa (tac ustu karli); yerdeki yaprak yamasi gizli. Oyunda 4420 cizici.
+     - KarTaneleri.cs: yakin kar (22x22 m, 1100/sn, carpar, catida biter) + uzak perde (80x80 m); isiksiz (ilk denemede isik alan
+       malzeme karanlikta hic secilmiyordu); kamera isinlaninca sutun tanelerle doldurulur.
+     - Simsek yerine: TIPI hamlesi (28-60 sn arayla 5-9 sn: ruzgar ~3 kat, kar sik, sis x1.6 ve acilir, ruzgar sesi kabarir:
+       OrtamSesleri.TipiCarpani) + ufukta HAT ARKI (4 hizli cakim + kor, soguk beyaz, 70-140 sn; karartmada 4-9 sn ve tipi dinmez).
+       Boss / karartma / giris Cak() cagrilari ark cakar. Ses: uzak_trafo_1-2 (gok gurultusu yok).
+     - KarEfektleri.cs: karli yuzeye mermi -> beton tozu / delik / sekme yok, beyaz kar tozu + kar_isabet sesi; yerdeki patlama cevresine
+       kar savurur (Patlama.Uygula); karda ayak sesi + inis (OyuncuAdimSesi); kutu yere inerken kar pufu (KutuGorseli); kara dusen kovan
+       bogulur (KovanSesi).
+     - Isik / ortam / ses: IsikYonetmeni kis pozlama 0.58, kontrast 14, doygunluk -40, soguk renk filtresi; lambalar x1.15. OrtamYonetmeni:
+       guve yok, nefes buhari koyu ve sik. SesOrtami: kista yanki kisa, tizsiz (sonum 2.0 -> 1.3; kar sesi yutar). Ruzgar 0.85.
+     - Giris: GirisEfektleri kar (tipi 0.35) + ark cakimi; muzik giris_muzik_sehir_kis.wav (giris_muzik_kis.py: 01.11 parcasi aynen,
+       yagmur yatagi -> gercek gece ruzgari kaydi, gok gurultusu -> uzak trafo). Boss: BossGirisi vurusu kar savurur.
+     - Menu: AnaMenu Sehir aciklamasi "Kar hic dinmedi, isiklar birer birer sonuyor..."; HaritaKartiAtmosfer Sehir kartinda iki katman
+       ince kar + seyrek ark kirpismasi; kart resmi Images\Menu\harita_sehir.png kis karesiyle (KartCek sehir1; eskisi Arac_02_12_kis\eski\).
+     - Sesler (ses_uret_kis.py, hepsi gercek kayitlardan, ton_olc sabit ton 0): Resources\Kis karda_adim_1-4 (ayak kaydinin bogulmus
+       govdesi + ates citirtisindan sik kirc), kar_isabet_1-3, uzak_trafo_1-2 (lamba cizirtisi + sebeke patlagi + yavaslatilmis uzak silah).
+   OLCUM (KisTest, Sehir; once kopya4 eski kod, sonra yeni kod): karli cizici 0 -> 4420, gizli 52; kar tanesi yakin ~10000 + uzak ~5500
+     (yagmur damlasi ~2900 + 2600); sis 0.023 -> 0.028 (tipide 0.044); gok Gokyuzu_Yagmur -> Gokyuzu_Kar; hata 0. Gorsel: kareler\
+     oyun_karsilastirma.jpg, giris_karsilastirma.jpg (giris sinematigi 0.5 sn'de bir), menu paneli, kar tozu (6 isabet 12 m'de secik).
+   REGRESYON: tam liste (liste_01_12_son, 79 test, E:\ptz_out\denetim_02_12_kis): 1026 TAMAM, derleme 0. Tabandan farkli iki sey:
+     (1) ses27 Sehir yankisi 1.3 (bilincli; SesTest27 kista 1.3 bekleyecek sekilde guncellendi); (2) bossdonma_k / _s 151 istisna:
+     OKU 138 MermiEtiketi hatasi - boss videosu tuvallere gecici CanvasGroup ekleyip siliyor, etiket henuz kurulmamissa o grubu aliyordu ->
+     grup silinirse yenisini kuruyor. Tekrar (E:\ptz_out\denetim_02_12_kis_tekrar): ses27 57/0, bossdonma_k / _s 10/0, istisna 0. Digerleri 01.12 tabaniyla ayni (parcalanma, oyunici,
+     acilis8, incele24, saglik 54; NavMesh "not close enough" isaret / ses27 tabanda da var).
+   Arac _Yedek_Kod\Arac_02_12_kis (KULLANIM.txt). GERI ALMA: YagmurluHava.kis = false + HaritaKartiAtmosfer.SehirKis + eski\harita_sehir.png.
+   ELLE OYNANMADI, SES DINLENMEDI, kare suresi olculmedi (kar tanesi yagmurun ~2.7 kati; dusuk grafik kalitesinde azalir).
+140. SEHIR YINE YAGMURLU + BOLUM 3 "DONMUS SEHIR" YAKINDA KARTI (03.12)
+   Kullanici: "eski haline getir, SampleScene yagmurlu haline yani. Karli harita icin daha sonra islem yapariz. Onun icin de bir bolum ac
+   ve uzerine yakinda gibi yazi ekle, oyuna guncelleme gelip eklenecek hissiyati verilsin."
+   GERI ALINAN (OKU 139'un Sehir'e etkisi): YagmurluHava.kis varsayilani false (sahnede alan kayitli degil, C# varsayilani gecerli) ->
+     yagmur, islak yol, simsek, gok gurultusu, yagmur isigi / sisi aynen; Sehir menu karti resmi harita_sehir.png eskisi (Arac_02_12_kis\eski,
+     dosya ozdes), aciklama "Yagmur hic dinmedi...", kart efekti yagmur + simsek. Kis altyapisi (Karli Lit, Kar_*.mat, KisMalzemeleri,
+     KarTaneleri, KarEfektleri, kis sesleri, kis giris muzigi) DURUYOR, KisAktif false iken hicbiri calismaz; karli harita icin kullanilacak.
+   YENI (menu, sahne degismedi): AnaMenu.YakindaKartiKur / YakindaDamgasi / YakindaUyari:
+     - harita paneli 1240 -> 1500 px, uc kart %84 boyda yan yana (x -488 / 0 / 488), aksan / ayirac uzar, GERI saga kayar.
+     - "Kart_Kis" = Sehir kartinin temiz kopyasi (rekor / madalya yok): resim Resources\Kis\harita_kis.png (02.12 kis karesi), ad
+       "DONMUS SEHIR", aciklama "Kar hic dinmedi, sebeke buz tuttu. Yakinda, bir sonraki guncellemeyle.", BOLUM 3 cipi, canli kamera efekti
+       HaritaKartiAtmosfer.Tur.Kis ("KAM 09 - KUZEY HATTI": iki katman kar + seyrek hat arki), resmin ustunde egik amber damga
+       "YAKINDA / GUNCELLEMEYLE GELIYOR" + hafif karartma.
+     - tiklaninca oyun ACILMAZ: hata sesi, damga sarsilir, zorluk aciklamasi yerinde 3 sn "BOLUM 3 - DONMUS SEHIR YAKINDA - bir sonraki
+       guncellemeyle eklenecek".
+     - 02.12 bossdonma'da bulunan MermiEtiketi grup duzeltmesi kaldi.
+   DOGRULAMA (kopya): KisTest Sehir: kis False, karli 0, sis 0.023, gok Gokyuzu_Yagmur, damla 2878 / 2559 (02.12 "once" ile ayni), hata 0;
+     KartPanelCek: uc kart, damga, tik -> sahne AnaMenu'de kaldi, yukleniyor false, hata 0 (kareler\menu_uc_bolum.png, menu_bolum3_yakinda.png).
+   REGRESYON (liste_03_12_geri.txt, 12 menu / Sehir testi, E:\ptz_out\denetim_03_12_geri): hepsi cikis 0, hata 0, derleme 0, istisna 0
+     (ses27 57, rutbe 61, oyunici 15, uidurum_s 15, sonmermi_s 24, bossdonma_s 10, menu / menugorunum / giris_s / sehirdalga temiz;
+     akis_sehir_orta bulgu 4 ve NavMesh uyarisi tabanla ayni).
+   Karli harita yapilinca: Kart_Kis Button'i HaritaSec(yeni sahne)'ye, damga / YakindaUyari kalkar, Kartlar listesine eklenir (rekor / sicil).
+   ELLE OYNANMADI.
+141. BOLUM 3 KARTI: YENI KAR GORSELI + AD "KUZEY HATTI" (03.12)
+   Kullanici: "karli harita icin daha farkli gorsel olustur simdilik. Ayni haritanin kopyasini yapmissin bu olmaz. O harita digerlerinden
+   de farkli olacak. Sadece kar temali oldugunu gorselde belirt."
+   SORUN: OKU 140'taki kart resmi Sehir haritasinin kis karesiydi; ad "DONMUS SEHIR" de Sehir'i cagiriyordu.
+   YENI GORSEL: Resources\Kis\harita_kis.png (ayni .meta / GUID) bos sahnede kurulan, hicbir haritada olmayan bir sahneden:
+     kara gomulu acik yol tipiye uzaniyor, ahsap elektrik direkleri + sarkik teller (biri kopuk), kara gomulu araba, devrik varil,
+     iki varil, beton bariyerler, tek yanan sodyum sokak lambasi (karda sicak isik havuzu), uzakta suru silueti + arkada belli belirsiz
+     dev; dusen kar, ay isigi, sis. Sehir / Karantina binasi, yolu, tabelasi YOK.
+     Arac: Arac_02_12_kis\KisKartCek.cs (kopyada; bos sahne + oyun modu, kar Karli Lit + KarTaneleri, Poly Haven FBX kok donusu
+     korunur: Euler(0,yaw,0) * kalip.rotation). Ham kare kareler\kis_kart_ham.png, islenmis kareler\harita_kis_yeni.png
+     (kart_isle.py ... 100,30,1900,958 3 1.65).
+   AD: "DONMUS SEHIR" -> "KUZEY HATTI" (AnaMenu.YakindaKartiKur basligi + YakindaUyari yazisi; kamera yazisi zaten KAM 09 - KUZEY HATTI).
+     Aciklama ayni: "Kar hic dinmedi, sebeke buz tuttu. Yakinda, bir sonraki guncellemeyle."
+   DOGRULAMA (kopya4, KartPanelCek): uc kart, yeni resim, KUZEY HATTI, YAKINDA damgasi; tik -> uyari "BOLUM 3 - KUZEY HATTI YAKINDA",
+     sahne AnaMenu'de kaldi, yukleniyor false; gunlukte hata / istisna 0 (kareler\menu_bolum3_kuzey.png).
+   Karli harita yapilinca kart resmi o haritadan yeniden cekilir (bu gorsel yalniz tanitim).
+   ELLE OYNANMADI.
+
+142. FRAGMAN 9 -> 10 (03.12): 45 SN, YALNIZ TURKCE, YANKI ILE GIRIS, LOGO SONDA; TAM BALTA ZINCIRI; KUZEY HATTI "YAKINDA"
+   Kullanici (1): "son ekledigimiz seylerde dahil olmak uzere fragmani da guncelle. Fragmani guncellerken fable 5.1 den destek al ...
+   kusursuz ve elestiriye acik olmayacak kadar guzel ... Baltanin sag tik animasyonunu deneyimle videoda yarim kalmis sekilde duruyor."
+   Kullanici (2): "fragmani 45 saniye olarak sinirla. Dili turkce olarak ayarla sadece ve ingilizceyle ilgili bir sey ekleme. Logoyu en
+   sona alip dogrudan aksiyon ve Yanki mekanigi ile gir."
+   CIKTI (GUNCEL): masaustu Fragman_LinkedIn10.mp4 (+ _kucuk, crf 24), 44.8 sn, 1920x1080 30 fps, AAC stereo.
+     Fragman_LinkedIn9.mp4 (~96 sn) eski uzun surum (Fable duzeltmelerinden once).
+   FABLE: Agent aracinda yalniz "fable" modeli var = Fable 5.2 (5.1 secilemez). Kurgu plani + render sonrasi elestiri Fable 5.2'den;
+     bulgular tek tek karede dogrulanip duzeltildi (bolunmus giris glitch seritleri, boss alt yazisi kirpik, son mermide isabet yok,
+     kesirli kare harmani -> hayalet, kuzey siyah boslugu, lamba sonusu etkisiz, REZONANS kenarda kesik).
+   YENI CEKIMLER (kopya, sessiz; Arac_03_12_fragman9, KULLANIM.txt):
+     - his9b: keles seri (kovan, sekme, namlu dumani), duvara siyirma acisinda 12 sekme (SiyirmaYakin), keles kutusu etiketi 3.4 m.
+     - his9c (-tcZincir 1): Polis'e hafif -> hafif -> AGIR kafa (190), oyun ici agir cekim; kafasiz govde ~262'de yikilir.
+     - kuzey (KuzeyCek.cs): bos kar sahnesi, tipi sertlesir, tek lamba sonda bir kerede soner (-kkSonme 0.843).
+   BALTA "YARIM KALMIS" COZUMU: tek kesintisiz kesit (3.47 sn, tam kare): iki hafif + agir kafa darbesi; toparlanma 3 kat hizli,
+     govdenin dusmesi gercek hizda. Kaldiriste kadraj 120 px asagi (balta ust seritte kesilmesin), dususte 110 px yukari (govde alt
+     seritte kalmasin). Kaynak 157'de balta tek karede kameranin onunden geciyor: komsularla harmanlandi (HAREKET_BULANIK).
+   KURGU 10 (kurgu10_blok.txt, 45 sn): kanca (yanki jenerator yaninda, "BU, SENSIN. BIR ONCEKI DALGADAN.") -> bolunmus ekran (dalga 1 sen
+     / dalga 2 yankin) -> HIS montaji (keles agir cekim "SON JENERATORU KORU.", keles, sekme, etiket, pompali, magnum, sniper, bomba,
+     firsat, balta) -> rezonans ("YAKININDA SAVAS: YANKIN DAHA SERT VURUR.") -> DORT ZORLUK / KABUS -> BOLUM 2 SEHIR MERKEZI -> CELLAT
+     ("KARANTINA BITTI... INFAZ BASLIYOR.") -> ONLAR DURMUYOR -> SON MERMI -> PROTECT THE ZONE -> BOLUM 3 KUZEY HATTI YAKINDA -> WinterAp.
+     Ekrandaki Ingilizce yalniz oyunun adi (PROTECT THE ZONE) ve WinterAp logosu.
+   URETIM: surum10_yap.py her calismada fragman_surum9.py'den fragman_surum10.py uretir (kesitler kurgu10_blok.txt, muzik ses10_bas.txt +
+     ses10_son.txt). Logo: kaynak 38'den, alttaki "SUNAR" 30 px kaydirmayla seridin altinda; videonun gri zemini (38-52) kaynak karesine
+     gore siyah seviyesiyle bastirilir (siyah=...), logo karanliktan acilir.
+   MOTOR: kaynak hizi >= 1 iken kare konumu yuvarlanir (harman / hayalet yok, agir cekim harmanli kalir); kisik (kaynak karesine gore isik,
+     son mermide oyunun isabet parlamasi); ykay eksi deger (yukari); kar_kati; kuzey_yazi (lamba sonunca sahne kararir, sonda yazi soner).
+   SES: kanca + Yanki bolumu ~3.5 dB yukari; KUZEY: gece ruzgari, uzak trafo, lamba vizirtisi lamba sonunca kesilir + klik, YAKINDA
+     damgasinda ters swell + darbe + braam; logo kendi sesiyle, tup kapanisinda tarama + darbe + tik. Toplam rms -12.7 dBFS.
+   DENETIM: takilma_olc (fragman_kare10): isaretler yalniz dogal anlarda - balta 23. kare (kafa darbesi, kan), bomba patlamasi parlamasi,
+     logo 63. kare (kaynakta duran kare, tup kapanisindan hemen once).
+   KALAN: keles namlu alevinde keskin beyaz dortgen var (oyun ici NamluAlevi) - oyunda duzeltilip yeniden cekilmeli.
+   ELLE IZLENMEDI, SES DINLENMEDI. Son kontrol kullanicida.
+143. FRAGMAN 11 (03.12): ~56 SN, YANKI PERDESI ONDE, MEKANIKLER, KAR SAHNESI YOK, LOGO SONDA, YAVASLAMADAN AKIS
+   Kullanici: "videoyu 50 saniye uzerine cikar ama icerigini daha farkli yap. Yine mekanikler on planda olsun. Karli sahneyi gostermene
+   gerek yok. Yanki protokolunu on plana cikar yine. Logo kismini sona koy. Giris kismini iyi yap. Sonrasinda fazla hizlanmadan ilerle.
+   Fragmanin tutarliligini iyi uyarla."
+   CIKTI (GUNCEL): masaustu Fragman_LinkedIn11.mp4 (+ _kucuk, crf 24), 56.1 sn, 1920x1080 30 fps, AAC stereo, 34 kesit.
+   KURGU (kurgu11_blok.txt, tek hikaye, bes perde):
+     1) giris: lamba altindan gecen siluetler (KARANTINA BOLGESI 03:14) -> son jenerator (SON JENERATORU KORU.) -> KAYIT (HER HAMLEN
+        KAYDEDILIR.) -> GERI SAR -> yanki parcaciklardan dogar, hafif agir cekim (OYNAT; SONRAKI DALGADA YANINDA SAVASIR.)
+        -> YANKI PROTOKOLU / TEK BASINA DEGILSIN.
+     2) Yanki: bolunmus ekran (dalga 1 sen / dalga 2 yankin) -> alcak aci rezonans (YAKININDA SAVAS: YANKIN DAHA SERT VURUR.)
+        -> kirmizi kayip yanki (KAYBETTIGIN DENEME BILE GERI DONER.)
+     3) mekanikler, her biri kendi kesitinde 1.8-3.5 sn: keles (HER SILAHIN KENDI HISSI VAR.), magnum uc kafadan vurus + agir cekim,
+        durbun, balta zinciri (SAG TIK: AGIR DARBE.), patlayan varil (VARILI VUR, HEPSINI AL.), pisirilmis bomba havada (BOMBAYI PISIR,
+        HAVADA PATLAT.)
+     4) tehdit: kosan suru (DORT ZORLUK. KABUS SENI BEKLIYOR.) -> Bolum 2, oyunun SEBEKE COKTU uyarisi -> fenerde golge kadin -> CELLAT
+        (KARANTINA BITTI... INFAZ BASLIYOR.) -> yanki bossa ates eder (TAKVIYE YOK. YANKIN VAR.)
+     5) ONLAR DURMUYOR -> SON MERMI -> ZAFER -> PROTECT THE ZONE -> WinterAp.
+     Yazi dili tek: beyaz + renk (yanki mavi, mekanik amber, tehdit kirmizi), hep alt yazi seridinde; Ingilizce yalniz oyun adi ve logo.
+   MUZIK (ses11_bas.txt): tek tempo 100 bpm re minor; giris ruzgar + dron, kayitta nabiz, geri sarmada bant durur, yanki temasi (kendi
+     yankisini calan arpej) Yanki perdesi boyunca; mekaniklerde yogunluk sabit (hizlanmaz), oldurme / patlama anlarinda alt gumleme;
+     Sehir fa minor, yagmur, sebeke kesintisi oyunun kendi sesleriyle, kalp. Boss / dusus / son mermi / baslik 9. surum bloklari.
+   DUZELTMELER: yanki dogusunda oyunun YANKI etiketi OYNAT yazisinin ustune biniyordu (guvenli aralik 696-742); rezonansta yankinin basi
+     ilk 5 karede ust seritteydi (864'ten); sniper'da sol kenarda HUD simgesi (odak saga); soz kisma penceresi CELLAT kukremesinin ilk
+     anini yutuyordu (9-10. surumde de; kukreme kesitinden once acilir); yankinin bossa atisi -2 dB.
+   DENETIM: takilma_olc (fragman_kare11): isaretler yalniz dogal anlarda (balta kafa darbesi, bomba parlamasi, logonun duran karesi).
+   KALAN: keles namlu alevindeki beyaz dortgen oyun ici (NamluAlevi), oyunda duzeltilip yeniden cekilmeli.
+   ELLE IZLENMEDI, SES DINLENMEDI. Son kontrol kullanicida.
+144. FRAGMAN 12 (03.12): 11 + EFEKT / MUZIK DENGESI, UZUN SILAH KESITLERI, BOSS SOZUNDE MUZIK KISMA (57.9 SN)
+   Kullanici (11 icin): 1) muzik cok baskin, silah / patlama (varil) / balta vuruslari muzigin altinda boguluyor, silahlari birkac dB one cikar;
+   2) keles -> magnum -> durbun gecisi cok hizli, alttaki yazi okunmadan sahne degisiyor, yarim sn uzat; 3) "Karantina bitti... Infaz basliyor"
+   sozu arkadaki muzikle cakisiyor, o 2 sn muzigi hafifce kis.
+   CIKTI (GUNCEL): masaustu Fragman_LinkedIn12.mp4 (+ _kucuk), 57.9 sn, 1738 kare, 34 kesit. Arac: surum12_yap.py (KULLANIM.txt madde 7).
+   KURGU: keles 1.8 -> 2.4 (yazi 1.8 sn tam ekranda), magnum 2.2 -> 2.9 (534 horoz kurma biter), durbun 2.4 -> 2.9 (agir cekim sonuna);
+     baslangic kareleri ayni, muzikteki darbe anlari kaymadi.
+   SES TESHISI (olcumle): patlamayi ortenen muzigin kendisi degil islak yolun biriken yankisiydi (kuru -16, yankili -6 dB); patlama karesinde
+     28 parca sesi (uzuv, et) ust uste binip efekt kirpicisini doyuruyordu; bomba gumlemesi 949'da, patlama 963'te (0.47 sn erken, 11'de de);
+     boss sozunde yalniz islak kisiliyordu, kuru muzik + boss ugultusu tam duzeydeydi.
+   SES COZUMU: efekt / muzik / soz / destek / patlama ayri yollar. Efekt kuru +3 (mekaniklerde +5) dB, mekaniklerde efekt yankisi -4.5 dB;
+     muzik efekt zarfiyla en cok -3.7 dB (vurus aninda, 0.18 sn'de geri), mekaniklerde muzik -1.5, muzik yankisi -5 dB; ayni kare / tur parca
+     sesi en cok 3; patlama kendi yolunda hafif kirpma, +3.5 dB; varil / bomba yapay gumlemesi kisik; mekanik perdesi normalizasyondan sonra
+     +4.6 dB (diger perdeler degismedi); boss sozunde kuru muzik -7 dB.
+   OLCUM (11 -> 12): mutlak efekt (vurus anlari) keles +2.8, magnum +2.9, durbun +2.7, balta +2.6, varil +1.7, bomba +2.2 dB; muzik -2..-5 dB.
+     Bitmis wav: vurus ile oncesi farki magnum 1.0 -> 3.6, durbun 0.8 -> 3.8, balta -1.7 -> 3.7, varil 1.1 -> 2.2, bomba 0.9 -> 2.9 dB.
+     Boss sozu / arka plan 12.9 -> 19.5 dB. Toplam rms -12.4 -> -12.1 dBFS; mekaniklerde kirpici esigini asan ornek %1.5.
+   DENETIM: takilma_olc (fragman_kare12) yalniz dogal isaretler (balta kafa darbesi, bomba parlamasi, logonun duran karesi).
+   DERS: efekt / muzik oranina bakarken mutlak duzeye de bak; muzigi kismak orani buyutur ama efekti one cikarmaz (ilk denemede efekt +0.5 dB kaldi).
+   KALAN: keles namlu alevindeki beyaz dortgen oyun ici (NamluAlevi).
+   ELLE IZLENMEDI, SES DINLENMEDI. Son kontrol kullanicida.
+145. FRAGMAN 12 INGILIZCE (03.12): itch.io / YouTube icin birebir Ingilizce metinli kopya
+   Kullanici: "global studyolarin dikkatini cekmek icin bu kurgunun birebir Ingilizce metinli versiyonu (itch.io / YouTube)".
+   CIKTI: masaustu Fragman12_EN.mp4 (+ _kucuk), 57.9 sn, 1738 kare; kurgu, ses, sureler Fragman_LinkedIn12 ile ayni.
+   ARAC: surum12en_yap.py (once surum12_yap.py, sonra yalniz ekran yazilari + yollar -> fragman_surum12en.py; 12'deki her degisiklik
+     EN'e gecer; kesit listesinde Turkce harf kalirsa durur), render_surum12en.ps1, kareler E:\ptz_out\fragman9\fragman_kare12en.
+   CEVIRI: Yanki = ECHO (ECHO PROTOCOL / YOU ARE NOT ALONE.), REC / PLAY / REWIND, WAVE 1 YOU / WAVE 2 YOUR ECHO, LAST BULLET.,
+     slogan HOLD THE ZONE.; 15 alt yazi ayni zaman ve renklerle (or. EVERY WEAPON HAS ITS OWN FEEL., QUARANTINE IS OVER... THE EXECUTION
+     BEGINS.). Genislik olculdu: en uzun 1616 px (Turkce en uzun 1570).
+   KALAN (oyunda dil secenegi yok, yazilar kodda sabit): cekime gomulu oyun yazilari Turkce: SEBEKE COKTU uyarisi (ElektrikSebekesi),
+     CELLAT / KARANTINANIN INFAZCISI karti (BossZombi.unvan), YANKI - DALGA n, KAYIP YANKI, UCLU / VARIL x4 seri, HUD (A BOLGESI, KATLIAM).
+     Boss sozu sesi Turkce (alt yazisi Ingilizce). Tam cozum: oyuna Ingilizce dil + bu kesitlerin yeniden cekimi.
+   DENETIM: takilma_olc 12 ile ayni dogal isaretler; ornek12en.jpg (ust Turkce, alt Ingilizce) yerlesim dogru.
+   ELLE IZLENMEDI, SES DINLENMEDI. Son kontrol kullanicida.

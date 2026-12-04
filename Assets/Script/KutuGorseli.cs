@@ -169,7 +169,9 @@ public class KutuGorseli : MonoBehaviour
     void Indi()
     {
         if (model != null) model.localPosition = modelYer;
-        if (toz != null) toz.Play(true);
+        // 02.12 kış: karlı yere inen kutu gri toz değil kar kaldırır
+        if (YagmurluHava.KisAktif) KarEfektleri.Puf(transform.position + Vector3.up * 0.05f, Vector3.up, 1.6f);
+        else if (toz != null) toz.Play(true);
         var kut = SesKutuphanesi.Al();
         if (kut != null)
         {

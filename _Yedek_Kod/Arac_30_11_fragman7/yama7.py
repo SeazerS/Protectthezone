@@ -38,20 +38,25 @@ YK2 = os.path.join(OUT7, "yeni_k2")
 Y7B = os.path.join(OUT7, "yanki7boss")
 SN8 = os.path.join(OUT8, "sinema8b")
 Y8 = os.path.join(OUT8, "yanki8")
-B8 = os.path.join(OUT8, "boss8d")                       # boss8c: yuz plani lambalar yandiktan sonra + fener (boss8'de kapkaranlikti)
+H8 = os.path.join(OUT8, "his8")
+S8 = os.path.join(OUT8, "sniper8")                      # 5. tur: durbun cekimi (HUD tam, ilk 100 karede gorev karti durbune biniyor -> +62'den)
+B8 = os.path.join(OUT8, "boss8")                        # 3. tur: yeni replik "KARANTINA BITTI... INFAZ BASLIYOR." ile cekim (boss8d: onceki replik)
 if not os.path.isdir(B8): B8 = BK                      # boss8 cekimi yoksa (yeni soz hazirlanana kadar) eski bosskuzey
 KF = {
     "y_kayit": "seg:kayit+14", "y_geri": "seg:kayit+110", "bolunmus_t": 1.25, "odak_sol": 0.5, "odak_sag": 0.62, "y_tele": "seg:oynat_tele+70",
     "y_yanyana": "seg:oynat_yanyana+0", "y_kayip": "seg:kayip+40", "y_mudahale": "seg:mudahale+70", "y_boss": "seg:boss_yanki+95", "y_yanyana_c": "seg:oynat_tele+215",
     "sokak": "seg:sokak_dolly+12", "siluet": "seg:siluet+45", "fener_yuz": "seg:fener_yuz+2", "jen_yakin": "seg:jen_yakin+112", "suru_kosu": "seg:suru_kosu+40",
     "suru_yavas": "seg:suru_kosu+150", "y_dusuk": "seg:oynat_dusuk+6", "y_teleyakin": "seg:oynat_teleyakin+12",
-    "keles": 75, "pompali": "ev:cift+0", "magnum": "seg:magnum+42", "balta": "ev:balta_istek+47", "suru": "seg:suru+40", "bombaci": "ev:bombaci_vardi-14",
+    "suru": "seg:suru+40", "bombaci": "ev:bombaci_vardi-14",
+    "h_keles": "seg:keles+73", "h_keles_yavas": "seg:keles+150", "h_pompali": "ev:cift-12", "h_magnum": "seg:magnum+36", "h_magnum_yavas": "seg:magnum+68",
+    "h_balta": "seg:balta+96", "h_balta_hafif": "seg:balta+236", "h_balta2": "seg:balta+372", "h_sniper": "seg:sniper+45", "h_seri": "seg:seri+12",
+    "sn_durbun": "seg:sniper+62", "sn_atis": "seg:sniper+112", "sn_yavas": "seg:sniper+150",
 }
 T1 = olay_zamani(Y7, "kayit_bas")
 T2O = olay_zamani(Y7, "oynat_bas_omuz")
 T2D = olay_zamani(Y8, "oynat_bas_dusuk")
 MAVI_FLAS = (0.35, 0.8, 1.0)
-GOLGE_DESEN = [0.03, 0.03, 0.02, 0.03, 0.02, 0.02, 1.3, 0.12, 0.05, 1.15, 0.5, 1.05]
+GOLGE_DESEN = [0.03, 0.03, 0.04, 0.06, 0.12, 0.3, 0.7, 1.15, 1.0, 1.0, 1.0, 1.0]      # 3. tur: fener acilisi yanip sonmeden, yumusak
 BOSS_KIRP = (0.0, 0.0, 0.94, 0.94)
 UST = BAR + 96
 
@@ -74,61 +79,73 @@ SIYAH(0.2, "bas")
 V(MRK, 34, 2.6, stil="temiz", etiket="marka", vurus=0.0, crt_kapanis=8)
 SIYAH(0.3, "marka_sonrasi")
 # --- 1) soguk acilis: bos sokakta ilerleyen kamera, acil yayin, olu lamba, lambanin altindan gelen siluetler, fenerde yuz ve hamle, karanlik
-V(SN8, KF["sokak"], 6.0, stil="gece", isik=1.25, girisKarart=14, etiket="sokak", vurus=0.0, titre=0.12, alt=[("KARANTİNA BÖLGESİ  ·  03:14", 1.4, SOLUK)])
+V(SN8, KF["sokak"], 5.0, stil="gece", isik=1.25, girisKarart=14, etiket="sokak", vurus=0.0, alt=[("KARANTİNA BÖLGESİ  ·  03:14", 1.4, SOLUK)])
 V(ACI, "t:2.2", 1.3, stil="ham", etiket="terminal1", glit=3)
 V(GC, "seg:lamba+30", 1.4, stil="gece", etiket="lamba", titre=0.6, zoom=1.09, ses=False, vurus=0.25)
-V(SN8, KF["siluet"], 3.5, stil="gece", isik=1.15, etiket="siluet", vurus=0.0, titre=0.1)
+V(SN8, KF["siluet"], 3.0, stil="gece", isik=1.15, etiket="siluet", vurus=0.0, harman=8)
 V(SN8, KF["fener_yuz"], 2.9, stil="gece", isik=1.15, etiket="fener_yuz", vurus=0.0, ca=1)
 SIYAH(0.45, "fener_son")
 # --- 2) gorev: jenerator + silahlar
-KART("SON JENERATÖRÜ", 1.3, "KORU.", 0.4, px=84, etiket="kart_jen", vurus=1.0, braam=True)
-V(SN8, KF["jen_yakin"], 1.8, stil="gece", isik=1.35, etiket="jen_yakin", vurus=0.5, sars=0.15)
-V(K6, KF["keles"], 1.0, stil="gun", vurus=0.6, etiket="keles")
-V(K6, KF["pompali"], 0.5, stil="gun", vurus=1.0, sars=0.6, etiket="pompali", isik=1.7, zoom=1.08, odak=(0.45, 0.5))
-V(K6, KF["magnum"], 0.8, stil="gun", vurus=0.7, etiket="magnum", isik=1.2)
-V(K6, KF["balta"], 0.7, stil="gun", vurus=0.9, etiket="balta", isik=1.45)
+KART("SON JENERATÖRÜ", 1.2, "KORU.", 0.4, px=84, etiket="kart_jen", vurus=1.0, braam=True)
+V(SN8, KF["jen_yakin"], 1.6, stil="gece", isik=1.35, etiket="jen_yakin", vurus=0.5, sars=0.15)
+# HIS montaji: her silahin vurus ani, HUD geri bildirimi (hasar sayisi, KAFADAN, seri) gorunur; agir cekim anlarinda darbe
+V(H8, KF["h_keles"], 2.0, stil="gece", isik=1.25, vurus=0.7, etiket="keles", ca=1)
+V(H8, KF["h_keles_yavas"], 1.0, stil="gece", isik=1.3, vurus=1.0, etiket="keles_yavas", sars=0.3)
+V(H8, KF["h_pompali"], 1.6, stil="gece", isik=1.4, vurus=1.2, sars=0.7, etiket="pompali", zoom=1.06, odak=(0.5, 0.5))
+V(H8, KF["h_magnum"], 1.1, stil="gece", isik=1.25, vurus=0.8, etiket="magnum")
+V(H8, KF["h_magnum_yavas"], 1.1, stil="gece", isik=1.3, vurus=1.1, sars=0.4, etiket="magnum_yavas")
+V(H8, KF["h_balta"], 2.0, stil="gece", isik=1.35, vurus=1.2, sars=0.5, etiket="balta_agir", zoom=1.05, odak=(0.5, 0.52))
+V(H8, KF["h_balta_hafif"], 1.2, stil="gece", isik=1.3, vurus=0.8, etiket="balta_hafif")
+V(H8, KF["h_balta2"], 1.5, stil="gece", isik=1.35, vurus=1.2, sars=0.5, etiket="balta_agir2")
+V(YK2, "seg:bomba_pisir+78", 0.7, stil="gece", isik=1.3, vurus=0.4, etiket="bomba_nisan")
 V(YK2, "seg:bomba_hava+58", 0.8, stil="sicak", vurus=1.1, sars=0.7, etiket="bomba_hava", isik=1.1)
 V(YK2, "seg:firsat+114", 0.6, stil="sicak", isik=1.1, vurus=1.2, flas=0.8, sars=0.8, etiket="firsat_patlama")
+V(YK2, "seg:sok+100", 0.8, stil="gece", isik=1.3, vurus=0.9, etiket="sok", ca=1)
+# sniper: durbunde nefes, kafa, surgu, ikinci kafa, ucuncusu agir cekimde
+V(S8, KF["sn_durbun"], 1.2, stil="gece", isik=1.35, vurus=0.5, etiket="sniper", zoom=1.04)
+V(S8, KF["sn_atis"], 0.9, stil="gece", isik=1.35, vurus=0.9, etiket="sniper_atis", sars=0.3)
+V(S8, KF["sn_yavas"], 1.5, stil="gece", isik=1.4, vurus=1.1, etiket="sniper_yavas", sars=0.35, ca=1)
+V(H8, KF["h_seri"], 1.4, stil="gece", isik=1.25, vurus=0.9, etiket="seri", ca=1)
 # --- 3) YANKI PROTOKOLU (~31 sn)
 SIYAH(0.25, "yanki_oncesi")
 HOLO("YANKI PROTOKOLÜ", 1.8, "HER DALGA KAYDEDİLİR.", 0.45, etiket="kart_yanki", vurus=0.8, ust="kayit")
 V(Y7, KF["y_kayit"], 2.8, stil="gece", isik=1.3, etiket="y_kayit", ust=("kayit", T1), vurus=0.4,
   alt=[("HER ADIMIN.", 0.25, BEYAZ), ("HER ATIŞIN.", 0.9, KIRMIZI)])
 V(Y7, KF["y_geri"], 0.6, hiz=-5.0, stil="gece", isik=1.25, etiket="y_geri", vhs=True, ust=("geri", T1), ses=False, vurus=0.0)
-V(Y8, KF["y_dusuk"], 3.6, stil="gece", isik=1.3, zoom=1.15, odak=(0.5, 0.58), etiket="y_dusuk", ust=("oynat", T2D), vurus=0.0, flas=0.3, flas_renk=MAVI_FLAS,
+V(Y8, KF["y_dusuk"], 3.0, hiz=[(0.0, 1.0), (0.10, 2.9), (0.115, 1.0), (1.0, 1.0)], stil="gece", isik=1.3, zoom=1.15, odak=(0.5, 0.58), etiket="y_dusuk", ust=("oynat", T2D), vurus=0.0, flas=0.3, flas_renk=MAVI_FLAS,
   alt=[("SONRAKİ DALGADA", 0.5, BEYAZ), ("YANINDA SAVAŞIR.", 1.25, MAVI)])
 BOLUNMUS(Y7, T1 + KF["bolunmus_t"], T2O + KF["bolunmus_t"], 3.0, (T1, T2O), odak_sol=KF["odak_sol"], odak_sag=KF["odak_sag"], etiket="y_bolunmus",
          vurus=0.7, stil="gece", isik=1.3)
-V(Y8, KF["y_teleyakin"], 3.4, stil="gece", isik=1.3, etiket="y_teleyakin", vurus=0.5)
+V(Y8, KF["y_teleyakin"], 2.8, stil="gece", isik=1.3, etiket="y_teleyakin", vurus=0.5, harman=5)
 V(Y7, KF["y_yanyana"], 2.6, stil="gece", isik=1.25, zoom=1.2, odak=(0.5, 0.6), etiket="y_yanyana", vurus=0.5, alt_y=UST,
   alt=[("YAKININDA SAVAŞ:", 0.3, BEYAZ), ("YANKIN DAHA SERT VURUR.", 0.9, MAVI)])
-V(Y7, KF["y_kayip"], 2.2, stil="gece", isik=1.3, etiket="y_kayip", vurus=0.6, titre=0.2, flas=0.3, flas_renk=(1.0, 0.25, 0.2),
+V(Y7, KF["y_kayip"], 1.8, stil="gece", isik=1.3, etiket="y_kayip", vurus=0.6, titre=0.2, flas=0.3, flas_renk=(1.0, 0.25, 0.2),
   alt=[("KAYBETTİĞİN DENEME BİLE", 0.3, BEYAZ), ("GERİ DÖNER.", 0.9, KIRMIZI)])
-V(Y7, KF["y_mudahale"], 2.0, stil="gece", isik=1.3, etiket="y_mudahale", vurus=0.5, cikisKarart=4,
+V(Y7, KF["y_mudahale"], 1.6, stil="gece", isik=1.3, etiket="y_mudahale", vurus=0.5, cikisKarart=4, harman=5,
   alt=[("JENERATÖRÜ", 0.3, BEYAZ), ("O DA KORUR.", 0.8, MAVI)])
 HOLO("GEÇMİŞİN", 1.8, "SENİNLE SAVAŞIR.", 0.4, etiket="kart_yanki2", vurus=1.0)
 # --- 4) Sehir + tehditler + suru
 KART("BÖLÜM 2", 1.4, "ŞEHİR MERKEZİ.", 0.35, px=84, etiket="kart3", vurus=1.0, braam=True, vurgu=AMBER)
-V(S6, "seg:sokak+50", 0.9, stil="yagmur", vurus=0.6, etiket="karartma", ca=1, titre=0.5, bilinc=[(18, 2, S4, 360, 3.0, (0.51, 0.25))])
-V(S6, "ev:fener+6", 1.6, stil="yagmur", vurus=0.0, etiket="golge", isik=1.1, nabiz=True, titre=0.2, desen=GOLGE_DESEN, darbe=1.0, darbe_j=6)
-V(S6, KF["bombaci"], 0.9, stil="yagmur", vurus=0.6, etiket="bombaci", isik=1.3)
+V(S6, "seg:sokak+50", 0.9, stil="yagmur", vurus=0.6, etiket="karartma", ca=1, titre=0.25, harman=4)
+V(S6, "ev:fener+6", 1.3, stil="yagmur", vurus=0.0, etiket="golge", isik=1.1, nabiz=True, titre=0.2, desen=GOLGE_DESEN, darbe=1.0, darbe_j=6)
+V(S6, KF["bombaci"], 0.9, stil="yagmur", vurus=0.6, etiket="bombaci", isik=1.3, harman=4)
 V(S6, "seg:dev+124", 1.0, stil="yagmur", flas=0.4, vurus=0.7, etiket="dev_simsek", zoom=1.1, odak=(0.5, 0.42), darbe=0.7)
-V(SN8, KF["suru_kosu"], 3.0, stil="gece", isik=1.2, etiket="suru_kosu", vurus=0.6, ca=1)
+V(SN8, KF["suru_kosu"], 2.4, stil="gece", isik=1.2, etiket="suru_kosu", vurus=0.6, ca=1)
 KART("DÖRT ZORLUK.", 1.4, "KÂBUS SENİ BEKLİYOR.", 0.35, px=78, etiket="kart4", vurus=0.9, vurgu=KIRMIZI, cikis=3)
 # --- 5) boss: oyunun giris sinematigi (yeni soz), yuz yakin plani, yanki CELLAT'a ates eder
 SIYAH(0.5, "boss_oncesi")
-V(B8, "seg:basla+29", 1.6, stil="gece", etiket="boss_vurus", sars=0.4, kirp=BOSS_KIRP, titre=0.3)
-V(B8, boss_kare("boss_vurgu", -2), 1.1, stil="gece", etiket="boss_ad", kirp=BOSS_KIRP, titre=0.2, vurus=0.6)
-V(B8, boss_kare("boss_soz", -6), SOZ_SURE + 0.5, stil="gece", etiket="boss_soz", isik=1.06, kirp=BOSS_KIRP, titre=0.2)
-V(B8, boss_kare("boss_kukreme", -3), 1.0, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=BOSS_KIRP, darbe=0.8)
-V(B8, "seg:yuz+8", 2.3, stil="gece", isik=1.1, etiket="boss_yuz", vurus=0.5, sars=0.2, ca=1)
-V(Y7B, KF["y_boss"], 2.1, stil="gece", isik=1.45, etiket="y_boss", vurus=0.9, braam=True, alt_y=UST,
+# 5. tur: boss kesitleri zaman sirasinda (boss_ad vurusun icine geri donuyordu: "geri sariyor" hissi); ad karti vurustan sonra devam eder
+V(B8, "seg:basla+29", 1.0, stil="gece", etiket="boss_vurus", sars=0.4, kirp=BOSS_KIRP, titre=0.3)
+V(B8, "seg:basla+59", 1.5, stil="gece", etiket="boss_ad", kirp=BOSS_KIRP, titre=0.2, vurus=0.6)
+# soz kesiti kukreme olayindan ONCE biter (5. tur: son iki kare kukremenin ilk parlamasini tasiyip tek kare yanip sonme yapiyordu)
+V(B8, boss_kare("boss_soz", -6), min(SOZ_SURE + 0.5, (boss_kare("boss_kukreme", -3) - boss_kare("boss_soz", -6)) / 30.0), stil="gece", etiket="boss_soz", isik=1.06, kirp=BOSS_KIRP, titre=0.2)
+V(B8, boss_kare("boss_kukreme", 2), 1.0, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=BOSS_KIRP, darbe=0.8)
+V(B8, "seg:yuz+8", 2.0, stil="gece", isik=1.1, etiket="boss_yuz", vurus=0.5, sars=0.2, ca=1)
+V(Y7B, KF["y_boss"], 1.9, stil="gece", isik=1.45, etiket="y_boss", vurus=0.9, braam=True, alt_y=UST,
   alt=[("TAKVİYE YOK.", 0.3, BEYAZ), ("YANKIN VAR.", 0.9, MAVI)])
 # --- 6) dusus
-KART("ONLAR DURMUYOR.", 1.0, px=84, etiket="kart6", vurus=1.0, flas=0.3, whoosh=False, bilinc=[(14, 1, S4, 950, 2.6, (0.47, 0.17))])
-V(K6, KF["suru"], 1.5, stil="gun", vurus=1.0, ca=2, etiket="suru", zoom=1.05, odak=(0.5, 0.45), sars=0.25)
+KART("ONLAR DURMUYOR.", 0.9, px=84, etiket="kart6", vurus=1.0, flas=0.3, whoosh=False)
 V(SN8, KF["suru_yavas"], 1.6, stil="gece", isik=1.25, etiket="suru_yavas", vurus=0.9, ca=2)
-V(Y7, KF["y_tele"], 1.0, stil="gece", isik=1.25, vurus=0.8, etiket="y_yanyana_c", cikisKarart=3)
 # --- 7) son mermi
 KART("SON MERMİ.", 0.8, px=84, etiket="kart8", vurus=1.0, braam=True, whoosh=False)
 V(KIL, 24, 0.6, stil="kil", etiket="kil_ates", vurus=0.0)
@@ -137,7 +154,7 @@ V(KIL, 67, 0.7, stil="kil", etiket="kil_yakin")
 V(KIL, 120, 1.4, stil="kil", etiket="kil_olum", isik=1.6, zoom=1.12, odak=(0.5, 0.36))
 V(KIL, 186, 1.2, stil="kil", etiket="kil_zafer", cikisKarart=6, isik=1.35)
 SIYAH(0.4, "sessizlik")
-BASLIK(5.2, 2.5, 3.3, 4.4)
+BASLIK(4.8, 2.3, 3.0, 4.0)
 # --- 8) KAYIT isigi, dugme
 SIYAH(1.3, "son_sessiz", rec=True, rec_bas=0.2)
 V(S4, 349, 0.37, stil="yagmur", etiket="buton", zoom=2.9, zoom0=1.7, odak=(0.51, 0.25), ses=False, glit=2, ca=3, sars=0.7, titre=0.5, isik=0.85, darbe=1.0)
@@ -146,6 +163,9 @@ SIYAH(0.6, "son")
 
 '''
 s = s[:i0] + KURGU + s[i1:]
+# kart yazilarinin bozuk floresan titremesi kisa (0.4 -> 0.2 sn): kartlar erken okunsun
+degis('def floresan(t, seed, sure=0.4):', 'def floresan(t, seed, sure=0.2):')
+degis('v = 1 - guc * (0.05 * abs(r.normal()) + (0.45 if r.random() < 0.05 else 0.0))', 'v = 1 - guc * (0.05 * abs(r.normal()) + (0.22 if r.random() < 0.03 else 0.0))')
 degis('while _tt < T0["polis"] - 0.2:', 'while _tt < T0["bombaci"] - 0.2:')
 
 # --- kalp: soguk acilista da (siluetlerden yuzun hamlesine kadar yavas)
@@ -337,6 +357,11 @@ while tt_ < T_yanki - 0.2:
         ekle(islak, trampet(0.25 + 0.3 * u), tt_)
     tt_ += VUR / 2; i += 1
 
+# HIS montaji: agir cekim / darbe anlarinda alt gumleme, muzik bir an kisilir
+for ad_ in ("keles_yavas", "pompali", "magnum_yavas", "balta_agir", "balta_agir2", "sok", "sniper_yavas"):
+    if ad_ in T:
+        ekle(kuru, boom(1.0, 60, 27, 2.0), T[ad_] + 0.05); duck_zaman.append((T[ad_] + 0.05, 0.8))
+oyun_sesi("ui_onay", T["seri"] + 0.9, 0.0)
 # --- 3) YANKI PROTOKOLU: kendi muzigi (arpej kendi yankisini calar); geri sarmada bant durur, dogusta yankilar dolar
 T_yk = T["kart_yanki"]; T_gr = T["y_geri"]; T_oy = T["y_dusuk"]; T_bl = T["y_bolunmus"]
 ekle(kuru, boom(0.9, 70, 32, 2.0), T_yk)
@@ -460,7 +485,13 @@ kaz = np.where(e_ > esik, (np.maximum(e_, 1e-9) / esik) ** (1 / 4 - 1), 1.0)
 x = x * kaz[:, None]
 x = (x * 0.9 / np.abs(x).max()).astype(np.float32)
 x = kes(x, max(0.5, T_kes - T_soz - 0.05), 0.25)
-ekle(kuru, x, T_soz, 8.0)
+# 8. surum: tepe normalizasyonu tek bir vurusa takiliyordu (soz mikste -26 dB kaldi): etkin duzey -13 dBFS'e getirilir
+_m = x.mean(axis=1); _w = int(0.05 * SR); _k = max(1, len(_m) // _w)
+_pr = np.sqrt(np.mean(_m[:_k * _w].reshape(_k, _w) ** 2, axis=1)); _e = _pr[_pr > _pr.max() * 0.01]
+_etkin = 20 * np.log10(np.sqrt(np.mean(_e ** 2)) + 1e-9)
+x = (x * 10 ** ((-7.0 - _etkin) / 20)).astype(np.float32)        # olcum sikistirma sonrasi oldugu icin dusuk okur: -7 hedef = mikste ~-15 dB
+print("boss sozu etkin %.1f dB -> -7.0 dB" % _etkin)
+ekle(kuru, x, T_soz, 1.0)
 soz_kapi = (T_soz + 0.05, min(T_soz + soz_sure + 0.15, T_kes))
 # yuz yakin plani: kukreme (kayitta havuzdan calar ama boss_ sesleri olaylardan atlanir) + braam + darbe
 xk = wav(os.path.join(BOSS_SES, "boss_kukreme.wav"))
@@ -492,10 +523,10 @@ while tt_ < T_kil - 0.05:
 tt_ = T_drop; i = 0
 while tt_ < T_kil - 0.3:
     ekle(bed, pluck(motif[i % 8] * 2, 0.3, 0.3), tt_); tt_ += VUR / 2; i += 1
-oyun_sesi("Scream", T["suru"] + 0.2, 0.5, p=0.82)
+oyun_sesi("Scream", T["suru_yavas"] + 0.1, 0.5, p=0.82)
 oyun_sesi("Ghost_Run", T["suru_yavas"], 0.45, p=0.6, kes_sn=S_("suru_yavas") + 0.3)
 ekle(kuru, boom(1.0, 55, 26, 2.2), T["suru_yavas"] + 0.1)
-ekle(islak, shimmer(1.3, 1318.5, 0.6), T["y_yanyana_c"])
+if "y_yanyana_c" in T: ekle(islak, shimmer(1.3, 1318.5, 0.6), T["y_yanyana_c"])
 
 # --- 8) son mermi: kendi sesi (sfx); alta hafif dron
 ekle(kuru, sub_dron(T_kil, T_sessiz, D1, 0.5), T_kil)

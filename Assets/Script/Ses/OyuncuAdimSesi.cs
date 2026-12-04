@@ -39,7 +39,13 @@ public class OyuncuAdimSesi : MonoBehaviour
         if (Time.timeScale == 0f) return;
         bool yerde = fpc != null ? fpc.Grounded : cc.isGrounded;
         // iniş kaydı adımlardan 13 dB yüksek (27.11): 0.8'de şarjör sesi kadar çıkıyordu
-        if (yerde && !yerdeydi && havadaSure > 0.3f) Cal(SesKutuphanesi.Al()?.inis, 0.45f);
+        if (yerde && !yerdeydi && havadaSure > 0.3f)
+        {
+            // 02.12 kış: kara iniş boğuk kırç
+            var karda = YagmurluHava.KisAktif ? KarEfektleri.Adimlar : null;
+            if (karda != null && karda.Length > 0) Cal(karda[Random.Range(0, karda.Length)], 1f);
+            else Cal(SesKutuphanesi.Al()?.inis, 0.45f);
+        }
         havadaSure = yerde ? 0f : havadaSure + Time.deltaTime;
         yerdeydi = yerde;
 
@@ -70,11 +76,13 @@ public class OyuncuAdimSesi : MonoBehaviour
         if (Time.timeScale == 0f || Time.time - sonAdim < 0.1f) return;
         sonAdim = Time.time;
         SesKutuphanesi k = SesKutuphanesi.Al();
-        if (k == null || k.adimlar == null || k.adimlar.Length == 0) return;
-        int i = Random.Range(0, k.adimlar.Length);
-        if (i == sonKlip && k.adimlar.Length > 1) i = (i + 1) % k.adimlar.Length;
+        // 02.12 kış: karda ayak sesi (KarEfektleri, gerçek kayıtlardan)
+        AudioClip[] klipler = YagmurluHava.KisAktif && KarEfektleri.Adimlar.Length > 0 ? KarEfektleri.Adimlar : k != null ? k.adimlar : null;
+        if (klipler == null || klipler.Length == 0) return;
+        int i = Random.Range(0, klipler.Length);
+        if (i == sonKlip && klipler.Length > 1) i = (i + 1) % klipler.Length;
         sonKlip = i;
-        Cal(k.adimlar[i], hiz > kosuHizi ? 1f : 0.8f);
+        Cal(klipler[i], hiz > kosuHizi ? 1f : 0.8f);
     }
 
     void Cal(AudioClip klip, float carpan)

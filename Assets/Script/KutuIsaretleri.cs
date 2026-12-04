@@ -25,10 +25,9 @@ public class KutuIsaretleri : MonoBehaviour
     // yeni kutu: bu kadar saniye işaret nabız atar, adı yazar
     const float YeniSure = 4.5f;
 
-    // 23.11: açık mavi / neon yeşil / turuncu yerine paletten: mermi ikmal etiketi kâğıdı (sıcak kemik), kit adaçayı, bomba amber
+    // 23.11: açık mavi / neon yeşil / turuncu yerine paletten: mermi sıcak kemik, kit adaçayı, bomba amber
     static readonly Color[] Renk = { new Color(0.86f, 0.82f, 0.72f), new Color(0.60f, 0.78f, 0.58f), new Color(1f, 0.69f, 0.12f) };
-    // silah resimleri koyu, açık zeminde seçiliyor (ikmal etiketi kâğıdı gibi); kit ve bomba simgeleri beyaz, onlara koyu zemin
-    static readonly Color AcikZemin = new Color(0.86f, 0.82f, 0.72f, 0.72f);
+    // 02.12: mermide de renkli fotoğraf yerine silahın şablon silueti, hepsi koyu zeminde kendi renginde
     static readonly Color KoyuZemin = new Color(0.04f, 0.06f, 0.08f, 0.75f);
     const float Boy = 50f;
     const float Kenar = 64f;
@@ -107,10 +106,18 @@ public class KutuIsaretleri : MonoBehaviour
             float uzaklik = gizle ? 0f : Vector3.Distance(kam.transform.position, dunya);
             // dibindeyken kutu zaten görünüyor, işaret kalabalık yapmasın
             bool aktif = !gizle && uzaklik > YakindaGizle;
+            Vector3 ekran = aktif ? kam.WorldToScreenPoint(dunya) : Vector3.zero;
+            // 02.12: mermi kutusu ekrandayken yakında kendi etiketi (MermiEtiketi) okunuyor, işaret ancak etiket sönerken devralır
+            float etiketPayi = 1f;
+            if (aktif && i.tur == Tur.Mermi && ekran.z > 0f && ekran.x > 0f && ekran.x < kam.pixelWidth && ekran.y > 0f && ekran.y < kam.pixelHeight)
+            {
+                float u = Mathf.Clamp01((uzaklik - MermiEtiketi.UzakTam) / (MermiEtiketi.UzakSon - MermiEtiketi.UzakTam));
+                etiketPayi = u * u * (3f - 2f * u);
+                if (etiketPayi <= 0.001f) aktif = false;
+            }
             if (i.kok.gameObject.activeSelf != aktif) i.kok.gameObject.SetActive(aktif);
             if (!aktif) continue;
 
-            Vector3 ekran = kam.WorldToScreenPoint(dunya);
             bool arkada = ekran.z < 0f;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(alan, ekran,
                 canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out Vector2 yerel);
@@ -129,7 +136,7 @@ public class KutuIsaretleri : MonoBehaviour
             i.ustKenar = disarida && !i.yanKenar;
             if (i.ok.gameObject.activeSelf != disarida) i.ok.gameObject.SetActive(disarida);
 
-            // mermi kutusunda içindeki silahın resmi (kutu doğunca belli oluyor)
+            // mermi kutusunda içindeki silahın şablon silueti (kutu doğunca belli oluyor)
             Sprite simge = i.tur == Tur.Mermi ? i.mermi.Olusan_Silah_Resmi : i.tur == Tur.Kit ? kitSimgesi : bombaSimgesi;
             if (i.ikon.sprite != simge) i.ikon.sprite = simge;
             i.ikon.enabled = simge != null;
@@ -146,17 +153,16 @@ public class KutuIsaretleri : MonoBehaviour
                 float u = Mathf.Repeat(yas, 0.9f) / 0.9f;
                 i.dalga.localScale = Vector3.one * Mathf.Lerp(1f, 2.3f, u);
                 Color dc = Renk[(int)i.tur];
-                dc.a = (1f - u) * (1f - u) * Mathf.Min(1f, yeni * 1.6f);
+                dc.a = (1f - u) * (1f - u) * Mathf.Min(1f, yeni * 1.6f) * etiketPayi;
                 i.dalgaResim.color = dc;
             }
 
-            float alfa = Mathf.Max(yeni, disarida ? 0.9f : Mathf.Lerp(0.7f, 0.95f, Mathf.InverseLerp(8f, 30f, uzaklik)));
+            float alfa = Mathf.Max(yeni, disarida ? 0.9f : Mathf.Lerp(0.7f, 0.95f, Mathf.InverseLerp(8f, 30f, uzaklik))) * etiketPayi;
             Color c = Renk[(int)i.tur]; c.a = alfa;
             i.cerceve.color = c;
             i.okResim.color = c;
-            i.ikon.color = i.tur == Tur.Mermi ? new Color(1f, 1f, 1f, alfa) : c;
-            Color z = i.tur == Tur.Mermi ? AcikZemin : KoyuZemin;
-            i.rozet.color = new Color(z.r, z.g, z.b, z.a * alfa);
+            i.ikon.color = c;
+            i.rozet.color = new Color(KoyuZemin.r, KoyuZemin.g, KoyuZemin.b, KoyuZemin.a * alfa);
             i.yazi.color = new Color(0.92f, 0.94f, 0.96f, alfa);
             string metin = yeni > 0f ? Ad[(int)i.tur] + " · " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
             if (i.yazi.text != metin) i.yazi.text = metin;

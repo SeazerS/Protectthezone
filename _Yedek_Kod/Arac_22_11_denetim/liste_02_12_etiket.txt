@@ -1,0 +1,16 @@
+# 02.12 mermi kutusu etiketi sonrasi regresyon: kutu / HUD / akis / gorsel testleri
+akis|Arac_17_11_oyun_ici\AkisTest.cs|AkisTest.Run|-akOut||40
+akis_sehir_orta|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 1|45
+oyunici|Arac_17_11_oyun_ici\OyunIciTest.cs|OyunIciTest.Run|-oiOut||25
+gorsel|Arac_23_11_gorsel\GorselTest.cs|GorselTest.Run|-gtOut||25
+saglik|Arac_22_11_denetim\SaglikTaramasi.cs|SaglikTaramasi.Run|-stOut||25
+hud|Arac_13_11_elektrik\HudTest.cs|HudTest.Run|-htOut||20
+anim_oyunici|Arac_24_11_anim_oyunici\AnimOyunIciTest.cs|AnimOyunIciTest.Run|-aoOut||40
+ortam|Arac_25_11_denetim_atmosfer\OrtamTest.cs|OrtamTest.Run|-otOut||30
+isik|Arac_24_11_isik\IsikTest.cs|IsikTest.Run|-isOut||20
+kosuvaril|Arac_19_11_kosu_varil\KosuVarilTest.cs|KosuVarilTest.Run|-kvOut||25
+hedef24|Arac_24_11_bomba_hedef\HedefTest24.cs|HedefTest24.Run|-h4Out||25
+bomba24|Arac_24_11_bomba_hedef\BombaTest24.cs|BombaTest24.Run|-b4Out||25
+serit|Arac_16_11_menu\SilahSeridiTest.cs|SilahSeridiTest.Run|-ssOut||20
+sonmermi_k|Arac_18_11_sonmermi\SonMermiTest.cs|SonMermiTest.Run|-smOut|-smMod tam -smSilah Ak47 -smHedef kafa -smSahne KarantinaSokagi -smZombi copzombie_l_actisdato -smNamluOlcu 0 -smYuz on -sonMermiGoster|20
+vurgutest|Arac_01_12_test\VurguTest.cs|VurguTest.Run|-vgOut||15

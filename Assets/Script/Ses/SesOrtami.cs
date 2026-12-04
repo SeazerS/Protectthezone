@@ -103,6 +103,15 @@ public class SesOrtami : MonoBehaviour
             yanki.reverb = -600; yanki.reverbDelay = 0.024f;
             yanki.diffusion = 75f; yanki.density = 85f;
         }
+        else if (YagmurluHava.KisAktif)
+        {
+            // 02.12 kış: kar sesi yutar; meydan geniş ama yansıma zayıf, kuyruk kısa ve tizsiz (karlı gecenin sessizliği)
+            yanki.room = -1500; yanki.roomHF = -1900; yanki.roomLF = -500;
+            yanki.decayTime = 1.3f; yanki.decayHFRatio = 0.4f;
+            yanki.reflections = -1900; yanki.reflectionsDelay = 0.025f;
+            yanki.reverb = -1000; yanki.reverbDelay = 0.04f;
+            yanki.diffusion = 55f; yanki.density = 60f;
+        }
         else
         {
             // geniş meydan, uzak cepheler, yağmur: yansıma geç ve seyrek, kuyruk uzun

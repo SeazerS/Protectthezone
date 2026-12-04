@@ -523,16 +523,25 @@ public class GirisEfektleri
     // fırtına: oyundakiyle aynı yağmur (YagmurDamlalari), kamerayı izler; girişte biraz daha sağanak
     public void Yagmur(Camera kamera)
     {
+        // 02.12 kış: Şehir kış modundaysa girişte de tipi (biraz yoğun, yatık)
+        if (YagmurluHava.KisAktif)
+        {
+            kar = KarTaneleri.Kur("GirisKar", new Vector2(-1.7f, 0.3f), 1.3f);
+            if (kar != null) { kar.hedef = kamera.transform; kar.Hamle(0.35f); }
+            return;
+        }
         yagmur = YagmurDamlalari.Kur("GirisYagmur", new Vector2(-1.9f, 0f), 1.15f, new Color(0.62f, 0.72f, 0.9f));
         if (yagmur != null) yagmur.hedef = kamera.transform;
     }
 
     YagmurDamlalari yagmur;
+    KarTaneleri kar;
 
     // çekim değişince kameranın yeni yerinde de yağmur hemen yağıyor olsun
     public void Kesme()
     {
         if (yagmur != null) yagmur.Doldur();
+        if (kar != null) kar.Doldur();
     }
 
     // ---------------------------------------------------------------- şimşek
@@ -544,9 +553,19 @@ public class GirisEfektleri
             if (o.tur != GirisPlani.OlayTuru.Simsek) continue;
             float d = t - o.an;
             if (d < 0f || d > 1.6f) continue;
-            // çift çakış: kısa parlama, söner, ikinci uzun çakış
             float f;
-            if (d < 0.05f) f = 1f;
+            if (YagmurluHava.KisAktif)
+            {
+                // 02.12 kış: şimşek yerine ufukta hat arkı: dört hızlı çakım, sonra kısa kor (sürü yine bir an görünür)
+                f = 0f;
+                if (d < 0.045f) f = 1f;
+                else if (d > 0.09f && d < 0.13f) f = 0.55f;
+                else if (d > 0.2f && d < 0.25f) f = 0.85f;
+                else if (d > 0.33f && d < 0.37f) f = 0.6f;
+                if (d > 0.37f) f = Mathf.Max(f, 0.3f * Mathf.Exp(-(d - 0.37f) / 0.22f));
+            }
+            // çift çakış: kısa parlama, söner, ikinci uzun çakış
+            else if (d < 0.05f) f = 1f;
             else if (d < 0.11f) f = 0.12f;
             else if (d < 0.19f) f = 0.9f;
             else f = 0.75f * Mathf.Exp(-(d - 0.19f) / 0.22f);
@@ -558,11 +577,13 @@ public class GirisEfektleri
     // GeceGunduzSistemi her Update'te ışığı / ortamı yeniden yazıyor; şimşek bunun üstüne her kare eklenir
     public void SonIsik()
     {
+        if (kar != null) kar.Parlama(simsek);
         if (simsek <= 0.001f) return;
         if (gun != null && gun.gunes != null)
         {
             Light g = gun.gunes;
-            g.color = Color.Lerp(g.color, new Color(0.72f, 0.82f, 1f), Mathf.Clamp01(simsek));
+            // kış: ark ışığı soğuk beyaz (neon mavi değil)
+            g.color = Color.Lerp(g.color, YagmurluHava.KisAktif ? new Color(0.78f, 0.9f, 0.95f) : new Color(0.72f, 0.82f, 1f), Mathf.Clamp01(simsek));
             g.intensity += simsek * plan.simsekGucu;
             g.shadows = LightShadows.Soft;
             g.shadowStrength = 0.8f;
@@ -595,6 +616,7 @@ public class GirisEfektleri
         uyariLambalari.Clear();
         Sustur();
         if (yagmur != null) Object.Destroy(yagmur.gameObject);
+        if (kar != null) Object.Destroy(kar.gameObject);
         if (kok != null) Object.Destroy(kok.gameObject);
         foreach (Patlayan p in patlamalar) if (p.isik != null) Object.Destroy(p.isik.gameObject);
     }

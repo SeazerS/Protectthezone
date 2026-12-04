@@ -46,6 +46,8 @@ public static class Patlama
             if (rb != null && !rb.isKinematic && a.itme > 0f) rb.AddExplosionForce(a.itme, merkez, r * 1.3f, a.itmeYukari, ForceMode.Impulse);
         }
         s.vurulan = vurulan.Count;
+        // 02.12 kış: yerdeki patlama çevreye kar savurur
+        if (!havada) KarEfektleri.Patlama(merkez, r);
         GeriBildirimHUD.PatlamaOldurmesi(merkez, s.olen, a.ad);
         Oldurdu?.Invoke(merkez, s.olen, a.ad, havada);
         return s;

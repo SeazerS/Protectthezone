@@ -6062,35 +6062,35 @@ MonoBehaviour:
     dikeyRastgele: 0.12
     yatay: 0.45
     toparlanma: 0.65
-    darbe: 0.12
+    darbe: 0.14
     darbeYatma: 0.08
     kameraVurusSuresi: 0
     kameraToparlanmaSuresi: 0
     kameraGecikme: 0.06
-    fovVurus: 0
-    konumVurus: 0
+    fovVurus: 0.15
+    konumVurus: 0.006
     sarsinti: 0
-    geri: 0.018
+    geri: 0.021
     yukari: 0.003
-    aci: 1.2
-    yanAci: 0.2
-    yatma: 0.4
+    aci: 1.3
+    yanAci: 0.25
+    yatma: 0.5
     vurusSuresi: 0.035
     oturmaSuresi: 0.11
     sekme: 0
     merkez: {x: 0.247, y: -0.413, z: 0.296}
     birikimArtisi: 0.12
-    birikimGeri: 0.02
-    birikimAci: 1.6
+    birikimGeri: 0.024
+    birikimAci: 1.9
     namluBoyu: 1
     izAraligi: 2
     izBoyu: 0.38
   vurus:
     savrulma: 4
-    kafaSavrulma: 9
+    kafaSavrulma: 11
     itme: 0
-    olumItmesi: 0.3
-    olumSavrulma: 12
+    olumItmesi: 0.4
+    olumSavrulma: 15
     sendeleme: 0
     sendelemeHizi: 0.5
     mesafe: {x: 0, y: 0}
@@ -6098,7 +6098,7 @@ MonoBehaviour:
     donma: 0
     durdurma: 0
     kafaDurdurma: 0
-    isaretAgirligi: 0.25
+    isaretAgirligi: 0.3
   Kovan_Point: {fileID: 5993833714242573727}
   Kovan_Prefab:
   - {fileID: 0}

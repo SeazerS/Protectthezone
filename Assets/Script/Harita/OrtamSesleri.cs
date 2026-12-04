@@ -33,6 +33,8 @@ public class OrtamSesleri : MonoBehaviour
     Transform dinleyici;
     // 25.11: rüzgâr hamlesi (OrtamYonetmeni) esnasında rüzgâr sesi kabarır, 1 = normal
     public static float HamleCarpani = 1f;
+    // 02.12 kış: tipi hamlesinde (YagmurluHava) rüzgâr ayrıca kabarır, 1 = normal
+    public static float TipiCarpani = 1f;
 
     void Start()
     {
@@ -52,7 +54,7 @@ public class OrtamSesleri : MonoBehaviour
     void Update()
     {
         float gece = gun != null ? gun.GeceAgirligi : 0f;
-        float hamle = Mathf.Max(1f, HamleCarpani), hiz = hamle > 1.01f ? 0.8f : 0.25f;
+        float hamle = Mathf.Max(1f, Mathf.Max(HamleCarpani, TipiCarpani)), hiz = hamle > 1.01f ? 0.8f : 0.25f;
         Karistir(gunduzRuzgar, Mathf.Min(1f, gunduzRuzgarSes * (1f - gece) * hamle), hiz);
         Karistir(geceRuzgar, Mathf.Min(1f, geceRuzgarSes * gece * hamle), hiz);
         Karistir(geceBocekleri, bocekSes * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.85f, gece)), 0.25f);

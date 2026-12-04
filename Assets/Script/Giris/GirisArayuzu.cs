@@ -38,6 +38,7 @@ public class GirisArayuzu
     // ortadaki vurgu: harfler toplanarak gelir, arızalı lamba gibi söner
     RectTransform vurguKok, vurguCizgi;
     Harfli vurguYazi;
+    float vurguBoyut, vurguAralik; string vurguSon;   // küçültmeden önceki ölçüler: kısa söz gelince geri dönülsün
     // boss adı (ortada): harfler büyükten çarparak iner, arkada kızıl parıltı
     RectTransform devKok, devCizgi;
     Image devParilti;
@@ -294,10 +295,19 @@ public class GirisArayuzu
         vurguKok.gameObject.SetActive(acik);
         if (!acik) return;
         zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.5f) * Yumusak((sure - t) / 0.5f));
+        if (vurguBoyut <= 0f) { vurguBoyut = vurguYazi.y.fontSize; vurguAralik = vurguYazi.y.characterSpacing; }
+        if (vurguSon != metin)
+        {
+            // yeni söz: önceki sözün küçültmesi kalmasın
+            vurguSon = metin;
+            vurguYazi.y.fontSize = vurguBoyut;
+            vurguYazi.y.characterSpacing = vurguAralik;
+            vurguYazi.Kirlet();
+        }
         vurguYazi.Metin(metin);
         float genislik = vurguYazi.Genislik(-1);
         // uzun söz ekranı aşıyordu (30.11 "IŞIKLARI BEN SÖNDÜRDÜM... SIRA SENDE." iki kenardan kesildi): genişliğe göre küçült
-        float azami = ((RectTransform)vurguKok.parent).rect.width * 0.9f;
+        float azami = ((RectTransform)vurguKok.parent).rect.width * 0.8f;   // kenarda %10'ar boşluk (0.9'da son harf kenara değiyordu)
         if (genislik * 2f > azami && vurguYazi.y.fontSize > 30f)
         {
             float o = Mathf.Max(30f / vurguYazi.y.fontSize, azami / (genislik * 2f));

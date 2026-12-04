@@ -14,8 +14,18 @@ public class SesKutuphanesi : ScriptableObject
     public AudioClip[] isabetMetal;
     public AudioClip[] isabetAhsap;
     public AudioClip[] isabetEt;
-    [Tooltip("Sert yuzeyde ara sira calan sekme vizlamasi.")]
+    [Tooltip("Sert yuzeye siyirarak gelen mermi seker (aciya bagli, Sekme.cs). 02.12: sentez 'piuv' yerine kayittan tik + genis bant vizilti.")]
     public AudioClip[] sekme;
+
+    [Header("Keles hissi (02.12)")]
+    [Tooltip("Her atista surgu / kurma kolu metal cati (2B, atisin ~17 dB altinda).")]
+    public AudioClip[] kelesMekanik;
+    [Tooltip("Her atista atisin alt bandi: goguse tok vurus (2B).")]
+    public AudioClip kelesGovde;
+    [Tooltip("Seri bitince sokaktan donen yanki (2B, seri uzadikca yuksek).")]
+    public AudioClip[] kelesKuyruk;
+    [Tooltip("Bos kovan zemine dusup sekerken (3B).")]
+    public AudioClip[] kovanDusme;
 
     [Header("Bomba")]
     public AudioClip[] bombaPatlamasi;

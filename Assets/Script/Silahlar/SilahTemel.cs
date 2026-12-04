@@ -618,22 +618,29 @@ public abstract class SilahTemel : MonoBehaviour
         }
         else AtesParticle.Play();
         if (mekanik != null) mekanik.Ates(YatmaYonu);
-        // ağır silahta bir sonraki atış öncekinin kuyruğunu kesmesin, perde her atışta biraz değişsin
-        float perde = SesPerdeSapmasi;
-        AudioSource ayri = perde > 0f && silahSesi.clip != null ? SesCalar.Cal2B(silahSesi.clip, silahSesi.volume) : null;
-        if (ayri != null)
+        // 02.12: silah kendi ses düzenini kurduysa (keleş: kaynak sırası + katmanlar) o çalar
+        if (!AtesSesiCal())
         {
-            ayri.pitch = SesPerdesi + Random.Range(-perde, perde);
-            if (SesBaslangici > 0f) ayri.time = Mathf.Min(SesBaslangici, silahSesi.clip.length * 0.5f);
-            YansimaCal(silahSesi.clip, ayri.pitch);
+            // ağır silahta bir sonraki atış öncekinin kuyruğunu kesmesin, perde her atışta biraz değişsin
+            float perde = SesPerdeSapmasi;
+            AudioSource ayri = perde > 0f && silahSesi.clip != null ? SesCalar.Cal2B(silahSesi.clip, silahSesi.volume) : null;
+            if (ayri != null)
+            {
+                ayri.pitch = SesPerdesi + Random.Range(-perde, perde);
+                if (SesBaslangici > 0f) ayri.time = Mathf.Min(SesBaslangici, silahSesi.clip.length * 0.5f);
+                YansimaCal(silahSesi.clip, ayri.pitch);
+            }
+            else silahSesi.Play();
         }
-        else silahSesi.Play();
         // baştan oynat: önceki atışın klibi bitmemişse Play("AtesEt") hiç tepki vermiyordu (sniper)
         if (animasyon) Animatorum.Play("AtesEt", 0, 0f);
         if (animasyon) sonAtisKaresi = Time.frameCount;
         kalanMermi--;
         AtesEdildi?.Invoke(this);
     }
+
+    // atış sesini silah kendisi çaldıysa true (keleş, 02.12)
+    protected virtual bool AtesSesiCal() => false;
 
     AudioSource yansima;
     static readonly float[] YansimaAcilari = { 0f, 60f, -60f, 120f, -120f };
@@ -799,6 +806,8 @@ public abstract class SilahTemel : MonoBehaviour
 
         SilahEfektleri.IsabetOynat(hit, yuzey, Mermiİzi, Tepme != null ? Tepme.izBoyu : 0.3f);
         YuzeySesi.MermiIsabeti(hit, false);
+        // 02.12: sıyırarak gelen mermi sert yüzeyden seker (açıya bağlı; eski rastgele %14 vızıltının yerine)
+        if (!SonVurusKamerasi.Suruyor) Sekme.Dene(hit, yon, vurusPayi);
         return false;
     }
 
@@ -933,7 +942,33 @@ public abstract class SilahTemel : MonoBehaviour
             if (v.donma > 0f || oldu) tepki.Dondur(v.donma * Mathf.Min(1.5f, tepkiCarpani), oldu);
             if (!oldu && v.sendeleme > 0f) dusman.Sendele(v.sendeleme * (kafaN > 0 ? 1.4f : 1f) * yakin * tepkiCarpani, v.sendelemeHizi);
         }
+        if (!oldu && v.seriEsik > 0 && !tepki.Agir) SeriIsabet(dusman, tepki, v, yon, nokta, yakin);
         if (oldu && (v.durdurma > 0f || v.kafaDurdurma > 0f))
             ZamanDurdurma.Baslat(kafaN > 0 && v.kafaDurdurma > 0f ? v.kafaDurdurma : v.durdurma, 0.1f);
+    }
+
+    // 02.12: taramada aynı zombiye arka arkaya gelen mermiler onu sarsar: eşikte iri savrulma + kısa sendeleme, sonra 1.4 sn bekleme
+    struct SeriKayit { public int n; public float son, bekle; }
+    static readonly System.Collections.Generic.Dictionary<Dusman, SeriKayit> seriIsabet = new System.Collections.Generic.Dictionary<Dusman, SeriKayit>();
+    // test için: kaç kez sarstı
+    public static int SeriSarsmaSayisi { get; private set; }
+
+    static void SeriIsabet(Dusman d, VurusTepkisi tepki, VurusHissi v, Vector3 yon, Vector3 nokta, float yakin)
+    {
+        // ölen / silinen zombiler birikmesin
+        if (seriIsabet.Count > 64) seriIsabet.Clear();
+        seriIsabet.TryGetValue(d, out SeriKayit s);
+        if (Time.time - s.son > 0.4f) s.n = 0;
+        s.n++;
+        s.son = Time.time;
+        if (s.n >= v.seriEsik && Time.time >= s.bekle)
+        {
+            tepki.Vur(yon, v.seriSavrulma * yakin, 0.05f * yakin, 0f, nokta);
+            d.Sendele(v.seriSendeleme * yakin, v.seriSendelemeHizi);
+            s.n = 0;
+            s.bekle = Time.time + 1.4f;
+            SeriSarsmaSayisi++;
+        }
+        seriIsabet[d] = s;
     }
 }

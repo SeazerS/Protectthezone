@@ -1,0 +1,81 @@
+02.12 - SEHIR KIS (OKU madde 139)  /  03.12 GERI ALINDI (OKU madde 140)
+
+!! 03.12: kullanici "eski haline getir, SampleScene yagmurlu; karli harita icin sonra islem yapariz, ona bir bolum ac, ustune yakinda yaz"
+   dedi. SIMDI: YagmurluHava.kis = false (Sehir yine yagmurlu), Sehir karti resmi / aciklamasi / kart efekti yagmur. Kis altyapisi
+   (asagidaki her sey) DURUYOR ve kis=true ile calisir. Menude BOLUM 3 "DONMUS SEHIR" karti: AnaMenu.YakindaKartiKur / YakindaDamgasi /
+   YakindaUyari, resim Resources\Kis\harita_kis.png, HaritaKartiAtmosfer.Tur.Kis. Karli harita yapilinca: kart Button'ini HaritaSec(yeni
+   sahne)'ye bagla, damgayi kaldir; yeni sahnenin kokleri icin KisKurulum.Kokler.
+!! 03.12 (OKU 141): kullanici "ayni haritanin kopyasi olmaz, o harita farkli olacak, sadece kar temali oldugu belli olsun" dedi -> kart adi
+   "KUZEY HATTI", resim Sehir karesi DEGIL: KisKartCek.cs ile bos sahnede kurulan tanitim (kar yolu, ahsap direk + tel, gomulu araba,
+   sodyum lamba, suru silueti). Karli harita yapilinca resmi o haritadan yeniden cek.
+   .\calistir.ps1 -Betik KisKartCek.cs -Yontem KisKartCek.Run -Kopya E:\ptz_kopya4 -Cikti E:\ptz_out\kis_03_12\kart3 -Ek "-kkOut","E:\ptz_out\kis_03_12\kart3" [-Esitleme]
+     (istege bagli -kkTipi 0.7, -kkArk 0..1; ark 0.55 sisi yikayip ufukta zemin kenarini gosterdi -> 0) -> kis_kart_a.png / kis_kart_b.png
+   python ..\Arac_12_11_yagmur\python\kart_isle.py kis_kart_b.png kareler\harita_kis_yeni.png 100,30,1900,958 3 1.65
+     -> Assets\Resources\Kis\harita_kis.png uzerine (meta / GUID ayni). Tuzak: Poly Haven FBX koklerinde 90 derece donus var,
+     Instantiate'te Euler(0,yaw,0) * kalip.transform.rotation; yoksa lamba yatar, varil / bariyer devrik.
+   -Esitleme unutulursa kopyada eski resim / eski kod kalir (ilk panel cekiminde oldu).
+
+Kullanici: "Yagmurlu havayi kis havasina cevir ve etrafi da ona uygun yap. Hersey kis temasina uygun olmali."
+Yorum: yagmur yalniz Sehir'de (SampleScene, YagmurluHava). Sehir ve ona bagli her sey kisa cevrildi (hava, zemin, isik, ses, giris
+sinematigi, boss vurusu, menu karti). Karantina zaten yagmursuz gece: DEGISMEDI. Sahne dosyasi DEGISMEDI (hepsi calisma aninda).
+
+OYUNDA
+  YagmurluHava.kis (varsayilan ACIK; kapatilirsa eski yagmur aynen): Awake'te KisDegerleri (isik / ortam / sis / ruzgar / gok kopyasi
+    "Gokyuzu_Kar" / ark araligi), KarOrtusuUygula (KisMalzemeleri eslemesiyle ortam kokleri: Cevre_Elemanlari, Yollar, OnemliNoktalar,
+    Sehir_Dolgu; 4420 cizici karli, 52 yerdeki yaprak yamasi gizli), KarTaneleri, uzak trafo sesleri.
+    Simsek yerine: periyodik HAT ARKI (ufukta 4 hizli cakim + kor, soguk beyaz, 70-140 sn; karartmada 4-9 sn) + uzak_trafo sesi;
+    Cak() (boss / karartma / giris) de ark cakar. TIPI hamlesi (28-60 sn arayla 5-9 sn): ruzgar ~3 kat, kar sik, sis x1.6 ve acilir,
+    OrtamSesleri.TipiCarpani ile ruzgar kabarir; karartmada tipi 0.3'ten asagi inmez. TipiBaslat(guc, sure) disaridan.
+  Karantina/Karli Lit (Assets\Material\Shader\KarliLit.shader + KarliIleri.hlsl): URP 14.0.12 Lit'in kopyasi, ileri geciste kar ortusu:
+    yukari bakan yuzey (normal.y 0.38-0.68) karli, buyuk leke (1/9 m) + ince doku (1/0.8 m) kenari tirtiklar, dik yuzeyde %6 kiragi;
+    kar puruzsuzlugu 0.3, normal haritasi orterken yuzey normali. Ayarlar GLOBAL (_KarMiktari, _KarRengi, _KarAyar, _KarAyar2,
+    _KarGurultu): _KarMiktari 0 iken malzeme Lit'in aynisi; YagmurluHava.OnDestroy 0'a ceker.
+  KisMalzemeleri (Resources\Kis\KisMalzemeleri.asset) + Assets\Material\Kis\Kar_*.mat (109): Oyun > Sehir Haritasi > Kis malzemelerini kur
+    (Assets\Editor\Harita\KisKurulum.cs; sahneye dokunmaz, tekrar calistirmak guvenli). Saydam (cam, leke, grafiti) ve kendi isigiyla yanan
+    (ampul, pencere isigi, led, polis lambasi) atlanir; Simple Lit -> Lit'e cevrilir; bitki koyu / solgun ton; agac yapragi (Leaves) opak +
+    kesik alfa (tac ustu karli); Yaprak_Yama gizlenir.
+  KarTaneleri.cs: yakin katman (22x22 m, 1100/sn, 0.022-0.045 m, carpar) + uzak perde (80x80 m, 420/sn); isiksiz namlu_duman_Saydam
+    (ilk denemede isik alan DustPuff karanlikta hic secilmedi); Hamle(tipi), Parlama(ark), Doldur (sutunu tanelerle doldurur: kar yavas
+    duser, on isitma yetmez). Grafik Kalitesi dusukse az.
+  KarEfektleri.cs: karli yuzeyde (normal.y > 0.55) mermi: beton tozu / delik / sekme YOK, beyaz toz + kar_isabet sesi; yerdeki patlama
+    cevresine kar savurur (Patlama.Uygula); karda ayak sesi + inis (OyuncuAdimSesi); kutu yere inerken kar pufu (KutuGorseli); kara
+    dusen kovanin cinlamasi bogulur (KovanSesi).
+  Isik: IsikYonetmeni kis pozlama 0.58, kontrast 14, doygunluk -40, renk filtresi soguk, parlama esigi 1.05; lambalar x1.15 (yagmurda 1.35).
+  Ortam: OrtamYonetmeni kista guve yok, nefes buhari koyu / sik; SesOrtami kista yanki kisa ve tizsiz (kar sesi yutar).
+  Giris: GirisEfektleri kista kar (tipi 0.35) + ark cakimi; GirisPlani muzigi giris_muzik_sehir_kis.wav.
+  Boss: BossGirisi vurusu kar savurur. Menu: AnaMenu Sehir aciklamasi "Kar hic dinmedi...", HaritaKartiAtmosfer Sehir kartinda iki katman
+    kar + seyrek ark kirpismasi (SehirKis sabiti), kart resmi Assets\Images\Menu\harita_sehir.png kis karesiyle (eskisi eski\).
+
+DOSYALAR
+  SahneEnvanter.cs (kopyada): Sehir cizici / malzeme / shader envanteri (envanter.txt, cizici.tsv).
+  shader_yaz.py <proje>: Library\PackageCache URP Lit.shader'dan KarliLit.shader uretir (URP surumu degisirse yeniden).
+  gurultu_meta.py <proje>: kar_gurultu.png (dikissiz) + shader / hlsl / doku / klasor .meta'lari sabit GUID'le.
+  ses_uret_kis.py <proje>: Resources\Kis karda_adim_1-4, kar_isabet_1-3, uzak_trafo_1-2 (Standard Assets ayak, ates_citirti, lamba_cizirti,
+    sebeke_pop, uzak_silah kayitlarindan; ton_olc sabit ton 0; olcum_kis.csv, spektro_kis.png).
+  giris_muzik_kis.py <proje> <cikti>: Arac_01_11_giris\gece\python\giris_muzik.py'yi ice alir, yagmur -> ruzgar_gece kaydi, gok gurultusu
+    -> uzak_trafo; geri kalan muzik ayni.
+  kaynak_bak.py: kaynak kayit olculeri.
+  KisTest.cs + kistest.ps1 (kopyada): 13 bakis (dogus 4 yon, A / B, benzinlik, otobus, araba, agac, durak, ortulu araba, bariyer) +
+    olay (tipi + ark) + isabet + kusbakisi; -ktGiris giris sinematigi 0.5 sn'de bir. Eski kodda (kis yok) ayni senaryo: once / sonra.
+    .\kistest.ps1 -Kopya E:\ptz_kopya4 -Cikti E:\ptz_out\kis_02_12\x [-Giris] [-Esitleme]
+  calistir.ps1: kopyada herhangi bir editor betigi (KisKurulum / SahneEnvanter / KartCek / KartPanelCek).
+  KartCek.cs / KartPanelCek.cs: 12.11 araclarinin kopyasi; kart: KartCek -kcPlan sehir1 -> sehir1_060.png ->
+    ..\Arac_12_11_yagmur\python\kart_isle.py sehir1_060.png harita_sehir.png 210,0,1800,820 3 1.65
+  kareler\: giris_karsilastirma.jpg (eski / yeni giris), oyun_karsilastirma.jpg, harita_sehir_kis.png.
+
+GERI ALMA (03.12'de yapildi): YagmurluHava.kis = false -> eski yagmur, islak yol, simsek; menude Sehir karti yagmur efekti
+  (SehirKis sabiti kalkti, kar efekti artik HaritaKartiAtmosfer.Tur.Kis), eski\harita_sehir.png geri, AnaMenu aciklamasi "Yagmur...".
+  Kar malzemeleri / ses / shader dosyalari zararsiz kalir (KisAktif false iken hicbiri calismaz).
+
+AYAR YERLERI
+  YagmurluHava "Kis (02.12)": karYogunlugu, karOrtusu (0-1), karRengi, karIsik / karOrtam / karSis rengi ve yogunlugu, karRuzgari,
+    tipiAraligi, arkAraligi, karLambaCarpani, ruzgarSes. Kar esigi / leke olcegi: KarOrtusuUygula'daki _KarAyar / _KarAyar2.
+  "Fazla karanlik / acik" -> IsikYonetmeni.kisPozlama; "kar az" -> karYogunlugu; "tipi sik" -> tipiAraligi; "ark sik" -> arkAraligi.
+
+TUZAKLAR
+  - Silah / zombi malzemesi degismesin: esleme yalniz ortam koklerinin malzemelerinden kurulu, calisirken de yalniz o kokler.
+  - Calisma aninda yeni shader'la malzeme yaratmak derlemede varyant kaybettirir: karli malzemeler VARLIK olarak (Material\Kis) duruyor.
+  - Kar ayarlari global: baska sahnede Karli malzeme yok; OnDestroy _KarMiktari 0.
+  - Isik alan parcacik (DustPuffParticle_D) gece karanlikta gorunmuyor; kar tanesi / tozu isiksiz.
+  - Kopya Library'si yeni shader'i ilk acilista derler (birkac dakika).
+ELLE OYNANMADI, SES DINLENMEDI.

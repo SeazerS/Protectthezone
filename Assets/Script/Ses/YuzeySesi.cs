@@ -65,6 +65,12 @@ public class YuzeySesi : MonoBehaviour
 
         YuzeySesi y = hit.collider.GetComponentInParent<YuzeySesi>();
         Tur t = y != null ? y.tur : Tur.Beton;
+        // 02.12 kış: karlı yüzeyde boğuk "pof" (KarEfektleri)
+        if (t == Tur.Beton && KarEfektleri.Karli(hit.normal) && KarEfektleri.Isabet.Length > 0)
+        {
+            SesCalar.Cal(KarEfektleri.Isabet, hit.point, 0.7f, 0.9f, 1.1f, 1.5f, 35f);
+            return;
+        }
         AudioClip[] klipler;
         switch (t)
         {
@@ -76,10 +82,6 @@ public class YuzeySesi : MonoBehaviour
         }
         float perde = t == Tur.Plastik ? 1.3f : 1f;
         SesCalar.Cal(klipler, hit.point, 0.75f, 0.9f * perde, 1.1f * perde, 1.5f, 45f);
-
-        if ((t == Tur.Beton || t == Tur.Metal) && Random.value < 0.14f)
-        {
-            SesCalar.Cal(k.sekme, hit.point, 0.45f, 0.85f, 1.15f, 2f, 50f);
-        }
+        // 02.12: sekme vızıltısı artık açıya bağlı, görüntüsüyle birlikte Sekme.Dene'de (rastgele %14 kaldırıldı)
     }
 }

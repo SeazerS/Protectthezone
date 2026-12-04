@@ -272,7 +272,8 @@ public class GirisPlani
         var p = new GirisPlani
         {
             yer = "ŞEHİR MERKEZİ",
-            muzik = "Giris/giris_muzik_sehir",
+            // 02.12 kış: yağmur yerine rüzgâr, gök gürültüsü yerine uzak trafo patlaması
+            muzik = YagmurluHava.KisAktif ? "Giris/giris_muzik_sehir_kis" : "Giris/giris_muzik_sehir",
             saat = 2.22f,
             hedefler = new[] { 0 },
             kesAni = 19.2f,

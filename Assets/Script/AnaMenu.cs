@@ -806,10 +806,18 @@ public class AnaMenu : MonoBehaviour
             Transform baslik = haritaPanel.transform.Find("Baslik");
             if (baslik != null && baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = "BÖLÜM SEÇ";
             if (acik) PlayerPrefs.SetInt("Bolum2Duyuruldu", 1);
+            // 03.12: bölüm 3 (karlı harita) yakında: Şehir kartının temiz kopyası, atmosferden önce
+            Transform kis = YakindaKartiKur(karantina, sehir);
             HaritaKartiAtmosfer.Kur(karantina, HaritaKartiAtmosfer.Tur.Karantina, "KAM 02 · KONTROL NOKTASI", 0.6f);
             HaritaKartiAtmosfer.Kur(sehir, HaritaKartiAtmosfer.Tur.Sehir, "KAM 07 · ŞEHİR MERKEZİ", 20.4f);
             BolumCipi(karantina, "BÖLÜM 1");
             BolumCipi(sehir, "BÖLÜM 2");
+            if (kis != null)
+            {
+                HaritaKartiAtmosfer.Kur(kis, HaritaKartiAtmosfer.Tur.Kis, "KAM 09 · KUZEY HATTI", 23.7f);
+                BolumCipi(kis, "BÖLÜM 3");
+                YakindaDamgasi(kis);
+            }
             // kilitli karta tıklanınca onay sesi çalmasın (hata sesini KilitUyari çalıyor)
             if (sehir != null && sehir.TryGetComponent(out MenuDugmeSesi sehirSesi)) sehirSesi.kilitli = () => !SehirAcik;
         }
@@ -818,6 +826,107 @@ public class AnaMenu : MonoBehaviour
         if (eskiYeni != null) UiYardim.Yok(eskiYeni.gameObject);
         if (!acik) KilitKur(sehir);
         else if (PlayerPrefs.GetInt("SehirKartiGoruldu", 0) == 0) YeniRozeti(sehir);
+    }
+
+    // ------------------------------------------------------------------ 03.12 bölüm 3: karlı harita yakında
+    // panel genişler (1240 -> 1500), üç kart %84 boyda yan yana; üçüncüsü Şehir kart nesnesinin kopyası (resmi ayrı: hiçbir haritaya
+    // benzemeyen karlı tanıtım karesi, Resources/Kis/harita_kis), YAKINDA damgası,
+    // tıklanınca oyun açılmaz, hata sesi + damga sarsılır + alt satırda "güncellemeyle gelecek". Sahne değişmedi
+    const float UcKartOlcek = 0.84f, UcKartAra = 488f, UcPanelEn = 1500f;
+    RectTransform yakindaDamga;
+    float yakindaSarsinti = -1f;
+
+    Transform YakindaKartiKur(Transform karantina, Transform sehir)
+    {
+        if (sehir == null || karantina == null) return null;
+        Transform p = haritaPanel.transform;
+        if (p.Find("Kart_Kis") != null) return p.Find("Kart_Kis");
+        var kart = Instantiate(sehir.gameObject, p).transform;
+        kart.name = "Kart_Kis";
+        kart.SetSiblingIndex(sehir.GetSiblingIndex() + 1);
+        var resim = kart.Find("Resim") as RectTransform;
+        // Şehir'in rekor rozeti / madalyaları kopyaya geçmesin
+        if (resim != null)
+            foreach (var ad in new[] { "Rekor", "Madalyalar" })
+            {
+                Transform c = resim.Find(ad);
+                if (c != null) UiYardim.Yok(c.gameObject);
+            }
+        Sprite kare = Resources.Load<Sprite>("Kis/harita_kis");
+        if (resim != null && kare != null && resim.TryGetComponent(out Image ri)) ri.sprite = kare;
+        // 03.12: ad Şehir'e benzemesin (yeni, ayrı bir harita olacak)
+        if (kart.Find("Isim") is Transform isim && isim.TryGetComponent(out TextMeshProUGUI iy)) iy.text = "KUZEY HATTI";
+        KartAciklamasi(kart, "Kar hiç dinmedi, şebeke buz tuttu.\nYakında, bir sonraki güncellemeyle.");
+        // oyuna girmez: yakında uyarısı
+        if (kart.TryGetComponent(out Button b))
+        {
+            b.onClick = new Button.ButtonClickedEvent();
+            b.onClick.AddListener(YakindaUyari);
+        }
+        if (kart.TryGetComponent(out MenuDugmeSesi ses)) ses.kilitli = () => true;
+
+        // üç kart yan yana: panel genişler, kartlar küçülür (dikey merkezleri aynı)
+        var govde = p.Find("Govde") as RectTransform;
+        if (govde != null)
+        {
+            float ek = UcPanelEn - govde.sizeDelta.x;
+            govde.sizeDelta = new Vector2(UcPanelEn, govde.sizeDelta.y);
+            if (govde.Find("AksanCizgi") is RectTransform aksan) aksan.sizeDelta += new Vector2(ek, 0f);
+            if (p.Find("Ayirac") is RectTransform ayirac) ayirac.sizeDelta += new Vector2(ek, 0f);
+            if (p.Find("Geri") is RectTransform geri) geri.anchoredPosition += new Vector2(ek * 0.5f, 0f);
+        }
+        Transform[] kartlar = { karantina, sehir, kart };
+        for (int i = 0; i < kartlar.Length; i++)
+        {
+            var rt = (RectTransform)kartlar[i];
+            rt.localScale = Vector3.one * UcKartOlcek;
+            rt.anchoredPosition = new Vector2((i - 1) * UcKartAra, rt.anchoredPosition.y);
+        }
+        return kart;
+    }
+
+    // resmin üstünde eğik şablon damga: YAKINDA + güncellemeyle geliyor; arkada hafif karartma
+    void YakindaDamgasi(Transform kart)
+    {
+        RectTransform resim = kart != null ? kart.Find("Resim") as RectTransform : null;
+        if (resim == null) return;
+        TMP_FontAsset font = kart.Find("Isim")?.GetComponent<TextMeshProUGUI>()?.font;
+        Sprite cerceve = kart.Find("Cerceve")?.GetComponent<Image>()?.sprite;
+        Sprite dolu = kart.TryGetComponent(out Image ki) ? ki.sprite : null;
+
+        var ortu = Resim(resim, "YakindaOrtu", null, new Color(0f, 0f, 0f, 0.38f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Ger(ortu.rectTransform);
+        ortu.transform.SetAsLastSibling();
+
+        yakindaDamga = new GameObject("YakindaDamga", typeof(RectTransform)).GetComponent<RectTransform>();
+        yakindaDamga.SetParent(resim, false);
+        yakindaDamga.anchorMin = yakindaDamga.anchorMax = new Vector2(0.5f, 0.5f);
+        yakindaDamga.sizeDelta = new Vector2(330f, 108f);
+        yakindaDamga.anchoredPosition = new Vector2(0f, 4f);
+        yakindaDamga.localEulerAngles = new Vector3(0f, 0f, 6f);
+        yakindaDamga.SetAsLastSibling();
+        var zemin = yakindaDamga.gameObject.AddComponent<Image>();
+        if (dolu != null) { zemin.sprite = dolu; zemin.type = Image.Type.Sliced; zemin.pixelsPerUnitMultiplier = 2f; }
+        zemin.color = new Color(0.04f, 0.05f, 0.06f, 0.82f);
+        zemin.raycastTarget = false;
+        var kenar = Resim(yakindaDamga, "Kenar", cerceve, Amber, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Ger(kenar.rectTransform);
+        if (cerceve != null) { kenar.type = Image.Type.Sliced; kenar.pixelsPerUnitMultiplier = 1.2f; }
+        var baslik = MenuYazisi(yakindaDamga, "Baslik", "YAKINDA", font, 46f, Amber, new Vector2(0f, 14f), new Vector2(320f, 56f), TextAlignmentOptions.Center);
+        baslik.fontStyle = FontStyles.Bold;
+        baslik.characterSpacing = 16f;
+        var alt = MenuYazisi(yakindaDamga, "Alt", "GÜNCELLEMEYLE GELİYOR", font, 15f, new Color32(0xEA, 0xF0, 0xF5, 0xD8), new Vector2(0f, -30f), new Vector2(320f, 22f), TextAlignmentOptions.Center);
+        alt.characterSpacing = 6f;
+    }
+
+    // yakında kartına tıklanınca: hata sesi, damga sarsılır, zorluk açıklamasının yerinde kısa not
+    void YakindaUyari()
+    {
+        HataSesi();
+        yakindaSarsinti = Time.unscaledTime;
+        uyariMetni = "<color=#FFAF1F>BÖLÜM 3 · KUZEY HATTI YAKINDA</color>  ·  bir sonraki güncellemeyle eklenecek";
+        uyariBitis = Time.unscaledTime + 3f;
+        AciklamaGoster();
     }
 
     // resmin sol üstünde küçük kehribar çip
@@ -1238,6 +1347,13 @@ public class AnaMenu : MonoBehaviour
             float s = Time.unscaledTime - kilitSarsinti;
             if (s < 0.45f) kilit.anchoredPosition = new Vector2(Mathf.Sin(s * 55f) * 9f * (1f - s / 0.45f), 0f);
             else { kilit.anchoredPosition = Vector2.zero; kilitSarsinti = -1f; }
+        }
+        // yakında damgası tıklanınca sarsılır
+        if (yakindaSarsinti >= 0f && yakindaDamga != null)
+        {
+            float s = Time.unscaledTime - yakindaSarsinti;
+            if (s < 0.45f) yakindaDamga.anchoredPosition = new Vector2(Mathf.Sin(s * 55f) * 9f * (1f - s / 0.45f), 4f);
+            else { yakindaDamga.anchoredPosition = new Vector2(0f, 4f); yakindaSarsinti = -1f; }
         }
         // kilitli KÂBUS düğmesi sarsılır, uyarı süresi dolunca açıklama geri gelir
         if (kabusSarsinti >= 0f && zorlukKokleri != null)

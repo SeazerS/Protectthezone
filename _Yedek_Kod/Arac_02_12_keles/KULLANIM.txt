@@ -1,0 +1,39 @@
+02.12 - KELES HISSI (OKU madde 137)
+
+Kullanici: "keles'in hissiyatini daha da arttir. Vuruslar, tarama hissi, sekmeler gibi ince ayarlarin hissiyatini arttir ve daha guzel hale getir".
+
+DOSYALAR
+  ses_uret_keles.py   python ses_uret_keles.py <proje kok>   -> Assets\Audio\Uretilen: keles_mekanik_1-3, keles_govde, keles_kuyruk_1-2,
+                      sekme_1-3 (ustune), kovan_1-4. Kaynaklar oyundaki gercek kayitlar (Taramalises, uzak_silah_1, sarjor / reload kayitlari,
+                      KovanDusmeSesi, isabet_metal_1) + gurultu govdesi; ffmpeg E:\ptz_tts\ffmpeg\ffmpeg.exe. Yeni dosyaya sabit GUID'li .meta
+                      (normalize KAPALI: duzeyler betikte). Duzey hedefleri: mekanik etkin -27, govde -21, kuyruk -24, sekme -21, kovan -26 dB
+                      (atis Taramalises etkin -10.4). yama_ses1-3.py = uretecin duzeltmeleri (uygulanmis).
+  olcum_*.csv + ..\Arac_27_11_ses\ton_olc.py   sabit ton (cin) olcutu; spektro_*.png ..\Arac_23_11_ses2\spektro.py ile.
+  eski\               eski sentez sekme_1-3 (geri almak icin Assets\Audio\Uretilen'e kopyala; .meta ayni).
+  kutuphane_yaz.py    SesKutuphanesi.asset'e yeni dort alani yazar (varsa dokunmaz).
+  prefab_yaz.py       FPS-AK47.prefab tepme / vurus degerleri; --geri ile prefab_once.txt'deki eski degerler.
+  duman_duzelt.py     bes NamluAlevi*.prefab'da Duman UV sayfasini kapatir (--geri acar).
+  keles_bul*.py, kovan_bul*.py, namlu_bak.py, ses_bak.py   salt okunur incelemeler (sahne / prefab / ses).
+  meta_yaz.py         yeni .cs dosyalarina MonoImporter .meta.
+  yama_test.py (+ yama_test2/3.py uygulanmis) -> KelesTest.cs (TanitimCek8 duzeneginden): -tcMod keles. kelestest.ps1:
+                      .\kelestest.ps1 -Gercek E:\ptz_snap -Kopya E:\ptz_kopya4 -Cikti E:\ptz_out\keles_02_12\sonra [-Esitleme]
+                      Senaryo: dik duvara 30, sokak boyunca 66-80 derece siyirarak 30, yurueyen 4 zombiye seri, 3 sn bekleme, kare kaydisiz olcum.
+                      Cikti: f_*.jpg, olcum.tsv (her kare: calan, kamera darbe, FOV, egim, kovan aktif / yerde, sekme, kovan sesi, yanki, sarsma,
+                      duman, kivilcim isigi, canli), sonuc.txt (OZET satirlari). Eski / yeni turler yansimayla: eski kodda sayaclar -1.
+  kareler\            kontaklar ve yakin kirpimlar (sekme_yakin, kovan_duman_sonra3, duman_yakin_once / sonra, namlu_duman_doku).
+
+AYAR YERLERI (Inspector ya da kod varsayilani)
+  Ak47 "His (02.12)": sesKaynagi 4, atisPerdeSapmasi 0.025, mekanikDuzeyi / govdeDuzeyi 1, kuyrukEsigi 3, kuyrukTamSeri 15, kuyrukDuzeyi 1,
+    seriTitresimi (0.04, 0.16), seriYatmasi (0.05, 0.28), titresimTamSeri 12, dumanEsigi 8, kovanSayisi 20.
+  Ak47 vurus: seriEsik 4 (0 = kapali), seriSavrulma 7, seriSendeleme 0.25, seriSendelemeHizi 0.65.
+  Sekme.cs: olasilik (metal 0.06 -> 0.85, beton 0.025 -> 0.6, siyirma^2 ile), iz 4-13 m, ses 0.6 / 0.5, 70 ms sinir.
+  SilahEfektleri: KivilcimIsigi 2.6 x guc, 75 ms, menzil 3.2 m; metal isabette %60.
+  "Yanki fazla / az" -> kuyrukDuzeyi; "cat duyulmuyor" -> mekanikDuzeyi; "kovan cok / az ses" -> KovanSesi 0.34 / 0.17; "titreme fazla" -> seriTitresimi.
+
+TUZAKLAR
+  - Kopyada ses kapali (m_DisableAudio 1): AudioSource.isPlaying hep false; ses kaynagi sirasi ancak nesne / klip atamasiyla olculur.
+  - Ak47 kaynaklari silahSesi'nin nesnesinin (sahnede Ak_Taramali) altinda, silahin degil: GetComponentsInChildren(ak) bulamaz.
+  - Kovanlar sahnedeki "Bullet 9x19" ornekleri (Shell.mat, olcek 0.099, kutle 1); kovanSc kovani "Yol" etiketine degince kapatiyordu.
+  - Fizik katman matrisi tam: katman 2 kovan oyuncu kapsuluyle carpisir -> Physics.IgnoreCollision.
+  - python -c icinde cift tirnak PowerShell'de bozulur; .py dosyasi ya da Edit kullan.
+ELLE OYNANMADI, SES DINLENMEDI.

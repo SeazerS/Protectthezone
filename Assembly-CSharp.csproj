@@ -61,6 +61,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Script\Harita\GokyuzuGunesi.cs" />
+    <Compile Include="Assets\Script\Silahlar\Sekme.cs" />
     <Compile Include="Assets\Script\SonVurusKamerasi.cs" />
     <Compile Include="Assets\Script\Rekorlar.cs" />
     <Compile Include="Assets\Script\Ses\SesCalar.cs" />
@@ -83,6 +84,7 @@
     <Compile Include="Assets\Script\ZeminOturtma.cs" />
     <Compile Include="Assets\Script\GeceGunduzSistemi.cs" />
     <Compile Include="Assets\Script\SarkacKemikler.cs" />
+    <Compile Include="Assets\Script\Harita\KisMalzemeleri.cs" />
     <Compile Include="Assets\Script\Harita\OrtamYonetmeni.cs" />
     <Compile Include="Assets\Script\DusmeKorumasi.cs" />
     <Compile Include="Assets\Script\SavunmaIsaretleri.cs" />
@@ -120,10 +122,12 @@
     <Compile Include="Assets\Script\Harita\UzakIsik.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahSalinim.cs" />
     <Compile Include="Assets\Particlecollection_Free samples\Plugins\Effect\Script\EffectShaderPropertyStr.cs" />
+    <Compile Include="Assets\Script\Silahlar\KovanSesi.cs" />
     <Compile Include="Assets\Script\Silahlar\SilahDegistirme.cs" />
     <Compile Include="Assets\Script\kovanSc.cs" />
     <Compile Include="Assets\Script\Silahlar\Balta.cs" />
     <Compile Include="Assets\Script\SettingsManager.cs" />
+    <Compile Include="Assets\Script\Harita\KarEfektleri.cs" />
     <Compile Include="Assets\Script\Giris\GirisPlani.cs" />
     <Compile Include="Assets\Script\StageData.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualButton.cs" />
@@ -131,6 +135,7 @@
     <Compile Include="Assets\Script\TusRozeti.cs" />
     <Compile Include="Assets\Script\Silahlar\Sniper.cs" />
     <Compile Include="Assets\Script\YereVurus.cs" />
+    <Compile Include="Assets\Script\Harita\KarTaneleri.cs" />
     <Compile Include="Assets\Script\Etkilesim\EtkilesimAyarlari.cs" />
     <Compile Include="Assets\Script\EfektHavuzu.cs" />
     <Compile Include="Assets\Script\GameManager.cs" />
@@ -185,6 +190,7 @@
     <Compile Include="Assets\Script\SavunmaBariRenk.cs" />
     <Compile Include="Assets\Script\Silahlar\BaltaKollari.cs" />
     <Compile Include="Assets\Script\Dalga\EmniyetValfi.cs" />
+    <Compile Include="Assets\Script\MermiEtiketi.cs" />
     <Compile Include="Assets\StarterAssets\FirstPersonController\Scripts\FirstPersonController.cs" />
     <Compile Include="Assets\Script\Ses\YuzeySesi.cs" />
     <Compile Include="Assets\Script\Dusman.cs" />
@@ -223,10 +229,12 @@
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader" />
     <None Include="Assets\Material\Shader\GokyuzuGunduz.shader" />
+    <None Include="Assets\Material\Shader\KarliIleri.hlsl" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader" />
     <None Include="Assets\Resources\BossGirisi\boss_soz_zarf.txt" />
+    <None Include="Assets\Material\Shader\KarliLit.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader" />
     <None Include="Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt" />

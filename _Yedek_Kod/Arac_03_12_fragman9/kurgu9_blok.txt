@@ -1,0 +1,89 @@
+# --- 9. surum (03.12): kullanici "son eklediklerimizi de kat (keles hissi, mermi kutusu levhasi, Bolum 3 KUZEY HATTI yakinda); baltanin sag tiki
+#     yarim kalmis duruyor; kusursuz, elestiriye acik olmayan fragman". Fable 5 (Agent modeli fable) elestirisi: 20 sn kancasiz acilis -> Yanki kancasi,
+#     soguk acilis kisaldi (terminal / lamba cikti), tek kare yanip sonmeler (kart floresani, titreme, holo kaymasi) yumusadi, KUZEY HATTI tanitimi
+#     basliktan sonra, son kare kapanis levhasi (dugme korkusu cikti). Balta: tek kesintisiz zincir (hafif + hafif + agir, agir oldurur).
+H9 = os.path.join(OUT9, "his9")        # 1. cekim: keles agir cekim (kovan, kivilcim; 96'dan once gorev karti var)
+H9B = os.path.join(OUT9, "his9b")      # 2. cekim: gorev karti / jenerator istemi gizli; keles serisi, duvar sekmesi, mermi kutusu levhasi
+H9C = os.path.join(OUT9, "his9c")      # 3. cekim: balta zinciri (polis, can 120): hafif 145, hafif 155, agir 173 -> 189 kafa oldu
+KZ = os.path.join(OUT9, "kuzey")       # KuzeyCek: karli yol, sodyum lamba, tipiden gelen suru + dev; lamba_son olayi 177
+KUKREME_KIRP = (0.083, 0.0, 0.917, 0.84)       # kukremede oyunun altyazisi harf harf dagiliyor: alt seridin altina itilir
+# --- 0) kanca: yanki jeneratorun yaninda ates ediyor (ilk saniyelerde oyunun farki)
+SIYAH(0.1, "bas")
+V(Y8, "seg:oynat_teleyakin+33", 2.6, stil="gece", isik=1.3, etiket="kanca_yanki", vurus=0.0, girisKarart=8, cikisKarart=6,
+  alt=[("BU, SENSİN.", 0.4, BEYAZ), ("BİR ÖNCEKİ DALGADAN.", 1.05, MAVI)])
+SIYAH(0.3, "kanca_son")
+# --- 1) studyo
+V(MRK, 34, 2.4, stil="temiz", etiket="marka", vurus=0.0, crt_kapanis=8)
+SIYAH(0.3, "marka_sonrasi")
+# --- 2) soguk acilis (kisa): sokak, lambanin altindan gecen siluetler, fenerde yuz ve hamle, karanlik
+V(SN8, "seg:sokak_dolly+72", 3.0, stil="gece", isik=1.4, girisKarart=14, etiket="sokak", vurus=0.0, alt=[("KARANTİNA BÖLGESİ  ·  03:14", 0.5, SOLUK)])
+V(SN8, "seg:siluet+69", 2.2, stil="gece", isik=1.25, etiket="siluet", vurus=0.0, harman=8)
+V(SN8, KF["fener_yuz"], 2.0, stil="gece", isik=1.2, etiket="fener_yuz", vurus=0.0, ca=1)
+SIYAH(0.45, "fener_son")
+# --- 3) gorev: jenerator + HIS montaji (keles yeni hissi, sekme, pompali, magnum, sniper, bomba, sok, balta zinciri, mermi kutusu, seri)
+KART("SON JENERATÖRÜ", 1.4, "KORU.", 0.4, px=84, etiket="kart_jen", vurus=1.0, braam=True)
+V(SN8, KF["jen_yakin"], 1.4, stil="gece", isik=1.45, etiket="jen_yakin", vurus=0.5, sars=0.15)
+V(H9B, 50, 1.4, stil="gece", isik=1.3, vurus=0.7, etiket="keles", ca=1)
+V(H9, 96, 1.6, stil="gece", isik=1.3, vurus=1.0, etiket="keles_yavas", sars=0.3)
+V(H9B, 404, 1.3, stil="gece", isik=1.4, vurus=0.6, etiket="keles_sekme")
+V(H8, KF["h_pompali"], 1.5, stil="gece", isik=1.4, vurus=1.2, sars=0.7, etiket="pompali", zoom=1.06, odak=(0.5, 0.5))
+V(H8, KF["h_magnum"], 2.0, stil="gece", isik=1.25, vurus=0.8, etiket="magnum")
+V(S8, KF["sn_durbun"], 1.0, stil="gece", isik=1.35, vurus=0.5, etiket="sniper", zoom=1.3)
+V(S8, KF["sn_atis"], 0.9, stil="gece", isik=1.35, vurus=0.9, etiket="sniper_atis", sars=0.3, zoom=1.3)
+V(S8, KF["sn_yavas"], 1.3, stil="gece", isik=1.4, vurus=1.1, etiket="sniper_yavas", sars=0.35, ca=1, zoom=1.3)
+V(YK2, "seg:bomba_pisir+78", 0.7, stil="gece", isik=1.3, vurus=0.4, etiket="bomba_nisan")
+V(YK2, "seg:bomba_hava+44", 0.9, stil="sicak", vurus=1.1, sars=0.7, etiket="bomba_hava", isik=1.1)
+V(YK2, "seg:firsat+114", 0.8, stil="sicak", isik=1.1, vurus=1.2, flas=0.8, sars=0.8, etiket="firsat_patlama")
+V(YK2, "seg:sok+100", 0.8, stil="gece", isik=1.3, vurus=0.9, etiket="sok", ca=1)
+# balta: kesintisiz zincir; kaldiriste kadraj asagi kayar (balta ust seridin altinda kalmasin), agir cekim inis-darbe-savrulmada, govde duser
+V(H9C, 136, 3.3, hiz=1.1, stil="gece", isik=1.15, vurus=0.6, etiket="balta",
+  ykay=[(0.0, 0), (0.28, 0), (0.37, 110), (0.47, 110), (0.58, 0), (1.0, 0)])
+V(H9B, 1124, 2.0, hiz=1.2, stil="gece", isik=1.3, zoom=1.2, odak=(0.5, 0.55), vurus=0.5, etiket="ikmal_etiket")
+V(H8, KF["h_seri"], 1.2, stil="gece", isik=1.25, vurus=0.9, etiket="seri", ca=1)
+# --- 4) YANKI PROTOKOLU
+SIYAH(0.25, "yanki_oncesi")
+HOLO("YANKI PROTOKOLÜ", 1.8, "HER DALGA KAYDEDİLİR.", 0.45, etiket="kart_yanki", vurus=0.8, ust="kayit")
+V(Y7, KF["y_kayit"], 2.6, stil="gece", isik=1.3, etiket="y_kayit", ust=("kayit", T1), vurus=0.4,
+  alt=[("HER ADIMIN.", 0.25, BEYAZ), ("HER ATIŞIN.", 0.9, KIRMIZI)])
+V(Y7, KF["y_geri"], 0.6, hiz=-5.0, stil="gece", isik=1.25, etiket="y_geri", vhs=True, ust=("geri", T1), ses=False, vurus=0.0)
+V(Y8, KF["y_dusuk"], 2.6, hiz=[(0.0, 1.0), (0.115, 2.9), (0.133, 1.0), (1.0, 1.0)], stil="gece", isik=1.3, zoom=1.12, odak=(0.5, 0.5), etiket="y_dusuk", ust=("oynat", T2D), vurus=0.0, flas=0.3, flas_renk=MAVI_FLAS,
+  alt=[("SONRAKİ DALGADA", 0.5, BEYAZ), ("YANINDA SAVAŞIR.", 1.25, MAVI)])
+BOLUNMUS(Y7, T1 + KF["bolunmus_t"], T2O + KF["bolunmus_t"], 3.0, (T1, T2O), odak_sol=KF["odak_sol"], odak_sag=KF["odak_sag"], etiket="y_bolunmus",
+         vurus=0.7, stil="gece", isik=1.3)
+V(Y8, "seg:oynat_teleyakin+125", 2.2, stil="gece", isik=1.3, etiket="y_teleyakin", vurus=0.5, harman=5)
+V(Y7, KF["y_yanyana"], 2.4, stil="gece", isik=1.25, zoom=1.15, odak=(0.5, 0.6), etiket="y_yanyana", vurus=0.5)
+HOLO("GEÇMİŞİN", 1.8, "SENİNLE SAVAŞIR.", 0.4, etiket="kart_yanki2", vurus=1.0)
+# --- 5) zorluk (Karantina sokaginda kosan suru, Bolum 2 kartindan once) + Sehir + tehditler
+V(SN8, KF["suru_kosu"], 2.0, stil="gece", isik=1.25, etiket="suru_kosu", vurus=0.6, ca=1,
+  alt=[("DÖRT ZORLUK.", 0.3, BEYAZ), ("KÂBUS SENİ BEKLİYOR.", 0.85, KIRMIZI)])
+KART("BÖLÜM 2", 1.4, "ŞEHİR MERKEZİ.", 0.35, px=84, etiket="kart3", vurus=1.0, braam=True, vurgu=AMBER)
+V(S6, 93, 1.35, stil="yagmur", isik=1.5, vurus=0.6, etiket="sehir_genis")
+V(S6, "ev:fener+6", 1.3, stil="yagmur", vurus=0.0, etiket="golge", isik=1.1, nabiz=True, titre=0.2, desen=GOLGE_DESEN, darbe=1.0, darbe_j=6)
+V(S6, "ev:bombaci_vardi-20", 1.2, stil="yagmur", vurus=0.6, etiket="bombaci", isik=1.3, harman=4)
+V(S6, "seg:dev+124", 1.4, stil="yagmur", flas=0.4, vurus=0.7, etiket="dev_simsek", zoom=1.1, odak=(0.5, 0.42), darbe=0.7)
+# --- 6) boss: oyunun giris sinematigi (soz), yuz yakin plani, yanki CELLAT'a ates eder
+SIYAH(0.4, "boss_oncesi")
+V(B8, "seg:basla+29", 1.0, stil="gece", etiket="boss_vurus", sars=0.4, kirp=BOSS_KIRP)
+V(B8, "seg:basla+59", 1.5, stil="gece", etiket="boss_ad", kirp=BOSS_KIRP, vurus=0.6, zoom=1.12, odak=(0.5, 0.42))
+V(B8, boss_kare("boss_soz", -6), min(SOZ_SURE + 0.1, (boss_kare("boss_kukreme", -3) - boss_kare("boss_soz", -6)) / 30.0), stil="gece", etiket="boss_soz", isik=1.06,
+  kirp=BOSS_KIRP, zoom=1.07)
+V(B8, boss_kare("boss_kukreme", 2), 1.0, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=KUKREME_KIRP, darbe=0.8)
+V(B8, "seg:yuz+14", 1.6, stil="gece", isik=1.15, etiket="boss_yuz", vurus=0.5, sars=0.2, ca=1)
+V(Y7B, "seg:boss_yanki+89", 2.3, stil="gece", isik=1.45, etiket="y_boss", vurus=0.9, braam=True, alt_y=UST,
+  alt=[("TAKVİYE YOK.", 0.3, BEYAZ), ("YANKIN VAR.", 0.9, MAVI)])
+# --- 7) dusus + son mermi
+V(SN8, KF["suru_yavas"], 1.8, stil="gece", isik=1.25, etiket="suru_yavas", vurus=1.0, ca=2, alt=[("ONLAR DURMUYOR.", 0.25, BEYAZ)])
+KART("SON MERMİ.", 0.8, px=84, etiket="kart8", vurus=1.0, braam=True, whoosh=False)
+V(KIL, 24, 0.6, stil="kil", etiket="kil_ates", vurus=0.0)
+V(KIL, 44, 0.6, stil="kil", etiket="kil_ucus")
+V(KIL, 67, 0.7, stil="kil", etiket="kil_yakin")
+V(KIL, 120, 1.4, stil="kil", etiket="kil_olum", isik=1.6, zoom=1.12, odak=(0.5, 0.36))
+V(KIL, 186, 1.2, stil="kil", etiket="kil_zafer", cikisKarart=6, isik=1.35)
+SIYAH(0.4, "sessizlik")
+BASLIK(4.0, 2.0, 99.0, 3.3)
+# --- 8) BOLUM 3 tanitimi: karli yol, tipiden gelen suru, sisteki dev; yazilar, YAKINDA damgasi; lamba bir kerede soner
+SIYAH(0.5, "kuzey_oncesi")
+V(KZ, 36, 5.5, stil="kar", etiket="kuzey_hatti", girisKarart=18, vurus=0.0, kar=True, kuzey=True)
+SIYAH(0.3, "kuzey_sonrasi")
+# --- 9) kapanis levhasi (son kare)
+SON_KAYIT(2.6, "son_kayit")

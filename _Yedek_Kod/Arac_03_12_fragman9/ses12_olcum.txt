@@ -1,0 +1,28 @@
+# 12. surum: mekanik perdesi normalizasyondan sonra yukselir (diger perdeler degismez); 11. surumun miksi ayni zaman cizgisinde kendi
+#   normalizasyonuyla kurulur, efekt ve muzigin mutlak duzeyi karsilastirilir
+_f12 = 0.9 / max(p99, 1e-6)
+_mek = np.interp(ts_, [T_mek0, T_mek0 + 0.3, T_mek1 - 0.3, T_mek1], [1.0, MEK_SEVIYE, MEK_SEVIYE, 1.0])
+mix *= _mek[:, None]
+_gc = np.interp(ts_, _g_t, _g_v)
+_m11 = (mu11 + ef11 + soz) * _gc[:, None]
+_f11 = 0.9 / max(float(np.percentile(np.abs(_m11), 99.7)), 1e-6)
+del _m11
+_k11 = _gc * _f11; _k12 = _gc * _f12 * _mek
+
+
+def _mutlak(ef, mu, k, a, b):
+    w = int(0.02 * SR); n_ = max(1, (b - a) // w); c = slice(a, a + n_ * w)
+    e = ((ef[c] * k[c, None]) ** 2).mean(axis=1).reshape(n_, w).mean(axis=1)
+    m = ((mu[c] * k[c, None]) ** 2).mean(axis=1).reshape(n_, w).mean(axis=1)
+    s = np.argsort(e)[-max(1, n_ // 10):]
+    return 10 * np.log10(e[s].mean() + 1e-12), 10 * np.log10(m.mean() + 1e-12)
+
+
+print("mutlak duzey 11 -> 12: efekt (vurus anlari) | muzik (kesit boyu)")
+for ad in ("keles", "magnum", "sniper", "balta", "varil", "bomba_hava", "suru_kosu", "y_boss"):
+    sh = etiketler[ad]; a0_, b0_ = int(sh["k0"] / FPS * SR), int((sh["k0"] + sh["n"]) / FPS * SR)
+    e11, m11 = _mutlak(ef11, mu11, _k11, a0_, b0_); e12, m12 = _mutlak(ef12, mu12, _k12, a0_, b0_)
+    print("  %-11s efekt %6.1f -> %6.1f (%+.1f) | muzik %6.1f -> %6.1f (%+.1f) dB" % (ad, e11, e12, e12 - e11, m11, m12, m12 - m11))
+_mk = (ts_ >= T_mek0) & (ts_ < T_mek1)
+print("mekaniklerde kirpici esigini (0.70) asan ornek: %%%.2f, normalizasyon 11 %.3f / 12 %.3f" % (100 * np.mean(np.abs(mix[_mk]) > 0.70), _f11, _f12))
+del mu11, mu12, ef11, ef12

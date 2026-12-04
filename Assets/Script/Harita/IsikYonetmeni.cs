@@ -22,6 +22,9 @@ public class IsikYonetmeni : MonoBehaviour
     public float geceKontrast = 10f, yagmurKontrast = 16f;
     [Tooltip("Parlama (bloom) esigi ve gucu.")]
     public float geceParlamaEsigi = 1f, geceParlama = 0.5f, yagmurParlamaEsigi = 0.95f, yagmurParlama = 0.55f;
+    [Tooltip("02.12 kis (Sehir): kar beyazi patlamasin diye pozlama biraz kisik, renk soguk ve soluk.")]
+    public float kisPozlama = 0.58f, kisKontrast = 14f, kisDoygunluk = -40f, kisParlamaEsigi = 1.05f;
+    public Color kisRenkFiltresi = new Color(0.9f, 0.95f, 1f);
 
     public bool Uygulandi { get; private set; }
     public string Ozet { get; private set; } = "";
@@ -60,14 +63,20 @@ public class IsikYonetmeni : MonoBehaviour
             if (!gece && !yag) continue;
             // profile: paylaşılanın kopyası (varlık dosyası değişmez)
             var p = v.profile;
+            bool kis = yag && YagmurluHava.KisAktif;
             if (p.TryGet(out ColorAdjustments ca))
             {
-                ca.postExposure.Override(yag ? yagmurPozlama : gecePozlama);
-                ca.contrast.Override(yag ? yagmurKontrast : geceKontrast);
+                ca.postExposure.Override(kis ? kisPozlama : yag ? yagmurPozlama : gecePozlama);
+                ca.contrast.Override(kis ? kisKontrast : yag ? yagmurKontrast : geceKontrast);
+                if (kis)
+                {
+                    ca.saturation.Override(kisDoygunluk);
+                    ca.colorFilter.Override(kisRenkFiltresi);
+                }
             }
             if (p.TryGet(out Bloom b))
             {
-                b.threshold.Override(yag ? yagmurParlamaEsigi : geceParlamaEsigi);
+                b.threshold.Override(kis ? kisParlamaEsigi : yag ? yagmurParlamaEsigi : geceParlamaEsigi);
                 b.intensity.Override(yag ? yagmurParlama : geceParlama);
             }
             sb.Append($"{kaynak.name} pozlama {(yag ? yagmurPozlama : gecePozlama)}; ");

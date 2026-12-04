@@ -901,16 +901,17 @@ public class BossGirisi : MonoBehaviour
             rk.enabled = true;
             rk.color = Solma(0.05f, 0.35f);
         }
-        // yağmurlu haritada vuruş suyu sıçratır
+        // yağmurlu haritada vuruş suyu sıçratır; 02.12 kışta kar savurur (beyaz, kısa iz, yavaş düşer)
         if (kivilcimMat != null && YagmurluHava.Aktif != null)
         {
+            bool kis = YagmurluHava.KisAktif;
             sicramaMat = new Material(kivilcimMat);
-            Renk(sicramaMat, new Color(0.75f, 0.85f, 1f, 1f));
+            Renk(sicramaMat, kis ? new Color(0.92f, 0.94f, 0.97f, 1f) : new Color(0.75f, 0.85f, 1f, 1f));
             sicrama = YeniPs("BossSicrama", sicramaMat, ParticleSystemRenderMode.Stretch, 300);
             var ana = sicrama.main;
-            ana.gravityModifier = 1.6f;
+            ana.gravityModifier = kis ? 0.8f : 1.6f;
             var r = sicrama.GetComponent<ParticleSystemRenderer>();
-            r.velocityScale = 0.05f;
+            r.velocityScale = kis ? 0.02f : 0.05f;
             r.lengthScale = 1f;
         }
         // kükremede ağızdan buhar

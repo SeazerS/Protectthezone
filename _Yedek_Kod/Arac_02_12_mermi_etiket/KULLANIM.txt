@@ -1,0 +1,51 @@
+02.12 - MERMI KUTUSU ETIKETI (OKU madde 138)
+
+Kullanici: "oyundaki mermiler spawnlandiktan sonra hangi silaha ait cikan resimleri de oyunun atmosferine uygun sekilde ayarla".
+
+ESKISI: Mermiler 1.prefab -> pickup-ammo 1: dunya tuvali (Canvas / Silah_Resmi), kutu dogduktan 2 sn sonra Images\Weapons\*.png
+  (internetten renkli urun fotograflari: Kimber, Benelli 828U yazilari; "pompali" aslinda cift namlu) 1 x 1 m kareye SUNDURULMUS,
+  40 derece yatik, Mermi_Kutusu_Anim ile saniyede ~430 derece donuyordu (yerden 1.35 m). Ekrandaki kutu isareti (KutuIsaretleri) ayni
+  fotografi acik "kagit" diskte gosteriyordu; 6 m'de ikisi ust uste.
+
+YENISI (oyunda):
+  MermiEtiketi.cs (yeni): kutu oturunca (0.7 sn) koyu pahli levha (MenuDugmesi.Pahli, HUD dili) 0.63 x 0.29 m, yerden 1.05 m:
+    ustte silahin SABLON silueti (kemik rengi, soldan saga boyanir gibi 0.4 sn), altta ad (KELES / POMPALI / MAGNUM / SNIPER) + "+N"
+    (amber; yedek doluysa soluk "DOLU", kutu zaten alinmiyor). Dik durur, yalniz yatayda oyuncuya doner (yumusak), 0.32 Hz hafif salinim.
+    Gorunurluk: 1.5-2.6 m arasinda soner (alirken gorusu kapatmasin), 7-9 m arasinda soner (ekrandaki isaret devralir), boss girisi /
+    zafer / kayip / son mermi kamerasinda gizli. Donme animatoru kapatilir; prefab DEGISMEDI (eski tuval kodla yeniden kurulur).
+  MermiKutusu.cs: IcerikAyarla(indeks, adet) (Start da bunu kullanir), SilahIndeksi, Siluet(i) = Resources/Arayuz/Siluet/siluet_<ad>;
+    siluet yoksa eski fotograf yedek. Eski 2 sn'lik "Silah_Resmi_Cikisi" kalkti.
+  KutuIsaretleri.cs: mermi isareti de koyu zeminde kendi renginde (sicak kemik) siluet; kutu ekrandayken 7-9 m arasinda yumusak gecis.
+  Assets\Resources\Arayuz\Siluet\siluet_keles / pompali / magnum / sniper.png (+ .meta sabit GUID, mipmap acik, en 1024).
+
+DOSYALAR
+  SiluetCek.cs + SiluetNormal.shader + siluetcek.ps1 (KOPYADA): silah prefablarini (Assets/Prefab/Weapons) bos sahnede, ozel aglarla
+    (Assets/Model/Silahlar, kovan / mermi haric) yandan dik izdusumle ceker: _maske, _normal, _derinlik, _albedo (isiksiz), _isikli PNG.
+    Eksenler kose noktalarinin temel bilesenlerinden (uzun = namlu, en ince = yan), namlu yonu AtesParticle'dan.
+    .\siluetcek.ps1 -Gercek E:\ptz_snap -Kopya E:\ptz_kopya2 -Cikti E:\ptz_out\etiket_02_12\siluet [-Esitleme]
+  namlu_aci.py <siluet klasoru>: namlu egimi (sag %32'de ince sutunlarin orta cizgisi). keles 5.4, pompali 4.8, sniper 0.8; magnum 16.5 elle.
+  siluet_isle.py <siluet klasoru> <proje kok> [--onizleme <klasor>] [--bosluk]: namluyu yataya alir, albedodan ahsap / metal ayirir
+    (ahsap %64 ton: iki tonlu sablon), hafif boya dalgasi + asinma + kenarda sprey tasmasi, 1024 en, Resources\Arayuz\Siluet'e yazar
+    (.meta yoksa yazar). --bosluk = ahsap / metal arasi kopru boslugu (denendi, murekkep karalamasi gibi durdu, kapali).
+  EtiketTest.cs + etikettest.ps1 (KOPYADA, sessiz): ayni senaryo eski / yeni kodda: tek kutu dogusu (3 karede bir), 4 kutu 6 m,
+    yakin 1.7 m / orta 3.2 m / uzak 14 m / yan / arka bakis; olcum.tsv (etkin, sprite, uzaklik, ekran boyu, alfa, bakis acisi, yatma,
+    donus hizi derece/sn, adet yazisi); orta bakista keles yedegi doldurulur ("DOLU" kontrolu).
+    .\etikettest.ps1 -Gercek E:\ptz_snap -Kopya E:\ptz_kopya4 -Cikti E:\ptz_out\etiket_02_12\x [-Sahne Assets/Scenes/KarantinaSokagi.unity] [-Esitleme]
+  kareler\siluet_sayfa.png: siluetler koyu levhada 1024 / 264 / 132 / 44 px.
+
+AYAR YERLERI (MermiEtiketi.cs sabitleri)
+  Olcek 0.0021 (levha boyu), Yukseklik 1.05, BelirmeGecikmesi 0.7 / Suresi 0.5, YakinSon / YakinTam 1.5 / 2.6, UzakTam / UzakSon 7 / 9
+  (KutuIsaretleri de bunu okur), LevhaRenk alfa 0.84, Kemik / Amber / Soluk renkleri.
+  Siluetin kendisi: siluet_isle.py AHSAP_TON, asinma / dalga katsayilari; yeni silah modeli gelirse siluetcek + siluet_isle yeniden.
+
+GERI ALMA: MermiKutusu.Start'ta MermiEtiketi.Kur satirini kaldir + Olusan_Silah_Image'i eski gibi 2 sn sonra ac (eski kod
+  _Yedek_Kod\once_denge\Assets\Script\MermiKutusu.cs ile ayni mantik); Silah_Resimleri prefabda duruyor.
+
+TUZAKLAR
+  - Silah prefablari KAPALI duruyor: activeInHierarchy hep false, once kok.SetActive(true).
+  - Isikli karede ahsabin pah parlamasi metal sayiliyor -> ayrim isiksiz (albedo) kareden.
+  - PCA uzun ekseni dipcik / kabzayi da katar: namlu birkac derece egik cikar (magnumda 16 derece).
+  - Dunya tuvalinin goruldugu yuz: tuval ileri yonu kameradan UZAGA bakmali (LookRotation(konum - kamera)).
+  - 02.12 (OKU 139'da bulundu): boss videosu / son mermi kamerasi butun kok tuvallere gecici CanvasGroup ekleyip sonunda siliyor; etiket
+    henuz kurulmamissa o grubu aliyordu -> silinince her karede MissingReferenceException (bossdonma testleri 151). Grup null ise yenisi.
+ELLE OYNANMADI.

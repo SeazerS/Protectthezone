@@ -1,0 +1,72 @@
+# 12. surum miks: efekt (silah, patlama, balta) ayri yolda, kuru one, mekaniklerde yankisi az; muzik efekt zarfiyla kisilir (vurus aninda en cok
+#   SC_DERIN, hemen geri gelir), mekaniklerde ayrica MUZIK_M; boss sozunde kuru muzik + boss sesleri de kisilir (11'de yalniz islak kisiliyordu).
+#   Butun katsayilar 1 ve surus 2.2 iken 11. surumun miksiyle ayni; asagidaki olcum ikisini yan yana yazar.
+ts_ = np.arange(N) / SR
+soz_duck = np.ones(N)
+a_, b_ = int(soz_kapi[0] * SR), int(soz_kapi[1] * SR); r_ = int(0.15 * SR)
+soz_duck[a_ - r_:a_] = np.linspace(1, 0.15, r_); soz_duck[a_:b_] = 0.15; soz_duck[b_:b_ + r_] = np.linspace(0.15, 1, r_)
+soz_k = np.ones(N); r2_ = int(0.3 * SR)
+soz_k[a_ - r2_:a_] = np.linspace(1, SOZ_KURU, r2_); soz_k[a_:b_] = SOZ_KURU; soz_k[b_:b_ + r_] = np.linspace(SOZ_KURU, 1, r_)
+T_mek0, T_mek1 = T["keles"], T["suru_kosu"]
+mekanik = np.interp(ts_, [T_mek0 - 0.3, T_mek0, T_mek1 - 0.2, T_mek1 + 0.1], [0, 1, 1, 0])
+oyun = np.interp(ts_, [0.0, T_kil - 0.3, T_kil], [1, 1, 0])          # son mermi ve logo kendi sesleriyle, degismez
+Gd = 1 + (EF_KURU - 1) * oyun + (EF_KURU_M - EF_KURU) * mekanik
+Gw = 1 + (EF_YANKI_M - 1) * mekanik
+Wm = 1 + (MUZIK_YANKI_M - 1) * mekanik                              # muzigin yankisi
+# efekt zarfi: 5 ms bloklarda tepe, aninda atak, 0.18 sn birakma
+blk_ = int(0.005 * SR); nb_ = N // blk_ + 1
+tp_ = np.zeros(nb_ * blk_); tp_[:N] = np.abs(sfx).max(axis=1) * Gd
+tp_ = tp_.reshape(nb_, blk_).max(axis=1)
+zr_ = np.zeros(nb_); s_ = 0.0; kb_ = float(np.exp(-blk_ / SR / 0.18))
+for i_ in range(nb_):
+    v_ = tp_[i_]; s_ = v_ if v_ > s_ else kb_ * s_ + (1 - kb_) * v_; zr_[i_] = s_
+ref_ = float(np.percentile(zr_[: int(T_kil * SR / blk_)], 92))
+gk_ = np.convolve(1 - SC_DERIN * np.clip(zr_ / max(ref_, 1e-6), 0, 1), np.ones(3) / 3, mode="same")
+yan_ = np.interp(ts_, (np.arange(nb_) + 0.5) * blk_ / SR, gk_)
+M = (1 - (1 - yan_) * oyun) * (1 - (1 - MUZIK_M) * mekanik)
+_i0, _i1 = int(T_mek0 * SR), int(T_mek1 * SR)
+print("muzik kisma (mekanikler): ortalama %.1f dB, en cok %.1f dB; zarf referansi %.3f"
+      % (20 * np.log10(np.mean(M[_i0:_i1])), 20 * np.log10(np.min(M[_i0:_i1])), ref_))
+mix = kuru.astype(np.float64) * (M * soz_k)[:, None] + destek + soz
+mu11 = (kuru + destek).astype(np.float64); mu12 = kuru.astype(np.float64) * (M * soz_k)[:, None] + destek
+ef11 = np.zeros((N, 2)); ef12 = np.zeros((N, 2))
+for c_, sd_ in ((0, 21), (1, 22)):
+    ry_ = 0.5 * yankila(islak[:, c_], sd_) * 6.0
+    isl_ = (islak[:, c_] + ry_ * Wm) * soz_duck
+    mix[:, c_] += isl_ * M; mu11[:, c_] += (islak[:, c_] + ry_) * soz_duck; mu12[:, c_] += isl_ * M
+    ef12[:, c_] = (sfx[:, c_] * Gd + 0.5 * yankila(sfx[:, c_], sd_) * 6.0 * Gw) * soz_duck
+    ef11[:, c_] = (sfx11[:, c_] + 0.5 * yankila(sfx11[:, c_], sd_) * 6.0) * soz_duck
+    mix[:, c_] += ef12[:, c_]
+
+
+def _oran(ef, mu, a, b):
+    """kesitin tamaminda ve efektin en guclu %10 anlarinda (20 ms) efekt / muzik, dB"""
+    w = int(0.02 * SR); k = max(1, (b - a) // w)
+    e = (ef[a:a + k * w] ** 2).mean(axis=1).reshape(k, w).mean(axis=1)
+    m = (mu[a:a + k * w] ** 2).mean(axis=1).reshape(k, w).mean(axis=1)
+    s = np.argsort(e)[-max(1, k // 10):]
+    return 10 * np.log10(e.mean() / (m.mean() + 1e-12) + 1e-12), 10 * np.log10(e[s].mean() / (m[s].mean() + 1e-12) + 1e-12)
+
+
+print("efekt / muzik (11 -> 12): tum kesit | vurus anlari")
+for ad in ("y_bolunmus", "y_rezonans", "y_kayip", "keles", "magnum", "sniper", "balta", "varil", "bomba_hava", "suru_kosu", "y_boss"):
+    sh = etiketler[ad]; a0_, b0_ = int(sh["k0"] / FPS * SR), int((sh["k0"] + sh["n"]) / FPS * SR)
+    o11 = _oran(ef11, mu11, a0_, b0_); o12 = _oran(ef12, mu12, a0_, b0_)
+    print("  %-11s %6.1f -> %6.1f | %6.1f -> %6.1f dB" % (ad, o11[0], o12[0], o11[1], o12[1]))
+def _db(x, a, b):
+    return 20 * np.log10(np.sqrt(np.mean(np.asarray(x[a:b], dtype=np.float64) ** 2)) + 1e-9)
+
+
+print("darbe anlari (0.4 sn): efekt kuru / efekt yanki / destek / kuru muzik / islak muzik")
+for t_ in HIS_AN:
+    a0_, b0_ = int(t_ * SR), int((t_ + 0.4) * SR)
+    _ek = sfx[a0_:b0_] * Gd[a0_:b0_, None]; _ey = ef12[a0_:b0_] - _ek
+    _km = kuru[a0_:b0_] * (M * soz_k)[a0_:b0_, None]; _im = mu12[a0_:b0_] - _km - destek[a0_:b0_]
+    print("  %6.2f sn  %6.1f %6.1f %6.1f %6.1f %6.1f   (islak icinde yatak %.1f, digeri %.1f)" % (t_, _db(_ek, 0, len(_ek)), _db(_ey, 0, len(_ey)), _db(destek, a0_, b0_),
+          _db(_km, 0, len(_km)), _db(_im, 0, len(_im)), _db(_bed_kopya, a0_, b0_), _db(islak - _bed_kopya, a0_, b0_)))
+_s = np.sqrt(np.mean(soz[a_:b_] ** 2)) + 1e-9
+_r11 = np.sqrt(np.mean((mu11 + ef11)[a_:b_] ** 2)) + 1e-9; _r12 = np.sqrt(np.mean((mu12 + ef12)[a_:b_] ** 2)) + 1e-9
+print("boss sozu / arka plan: 11 %.1f dB -> 12 %.1f dB (pencere %.2f-%.2f sn)" % (20 * np.log10(_s / _r11), 20 * np.log10(_s / _r12), a_ / SR, b_ / SR))
+with open(os.path.join(OUT9, "etiket12.txt"), "w") as _f:
+    for ad, sh in etiketler.items():
+        _f.write("%s %.4f %.4f\n" % (ad, sh["k0"] / FPS, sh["n"] / FPS))

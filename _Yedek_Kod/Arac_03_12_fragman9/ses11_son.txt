@@ -1,0 +1,7 @@
+# --- 10) logo en sonda (11. surum): kendi sesi (sfx'te); alta hafif sub; ekran kapanisi (cizgiye cokus): tarama + darbe + tik
+ekle(kuru, sub_dron(T_marka, T_son, D1, 0.4), T_marka)
+T_kapanis = T_marka + S_("marka") - 8 / FPS
+ekle(islak, tarama(2400.0, 90.0, 0.34, 0.5), T_kapanis)
+ekle(kuru, kick(70, 28, 0.6, 0.55, tik=0.15), T_kapanis + 0.2)
+ekle(islak, tik(0.6), T_kapanis + 0.27)
+

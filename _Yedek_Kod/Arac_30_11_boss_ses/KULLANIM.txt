@@ -22,6 +22,14 @@ ZINCIR (venv python, HF_HUB_OFFLINE=1, PYTHONIOENCODING=utf-8):
      ekrandaki sozu prefaba yazar (boss_soz_yaz.py: enes_baba.prefab BossZombi.soz, YAML \u kacislari), E:\ptz_snap'i esitler, boss8 cekimi.
   Ciktilar: E:\ptz_tts\aday8 (60 ham aday + olcum), islenmis8 / islenmis8b (isleme turlari), son8 (secilen: boss_soz.wav 3.9 sn, 58 Hz, ham aday).
 
+2. TUR (ayni gun, kullanici "lafi begenmedim, cok daha etkili olmali"): yeni replik "KARANTINA BITTI... INFAZ BASLIYOR." (bossun unvani
+  KARANTINANIN INFAZCISI ile bagli; adaylar: infaz / kacis2 "Kacis yok... Infaz basliyor." / hepsi / olum "Burada olum bile benden korkar." /
+  nefes "Son nefesini... ben alacagim."). soz_uret8.py --sert (duygu 0.6-0.95), 45 aday (aday9), iki whisper ham: hepsi hatasiz.
+  Canavar zincirinde "Karantina bitti"nin kisa heceleri hirlamada kayboldu: siddet 5 / 2 whisper'da cozulmedi -> siddet 6 / 7 (doku hafif, yavas);
+  secilen infaz_r3490_e95_c45_s11__s6 (turbo 0, medium 0.03: "gitti" bir harf) -> son9\boss_soz.wav (6.0 sn, soz ~4.6 sn, 56 Hz).
+  NOT: iki modelde 0 kapisi bu replikte tam saglanmadi (ikinci modelde 1 harf); ekranda yazi var.
 OYUNDA: BossGirisi sozu boss_soz_zarf.txt'ten olcer (sozSure ~3.9 sn, eski 3.1), kukreme sozden sonra; BossZombi.soz prefabta (kod varsayilani da ayni).
 SES DINLENMEDI: olcu (iki whisper, perde, spektrogram E:\ptz_tts\spektro8.png) ile secildi. Begenilmezse: daha sert = islenmis8\*__s2 / __s3 (whisper
   cozemedi ama ekranda yazi var), baska replik = soz_uret8.py METINLER (kacis / koku / kimse / jen adaylari aday8'de hazir, olcumleri olcum_turbo.json).
+  seviye_duzelt.py <girdi.wav> <cikti.wav> [hedef_db]: islenmis sozun etkin duzeyi (tepe normalizasyonu tek bir vurusa takiliyordu: govde -30 dB) ->
+  -20 dB, yumusak sinir. 2. tur sozu (infaz) bununla duzeltildi; son9\boss_soz_sessiz_ham.wav = duzeltme oncesi.

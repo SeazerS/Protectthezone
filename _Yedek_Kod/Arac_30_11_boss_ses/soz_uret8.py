@@ -16,9 +16,17 @@ METINLER = {
     "koku": "Saklan istersen... Seni kokundan bulurum.",
     "kimse": "Kimse gelmeyecek... Yalnız ben geldim.",
     "jen": "Jeneratörün sustuğunda... sen de susacaksın.",
+    # 2. tur (kullanici "lafi begenmedim, cok daha etkili olmali"): bossun unvani KARANTINANIN INFAZCISI ile baglantili, kisa, infaz ilani
+    "infaz": "Karantina bitti... İnfaz başlıyor.",
+    "kacis2": "Kaçış yok... İnfaz başlıyor.",
+    "hepsi": "Hepsini öldürdüm... Sıra sende.",
+    "olum": "Burada ölüm bile benden korkar.",
+    "nefes": "Son nefesini... ben alacağım.",
 }
 REFLER = ["9440291734787576132", "3490740693686601995"]
 AYARLAR = [(0.45, 0.35), (0.6, 0.3), (0.75, 0.4)]
+if "--sert" in sys.argv:                                     # 2. tur: daha saldirgan okuma
+    sys.argv.remove("--sert"); AYARLAR = [(0.6, 0.3), (0.8, 0.4), (0.95, 0.45)]
 TOHUMLAR = [11, 23]
 
 arg = sys.argv[1:]

@@ -24,6 +24,13 @@ public class VurusHissi
     [Tooltip("Vurulan zombinin animasyonu bu kadar sn donar (vurus karesi); oldurunce de donup sonra duser. 0 = yok.")]
     public float donma = 0f;
 
+    [Header("Seri isabet (02.12, taramali)")]
+    [Tooltip("Ayni zombiye 0.4 sn arayla bu kadar ardisik isabet onu sarsar (iri savrulma + kisa sendeleme, sonra 1.4 sn bekler). 0 = yok.")]
+    public int seriEsik = 0;
+    public float seriSavrulma = 7f;
+    public float seriSendeleme = 0.25f;
+    [Range(0.1f, 1f)] public float seriSendelemeHizi = 0.65f;
+
     [Header("Oyuncuya his")]
     [Tooltip("Oldurucu vurusta tum oyun bir anlik agirlasir (sn); kafadan oldurunce ikincisi. Sadece sniper icin.")]
     public float durdurma = 0f;

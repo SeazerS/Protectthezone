@@ -44,7 +44,7 @@ public class OrtamYonetmeni : MonoBehaviour
     float kamAramaZamani;
     CharacterController oyuncuCC;
     Vector2 ruzgar = new Vector2(-1.6f, 0.5f);
-    bool yagmur;
+    bool yagmur, kis;
     float basla;
 
     // ---- ortak dokular (sahneler arası paylaşılır, bir kez üretilir)
@@ -73,7 +73,10 @@ public class OrtamYonetmeni : MonoBehaviour
     {
         gun = FindObjectOfType<GeceGunduzSistemi>();
         yagmur = YagmurluHava.Aktif != null;
+        kis = YagmurluHava.KisAktif;
         if (yagmur) ruzgar = YagmurluHava.Aktif.ruzgar;
+        // 02.12 kış: ayazda güve uçmaz (lamba çevresinde kar taneleri döner)
+        if (kis) pervane = false;
         basla = Time.time;
         sonrakiHeli = Time.time + ilkHelikopter * Random.Range(0.85f, 1.25f);
         sonrakiUfuk = Time.time + Random.Range(10f, 22f);
@@ -431,13 +434,14 @@ public class OrtamYonetmeni : MonoBehaviour
 
     void NefesGuncelle(Transform k, float gece)
     {
-        float soguk = yagmur ? 0.85f : Mathf.InverseLerp(0.55f, 0.9f, gece);
+        // 02.12 kış: ayaz, buhar koyu ve sık
+        float soguk = kis ? 1.3f : yagmur ? 0.85f : Mathf.InverseLerp(0.55f, 0.9f, gece);
         if (soguk <= 0.01f || GirisSahnesi.Oynuyor || ZaferSahnesi.Aktif || Time.timeScale < 0.5f) return;
         bool yorgun = StarterAssets.FirstPersonController.YorgunMu;
         float kosu = SilahSalinim.KosuAgirligi;
         if (Time.time >= nefesSonraki)
         {
-            float aralik = yorgun ? 1.15f : (kosu > 0.5f ? 1.6f : 3.4f);
+            float aralik = (yorgun ? 1.15f : (kosu > 0.5f ? 1.6f : 3.4f)) * (kis ? 0.8f : 1f);
             nefesSonraki = Time.time + aralik * Random.Range(0.88f, 1.12f);
             nefesBitis = Time.time + (yorgun ? 0.38f : 0.55f);
             nefesHiz = yorgun ? 26f : 15f;

@@ -1,0 +1,62 @@
+# --- 10. surum (03.12, 45 sn): kullanici "fragmani 45 saniye olarak sinirla. Dili turkce olarak ayarla sadece ve ingilizceyle ilgili bir sey
+#     ekleme. Logoyu en sona alip dogrudan aksiyon ve Yanki mekanigi ile gir." Ingilizce yalniz oyunun adi (PROTECT THE ZONE) ve WinterAp logosu.
+#     Kanca -> bolunmus ekran (Yanki mekanigi) -> HIS montaji (gorev alt yazisi keles agir cekiminde) -> yanki rezonans -> KABUS + Bolum 2
+#     -> CELLAT sozu -> son mermi -> baslik -> KUZEY HATTI yakinda -> logo. Duzeltmeler 9. surumun 2. turundan (Fable 5.2): balta tam zincir,
+#     boss alt yazisi, son mermide isabet, kuzey sonusu, tam kare (harman yok), bolunmus giriste glitch yok.
+KUZEY_ZAMAN.update(bolum=0.3, damga=1.0, son=2.95, lamba=3.23, bitis=3.8)    # kaynak 80'den: lamba_son (177 - 80) / 30
+# --- 0) kanca: yanki jeneratorun yaninda ates ediyor (ilk kare siyah degil)
+V(Y8, "seg:oynat_teleyakin+33", 2.3, stil="gece", isik=1.3, etiket="kanca_yanki", vurus=0.0,
+  alt=[("BU, SENSİN.", 0.3, BEYAZ), ("BİR ÖNCEKİ DALGADAN.", 0.9, MAVI)])
+# --- 1) Yanki mekanigi: solda dalga 1 (sen), sagda dalga 2 (yankin ayni yolu oynatir)
+BOLUNMUS(Y7, T1 + KF["bolunmus_t"], T2O + KF["bolunmus_t"], 2.4, (T1, T2O), odak_sol=KF["odak_sol"], odak_sag=KF["odak_sag"], etiket="y_bolunmus",
+         vurus=0.7, stil="gece", isik=1.3)
+# --- 2) HIS montaji
+V(H9, 106, 1.3, stil="gece",                                    # 96-105: oyunun gorev karti (JENERATORLERI KORU) soluyor
+ isik=1.3, vurus=1.0, etiket="keles_yavas", sars=0.3, zoom=1.2, odak=(0.58, 0.55),
+  alt=[("SON JENERATÖRÜ", 0.15, BEYAZ), ("KORU.", 0.55, AMBER)])
+V(H9B, 50, 0.9, stil="gece", isik=1.3, vurus=0.7, etiket="keles", ca=1)
+V(H9B, 404, 0.9, stil="gece", isik=1.4, vurus=0.6, etiket="keles_sekme", zoom=1.2, odak=(0.47, 0.5))
+V(H9B, 1140, 1.2, stil="gece", isik=1.3, zoom=1.4, odak=(0.5, 0.47), vurus=0.5, etiket="ikmal_etiket")
+V(H8, KF["h_pompali"], 1.1, stil="gece", isik=1.4, vurus=1.2, sars=0.7, etiket="pompali", zoom=1.06, odak=(0.5, 0.5))
+V(H8, KF["h_magnum"], 1.4, stil="gece", isik=1.25, vurus=0.8, etiket="magnum")
+V(S8, KF["sn_yavas"], 1.0, stil="gece", isik=1.75, vurus=1.1, etiket="sniper_yavas", sars=0.35, ca=1, zoom=1.3, odak=(0.5, 0.6))
+V(YK2, "seg:bomba_hava+44", 0.8, stil="sicak", vurus=1.1, sars=0.7, etiket="bomba_hava", isik=1.1)
+V(YK2, "seg:firsat+114", 0.7, stil="sicak", isik=1.1, vurus=1.2, flas=0.35, sars=0.8, etiket="firsat_patlama")
+# balta: kesintisiz zincir (tam kare): 134 hafif oncesi, 145 / 155 hafif, 173 agir, 189 kafa oldu; 202-250 uc kat (toparlanma, kafasiz bekleyis),
+#   250-270 gercek hiz dusus. Kaldiriste kadraj asagi kayar (balta ust seritte kesilmesin), dususte yukari (govde alt seritte kalmasin)
+V(H9C, 134, 3.47, hiz=[(0.0, 1.0), (0.655, 1.0), (0.662, 3.0), (0.81, 3.0), (0.817, 1.0), (1.0, 1.0)], stil="gece", isik=1.0, vurus=0.6, etiket="balta",
+  ykay=[(0.0, 0), (0.311, 0), (0.408, 120), (0.515, 120), (0.631, 0), (0.835, 0), (0.932, -110), (1.0, -110)])
+# --- 3) yanki rezonans (oyunun kendi ipucu: YAKININDA SAVAS: YANKIN DAHA SERT VURUR.)
+# +20: oncesinde REZONANS etiketi kenardan giriyor ve oyunun bandi 4-6 kare yanip gidiyor; ipucu alt yazida (oyundaki cumle)
+V(Y7, "seg:oynat_yanyana+20", 1.8, stil="gece", isik=1.25, etiket="y_yanyana", vurus=0.5,
+  alt=[("YAKININDA SAVAŞ:", 0.15, BEYAZ), ("YANKIN DAHA SERT VURUR.", 0.55, MAVI)])
+# --- 4) KABUS + Bolum 2
+V(SN8, KF["suru_kosu"], 1.6, stil="gece", isik=1.25, etiket="suru_kosu", vurus=0.6, ca=1,
+  alt=[("DÖRT ZORLUK.", 0.2, BEYAZ), ("KÂBUS SENİ BEKLİYOR.", 0.6, KIRMIZI)])
+V(S6, 93, 1.3, stil="yagmur", isik=2.1, vurus=0.6, etiket="sehir_genis", alt=[("BÖLÜM 2", 0.1, BEYAZ), ("ŞEHİR MERKEZİ.", 0.4, AMBER)])
+V(S6, "seg:dev+130", 0.9, stil="yagmur", vurus=0.7, etiket="dev_simsek", zoom=1.1, odak=(0.5, 0.42), darbe=0.7)
+# --- 5) boss: ad karti, soz (kendi alt yazimiz; oyunun altyazisi kirpmayla seridin altinda), kukreme
+SIYAH(0.2, "boss_oncesi")
+V(B8, "seg:basla+59", 1.4, stil="gece", etiket="boss_ad", kirp=BOSS_KIRP, vurus=0.6, zoom=1.12, odak=(0.5, 0.42))
+V(B8, boss_kare("boss_soz", -6), 2.8, stil="gece", etiket="boss_soz", isik=1.06, kirp=KUKREME_KIRP,
+  alt=[("KARANTİNA BİTTİ...", 0.36, BEYAZ), ("İNFAZ BAŞLIYOR.", 1.6, KIRMIZI)])
+V(B8, boss_kare("boss_kukreme", 2), 1.0, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=KUKREME_KIRP, darbe=0.8)
+# --- 6) dusus + son mermi (isabet kesitte; oyunun isabet parlamasi bastirilir)
+V(SN8, KF["suru_yavas"], 1.3, stil="gece", isik=1.25, etiket="suru_yavas", vurus=1.0, ca=2, alt=[("ONLAR DURMUYOR.", 0.2, BEYAZ)])
+KART("SON MERMİ.", 0.7, px=84, etiket="kart8", vurus=1.0, braam=True, whoosh=False)
+V(KIL, 44, 0.45, stil="kil", etiket="kil_ucus")
+V(KIL, 67, 1.05, stil="kil", etiket="kil_yakin", kisik=[(87, 1.0), (88, 0.5), (89, 0.6), (90, 0.7), (92, 0.85), (95, 1.0)])
+V(KIL, 128, 1.0, stil="kil", etiket="kil_olum", isik=1.6, zoom=1.12, odak=(0.5, 0.36))
+V(KIL, 186, 1.0, stil="kil", etiket="kil_zafer", cikisKarart=6, isik=1.35)
+SIYAH(0.3, "sessizlik")
+BASLIK(3.4, 1.5, 2.0, 2.9)
+# --- 7) BOLUM 3 KUZEY HATTI yakinda: tipiden gelen suru, YAKINDA damgasi; lamba bir kerede soner, sahne kararir
+SIYAH(0.15, "kuzey_oncesi")
+V(KZ, 80, KUZEY_ZAMAN["bitis"], stil="kar", etiket="kuzey_hatti", girisKarart=8, vurus=0.0, kar=True, kuzey=True)
+SIYAH(0.3, "kuzey_sonrasi")
+# --- 8) logo en sonda: WinterAp (kendi sesiyle), tup ekran gibi cizgiye coker
+# 36-37 gri parlama: karanliktan 5 karede acilir. ~50. karede alta "SUNAR" geliyor (sonda anlamsiz): goruntu 30 px asagi, yazi alt seridin altinda
+# 38-52 zemin griden maviye iniyor (siyahtan sonra soluk): siyah seviyesi kaynak karesine gore bastirilir, logo karanliktan acilir
+V(MRK, 38, 2.4, stil="temiz", etiket="marka", vurus=0.0, girisKarart=5, crt_kapanis=8, ykay=[(0.0, 30), (1.0, 30)],
+  siyah=[(36, 0.54), (38, 0.40), (40, 0.30), (42, 0.21), (44, 0.155), (46, 0.10), (48, 0.083), (50, 0.055), (52, 0.02), (54, 0.0)])
+SIYAH(0.5, "son")
