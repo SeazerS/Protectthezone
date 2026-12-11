@@ -1,0 +1,45 @@
+05.12 DIL DESTEGI (TURKCE / INGILIZCE) - OKU 147
+
+NE VAR
+- Assets/Script/Dil/Dil.cs        : cekirdek. Turkce yazi kodda kalir; Dil.T("TURKCE") Ingilizcede tablodan cevirir,
+                                    Dil.F("KALIP {0}", x) bilesik yazi icin (Ingilizcede InvariantCulture, nokta ondalik).
+- Assets/Script/Dil/DilTarayici.cs : sahne acilinca (Ingilizcede) sahnedeki TMP / Text / TextMesh yazilarini birebir eslesmeyle cevirir;
+                                    dil degisince (Dil.Degisti) acik sahnedeki butun yazilari ileri / geri cevirir.
+- Assets/Resources/Dil/*.txt       : tablolar. Her satir "turkce<TAB>ingilizce", "\n" kacisi, "#" yorum. Butun dosyalar birlikte yuklenir.
+    en_sahne / en_veri / en_ayar  -> tablo_yaz.py uretir (listeyi orada duzelt, yeniden calistir)
+    en_menu (AnaMenu, sicil, ipucu), en_oyun (GameManager, HUD, dalga), en_mekanik (yanki, elektrik, silah),
+    en_sinematik (giris, bitis, boss) -> elle duzenlenir
+  Ayni anahtar iki dosyada ayni Ingilizceyle sessiz gecer; farkli Ingilizceyle uyari verir, ilk dosya kazanir.
+- Ayarlar paneli: GORUNTU altinda DIL bolumu, "Dil / Language" satiri (TURKCE / ENGLISH), oklarla canli onizleme.
+  KAYDET kalici yazar (PlayerPrefs "Dil": 0 TR, 1 EN); ana menude sahne yeniden yuklenir ve ayarlar paneli acik doner
+  (SettingsManager.DilYenilemesi). KAPAT geri alir. Oyun icinde degisiklik DilTarayici ile canli uygulanir.
+- Varsayilan dil: kayit yoksa sistem dili Turkce ise TR, degilse EN. Komut satiri "-dil en" / "-dil tr" ezer (testler icin).
+- Boss sozu: Ingilizcede Resources/BossGirisi/boss_soz_en.wav + boss_soz_en_zarf.txt (Arac_04_12_boss_ses_en uretimi).
+  SesOlayi yine "boss_soz" bildirir.
+- TAM EKRAN AYARI KALDIRILDI: oyun her oturumda bir kez Screen.fullScreen = true yapar, eski "TamEkran" anahtarini siler.
+  Sahnelerdeki fullscreenToggle alani artik kullanilmiyor (zararsiz). FullScreen satiri PaneliGiydir'de silinir.
+
+YENI YAZI EKLERKEN
+1. Kodda Turkce yaziyi Dil.T("...") ya da Dil.F("... {0}", x) ile sar. Kimlik olarak karsilastirilan yazilari (PlayerPrefs anahtari,
+   olay adi, SilahAdi, patlama etiketi) SARMA; gosterildigi yerde cevir.
+2. Uygun tabloya "turkce<TAB>ingilizce" satiri ekle (yer tutucular {0} {1} ayni sayida olmali).
+3. python _Yedek_Kod\Arac_05_12_dil\dil_denetim.py : tabloda olmayan anahtar, yer tutucu uyusmazligi, cakisma, sarilmamis
+   Turkce harfli yazi listesi. ("--hepsi" her seyi listeler.) Bilesik "a" + sabit + "b" seklindeki anahtarlari arac tam
+   okuyamaz, "eksik" gorunur (BitisPaneli yanki satiri gibi): tabloda var mi elle bak.
+4. Editorde / debug derlemede Dil.Eksikler bulunamayan yazilari toplar.
+
+TEST
+- liste_yap.py -> Arac_22_11_denetim\liste_05_12_dil.txt : 22 Ingilizce test (-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\<ad>.txt,
+  DilEksikYaz.cs her 5 sn eksikleri doker) + 01.12 tam listesi Turkce (-dil tr).
+- DilTest.cs (-dtOut): Turkceden baslar, ayarlarda Dil satiri var / FullScreen yok, ok ile canli Ingilizce, KAPAT geri alir,
+  ok + KAYDET -> sahne yeniden kurulur, ayarlar Ingilizce acik; menu panelleri + KarantinaSokagi giris / HUD / duraklatma
+  goruntuleri, kalan Turkce harf taramasi, canli TR <-> EN gecis. Sonda "BITTI hata=N".
+- Calistirma: baslat.ps1 -Gercek E:\ptz_snap -Liste liste_05_12_dil.txt -Kok E:\ptz_out\dil_05_12 -Temizle
+- Eski testlerden Turkce yazi karsilastiranlar (HedefTest24 "DALGA 1 TEMIZLENDI", KosuVarilTest "PATLIYOR!" vb.) -dil en ile
+  dogal olarak kalir; bunlar Turkcede regresyon olarak kosar.
+
+DIKKAT
+- Turkce icerikli .cs / .txt dosyalarini PowerShell Set-Content ile yazma (harfler bozulur): Edit araci ya da .py.
+- Tablolar UTF-8 BOMsuz, LF.
+- Ingilizce yazilar Turkceden uzun olabilir: dar kutular (destek cipi, fener "CHARGING 45%", yildiz hedef satirlari 250 px,
+  SERVICE RECORD dugmesi, BossIsareti 380 px) goruntuyle kontrol edilmeli.

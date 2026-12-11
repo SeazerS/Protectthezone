@@ -242,7 +242,7 @@ public class Balta : SilahTemel
             SesCalar.Cal2B(SesKutuphanesi.Rastgele(k.baltaDuvar), 0.8f * sesSeviyesi);
         }
         if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.Titret(1.4f, 1.2f);
-        GeriBildirimHUD.Bildir("BALTA", "KIRILDI  ·  mermi kutuları azar azar onarır", 3.5f);
+        GeriBildirimHUD.Bildir(Dil.T("BALTA"), Dil.T("KIRILDI  ·  mermi kutuları azar azar onarır"), 3.5f);
         Kirildi?.Invoke(this);
     }
 
@@ -255,7 +255,7 @@ public class Balta : SilahTemel
         bool kirikti = Kirik;
         can = Mathf.Min(azamiCan, Can + azamiCan * oran);
         CanYaz();
-        GeriBildirimHUD.Bildir("BALTA", (kirikti ? "ONARILDI" : "BİLENDİ") + "  ·  %" + Mathf.RoundToInt(CanOrani * 100f), 2.5f);
+        GeriBildirimHUD.Bildir(Dil.T("BALTA"), Dil.T(kirikti ? "ONARILDI" : "BİLENDİ") + "  ·  " + Dil.F("%{0}", Mathf.RoundToInt(CanOrani * 100f)), 2.5f);
     }
 
     // kırıkken seçmeye / savurmaya çalışınca
@@ -264,7 +264,7 @@ public class Balta : SilahTemel
         if (Time.unscaledTime < uyariSonra) return;
         uyariSonra = Time.unscaledTime + 0.6f;
         if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
-        GeriBildirimHUD.Bildir("BALTA", "KIRIK  ·  mermi kutuları azar azar onarır", 2.5f);
+        GeriBildirimHUD.Bildir(Dil.T("BALTA"), Dil.T("KIRIK  ·  mermi kutuları azar azar onarır"), 2.5f);
     }
 
     // sağ alttaki mermi kutusunda (Kalan_Mermi / Slash / Toplam_Mermi) balta elindeyken sayılar yerine can çubuğu
@@ -308,9 +308,9 @@ public class Balta : SilahTemel
         // soldaki turuncu vurgu çizgisinin sağından başlasın (mermi sayıları gibi)
         canKok.offsetMin = new Vector2(44f, 12f); canKok.offsetMax = new Vector2(-18f, -10f);
         TMP_FontAsset font = KalanMermi.font;
-        var etiket = Yazi(canKok, "Etiket", "BALTA", font, 15f, CanSoluk, TextAlignmentOptions.TopLeft);
+        var etiket = Yazi(canKok, "Etiket", Dil.T("BALTA"), font, 15f, CanSoluk, TextAlignmentOptions.TopLeft);
         etiket.characterSpacing = 6f;
-        canYazi = Yazi(canKok, "Yuzde", "%100", font, Mathf.Max(24f, KalanMermi.fontSize * 0.8f), Color.white, TextAlignmentOptions.TopRight);
+        canYazi = Yazi(canKok, "Yuzde", Dil.F("%{0}", 100), font, Mathf.Max(24f, KalanMermi.fontSize * 0.8f), Color.white, TextAlignmentOptions.TopRight);
         var zemin = new GameObject("Cubuk", typeof(RectTransform)).AddComponent<Image>();
         zemin.rectTransform.SetParent(canKok, false);
         zemin.rectTransform.anchorMin = new Vector2(0f, 0f); zemin.rectTransform.anchorMax = new Vector2(1f, 0f);
@@ -345,7 +345,7 @@ public class Balta : SilahTemel
         float o = CanOrani;
         Color renk = Kirik ? CanKirmizi : o < 0.25f ? CanKirmizi : o < 0.5f ? Color.Lerp(CanKirmizi, CanAmber, (o - 0.25f) / 0.25f) : CanAmber;
         // kırık değilken %0 görünmesin (0.3f * 100 tavana yuvarlanınca 31 çıkıyordu)
-        canYazi.text = Kirik ? "KIRIK" : "%" + CanYuzdesi;
+        canYazi.text = Kirik ? Dil.T("KIRIK") : Dil.F("%{0}", CanYuzdesi);
         canYazi.color = Kirik ? CanKirmizi : Color.white;
         canDolgu.rectTransform.anchorMax = new Vector2(Mathf.Max(0.001f, o), 1f);
         canDolgu.color = renk;

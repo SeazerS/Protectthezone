@@ -152,3 +152,56 @@ public class ZombiYuruyus : MonoBehaviour
         if (t != null) t.rotation = q * t.rotation;
     }
 }
+
+// 08.12 devin adım döngüsü yalnız yürürken çalsın: vururken, sersemken, dururken susar, yürüyünce kaldığı yerden sürer
+public class AdimDongusu : MonoBehaviour
+{
+    Dusman dusman;
+    AudioSource kaynak;
+    Animator animator;
+    UnityEngine.AI.NavMeshAgent ajan;
+    float taban, agirlik;
+    bool duraklatildi;
+
+    // test bakıyor
+    public bool Yuruyor { get; private set; }
+    public float Agirlik => agirlik;
+    public float Taban => taban;
+    public bool Duraklatildi => duraklatildi;
+
+    public static AdimDongusu Kur(Dusman d, AudioSource k)
+    {
+        if (d == null || k == null) return null;
+        var a = d.GetComponent<AdimDongusu>();
+        if (a == null) a = d.gameObject.AddComponent<AdimDongusu>();
+        a.dusman = d;
+        a.kaynak = k;
+        a.taban = k.volume;
+        a.animator = d.GetComponent<Animator>();
+        a.ajan = d.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        k.volume = 0f;
+        return a;
+    }
+
+    bool YuruyorMu()
+    {
+        if (dusman.OlduMu || dusman.VuruyorMu || dusman.SaldiriyorMu || dusman.Sersem) return false;
+        if (ajan == null || !ajan.enabled || !ajan.isOnNavMesh || ajan.isStopped || ajan.velocity.sqrMagnitude < 0.04f) return false;
+        if (animator == null) return true;
+        var s = animator.GetCurrentAnimatorStateInfo(0);
+        return s.IsName("Walk") || s.IsName("Run") || s.IsName("Kos");
+    }
+
+    // düzey her kare buradan yazılıyor: boss girişinde SesKapisi üstüne kısıyor
+    void Update()
+    {
+        if (dusman == null || kaynak == null || dusman.OlduMu) { enabled = false; return; }
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
+        Yuruyor = YuruyorMu();
+        agirlik = Mathf.MoveTowards(agirlik, Yuruyor ? 1f : 0f, dt * (Yuruyor ? 6f : 4f));
+        kaynak.volume = taban * agirlik;
+        if (agirlik <= 0f && !duraklatildi) { kaynak.Pause(); duraklatildi = true; }
+        else if (agirlik > 0f && duraklatildi) { kaynak.UnPause(); duraklatildi = false; }
+    }
+}

@@ -15,6 +15,9 @@ using Object = UnityEngine.Object;
 // GECICI (sadece kopyada, ses kapali): 13.11 denge botu (30.10 DengeTest'ten, guncel koda uyarlandi).
 // Oyuncu botu gercek silahlarla (AtesEt, sarjor animasyonu) ates eder, bomba atar, kutuya "gider" (yol suresi kadar ates yok), kit kullanir;
 // 5 dalga + boss sonuna kadar. Hedef: jeneratore vuran / en yakin zombi. -dbOut <k> -dbSahne <yol> -dbZorluk 0|1|2 [-dbIsabet 1] [-dbVerim 0.72] [-dbTohum 1]
+// 08.12 (Fable B, fener): -dbFener 0|1 (0 = fener hep kapali, 1 = hep acik ve hedefe / en yakin saldirgana donuk, pil biterse dolana kadar bekler;
+// verilmezse fenere dokunmaz). Dalga basina FENER satiri: kamasma, kamasik sure, jeneratore inen vurus / cubuk kaybi, atis, golge kadin sayisi,
+// isikta / karanlikta / fenerde sure, golgeye atis ve o anki hasar carpani, fener acik sure, pil. Isabet modeli ve tohum aynen (fener rnd cekmez).
 public static class DengeBot
 {
     const BindingFlags Ozel = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
@@ -24,6 +27,12 @@ public static class DengeBot
     static float isabetCarpani = 1f, verim = 0.72f, azamiSn = 2700f, tepki = 0.45f;
     static int tohum = 1, zorluk = 1;
     static bool bombacisiz, eskiDogma;
+    // fener (08.12)
+    static int fenerKip = -1;
+    static ElFeneri fener;
+    static bool bakildi, oncekiBitti;
+    static float sonTik = -1f, pilDongusuBas = -1f;
+    static readonly List<float> pilDonguleri = new List<float>();
     static System.Random rnd;
     static readonly StringBuilder sb = new StringBuilder();
     static int kare;
@@ -56,6 +65,10 @@ public static class DengeBot
     {
         public int no; public float bas, bitis = -1f, enDusukBar = 1f, kayip, onarim; public int dogan, olen, duvar, kutu, kit, bombaKutu, kitKullanim, bomba;
         public int[] atis = new int[4]; public float bossGelis = -1f, bossOlum = -1f;
+        // fener (08.12)
+        public int kamasmaBas, kamasma, jenVurus, golgeDogan, golgeAtis, golgeCarpanSay;
+        public float kamasikSn, golgeIsikSn, golgeKaranlikSn, golgeFenerSn, golgeCarpanTop, fenerAcikSn, pilEnDusuk = 1f;
+        public int ToplamAtis => atis.Sum();
     }
     static readonly List<Dalga> dalgalar = new List<Dalga>();
     static Dalga su;
@@ -78,6 +91,7 @@ public static class DengeBot
         azamiSn = float.Parse(Arg("-dbAzamiSn") ?? "2700", C);
         bombacisiz = a.Contains("-dbBombacisiz");
         eskiDogma = a.Contains("-dbEskiDogma");
+        fenerKip = int.Parse(Arg("-dbFener") ?? "-1", C);
         rnd = new System.Random(tohum);
         UnityEngine.Random.InitState(tohum);
         Directory.CreateDirectory(cikti);
@@ -89,7 +103,7 @@ public static class DengeBot
         Zorluk.Secili = (Zorluk.Seviye)zorluk;
         GameManager.YeniOyunHazirla();
         typeof(GirisSahnesi).GetField("oynandi", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, true);
-        sb.AppendLine($"SAHNE {sahne} ZORLUK {Zorluk.Simdiki.ad} isabet x{isabetCarpani} verim {verim} tepki {tepki} tohum {tohum}");
+        sb.AppendLine($"SAHNE {sahne} ZORLUK {Zorluk.Simdiki.ad} isabet x{isabetCarpani} verim {verim} tepki {tepki} tohum {tohum} fener {fenerKip}");
         Application.logMessageReceived += (m, st, tur) => { if (tur == LogType.Error || tur == LogType.Exception) sb.AppendLine($"[{tur}] {m.Split('\n')[0]}"); };
         EditorApplication.update += Tick;
         EditorApplication.isPlaying = true;
@@ -149,8 +163,16 @@ public static class DengeBot
                 silah = 0;
                 YerleriKur();
                 L($"basladi: mermi {string.Join("/", gm.Weapons.Select(w => w.GetComponent<SilahTemel>().YedekMermi))} kit {Kaynaklar.Al(Kaynaklar.Saglik)} bomba {Kaynaklar.Al(Kaynaklar.Bomba)} kosu {kosu:F1}; yer {yerler.Count}");
+                fener = ElFeneri.Aktif;
+                if (fener != null)
+                    L($"fener kip {fenerKip}: pil {fener.pilSuresi} sn / sarj {fener.sarjSuresi} sn, kamastirma {fener.kamastirmaMenzili} m / {fener.kamastirmaAcisi} derece / {fener.kamasmaEsigi} sn -> {fener.kamasmaSuresi} sn, bagisiklik {fener.kamasmaBagisikligi}, pil {fener.kamastirmaPili}");
+                else L("fener YOK");
+                sonTik = Time.time;
                 return;
             }
+            float dt = Mathf.Max(0f, Time.time - sonTik);
+            sonTik = Time.time;
+            bakildi = false;
 
             if ((bool)Al(gm, "oyunBittiMi")) { Bitir((bool)Al(gm, "kaybedildi") ? "KAYBETTI" : "KAZANDI"); return; }
             if (Time.time > azamiSn) { Bitir("ZAMAN ASIMI"); return; }
@@ -160,7 +182,7 @@ public static class DengeBot
             {
                 if (su != null) { su.onarim = gm.HealtBar.fillAmount - sonBar; DalgaKapat(); }
                 sonAsama = asama;
-                su = new Dalga { no = asama + 1, bas = Time.time };
+                su = new Dalga { no = asama + 1, bas = Time.time, kamasmaBas = ElFeneri.KamastirmaSayisi };
                 dalgalar.Add(su);
                 var sd = gm.Stages[asama];
                 L($"===== DALGA {su.no} {sd.asamaAdi}: kalan {gm.EnemyCounter.text}, aralik {Al(gm, "enemyOutTime")} sn, sinir {sd.azamiCanli}, can x{sd.canCarpani}, hasar x{sd.hasarCarpani}, boss {(sd.bossPrefab != null)}; cubuk {gm.HealtBar.fillAmount:F2}");
@@ -181,13 +203,27 @@ public static class DengeBot
                     su.dogan++;
                     if (bombacisiz) { var ba = d.GetComponent<BombaciAsker>(); if (ba != null) Object.Destroy(ba); }
                     if (Tur(d) == "BOSS") { su.bossGelis = Time.time; L("boss geldi"); }
+                    if (Tur(d) == "Kadin") su.golgeDogan++;
                     var dd = d; var dl = su;
                     d.Oldu += () => { dl.olen++; if (Tur(dd) == "BOSS") { dl.bossOlum = Time.time; L($"BOSS OLDU ({Time.time - dl.bossGelis:F0} sn)"); } };
+                    // jeneratöre inen her vuruş o anki dalgaya
+                    d.Vurdu += () => { if (su != null) su.jenVurus++; };
                 }
                 if (d.OlduMu) continue;
                 canli.Add(d);
                 if ((d.VuruyorMu || d.SaldiriyorMu) && duvardaki.Add(d)) su.duvar++;
+                if (d.Kamasik) su.kamasikSn += dt;
+                if (Tur(d) == "Kadin")
+                {
+                    var gz = d.GetComponent<GolgeZombi>();
+                    if (gz != null)
+                    {
+                        if (gz.HasarCarpani(false) >= 0.95f) su.golgeIsikSn += dt; else su.golgeKaranlikSn += dt;
+                        if (gz.Fenerde) su.golgeFenerSn += dt;
+                    }
+                }
             }
+            FenerYonet(dt);
 
             // kamera isinlanan oyuncuyu izlemiyordu (Sehir'de bot hic gormuyordu): goz hep oyuncunun kamera noktasinda
             if (fpc.CinemachineCameraTarget != null) cam.transform.position = fpc.CinemachineCameraTarget.transform.position;
@@ -202,6 +238,8 @@ public static class DengeBot
             if (false && bar < 0.45f && Kaynaklar.Al(Kaynaklar.Saglik) > 0) { su.kitKullanim++; sonBar = gm.HealtBar.fillAmount; }
 
             Oyuncu();
+            // ateş / bomba için bakmadığı karede fener hedefe ya da en yakın saldırgana döner (ateşin nişanı ve rnd değişmez)
+            if (fenerKip == 1 && !bakildi && !BombaAtici.Mesgul) FenerBak();
         }
         catch (Exception e) { sb.AppendLine("ISTISNA " + e); Bitir("HATA"); }
     }
@@ -360,8 +398,50 @@ public static class DengeBot
         return false;
     }
 
+    // 08.12: fener kipi. 0: hep kapalı. 1: hep açık; pil biterse dolana kadar bekler (dolu pilin ömrü ölçülsün)
+    static void FenerYonet(float dt)
+    {
+        if (fener == null || fenerKip < 0 || su == null) return;
+        if (fenerKip == 0) { if (fener.Acik) fener.TestAc(false); return; }
+        bool bitti = fener.PilBitti;
+        if (bitti && !oncekiBitti && pilDongusuBas >= 0f)
+        {
+            float sure = Time.time - pilDongusuBas;
+            pilDonguleri.Add(sure);
+            L($"fener pili bitti: dolu pil {sure:F0} sn surdu (dalga {su.no})");
+            pilDongusuBas = -1f;
+        }
+        oncekiBitti = bitti;
+        if (!fener.Acik && !bitti && fener.Pil >= 0.999f)
+        {
+            fener.TestAc(true);
+            if (fener.Acik) pilDongusuBas = Time.time;
+        }
+        if (fener.Acik) su.fenerAcikSn += dt;
+        su.pilEnDusuk = Mathf.Min(su.pilEnDusuk, fener.Pil);
+    }
+
+    static void FenerBak()
+    {
+        Dusman y = hedef != null && !hedef.OlduMu && canli.Contains(hedef) ? hedef : null;
+        if (y == null)
+        {
+            float en = float.MaxValue;
+            foreach (var d in canli)
+            {
+                if (!(d.VuruyorMu || d.SaldiriyorMu)) continue;
+                float m = Vector3.Distance(cam.transform.position, Merkez(d));
+                if (m < en) { en = m; y = d; }
+            }
+        }
+        if (y == null) return;
+        Vector3 m0 = Merkez(y);
+        Bak(new Vector3(m0.x, Tepe(y), m0.z));
+    }
+
     static void Bak(Vector3 nokta)
     {
+        bakildi = true;
         Vector3 dir = (nokta - cam.transform.position).normalized;
         float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
         float pitch = -Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -474,11 +554,19 @@ public static class DengeBot
             if (rnd.NextDouble() < Kafa[silah] * (silah == 1 ? 1f : isabetCarpani)) nokta = new Vector3(nokta.x, Tepe(hedef) - 0.12f, nokta.z);
         }
         else nokta += cam.transform.right * (rnd.NextDouble() < 0.5 ? -1.2f : 1.2f) + Vector3.up * (float)(rnd.NextDouble() * 0.6 - 0.3);
+        // gölgeye atış: o anki mermi çarpanı (karanlıkta 0.4, ışıkta / fenerde 1)
+        float golgeCarpani = -1f;
+        if (tur == "Kadin") { var gz = hedef.GetComponent<GolgeZombi>(); if (gz != null) golgeCarpani = gz.HasarCarpani(false); }
         Bak(nokta);
         s.AtesEt();
         Cagir(s, "AtesSonrasi");
         Cagir(s, "GeriTep");
         su.atis[silah]++;
+        if (tur == "Kadin")
+        {
+            su.golgeAtis++;
+            if (golgeCarpani >= 0f) { su.golgeCarpanTop += golgeCarpani; su.golgeCarpanSay++; }
+        }
         sonrakiAtis = t + s.dısarıdaAtesSıklıgı;
     }
 
@@ -525,11 +613,22 @@ public static class DengeBot
     static void DalgaKapat()
     {
         su.bitis = Time.time;
+        su.kamasma = ElFeneri.KamastirmaSayisi - su.kamasmaBas;
         var w = gm.Weapons.Select(x => x.GetComponent<SilahTemel>()).ToArray();
         L($"----- DALGA {su.no} bitti: {(su.bitis - su.bas) / 60f:F1} dk, dogan {su.dogan}, olen {su.olen}, jeneratore ulasan {su.duvar}, cubuk kaybi {su.kayip:F2}, " +
           $"en dusuk {su.enDusukBar:F2}; atis K/P/M/S {string.Join("/", su.atis)}; bomba {su.bomba}; kutu m/k/b {su.kutu}/{su.kit}/{su.bombaKutu}; kit {su.kitKullanim}; " +
           $"yedek {string.Join("/", w.Select(x => x.YedekMermi))} kit {Kaynaklar.Al(Kaynaklar.Saglik)} bomba {Kaynaklar.Al(Kaynaklar.Bomba)}" +
           (su.bossGelis >= 0f ? $"; boss {(su.bossOlum >= 0 ? (su.bossOlum - su.bossGelis).ToString("F0") + " sn'de oldu" : "olmedi")}" : ""));
+        L($"      fener: kamasma {su.kamasma}, kamasik {su.kamasikSn:F1} zombi-sn, jeneratore vurus {su.jenVurus}, golge {su.golgeDogan} (isikta {su.golgeIsikSn:F0} / karanlikta {su.golgeKaranlikSn:F0} / fenerde {su.golgeFenerSn:F0} sn), " +
+          $"golgeye atis {su.golgeAtis} (carpan ort {(su.golgeCarpanSay > 0 ? su.golgeCarpanTop / su.golgeCarpanSay : 0f):F2}), fener acik {su.fenerAcikSn:F0} sn, pil en dusuk {su.pilEnDusuk:F2}, dolu pil omru {PilOmru(su):F0} sn");
+    }
+
+    // bu dalganın açık kalma ve kamaştırma hızıyla dolu pil kaç sn yeter (açık değilse 0)
+    static float PilOmru(Dalga d)
+    {
+        if (fener == null || d.fenerAcikSn < 1f) return 0f;
+        float harcama = d.fenerAcikSn / Mathf.Max(1f, fener.pilSuresi) + fener.kamastirmaPili * d.kamasma;
+        return harcama > 0f ? d.fenerAcikSn / harcama : 0f;
     }
 
     static void Bitir(string sonuc)
@@ -542,6 +641,15 @@ public static class DengeBot
         foreach (var d in dalgalar)
             sb.AppendLine($"OZET\t{d.no}\t{(Mathf.Max(d.bitis, Time.time) - d.bas) / 60f:F1}\t{d.dogan}\t{d.olen}\t{d.duvar}\t{d.kayip:F2}\t{d.enDusukBar:F2}\t{string.Join("/", d.atis)}\t{d.bomba}\t{d.kutu}/{d.kit}/{d.bombaKutu}\t{d.kitKullanim}");
         sb.AppendLine($"SONUC\t{Zorluk.Simdiki.ad}\t{isabetCarpani}\t{verim}\t{sonuc}\t{(su != null ? su.no : 0)}\t{gm.HealtBar.fillAmount:F2}");
+        // 08.12 fener satırları (ayrıştırma: Arac_08_12_fener\bot_ozet.py)
+        sb.AppendLine("FENER\tdalga\tsure_sn\tkamasma\tkamasik_sn\tjen_vurus\tkayip\tatis\tgolge\tgolge_isik_sn\tgolge_karanlik_sn\tgolge_fener_sn\tgolge_atis\tgolge_carpan\tfener_acik_sn\tpil_en_dusuk\tpil_omru_sn");
+        foreach (var d in dalgalar)
+            sb.AppendLine(string.Format(C, "FENER\t{0}\t{1:F0}\t{2}\t{3:F1}\t{4}\t{5:F3}\t{6}\t{7}\t{8:F0}\t{9:F0}\t{10:F0}\t{11}\t{12:F2}\t{13:F0}\t{14:F2}\t{15:F0}",
+                d.no, (d.bitis >= 0f ? d.bitis : Time.time) - d.bas, d.kamasma, d.kamasikSn, d.jenVurus, d.kayip, d.ToplamAtis, d.golgeDogan, d.golgeIsikSn, d.golgeKaranlikSn, d.golgeFenerSn,
+                d.golgeAtis, d.golgeCarpanSay > 0 ? d.golgeCarpanTop / d.golgeCarpanSay : 0f, d.fenerAcikSn, d.pilEnDusuk, PilOmru(d)));
+        sb.AppendLine(string.Format(C, "FENERSONUC\tkip\t{0}\tsonuc\t{1}\tdalga\t{2}\tsure_sn\t{3:F0}\tkayip\t{4:F3}\tjen_vurus\t{5}\tkamasma\t{6}\tgolge_atis\t{7}\tatis\t{8}\tpil_donguleri\t{9}",
+            fenerKip, sonuc, su != null ? su.no : 0, Time.time, dalgalar.Sum(d => d.kayip), dalgalar.Sum(d => d.jenVurus), dalgalar.Sum(d => d.kamasma), dalgalar.Sum(d => d.golgeAtis),
+            dalgalar.Sum(d => d.ToplamAtis), string.Join("/", pilDonguleri.Select(x => x.ToString("F0", C)))));
         File.WriteAllText(Path.Combine(cikti, "sonuc.txt"), sb.ToString(), Encoding.UTF8);
         Time.timeScale = 1f;
         EditorApplication.update -= Tick;

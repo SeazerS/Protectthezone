@@ -50,7 +50,7 @@ public class KayipSahnesi : MonoBehaviour
         var olcek = go.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.matchWidthOrHeight = 0.5f;
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         var rt = (RectTransform)go.transform;
 
         vinyet = Resim("Vinyet", rt, VinyetSprite(), new Color(0.32f, 0f, 0f, 0f));
@@ -67,12 +67,12 @@ public class KayipSahnesi : MonoBehaviour
         tarama.raycastTarget = false;
 
         TMP_FontAsset font = gm.EnemyCounter != null ? gm.EnemyCounter.font : null;
-        etiket = Yazi("Etiket", rt, "SAVUNMA HATTI ÇÖKTÜ", font, 54f, new Color(1f, 0.32f, 0.26f, 0f), new Vector2(0f, 40f), new Vector2(1500f, 70f));
+        etiket = Yazi("Etiket", rt, Dil.T("SAVUNMA HATTI ÇÖKTÜ"), font, 54f, new Color(1f, 0.32f, 0.26f, 0f), new Vector2(0f, 40f), new Vector2(1500f, 70f));
         etiket.characterSpacing = 18f;
         etiket.fontStyle = FontStyles.Bold;
         etiket.outlineWidth = 0.18f;
         etiket.outlineColor = new Color32(0, 0, 0, 200);
-        alt = Yazi("Alt", rt, "JENERATÖRLER DEVRE DIŞI  ·  SİNYAL KESİLDİ", font, 20f, new Color(0.92f, 0.94f, 0.96f, 0f), new Vector2(0f, -22f), new Vector2(1200f, 30f));
+        alt = Yazi("Alt", rt, Dil.T("JENERATÖRLER DEVRE DIŞI  ·  SİNYAL KESİLDİ"), font, 20f, new Color(0.92f, 0.94f, 0.96f, 0f), new Vector2(0f, -22f), new Vector2(1200f, 30f));
         alt.characterSpacing = 8f;
         karartma = Resim("Karartma", rt, null, new Color(0f, 0f, 0f, 0f));
         Ger(karartma.rectTransform);

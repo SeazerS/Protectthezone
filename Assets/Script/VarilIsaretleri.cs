@@ -41,12 +41,15 @@ public class VarilIsaretleri : MonoBehaviour
     // test
     public int GorunenSayisi { get { int n = 0; foreach (var i in isaretler) if (i.kok.gameObject.activeSelf && i.alfa > 0.3f) n++; return n; } }
     public string Durum { get { var s = new System.Text.StringBuilder($"liste {isaretler.Count} sirali {siralama.Count} kam {(kam != null ? kam.name : "-")}: "); foreach (var i in isaretler) s.Append($"[{(i.kok.gameObject.activeSelf ? "a" : "-")} {i.alfa:F2} {i.kok.anchoredPosition:F0}] "); return s.ToString(); } }
-    public string NisanlananYazi { get { foreach (var i in isaretler) if (i.kok.gameObject.activeSelf && i.yazi.enabled && i.yazi.text.StartsWith("PATL")) return i.yazi.text; return ""; } }
+    // iki dilde de: nişanlanan ("PATLAYICI · 12 m") ya da yanan ("PATLIYOR!") varilin yazısı
+    public string NisanlananYazi { get { foreach (var i in isaretler) if (i.kok.gameObject.activeSelf && i.yazi.enabled && (i.yazi.text.StartsWith(Dil.T("PATLAYICI")) || i.yazi.text == Dil.T("PATLIYOR!"))) return i.yazi.text; return ""; } }
 
     void LateUpdate()
     {
         if (kam == null || !kam.isActiveAndEnabled) kam = Camera.main;
-        bool gizle = kam == null || GameManager.isGamePaused || BossGirisi.Oynuyor || SonVurusKamerasi.Suruyor || ZaferSahnesi.Aktif || GirisSahnesi.Oynuyor;
+        // görev / dalga kartı açıkken üçgenler kartın yarı saydam zemininden görünüp yazısını kirletiyordu
+        bool gizle = kam == null || GameManager.isGamePaused || BossGirisi.Oynuyor || SonVurusKamerasi.Suruyor || ZaferSahnesi.Aktif || GirisSahnesi.Oynuyor
+                     || GeriBildirimHUD.DuyuruKartiAcik;
 
         // en yakın EnCok varil
         siralama.Clear();
@@ -108,12 +111,13 @@ public class VarilIsaretleri : MonoBehaviour
         Color c = yaniyor ? Color.Lerp(Kizil, Color.white, 0.5f * nabiz) : firsat ? Color.Lerp(Color.white, new Color(1f, 0.62f, 0.3f), nabiz) : Color.white;
         c.a = i.alfa;
         i.ikon.color = c;
-        i.zemin.color = new Color(Zemin.r, Zemin.g, Zemin.b, Zemin.a * i.alfa);
-        bool yaziVar = yaniyor || firsat || nisanda || uzaklik < 16f;
+        // 07.12: yakındaki her üçgenin "12 m" yazısı ve koyu levhası A / B etiketinin, sandık yazısının üstüne biniyordu: yazı + levha yalnız işe yaradığı an
+        bool yaziVar = yaniyor || firsat || nisanda;
+        i.zemin.color = new Color(Zemin.r, Zemin.g, Zemin.b, yaziVar ? Zemin.a * i.alfa : 0f);
         if (i.yazi.enabled != yaziVar) i.yazi.enabled = yaziVar;
         if (yaziVar)
         {
-            string m = yaniyor ? "PATLIYOR!" : firsat ? "FIRSAT  ·  " + yz + " ZOMBİ" : nisanda ? "PATLAYICI  ·  " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
+            string m = yaniyor ? Dil.T("PATLIYOR!") : firsat ? Dil.F("FIRSAT  ·  {0} ZOMBİ", yz) : nisanda ? Dil.F("PATLAYICI  ·  {0} m", Mathf.RoundToInt(uzaklik)) : Mathf.RoundToInt(uzaklik) + " m";
             if (i.yazi.text != m) i.yazi.text = m;
             i.yazi.color = yaniyor ? new Color(1f, 0.8f, 0.7f, i.alfa) : firsat ? new Color(1f, 0.78f, 0.45f, i.alfa) : new Color(0.95f, 0.9f, 0.8f, i.alfa);
         }

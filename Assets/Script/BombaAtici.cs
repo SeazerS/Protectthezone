@@ -98,6 +98,9 @@ public class BombaAtici : MonoBehaviour
     Cinemachine3rdPersonFollow kameraTakip;
     Vector3 kameraDinlenme;
     Coroutine sarsinti;
+    // boss sarsıntısı da omzu buna döndürür (sahne başında, sarsıntısız alınan değer)
+    public bool KameraDinlenmeVar => kameraTakip != null;
+    public Vector3 KameraDinlenme => kameraDinlenme;
 
     // fitil halkası (nişangâhın altında) ve cızırtı
     RectTransform fitilKok;
@@ -274,8 +277,8 @@ public class BombaAtici : MonoBehaviour
     void Ipuclari()
     {
         string tus = Tuslar.Ad(Tuslar.Eylem.Bomba);
-        if (pisirme) GeriBildirimHUD.IpucuGoster("BombaPisir", tus + " BASILI", "fitil yanıyor: geç bırakırsan bomba düşer düşmez, daha da geç bırakırsan HAVADA patlar (geniş alan)", 3, 6f);
-        GeriBildirimHUD.IpucuGoster("BombaKisa", "SAĞ TIK", "basılı tutup bırak: kısa, yüksek atış (ayak dibi, köşe arkası)", 3, 6f);
+        if (pisirme) GeriBildirimHUD.IpucuGoster("BombaPisir", Dil.F("{0} BASILI", tus), Dil.T("fitil yanıyor: geç bırakırsan bomba düşer düşmez, daha da geç bırakırsan HAVADA patlar (geniş alan)"), 3, 6f);
+        GeriBildirimHUD.IpucuGoster("BombaKisa", Dil.T("SAĞ TIK"), Dil.T("basılı tutup bırak: kısa, yüksek atış (ayak dibi, köşe arkası)"), 3, 6f);
     }
 
     void Baslat()
@@ -660,7 +663,17 @@ public class BombaAtici : MonoBehaviour
         if (guc < 0.004f) return;
         if (sarsinti != null) StopCoroutine(sarsinti);
         sarsinti = StartCoroutine(Sarsinti(guc));
+        // yakındaki patlama yalnız omzu oynatıyordu: görüş bir an açılır, görüntü titrer; aynı anda gelen ikinci patlama açıyı katlamaz, dürbünde zoom kadar küçük
+        if (KameraTepmesi.Instance != null)
+        {
+            float y2c = yakinlik * yakinlik * carpan;
+            float fov = Time.time - sonFovVurusu >= 0.15f ? 2.5f * y2c / Mathf.Max(1f, Sniper.ZoomOrani) : 0f;
+            if (fov > 0.05f) sonFovVurusu = Time.time;
+            KameraTepmesi.Instance.Vur(fov, 0f, 0.8f * y2c);
+        }
     }
+
+    float sonFovVurusu = -10f;
 
     IEnumerator Sarsinti(float guc)
     {

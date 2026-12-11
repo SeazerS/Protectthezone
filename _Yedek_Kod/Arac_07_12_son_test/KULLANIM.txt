@@ -1,0 +1,37 @@
+07.12 - SON TEST TURU (OKU madde 149). Kararlar Fable (yayin denetcisi ajan) ile verildi.
+
+SIRA (kaynak degismeden, hepsi gizli pencerede):
+  0. PlayerPrefs tabani: reg export "HKCU\Software\Unity\UnityEditor\WinterAp\Protect The Zone" <taban.reg>
+  1. robocopy gercek -> E:\ptz_snap (Assets, ProjectSettings, Packages, _Yedek_Kod; /MIR).
+  2. Editor regresyonu: Arac_22_11_denetim\baslat.ps1 -Gercek E:\ptz_snap -Liste <liste> -Kok <cikti> -Temizle -Iscler '1,2,3'
+     !! -Iscler TIRNAKLI ver ("& baslat.ps1 -Iscler 1,2,3" dizi gecer, "1 2 3" tek isci olur, Unity projeyi acamaz).
+     Listeler: Arac_22_11_denetim\liste_07_12_son2.txt (46), liste_07_12_g12.txt (G1/G2 sonrasi 12), liste_07_12_akis3.txt (3 tekrar).
+     Sonra: python taban_fark.py <yeni kok> <taban kok> [<taban kok2> ...]  -> tabanda olmayan HATA / BULGU satirlari.
+            python ..\Arac_01_12_test\log_tara.py <kok> <cikti.txt>       -> istisna / derleme / uyari gruplari.
+  3. TEST build (siki varyant + OtoTest07 kancasi): derle07.ps1 -Gercek E:\ptz_snap -Kopya E:\ptz_kopya4 -Mod test -Cikti <..\derleme_test>
+  4. Oyuncu kosulari (basliksiz, ses hoparlore gitmez): calistir07.ps1 -Oyun <derleme_test\oyun> -Cikti <kosu>
+     ilk_tr, ikinci_tr, ilk_en, ilk_en_1610 (kareler 1280x800), kalite1 (Low, tam akis), perf_varsayilan (6 kalite duzeyi).
+     08.12 (Fable): zafer_en (-dil en -zaferTest: Karantina dalga sonu nefesi F4 + son dalga -> zafer sahnesi -> zafer paneli,
+     panel acikken zaman 0, EN TurkceTara); varsayilan listede perf_varsayilan'dan once.
+     Ozet: <kosu>\ozet.txt (cikis, player.log not_found / Exception, kanca BITTI satiri); ayrinti <kosu>\<ad>\oto_test.txt + PNG.
+  5. Arada kaynak DEGISMEDEN YAYIN build: derle07.ps1 ... -Mod yayin -Cikti <..\derleme_yayin>
+  6. Kapi: python kapi07.py <derleme_test> <derleme_yayin> E:\ptz_snap   -> BITTI hata=0 olmali.
+  7. Paket: python paketle07.py <derleme_yayin\oyun> <zip> <acma klasoru>  (DoNotShip haric, sha1 karsilastirma, < 1 GB).
+
+DOSYALAR:
+  OtoTest07.cs      test build kancasi (-otoTest <klasor>): menu / ayar / harita / iki bolum / boss / odak / ses / varyant / Turkce
+                    harf / Standard tarama; -perfTest, -kaliteZorla N, -kareBoyut WxH; G2 gorev karti + yildiz paneli, G1 destek cipi.
+  calistir07.ps1    oyuncu kosulari + ozet; sonunda test kayit anahtarini ve GPU tercihini siler.
+  derle07.ps1       kopyada build (test / yayin). DenetimBuild07.cs: BuildPipeline + build_rapor.txt.
+  kapi07.py         (0) URP kalite varliklarinda doku kaynaklari dolu (1) yayin raporu (2) yayin dll'de OtoTest07 yok (4) dosya farki,
+                    PathID +1 kaymasi bayt duzeyinde aciklanir. bayt_fark.py: iki dosyanin farkli bayt bolgeleri.
+  paketle07.py      itch zip'i ("Protect The Zone/" ust klasor).
+  KaliteKare.cs     editor: kalite 0/1/2/5 karesi + ortalama parlaklik (F2: Low ana isik kapali kalsin mi).
+  IpucuTest.cs      editor: ipucu kutusu 4 oranda (E1), cip ipucunun ustunde (G1 K1-K3), Yanki karti (E2), gorev karti (G2).
+  StandardAra.cs, VaryantCapaKos.cs  Standard shader kaynagi arama / varyant capasi.
+  taban_fark.py     kuyruk sonucunu tabanla karsilastirir.
+  prefs_once_07_12.reg  tur oncesi editor PlayerPrefs.
+
+BILINEN TABAN (oyun hatasi degil): hedef24_en 4 / kartbalta_en 11 (test EN'de Turkce sozcuk ariyor), saglik 54, oyunici
+  "oyun sonu karti acik" (kararsiz), akis yagmur / timeScale 0.3 bulgulari, akis_en S2 "giristen 10 sn sonra hala" (kararsiz).
+EDITOR TEST KARESI YAN ETKISI: HUD RT'ye cizilince sag alt mermi panelinde "/120" kirpik gorunur; player karesinde tam.

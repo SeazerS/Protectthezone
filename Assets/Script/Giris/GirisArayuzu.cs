@@ -44,6 +44,7 @@ public class GirisArayuzu
     Image devParilti;
     Harfli devEtiket, devAd, devUnvan;
     CanvasGroup devGrup;
+    float devBoyut, devAralik; string devSon;   // İngilizce uzun ad ("THE EXECUTIONER") için küçültmeden önceki ölçüler
     // atla ipucu: tuş kapağı + yazı
     CanvasGroup atlaGrup;
     float zeminAlfa;
@@ -52,8 +53,10 @@ public class GirisArayuzu
     public float SeritKesri => seritKesri;
     public RectTransform KartKok => kartKok;
 
-    public GirisArayuzu(TMP_FontAsset font, string baslikAlti = "KARANTİNA BÖLGESİNİ SAVUN")
+    // baslikAlti çevrilmiş gelir; verilmezse karantina yazısı etkin dilde
+    public GirisArayuzu(TMP_FontAsset font, string baslikAlti = null)
     {
+        if (baslikAlti == null) baslikAlti = Dil.T("KARANTİNA BÖLGESİNİ SAVUN");
         var go = new GameObject("GirisArayuzu");
         tuval = go.AddComponent<Canvas>();
         tuval.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -61,7 +64,8 @@ public class GirisArayuzu
         var olcek = go.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.matchWidthOrHeight = 0.5f;
+        // 07.12: tuval her oranda en az 1920x1080 (21:9'da dikey, 4:3'te yatay sıkışmasın)
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         Transform kok = go.transform;
 
         // sinema oranı 2.2:1, daha geniş ekranda şerit yok
@@ -92,7 +96,8 @@ public class GirisArayuzu
         gorevGrup = gorevKok.gameObject.AddComponent<CanvasGroup>();
         gorevCubuk = Panel("Cubuk", gorevKok, Amber);
         Yerles(gorevCubuk.rectTransform, Vector2.zero, new Vector2(5f, 0f), Vector2.zero);
-        gorevEtiket = new Harfli(Yazi("Etiket", gorevKok, font, golge, 24f, 16f, TextAlignmentOptions.BottomLeft, new Vector2(28f, 104f)));
+        // 07.12: etiket 8 birim yukarıda; "JENERATÖRLER"in Ö noktaları "SAVUNMA NOKTASI"na değiyordu
+        gorevEtiket = new Harfli(Yazi("Etiket", gorevKok, font, golge, 24f, 16f, TextAlignmentOptions.BottomLeft, new Vector2(28f, 112f)));
         gorevAd = new Harfli(Yazi("Ad", gorevKok, font, golge, 66f, 6f, TextAlignmentOptions.BottomLeft, new Vector2(24f, 34f)));
         gorevAciklama = new Harfli(Yazi("Aciklama", gorevKok, font, golge, 21f, 7f, TextAlignmentOptions.BottomLeft, new Vector2(28f, 0f)));
         gorevCizgi = Resim("Cizgi", gorevKok, MenuBasligi.Serit(false), new Vector2(0f, 0.5f));
@@ -143,10 +148,10 @@ public class GirisArayuzu
         var tr = tusYazi.rectTransform;
         tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
         tr.sizeDelta = new Vector2(104f, 32f);
-        tusYazi.text = "BOŞLUK";
+        tusYazi.text = Dil.T("BOŞLUK");
         tusYazi.color = Metin;
         var atlaYazi = Yazi("Yazi", atla, font, null, 19f, 7f, TextAlignmentOptions.BottomRight, new Vector2(0f, 5f), new Vector2(1f, 0f));
-        atlaYazi.text = "ATLA";
+        atlaYazi.text = Dil.T("ATLA");
         atlaYazi.color = Color.Lerp(Soluk, Metin, 0.5f);
         atlaGrup.alpha = 0f;
 
@@ -235,7 +240,7 @@ public class GirisArayuzu
         zeminAlfa = Mathf.Max(zeminAlfa, Yumusak(t / 0.5f) * son);
 
         // çubuk aşağıdan büyür, çıkarken üstten kısalır
-        float boy = 132f * Cikis(t / 0.32f);
+        float boy = 140f * Cikis(t / 0.32f);
         var cr = gorevCubuk.rectTransform;
         cr.sizeDelta = new Vector2(5f, boy * Mathf.Lerp(0.3f, 1f, son));
         gorevCubuk.color = gorevCizgi.GetComponent<Image>().color = gorevElmas.GetComponent<Image>().color = vurguRengi;
@@ -247,9 +252,9 @@ public class GirisArayuzu
         // etiketten sağa uzayan çizgi + elmas
         float cizgiBas = gorevEtiket.Genislik(n) + 40f;
         float uz = Mathf.Pow(Yumusak((t - 0.35f) / 0.5f), 0.6f);
-        gorevCizgi.anchoredPosition = new Vector2(cizgiBas, 115f);
+        gorevCizgi.anchoredPosition = new Vector2(cizgiBas, 123f);
         gorevCizgi.sizeDelta = new Vector2(190f * uz, 2f);
-        gorevElmas.anchoredPosition = new Vector2(cizgiBas - 9f, 115f);
+        gorevElmas.anchoredPosition = new Vector2(cizgiBas - 9f, 123f);
         float pe = Mathf.Clamp01((t - 0.35f) / 0.3f);
         gorevElmas.localScale = Vector3.one * (pe <= 0f ? 0f : 1f + 0.6f * Mathf.Sin(pe * Mathf.PI) * (1f - pe));
 
@@ -340,6 +345,25 @@ public class GirisArayuzu
         devParilti.color = new Color(vurguRengi.r, vurguRengi.g * 0.45f, vurguRengi.b * 0.35f, 0.42f * p * (0.85f + 0.15f * Mathf.Sin(t * 9f)));
         devParilti.rectTransform.localScale = new Vector3(Mathf.Lerp(0.55f, 1.05f, p), Mathf.Lerp(0.35f, 1f, p), 1f);
 
+        if (devBoyut <= 0f) { devBoyut = devAd.y.fontSize; devAralik = devAd.y.characterSpacing; }
+        if (devSon != ad)
+        {
+            devSon = ad;
+            devAd.y.fontSize = devBoyut;
+            devAd.y.characterSpacing = devAralik;
+            devAd.Kirlet();
+            devAd.Metin(ad);
+            // 05.12: "THE EXECUTIONER" iki kenardan kesiliyordu: ad ekranın %80'ine sığsın
+            float gen = devAd.Genislik(-1);
+            float azami = ((RectTransform)devKok.parent).rect.width * 0.8f;
+            if (gen * 2f > azami && gen > 0f)
+            {
+                float o = Mathf.Max(0.35f, azami / (gen * 2f));
+                devAd.y.fontSize *= o;
+                devAd.y.characterSpacing *= o;
+                devAd.Kirlet();
+            }
+        }
         devAd.Metin(ad);
         Color vr = vurguRengi;
         devAd.Ciz(() => HarfCarp(devAd, t, vr));

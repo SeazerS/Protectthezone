@@ -18,7 +18,7 @@ public class KutuIsaretleri : MonoBehaviour
         public RectTransform kok, govde, ok, dalga;
         public Image rozet, cerceve, ikon, okResim, dalgaResim;
         public TextMeshProUGUI yazi;
-        public float dogus;
+        public float dogus, genislik;
     }
 
     static readonly string[] Ad = { "MERMİ", "ONARIM KİTİ", "BOMBA" };
@@ -32,6 +32,7 @@ public class KutuIsaretleri : MonoBehaviour
     const float Boy = 50f;
     const float Kenar = 64f;
     const float YakindaGizle = 5f;
+    const float YaziY = -Boy * 0.5f - 16f;
 
     readonly List<Isaret> isaretler = new List<Isaret>();
     readonly List<Vector2> engeller = new List<Vector2>();
@@ -164,10 +165,19 @@ public class KutuIsaretleri : MonoBehaviour
             i.ikon.color = c;
             i.rozet.color = new Color(KoyuZemin.r, KoyuZemin.g, KoyuZemin.b, KoyuZemin.a * alfa);
             i.yazi.color = new Color(0.92f, 0.94f, 0.96f, alfa);
-            string metin = yeni > 0f ? Ad[(int)i.tur] + " · " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
-            if (i.yazi.text != metin) i.yazi.text = metin;
+            string metin = yeni > 0f ? Dil.T(Ad[(int)i.tur]) + " · " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
+            if (i.yazi.text != metin) { i.yazi.text = metin; i.genislik = i.yazi.GetPreferredValues(metin).x; }
         }
         Ayir(yari);
+        // kenardaki kutunun yazısı ("ONARIM KİTİ · 47 m") ekranın dışına taşıp kesiliyordu: son konuma göre içeri kayar
+        float sinir = alan.rect.width * 0.5f - 10f;
+        foreach (var i in isaretler)
+        {
+            if (!i.kok.gameObject.activeSelf) continue;
+            float olcek = Mathf.Max(0.01f, i.govde.localScale.x), yarim = i.genislik * olcek * 0.5f, x = i.konum.x;
+            float kayma = Mathf.Clamp(x, -sinir + yarim, sinir - yarim) - x;
+            i.yazi.rectTransform.anchoredPosition = new Vector2(kayma / olcek, YaziY);
+        }
     }
 
     // kenara yığılan işaretler birbirinin ve savunma işaretlerinin üstüne binmesin, kenar boyunca kaydır
@@ -227,7 +237,7 @@ public class KutuIsaretleri : MonoBehaviour
         i.ok = i.okResim.rectTransform;
         i.ok.gameObject.SetActive(false);
 
-        var yrt = Obje("Yazi", i.govde, new Vector2(0f, -Boy * 0.5f - 16f));
+        var yrt = Obje("Yazi", i.govde, new Vector2(0f, YaziY));
         yrt.sizeDelta = new Vector2(230f, 26f);
         i.yazi = yrt.gameObject.AddComponent<TextMeshProUGUI>();
         if (font != null) i.yazi.font = font;

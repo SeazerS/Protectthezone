@@ -123,7 +123,8 @@ public static class InceleTest24
 
         // her silah: sec, bekle, incele, 0.2 sn'de bir kare (kendi suresi boyunca)
         string[] adlar = { "keles", "pompali", "magnum", "sniper", "balta" };
-        float[] sureler = { 1.95f, 2.5f, 2.65f, 2.8f, 2.4f };
+        // 08.12 gece sniper yine 3.55 sn (Fable A1B: dugme cevirmesi geri geldi); balta 10.12'de 3.2 -> 2.6 sn (iki parmakla kistirma, BaltaKollari.IncelemeSuresi)
+        float[] sureler = { 1.95f, 2.5f, 2.65f, 3.55f, BaltaKollari.IncelemeSuresi };
         var magnumAcilar = new List<float>();
         float horozBas = 0f, horozIndi = 0f;
         for (int i = 0; i < adlar.Length; i++)

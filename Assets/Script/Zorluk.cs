@@ -227,14 +227,14 @@ public static class Zorluk
     public static Ayar Al(Seviye s, Kural k) => Birlestir(Al(s), k);
     public static int Sayi => Tablo.Length;
 
-    // bitiş paneli / giriş damgası: "KÂBUS +YALNIZ +KITLIK"
+    // bitiş paneli / giriş damgası: "KÂBUS +YALNIZ +KITLIK" (seçili dilde; ad / aciklama / nisan alanları Türkçe, gösterirken Dil.T)
     public static string Etiket
     {
         get
         {
-            string e = Simdiki.ad;
+            string e = Dil.T(Simdiki.ad);
             Kural k = SeciliKurallar;
-            foreach (var kb in Kurallar) if ((k & kb.kural) != 0) e += " +" + kb.ad;
+            foreach (var kb in Kurallar) if ((k & kb.kural) != 0) e += " +" + Dil.T(kb.ad);
             return e;
         }
     }

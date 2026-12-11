@@ -1,0 +1,123 @@
+# G4 yanki / sebeke / silahlar / zombiler / etkilesim
+# Yanki.cs
+MÜDAHALE	INTERCEPT
+REZONANS	RESONANCE
+KAYIP YANKI	LOST ECHO
+YANKI - DALGA {0}	ECHO - WAVE {0}
+YANKIN %50 DAHA SERT VURUYOR	YOUR ECHO HITS 50% HARDER
+YANKIN JENERATÖRE VURAN ZOMBİYE DÖNDÜ	YOUR ECHO TURNED ON A GENERATOR ATTACKER
+YANKI BOMBASI	ECHO GRENADE
+YANKI	ECHO
+# YankiAnlatimi.cs
+YANKI PROTOKOLÜ	ECHO PROTOCOL
+BU DALGA KAYDEDİLİYOR	RECORDING THIS WAVE
+Yürüdüğün yol, nişanın, atışların ve bombaların kaydediliyor (sağ üstte KAYIT).	Your path, aim, shots and grenades are being recorded (REC, top right).
+Sonraki dalgada kaydın mavi bir hologram, yankın olarak döner ve aynısını yapar.	Next wave, the recording returns as a blue hologram, your echo, and does the same.
+İyi oyna: sana yardım edecek olan bu kayıt.	Play well: this recording is what will help you.
+YANKIN SAHADA	YOUR ECHO IS HERE
+Mavi hologram önceki dalgadaki halin: aynı yoldan yürür, aynı anda ateş eder.	The blue hologram is you from the last wave: same path, firing at the same moments.
+İsabet ettirdiğin atışları tekrarlar, ıskaladıklarını o da ıskalar.	It repeats the shots you landed; the ones you missed, it misses too.
+Yanında savaş (7 m): REZONANS, yankı beyaz parlar ve %50 daha sert vurur.	Fight beside it (7 m): RESONANCE, the echo glows white and hits 50% harder.
+B (İKMAL) hattı zayıfladıkça yankı da zayıflar. Kalan süresi sağ üstte.	As the B (SUPPLY) line weakens, so does the echo. Its time left is top right.
+Kırmızı hologram, 1. dalgada kaybettiğin deneme: önceki dalga kaydı olmadığı için o geldi, seninle savaşır.	The red hologram is the attempt you lost in wave 1: with no earlier wave recorded, it came instead and fights with you.
+Bu sefer daha iyisini kaydet: sonraki dalgada yanında mavi yankın olacak.	Record a better one this time: next wave your blue echo will be at your side.
+Tekrar okumak için: Ana menü > Nasıl Oynanır	To read again: Main menu > How to Play
+# YankiProtokolu.cs
+{0} KAYIT	{0} RECORDING
+KAYBETTİĞİN DENEME KIRMIZI YANKI OLARAK YANINDA  ·  {0}	THE ATTEMPT YOU LOST FIGHTS BESIDE YOU AS A RED ECHO  ·  {0}
+ÖNCEKİ DALGADAKİ SEN YANINDA  ·  {0}	YOUR LAST-WAVE SELF FIGHTS BESIDE YOU  ·  {0}
+1 İSABET	1 HIT
+{0} İSABET	{0} HITS
+1 BOMBA	1 GRENADE
+{0} BOMBA	{0} GRENADES
+KAYIT	REC
+KAYIP	LOST
+DALGA {0}	WAVE {0}
+1 ZOMBİ	1 ZOMBIE
+{0} ZOMBİ	{0} ZOMBIES
+KAYIP YANKI  {0} m	LOST ECHO  {0} m
+YANKI  {0} m	ECHO  {0} m
+# JeneratorOnarim.cs
+basılı tut  ·  bırakırsan onarım yarıda kalır	hold  ·  let go and the repair stops halfway
+SAĞLAM	INTACT
+ONARILDI	REPAIRED
++%{0}	+{0}%
+kit geri verildi	kit refunded
+ONARIM	REPAIR
+YARIDA KALDI	INTERRUPTED
+<color=#7FD99A>+%{0}</color> kaldı  ·  kit harcandı	<color=#7FD99A>+{0}%</color> kept  ·  kit used
+<color=#FFAF1F><b>ONARILIYOR</b></color>   {0}   <color=#7FD99A>+%{1}</color>   <size=80%>{2}  ·  {3} basılı tut</size>	<color=#FFAF1F><b>REPAIRING</b></color>   {0}   <color=#7FD99A>+{1}%</color>   <size=80%>{2}  ·  hold {3}</size>
+<color=#FF5A4D>ONARIM KİTİ YOK</color>   <color=#8E9BA9>{0}  ·  {1}  ·  <size=80%>kutulardan topla</size></color>	<color=#FF5A4D>NO REPAIR KIT</color>   <color=#8E9BA9>{0}  ·  {1}  ·  <size=80%>collect from crates</size></color>
+<color=#8E9BA9>{0}  ·  {1}  ·  SOĞUYOR  {2} sn</color>	<color=#8E9BA9>{0}  ·  {1}  ·  COOLING DOWN  {2} s</color>
+<color=#FFAF1F><b>{0}</b></color>  basılı tut   ·   {1} ONAR   <size=80%>{2}  ·  <color=#7FD99A>en çok +%{3}</color>  ·  1 kit ({4})</size>	hold <color=#FFAF1F><b>{0}</b></color>   ·   REPAIR {1}   <size=80%>{2}  ·  <color=#7FD99A>up to +{3}%</color>  ·  1 kit ({4})</size>
+CAN %{0}	HP {0}%
+can %{0}	health {0}%
+ÇÖKTÜ  ·  %{0} ONARINCA ÇALIŞIR	DOWN  ·  RUNS AFTER {0}% REPAIR
+çöktü  ·  %{0} onarınca çalışır	down  ·  runs after {0}% repair
+A BÖLGESİ	ZONE A
+B BÖLGESİ	ZONE B
+C BÖLGESİ	ZONE C
+# JeneratorDestegi.cs
+JENERATÖRÜN DİBİNDE MERMİLERİN %{0} DAHA SERT VURUYOR, AKIM ZOMBİYİ SENDELETİR  ·  uzaklaşınca {1} sn daha sürer	NEAR THE GENERATOR YOUR BULLETS HIT {0}% HARDER AND THE CURRENT STAGGERS ZOMBIES  ·  lasts {1} s after you leave
+JENERATÖR DESTEĞİ  <color={0}>+%{1} HASAR · ŞOK</color>	GENERATOR SUPPORT  <color={0}>+{1}% DAMAGE · SHOCK</color>
+şarj	charging
+JENERATÖR DESTEĞİ  <color={0}>+%{1} · ŞOK</color>  <color=#8E9BA9>{2:0.0} sn</color>	GENERATOR SUPPORT  <color={0}>+{1}% · SHOCK</color>  <color=#8E9BA9>{2:0.0} s</color>
+# ElektrikSebekesi.cs
+<color=#FF5A4D>ŞEBEKE ÇÖKTÜ</color>  {0} / {1}  <color=#FF5A4D>KARARTMA</color>	<color=#FF5A4D>GRID DOWN</color>  {0} / {1}  <color=#FF5A4D>BLACKOUT</color>
+ŞEBEKE	GRID
+{0} HAT KESİK	{0} OFFLINE
+JENERATÖR HASAR ALDIKÇA ŞEBEKE KESİLİYOR  ·  jeneratörün yanında <color=#FFAF1F><b>{0}</b></color> ile onar	THE GRID FAILS AS THE GENERATOR TAKES DAMAGE  ·  repair with <color=#FFAF1F><b>{0}</b></color> next to the generator
+# DalgaMolasi.cs
+SONRAKİ DALGA  ·  {0}	NEXT WAVE  ·  {0}
+MERMİ TOPLA   ·   JENERATÖRLERİ ONAR (<b>{0}</b>)   ·   <b>ENTER</b> hemen başlat	COLLECT AMMO   ·   REPAIR GENERATORS (<b>{0}</b>)   ·   <b>ENTER</b> start now
+# SilahTemel.cs
+koşarken şarjör değişmez  ·  shift'i bırak	can't reload while sprinting  ·  release shift
+{0} MERMİSİ DOLU  ·  {1}	{0} AMMO FULL  ·  {1}
+ONARIM KİTİ DOLU  ·  {0} / {1}  ·  jeneratörde {2} ile harca	REPAIR KITS FULL  ·  {0} / {1}  ·  use with {2} at a generator
+BOMBA DOLU  ·  {0} / {1}  ·  {2} ile at	GRENADES FULL  ·  {0} / {1}  ·  throw with {2}
+ALINAMADI	CAN'T TAKE
+# Balta.cs
+KIRILDI  ·  mermi kutuları azar azar onarır	BROKE  ·  ammo crates repair it bit by bit
+BİLENDİ	SHARPENED
+KIRIK  ·  mermi kutuları azar azar onarır	BROKEN  ·  ammo crates repair it bit by bit
+KIRIK	BROKEN
+# Pompalı.cs / Magnum.cs / Sniper.cs / SilahInceleme.cs
+ÇİFT NAMLU: iki fişek birden, iki kat saçma	DOUBLE BARREL: two shells at once, twice the pellets
+NİŞAN AL   ·   TETİĞİ BASILI TUT: YELPAZE ATIŞ   ·   MERMİ DELİP GEÇER	AIM   ·   HOLD TRIGGER: FAN FIRE   ·   BULLETS PIERCE
+SHIFT  NEFES TUT	SHIFT  HOLD BREATH
+SİLAHI İNCELE	INSPECT WEAPON
+# ElFeneri.cs
+fener pili bitti  ·  kapalıyken şarj oluyor  %{0}	flashlight battery dead  ·  charging while off  {0}%
+FENER PİLİ BİTTİ  ·  kapalıyken şarj olur	FLASHLIGHT BATTERY DEAD  ·  charges while off
+KAMAŞTI	BLINDED
+KAMAŞTIRMA · feneri yüzüne tuttuğun zombi sendeler, vuruşu kesilir  ·  pil harcar	BLINDING · a zombie caught in your beam staggers and its attack is cut  ·  uses battery
+EL FENERİ  ·  yakındaki zombinin yüzüne tut: gözü kamaşır  ·  gölge kadın ışıkta tam hasar alır	FLASHLIGHT  ·  shine it in a nearby zombie's face to blind it  ·  the shadow woman takes full damage in light
+KAPALI	OFF
+ŞARJ <size=70%>%{0}</size>	CHARGING <size=70%>{0}%</size>
+AÇIK <size=70%>%{0}</size>	ON <size=70%>{0}%</size>
+KAPALI <size=70%>%{0}</size>	OFF <size=70%>{0}%</size>
+# ZombiOzellikleri.cs
+ZIRH	ARMOR
+POLİS ZOMBİ · çevik kuvvet yeleği gövde atışlarını yutuyor  ·  kafaya ya da kol / bacağa vur	COP ZOMBIE · the riot vest soaks up body shots  ·  aim for the head or the limbs
+ZIRH KIRILDI	ARMOR BROKEN
+GÖLGEDE	IN SHADOW
+GÖLGE ZOMBİ · jeneratör ışıkları gölgeyi göstermez  ·  feneri üstüne tut, ışıkta tam vurursun	SHADOW ZOMBIE · the generator lights won't reveal her  ·  keep the flashlight on her for full damage
+GÖLGE ZOMBİ · karanlıkta görünmez, ışıkta belirir  ·  fenerle ara	SHADOW ZOMBIE · invisible in the dark, revealed by light  ·  search with the flashlight
+# BombaciAsker.cs
+PİM ÇEKİLDİ	PIN PULLED
+BOMBACI	BOMBER
+pimi çekti: jeneratöre varmadan indir, bombası düştüğü yerde patlar	pin pulled: drop him before he reaches the generator, his grenade blows where it falls
+# BombaAtici.cs
+{0} BASILI	HOLD {0}
+fitil yanıyor: geç bırakırsan bomba düşer düşmez, daha da geç bırakırsan HAVADA patlar (geniş alan)	fuse is lit: release late and it blows on landing, even later and it bursts IN THE AIR (wide area)
+basılı tutup bırak: kısa, yüksek atış (ayak dibi, köşe arkası)	hold and release: short, high throw (at your feet, around corners)
+# Patlama.cs (etiket kimligi Granate / PatlayanVaril'dan gelir, ekranda cevrilir)
+BOMBA	GRENADE
+HAVA PATLAMASI	AIRBURST
+VARİL	BARREL
+TÜP	GAS TANK
+SERSEM VURUŞU  ×{0:0.0}	STUN HIT  ×{0:0.0}
+# PatlayiciYerlesim.cs
+İKMAL  ·  {0} PATLAYICI YERİNE KONDU	RESUPPLY  ·  EXPLOSIVES RESTOCKED ({0})
+YOL BOYUNCA PATLAYICILAR VAR  ·  ZOMBİLER YANINDAN GEÇERKEN VUR  ·  YAN YANA OLANLAR ZİNCİRLEME PATLAR	EXPLOSIVES LINE THE ROAD  ·  SHOOT THEM AS ZOMBIES PASS  ·  NEIGHBORS CHAIN-REACT
+PATLAYICININ YANINDA ZOMBİ YIĞILDI  ·  ŞİMDİ VUR	ZOMBIES PILED UP BY AN EXPLOSIVE  ·  SHOOT NOW

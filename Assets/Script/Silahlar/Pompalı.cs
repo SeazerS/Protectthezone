@@ -99,7 +99,7 @@ public class Pompalı : SilahTemel
     {
         base.SilahaGec();
         // ilk oyunlarda sağ tıkı hatırlat
-        GeriBildirimHUD.IpucuGoster("CiftNamlu", "SAĞ TIK", "ÇİFT NAMLU: iki fişek birden, iki kat saçma", 3);
+        GeriBildirimHUD.IpucuGoster("CiftNamlu", Dil.T("SAĞ TIK"), Dil.T("ÇİFT NAMLU: iki fişek birden, iki kat saçma"), 3);
     }
 
     // sağ tık: iki namlu birden (tek fişek kaldıysa tek namlu); sol tıka da erken basış tamponu gibi

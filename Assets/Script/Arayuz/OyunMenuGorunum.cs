@@ -28,7 +28,7 @@ public static class OyunMenuGorunum
         }
     }
 
-    // adıyla, bulunamazsa yazısıyla
+    // adıyla, bulunamazsa yazısıyla (sahne yazısı İngilizceye çevrilmiş olabilir)
     static MenuDugmesi Dugme(Transform p, string ad, string yazi, MenuDugmesi.Tur tur, MenuDugmesi.Simge simge, int sira, TMP_FontAsset font)
     {
         Transform t = p.Find(ad);
@@ -37,7 +37,7 @@ public static class OyunMenuGorunum
             foreach (var b in p.GetComponentsInChildren<Button>(true))
             {
                 var y = b.GetComponentInChildren<TextMeshProUGUI>(true);
-                if (y != null && y.text == yazi) { t = b.transform; break; }
+                if (y != null && (y.text == yazi || y.text == Dil.T(yazi))) { t = b.transform; break; }
             }
         }
         return t != null && t.TryGetComponent(out Button dugme) ? MenuDugmesi.Kur(dugme, tur, simge, sira, font) : null;

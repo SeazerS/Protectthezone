@@ -1,0 +1,154 @@
+DURUM 08.12 (oturum takilirsa buradan devam) - Fable takvimi: Paket 1 = D + E + C ana + B cekirdek; tam kuyruk 21:30-23:30, kapi 23:30, paket ~02:00
+(ProtectTheZone_v1.0_Windows_09-12.zip + Derleme_v1.0_09-12). A1-asgari 01:00'e yetisirse Paket 2 (09-12_tam) ~05:30. Mutlak sinir 09.12 09:00.
+
+GERCEK PROJEDE (bitti, yesil):
+- D boss girisi ses kapisi: Assets\Script\Ses\SesKapisi.cs (yeni) + BossGirisi / YagmurluHava / OrtamSesleri / CiglikliKosucu kancalari.
+  Test: _Yedek_Kod\Arac_08_12_ses\BossSesTest.cs (editor), OtoTest07 S4 izleyici + -sesSizinti (player, calistir07 ses_sizinti).
+- E parlaklik: Assets\Script\Parlaklik.cs (+ gama 0.04, orta ton 0.10). Test: Arac_08_12_parlaklik\ParlaklikTest0812.cs, TusAyarTest 0.024 / 0.060.
+- C zombi sesi ana katman (16:55 tasindi; anlik goruntu oncesi E:\ptz_snap_DE): Resources\ZombiSes\ (12 dongu), SesOrtami.cs, ZombiYuruyus.cs,
+  _Yedek_Kod\Arac_08_12_zombi_ses\, SesTest27.cs. Regresyon (E:\ptz_out\c_08_12\kosu2) temiz; akis "giristen 10 sn sonra hala GirisSahnesi" eski kararsiz bulgu.
+
+SURUYOR:
+- B fener (ben bitiriyorum): kod E:\ptz_snap_B (ElFeneri.cs, ZombiOzellikleri.cs, AnaMenu.cs, Dil\en_mekanik.txt, en_menu.txt; araclar
+  Arac_19_11_fener\FenerTest.cs, Arac_13_11_bolge_kutu\DengeBot.cs, Arac_08_12_fener\bot_ozet.py, listeler liste_08_12_fener*.txt).
+  Fable son kararlar: B1 her savunma / jenerator isigi (calisma lambasi, doner uyari, vurus cakimi, destek) golge olcumunden haric; kapi jenerator
+  dibinde fenersiz 5 sn ortalama <= 42, en yuksek <= 45, fenerle 100; ipucu "jenerator isiklari golgeyi gostermez". B2 kamastirma payi sure 2.0-2.6,
+  bagisiklik 2.0-3.0, esik 0.15-0.2, kapi isikli <= isiksizin %60'i; tutmazsa kamastirma eski degerlerde. Bot matrisi 16 kosu (ORTA x 2 harita x 2 tohum x
+  {yeni fener acik, yeni kapali, taban acik} + KOLAY x 2 harita x {yeni fenersiz, taban}); kapilar "iki kolun da bitirdigi dalgalar" uzerinden.
+  16:50 B1 genisletildi (ZombiOzellikleri.JeneratorIsigi: CalismaLambasi_ / UyariLambasi_ / SavunmaNoktasi / JeneratorDestegi / SilahGucEfekti),
+  ipucu "jenerator isiklari" (TR + EN), FenerTest calisma lambasi kapisi ort <= 42 / en <= 45, lamba dibinde sebeke zorla bagli (test hatasi: 0 / 46).
+  Kosuyor: isci 2 E:\ptz_out\b_08_12\fener3 (fenerB_3 ek ayar 2.6/2.0, fenerB_4 duzeltilmis test); isci 4,5 taban bot 6 kosu
+  E:\ptz_out\b_08_12\bot16_taban (liste E:\ptz_snap_0812\_Yedek_Kod\Arac_22_11_denetim\liste_08_12_bot16_taban.txt).
+  Sirada: B2 karari (oran <= 0.60 tutmazsa kamastirma eski degerlere), yeni bot 10 kosu (Gercek E:\ptz_snap_B), bot_ozet.py, B'yi gercek projeye tasi.
+- A1-asgari: alt ajan, E:\ptz_snap_A1 + isci 3, durum E:\ptz_snap_A1\_Yedek_Kod\Arac_08_12_incele\A1_DURUM.txt. Duman 00:30, kesme 01:00.
+
+KUYRUK: Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',
+  'E:\ptz_snap\_Yedek_Kod\Arac_22_11_denetim\baslat.ps1','-Gercek','E:\ptz_snap','-Liste','<liste>','-Kok','<cikti>\kuyruk','-Temizle','-Iscler','1,2'
+  (isci 3 = A1 ajani; 4 = derle07; 5 = bos). Once: robocopy gercek\{Assets,ProjectSettings,Packages,_Yedek_Kod} E:\ptz_snap /MIR.
+PAKET ZINCIRI: Arac_07_12_son_test\derle07.ps1 (-Mod test / yayin) -> calistir07.ps1 -> kapi07.py -> paketle07.py (bkz. OKU 151).
+
+17:00 B2 GERI: fenerB_3 kamastirma orani 2.0/3.0 0.71, 2.6/2.0 0.62, 2.6/2.5 0.70 -> <= 0.60 tutmadi, ElFeneri kamastirma eski (12 m / 9 / 0.3 / 1.6 / 5,
+  pil 0.01). Fener kamera ekseni duzeltmesi (Aydinlatiyor: isik kaynagi kameradan ~0.85 m, lamba altinda fenerle 45 cikiyordu).
+  Kosuyor: isci 1 fenerB_5 (E:\ptz_out\b_08_12\fener5), sonra isci 4,5 yeni bot 10 kosu (E:\ptz_out\b_08_12\bot16_yeni, liste E:\ptz_snap_B\...\liste_08_12_bot16_yeni.txt).
+
+17:15 fenerB_6 (E:\ptz_out\b_08_12\fener6) 49/0: test Bak() goz yuksekligi duzeltildi (yukseltide gokyuzune bakiyordu), menzil 11/14 m. Bot matrisi 3/7 (gurultu; yeni S KOLAY dalga 1: gorunmeyen Izci 280 sn jeneratore vurdu, bot gorus siniri).
+  A1 bitti: E:\ptz_snap_A1 45/1 (G-S3 avuc 0.77 cm, bostada 0.69). Fable'a soruldu: B tasinsin mi / matris genislesin mi; A1 G-S3 ile girsin mi.
+
+17:20 FABLE: A1 GIRER (G-S3 yeniden: onkol > 0, avuc bostakinden <= +0.2 cm; olculen +0.08). A1 GERCEK PROJEYE TASINDI (once kopya E:\ptz_snap_preB 17:13): SilahInceleme.cs, SilahTemel.cs,
+  Arac_08_12_incele\InceleKapi0812.cs / A1_DURUM / InceleKare0812, eski InceleTest / 24 / 24b, liste_08_12_a1_k1..k4.
+  B: son nokta kamastirma 16 m / 12 / esik 0.15 / 3 sn / bagisiklik 2 (E:\ptz_snap_B2), kapi oran <= 0.60 + pil >= 75 sn; tek bot kapisi Sehir ORTA fener acik yeni/taban 6 tohum ort jen hasari <= 1.15
+  (asarsa pil 150 -> 190). Karantina / KOLAY bot kapilari BILGI (olcum araci hatasi, gecti sayilmaz). Kosuyor: isci 1 fenerB2son, 2 bot6_taban, 4 bot6_eski, 5 bot6_b2.
+  A3-asgari alt ajan: E:\ptz_snap_A3 (gercek 17:19 kopyasi) + isci 3, durum ...\Arac_08_12_incele\A3_DURUM.txt, duman 00:30.
+  Paket 1 = D + E + C + B + A1 (09-12); B alininca tam kuyruk; Fable kapisi ~21:00; paket ~23:30. Kullanici notu sorusu: jenerator desteginde silahin beyaz parlamasi.
+
+17:50 B YESIL B2 DAHIL, GERCEK PROJEYE TASINDI (once kopya E:\ptz_snap_preB_A1): ElFeneri (16 m / 12 / 0.15 / 3 / 2 / pil 0.01 + kamera ekseni), ZombiOzellikleri (B1),
+  AnaMenu + Dil en_mekanik / en_menu, FenerTest (B2 beklentisi + Bak goz), DengeBot (-dbFener), Arac_08_12_fener\bot_ozet.py, listeler. FenerTest 50/0 oran 0.58;
+  bot kapisi Sehir ORTA 6/6 tohum jen hasari 0.93 (<= 1.15), pil en kisa 116 sn. Ozet E:\ptz_out\b_08_12\bot6_ozet.txt.
+  PAKET 1 TAM KUYRUK basladi 17:50: liste _Yedek_Kod\Arac_22_11_denetim\liste_08_12_paket1.txt (64 test), E:\ptz_snap, isci 1,2,4,5, cikti E:\ptz_out\paket1_09_12\kuyruk,
+  PlayerPrefs taban E:\ptz_out\paket1_09_12\prefs_once_paket1.reg. Sonra: Fable kapisi -> derle07 test -> calistir07 -> derle07 yayin -> kapi07 -> paketle07 (09-12).
+
+18:40 KULLANICI YENI ISTEK: sniper dugme (vida) cevirme geri ama duzgun; magnum tek el cevirme; bomba etki alaninda oyuncu kisa sersemler.
+18:45 FABLE: Paket 1 = D + E + C + B, A1 GERI ALINDI (SilahInceleme / SilahTemel + inceleme testleri 08-12 haline; once kopya E:\ptz_snap_preB_A1).
+  Paket 2 (09-12_tam) = A1' (alt ajan, E:\ptz_snap_A3 uzerine, isci 3, 01:30 kesme) + A3 (bitti yesil, E:\ptz_snap_A3, k5) + bomba sersemligi (ben, E:\ptz_snap_S).
+  B2 son deneme 3 / 1.3 / 0.15: 18 pencere oran 0.608 > 0.60 -> KESIN ESKI kamastirma (12 / 9 / 0.3 / 1.6 / 5, pil 0.01) + B1 + B3 + eksen.
+  Gercek projeye ElFeneri E:\ptz_snap_B surumu; FenerTest eski beklenti + isildak ayrimi + -feTohumBas. Bot eski degerle t13-16 kosuyor (isci 4,5).
+  Helikopter isildagi oyunda kalir; testte baskin ornekler ayri (BILGI), kapi kalanlarda.
+  A/B (paket1_09_12\ab_A / ab_B): U6 30, U2, F4, oyunici 'oyun sonu karti' 08-12'de de var (yeni degil); bomba24_4 A 1/3, B 0/3 (cila_08_12'de de vardi) -> Fable'a.
+  Sersem: Assets\Script\SersemEtkisi.cs (+meta), Patlama.OyuncuSersem (+ Uygula'dan), BombaciAsker, KameraTepmesi (salinim / zoom);
+  test _Yedek_Kod\Arac_08_12_sersem\SersemTest0812.cs; kuyruk E:\ptz_out\sersem_08_12\k1 (isci 1,2).
+
+19:50 FABLE PAKET 1 KAPISI ONAY. Kaynak sabit: E:\ptz_snap_paket1 (= E:\ptz_snap 19:14; 08-12'ye gore 43 dosya yalniz D/E/C/B).
+  Hedefli kosu E:\ptz_out\paket1_09_12\hedef: incele23/24/24b 08-12'de de ayni (bayat test, E:\ptz_out\paket1_09_12\incele_0812); fener_en_uzun bilinen kararsiz (OKU 151).
+  PlayerPrefs: 14 anahtar KULLANICININ KENDI OYUNU (Golge3 ipucu, KABUS rekor, +270 oldurme) - geri alinmadi.
+  TEST build E:\ptz_out\paket1_09_12\derleme_test (87 sn, hata 0); calistir07 kosuyor -> E:\ptz_out\paket1_09_12\kosu. Sonra YAYIN (E:\ptz_snap) + kapi07 + paketle07.
+  SERSEM GERCEK PROJEYE ALINDI (Paket 2 icin): SersemEtkisi.cs(+meta), Patlama.cs, BombaciAsker.cs, KameraTepmesi.cs, Arac_08_12_sersem.
+
+!!! 19:56 PAKET 1 HAZIR: ust klasorde ProtectTheZone_v1.0_Windows_09-12.zip + Derleme_v1.0_09-12 + KULLANICI_NOTU_09-12.txt (D + E + C + B; A1 YOK).
+    PAKET 2 YETISMEZSE KULLANICI BUNU OYNAR. kapi07 hata 0, player 10 kosu temiz, zip sha1 = yayin. OKU madde 152.
+  Sirada: A1' (01:30, Fable gorsel onayi; sniper / magnum ayri degerlendirilir) -> A3 + A1' satir farkiyla birlestirme -> Paket 2 kuyrugu
+  -> Fable kapisi -> 09-12_tam build -> FRAGMAN 14 (Fable plani, Fragman14_EN.mp4 ~87 sn, kaynak son kez donunca).
+
+21:05 A1' 1. tur (20:51): iki kalem mutlak kapilari tutmadi, geri alindi (A3 + TabanEkle). 08-12 hali ayni aracla: E:\ptz_out\a1b_08_12\k0812b (her olcude daha kotu;
+  magnum parmaklar -179..178 kirik). FABLE KARARI: kabul = 'her olcude 08-12'den kotu degil + Fable gorsel onayi' (mutlak esik hedef, tutmayan notta);
+  K-S3 yalniz durbunun ONUNDEKI izdusum, K-S6 / K-M3 08-12'ye gore +0.2 cm. 2. tur ajan, kesme 00:30, onay kareleri E:\ptz_out\a1b_08_12\onay2.
+  Sniper onay almazsa Paket 2'de sniper 08-12 haliyle; dugmesiz hal hicbir pakete girmez. Takvim: 00:30 onay -> birlestirme -> kuyruk -> kapi -> build ~05:30 -> FRAGMAN 14.
+
+22:40 KULLANICI: "fragmanda gerekli duzenlemeleri ve son yaptiklarini ekledin mi kontrol et guzellestir, son noktalara gececegiz". Fragman13_EN'de 08.12 isleri YOK.
+22:50 FABLE: Fragman 14 FAZ 1 simdi (kaynak E:\ptz_snap_F14 = gercek proje 22:44, Paket 1 + sersem; A3 yok). Isci 1,2,5. Arac _Yedek_Kod\Arac_08_12_fragman14
+  (cek14.ps1, yama14.py, TanitimCek14_ek.cs: golge_fener / bombaci_sersem; surum14_yap.py, kurgu14_blok.txt, ses14_ek.txt, ses14_kapi.txt). Cikti E:\ptz_out\fragman14.
+  Guzellestirme: (b) boss darbesinden once 0.40 sn tam sessizlik, darbe kesimde. (a) ve (c) HAYIR. Sonmermi kesitinde FIRIN tabelasi kadraj disina.
+  Son donmada snap_F14 ile son kaynak farki; inceleme kumesi disinda fark varsa etkilenen cekim yeniden; his8 son kaynaktan bir kez daha (esdegerlik).
+22:53 A1' 2. tur: magnum her olcude iyi; aday sniper 4 olcude 08-12'den kotu, ajan geri aldi.
+23:00 FABLE: MAGNUM GIRER. Sniper 08-12'de KALMAZ: ayni ajanla 3. gecis (iptal donusu <= 0.26 sn, avuc <= 0.89, parmaklar yari acik), kesme 23:50;
+  tutmazsa ve fark yalniz iptal hizi / avuc ise yine girer (Fable feragati, kullanici notuna). Fragman magnum_cevir uygun (lamba alti, zoom <= 1.3, >= 0.70 kadraj).
+09.12 03:38 OTURUM 23:01'de koptu (A1' 3. gecis kosmadi; F14b yedegi yarim). KULLANICI: "yaptigin testleri ve fragmani gozden gecir arayuzu guzellestir son noktalari koy".
+03:55 FABLE: (a) k21 sniper adayi FERAGATLE girer, 3. gecis iptal (kalan fark yalniz iptal el hizi + avuc derinligi; kullanici notuna 3 satir).
+  (b) arayuz bu gece yalniz tus satiri dengesi (kapi: <=2 satir, kisa/uzun >= 0.6, kutu <= 980, G1). HUD yerlesim kusurlari (mola paneli / nisangah, dunya etiketi sag kenar) gunduze.
+  (c) golge_fener lambasiz karanlik noktada; alt yazi "IN THE DARK, THEY'RE SHADOWS." / "YOUR LIGHT EXPOSES THEM." (Sehir'de trafo yaninda sokak lambasi golgeyi aciyor: isik 1.07).
+04:20 PAKET 2 BIRLESTIRME: once yedek E:\ptz_snap_pre_p2; SilahInceleme = A3 yedek_birlesim\SilahInceleme_sniperyeni_magnumyeni.cs (k21; A3 ana dosyadaki
+  denenmemis 3. gecis kodu ALINMADI), SilahTemel / SilahMekanik / SesCalar (A3) + InceleTest / 24 / 24b / 25 + Arac_08_12_incele. Paket 1'e gore fark: sersem 4+meta + inceleme 4.
+  TUS SATIRI: GeriBildirimHUD.IpucuYaz dengeli bolme (yalniz "Kontroller*" anahtarlari, ayractan; iki yari sigmazsa eski kayma). IpucuTest'e T1-T4 kapisi.
+  Kaynak sabit E:\ptz_snap_p2. Ipucu kosusu E:\ptz_out\p2_09_12\ipucu, Paket 2 listesi liste_09_12_paket2.txt (70). Fragman golge_fener + incele14 isci 3'te (snap_p2).
+  (duzeltme: yukaridaki '04:20' satiri gercekte 03:45; saat 03:52)
+03:56 IPUCU KAPISI TAMAM (E:\ptz_out\p2_09_12\ipucu2 + ipucu3): Kontroller TR tek satir; EN 0.69, uzun 0.85-0.87. Kontroller2 TR anahtari yeniden siralandi
+  ("{0} kutu al  ?  {1} fener  ?  {2} silahi incele  ?  jeneratorun yaninda {0} basili tut: onar (kit harcar)"; GameManager + IpucuTest + en_oyun), EN eski sirada
+  "(1 kit)" kisaltmasiyla: TR 0.73, TR uzun 0.91, EN 0.65, EN uzun 0.97; 4 oran x 4 kosu hata 0, G1 tamam.
+03:56 PAKET 2 KUYRUGU basladi: E:\ptz_snap_p2 (= gercek proje), liste_09_12_paket2.txt (70), isci 1,2,4,5, cikti E:\ptz_out\p2_09_12\kuyruk; prefs taban p2_09_12\prefs_once_p2.reg.
+  Ilk sonuclar: a3_his 73/0, kemik 29/5 (feragat: K-S7 x2, K-S8, K-S13 x2 = k21), sersem3 38/0; U6 / kenar_en Paket 1 ile ayni.
+FRAGMAN 14: golge_fener lambasiz ara sokakta (isik 0.01; gorunurluk fenerden once 0.15, fener + 0.37 sn'de 0.98; olum kesitte). incele14 (magnum + sniper, lamba
+  alti, Paket 2 kaynagi). Alt yazi tek satira sigmadi -> "DARK HIDES THEM." / "YOUR LIGHT FINDS THEM." (Fable onayina). FIRIN tabelasi kare kare izlenen
+  yumusak bulaniklik (kil_yakin). Kurgu 86.7 sn, 49 kesit. Render 04:02 (dusuk oncelik) -> E:\ptz_out\fragman14\Fragman14_EN_aday.mp4; kapi14.py (loudnorm + kapilar).05:20 !!! PAKET 2 HAZIR: ust klasorde ProtectTheZone_v1.0_Windows_09-12_tam.zip + Derleme_v1.0_09-12_tam + KULLANICI_NOTU_09-12_tam.txt.
+  Fable kapisi ONAY (derleme / istisna / log 0). calistir07 10 kosu P1 ile ayni, kapi07 hata 0, zip sha1 = yayin. 09-12 paketi dokunulmadan duruyor.
+05:13 FRAGMAN 14 MASAUSTUNDE: Fragman14_EN.mp4 + _kucuk (Fable 3 duzeltme: HOLD THE ZONE cikti, sniper_ayar atistan once, dogrusal -13 LUFS denendi
+  tutmadi -> -12.5 dynamic). Kapilar hata 0, whisper temiz. OKU 153.05:25 FABLE KAPANIS ONAYI: 09-12_tam = kullanicinin bugun oynayacagi paket; Fragman14 masaustunde kalir.
+  Kayit: kemik testi sonraki kuyruklarda 5 HATA (bilinen taban: K-S7 x2, K-S8, K-S13 x2). Bot kapilari Karantina + KOLAY olculemedi ("gecti" sayilmadi).
+  Kullanici oyunundan sonra karar: sniper 3. gecis (parmak / iptal / avuc), guclu kamastirma (3.0 / 1.3), destek beyaz parlamasi, trafo yani lamba,
+  arayuz 2 aday, fragmanda sniper_ayar. Son kaynak degisikligi 09.12 20:00. Kaynak degisirse fragman fark kurali.
+  !! YUKLEME / YAYIN kullanici acikca istemeden YOK (proje ozel kalsin).
+09.12 15:35 KULLANICI: "fragmani kontrol et, degistirmek istedigin yerleri degistir; oyunda son testlerden sonra build al, masaustune 'taster'; sonra LinkedIn'de paylasacagiz".
+  FRAGMAN (Fable onayli): ses tepe sinirlayici (alimiter 0.77) + DOGRUSAL loudnorm (-12.4 LUFS, -1.3 dBTP, LRA 4.5 -> 4.3); goruntu 05:13 onayli dosyadan kopya
+  (E:\ptz_out\fragman14\Fragman14_EN_onayli_0513.mp4). Inceleme sesleri -6 dB denendi, olcumle (A -32.8 / B -14.9 / C -33.6) GERI alindi.
+  En yuksek pencere pompali cift atisinin gumleme kuyrugu (13 ile ayni). Whisper temiz. Masaustu Fragman14_EN.mp4 + _kucuk (v3) + kapak.jpg (fener_yuz 202 + baslik) + kapak_baslik.jpg.
+20:33-20:52 "Unity.ILPP.Trigger.exe - Unknown Hard Error" pencereleri (kullanici gordu): 4 Unity x 8 golgelendirici derleyici + 72 conhost -> masaustu yigini.
+  Cozum: Arac_22_11_denetim\sessiz_baslat.ps1 (SetErrorMode 0x8003, alt surecler devralir) + EN COK 2 Unity + kuyruk_bekci.ps1 (3 dk 0 bayt gunluk -> oldur).
+  !! Bundan sonra arka plan isleri sessiz_baslat ile, en cok 2 Unity (kullanici editoru aciksa 1). Start-Process'te -Komut tek arguman: ('"' + komut + '"').
+21:03 FABLE: bu gece yeni build YOK. TASTER = 09-12_tam build'i: masaustu\taster (163 dosya, sha1 = yayin, 1.2 GB) + masaustu\taster_NOTU.txt.
+  Kaynak farki 0 (21:03). TEST build / calistir07 / YAYIN / kapi07 bu gece iptal. A/B (anim_oyunici bomba 5->3: snap_p2 x5 vs snap_0812 x5; fener_tr 3'te 2)
+  yarinki yukleme kararini etkiler; E:\ptz_out\taster_09_12\ab_A / ab_B. A/B'den sonra bu gece Unity isi yok.21:40 anim_oyunici "+1 bomba" KAPANDI (Fable Adim 1, Unity'siz): basarisiz 3/3 kosuda 9_bomba_05_son karesinde DALGA 2/5 (1. dalga bomba penceresinde bitti,
+  "SIZDIRMA YOK" odulu +1 bomba), basarili 3/3'te dalga 1/5. Test yanilgisi; inceleme kodunda Kaynaklar yok. Pafta E:\ptz_out\taster_09_12\bomba_karsilastir.jpg.
+  Yarin 09-12_tam.zip yuklenebilir (yukleme kullanicida). Sonra: AnimOyunIciTest beklentisi = baslangic - atilan + pencerede gelen odul.
+  Bu gece Unity isi yok; bekci ve kuyruklar kapali, hata penceresi 20:58'den beri 0.
+21:45 FABLE KAPANIS: yarin yuklenecek paket ProtectTheZone_v1.0_Windows_09-12_tam.zip (= taster). BILINEN KARARSIZ: anim_oyunici 'uc bomba harcandi' (1. dalga senaryo penceresinde biterse SIZDIRMA YOK odulu +1; test beklentisi yayindan sonra duzeltilecek). Kullanici kararlari taster_NOTU.txt + KULLANICI_NOTU_09-12_tam.txt.
+
+22:00 KULLANICI: "sniper karanlikta siyah siluet / parmaklar, kamastirma guclu ayar, arayuzde iki puruz: 3 sorunu da hallet". FABLE: 10-12 paketi (taban 09-12_tam).
+  Yedek E:\ptz_snap_pre_10 (= gercek 21:57). A1' ajani: E:\ptz_snap_10 uzerinde 3. gecis (a/b/c) + inceleme dolgu isigi, isci 3, kesme 01:30.
+  Ben (gercek proje): ElFeneri guclu kamastirma (16 m / 12 / 0.15 / 3 / 1.3, Awake'te yazilir) + FenerTest beklentisi (B2 degerleri, 15 / 18 m);
+  DalgaMolasi: kart acikken baslik gizli, sayac + alt satir 28 birim yukari, kart araligi 20 -> 12 (kart kapali yer ayni);
+  GeriBildirimHUD etiket: sag tarafa (pop tepesi 2.3x) sigmiyorsa hedefin soluna saga hizali, omur boyu yatay kenet (16 pay).
+  CilaOlcum: U3b (uzun dalga karti + mola, 4 oran: en alt satir >= 40 nisangah ustu, kesisme 0, kapaninca -118) + U2b (yatay tasma 0, sicrama <= 40).
+  Duman 1 E:\ptz_out\p10_12\duman1 (snap_10b, isci 1). golge_fener fragman kesiti: kamasma 178, olum 197 (0.63 sn < 1.6) -> yeniden cekim yok.
+22:25 FABLE: mola (A) kart acikken baslik + alt satir gizli, sayac + cizgi kalir (kart araligi 12; tutmazsa 8; hic tutmazsa (C) panel kart acikken gizli). Etiket 21x9 sagda 8.3 tasma tanisi. Duman 1: fener_en_uzun 50/0 (B2 degerleri tamam), tasma_en_uzun 8/0. !! 22:22 ikinci baslat ayni isciyi temizleyip duman1 fener_tr'yi oldurdu; duman 3 (fener_tr + cila tr / en) isci 1'de tek kuyruk.
+
+10.12 03:10 (23:20'de kullanim siniri, 01:00 sifirlandi). Bot 6/6: jen hasari 0.66 (<= 1.15), pil en kisa 113 sn -> KAPI 2/2 (bot_ozet.py 0.75 alt siniri BILGI'ye cevrildi).
+  A1' son takim (E:\ptz_out\a1b_10_12\son): K-S13 el 4.83 / 4.54 (k21 7.55 / 6.33), iptal90 4.80, (b) geri alindi (G-S3 0.98 = k21), (c) parmaklar yari acik;
+  dolgu isigi keles / pompali / sniper eldiven 0.070-0.071, silah <= 0.58, duvar 1/255; MAGNUM + BALTA'da KAPALI (metal parlamasi > 0.6).
+03:20 FABLE GORSEL ONAY (onay3_pafta.jpg). Birlestirme: SilahInceleme (snap_10) + Arac_10_12_dolgu + listeler. 09-12_tam'a gore fark: ElFeneri, GeriBildirimHUD, DalgaMolasi, SilahInceleme.
+03:16 10-12 KUYRUGU: E:\ptz_snap_10c, liste_10_12_paket.txt (70), isci 1,2, cikti E:\ptz_out\p10_12\kuyruk; prefs taban prefs_once_paket.reg; bekci2.
+  Sonra TEST + calistir07 -> YAYIN -> kapi07 -> ProtectTheZone_v1.0_Windows_10-12.zip + not + taster (eski taster -> taster_09-12). 09:00'da yesil degilse kullaniciya 09-12_tam / bekle.
+04:28 10-12 KUYRUGU BITTI 70/70: derleme / istisna / log 0. U3c iki harita butun dalga kartlari 7 satir, sarma yok, en kotu 70.3 (>= 40). Yeni HATA'lar: U2 'omrun tamami' (yuk, bilgi), U6, parcalanma, oyun sonu karti, bomba24_4 (bilinen); bomba24_5 (4.8 m'deki zombi yara almadi) x3 tekrar isci 1'de. TEST build isci 4'te (sessiz).
+05:05 10-12 PAKETI HAZIR. calistir07 10/10 temiz (perf ayni / iyi); YAYIN 59 sn; cila_oyun_tr tek basina U2 / U2b temiz, U3b 39.3
+  (FABLE: U3b BILGI, kapi U3c gercek kartlar 69.4). snap_10c = gercek (fark 0); kapi07 hata 0. Ust klasor ProtectTheZone_v1.0_Windows_10-12.zip
+  (600.3 MB, 163) + Derleme_v1.0_10-12 + KULLANICI_NOTU_10-12.txt; masaustu taster = 10-12 (sha1 esit), eski taster_09-12. Yuklenecek 10-12, yedek 09-12_tam.
+  Vakit kalirsa: golge_fener karesi + sniper_ayar yenileme (tek kare Fable'a). OKU 155.
+
+10.12 18:30 KULLANICI (10-12b ek tur): "balta kayma kismi dogru ama yanlis aciyla, daha gercekci / guzel pozisyonda; zemindeki bazi objeler pembe kaliyor (doku yuklenmiyor); zombi parcalari yere dusunce pembe".
+  BALTA: kistirma yeniden kuruldu (BaltaKollari): IlkKonum (0.14,-0.16,0.46), IlkSap (-0.25,0.947,0.20), KameraDonus -55, KistirErisim 1.3 (parmaklar uzanir), KistirUst / Alt 0.08 / 0.92, KistirGel 0.35, yol dikeye 17 derece (G2; G1 23 / G3 11 hazir: E:\ptz_out\p10_12b\balta_poz9_son.jpg).
+  Kapi 16/16: bilek 41 (<= 45), eklem 88, sicrama 7.9 (<= 12), batma 0.00 cm, temas 0.082 -> 0.918 tekduze, iptal + ses tamam; kare sayfasi E:\ptz_out\p10_12b\balta_son_sayfa.jpg. FABLE KONTROLU: yastik bilerek 1 cm gomulunce (-bkYastik -0.003) bagimsiz deri olcumu -1.46 cm ve kapi HATA verir (olcum kor degil); sap yuzeyinin 1 cm icindeki nokta -1.00 cm.
+  PEMBE ZOMBI PARCASI: kok neden Parcalanma.Kes parcalara zombinin sharedMaterials'ini veriyordu; GolgeZombi (Zombiegirl) saydam kopyalarini OnDestroy'da siliyor -> parca BOS malzeme -> macenta. Duzeltme KopanMalzeme (parca basina malzeme kopyasi, parcayla silinir).
+  POZITIF KONTROL (duzeltmesiz 10-12 kaynagi, FABLE istedi): oyuncu TEST build'inde Karantina 8 / Sehir 4 bos yuva (ZombieGirl_Body / Top / Pants), editor PembeTest 17 yuva + Sehir'de %9.93 pembe piksel; duzeltmeli 0 (editor iki harita, oyuncu iki harita x Ultra + Low). calistir07 "parca" / "parca_low" (OtoTest07 -parcaTest) yeni.
+  ZEMINDEKI PEMBE: URETILEMEDI. Bakilanlar: statik (Sehir'deki 31 bos malzeme yuvasi pasif + meshsiz, SahneOnarim 23.11), yuruyus 3000+ kare, LOD 0/1/2 ZORLAMALI yuruyus (Karantina 1992 + Sehir 8832 kare, 0 pembe), oyun boyunca bekci (akis x2, akis_sehir, parca, patlayici, bomba, varil, boss, elektrik: 0 sorun / 0 pembe kare), oyuncu build'inde izleyici (calistir07 12 kosu: 0), kodda 40+ calisma-ani renderer yaratimi malzeme atiyor. Kullanici editorde Play ile oynuyor olabilir (Editor.log'da Play 20:10); soru yazildi: hangi harita / hangi nesne / taster mi editor mu. Uydurma duzeltme YOK (Fable).
+  AKTARIM (FABLE sartlariyla): Parcalanma.cs + BaltaKollari.cs gercek projeye 20:42'de tek seferde, kullaniciya haber verilerek; gercek - snapshot farki 0 (Assets / ProjectSettings / Packages), derleme hatasi 0 (kopyalar). Eski halleri: scratchpad Parcalanma_gercek_eski.cs / BaltaKollari_gercek_eski.cs (oturumluk).
+  KUYRUK: ilk 27 sonuctan 20 yeniden kullanildi (07:00-07:17; ceset / LOD / oklusyon sahnesi 06:57'de kaydedilmisti, sonra yalniz BaltaKollari + Parcalanma degisti), 58 kosu (a3_his, kemik, kenar_tr, oyunici x4 tekrar; inc24 / inc24b beklentisi balta 3.2 -> 2.6 sn guncellendi, _son 24/0 + 30/0; dolgu2 D4 zombi piksel sayisi kararsiz 27/1, 27/1, 28/0). Toplam 3010 TAMAM / 86 HATA (bilinen taban: kemik 5, saglik 54, duyuru 6 + 6, bomba24_5 1, a1_kapi 1, cila_sehir 1 + 1, kenar_en 1, sonmermi 2, cila_oyun_tr 1; balta_kontrol 3 = olumsuz kontrol), derleme / istisna / log 0. Tablo E:\ptz_out\p10_12b\son_ozet_10_12b.csv.
+  TEST + YAYIN build 41 + 61 sn, kapi07 hata 0 (KAYMA 2: OtoTest07 + PembeIzleyici07, PathID +1..+2 aciklanir; kapi07.py'ye eklendi). calistir07 12/12 temiz (not_found 0, exception 0, log hatasi 0, pembe kare 0; perf Karantina +0.3..0.7 ms, Sehir ayni).
+23:20 10-12b PAKETI HAZIR: ust klasor ProtectTheZone_v1.0_Windows_10-12b.zip (600.4 MB, 163 dosya, sha1 birebir) + Derleme_v1.0_10-12b + KULLANICI_NOTU_10-12b.txt; masaustu taster = 10-12b (sha1 = YAYIN = paket klasoru), eski taster_10-12 / taster_09-12; taster_NOTU guncel. Yukleme kullanicida.
+  Siradaki: MAGNUM 10-12c (FABLE: once 5 satirlik plan + kapilar; el silah duzleminin disina on kol donusu + IK ile cikar, bilek <= 20, sicrama <= 12, K-M11 / K-M3 >= -0.2, tek el, 720 derece) + buyuk zombi taban egrisi; zeminde pembe: kullanici cevabi bekleniyor.

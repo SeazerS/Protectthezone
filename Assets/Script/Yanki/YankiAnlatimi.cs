@@ -50,6 +50,9 @@ public class YankiAnlatimi : MonoBehaviour
     // yankıyı anlatan kart molada çıkıp yankı gelmeden kapanıyordu: yankı sahaya çıkana kadar bekler
     bool yankiBekliyor;
 
+    // kart ekrandayken yıldız hedefleri gizlenir (ikisi sağ üstte üst üste biniyordu); yankıyı beklerken kart etkin ama görünmez
+    public bool KartGorunur => kart != null && kart.gameObject.activeSelf && grup != null && grup.alpha > 0.01f;
+
     public static void Sifirla()
     {
         sayildi = oturumAcik = kayitAnlatildi = klonAnlatildi = kayipAnlatildi = false;
@@ -108,10 +111,10 @@ public class YankiAnlatimi : MonoBehaviour
         string hex = ColorUtility.ToHtmlStringRGB(renk);
         string metin = "";
         for (int i = 0; i < maddeler.Length; i++)
-            metin += (i > 0 ? "\n" : "") + "<color=#" + hex + ">-</color>  " + maddeler[i];
-        ust.text = "YANKI PROTOKOLÜ";
+            metin += (i > 0 ? "\n" : "") + "<color=#" + hex + ">-</color>  " + Dil.T(maddeler[i]);
+        ust.text = Dil.T("YANKI PROTOKOLÜ");
         ust.color = renk;
-        baslik.text = ad;
+        baslik.text = Dil.T(ad);
         govde.text = metin;
         serit.color = renk;
         // yükseklik yazıya göre
@@ -205,7 +208,7 @@ public class YankiAnlatimi : MonoBehaviour
         govde.enableWordWrapping = true;
         govde.lineSpacing = 8f;
         alt = Yazi("Alt", font, 13f, Soluk, new Vector2(24f, -200f), 22f, 3f);
-        alt.text = "Tekrar okumak için: Ana menü > Nasıl Oynanır";
+        alt.text = Dil.T("Tekrar okumak için: Ana menü > Nasıl Oynanır");
         kart.gameObject.SetActive(false);
         return true;
     }

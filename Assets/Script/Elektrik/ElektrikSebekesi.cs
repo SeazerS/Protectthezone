@@ -52,6 +52,7 @@ public class ElektrikSebekesi : MonoBehaviour
     TextMeshProUGUI hudYazi;
     float hudVurgu;
     int hudSon = -1;
+    bool hudIng;
 
     public int AcikSayisi => acikSayisi;
     public int Toplam => tuketiciler.Count;
@@ -305,11 +306,13 @@ public class ElektrikSebekesi : MonoBehaviour
     {
         if (hudYazi == null) return;
         int n = tuketiciler.Count;
-        if (acikSayisi == hudSon) return;
+        // dil değişince de yeniden yazılsın
+        if (acikSayisi == hudSon && hudIng == Dil.Ingilizce) return;
         hudSon = acikSayisi;
+        hudIng = Dil.Ingilizce;
         string renk = acikSayisi == n ? "#8E9BA9" : acikSayisi > n * 0.5f ? "#FFAF1F" : "#FF5A4D";
-        if (karartma) hudYazi.text = "<color=#FF5A4D>ŞEBEKE ÇÖKTÜ</color>  " + acikSayisi + " / " + n + "  <color=#FF5A4D>KARARTMA</color>";
-        else hudYazi.text = "<color=" + renk + ">ŞEBEKE</color>  " + acikSayisi + " / " + n + (acikSayisi < n ? "  <color=" + renk + ">" + (n - acikSayisi) + " HAT KESİK</color>" : "");
+        if (karartma) hudYazi.text = Dil.F("<color=#FF5A4D>ŞEBEKE ÇÖKTÜ</color>  {0} / {1}  <color=#FF5A4D>KARARTMA</color>", acikSayisi, n);
+        else hudYazi.text = "<color=" + renk + ">" + Dil.T("ŞEBEKE") + "</color>  " + acikSayisi + " / " + n + (acikSayisi < n ? "  <color=" + renk + ">" + Dil.F("{0} HAT KESİK", n - acikSayisi) + "</color>" : "");
     }
 
     // ---------------------------------------------------------------- akış
@@ -428,7 +431,7 @@ public class ElektrikSebekesi : MonoBehaviour
         if (ipucuVerildi || Time.time - sonIpucu < 1f) return;
         ipucuVerildi = true;
         sonIpucu = Time.time;
-        GeriBildirimHUD.IpucuGoster("Sebeke", "", "JENERATÖR HASAR ALDIKÇA ŞEBEKE KESİLİYOR  ·  jeneratörün yanında <color=#FFAF1F><b>" + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + "</b></color> ile onar", 3, 6f);
+        GeriBildirimHUD.IpucuGoster("Sebeke", "", Dil.F("JENERATÖR HASAR ALDIKÇA ŞEBEKE KESİLİYOR  ·  jeneratörün yanında <color=#FFAF1F><b>{0}</b></color> ile onar", Tuslar.Ad(Tuslar.Eylem.Etkilesim)), 3, 6f);
     }
 
     void LedGuncelle()

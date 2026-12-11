@@ -1,0 +1,127 @@
+# G3 oyun akisi / HUD
+# GameManager: dalga karti, ipuclari, bitis paneli
+SAVUNMA NOKTALARINI KORU	PROTECT THE DEFENSE POINTS
+DALGA {0} / {1}	WAVE {0} / {1}
+DALGA {0}	WAVE {0}
+YANKI	ECHO
+BU DALGA KAYDEDİLİYOR  ·  SONRAKİ DALGADA YANINDA	RECORDING THIS WAVE  ·  AT YOUR SIDE NEXT WAVE
+HEDEF	GOALS
+<color=#99C794>BİLENDİ  ·  %{0}</color>	<color=#99C794>SHARPENED  ·  {0}%</color>
+GÖREV  ·  {0}	MISSION  ·  {0}
+KOLAY	EASY
+ZOR	HARD
+KÂBUS	NIGHTMARE
+WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  5 balta  ·  {0} şarjör  ·  {1} bomba	<nobr>WASD move</nobr>  ·  <nobr>SHIFT sprint</nobr>  ·  <nobr>1-4 weapons</nobr>  ·  <nobr>5 axe</nobr>  ·  <nobr>{0} reload</nobr>  ·  <nobr>{1} grenade</nobr>
+{0} kutu al  ·  {1} fener  ·  {2} silahı incele  ·  jeneratörün yanında {0} basılı tut: onar (kit harcar)	<nobr>{0} pick up crate</nobr> / hold at a generator: repair (1 kit)  ·  <nobr>{1} flashlight</nobr>  ·  <nobr>{2} inspect weapon</nobr>
+SAVUNMA KRİTİK  ·  alarm sesini kapatmak için {0}	DEFENSE CRITICAL  ·  press {0} to mute the alarm
+Alarm sesi kapalı  ·  tekrar açmak için {0}	Alarm muted  ·  press {0} to unmute
+Alarm sesi açık	Alarm sound on
+EN İYİ DALGA · {0}	BEST WAVE · {0}
+EN İYİ DALGA	BEST WAVE
+{0}. DALGA	WAVE {0}
+ÖLDÜRÜLEN DÜŞMAN	KILLS
+SÜRE	TIME
+EN UZUN SERİ	LONGEST STREAK
+YENİ RÜTBE: {0}	NEW RANK: {0}
+YENİ RÜTBE	NEW RANK
+YENİ REKOR	NEW BEST
+EN İYİ SÜRE	BEST TIME
+YENİ BÖLÜM AÇILDI: ŞEHİR MERKEZİ	NEW CHAPTER UNLOCKED: DOWNTOWN
+YENİ ZORLUK AÇILDI: KÂBUS	NIGHTMARE DIFFICULTY UNLOCKED
+NİŞAN: {0}	MEDAL: {0}
+# DalgaHedefleri: yildiz hedefleri, karne
+SAVUNMA %{0} ÜSTÜNDE	DEFENSE ABOVE {0}%
+8 KAFA VURUŞU	8 HEADSHOTS
+10 KAFA VURUŞU	10 HEADSHOTS
+SIZDIRMA YOK	NONE GET THROUGH
+SERİ ×5	STREAK ×5
+SERİ ×6	STREAK ×6
+BOMBAYLA TEK SEFERDE 3	3 IN ONE GRENADE
+BOMBAYLA TEK SEFERDE 4	4 IN ONE GRENADE
+PARAZİTLER JENERATÖRE VARMASIN	KEEP PARASITES OFF GENERATORS
+DEVLERİ 25 SN İÇİNDE İNDİR	DOWN GIANTS WITHIN 25 S
+PATLAYICIYLA 4 ZOMBİ	4 EXPLOSIVE KILLS
+CELLAT'I 3 DAKİKADA İNDİR	EXECUTIONER DOWN IN 3 MIN
+6 POLİSİ ZIRHI KIRMADAN İNDİR	DOWN 6 COPS, ARMOR INTACT
+8 GÖLGEYİ FENER IŞIĞINDA İNDİR	DOWN 8 SHADOWS IN FLASHLIGHT
+4 BOMBACIYI PİM ÇEKMEDEN İNDİR	DOWN 4 BOMBERS BEFORE PIN PULL
+2 HAVA PATLAMASI	2 AIRBURSTS
+CELLAT'I 3:30'DA İNDİR	EXECUTIONER DOWN IN 3:30
+DALGA {0} TEMİZLENDİ	WAVE {0} CLEARED
+YENİ DALGA REKORU	NEW WAVE BEST
+İLK KAYIT	FIRST RECORD
+rekor {0}	best {0}
++{0} YENİ	+{0} NEW
+KAFA {0}	HEADSHOTS {0}
+SERİ ×{0}	STREAK ×{0}
+YILDIZ {0} / {1}	STARS {0} / {1}
+YILDIZ {0}/{1}	STARS {0}/{1}
+HEDEF TAMAM	GOAL COMPLETE
+HEDEF KAÇTI	GOAL FAILED
++1 BOMBA	+1 GRENADE
++1 ONARIM KİTİ	+1 REPAIR KIT
++{0} KELEŞ MERMİSİ	+{0} AK-47 AMMO
+YILDIZ HEDEFLERİ	STAR GOALS
+TAMAM	DONE
+KAÇTI	FAILED
+# HudGorunum: kosu karti, kaynak satirlari, ikmal satiri
+NEFES	STAMINA
+KOŞU	SPRINT
+YORGUN	WINDED
+ONARIM KİTİ	REPAIR KIT
+BOMBA	GRENADE
+MERMİ	AMMO
+İKMAL HATTI KESİK  ·  sinyal yok	SUPPLY LINE CUT  ·  no signal
+MERMİ {0}	AMMO {0}
+KİT {0}	KIT {0}
+BOMBA {0}	GRENADE {0}
+İKMAL	SUPPLY
+yavaş %{0}	slow {0}%
+EL FENERİ	FLASHLIGHT
+# SavunmaNoktasi / SavunmaIsaretleri: bolge adlari, hatlar, saldiri seridi
+A BÖLGESİ	ZONE A
+B BÖLGESİ	ZONE B
+C BÖLGESİ	ZONE C
+IŞIK	LIGHT
+IŞIK + İKMAL	LIGHT + SUPPLY
+IŞIK HATTI	LIGHT LINE
+İKMAL HATTI	SUPPLY LINE
+IŞIK + İKMAL HATTI	LIGHT + SUPPLY LINE
+1 ZOMBİ	1 ZOMBIE
+{0} ZOMBİ	{0} ZOMBIES
+CAN %{0}	HP {0}%
+<b>{0}</b> BÖLGESİ	ZONES <b>{0}</b>
+VE	AND
+{0} SALDIRI ALTINDA	{0} UNDER ATTACK
+YANINDA	NEAR YOU
+ÖNÜNDE	AHEAD
+ARKANDA	BEHIND YOU
+SAĞINDA	TO YOUR RIGHT
+SOLUNDA	TO YOUR LEFT
+# VarilIsaretleri
+PATLIYOR!	EXPLODING!
+PATLAYICI	EXPLOSIVE
+FIRSAT  ·  {0} ZOMBİ	CHANCE  ·  {0} ZOMBIES
+PATLAYICI  ·  {0} m	EXPLOSIVE  ·  {0} m
+# KafaAvi
++{0} KAFA AVI	+{0} HEADHUNT
+KAFA AVI: kafadan öldüren her atış mermi iade eder, gövdeye sıkma	HEADHUNT: every headshot kill refunds ammo, don't shoot the body
+# MermiEtiketi / SilahSeridi
+DOLU	FULL
+BOŞ	EMPTY
+KIRIK	BROKEN
+# GeriBildirimHUD: boss bari, oldurme etiketleri, seri
+SERSEMLEDİ  ·  {0:0.0} sn	STUNNED  ·  {0:0.0} s
+EVRE {0} / 4	PHASE {0} / 4
+YARALI	WOUNDED
+ÖFKE	RAGE
+SON GÜÇ	FINAL FURY
+KAFADAN	HEADSHOT
+ÇİFTE	DOUBLE
+ÜÇLÜ	TRIPLE
+UZAK ATIŞ	LONG SHOT
+SERİ	STREAK
+KATLİAM	MASSACRE
+DURDURULAMAZ	UNSTOPPABLE
+TEK KİŞİLİK ORDU	ONE-MAN ARMY
+acil ikmal yolda  ·  mermi kutusu erken geliyor	emergency resupply inbound  ·  ammo crate arriving early

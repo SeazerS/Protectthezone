@@ -109,6 +109,7 @@
     <Compile Include="Assets\Script\Silahlar\ZamanDurdurma.cs" />
     <Compile Include="Assets\Script\Giris\GirisAktor.cs" />
     <Compile Include="Assets\Script\BitisPaneli.cs" />
+    <Compile Include="Assets\Script\Dil\DilTarayici.cs" />
     <Compile Include="Assets\Script\Arayuz\HudGorunum.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualTouchZone.cs" />
     <Compile Include="Assets\Script\Harita\YagmurluHava.cs" />
@@ -128,6 +129,7 @@
     <Compile Include="Assets\Script\Silahlar\Balta.cs" />
     <Compile Include="Assets\Script\SettingsManager.cs" />
     <Compile Include="Assets\Script\Harita\KarEfektleri.cs" />
+    <Compile Include="Assets\Script\SersemEtkisi.cs" />
     <Compile Include="Assets\Script\Giris\GirisPlani.cs" />
     <Compile Include="Assets\Script\StageData.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualButton.cs" />
@@ -140,6 +142,7 @@
     <Compile Include="Assets\Script\EfektHavuzu.cs" />
     <Compile Include="Assets\Script\GameManager.cs" />
     <Compile Include="Assets\Script\AudioManager.cs" />
+    <Compile Include="Assets\Script\Ses\SesKapisi.cs" />
     <Compile Include="Assets\Script\Harita\SokakLambasi.cs" />
     <Compile Include="Assets\Script\Giris\GirisArayuzu.cs" />
     <Compile Include="Assets\Script\Zorluk.cs" />
@@ -153,6 +156,7 @@
     <Compile Include="Assets\Script\BombaciAsker.cs" />
     <Compile Include="Assets\Script\Arayuz\UiYardim.cs" />
     <Compile Include="Assets\Script\ParticleTimeOut.cs" />
+    <Compile Include="Assets\Script\TuvalOlcegi.cs" />
     <Compile Include="Assets\Script\Etkilesim\Patlama.cs" />
     <Compile Include="Assets\Script\Silahlar\Pompalı.cs" />
     <Compile Include="Assets\Script\Harita\IsikYonetmeni.cs" />
@@ -181,6 +185,7 @@
     <Compile Include="Assets\Script\PickupYonlendirici.cs" />
     <Compile Include="Assets\Script\MermiKutusu.cs" />
     <Compile Include="Assets\Script\Silahlar\Magnum.cs" />
+    <Compile Include="Assets\Script\YaziSigdir.cs" />
     <Compile Include="Assets\Script\HareketHissi.cs" />
     <Compile Include="Assets\Script\Harita\OrtamIsigiUyumu.cs" />
     <Compile Include="Assets\Script\Arayuz\RutbeRozeti.cs" />
@@ -203,6 +208,7 @@
     <Compile Include="Assets\Script\Harita\YagmurDamlalari.cs" />
     <Compile Include="Assets\Script\Harita\AracIsigi.cs" />
     <Compile Include="Assets\Script\Elektrik\JeneratorDestegi.cs" />
+    <Compile Include="Assets\Script\Dil\Dil.cs" />
     <Compile Include="Assets\Script\Giris\GirisSahnesi.cs" />
     <Compile Include="Assets\Script\Etkilesim\OyuncuItme.cs" />
     <Compile Include="Assets\Script\BossAtmosferi.cs" />
@@ -231,12 +237,18 @@
     <None Include="Assets\Material\Shader\GokyuzuGunduz.shader" />
     <None Include="Assets\Material\Shader\KarliIleri.hlsl" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader" />
+    <None Include="Assets\Resources\Dil\en_veri.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader" />
     <None Include="Assets\Resources\BossGirisi\boss_soz_zarf.txt" />
     <None Include="Assets\Material\Shader\KarliLit.shader" />
+    <None Include="Assets\Resources\Dil\en_sahne.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader" />
+    <None Include="Assets\Resources\Dil\en_sinematik.txt" />
+    <None Include="Assets\Resources\Dil\en_menu.txt" />
+    <None Include="Assets\Resources\Dil\en_ayar.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader" />
+    <None Include="Assets\Resources\Dil\en_mekanik.txt" />
     <None Include="Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap-Custom-Atlas.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF.shader" />
@@ -247,7 +259,9 @@
     <None Include="Assets\Material\Shader\GokyuzuYagmur.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Surface.cginc" />
     <None Include="Assets\TextMesh Pro\Resources\LineBreaking Following Characters.txt" />
+    <None Include="Assets\Resources\Dil\en_oyun.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Masking.shader" />
+    <None Include="Assets\Resources\BossGirisi\boss_soz_en_zarf.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF Overlay.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap-Mobile.shader" />
     <None Include="Assets\TextMesh Pro\Fonts\LiberationSans - OFL.txt" />

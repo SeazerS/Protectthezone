@@ -1,0 +1,65 @@
+# 08.12 PAKET 1 TAM KUYRUK (Fable): cila 45 + D (bossses) + E (parlaklik, tus_ayar) + C (zombises, ses27/23, hareket, saglik, akis_sehir_orta) + B (fener_tr; fener_en_uzun cilada) + A1 (a1_kapi, incele23/24/24b/25, anim_oyunici)
+kenar_tr|Arac_07_12_tasma\KenarSupurmeTest.cs|KenarSupurmeTest.Run|-ksOut|-dil tr|25
+kenar_en|Arac_07_12_tasma\KenarSupurmeTest.cs,Arac_05_12_dil\DilEksikYaz.cs|KenarSupurmeTest.Run|-ksOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\kenar_en.txt|25
+cila_oyun_tr|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Oyun|-coOut|-dil tr|30
+cila_oyun_en|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Oyun|-coOut|-dil en|30
+akis_en|Arac_17_11_oyun_ici\AkisTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|AkisTest.Run|-akOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\akis_en.txt|40
+tasma_tr|Arac_07_12_tasma\TasmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs|TasmaTest.Run|-tsOut|-dil tr -acilisGoster|45
+tasma_en|Arac_07_12_tasma\TasmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_05_12_dil\DilEksikYaz.cs|TasmaTest.Run|-tsOut|-dil en -acilisGoster -dilEksikOut E:\ptz_out\dil_05_12_eksik\tasma_en.txt|45
+tasma_tr_uzun|Arac_07_12_tasma\TasmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs|TasmaTest.Run|-tsOut|-dil tr -acilisGoster -uzunTus|45
+tasma_en_uzun|Arac_07_12_tasma\TasmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_05_12_dil\DilEksikYaz.cs|TasmaTest.Run|-tsOut|-dil en -acilisGoster -dilEksikOut E:\ptz_out\dil_05_12_eksik\tasma_en_uzun.txt -uzunTus|45
+hud_uzun|Arac_13_11_elektrik\HudTest.cs,Arac_07_12_tasma\TasmaYaz.cs|HudTest.Run|-htOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\hud_uzun.txt -uzunTus|20
+hud_en_uzun|Arac_13_11_elektrik\HudTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|HudTest.Run|-htOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hud_en_uzun.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\hud_en_uzun.txt -uzunTus|20
+elektrik_uzun|Arac_13_11_elektrik\ElektrikTest.cs,Arac_07_12_tasma\TasmaYaz.cs|ElektrikTest.Run|-etOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\elektrik_uzun.txt -uzunTus|20
+elektrik_en_uzun|Arac_13_11_elektrik\ElektrikTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|ElektrikTest.Run|-etOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\elektrik_en_uzun.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\elektrik_en_uzun.txt -uzunTus|20
+ipucu_tr_uzun|Arac_07_12_son_test\IpucuTest.cs,Arac_07_12_tasma\TasmaYaz.cs|IpucuTest.Run|-ipOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\ipucu_tr_uzun.txt -uzunTus|15
+ipucu_en_uzun|Arac_07_12_son_test\IpucuTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|IpucuTest.Run|-ipOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ipucu_en_uzun.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\ipucu_en_uzun.txt -uzunTus|15
+oyunici|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\oyunici.txt|25
+oyunici_en|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\oyunici_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\oyunici_en.txt|25
+oyunici_uzun|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\oyunici_uzun.txt -uzunTus|25
+oyunici_en_uzun|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\oyunici_en_uzun.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\oyunici_en_uzun.txt -uzunTus|25
+sonmermi_k_en|Arac_18_11_sonmermi\SonMermiTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|SonMermiTest.Run|-smOut|-smMod tam -smSilah Ak47 -smHedef kafa -smSahne KarantinaSokagi -smZombi copzombie_l_actisdato -smNamluOlcu 0 -smYuz on -sonMermiGoster -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\sonmermi_k_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\sonmermi_k_en.txt|20
+uidurum_k|Arac_17_11_ses_ui\UiDurumTest.cs,Arac_07_12_tasma\TasmaYaz.cs|UiDurumTest.Run|-udOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\uidurum_k.txt|25
+fener_en_uzun|Arac_19_11_fener\FenerTest.cs,Arac_07_12_tasma\TasmaYaz.cs|FenerTest.Run|-feOut|-dil en -tasmaOut E:\ptz_out\cila_08_12\yazi\fener_en_uzun.txt -uzunTus|25
+menu|Arac_16_11_menu\MenuTest.cs,Arac_07_12_tasma\TasmaYaz.cs|MenuTest.Run|-mtOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\menu.txt|20
+ayar_en|Arac_17_11_ayar_onizleme\AyarTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|AyarTest.Run|-atOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ayar_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\ayar_en.txt|30
+dil|Arac_05_12_dil\DilTest.cs,Arac_07_12_tasma\TasmaYaz.cs|DilTest.Run|-dtOut|-tasmaOut E:\ptz_out\cila_08_12\yazi\dil.txt|30
+alarmtus|Arac_17_11_ses_ui\AlarmTusTest.cs,Arac_07_12_tasma\TasmaYaz.cs|AlarmTusTest.Run|-atOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\alarmtus.txt|20
+hud|Arac_13_11_elektrik\HudTest.cs,Arac_07_12_tasma\TasmaYaz.cs|HudTest.Run|-htOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\hud.txt|20
+hud_en|Arac_13_11_elektrik\HudTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|HudTest.Run|-htOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hud_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\hud_en.txt|20
+elektrik|Arac_13_11_elektrik\ElektrikTest.cs,Arac_07_12_tasma\TasmaYaz.cs|ElektrikTest.Run|-etOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\elektrik.txt|20
+elektrik_en|Arac_13_11_elektrik\ElektrikTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|ElektrikTest.Run|-etOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\elektrik_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\elektrik_en.txt|20
+duyuru_tr|Arac_07_12_tasma\DuyuruTabloOlc.cs|DuyuruTabloOlc.Run|-dtOut|-dil tr|15
+duyuru_en|Arac_07_12_tasma\DuyuruTabloOlc.cs|DuyuruTabloOlc.Run|-dtOut|-dil en|15
+cila_menu_tr|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Menu|-coOut|-dil tr|15
+cila_menu_en|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Menu|-coOut|-dil en|15
+cila_sehir_tr|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Sehir|-coOut|-dil tr|15
+cila_sehir_en|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Sehir|-coOut|-dil en|15
+patlayici_test|Arac_24_11_patlayici\PatlayiciTest.cs,Arac_07_12_tasma\TasmaYaz.cs|PatlayiciTest.Run|-ptOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\patlayici_test.txt|20
+kosuvaril|Arac_19_11_kosu_varil\KosuVarilTest.cs|KosuVarilTest.Run|-kvOut||25
+ipucu_en|Arac_07_12_son_test\IpucuTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|IpucuTest.Run|-ipOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ipucu_en.txt -tasmaOut E:\ptz_out\cila_08_12\yazi\ipucu_en.txt|15
+akis|Arac_17_11_oyun_ici\AkisTest.cs,Arac_07_12_tasma\TasmaYaz.cs|AkisTest.Run|-akOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\akis.txt|40
+hedef24|Arac_24_11_bomba_hedef\HedefTest24.cs,Arac_07_12_tasma\TasmaYaz.cs|HedefTest24.Run|-h4Out|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\hedef24.txt|25
+parcalanma|Arac_09_11_bitirme\ParcalanmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs|ParcalanmaTest.Run|-ptOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\parcalanma.txt|30
+bossdonma_k|Arac_18_11_boss_donma\BossDonmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/KarantinaSokagi.unity -dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\bossdonma_k.txt|25
+bomba24_4|Arac_24_11_bomba_hedef\BombaTest24.cs,Arac_07_12_tasma\TasmaYaz.cs|BombaTest24.Run|-b4Out|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\bomba24_4.txt|25
+bomba24_5|Arac_24_11_bomba_hedef\BombaTest24.cs,Arac_07_12_tasma\TasmaYaz.cs|BombaTest24.Run|-b4Out|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\bomba24_5.txt|25
+bossses_s|Arac_08_12_ses\BossSesTest.cs|BossSesTest.Run|-bsOut|-bsSahne Assets/Scenes/SampleScene.unity|25
+bossses_k|Arac_08_12_ses\BossSesTest.cs|BossSesTest.Run|-bsOut|-bsSahne Assets/Scenes/KarantinaSokagi.unity -bsSenaryo normal,atla1|25
+parlaklik_k|Arac_08_12_parlaklik\ParlaklikTest0812.cs|ParlaklikTest0812.Run|-ptOut|-ptSahne KarantinaSokagi|15
+parlaklik_s|Arac_08_12_parlaklik\ParlaklikTest0812.cs|ParlaklikTest0812.Run|-ptOut|-ptSahne SampleScene|15
+tus_ayar|Arac_24_11_tus_incele\TusAyarTest.cs|TusAyarTest.Run|-taOut|-dil tr|15
+zombises_k|Arac_08_12_zombi_ses\ZombiSesTest08.cs|ZombiSesTest08.Run|-zsOut|-zsSahne KarantinaSokagi|20
+zombises_s|Arac_08_12_zombi_ses\ZombiSesTest08.cs|ZombiSesTest08.Run|-zsOut|-zsSahne SampleScene|20
+ses27|Arac_27_11_ses\SesTest27.cs|SesTest27.Run|-s7Out||20
+ses23|Arac_23_11_ses2\SesTest.cs|SesTest.Run|-stOut||15
+hareket|Arac_21_11_hareket\HareketHisTest.cs|HareketHisTest.Run|-htOut||25
+saglik|Arac_22_11_denetim\SaglikTaramasi.cs|SaglikTaramasi.Run|-stOut|-dil tr|25
+akis_sehir_orta|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil tr|45
+fener_tr|Arac_19_11_fener\FenerTest.cs|FenerTest.Run|-feOut|-dil tr|40
+a1_kapi|Arac_08_12_incele\InceleKapi0812.cs|InceleKapi0812.Run|-ikOut||40
+incele23|Arac_23_11_inceleme\InceleTest.cs|InceleTest.Run|-itOut||15
+inc24|Arac_24_11_tus_incele\InceleTest24.cs|InceleTest24.Run|-itOut||20
+inc24b|Arac_24_11_boss_incele\InceleTest24b.cs|InceleTest24b.Run|-itOut||20
+incele25|Arac_24_11_inceleme2\InceleTest25.cs|InceleTest25.Run|-i5Out||25
+anim_oyunici|Arac_24_11_anim_oyunici\AnimOyunIciTest.cs|AnimOyunIciTest.Run|-aoOut||40

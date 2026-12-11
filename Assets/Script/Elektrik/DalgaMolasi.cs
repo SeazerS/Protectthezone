@@ -17,7 +17,10 @@ public class DalgaMolasi : MonoBehaviour
     TextMeshProUGUI baslik, sayac, alt, karne;
     TMP_FontAsset font;
     DuyuruKarti kart;
-    float bitis = -1f, sure = 1f, alfa, pop;
+    float bitis = -1f, sure = 1f, alfa, pop, karneAlfa = 1f, baslikAlfa = 1f;
+    // 09.12: kart açıkken başlık gizlenince sayaç ve alt satır bu kadar yukarı kayar
+    // kart aralığı 12'de en kötü kartla 16:9'da 36 birim kalıyordu (kapı 40): 8
+    const float BaslikKayma = 28f, KartAraligi = 8f, AltSatirBoyu = 22f;
     int sonSaniye = -1;
     bool atla, acik, bossDalgasi;
     static AudioClip[] tikler;
@@ -25,6 +28,9 @@ public class DalgaMolasi : MonoBehaviour
 
     public bool Acik => acik;
     public float Kalan => acik ? Mathf.Max(0f, bitis - Time.time) : 0f;
+    // açıkken alt kenarı (üst kenardan aşağı, eksi; kapalıyken 0): saldırı şeridi molada bunun altına iner
+    // açıldığı an (daha görünmeden) geçerli: şerit panel belirmeden yolundan çekilsin
+    public static float AltKenar => Aktif != null && Aktif.acik ? Aktif.kok.anchoredPosition.y - Aktif.kok.sizeDelta.y : 0f;
 
     public static void Baslat(float sure, int dalgaNo, string ad, bool boss)
     {
@@ -106,13 +112,17 @@ public class DalgaMolasi : MonoBehaviour
         baslik = Yazi("Baslik", font, 21f, new Vector2(0f, -9f), new Vector2(620f, 26f));
         baslik.characterSpacing = 6f;
         baslik.color = Amber;
-        sayac = Yazi("Sayac", font, 46f, new Vector2(0f, -34f), new Vector2(620f, 52f));
+        // 07.12: sayaç 3 birim yukarıda, rakamların dibi alttaki çubuğa değiyordu
+        sayac = Yazi("Sayac", font, 46f, new Vector2(0f, -31f), new Vector2(620f, 52f));
         sayac.fontStyle = FontStyles.Bold;
         sayac.characterSpacing = 4f;
         sayac.color = Metin;
         alt = Yazi("Alt", font, 18f, new Vector2(0f, -82f), new Vector2(620f, 22f));
         alt.characterSpacing = 2f;
         alt.color = new Color(0.72f, 0.76f, 0.8f);
+        // İngilizce alt satır ("COLLECT AMMO · REPAIR GENERATORS (E) · ENTER start now") levhanın kenarına dayanıyordu: iki yanda pay, sığmazsa küçülür
+        YaziSigdir.Sigdir(baslik, 0.6f, 10f);
+        YaziSigdir.Sigdir(alt, 0.6f, 10f);
 
         var cz = new GameObject("Cizgi", typeof(RectTransform)).GetComponent<RectTransform>();
         cz.gameObject.layer = gameObject.layer;
@@ -181,13 +191,13 @@ public class DalgaMolasi : MonoBehaviour
         bossDalgasi = boss;
         sonSaniye = -1;
         pop = 1f;
-        baslik.text = "SONRAKİ DALGA  ·  " + dalgaNo + (string.IsNullOrEmpty(ad) ? "" : "  ·  " + ad);
+        baslik.text = Dil.F("SONRAKİ DALGA  ·  {0}", dalgaNo) + (string.IsNullOrEmpty(ad) ? "" : "  ·  " + Dil.T(ad));
         baslik.color = boss ? Kirmizi : Amber;
         dolguResim.color = boss ? Kirmizi : Amber;
         // karne yeni dalga temizlenince ayrıca yazılır
         if (karne != null) karne.gameObject.SetActive(false);
         kok.sizeDelta = new Vector2(640f, 104f);
-        alt.text = "MERMİ TOPLA   ·   JENERATÖRLERİ ONAR (<b>" + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + "</b>)   ·   <b>ENTER</b> hemen başlat";
+        alt.text = Dil.F("MERMİ TOPLA   ·   JENERATÖRLERİ ONAR (<b>{0}</b>)   ·   <b>ENTER</b> hemen başlat", Tuslar.Ad(Tuslar.Eylem.Etkilesim));
     }
 
     void Kapat()
@@ -198,9 +208,13 @@ public class DalgaMolasi : MonoBehaviour
 
     void Update()
     {
+        if (!acik && alfa <= 0f) return;
+        if (kart == null) kart = FindObjectOfType<DuyuruKarti>();
+        bool kartAcik = kart != null && kart.Acik && !kart.Gizli;
         if (!acik)
         {
-            alfa = Mathf.MoveTowards(alfa, 0f, Time.unscaledDeltaTime * 3f);
+            // yeni dalganın kartı açılırken yerinde sönen panel bir an kartın yazısına biniyordu: kart varsa hemen söner
+            alfa = Mathf.MoveTowards(alfa, 0f, Time.unscaledDeltaTime * (kartAcik ? 12f : 3f));
             grup.alpha = alfa;
             return;
         }
@@ -224,12 +238,34 @@ public class DalgaMolasi : MonoBehaviour
         dolgu.anchorMax = new Vector2(Mathf.Clamp01(kalan / sure), 1f);
         if (son) dolguResim.color = Kirmizi;
 
+        float oncekiAlfa = alfa;
         alfa = Mathf.MoveTowards(alfa, gizli ? 0f : 1f, Time.unscaledDeltaTime * 4f);
         grup.alpha = alfa;
-        // dalga kartı açıkken onun altına
-        if (kart == null) kart = FindObjectOfType<DuyuruKarti>();
-        float y = kart != null && kart.Acik && !kart.Gizli ? Mathf.Min(KartAltiY, kart.Alt - 20f) : UstY;
-        kok.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(kok.anchoredPosition.y, y, Time.unscaledDeltaTime * 900f));
+        // kart açıkken panel aşağı itilince karne satırı nişangâhın üstüne düşüyordu: kart kapanana kadar gizli
+        if (karne != null)
+        {
+            karneAlfa = kartAcik ? 0f : Mathf.MoveTowards(karneAlfa, 1f, Time.unscaledDeltaTime * 4f);
+            karne.alpha = karneAlfa;
+        }
+        // 09.12 (kullanıcı: arayüz pürüzü): uzun dalga kartı açıkken alt satır nişangâha değiyordu; kart açıkken kartın zaten yazdığı başlık
+        // ("SONRAKİ DALGA · 2 · …") ve her molada aynı yönlendirme satırı gizlenir, sayaç ile ilerleme çizgisi kalır ve yukarı kayar;
+        // kart kapanınca ikisi 0.25 sn'de geri gelir
+        baslikAlfa = kartAcik ? 0f : Mathf.MoveTowards(baslikAlfa, 1f, Time.unscaledDeltaTime * 4f);
+        baslik.alpha = baslikAlfa;
+        alt.alpha = baslikAlfa;
+        float kay = BaslikKayma * (1f - baslikAlfa);
+        sayac.rectTransform.anchoredPosition = new Vector2(0f, -31f + kay);
+        cizgiZemin.rectTransform.anchoredPosition = new Vector2(0f, -76f + kay);
+        alt.rectTransform.anchoredPosition = new Vector2(0f, -82f + kay);
+        bool karneVar = karne != null && karne.gameObject.activeSelf;
+        if (karne != null) karne.rectTransform.anchoredPosition = new Vector2(0f, -106f + kay);
+        // alt satır gizliyken levha çizginin hemen altında biter
+        float boy = (karneVar ? 132f : 104f) - kay - AltSatirBoyu * (1f - baslikAlfa);
+        if (!Mathf.Approximately(kok.sizeDelta.y, boy)) kok.sizeDelta = new Vector2(640f, boy);
+        // dalga kartı açıkken onun altına; görünmezken kaymadan yerine (açılırken kartın içinden geçiyordu)
+        float y = kartAcik ? Mathf.Min(KartAltiY, kart.Alt - KartAraligi) : UstY;
+        if (oncekiAlfa <= 0.01f) kok.anchoredPosition = new Vector2(0f, y);
+        else kok.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(kok.anchoredPosition.y, y, Time.unscaledDeltaTime * (y < kok.anchoredPosition.y ? 3600f : 900f)));
     }
 
     void Tik(int sn)

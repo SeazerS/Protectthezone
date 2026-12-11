@@ -476,6 +476,9 @@ public static class OyunBakimKurulumu
         if (kaynak == null) { L("UYARI: ElectricalSparks yok"); return null; }
         var go = (GameObject)PrefabUtility.InstantiatePrefab(kaynak);
         PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        // örnekteki çarpışma düzlemi kullanılmıyor (çarpışma World); Default-Material'ı yüzünden build'e Standard giriyordu
+        var duzlem = go.transform.Find("Plane");
+        if (duzlem != null) Object.DestroyImmediate(duzlem.gameObject);
         go.name = "JeneratorKivilcimi";
         go.transform.localScale = Vector3.one;
         var ps = go.GetComponent<ParticleSystem>();

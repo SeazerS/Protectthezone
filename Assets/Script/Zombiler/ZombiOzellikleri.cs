@@ -82,8 +82,8 @@ public class ZirhliZombi : MonoBehaviour, IHasarSuzgeci
         if (!tanitildi)
         {
             tanitildi = true;
-            GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=80%>ZIRH</size>", new Color(0.6f, 0.75f, 0.95f));
-            GeriBildirimHUD.IpucuGoster("Zirh", "", "POLİS ZOMBİ · çevik kuvvet yeleği gövde atışlarını yutuyor  ·  kafaya ya da kol / bacağa vur", 3, 5f);
+            GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=80%>" + Dil.T("ZIRH") + "</size>", new Color(0.6f, 0.75f, 0.95f));
+            GeriBildirimHUD.IpucuGoster("Zirh", "", Dil.T("POLİS ZOMBİ · çevik kuvvet yeleği gövde atışlarını yutuyor  ·  kafaya ya da kol / bacağa vur"), 3, 5f);
         }
         if (kalan <= 0.01f) Kir(nokta);
         return gecen;
@@ -116,7 +116,7 @@ public class ZirhliZombi : MonoBehaviour, IHasarSuzgeci
             SesCalar.Cal(k.elektrikCarpmasi, nokta, 0.4f, 1.1f, 1.3f, 2f, 25f);
         }
         if (kivilcim != null) EfektHavuzu.Oynat(kivilcim, nokta, Quaternion.LookRotation(Vector3.up), 1.2f);
-        GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<b>ZIRH KIRILDI</b>", new Color(1f, 0.69f, 0.13f));
+        GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<b>" + Dil.T("ZIRH KIRILDI") + "</b>", new Color(1f, 0.69f, 0.13f));
         // sersemler: kısa yavaşlama + savrulma
         d.Sendele(0.9f, 0.25f);
         if (d.Tepki != null) d.Tepki.Dondur(0.12f, false);
@@ -126,16 +126,17 @@ public class ZirhliZombi : MonoBehaviour, IHasarSuzgeci
 // KADIN: gölge. karanlıkta gövdesi neredeyse görünmez (saydam, kararmış); lamba, projektör, ateş ve el feneri ışığı düştükçe
 // belirir; vurulunca bir an tam görünür; dibine gelince de seçilir. ışık hattı (A) sönünce sokak ona kalır.
 // 19.11: karanlıkta mermi az işler (karanlikHasar), fener ya da lamba ışığı üstüne düşünce tam hasar; balta (yakın dövüş) hep tam
+// 08.12 (kullanıcı: "fener işe yaramıyor"): jeneratörün ışıkları (çalışma lambası, dönen uyarı, vuruş çakımı, destek) onu göstermez, tam hasar yalnız lamba dibinde (0.6 -> 0.9) ve fenerde
 public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
 {
-    [Tooltip("Tam karanlikta kalan gorunurluk; Start'ta Zorluk.golge'den alinir (KOLAY 0.3 / ORTA 0.18 / ZOR 0.1).")]
+    [Tooltip("Tam karanlikta kalan gorunurluk; Start'ta Zorluk.golge'den alinir (KOLAY 0.3 / ORTA 0.15 / ZOR 0.08 / KABUS 0.05).")]
     public float enAz = 0.18f;
     [Tooltip("Oyuncu bu kadar (m) yakindayken en az bu kadar gorunur.")]
     public float yakinMesafe = 2.5f, yakinGorunurluk = 0.5f;
     [Tooltip("Tam karanlikta mermi hasarinin bu kadari islenir; uzerine isik dustukce tam hasar (19.11).")]
     [Range(0f, 1f)] public float karanlikHasar = 0.4f;
-    [Tooltip("Isik bu degere ulasinca (lamba dibi) tam hasar; fenerin huzmesi 25 m'ye kadar hep tam.")]
-    public float tamHasarIsigi = 0.6f;
+    [Tooltip("Isik bu degere ulasinca (lamba dibi) tam hasar; fenerin huzmesi menzilinin 3/4'une kadar hep tam. 08.12: 0.6 -> 0.9.")]
+    public float tamHasarIsigi = 0.9f;
 
     // son ölçülen ışık (vurulma parlaması ve yakınlık hariç)
     float isikDegeri = 1f;
@@ -157,9 +158,10 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
             if (Time.time - sonGolgeYazisi > 1.2f)
             {
                 sonGolgeYazisi = Time.time;
-                GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=75%>GÖLGEDE</size>", new Color(0.62f, 0.66f, 0.9f));
+                GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=75%>" + Dil.T("GÖLGEDE") + "</size>", new Color(0.62f, 0.66f, 0.9f));
             }
-            GeriBildirimHUD.IpucuGoster("Golge2", Tuslar.Ad(Tuslar.Eylem.Fener), "GÖLGE ZOMBİ · karanlıkta mermi az işler  ·  feneri üstüne tut, ışıkta tam vurursun", 3, 6f);
+            // 08.12: yeni anahtar (Golge2 sayacı dolmuştu), jeneratör lambası kuralı da söylensin
+            GeriBildirimHUD.IpucuGoster("Golge3", Tuslar.Ad(Tuslar.Eylem.Fener), Dil.T("GÖLGE ZOMBİ · jeneratör ışıkları gölgeyi göstermez  ·  feneri üstüne tut, ışıkta tam vurursun"), 3, 6f);
         }
         return hasar * c;
     }
@@ -172,6 +174,7 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
     readonly List<Color> taban = new List<Color>();
     float alfa = 1f, hedef = 1f, sonOlcum = -1f, vurulma = -10f, sonTarama = -10f;
     static Light[] isiklar;
+    static bool[] jeneratorIsiklari;
     static float isikTarama = -10f;
     static bool ipucu;
     static readonly int RenkId = Shader.PropertyToID("_BaseColor");
@@ -196,7 +199,7 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
         if (!ipucu && gun != null && gun.GeceAgirligi > 0.5f)
         {
             ipucu = true;
-            GeriBildirimHUD.IpucuGoster("Golge", Tuslar.Ad(Tuslar.Eylem.Fener), "GÖLGE ZOMBİ · karanlıkta görünmez, ışıkta belirir  ·  fenerle ara", 3, 6f);
+            GeriBildirimHUD.IpucuGoster("Golge", Tuslar.Ad(Tuslar.Eylem.Fener), Dil.T("GÖLGE ZOMBİ · karanlıkta görünmez, ışıkta belirir  ·  fenerle ara"), 3, 6f);
         }
     }
 
@@ -237,15 +240,35 @@ public class GolgeZombi : MonoBehaviour, IHasarSuzgeci
         m.renderQueue = 3000;
     }
 
+    // 08.12: jeneratörün / savunma noktasının her ışığı gölgeyi göstermez: çalışma lambası, dönen uyarı lambası, vuruş çakımı, şok ve silahtaki destek çakımı
+    static bool JeneratorIsigi(Light l)
+    {
+        for (Transform t = l.transform; t != null; t = t.parent)
+            if (t.name.StartsWith("CalismaLambasi_") || t.name.StartsWith("UyariLambasi_")) return true;
+        if (l.GetComponentInParent<SavunmaNoktasi>() != null) return true;
+        var jd = JeneratorDestegi.Instance;
+        if (jd != null && l.transform.IsChildOf(jd.transform)) return true;
+        return l.GetComponentInParent<SilahGucEfekti>() != null;
+    }
+
     // yakındaki ışık: nokta / spot lambalar (menzil + koni), gündüz güneş; fener de bir spot
     float IsikOlc(Vector3 p)
     {
         float t = gun != null ? 1f - gun.GeceAgirligi : 0f;
-        if (Time.time - isikTarama > 2f) { isikTarama = Time.time; isiklar = FindObjectsOfType<Light>(); }
-        if (isiklar == null) return t;
-        foreach (var l in isiklar)
+        // yeni oturumda Time.time sıfırdan başlar: eski tarama zamanı listeyi bayat bırakmasın
+        if (Time.time - isikTarama > 2f || Time.time < isikTarama)
         {
+            isikTarama = Time.time;
+            isiklar = FindObjectsOfType<Light>();
+            jeneratorIsiklari = new bool[isiklar.Length];
+            for (int i = 0; i < isiklar.Length; i++) jeneratorIsiklari[i] = isiklar[i] != null && JeneratorIsigi(isiklar[i]);
+        }
+        if (isiklar == null) return t;
+        for (int i = 0; i < isiklar.Length; i++)
+        {
+            var l = isiklar[i];
             if (l == null || !l.enabled || l.intensity <= 0.01f || l.type == LightType.Directional) continue;
+            if (jeneratorIsiklari != null && i < jeneratorIsiklari.Length && jeneratorIsiklari[i]) continue;
             Vector3 fark = p - l.transform.position;
             float uzak = fark.magnitude;
             if (uzak > l.range || uzak < 0.001f) continue;

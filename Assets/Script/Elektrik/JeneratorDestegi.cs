@@ -66,7 +66,7 @@ public class JeneratorDestegi : MonoBehaviour
     CanvasGroup grup;
     TextMeshProUGUI yazi;
     Image dolguResim, simge;
-    float cipAlfa;
+    float cipAlfa, cipGenislik = 330f;
 
     // yerdeki halkalar (jeneratör başına)
     LineRenderer[] halkalar;
@@ -146,7 +146,7 @@ public class JeneratorDestegi : MonoBehaviour
         // jeneratör de tepki verir: motor devir alır, tepesi çakar
         if (sn != null) sn.DestekVerdi();
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
-        GeriBildirimHUD.IpucuGoster("JeneratorDestek", "", "JENERATÖRÜN DİBİNDE MERMİLERİN %" + yuzde + " DAHA SERT VURUYOR, AKIM ZOMBİYİ SENDELETİR  ·  uzaklaşınca " + Mathf.RoundToInt(sure) + " sn daha sürer", 3, 5f);
+        GeriBildirimHUD.IpucuGoster("JeneratorDestek", "", Dil.F("JENERATÖRÜN DİBİNDE MERMİLERİN %{0} DAHA SERT VURUYOR, AKIM ZOMBİYİ SENDELETİR  ·  uzaklaşınca {1} sn daha sürer", yuzde, Mathf.RoundToInt(sure)), 3, 5f);
     }
 
     // ---------------------------------------------------------------- çalışma lambası (24.11)
@@ -472,12 +472,22 @@ public class JeneratorDestegi : MonoBehaviour
         bool goster = Aktif && !GameManager.isGamePaused && !GirisSahnisi() && !ZaferSahnesi.Aktif;
         cipAlfa = Mathf.MoveTowards(cipAlfa, goster ? 1f : 0f, Time.unscaledDeltaTime * (goster ? 5f : 2.5f));
         grup.alpha = cipAlfa;
-        if (cipAlfa <= 0f) return;
+        // uzun ipucu iki-üç satıra kayınca çip onun üstüne kaçar; görünmezken yerine anında oturur
+        float hedefY = Mathf.Max(186f, GeriBildirimHUD.IpucuUstKenar + 10f);
+        float y = cipAlfa <= 0f ? hedefY : Mathf.MoveTowards(cip.anchoredPosition.y, hedefY, Time.unscaledDeltaTime * 330f);
+        if (!Mathf.Approximately(y, cip.anchoredPosition.y)) cip.anchoredPosition = new Vector2(0f, y);
+        if (cipAlfa <= 0f) { cipGenislik = 330f; if (!string.IsNullOrEmpty(yazi.text)) yazi.text = ""; return; }
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
         string m = icerde
-            ? "JENERATÖR DESTEĞİ  <color=" + RenkKodu + ">+%" + yuzde + " HASAR · ŞOK</color>" + (sarj < 0.999f ? "  <color=#8E9BA9>şarj</color>" : "")
-            : "JENERATÖR DESTEĞİ  <color=" + RenkKodu + ">+%" + yuzde + " · ŞOK</color>  <color=#8E9BA9>" + Kalan.ToString("0.0") + " sn</color>";
-        if (yazi.text != m) yazi.text = m;
+            ? Dil.F("JENERATÖR DESTEĞİ  <color={0}>+%{1} HASAR · ŞOK</color>", RenkKodu, yuzde) + (sarj < 0.999f ? "  <color=#8E9BA9>" + Dil.T("şarj") + "</color>" : "")
+            : Dil.F("JENERATÖR DESTEĞİ  <color={0}>+%{1} · ŞOK</color>  <color=#8E9BA9>{2:0.0} sn</color>", RenkKodu, yuzde, Kalan);
+        if (yazi.text != m)
+        {
+            yazi.text = m;
+            // yazı 330'luk levhadan taşıyordu (İngilizcede 150 px): levha yazıya göre genişler, sayı oynadıkça titremesin diye yalnız büyür
+            cipGenislik = Mathf.Max(cipGenislik, Mathf.Min(760f, yazi.GetPreferredValues(m).x + 40f));
+            if (!Mathf.Approximately(cip.sizeDelta.x, cipGenislik)) cip.sizeDelta = new Vector2(cipGenislik, 34f);
+        }
         // çubuk şarjı gösterir: dibinde dolar, uzaklaşınca boşalır
         dolgu.anchorMax = new Vector2(Mathf.Max(0.001f, sarj), 1f);
         // açılışta çip bir an büyür, simge nabız atar

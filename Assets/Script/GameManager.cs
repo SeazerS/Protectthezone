@@ -237,7 +237,7 @@ public class GameManager : MonoBehaviour
         if (!string.IsNullOrEmpty(savunmaEtiketi) && HealtBar != null && HealtBar.transform.parent != null)
         {
             Transform etiket = HealtBar.transform.parent.Find("Etiket");
-            if (etiket != null && etiket.TryGetComponent(out TextMeshProUGUI etiketYazi)) etiketYazi.text = savunmaEtiketi;
+            if (etiket != null && etiket.TryGetComponent(out TextMeshProUGUI etiketYazi)) etiketYazi.text = Dil.T(savunmaEtiketi);
         }
 
         // yankı protokolü: dalgayı kaydet, geçmiş dalgaları hologram olarak geri getir
@@ -542,30 +542,32 @@ public class GameManager : MonoBehaviour
             bool uyariVar = !string.IsNullOrEmpty(stage.duyuru);
             bool gorev = ilkDuyuru && !string.IsNullOrEmpty(gorevMetni);
             // kart: küçük etiket, büyük başlık, açıklama, ek satırlar (GeriBildirimHUD / DuyuruKarti)
-            string dalga = "DALGA " + (index + 1) + " / " + Stages.Length;
-            string ad = string.IsNullOrEmpty(stage.asamaAdi) ? "DALGA " + (index + 1) : stage.asamaAdi;
+            string dalga = Dil.F("DALGA {0} / {1}", index + 1, Stages.Length);
+            string ad = string.IsNullOrEmpty(stage.asamaAdi) ? Dil.F("DALGA {0}", index + 1) : Dil.T(stage.asamaAdi);
+            string uyari = uyariVar ? Dil.T(stage.duyuru) : "";
             // 25.11: ek satırlar brifing tablosu ("ETİKET\tdeğer", DuyuruKarti hizalar); eskiden dalga adı, uyarı, yankı, hedef tek yığındı
             var ek = new System.Text.StringBuilder();
             void Satir(string e, string d) { if (ek.Length > 0) ek.Append('\n'); ek.Append(e).Append('\t').Append(d); }
-            if (gorev) Satir("DALGA", (index + 1) + " / " + Stages.Length + "  ·  " + ad);
+            if (gorev) Satir(Dil.T("DALGA"), (index + 1) + " / " + Stages.Length + "  ·  " + ad);
             // yankı geldiyse hangi kayıt: süresi, isabeti; ilk dalgada kayıt başladığını söyle (yankı soğuk gri-mavi, kayıp kan kızılı)
-            if (yankiSayisi > 0) Satir("YANKI", (yanki.SonYankiKayip ? "<color=#DE4838>" : "<color=#C4E0E8>") + yanki.SonOzet + "</color>");
-            else if (yanki != null && index == 0 && !z.yankiKapali) Satir("YANKI", "<color=#C4E0E8>BU DALGA KAYDEDİLİYOR  ·  SONRAKİ DALGADA YANINDA</color>");
+            if (yankiSayisi > 0) Satir(Dil.T("YANKI"), (yanki.SonYankiKayip ? "<color=#DE4838>" : "<color=#C4E0E8>") + yanki.SonOzet + "</color>");
+            else if (yanki != null && index == 0 && !z.yankiKapali) Satir(Dil.T("YANKI"), "<color=#C4E0E8>" + Dil.T("BU DALGA KAYDEDİLİYOR  ·  SONRAKİ DALGADA YANINDA") + "</color>");
             // dalganın yıldız hedefleri (24.11 akşam)
             string hedefSatiri = hedefler != null ? hedefler.KartSatiri() : "";
-            if (hedefSatiri.Length > 0) Satir("HEDEF", hedefSatiri);
+            if (hedefSatiri.Length > 0) Satir(Dil.T("HEDEF"), hedefSatiri);
             // kaybedip TEKRAR OYNA: yıpranmış balta bilendi (Balta.KayiptanDonus)
             int bilendi = Balta != null ? Balta.KayiptanBilendi() : -1;
-            if (bilendi > 0) Satir("BALTA", "<color=#99C794>BİLENDİ  ·  %" + bilendi + "</color>");
+            if (bilendi > 0) Satir(Dil.T("BALTA"), Dil.F("<color=#99C794>BİLENDİ  ·  %{0}</color>", bilendi));
             // mola uzun (20-30 sn): kart görüşü o kadar kapamasın, geri sayım ayrı (DalgaMolasi)
             float duyuruSuresi = Mathf.Max(uyariVar ? 3.5f : 2f, Mathf.Min(bekleme, 7f)) + (gorev ? 1.5f : 0f) + (yankiSayisi > 0 ? 1f : 0f);
-            if (gorev) hud.Duyur("GÖREV  ·  " + z.ad, gorevMetni, uyariVar ? stage.duyuru : "", ek.ToString(), duyuruSuresi);
-            else hud.Duyur(dalga, ad, uyariVar ? stage.duyuru : "", ek.ToString(), duyuruSuresi, index == Stages.Length - 1);
+            if (gorev) hud.Duyur(Dil.F("GÖREV  ·  {0}", Dil.T(z.ad)), Dil.T(gorevMetni), uyari, ek.ToString(), duyuruSuresi);
+            else hud.Duyur(dalga, ad, uyari, ek.ToString(), duyuruSuresi, index == Stages.Length - 1);
             // ilk oyunlarda kontroller alt şeritte; tek satır 1600 px tutuyor, kit satırıyla silah adının üstüne taşıyordu: iki kısa ipucu, ikincisi sırada bekler
             if (ilkDuyuru)
             {
-                GeriBildirimHUD.IpucuGoster("Kontroller", "", "WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  5 balta  ·  " + Tuslar.Ad(Tuslar.Eylem.Sarjor) + " şarjör  ·  " + Tuslar.Ad(Tuslar.Eylem.Bomba) + " bomba", 2, 6f);
-                GeriBildirimHUD.IpucuGoster("Kontroller2", "", Tuslar.Ad(Tuslar.Eylem.Etkilesim) + " kutu al / jeneratörün yanında basılı tut: onar (kit harcar)  ·  " + Tuslar.Ad(Tuslar.Eylem.Fener) + " fener  ·  " + Tuslar.Ad(Tuslar.Eylem.Incele) + " silahı incele", 2, 6f);
+                GeriBildirimHUD.IpucuGoster("Kontroller", "", Dil.F("WASD hareket  ·  SHIFT koş  ·  1-4 silah  ·  5 balta  ·  {0} şarjör  ·  {1} bomba", Tuslar.Ad(Tuslar.Eylem.Sarjor), Tuslar.Ad(Tuslar.Eylem.Bomba)), 2, 6f);
+                // 09.12 kısa tuşlar önde, onarım cümlesi sonda: ayraçtan dengeli iki satır olsun (eskiden ikinci satırda iki kısa çift kalıyordu)
+                GeriBildirimHUD.IpucuGoster("Kontroller2", "", Dil.F("{0} kutu al  ·  {1} fener  ·  {2} silahı incele  ·  jeneratörün yanında {0} basılı tut: onar (kit harcar)", Tuslar.Ad(Tuslar.Eylem.Etkilesim), Tuslar.Ad(Tuslar.Eylem.Fener), Tuslar.Ad(Tuslar.Eylem.Incele)), 2, 6f);
             }
             ilkDuyuru = false;
             // ilk oyunlarda yankıyı kısa kartlarla anlat
@@ -690,6 +692,8 @@ public class GameManager : MonoBehaviour
 
             if (currentStageIndex < Stages.Length - 1)
             {
+                // dalganın son zombisi düşünce an kuru geçiyordu: zaman bir nefeslik ağırlaşır (görüş açısına dokunmaz)
+                if (!SonVurusKamerasi.Suruyor) ZamanDurdurma.Baslat(0.30f, 0.35f);
                 currentStageIndex++;
                 savedStageIndex = currentStageIndex;
                 // dalga arası mola zorluğa göre (KOLAY 30 / ORTA 24 / ZOR 16 sn): mermi topla, jeneratörü onar; ENTER ile atlanır
@@ -1001,7 +1005,7 @@ public class GameManager : MonoBehaviour
         if (calsin && !alarmKaynagi.isPlaying)
         {
             alarmKaynagi.Play();
-            if (!alarmSessiz) GeriBildirimHUD.IpucuGoster("AlarmSustur", Tuslar.Ad(Tuslar.Eylem.Alarm), "SAVUNMA KRİTİK  ·  alarm sesini kapatmak için " + Tuslar.Ad(Tuslar.Eylem.Alarm), 3, 6f);
+            if (!alarmSessiz) GeriBildirimHUD.IpucuGoster("AlarmSustur", Tuslar.Ad(Tuslar.Eylem.Alarm), Dil.F("SAVUNMA KRİTİK  ·  alarm sesini kapatmak için {0}", Tuslar.Ad(Tuslar.Eylem.Alarm)), 3, 6f);
         }
         else if (!calsin && alarmKaynagi.isPlaying) alarmKaynagi.Stop();
     }
@@ -1017,7 +1021,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(AlarmSessizAnahtari, alarmSessiz ? 1 : 0);
         PlayerPrefs.Save();
         AlarmGuncelle();
-        GeriBildirimHUD.Bildir(Tuslar.Ad(Tuslar.Eylem.Alarm), alarmSessiz ? "Alarm sesi kapalı  ·  tekrar açmak için " + Tuslar.Ad(Tuslar.Eylem.Alarm) : "Alarm sesi açık", 2.5f);
+        GeriBildirimHUD.Bildir(Tuslar.Ad(Tuslar.Eylem.Alarm), alarmSessiz ? Dil.F("Alarm sesi kapalı  ·  tekrar açmak için {0}", Tuslar.Ad(Tuslar.Eylem.Alarm)) : Dil.T("Alarm sesi açık"), 2.5f);
     }
 
     // savunma çöktü: sayılar ve kayıtlar HEMEN yazılır, panel kısa bir çöküş sahnesinden sonra açılır (KayipSahnesi; 17.11)
@@ -1032,7 +1036,7 @@ public class GameManager : MonoBehaviour
         PanelleriKapat();
         if (hud != null) hud.SeriyiBitir();
         string rekorDegeri = Rekorlar.Dalga(Harita).ToString();
-        BitisIstatistiginiYaz(GameOverPanel, "EN İYİ DALGA · " + Zorluk.Simdiki.ad, rekorDegeri);
+        BitisIstatistiginiYaz(GameOverPanel, Dil.F("EN İYİ DALGA · {0}", Dil.T(Zorluk.Simdiki.ad)), rekorDegeri);
         // sicil: bu denemenin süresi toplama, rütbe yükseldiyse panelde
         Rekorlar.SureEkle(Mathf.FloorToInt(KosuSuresi - oncekiDenemeler));
         string rutbe = RutbeDuyurusu();
@@ -1046,7 +1050,7 @@ public class GameManager : MonoBehaviour
             Cursor.visible = true;
             PanelleriKapat();
             // yeni tam ekran kart; kurulamazsa sahnedeki eski panel
-            if (!BitisPaneli.Goster(this, false, dalgaNo, Stages.Length, olduren, sure, seri, "EN İYİ DALGA", rekorDegeri + ". DALGA", yeniRekor, -1, rutbe))
+            if (!BitisPaneli.Goster(this, false, dalgaNo, Stages.Length, olduren, sure, seri, Dil.T("EN İYİ DALGA"), Dil.F("{0}. DALGA", rekorDegeri), yeniRekor, -1, rutbe))
                 GameOverPanel.SetActive(true);
             Time.timeScale = 0;
             isGamePaused = true;
@@ -1069,13 +1073,13 @@ public class GameManager : MonoBehaviour
         Transform oldurme = panel.transform.Find("EnemyDeathCounter");
         if (oldurme != null && oldurme.TryGetComponent(out TextMeshProUGUI oldurmeYazi))
         {
-            oldurmeYazi.text = soluk + "ÖLDÜRÜLEN DÜŞMAN</color><pos=330>" + parlak + (oncekiOldurme + toplamOldurme) + kapat;
+            oldurmeYazi.text = soluk + Dil.T("ÖLDÜRÜLEN DÜŞMAN") + "</color><pos=330>" + parlak + (oncekiOldurme + toplamOldurme) + kapat;
         }
 
         Transform sure = panel.transform.Find("Time");
         if (sure != null && sure.TryGetComponent(out TextMeshProUGUI sureYazi))
         {
-            sureYazi.text = soluk + "SÜRE</color><pos=330>" + parlak + Rekorlar.SureYazisi(Mathf.FloorToInt(KosuSuresi)) + kapat;
+            sureYazi.text = soluk + Dil.T("SÜRE") + "</color><pos=330>" + parlak + Rekorlar.SureYazisi(Mathf.FloorToInt(KosuSuresi)) + kapat;
         }
 
         // rekor panelde ayrı satır: eskiden üstte duyuruydu, geniş ekranda panelin üstüne biniyordu
@@ -1087,7 +1091,7 @@ public class GameManager : MonoBehaviour
         RectTransform seriSatiri = EkSatir(panel.transform as RectTransform, oldurme as RectTransform, satir, "EnUzunSeri");
         if (seriSatiri != null && seriSatiri.TryGetComponent(out TextMeshProUGUI seriYazi))
         {
-            seriYazi.text = soluk + "EN UZUN SERİ</color><pos=330>" + parlak + (enUzunSeri >= 2 ? "×" + enUzunSeri : "-") + kapat;
+            seriYazi.text = soluk + Dil.T("EN UZUN SERİ") + "</color><pos=330>" + parlak + (enUzunSeri >= 2 ? "×" + enUzunSeri : "-") + kapat;
         }
     }
 
@@ -1109,7 +1113,7 @@ public class GameManager : MonoBehaviour
         int simdi = Rutbe.Simdiki;
         if (rutbeBasi < 0 || simdi <= rutbeBasi) return null;
         rutbeBasi = simdi;
-        return "YENİ RÜTBE: " + Rutbe.Ad(simdi);
+        return Dil.F("YENİ RÜTBE: {0}", Rutbe.Ad(simdi));
     }
 
     // alt satır kopyalanıp altına eklenir; panelin üst kenarı yerinde kalır, alttakiler bir satır iner
@@ -1168,28 +1172,28 @@ public class GameManager : MonoBehaviour
         Cursor.visible = true;
         PanelleriKapat();
         // rekor kırıldıysa etiket turuncu YENİ REKOR (satır panelden taşmasın diye değerin yanına değil); rekorlar zorluğa göre ayrı
-        string zorluk = " · " + Zorluk.Simdiki.ad;
+        string zorluk = " · " + Dil.T(Zorluk.Simdiki.ad);
         string enIyi = Rekorlar.SureYazisi(Rekorlar.Sure(Harita));
-        BitisIstatistiginiYaz(WinPanel, rekor ? "<color=#FFAF1F>YENİ REKOR" + zorluk + "</color>" : "EN İYİ SÜRE" + zorluk, enIyi);
+        BitisIstatistiginiYaz(WinPanel, rekor ? "<color=#FFAF1F>" + Dil.T("YENİ REKOR") + zorluk + "</color>" : Dil.T("EN İYİ SÜRE") + zorluk, enIyi);
         // bölüm 1 ilk kez temizlendi: şehir açıldı (zaten şehirde kazanılmışsa söylenmez)
         string ekDuyuru = null;
         if (Harita == "KarantinaSokagi" && PlayerPrefs.GetInt("Bolum2Duyuruldu", 0) == 0 && !Rekorlar.Temizlendi("SampleScene"))
         {
             PlayerPrefs.SetInt("Bolum2Duyuruldu", 1);
-            ekDuyuru = "YENİ BÖLÜM AÇILDI: ŞEHİR MERKEZİ";
+            ekDuyuru = Dil.T("YENİ BÖLÜM AÇILDI: ŞEHİR MERKEZİ");
         }
         // ZOR ilk kez temizlendi: kâbus açıldı (menüde sadece kilit kalkıyordu, hiçbir yerde söylenmiyordu)
-        if (kabusAcildi) ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + "YENİ ZORLUK AÇILDI: KÂBUS";
+        if (kabusAcildi) ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + Dil.T("YENİ ZORLUK AÇILDI: KÂBUS");
         // rütbe yükseldi / ek kural nişanı kazanıldı (sicil)
         string rutbe = RutbeDuyurusu();
         if (rutbe != null) ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + rutbe;
         if (Rekorlar.SonKazanilanNisanlar.Count > 0)
-            ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + "NİŞAN: " + string.Join(", ", Rekorlar.SonKazanilanNisanlar);
+            ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + Dil.F("NİŞAN: {0}", string.Join(", ", Rekorlar.SonKazanilanNisanlar.ConvertAll(n => Dil.T(n))));
         // haritanın yıldız toplamı (24.11 akşam)
         string yildiz = hedefler != null ? hedefler.BitisSatiri() : null;
         if (yildiz != null) ekDuyuru = (ekDuyuru != null ? ekDuyuru + "   ·   " : "") + yildiz;
         if (!BitisPaneli.Goster(this, true, Stages.Length, Stages.Length, oncekiOldurme + toplamOldurme, sure, enUzunSeri,
-                                "EN İYİ SÜRE", enIyi, rekor, Mathf.RoundToInt(Mathf.Clamp01(AttackHeal) * 100f), ekDuyuru))
+                                Dil.T("EN İYİ SÜRE"), enIyi, rekor, Mathf.RoundToInt(Mathf.Clamp01(AttackHeal) * 100f), ekDuyuru))
             WinPanel.SetActive(true);
         Time.timeScale = 0;
         isGamePaused = true;

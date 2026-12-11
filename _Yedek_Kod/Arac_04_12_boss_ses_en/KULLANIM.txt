@@ -1,0 +1,24 @@
+04.12 - INGILIZCE FRAGMAN ICIN BOSS SOZU (OKU madde 146)
+
+Kullanici: "benim tercihim ingilizceden yana olacak. O yuzden videoda konusan bossun konusmasini da ingilizce soylet".
+Soz: "Quarantine is over... The execution begins." (ekrandaki Ingilizce alt yazi ile ayni). Yalniz fragman icin; oyunun sozu
+(Assets\Resources\BossGirisi\boss_soz.wav) Turkce kalir, oyuna dokunulmadi.
+
+ORTAM: 30.11 ile ayni (E:\ptz_tts\venv, HF_HOME=E:\ptz_tts\hf, HF_HUB_OFFLINE=1, PYTHONIOENCODING=utf-8). Ses calmaz.
+ZINCIR:
+  1. en_uret.py <cikti> [--metin anahtar] [--model en|mtl]   iki model (Ingilizce chatterbox + cok dilli, language_id en) x 2 FLEURS
+     referansi (Turkce surumdeki derin erkek sesleri) x 3 ayar x 2 tohum = 24 aday -> E:\ptz_tts\aday_en (+ adaylar.json)
+  2. en_olc.py <klasor> [--model turbo|medium]   whisper (language=en) yazisi, harf hatasi, lp, iki cumlenin zamani, perde -> olcum_<model>.json
+     Ham: 24 adaydan 22'si iki modelde hatasiz. Cok dilli model daha derin (90-100 Hz), Ingilizce model 108-146 Hz.
+  3. en_isle.py <cikti> <siddet,..> <aday.wav> ...   30.11 canavar zinciri (canavar_isle8.canavar, eski dosya degismez); yeni siddet
+     8 = 7 dokusu, 9 = 5 dokusu, 10 = 7 dokusu sure 1.05: YAVASLATMA YOK (Ingilizce soz Turkceden uzun, kukreme kesmesinden once bitmeli).
+     10 aday x siddet 5 / 7 / 8 / 9 -> E:\ptz_tts\islenmis_en; iki whisper kapisi (hata 0) + cene zarfi ile zamanlama.
+  4. Secilen: infaz_en_r9440_e60_c30_s23__s9 (turbo 0 / medium 0, perde 56.5 Hz). Cene zarfina gore soz 0.13-2.40 sn, 2. cumle 1.27'de
+     (Turkce oyun sozu 0.18-2.47, 2. cumle 1.43). seviye_duzelt.py ile etkin -20.3 dB (Turkce dosya ile ayni).
+     -> E:\ptz_out\fragman9\boss_en\boss_soz_en.wav + boss_soz_en_zarf.txt (kopyasi bu klasorde boss_soz_en*.wav / .txt).
+FRAGMANDA: Arac_03_12_fragman9\surum12en_yap.py sozu ve zarfi boss_en'den okur (BOSS_SOZ_EN); "THE EXECUTION BEGINS." satiri 1.45 sn'de
+  (sesle ayni an). Kesit suresi degismedi (2.8 sn), kukreme ve sonrasi Turkce 12 ile ayni zamanda.
+  Olcum: boss sozu / arka plan 18.9 dB (Turkce 12: 19.5); kesit rms -17.5 dB (Turkce -17.0).
+YEDEK ADAYLAR: daha agir / yavas okuma: infaz_en_r3490_e80_c40_s23__s9 (soz 2.47 sn, kesimden 0.15 sn once baslatmak gerekir),
+  daha derin ham ses: infaz_mtl_r9440_e60_c30_s23__s9 (2. cumle 1.48, son 2.62). Hepsi iki whisper'da hatasiz.
+SES DINLENMEDI: olcu (iki whisper, perde, zarf) ile secildi.

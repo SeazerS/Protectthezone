@@ -89,6 +89,35 @@ public class SilahMekanik : MonoBehaviour
         sol.Ayarla(solOnce, sure);
         sag.Ayarla(sagOnce, sure, arada);
     }
+    // 08.12 horoz kurulup yerine oturdu mu; hiç kıpırdamadıysa (boş namlunun inik horozu) hep hayır
+    public bool IncelemeHorozOturdu(bool sagMi)
+    {
+        Horoz h = sagMi ? sag : sol;
+        return (sagMi ? sagOnce : solOnce) > 0.05f && Time.time >= h.ani + h.sure;
+    }
+
+    // 08.12 inceleme kurması (keleş): kol sesin çekme tıkında geri gelir, bırakma tıkına kadar geride durur, yaylanıp yerine çarpar
+    float kurmaAni = -10f, kurmaCikis = 0.02f, kurmaBekle, kurmaInis = 0.02f;
+    public void IncelemeKurma(float gecikme, float cikis, float bekle, float inis)
+    {
+        kurmaAni = Time.time + gecikme;
+        kurmaCikis = Mathf.Max(0.001f, cikis); kurmaBekle = Mathf.Max(0f, bekle); kurmaInis = Mathf.Max(0.001f, inis);
+    }
+    // inceleme kesilince kol geride beklemez, hemen bırakılır
+    public void IncelemeKurmaKes()
+    {
+        float tk = Time.time - kurmaAni;
+        if (tk < kurmaCikis) kurmaAni = -10f;
+        else if (tk < kurmaCikis + kurmaBekle) kurmaAni = Time.time - kurmaCikis - kurmaBekle;
+    }
+
+    float KurmaZarfi(float t)
+    {
+        if (t < kurmaCikis) { float a = t / kurmaCikis; return 1f - (1f - a) * (1f - a); }
+        if (t < kurmaCikis + kurmaBekle) return 1f;
+        float v = Mathf.Clamp01((t - kurmaCikis - kurmaBekle) / kurmaInis);
+        return 1f - v * v;
+    }
 
     public void SarjorBitti()
     {
@@ -108,6 +137,8 @@ public class SilahMekanik : MonoBehaviour
                 float ts = Time.time - sarjorAni - sarjorSurguAni;
                 if (ts >= 0f && ts < 0.36f) u = Mathf.Max(u, Zarf(ts, 0.14f, 0.22f));
             }
+            float tk = Time.time - kurmaAni;
+            if (tk >= 0f && tk < kurmaCikis + kurmaBekle + kurmaInis) u = Mathf.Max(u, KurmaZarfi(tk));
             // geri = silah kökünün (kamera hizalı) -ileri yönü, sürgünün üst düğümünün uzayında
             Vector3 geri = surgu.parent.InverseTransformVector(-kok.forward * surguMesafesi);
             surgu.localPosition = surguTaban + geri * u;

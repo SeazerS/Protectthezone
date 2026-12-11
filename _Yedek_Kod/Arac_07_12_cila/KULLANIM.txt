@@ -1,0 +1,39 @@
+Arac_07_12_cila - 07-08.12 cila turu (UI + his) olcum araclari. Kararlar Fable'da (OKU 151).
+YALNIZ KOPYADA (E:\ptz_kopya*), ses kapali, gercek projede batch kosma.
+
+CilaOlcum.cs  (gecici editor betigi; kuyruk kopyaya kopyalar)
+  CilaOlcum.Menu   -coOut <klasor> [-dil tr|en]   U1: kilitli KABUS / NIGHTMARE (kilit-harf >= 6, son harf <= dugme-13,
+                                                  EN punto >= 17.5, TR 22), kilitsizler 22 punto + kenar 0; 4 oran.
+  CilaOlcum.Oyun   -coOut <klasor> [-dil tr|en]   Karantina: U6 yildiz 30/120 fps, U3 mola karnesi, U4 varil isaretleri
+                                                  (nisan dali + 5/10/15/25 m govde bilgisi), U2 etiket tavani 290 (boss
+                                                  solda / ortada / sagda, omrun tamami), U5 EN ipucu ciftleri, F1-F5,
+                                                  F3F4 ara dalga + F3F4 son dalga (zafer; oyunu bitirir, en sonda).
+  CilaOlcum.Sehir  -coOut <klasor> [-dil tr|en]   SampleScene: yalniz U2 (jenerator panelli ust bant).
+  Cikti: sonuc.txt (TAMAM / HATA / BILGI / BULGU satirlari, son satir BITTI hata=.. tamam=..) + jpg kareler.
+
+  OLCUM TUZAKLARI (08.12):
+  - Toplu kipte Time.unscaledTime DUVAR SAATI, captureFramerate'e uymaz; kare suresi 0.012-0.037 sn oynar, oldurme kareleri agir.
+    ZamanDurdurma da unscaledTime ile calisir: sureler kare sinirina yuvarlanir. Kapilar gercek kare / oyunun ates saati ile.
+  - F3 GERI ALINDI (08.12, Fable kurali): tam kuyrukta cift_namlu_tek 3 denemenin ucu de gecersiz cikti. Pompali.cs yayin haliyle;
+    F3 vakalari artik 'pompali hic yavaslatmaz' bekler (dur 0, en dusuk zaman 1). Yayin sonrasi player'da yeniden olculebilir.
+  - F3: oturumun ilk cift oldurmesi soguk (tek kare 0.11-0.13 sn): ayri satir, pencere uygulanmaz; isinmis vakada bitiren kare
+    > 0.03 sn ise gecersiz, en cok 3 deneme.
+  - F3 20 atis kadansi: atistan oyunun ates iznine (AtisIzinli) KARE ile, taban iska, +-%10. Duvar saati yalniz bilgi.
+  - Ara dalga bitince oyun Yanki dogurur, kayittaki atislari tekrarlayip can=1 test zombilerini vurur: F3F4 atistan once Yanki'lari
+    kaldirir, on kosul bozuksa OLCULEMEDI = hata.
+  - Kopyanin PlayerPrefs'i "Protect The Zone Kopya*" anahtarinda; zafer kullanicinin rekorlarina dokunmaz. Yine de tur oncesi taban al.
+
+cila_liste.py
+  python cila_liste.py <cikti kok> duman   -> Arac_22_11_denetim\liste_07_12_cila_duman.txt (CilaOlcum 6 + patlayici_test)
+  python cila_liste.py <cikti kok> tam     -> Arac_22_11_denetim\liste_07_12_cila.txt (45 test: 07_12f son kapisinin 32'si +
+                                              CilaOlcum menu / oyun / sehir TR+EN + patlayici / kosuvaril / ipucu_en / akis /
+                                              hedef24 / parcalanma / bossdonma_k)
+  python cila_liste.py <cikti kok> tam_tekrar -> Arac_22_11_denetim\liste_08_12_cila_tekrar.txt (tam 45 + oyunici / oyunici_en /
+                                              oyunici_en_uzun / bomba24_5 / fener_en_uzun icin _t2 / _t3: 3'er tekrar)
+
+Kuyruk (once robocopy ile E:\ptz_snap esitle, liste uretildikten SONRA _Yedek_Kod'u da):
+  E:\ptz_snap\_Yedek_Kod\Arac_22_11_denetim\baslat.ps1 -Gercek E:\ptz_snap -Liste <tam yol> -Kok <cikti>\kuyruk -Temizle -Iscler '1,2,3'
+  Sonra: Arac_07_12_tasma\tasma_ozet.py <kok>, Arac_01_12_test\log_tara.py <kuyruk> <cikti>, Arac_07_12_son_test\taban_fark.py <yeni> <taban>.
+
+Ilgili test degisiklikleri: Arac_24_11_patlayici\PatlayiciTest.cs (kart kapaninca en cok 0.5 sn unscaledTime yoklama, kart acikken 0),
+Arac_19_11_kosu_varil\KosuVarilTest.cs (kart kapaliyken say).

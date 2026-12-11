@@ -46,8 +46,8 @@ public class KafaAvi : MonoBehaviour
         var an = d.GetComponent<Animator>();
         Transform kafaKemigi = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null;
         if (kafaKemigi != null) p = kafaKemigi.position + Vector3.up * 0.95f;
-        GeriBildirimHUD.DunyaYazisi(p, "+" + n + " KAFA AVI", Renk);
-        GeriBildirimHUD.IpucuGoster("KafaAvi", "", "KAFA AVI: kafadan öldüren her atış mermi iade eder, gövdeye sıkma", 3, 5f);
+        GeriBildirimHUD.DunyaYazisi(p, Dil.F("+{0} KAFA AVI", n), Renk);
+        GeriBildirimHUD.IpucuGoster("KafaAvi", "", Dil.T("KAFA AVI: kafadan öldüren her atış mermi iade eder, gövdeye sıkma"), 3, 5f);
         var k = SesKutuphanesi.Al();
         if (k != null && k.kutuMermiAl != null) SesCalar.Onemli(k.kutuMermiAl, 0.3f, 1.3f);
     }

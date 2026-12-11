@@ -24,7 +24,7 @@ public class DuyuruKarti : MonoBehaviour
     // 25.11: ek satırlar tek yazıda üst üste biniyordu; şimdi brifing tablosu: "ETİKET\tdeğer" satırında etiket sütunu sağa, değer sola yaslı,
     // sekmesiz satır ortada
     const int SatirSiniri = 5;
-    const float SatirAdim = 30f, SutunArasi = 22f;
+    const float SatirAdim = 30f, SutunArasi = 22f, DegerBoy = 21f, BlokSiniri = 820f;
     readonly TextMeshProUGUI[] ekEtiket = new TextMeshProUGUI[SatirSiniri], ekDeger = new TextMeshProUGUI[SatirSiniri];
     int satirSayisi;
     float ayracBoy;
@@ -73,8 +73,11 @@ public class DuyuruKarti : MonoBehaviour
         etiket = Yazi("Etiket", font, um, 24f, 16f, new Vector2(0f, 74f), 40f);
         // ışıltılı menü malzemesi yerine yazı tipinin kendi malzemesi + koyu kontur (baslikMat boş kalır)
         baslik = Yazi("Baslik", font, null, 68f, 10f, new Vector2(0f, 6f), 100f);
+        // 05.12: İngilizce uzun başlık ("PROTECT THE GENERATORS") sağ üstteki yıldız hedefleri paneline binmesin: dar kutu, yazı küçülür
+        baslik.rectTransform.sizeDelta = new Vector2(1100f, 100f);
         baslik.enableAutoSizing = true;
-        baslik.fontSizeMin = 42f;
+        // EN "THE EXECUTIONER CRUSHED THE DEFENSE!" 42'de de kutudan taşıyordu
+        baslik.fontSizeMin = 36f;
         baslik.fontSizeMax = 68f;
         baslik.fontStyle = FontStyles.Bold;
         baslik.outlineWidth = 0.22f;
@@ -90,7 +93,7 @@ public class DuyuruKarti : MonoBehaviour
             ekEtiket[i] = Yazi("EkEtiket" + i, font, um, 16f, 10f, Vector2.zero, 34f);
             ekEtiket[i].alignment = TextAlignmentOptions.BaselineRight;
             ekEtiket[i].rectTransform.pivot = new Vector2(1f, 0.5f);
-            ekDeger[i] = Yazi("EkDeger" + i, font, um, 21f, 2f, Vector2.zero, 34f);
+            ekDeger[i] = Yazi("EkDeger" + i, font, um, DegerBoy, 2f, Vector2.zero, 34f);
             ekDeger[i].alignment = TextAlignmentOptions.BaselineLeft;
             ekDeger[i].rectTransform.pivot = new Vector2(0f, 0.5f);
         }
@@ -143,6 +146,7 @@ public class DuyuruKarti : MonoBehaviour
         {
             string s = i < satirlar.Length ? satirlar[i].Trim('\r') : "";
             int sekme = s.IndexOf('\t');
+            ekDeger[i].fontSize = DegerBoy;
             ekEtiket[i].text = sekme >= 0 ? s.Substring(0, sekme) : "";
             ekDeger[i].text = sekme >= 0 ? s.Substring(sekme + 1) : s;
             bool dolu = s.Length > 0;
@@ -158,6 +162,14 @@ public class DuyuruKarti : MonoBehaviour
             else ortaGen = Mathf.Max(ortaGen, ekDeger[i].GetPreferredValues(ekDeger[i].text).x);
         }
 
+        // EN uzun YANKI satırı sağ üstteki Yankı kartına değiyordu: tablo 820'yi geçerse değerler birlikte küçülür
+        if (etiketGen > 0f && etiketGen + SutunArasi + degerGen > BlokSiniri)
+        {
+            float oran = Mathf.Max(0.72f, (BlokSiniri - etiketGen - SutunArasi) / degerGen);
+            for (int i = 0; i < satirSayisi; i++)
+                if (ekEtiket[i].gameObject.activeSelf) ekDeger[i].fontSize = DegerBoy * oran;
+            degerGen *= oran;
+        }
         // tablo bütün olarak ortada: etiket sütunu en uzun etikete, değer sütunu en uzun değere göre
         float blok = etiketGen > 0f ? etiketGen + SutunArasi + degerGen : 0f;
         float sol = -blok * 0.5f;

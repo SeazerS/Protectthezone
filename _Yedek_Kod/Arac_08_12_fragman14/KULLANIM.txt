@@ -1,0 +1,21 @@
+09.12 FRAGMAN 14 - TAMAMEN INGILIZCE (86.8 sn), OKU madde 153
+CIKTI: masaustu Fragman14_EN.mp4 + Fragman14_EN_kucuk.mp4 (Fragman13_EN dokunulmadi). Ara dosyalar E:\ptz_out\fragman14.
+
+CEKIM (kopyada, sessiz, -dil en). Betik yolu E:\ptz_snap... altindan cagrilir (proje yolundaki "i" harfi):
+  python yama14.py                -> TanitimCek14.cs (TanitimCek13 + TanitimCek14_ek.cs: golge_fener / bombaci_sersem / incele14)
+  & 'E:\ptz_snap_p2\_Yedek_Kod\Arac_08_12_fragman14\cek14.ps1' -Kopya 'E:\ptz_kopya3' -Kaynak 'E:\ptz_snap_p2' -Esitleme -Isler 'golge_fener=tc:golge_fener'
+  !! Start-Process ile -Command kullan (-File dizi gecmez). sonmermi / marka seslerini fragman13 klasorunden kopyala (SES_NOTU.txt).
+KURGU / SES
+  python surum14_yap.py           -> fragman_surum14.py (13'un betigi + yamalar; kurgu14_blok.txt, ses14_ek.txt, ses14_kapi.txt)
+  python fragman_surum14.py x.mp4 -kontak -incele magnum,sniper        -> kontak14.jpg
+  python fragman_surum14.py x.mp4 -incele magnum,sniper -ornek "golge_fener+50"   -> ornek14.jpg
+  .\render_surum14.ps1            -> kareler (dusuk oncelik). !! ses asamasi PowerShell'de python stderr'i yuzunden durdu; elle:
+  cmd /c "python fragman_surum14.py E:\ptz_out\fragman14\Fragman14_EN_aday.mp4 -incele magnum,sniper -sadeceSes > ses14.log 2>&1"
+  python kapi14.py <aday.mp4> <son.mp4>   -> loudnorm (-12.5 LUFS, <= -1 dBTP) + sure / goruntu / boss sessizligi / whisper wav (kapi14.txt)
+  whisper: E:\ptz_tts\venv\Scripts\python.exe ..\Arac_04_12_boss_ses_en\en_olc.py E:\ptz_out\fragman14\whisper14 --model turbo|medium
+  Tek kesit yeniden: -sadece etiket,etiket (bu kipte de ses + x.mp4 yazar; x.mp4'u sil).
+13'E GORE
+  golge_fener (lambasiz ara sokak; Sehir trafo yaninda sokak lambasi golgeyi acar), bombaci_sersem (fitil hizlanir, sersem suzgeci olaydan,
+  alt yazi koyu zemin), magnum_cevir + sniper_ayar (incele14, lamba alti), ikmal 1.4, boss oncesi 0.40 sn tam sessizlik + darbe kesimde,
+  zombi tur yataklari (Resources\ZombiSes), boss perdesinde zombi / siren / helikopter yok + yagmur x0.28, FIRIN tabelasi izlenen bulaniklik,
+  baslik kartinda "HOLD THE ZONE." yok.

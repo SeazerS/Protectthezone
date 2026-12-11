@@ -1,0 +1,47 @@
+# 07.12 gece: Fable F/A/E1/E2 duzeltmeleri sonrasi regresyon + kalite karesi (F2) + ipucu / yanki karti testi (E1 / E2)
+kalitekare_k|Arac_07_12_son_test\KaliteKare.cs|KaliteKare.Run|-kkOut|-kkSahne Assets/Scenes/KarantinaSokagi.unity|15
+kalitekare_s|Arac_07_12_son_test\KaliteKare.cs|KaliteKare.Run|-kkOut|-kkSahne Assets/Scenes/SampleScene.unity|15
+ipucu_tr|Arac_07_12_son_test\IpucuTest.cs|IpucuTest.Run|-ipOut|-dil tr|15
+ipucu_en|Arac_07_12_son_test\IpucuTest.cs,Arac_05_12_dil\DilEksikYaz.cs|IpucuTest.Run|-ipOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ipucu_en.txt|15
+akis_en|Arac_17_11_oyun_ici\AkisTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AkisTest.Run|-akOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_en.txt|40
+akis_sehir_en|Arac_22_11_denetim\AkisSehirTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_sehir_en.txt|45
+akis_sehir_orta|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil tr|45
+akis|Arac_17_11_oyun_ici\AkisTest.cs|AkisTest.Run|-akOut|-dil tr|40
+hud_en|Arac_13_11_elektrik\HudTest.cs,Arac_05_12_dil\DilEksikYaz.cs|HudTest.Run|-htOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hud_en.txt|20
+hud|Arac_13_11_elektrik\HudTest.cs|HudTest.Run|-htOut|-dil tr|20
+oyunici_en|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_05_12_dil\DilEksikYaz.cs|OyunIciTest.Run|-oiOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\oyunici_en.txt|25
+oyunici|Arac_17_11_oyun_ici\OyunIciTest.cs|OyunIciTest.Run|-oiOut|-dil tr|25
+hedef24_en|Arac_24_11_bomba_hedef\HedefTest24.cs,Arac_05_12_dil\DilEksikYaz.cs|HedefTest24.Run|-h4Out|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hedef24_en.txt|25
+hedef24|Arac_24_11_bomba_hedef\HedefTest24.cs|HedefTest24.Run|-h4Out|-dil tr|25
+kartbalta_en|Arac_25_11_kart_balta\KartBaltaTest.cs,Arac_05_12_dil\DilEksikYaz.cs|KartBaltaTest.Run|-kbOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\kartbalta_en.txt|25
+kartbalta|Arac_25_11_kart_balta\KartBaltaTest.cs|KartBaltaTest.Run|-kbOut|-dil tr|25
+elektrik_en|Arac_13_11_elektrik\ElektrikTest.cs,Arac_05_12_dil\DilEksikYaz.cs|ElektrikTest.Run|-etOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\elektrik_en.txt|20
+elektrik|Arac_13_11_elektrik\ElektrikTest.cs|ElektrikTest.Run|-etOut|-dil tr|20
+guc|Arac_21_11_guc\GucTest.cs|GucTest.Run|-gtOut|-dil tr|25
+fener|Arac_19_11_fener\FenerTest.cs|FenerTest.Run|-feOut|-dil tr|25
+bomba24|Arac_24_11_bomba_hedef\BombaTest24.cs|BombaTest24.Run|-b4Out|-dil tr|25
+bombaci_k|Arac_13_11_bombaci\BombaciTest.cs|BombaciTest.Run|-btOut|-btSahne karantina -dil tr|25
+kafaavi_en|Arac_16_11_menu\KafaAviTest.cs,Arac_05_12_dil\DilEksikYaz.cs|KafaAviTest.Run|-kaOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\kafaavi_en.txt|20
+kafaavi|Arac_16_11_menu\KafaAviTest.cs|KafaAviTest.Run|-kaOut|-dil tr|20
+saglik|Arac_22_11_denetim\SaglikTaramasi.cs|SaglikTaramasi.Run|-stOut|-dil tr|25
+uidurum_k_en|Arac_17_11_ses_ui\UiDurumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|UiDurumTest.Run|-udOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\uidurum_k_en.txt|25
+uidurum_k|Arac_17_11_ses_ui\UiDurumTest.cs|UiDurumTest.Run|-udOut|-dil tr|25
+uidurum_s|Arac_17_11_ses_ui\UiDurumTest.cs|UiDurumTest.Run|-udOut|-udSahne Assets/Scenes/SampleScene.unity -dil tr|25
+giris_s_en|Arac_17_11_giris\GirisGorunumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|GirisGorunumTest.Run|-ggOut|-ggSahne Assets/Scenes/SampleScene.unity -ggZorluk 3 -ggKural 0 -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\giris_s_en.txt|20
+giris_k_en|Arac_17_11_giris\GirisGorunumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|GirisGorunumTest.Run|-ggOut|-ggSahne Assets/Scenes/KarantinaSokagi.unity -ggZorluk 1 -ggKural 0 -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\giris_k_en.txt|20
+incele25_en|Arac_24_11_inceleme2\InceleTest25.cs,Arac_05_12_dil\DilEksikYaz.cs|InceleTest25.Run|-i5Out|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\incele25_en.txt|25
+patlayici_test|Arac_24_11_patlayici\PatlayiciTest.cs|PatlayiciTest.Run|-ptOut|-dil tr|20
+zombiozellik|Arac_13_11_elektrik\ZombiOzellikTest.cs|ZombiOzellikTest.Run|-zoOut|-dil tr|20
+alarmtus|Arac_17_11_ses_ui\AlarmTusTest.cs|AlarmTusTest.Run|-atOut|-dil tr|20
+valf|Arac_26_11_valf\ValfTest.cs|ValfTest.Run|-vtOut|-dil tr|20
+parcalanma|Arac_09_11_bitirme\ParcalanmaTest.cs|ParcalanmaTest.Run|-ptOut|-dil tr|30
+vurgutest|Arac_01_12_test\VurguTest.cs|VurguTest.Run|-vgOut|-dil tr|15
+ortam_en|Arac_25_11_denetim_atmosfer\OrtamTest.cs,Arac_05_12_dil\DilEksikYaz.cs|OrtamTest.Run|-otOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ortam_en.txt|30
+sehirdalga|Arac_17_11_denge\SehirDalgaTest.cs|SehirDalgaTest.Run|-sdOut|-sdSeviye 1 -dil tr|25
+etiket_k|Arac_02_12_mermi_etiket\EtiketTest.cs|EtiketTest.Run|-etOut|-etSahne Assets/Scenes/KarantinaSokagi.unity -dil tr|20
+bossdonma_k|Arac_18_11_boss_donma\BossDonmaTest.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/KarantinaSokagi.unity -dil tr|25
+sonmermi_k_en|Arac_18_11_sonmermi\SonMermiTest.cs,Arac_05_12_dil\DilEksikYaz.cs|SonMermiTest.Run|-smOut|-smMod tam -smSilah Ak47 -smHedef kafa -smSahne KarantinaSokagi -smZombi copzombie_l_actisdato -smNamluOlcu 0 -smYuz on -sonMermiGoster -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\sonmermi_k_en.txt|20
+menu|Arac_16_11_menu\MenuTest.cs|MenuTest.Run|-mtOut|-dil tr|20
+ayar_en|Arac_17_11_ayar_onizleme\AyarTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AyarTest.Run|-atOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ayar_en.txt|30
+dil|Arac_05_12_dil\DilTest.cs|DilTest.Run|-dtOut||30
+serit_en|Arac_16_11_menu\SilahSeridiTest.cs,Arac_05_12_dil\DilEksikYaz.cs|SilahSeridiTest.Run|-ssOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\serit_en.txt|20

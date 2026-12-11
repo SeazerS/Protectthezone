@@ -112,7 +112,7 @@ public class SilahSeridi : MonoBehaviour
             ir.anchorMin = ir.anchorMax = new Vector2(0f, 1f); ir.pivot = new Vector2(0f, 1f);
             ir.anchoredPosition = new Vector2(36f, -4f); ir.sizeDelta = new Vector2(62f, 26f);
             // ad (alt sol)
-            y.ad = Yazi("Ad", y.govde, GorunenAd(s), 12f, Soluk, TextAlignmentOptions.MidlineLeft);
+            y.ad = Yazi("Ad", y.govde, Dil.T(GorunenAd(s)), 12f, Soluk, TextAlignmentOptions.MidlineLeft);
             var ar = y.ad.rectTransform;
             ar.anchorMin = ar.anchorMax = new Vector2(0f, 0f); ar.pivot = new Vector2(0f, 0f);
             ar.anchoredPosition = new Vector2(12f, 7f); ar.sizeDelta = new Vector2(100f, 16f);
@@ -211,7 +211,7 @@ public class SilahSeridi : MonoBehaviour
             if (y.silah == null) m = "";
             else if (y.balta != null)
             {
-                m = kirik ? "<color=#FF5A4D>KIRIK</color>" : "%" + y.balta.CanYuzdesi;
+                m = kirik ? "<color=#FF5A4D>" + Dil.T("KIRIK") + "</color>" : Dil.F("%{0}", y.balta.CanYuzdesi);
                 float o = y.balta.CanOrani;
                 y.canDolgu.rectTransform.sizeDelta = new Vector2(56f * o, 0f);
                 y.canDolgu.color = kirik ? Kritik : o > 0.5f ? Amber : Color.Lerp(Kritik, Amber, Mathf.InverseLerp(0.15f, 0.5f, o));
@@ -220,13 +220,13 @@ public class SilahSeridi : MonoBehaviour
             {
                 int sarjor = y.silah.SarjordakiMermi, yedek = y.silah.YedekMermi;
                 bool bos = sarjor + yedek <= 0;
-                m = bos ? "<color=#FF5A4D>BOŞ</color>" : sarjor + "<size=70%><color=#8E9BA9> / " + yedek + "</color></size>";
+                m = bos ? "<color=#FF5A4D>" + Dil.T("BOŞ") + "</color>" : sarjor + "<size=70%><color=#8E9BA9> / " + yedek + "</color></size>";
             }
             if (m != y.sonMetin) { y.sonMetin = m; y.mermi.text = m; }
             if (kirik != y.sonKirik)
             {
                 y.sonKirik = kirik;
-                y.ad.text = kirik ? "<s>BALTA</s>" : GorunenAd(y.silah);
+                y.ad.text = kirik ? "<s>" + Dil.T("BALTA") + "</s>" : Dil.T(GorunenAd(y.silah));
             }
             if (kirik) y.ad.color = Kritik;
         }

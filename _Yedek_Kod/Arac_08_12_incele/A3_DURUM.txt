@@ -1,0 +1,16 @@
+A3 DURUM (08.12)
+17:27 basladi. Taban k0 (degisiklik oncesi, isci 3): incele25 24 TAMAM / 1 HATA (sniper dugme parmak; A1'in dugme kaldirmasindan, onceden var), anim_oyunici 79 / 0.
+Orijinaller scratchpad\orijinal'de (SilahInceleme / SilahMekanik / SilahTemel / SesCalar / KameraTepmesi).
+17:47 kod yazildi: SilahInceleme (titremeler, horoz tiki kurma sonunda, pompa sesi yok, iptal/devirde tum sesler 0.08 sn), SilahMekanik (kurma zarfi, horoz oturdu), SilahTemel (sarmalayicilar), SesCalar.Cal2B perde. Test InceleHis0812.cs. Kosu k1 basladi.17:48 k1: a3_his 64/6 (6 HATA hepsi H-S: test sonmeyi 1/30 kareyle sayiyordu, batch'te olceksiz kare ~6 ms; test duzeltildi), a1_kapi 46/0 (A1 olculeri ayni).
+17:50 k2 tam duman basladi: E:\ptz_out\a3_08_12\k2\kuyruk (a3_his, a1_kapi, incele23, inc24, inc24b, incele25, anim_oyunici).
+18:06 k2 YESIL (cekirdek): a3_his 70/0, a1_kapi 46/0, incele23 14/0, inc24 24/0, inc24b 30/0, incele25 24/1 (tabanla satir satir ayni, HATA A1'den), anim_oyunici 79/0 (tabanla ayni).
+Simdi istege bagli balta donus dur-kalk (2.25 anahtari): once olcum (k3a), sonra BaltaKollari degisikligi + balta kapilari.
+18:09 k3a (balta ONCE): H-BD donus 2.25'te 14 der/s (tepe 397) = dur-kalk var; balta_suzme 11/0, balta_bilek bitti (olcum).
+18:11 BaltaKollari: 2.25 anahtari akar (donus Hermite ilerleme), k3 tam duman basladi: E:\ptz_out\a3_08_12\k3\kuyruk
+18:19 k3 (balta akar, cikis egimi 3): H-BD 80 der/s (durmuyor) AMA sag bilek en cok 33.4 -> 40.5 derece (t 2.40; balta kapisi tutmadi). incele25 / anim_oyunici / balta_suzme ayni. k3'un kalan testleri durduruldu.
+18:19 tek duzeltme denemesi: cikis egimi 1.5 (hiz yeniden artmayan en yavas akis). k4: a3_his + balta_bilek + balta_suzme. Kapi: sag bilek <= 34.8 (24.11 kaydi), H-BD >= 60.
+18:23 k4 (cikis egimi 1.5): H-BD 67 der/s ama sag bilek 36.6 > 34.8 -> balta kalemi GERI ALINDI (BaltaKollari.cs orijinal, hash ayni). Testte H-BD yalniz bilgi.
+18:24 k5 SON tam duman basladi: E:\ptz_out\a3_08_12\k5\kuyruk (kod k2 ile ayni).
+18:28 Koordinator: InceleTest25 satir 261 beklentisi (dugmeKareSayisi == 0) cevrilsin dedi; Edit izin sistemince REDDEDILDI (test beklentisi degisikligi). Dosyaya dokunulmadi; kullanici onayi gerekir.
+18:39 k5 SON DUMAN BITTI: a3_his 70/0, a1_kapi 46/0, incele23 14/0, inc24 24/0, inc24b 30/0, incele25 24/1 (tabanla satir satir ayni; tek HATA A1 dugme satiri), anim_oyunici 79/0 (tabanla ayni), balta_suzme 11/0.
+Isci 3'te acik Unity yok. BITTI.

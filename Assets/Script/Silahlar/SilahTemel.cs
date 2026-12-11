@@ -221,7 +221,7 @@ public abstract class SilahTemel : MonoBehaviour
                 if (Time.time - sonKosuUyarisi > 2f && kalanMermi < sarjorMermi && toplamMermi > 0)
                 {
                     sonKosuUyarisi = Time.time;
-                    GeriBildirimHUD.Bildir(Tuslar.Ad(Tuslar.Eylem.Sarjor), "koşarken şarjör değişmez  ·  shift'i bırak", 1.6f);
+                    GeriBildirimHUD.Bildir(Tuslar.Ad(Tuslar.Eylem.Sarjor), Dil.T("koşarken şarjör değişmez  ·  shift'i bırak"), 1.6f);
                 }
             }
             else SarjorDegistirBaslat();
@@ -399,7 +399,15 @@ public abstract class SilahTemel : MonoBehaviour
             if (mekanik != null) mekanik.SarjorBasladi();
             SarjorSesiBaslat();
             SarjorBasladi?.Invoke(this);
+            ElTitret(0.25f, 0.35f);
         }
+    }
+
+    // şarjör ve kutu anları kuru geçiyordu: görüntü hafifçe sarsılır, nişan kaymaz; son mermi kamerasında ve duraklatmada yok
+    protected static void ElTitret(float egim, float yatma)
+    {
+        if (KameraTepmesi.Instance == null || SonVurusKamerasi.Suruyor || GameManager.isGamePaused) return;
+        KameraTepmesi.Instance.Titret(egim, yatma);
     }
 
     // dolum sesi animasyonun başında çalsın isteyen silah için (sniper)
@@ -433,7 +441,7 @@ public abstract class SilahTemel : MonoBehaviour
             bool baltaYipranmis = balta != null && balta.kutuOnarimi > 0f && balta.CanOrani < 0.5f;
             if (gameManager.MermiDolu(kutu.Olusan_Silah) && !baltaYipranmis)
             {
-                DoluUyari(other, SilahGorunenAdi(kutu.Olusan_Silah) + " MERMİSİ DOLU  ·  " + gameManager.AzamiMermiYazisi(kutu.Olusan_Silah));
+                DoluUyari(other, Dil.F("{0} MERMİSİ DOLU  ·  {1}", SilahGorunenAdi(kutu.Olusan_Silah), gameManager.AzamiMermiYazisi(kutu.Olusan_Silah)));
                 return;
             }
             KutuSesi(0);
@@ -448,7 +456,7 @@ public abstract class SilahTemel : MonoBehaviour
         {
             if (Kaynaklar.Al(Kaynaklar.Saglik) >= gameManager.azamiSaglikKiti)
             {
-                DoluUyari(other, "ONARIM KİTİ DOLU  ·  " + gameManager.azamiSaglikKiti + " / " + gameManager.azamiSaglikKiti + "  ·  jeneratörde " + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + " ile harca");
+                DoluUyari(other, Dil.F("ONARIM KİTİ DOLU  ·  {0} / {1}  ·  jeneratörde {2} ile harca", gameManager.azamiSaglikKiti, gameManager.azamiSaglikKiti, Tuslar.Ad(Tuslar.Eylem.Etkilesim)));
                 return;
             }
             KutuSesi(1);
@@ -467,7 +475,7 @@ public abstract class SilahTemel : MonoBehaviour
         {
             if (Kaynaklar.Al(Kaynaklar.Bomba) >= gameManager.azamiBomba)
             {
-                DoluUyari(other, "BOMBA DOLU  ·  " + gameManager.azamiBomba + " / " + gameManager.azamiBomba + "  ·  " + Tuslar.Ad(Tuslar.Eylem.Bomba) + " ile at");
+                DoluUyari(other, Dil.F("BOMBA DOLU  ·  {0} / {1}  ·  {2} ile at", gameManager.azamiBomba, gameManager.azamiBomba, Tuslar.Ad(Tuslar.Eylem.Bomba)));
                 return;
             }
             KutuSesi(2);
@@ -477,15 +485,16 @@ public abstract class SilahTemel : MonoBehaviour
         }
     }
 
+    // ekrandaki ad (etkin dilde); ad: kutunun silah kimliği
     static string SilahGorunenAdi(string ad)
     {
         switch (ad)
         {
-            case "Keles": return "KELEŞ";
-            case "Pompali": return "POMPALI";
-            case "Magnum": return "MAGNUM";
-            case "Sniper": return "SNIPER";
-            default: return ad.ToUpperInvariant();
+            case "Keles": return Dil.T("KELEŞ");
+            case "Pompali": return Dil.T("POMPALI");
+            case "Magnum": return Dil.T("MAGNUM");
+            case "Sniper": return Dil.T("SNIPER");
+            default: return Dil.T(ad.ToUpperInvariant());
         }
     }
 
@@ -497,6 +506,7 @@ public abstract class SilahTemel : MonoBehaviour
         // 27.11: 0.9'da kutu sesi şarjör sesinden yüksekti
         if (klip != null) SesCalar.Onemli(klip, 0.55f, Random.Range(0.97f, 1.03f));
         else if (MermiAlmaSesi != null) MermiAlmaSesi.Play();
+        ElTitret(-0.2f, 0.2f);
     }
 
     // alınamayan kutu: süpürme her kare değiyor, aynı kutu için 3 sn'de bir; E'ye basınca hemen
@@ -514,7 +524,7 @@ public abstract class SilahTemel : MonoBehaviour
         var k = SesKutuphanesi.Al();
         if (k != null && k.kutuDolu != null) SesCalar.Onemli(k.kutuDolu, 0.45f, Random.Range(0.96f, 1.02f));
         else if (AudioManager.Ana != null) AudioManager.Ana.ErrorSound();
-        GeriBildirimHUD.Bildir("ALINAMADI", metin, 2.2f);
+        GeriBildirimHUD.Bildir(Dil.T("ALINAMADI"), metin, 2.2f);
     }
 
     static void Topla(GameObject obje)
@@ -599,6 +609,7 @@ public abstract class SilahTemel : MonoBehaviour
             sarjorSesi.volume = SarjorDuzeyi(sarjorSesi.clip);
             sarjorSesi.Play();
         }
+        if (silahAktif) ElTitret(-0.4f, 0.3f);
 
         if (mekanik != null) mekanik.SarjorBitti();
         SarjorDoldurupYazdırma("MermiVar");
@@ -608,6 +619,8 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected void AtesBaslat(bool animasyon)
     {
+        // 08.12 inceleme sürüyorsa önce boşta pozuna alınır: alev ve iz dönmüş namludan çıkıyordu
+        SilahInceleme.AtesOncesi(this);
         if (namlu != null)
         {
             namlu.transform.position = AtesParticle.transform.position;
@@ -682,11 +695,13 @@ public abstract class SilahTemel : MonoBehaviour
 
     protected SilahMekanik Mekanik => mekanik;
 
-    // inceleme (G): keleşte kurma kolu bir çekilip bırakılır (23.11)
-    public void IncelemeKurma() { if (mekanik != null) mekanik.Ates(0f); }
+    // inceleme (G): keleşte kurma kolu bir çekilip bırakılır (23.11); 08.12 kol sesin çekme tıkında gelir, bırakma tıkına kadar geride durur
+    public void IncelemeKurma(float gecikme, float cikis, float bekle, float inis) { if (mekanik != null) mekanik.IncelemeKurma(gecikme, cikis, bekle, inis); }
+    public void IncelemeKurmaKes() { if (mekanik != null) mekanik.IncelemeKurmaKes(); }
     // inceleme (pompalı, 24.11): horozlar başparmakla indirilip geri kurulur
     public void IncelemeHorozIndir(float sure) { if (mekanik != null) mekanik.IncelemeHorozIndir(sure); }
     public void IncelemeHorozKur(float sure, float arada) { if (mekanik != null) mekanik.IncelemeHorozKur(sure, arada); }
+    public bool IncelemeHorozOturdu(bool sag) => mekanik != null && mekanik.IncelemeHorozOturdu(sag);
 
     protected Vector3 SapmaliYon(float sapmaAcisi)
     {

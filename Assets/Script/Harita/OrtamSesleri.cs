@@ -62,6 +62,8 @@ public class OrtamSesleri : MonoBehaviour
         foreach (var o in olaylar)
         {
             if (Time.time < o.sonraki) continue;
+            // boss girişinde uzak olay başlamaz, biraz sonraya kalır
+            if (SesKapisi.Kapali) { o.sonraki = Time.time + UnityEngine.Random.Range(1f, 3f); continue; }
             o.sonraki = Time.time + UnityEngine.Random.Range(o.minAralik, o.maxAralik);
             if (UnityEngine.Random.value > Agirlik(o.geceTercihi, gece)) continue;
             // arama helikopteri tepedeyken ikinci bir uzak helikopter sesi çalmasın

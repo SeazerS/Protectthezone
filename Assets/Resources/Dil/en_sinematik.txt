@@ -1,0 +1,146 @@
+# G2 giris / sinematik / bitis / boss
+# AcilisGirisi: acil durum yayini (daktilo satirlari ayni uzunlukta tutuldu, sonuncusu guc kesilince yarida kalir)
+ACİL DURUM YAYINI  ·  SON KAYIT	EMERGENCY BROADCAST  ·  FINAL RECORDING
+CANLI	LIVE
+SİNYAL ZAYIF	WEAK SIGNAL
+KAYIT	REC
+KAYIT  {0}	REC  {0}
+ATLAMAK İÇİN BİR TUŞA BASIN	PRESS ANY KEY TO SKIP
+HAREKET ALGILANDI	MOTION DETECTED
+MESAFE  {0} M	RANGE  {0} M
+KARANTİNA ÇİTİ YIKILDI	QUARANTINE FENCE BREACHED
+NÖBETÇİLERDEN SES GELMİYOR	SENTRIES NOT RESPONDING
+IŞIKLARI SÖNDÜRMEYİN. KARANLIKTA GÖRÜYORLAR	KEEP THE LIGHTS ON. THEY SEE IN THE DARK
+TAKVİYE GELMEYECEK.	NO BACKUP IS COMING.
+SESİMİZİ DUYUYORLAR. SAKIN SES ÇIKARMAYIN	THEY HEAR EVERYTHING. DO NOT MAKE A SOUND
+KAÇ	RUN
+HEPSİ ÖLDÜ	THEY'RE ALL DEAD
+ARKANA BAKMA	DON'T LOOK BACK
+BURADALAR	THEY'RE HERE
+SENİ GÖRÜYORLAR	THEY SEE YOU
+KAM 04  ·  GÜNEY GİRİŞİ	CAM 04  ·  SOUTH ENTRANCE
+KAM 02  ·  SAVUNMA HATTI	CAM 02  ·  DEFENSE LINE
+BENİ DUYAN VAR MI?	CAN ANYONE HEAR ME?
+# GirisPlani: kamera bantlari, gorev / damga / vurgu yazilari
+KAM 01  ·  JENERATÖR HATTI	CAM 01  ·  GENERATOR LINE
+KAM 02  ·  KONTROL NOKTASI	CAM 02  ·  CHECKPOINT
+KAM 03  ·  ORTA SOKAK	CAM 03  ·  MID STREET
+KAM 04  ·  KUZEY BARİKATI	CAM 04  ·  NORTH BARRICADE
+KAM 05  ·  VİNÇ KAMERASI	CAM 05  ·  CRANE CAMERA
+KAM 01  ·  BATI TRAFOSU	CAM 01  ·  WEST TRANSFORMER
+KAM 02  ·  MERKEZ MEYDANI	CAM 02  ·  CENTRAL SQUARE
+KAM 03  ·  CADDE	CAM 03  ·  AVENUE
+KAM 04  ·  TAKİP KAMERASI	CAM 04  ·  TRACKING CAMERA
+KAM 05  ·  TRAFO HATTI	CAM 05  ·  TRANSFORMER LINE
+KARANTİNANIN SON ENERJİSİ	THE QUARANTINE'S LAST POWER
+BÖLÜM 1  ·  KUZEY KONTROL NOKTASI  ·  {0}	CHAPTER 1  ·  NORTH CHECKPOINT  ·  {0}
+ONLAR DURMUYOR.	THEY DON'T STOP.
+GERİ ÇEKİLMEK YOK.	NO RETREAT.
+TRAFOLAR	TRANSFORMERS
+ŞEHRİN SON ENERJİ HATTI	THE CITY'S LAST POWER LINE
+BÖLÜM 2  ·  FIRTINA UYARISI  ·  {0}	CHAPTER 2  ·  STORM WARNING  ·  {0}
+IŞIKLAR SÖNÜYOR.	THE LIGHTS ARE DYING.
+ŞEHRİN SON IŞIĞI.	THE CITY'S LAST LIGHT.
+ŞEHİR MERKEZİNİ SAVUN	DEFEND DOWNTOWN
+BU BİR KÂBUS.	THIS IS A NIGHTMARE.
+KAFAYA NİŞAN AL.	AIM FOR THE HEAD.
+BU SEFER YALNIZSIN.	THIS TIME YOU'RE ALONE.
+HER MERMİ SAYILIR.	EVERY BULLET COUNTS.
+JENERATÖRLER KIRILGAN.	THE GENERATORS ARE FRAGILE.
+ÇOK HIZLILAR.	THEY'RE VERY FAST.
+# GirisKartlari: canli bant, operator karti, tehdit analizi, techizat
+<color=#FF4538>CANLI</color>      {0}	<color=#FF4538>LIVE</color>      {0}
+OPERATÖR	OPERATOR
+EN ÜST RÜTBE	TOP RANK
+{0} ZOMBİ   ·   {1} ZAFER	KILLS {0}   ·   WINS {1}
+TEHDİT ANALİZİ	THREAT ANALYSIS
+SÜRÜ	HORDE
+ZOMBİ GÜCÜ	ZOMBIE POWER
+BOSS	BOSS
+KAYNAK	SUPPLY
+YANKI	ECHO
+MOLA / ONARIM	BREAK / REPAIR
+EK KURALLAR	EXTRA RULES
+KAFA AVI   <size=88%><color=#8E9BA9>kafadan öldürme mermi iade eder</color></size>	HEADHUNT   <size=88%><color=#8E9BA9>headshot kills refund ammo</color></size>
+TEÇHİZAT   <color=#8E9BA9>·</color>   <color=#8E9BA9>BOMBA</color> {0}   <color=#8E9BA9>·   ONARIM KİTİ</color> {1}	LOADOUT   <color=#8E9BA9>·</color>   <color=#8E9BA9>GRENADES</color> {0}   <color=#8E9BA9>·   REPAIR KITS</color> {1}
+# ortak adlar (Zorluk / Rutbe verisi, kullanildigi yerde cevrilir; AnaMenu tablosuyla ayni olmali)
+KOLAY	EASY
+ZOR	HARD
+KÂBUS	NIGHTMARE
+YALNIZ	ALONE
+KITLIK	SCARCITY
+ÇEVİK SÜRÜ	SWIFT HORDE
+CAM JENERATÖR	GLASS GENERATOR
+ÇAYLAK	ROOKIE
+BEKÇİ	GUARD
+NÖBETÇİ	SENTRY
+AVCI	HUNTER
+GAZİ	VETERAN
+KOMUTAN	COMMANDER
+CELLAT AVCISI	EXECUTIONER HUNTER
+EFSANE	LEGEND
+# GirisArayuzu: atla ipucu
+BOŞLUK	SPACE
+ATLA	SKIP
+# BitisPaneli: oyun sonu karti
+ZAFER	VICTORY
+BÖLGE TEMİZLENDİ	ZONE CLEARED
+SAVUNMA DÜŞTÜ	DEFENSE HAS FALLEN
+ŞEHİR KURTARILDI   ·   SON BÖLÜM TAMAMLANDI	CITY SAVED   ·   FINAL CHAPTER COMPLETE
+BÖLGE GÜVENDE	ZONE SECURE
+{0} DALGA TEMİZLENDİ	{0} WAVES CLEARED
+DALGA {0} / {1}	WAVE {0} / {1}
+ÖLDÜRÜLEN DÜŞMAN	KILLS
+SÜRE	TIME
+EN UZUN SERİ	LONGEST STREAK
+YOK	NONE
+SAVUNMA	DEFENSE
+YENİ REKOR	NEW BEST
+YENİ RÜTBE	NEW RANK
+<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>      <color=#EAF0F5><b>{0}</b></color> YANKI   ·   <color=#EAF0F5><b>{1}</b></color> İSABET   ·   <color=#EAF0F5><b>{2}</b></color> ZOMBİ	<color=#6FE3FF><b>ECHO PROTOCOL</b></color>      ECHOES <color=#EAF0F5><b>{0}</b></color>   ·   HITS <color=#EAF0F5><b>{1}</b></color>   ·   KILLS <color=#EAF0F5><b>{2}</b></color>
+REZONANS <color=#EAF0F5><b>{0}</b></color>	RESONANCE <color=#EAF0F5><b>{0}</b></color>
+<color=#FFAF1F><b>KAFA AVI</b></color>   <color=#EAF0F5><b>{0}</b></color> MERMİ İADE	<color=#FFAF1F><b>HEADHUNT</b></color>   <color=#EAF0F5><b>{0}</b></color> AMMO REFUNDED
+<color=#8E9BA9>TERFİ</color>   <color=#{0}>{1}</color>	<color=#8E9BA9>PROMOTED</color>   <color=#{0}>{1}</color>
+# SonVurusKamerasi / ZaferSahnesi / KayipSahnesi
+SON MERMİ	LAST BULLET
+SON DÜŞMAN DÜŞTÜ	LAST ENEMY DOWN
+{0:0.0} M	{0:0.0} M
+{0} SAÇMA	PELLETS ×{0}
+ENSESİNDEN	BACK OF THE HEAD
+KAFADAN	HEADSHOT
+BOYNUNDAN	NECK SHOT
+KOLDAN	ARM SHOT
+BACAKTAN	LEG SHOT
+SIRTINDAN	SHOT IN THE BACK
+GÖVDEDEN	BODY SHOT
+SAVUNMA HATTI ÇÖKTÜ	DEFENSE LINE COLLAPSED
+JENERATÖRLER DEVRE DIŞI  ·  SİNYAL KESİLDİ	GENERATORS OFFLINE  ·  SIGNAL LOST
+# BossZombi / BossKukremesi / BossSersemleme: duyurular ve bas ustu yazilari
+UYARI	WARNING
+FIRSAT	CHANCE
+{0} GELDİ!	{0} IS HERE!
+Bombayla ve ağır silahla vur	Hit it with grenades and heavy weapons
+{0} SERSEMLEDİ	{0} IS STUNNED
+{0} saniye vuramıyor  ·  ağır silahla yüklen	Can't attack for {0} seconds  ·  hit it with heavy weapons
+{0} YARALANDI	{0} IS WOUNDED
+{0} ÖFKELENDİ	{0} IS ENRAGED
+{0} SON GÜCÜNÜ TOPLUYOR	{0}'S FINAL FURY
+Sürüsü peşinden geliyor	Its horde is right behind it
+Daha hızlı ve sert vuruyor	Hitting faster and harder
+Çıldırdı: durmadan vuruyor	Berserk: attacking nonstop
+sürüsünü çağırdı: {0} zombi	summoned {0} from its horde
+{0} SÜRÜ ÇAĞIRDI	{0} CALLED THE HORDE
+{0} zombi daha geliyor	{0} more incoming
+{0} YENİLDİ!	{0} IS DEFEATED!
+{0} SAVUNMAYI EZDİ!	{0} CRUSHED THE DEFENSE!
+<size=80%>KÜKRÜYOR</size>	<size=80%>ROARING</size>
+<b>SUSTURULDU</b>	<b>SILENCED</b>
+{0} SUSTURULDU	{0} IS SILENCED
+Kükremesi yarıda kesildi · korku yok	Roar cut short · no fear
+<b>KÜKREDİ</b>	<b>ROARED</b>
+Korku: nişanın titriyor, nefesin kesildi, bacakların ağırlaştı	Fear: your aim shakes, your breath is gone, your legs feel heavy
+Korku dalgası sana ulaşmadı	The wave of fear didn't reach you
+{0} zombi kudurdu	zombies frenzied: {0}
+<color=#BFF6FF>YANKIN YANINDA: KORKU YARIYA İNDİ</color>	<color=#BFF6FF>BESIDE YOUR ECHO: FEAR HALVED</color>
+{0} KÜKREDİ	{0} ROARED
+<size=85%>SERSEMLEDİ</size>	<size=85%>STUNNED</size>

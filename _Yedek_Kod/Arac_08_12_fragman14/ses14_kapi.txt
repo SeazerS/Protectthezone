@@ -1,0 +1,39 @@
+# --- 14 (Fable b): boss darbesinden once 0.40 sn tam sessizlik: ilk 0.08 sn soner (tik yok), sonra sifir; darbe kesimde (T_bv)
+_kapi = np.ones(N, np.float32)
+_k0 = int(T_boss * SR); _kf = int(0.08 * SR); _k1 = int(T_bv * SR)
+_kapi[_k0:_k0 + _kf] = np.linspace(1, 0, _kf) ** 2; _kapi[_k0 + _kf:_k1] = 0
+for _x in (kuru, islak, sfx, destek, soz):
+    _x *= _kapi[:, None]
+print("sessizlik %.2f-%.2f sn (darbe %.2f)" % (T_boss, T_bv, T_darbe))
+# --- 14 (D): boss perdesinde yagmur oyundaki gibi x0.28 (darbeden kukremenin sonuna); kuru yolda, sozde kisilir
+_yg = ses("yagmur_dongu")
+if _yg is not None:
+    _ys = T["boss_kukreme"] + S_("boss_kukreme") - T_bv
+    _y = np.tile(_yg, (int((_ys + 0.5) * SR) // len(_yg) + 2, 1))[: int((_ys + 0.4) * SR)].copy()
+    _y = kes(_y, _ys + 0.4, 0.4)
+    _m = int(0.15 * SR); _y[:_m] *= np.linspace(0, 1, _m)[:, None]
+    ekle(kuru, _y, T_bv, 0.55 * 0.28)
+
+
+# --- 14: bombaci_sersem: oyunun sersemlik suzgeci (olaylardaki kesim frekansi, kare kare) miksi bogar; iki kat tek kutuplu alcak geciren
+def SERSEM_SUZ(x):
+    sh = etiketler.get("bombaci_sersem")
+    if sh is None or "konum" not in sh:
+        print("SERSEM SUZGECI: kesit yok"); return
+    k = sh["konum"]; tz_, fc_ = [], []
+    for kf, tip, d in olaylar(sh["src"]):
+        if tip != "sersem" or not (k[0] - 1 <= kf <= k[-1] + 1):
+            continue
+        j = min(int(np.searchsorted(k, kf)), len(k) - 1)
+        tz_.append(sh["k0"] / FPS + j / FPS); fc_.append(22000.0 if d[0] == "bitti" else float(d[1].replace(",", ".")))
+    if not tz_:
+        print("SERSEM SUZGECI: olay yok"); return
+    a = max(0, int((tz_[0] - 0.02) * SR)); b = min(N, int((min(tz_[-1], (sh["k0"] + sh["n"]) / FPS) + 0.05) * SR))
+    fc = np.interp(np.arange(a, b) / SR, tz_, fc_)
+    al = 1 - np.exp(-2 * np.pi * np.minimum(fc, SR * 0.45) / SR)
+    y = x[a:b].astype(np.float64); s1 = y[0].copy(); s2 = y[0].copy()
+    out = np.empty_like(y)
+    for i in range(len(y)):
+        s1 += al[i] * (y[i] - s1); s2 += al[i] * (s1 - s2); out[i] = s2
+    x[a:b] = out
+    print("SERSEM SUZGECI %.2f-%.2f sn, en dusuk kesim %.0f Hz" % (a / SR, b / SR, min(fc_)))

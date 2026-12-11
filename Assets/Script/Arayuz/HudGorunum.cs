@@ -110,7 +110,7 @@ public class HudGorunum : MonoBehaviour
         Resim("Aksan", kosuGovde, null, Amber, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(3f, 34f));
         kosuSimge = Yazi("Simge", kosuGovde, "»", 30f, Amber, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-108f, 1f), new Vector2(34f, 40f));
         kosuSimge.fontStyle = FontStyles.Bold;
-        kosuYazi = Yazi("Etiket", kosuGovde, "NEFES", 12f, Amber, TextAlignmentOptions.MidlineLeft, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(KosuSol, 12f), new Vector2(140f, 16f), 4f);
+        kosuYazi = Yazi("Etiket", kosuGovde, Dil.T("NEFES"), 12f, Amber, TextAlignmentOptions.MidlineLeft, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(KosuSol, 12f), new Vector2(140f, 16f), 4f);
         kosuYazi.fontStyle = FontStyles.Bold;
         kosuYuzde = Yazi("Yuzde", kosuGovde, "100", 15f, Metin, TextAlignmentOptions.MidlineRight, new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f), new Vector2(KosuSol + KosuEn, 12f), new Vector2(70f, 18f), 1f);
         kosuYuzde.fontStyle = FontStyles.Bold;
@@ -154,7 +154,7 @@ public class HudGorunum : MonoBehaviour
         Color renk = yorgun ? Color.Lerp(Kritik, Color.white, 0.4f * nabiz) : oran < 0.3f ? Color.Lerp(Orta, Kritik, (0.3f - oran) / 0.3f) : Amber;
         kosuDolgu.color = renk;
         kosuSimge.color = renk;
-        string etiket = yorgun ? "YORGUN" : fpc.Kosuyor ? "KOŞU" : "NEFES";
+        string etiket = Dil.T(yorgun ? "YORGUN" : fpc.Kosuyor ? "KOŞU" : "NEFES");
         if (kosuYazi.text != etiket) kosuYazi.text = etiket;
         kosuYazi.color = yorgun ? new Color(Kritik.r, Kritik.g, Kritik.b, 0.6f + 0.4f * nabiz) : Amber;
         string yuzde = Mathf.RoundToInt(oran * 100f).ToString();
@@ -313,7 +313,8 @@ public class HudGorunum : MonoBehaviour
             rol.fontStyle = FontStyles.Bold;
             rol.outlineWidth = 0.25f;
             rol.outlineColor = new Color32(0, 0, 0, 220);
-            j.yuzde = Yazi("Yuzde", j.kok, "%100", 14f, Metin, TextAlignmentOptions.MidlineRight, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(32f + barGen + 4f, 0f), new Vector2(48f, 20f));
+            // pivot sağda: değer değişince yazı zıplarken sağa, uyarı üçgeninin üstüne büyüyordu; şimdi yerinde büyür
+            j.yuzde = Yazi("Yuzde", j.kok, Dil.F("%{0}", 100), 14f, Metin, TextAlignmentOptions.MidlineRight, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(32f + barGen + 52f, 0f), new Vector2(48f, 20f));
             // saldırı altında: kızıl uyarı üçgeni (ok ucu sprite'ı)
             var g = SavunmaGorselleri.Al();
             j.uyari = Resim("Uyari", j.kok, g != null ? g.uc : null, Kritik, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(32f + barGen + 54f, 0f), new Vector2(14f, 14f));
@@ -335,7 +336,7 @@ public class HudGorunum : MonoBehaviour
             j.dolgu.color = c;
             int y = Mathf.CeilToInt(can * 100f);
             // yazı yalnız değer değişince kurulur (her kare yeni string çöp üretiyordu)
-            if (y != j.sonYuzde) { j.sonYuzde = y; j.yuzde.text = "%" + y; j.pop = 1f; }
+            if (y != j.sonYuzde) { j.sonYuzde = y; j.yuzde.text = Dil.F("%{0}", y); j.pop = 1f; }
             j.pop = Mathf.MoveTowards(j.pop, 0f, Time.unscaledDeltaTime * 3f);
             j.yuzde.color = Color.Lerp(Metin, c, 0.6f);
             j.yuzde.rectTransform.localScale = Vector3.one * (1f + 0.25f * j.pop);
@@ -464,7 +465,7 @@ public class HudGorunum : MonoBehaviour
         if (s != sonSilah)
         {
             sonSilah = s;
-            if (silahAdi != null) silahAdi.text = SilahGorunenAd(s);
+            if (silahAdi != null) silahAdi.text = Dil.T(SilahGorunenAd(s));
             sonSarjor = -1;
         }
         bool balta = s is Balta;
@@ -509,8 +510,8 @@ public class HudGorunum : MonoBehaviour
         hud.sizeDelta = new Vector2(266f, 136f);
         var kit = Rt(hud, "Health_Panel");
         var bomba = Rt(hud, "Bomb_Panel");
-        if (kit != null) { kit.anchoredPosition = new Vector2(0f, 76f); Satir(kit, "ONARIM KİTİ", Tuslar.Eylem.Etkilesim, AnahtarSprite()); kitSayi = Tmp(kit, "Health_Counter"); }
-        if (bomba != null) { bomba.anchoredPosition = new Vector2(0f, 0f); Satir(bomba, "BOMBA", Tuslar.Eylem.Bomba, null); }
+        if (kit != null) { kit.anchoredPosition = new Vector2(0f, 76f); Satir(kit, Dil.T("ONARIM KİTİ"), Tuslar.Eylem.Etkilesim, AnahtarSprite()); kitSayi = Tmp(kit, "Health_Counter"); }
+        if (bomba != null) { bomba.anchoredPosition = new Vector2(0f, 0f); Satir(bomba, Dil.T("BOMBA"), Tuslar.Eylem.Bomba, null); }
         // ikmal satırı: sonraki kutulara kalan süre (fener satırının üstü); arkasında okunurluk zemini (yazıdan önce, altta kalsın)
         ikmalZemin = Resim("IkmalZemin", hud, null, new Color(0.04f, 0.06f, 0.08f, 0.72f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 230f), new Vector2(10f, 28f));
         ikmalYazi = Yazi("Ikmal", hud, "", 16f, Metin, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(6f, 232f), new Vector2(560f, 24f), 2f);
@@ -541,15 +542,15 @@ public class HudGorunum : MonoBehaviour
         {
             sonIkmalHat = hat; sonIkmalA = ia; sonIkmalK = ik; sonIkmalB = ib; sonIkmalHiz = ih;
             string m;
-            if (!hat) m = "<color=#FF5A4D>İKMAL HATTI KESİK  ·  sinyal yok</color>";
+            if (!hat) m = "<color=#FF5A4D>" + Dil.T("İKMAL HATTI KESİK  ·  sinyal yok") + "</color>";
             else
             {
                 var p = new List<string>();
-                if (a >= 0f) p.Add("MERMİ " + Sn(a));
-                if (k >= 0f) p.Add("KİT " + Sn(k));
-                if (b >= 0f) p.Add("BOMBA " + Sn(b));
+                if (a >= 0f) p.Add(Dil.F("MERMİ {0}", Sn(a)));
+                if (k >= 0f) p.Add(Dil.F("KİT {0}", Sn(k)));
+                if (b >= 0f) p.Add(Dil.F("BOMBA {0}", Sn(b)));
                 if (p.Count == 0) m = "";
-                else m = "<color=#FFAF1F>İKMAL</color>  " + string.Join("  ·  ", p) + (hiz < 0.99f ? "  <color=#FF5A4D>(yavaş %" + ih + ")</color>" : "");
+                else m = "<color=#FFAF1F>" + Dil.T("İKMAL") + "</color>  " + string.Join("  ·  ", p) + (hiz < 0.99f ? "  <color=#FF5A4D>(" + Dil.F("yavaş %{0}", ih) + ")</color>" : "");
             }
             if (ikmalYazi.text != m)
             {
@@ -602,7 +603,70 @@ public class HudGorunum : MonoBehaviour
             Resim("TusCerceve", tusRt, cerceve, Amber, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f));
             var harf = Tmp(tusRt, "Harf");
             if (harf != null) { Boyut(harf, 20f, true); TusRozeti.Bagla(harf, tus); harf.color = Amber; harf.transform.SetAsLastSibling(); }
+            RozetKaydet(satir);
         }
+    }
+
+    // tuş rozeti: uzun atama (FARE 4, SOL CTRL, PAGEDOWN) 40'lık rozetten taşıyordu: rozet sola doğru genişler, yazı gerekirse küçülüp
+    // iki satıra iner; satırdaki sayı / fener durumu yazısı da rozete kadar uzanır
+    readonly List<RectTransform> rozetSatirlari = new List<RectTransform>();
+    readonly List<string> rozetMetinleri = new List<string>();
+
+    void RozetKaydet(RectTransform satir)
+    {
+        var tusRt = Rt(satir, "Tus");
+        var harf = Tmp(tusRt, "Harf");
+        if (harf == null || rozetSatirlari.Contains(satir)) return;
+        var hr = harf.rectTransform;
+        hr.anchorMin = Vector2.zero; hr.anchorMax = Vector2.one;
+        hr.offsetMin = new Vector2(4f, 2f); hr.offsetMax = new Vector2(-4f, -2f);
+        harf.alignment = TextAlignmentOptions.Center;
+        harf.enableWordWrapping = true;
+        harf.lineSpacing = -20f;
+        harf.fontSizeMax = 20f; harf.fontSizeMin = 10f; harf.enableAutoSizing = true;
+        rozetSatirlari.Add(satir);
+        rozetMetinleri.Add(null);
+    }
+
+    void RozetGuncelle()
+    {
+        for (int i = 0; i < rozetSatirlari.Count; i++)
+        {
+            var satir = rozetSatirlari[i];
+            var tusRt = satir != null ? Rt(satir, "Tus") : null;
+            var harf = Tmp(tusRt, "Harf");
+            if (harf == null || harf.text == rozetMetinleri[i]) continue;
+            rozetMetinleri[i] = harf.text;
+            float w = Mathf.Clamp(harf.GetPreferredValues(harf.text, 999f, 40f).x + 12f, 40f, 76f);
+            float d = w - tusRt.sizeDelta.x;
+            if (Mathf.Abs(d) > 0.5f)
+            {
+                // sağ kenar yerinde kalır
+                tusRt.anchoredPosition -= new Vector2(d * (1f - tusRt.pivot.x), 0f);
+                tusRt.sizeDelta = new Vector2(w, tusRt.sizeDelta.y);
+                var cer = Rt(tusRt, "TusCerceve");
+                if (cer != null) cer.sizeDelta = new Vector2(w, cer.sizeDelta.y);
+            }
+            float rozetSol = SatirdaX(satir, tusRt, 0f);
+            foreach (var t in satir.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (!t.name.EndsWith("_Counter")) continue;
+                var r = t.rectTransform;
+                float yeni = Mathf.Max(40f, rozetSol - 8f - SatirdaX(satir, r, 0f));
+                float fark = yeni - r.sizeDelta.x;
+                // sol kenar yerinde kalır
+                r.anchoredPosition += new Vector2(fark * r.pivot.x, 0f);
+                r.sizeDelta = new Vector2(yeni, r.sizeDelta.y);
+            }
+        }
+    }
+
+    // çocuğun sol (0) / sağ (1) kenarı, satırın sol kenarından uzaklık
+    static float SatirdaX(RectTransform satir, RectTransform c, float u)
+    {
+        var rc = c.rect;
+        Vector3 p = satir.InverseTransformPoint(c.TransformPoint(new Vector3(Mathf.Lerp(rc.xMin, rc.xMax, u), 0f, 0f)));
+        return p.x - satir.rect.xMin;
     }
 
     void KaynakGuncelle()
@@ -625,9 +689,13 @@ public class HudGorunum : MonoBehaviour
         if (f == null) return;
         fenerDuzeltildi = true;
         var e = Tmp(f, "Etiket");
-        if (e != null) e.text = "EL FENERİ";
+        if (e != null) e.text = Dil.T("EL FENERİ");
         var ikon = Rt(f, "Image");
         if (ikon != null) ikon.sizeDelta = new Vector2(34f, 34f);
+        // durum yazısı (EN "CHARGING 99%") tuş rozetine taşıyordu: rozete kadar uzanır (RozetGuncelle), yine sığmazsa küçülür
+        foreach (var t in f.GetComponentsInChildren<TextMeshProUGUI>(true))
+            if (t.name.EndsWith("_Counter")) YaziSigdir.Sigdir(t, 0.7f);
+        RozetKaydet(f as RectTransform);
     }
 
     // onarım kiti simgesi: açık ağızlı anahtar (kodla)
@@ -671,6 +739,7 @@ public class HudGorunum : MonoBehaviour
         KaynakGuncelle();
         IkmalGuncelle();
         FenerSatiri();
+        RozetGuncelle();
         KosuGuncelle();
     }
 }

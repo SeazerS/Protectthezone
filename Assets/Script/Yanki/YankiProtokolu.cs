@@ -130,11 +130,13 @@ public class YankiProtokolu : MonoBehaviour
         if (secilen != null)
         {
             // dalga kartındaki satır: hangi kayıt geldi, ne kadar sürüyor, kaç isabet
-            string sure = Sure(secilen.Sure) + " KAYIT";
+            string sure = Dil.F("{0} KAYIT", Sure(secilen.Sure));
+            // tekil anahtarlar İngilizcede "1 HIT" / "1 GRENADE" için
+            int isabet = secilen.IsabetliAtis, bomba = secilen.bombalar.Count;
             SonOzet = secilen.kayip
-                ? "KAYBETTİĞİN DENEME KIRMIZI YANKI OLARAK YANINDA  ·  " + sure
-                : "ÖNCEKİ DALGADAKİ SEN YANINDA  ·  " + sure + "  ·  " + secilen.IsabetliAtis + " İSABET"
-                  + (secilen.bombalar.Count > 0 ? "  ·  " + secilen.bombalar.Count + " BOMBA" : "");
+                ? Dil.F("KAYBETTİĞİN DENEME KIRMIZI YANKI OLARAK YANINDA  ·  {0}", sure)
+                : Dil.F("ÖNCEKİ DALGADAKİ SEN YANINDA  ·  {0}", sure) + "  ·  " + (isabet == 1 ? Dil.T("1 İSABET") : Dil.F("{0} İSABET", isabet))
+                  + (bomba > 0 ? "  ·  " + (bomba == 1 ? Dil.T("1 BOMBA") : Dil.F("{0} BOMBA", bomba)) : "");
         }
         SonYankiKayip = secilen != null && secilen.kayip;
         return secilen != null ? 1 : 0;
@@ -290,7 +292,7 @@ public class YankiProtokolu : MonoBehaviour
             return;
         }
 
-        string durum = (rezonans ? "<color=#BFF6FF>REZONANS</color>   " : "") + (kayit ? "<color=#FF6A5A>KAYIT</color>" : "");
+        string durum = (rezonans ? "<color=#BFF6FF>" + Dil.T("REZONANS") + "</color>   " : "") + (kayit ? "<color=#FF6A5A>" + Dil.T("KAYIT") + "</color>" : "");
         if (durumYazi.text != durum) durumYazi.text = durum;
         kayitNokta.color = kayit ? new Color(1f, 0.25f, 0.22f, 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f))) : new Color(Mavi.r, Mavi.g, Mavi.b, 0.55f);
 
@@ -303,7 +305,7 @@ public class YankiProtokolu : MonoBehaviour
             var s = satirlar[n];
             s.kok.gameObject.SetActive(true);
             Color c = y.Renk;
-            string ad = (y.Kayip ? "KAYIP" : "DALGA " + (y.Dalga + 1)) + (y.Oldurme > 0 ? "  <size=85%><color=#BFF6FF>" + y.Oldurme + " ZOMBİ</color></size>" : "");
+            string ad = (y.Kayip ? Dil.T("KAYIP") : Dil.F("DALGA {0}", y.Dalga + 1)) + (y.Oldurme > 0 ? "  <size=85%><color=#BFF6FF>" + (y.Oldurme == 1 ? Dil.T("1 ZOMBİ") : Dil.F("{0} ZOMBİ", y.Oldurme)) + "</color></size>" : "");
             if (s.ad.text != ad) s.ad.text = ad;
             s.ad.color = c;
             float kalan = y.KalanSure;
@@ -350,7 +352,7 @@ public class YankiProtokolu : MonoBehaviour
         // ekran dışındaysa elmas o yöne uzayan ok
         i.elmas.localRotation = disarida ? Quaternion.Euler(0f, 0f, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg - 90f) : Quaternion.Euler(0f, 0f, 45f);
         i.elmas.sizeDelta = disarida ? new Vector2(11f, 22f) : new Vector2(12f, 12f);
-        string metin = (y.Kayip ? "KAYIP YANKI  " : "YANKI  ") + Mathf.RoundToInt(uzaklik) + " m";
+        string metin = Dil.F(y.Kayip ? "KAYIP YANKI  {0} m" : "YANKI  {0} m", Mathf.RoundToInt(uzaklik));
         if (i.yazi.text != metin) i.yazi.text = metin;
         i.yazi.color = new Color(0.92f, 0.94f, 0.96f, a);
         i.yazi.rectTransform.anchoredPosition = disarida ? -yon * 30f : new Vector2(0f, -22f);
@@ -380,7 +382,7 @@ public class YankiProtokolu : MonoBehaviour
         kayitNokta.sprite = gorsel != null ? gorsel.rozet : null;
         kayitNokta.raycastTarget = false;
         baslikYazi = Yazi("Baslik", panel, new Vector2(1f, 1f), new Vector2(-20f, -12f), 13f, TextAlignmentOptions.MidlineRight);
-        baslikYazi.text = "YANKI PROTOKOLÜ";
+        baslikYazi.text = Dil.T("YANKI PROTOKOLÜ");
         baslikYazi.color = Mavi;
         baslikYazi.characterSpacing = 6f;
         durumYazi = Yazi("Durum", panel, new Vector2(1f, 1f), new Vector2(-2f, -34f), 14f, TextAlignmentOptions.MidlineRight);

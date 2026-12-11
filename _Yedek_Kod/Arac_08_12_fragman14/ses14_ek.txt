@@ -1,0 +1,32 @@
+# --- 14: zombi tur yataklari (C; Fable: tek basina calmaz, yatakta kalir): gorunen turun kendi dongusu, oyundaki perdesiyle;
+#     duzey 13'teki "Normal" yatagina esitlenir (etkin rms), birden cok tur toplamda ayni duzey
+TUR_P = {"asker": 0.86, "polis": 0.94, "kadin": 1.10, "izci": 1.20}
+_n_ref = ses("Normal")
+_N_RMS = float(np.sqrt(np.mean(_n_ref ** 2))) if _n_ref is not None else 0.05
+
+
+def tur_yatak(etiket, turler, g=0.4, sure=None):
+    if etiket not in etiketler:
+        return
+    t0 = T[etiket]; sure = S_(etiket) if sure is None else sure
+    for i, tur in enumerate(turler):
+        x = ses("zombi_%s_%d" % (tur, 1 + (i + len(etiket)) % 3))
+        if x is None:
+            print("tur sesi yok:", tur); continue
+        x = perde(x, TUR_P[tur] * (0.98 + 0.03 * i))
+        n_ = int((sure + 0.25) * SR)
+        bas = int((len(x) - n_) * ((0.37 * i + 0.11 * len(etiket)) % 1.0)) if len(x) > n_ else 0
+        y = x[bas:bas + n_].copy()
+        r_ = float(np.sqrt(np.mean(y ** 2))) + 1e-9
+        y *= min(4.0, _N_RMS / r_)
+        m1 = min(len(y) // 3, int(0.12 * SR)); m2 = min(len(y) // 3, int(0.25 * SR))
+        y[:m1] *= np.linspace(0, 1, m1)[:, None]; y[-m2:] *= np.linspace(1, 0, m2)[:, None]
+        ekle(islak, y, t0, g / np.sqrt(len(turler)))
+    print("tur yatagi %-15s %s (%.2f sn)" % (etiket, ",".join(turler), sure))
+
+
+tur_yatak("siluet", ["izci"], 0.45)
+tur_yatak("sehir_genis", ["polis", "kadin", "izci", "asker"], 0.4)
+tur_yatak("golge_fener", ["kadin"], 0.45)
+tur_yatak("bombaci_sersem", ["asker", "polis", "kadin"], 0.42, sure=BS_PATLAMA_U * S_("bombaci_sersem") if "bombaci_sersem" in etiketler else None)
+tur_yatak("dev_simsek", ["polis", "asker"], 0.35)

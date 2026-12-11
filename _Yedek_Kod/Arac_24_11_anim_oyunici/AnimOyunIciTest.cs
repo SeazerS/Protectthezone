@@ -176,7 +176,7 @@ public static class AnimOyunIciTest
         var kok = BombaAtici.Instance != null ? BombaAtici.Instance.SilahKoku : null;
         if (kok != null) k.kokAci = Mathf.Max(k.kokAci, Quaternion.Angle(kok.localRotation, Quaternion.identity));
         var bk = s.GetComponent<BaltaKollari>();
-        if (bk != null && bk.SuzmeAgirligi > 0.99f) k.parmak = Mathf.Max(k.parmak, Vector3.Distance(bk.SonParmakUcu, bk.SonKenarNoktasi));
+        if (bk != null && bk.KistirAgirligi > 0.99f) k.parmak = Mathf.Max(k.parmak, Vector3.Distance(bk.SonParmakUcu, bk.SonKenarNoktasi));
     }
 
     // ---- bekleme pozu tabanı: kol kemiklerinin kamera uzayındaki yeri / dönüşü

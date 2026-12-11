@@ -509,21 +509,21 @@ public class SonVurusKamerasi : MonoBehaviour
         var olcek = go.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.matchWidthOrHeight = 0.5f;
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         var rt = (RectTransform)go.transform;
         TMP_FontAsset font = gm.EnemyCounter != null ? gm.EnemyCounter.font : TMP_Settings.defaultFontAsset;
 
         flas = Resim(rt, "Flas", new Color(0.92f, 0.96f, 1f, 0f)); Ger(flas.rectTransform);
         ustBant = Bant(rt, "UstBant", true);
         altBant = Bant(rt, "AltBant", false);
-        etiket = Yazi(ustBant, "Etiket", "SON MERMİ", font, 24f, new Color(1f, 0.69f, 0.12f, 0f), new Vector2(0f, -BantBoyu * 0.5f), new Vector2(800f, 34f), TextAlignmentOptions.Center);
+        etiket = Yazi(ustBant, "Etiket", Dil.T("SON MERMİ"), font, 24f, new Color(1f, 0.69f, 0.12f, 0f), new Vector2(0f, -BantBoyu * 0.5f), new Vector2(800f, 34f), TextAlignmentOptions.Center);
         etiket.characterSpacing = 18f;
         etiket.fontStyle = FontStyles.Bold;
-        silahYazi = Yazi(altBant, "Silah", SilahAdi(silah), font, 20f, new Color(0.62f, 0.68f, 0.76f, 0f), new Vector2(-660f, BantBoyu * 0.5f), new Vector2(400f, 30f), TextAlignmentOptions.MidlineLeft);
+        silahYazi = Yazi(altBant, "Silah", Dil.T(SilahAdi(silah)), font, 20f, new Color(0.62f, 0.68f, 0.76f, 0f), new Vector2(-660f, BantBoyu * 0.5f), new Vector2(400f, 30f), TextAlignmentOptions.MidlineLeft);
         silahYazi.characterSpacing = 10f;
         mesafeYazi = Yazi(altBant, "Mesafe", "", font, 30f, new Color(0.92f, 0.96f, 1f, 0f), new Vector2(660f, BantBoyu * 0.5f), new Vector2(400f, 40f), TextAlignmentOptions.MidlineRight);
         mesafeYazi.characterSpacing = 6f;
-        sonEtiket = Yazi(altBant, "SonEtiket", "SON DÜŞMAN DÜŞTÜ", font, 22f, new Color(1f, 0.69f, 0.12f, 0f), new Vector2(0f, BantBoyu * 0.5f), new Vector2(900f, 30f), TextAlignmentOptions.Center);
+        sonEtiket = Yazi(altBant, "SonEtiket", Dil.T("SON DÜŞMAN DÜŞTÜ"), font, 22f, new Color(1f, 0.69f, 0.12f, 0f), new Vector2(0f, BantBoyu * 0.5f), new Vector2(900f, 30f), TextAlignmentOptions.Center);
         sonEtiket.characterSpacing = 14f;
         sonEtiket.fontStyle = FontStyles.Bold;
         var b = Yazi(rt, "Baslik", "", font, 110f, Color.white, new Vector2(0f, 250f), new Vector2(1600f, 130f), TextAlignmentOptions.Center);
@@ -1023,7 +1023,7 @@ public class SonVurusKamerasi : MonoBehaviour
         float yaziA = Ara(t, 0.35f, 0.65f);
         silahYazi.color = new Color(0.62f, 0.68f, 0.76f, 0.85f * yaziA);
         mesafeYazi.color = new Color(0.92f, 0.96f, 1f, yaziA);
-        mesafeYazi.text = Mathf.Max(0f, mesafe - s).ToString("0.0") + " M";
+        mesafeYazi.text = Dil.F("{0:0.0} M", Mathf.Max(0f, mesafe - s));
 
         // ses: dünya boğulur, mermi ıslığı yükselir; son metrelerde ağırlaşır
         if (suzgec != null) suzgec.cutoffFrequency = Mathf.Lerp(22000f, 650f, Ara(t, 0f, 0.2f));
@@ -1377,14 +1377,14 @@ public class SonVurusKamerasi : MonoBehaviour
         etiket.color = new Color(1f, 0.69f, 0.12f, yazi);
         silahYazi.color = new Color(0.62f, 0.68f, 0.76f, 0.85f * yazi);
         mesafeYazi.color = new Color(0.92f, 0.96f, 1f, yazi);
-        mesafeYazi.text = 0f.ToString("0.0") + " M";
+        mesafeYazi.text = Dil.F("{0:0.0} M", 0f);
         if (zafer && dustu)
         {
             // gövde yere çarptığı an
             if (!baslikOynadi && u >= dusmeU + 0.1f)
             {
                 baslikOynadi = true;
-                baslik.Oynat("ZAFER");
+                baslik.Oynat(Dil.T("ZAFER"));
                 if (sesSting != null && !stingCaldi) { sesSting.Play(); stingCaldi = true; }
                 bilgi.text = BilgiSatiri();
             }
@@ -1409,15 +1409,15 @@ public class SonVurusKamerasi : MonoBehaviour
         var parca = new List<string>();
         bool kafa = false;
         foreach (var i in isabetler) kafa |= i.kafa;
-        if (tur == "sacma") parca.Add(isabetler.Count + " SAÇMA");
+        if (tur == "sacma") parca.Add(Dil.F("{0} SAÇMA", isabetler.Count));
         // vurulan yer (kafa kararı oyunun hasar kararıyla aynı)
-        if (kafa) parca.Add(arkadan ? "ENSESİNDEN" : "KAFADAN");
-        else if (bolge == Bolge.Kafa) parca.Add("BOYNUNDAN");
-        else if (bolge == Bolge.Kol) parca.Add("KOLDAN");
-        else if (bolge == Bolge.Bacak) parca.Add("BACAKTAN");
-        else parca.Add(arkadan ? "SIRTINDAN" : "GÖVDEDEN");
+        if (kafa) parca.Add(Dil.T(arkadan ? "ENSESİNDEN" : "KAFADAN"));
+        else if (bolge == Bolge.Kafa) parca.Add(Dil.T("BOYNUNDAN"));
+        else if (bolge == Bolge.Kol) parca.Add(Dil.T("KOLDAN"));
+        else if (bolge == Bolge.Bacak) parca.Add(Dil.T("BACAKTAN"));
+        else parca.Add(Dil.T(arkadan ? "SIRTINDAN" : "GÖVDEDEN"));
         parca.Add(Mathf.RoundToInt(isabetler[0].hit.distance) + " M");
-        parca.Add(SilahAdi(silah));
+        parca.Add(Dil.T(SilahAdi(silah)));
         return string.Join("  ·  ", parca);
     }
 

@@ -276,8 +276,8 @@ public class MenuBasligi : MonoBehaviour
     static string YankiMetni()
     {
         return Zorluk.Simdiki.yankiKapali
-            ? "<color=#FF5A4D><b>YANKI PROTOKOLÜ KAPALI</b></color>  ·  bu sefer yalnızsın"
-            : "<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>  ·  önceki dalgadaki sen, şimdi yanında";
+            ? Dil.T("<color=#FF5A4D><b>YANKI PROTOKOLÜ KAPALI</b></color>  ·  bu sefer yalnızsın")
+            : Dil.T("<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>  ·  önceki dalgadaki sen, şimdi yanında");
     }
 
     RectTransform Resim(string ad, Transform ust, int sira, Sprite s, Vector2 konum, Vector2 pivot, Vector2 boy)

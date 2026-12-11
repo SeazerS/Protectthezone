@@ -178,7 +178,7 @@ public class BossKukremesi : MonoBehaviour
             dusman.Durdur(true);
             if (animator != null && ciglikVar) animator.SetTrigger("Ciglik");
             if (hirilti != null) SesCalar.Cal(hirilti, transform.position + Vector3.up * 2f, 0.7f, 0.8f, 0.85f, 6f, 70f);
-            GeriBildirimHUD.DunyaYazisi(dusman.KafaUstu, "<size=80%>KÜKRÜYOR</size>", new Color(1f, 0.55f, 0.2f));
+            GeriBildirimHUD.DunyaYazisi(dusman.KafaUstu, Dil.T("<size=80%>KÜKRÜYOR</size>"), new Color(1f, 0.55f, 0.2f));
             pencere = true;
             pencereHasar = 0f;
         }
@@ -234,9 +234,9 @@ public class BossKukremesi : MonoBehaviour
             animator.CrossFadeInFixedTime("Walk", 0.2f, 0);
             animator.SetTrigger(boss.darbeTetikleyici);
         }
-        GeriBildirimHUD.DunyaYazisi(dusman.KafaUstu, "<b>SUSTURULDU</b>", new Color(0.55f, 0.95f, 1f));
+        GeriBildirimHUD.DunyaYazisi(dusman.KafaUstu, Dil.T("<b>SUSTURULDU</b>"), new Color(0.55f, 0.95f, 1f));
         var hud = GameManager.Instance != null ? GameManager.Instance.Hud : null;
-        if (hud != null) hud.Duyur("BOSS", boss.bossAdi + " SUSTURULDU", "Kükremesi yarıda kesildi · korku yok", "", 1.4f);
+        if (hud != null) hud.Duyur(Dil.T("BOSS"), Dil.F("{0} SUSTURULDU", Dil.T(boss.bossAdi)), Dil.T("Kükremesi yarıda kesildi · korku yok"), "", 1.4f);
         StartCoroutine(Birak(0.6f));
         sonraki = Dusman.Saat + aralik * Carpan() * 0.6f;
         Kukredi?.Invoke(this, true);
@@ -268,7 +268,7 @@ public class BossKukremesi : MonoBehaviour
             buhar.Emit(60);
         }
         if (ElektrikSebekesi.Aktif != null) ElektrikSebekesi.Aktif.HasarAldi(0.07f);
-        GeriBildirimHUD.DunyaYazisi(dusman.KafaUstu, "<b>KÜKREDİ</b>", new Color(1f, 0.3f, 0.22f));
+        GeriBildirimHUD.DunyaYazisi(dusman.KafaUstu, Dil.T("<b>KÜKREDİ</b>"), new Color(1f, 0.3f, 0.22f));
 
         // yakındaki zombiler kudurur
         int n = 0;
@@ -305,10 +305,10 @@ public class BossKukremesi : MonoBehaviour
         var hud = GameManager.Instance != null ? GameManager.Instance.Hud : null;
         if (hud != null)
         {
-            string alt = guc > 0f ? "Korku: nişanın titriyor, nefesin kesildi, bacakların ağırlaştı" : "Korku dalgası sana ulaşmadı";
-            if (n > 0) alt += "  ·  " + n + " zombi kudurdu";
-            if (rezonans) alt += "  ·  <color=#BFF6FF>YANKIN YANINDA: KORKU YARIYA İNDİ</color>";
-            hud.Duyur("UYARI", boss.bossAdi + " KÜKREDİ", alt, "", 1.8f, true);
+            string alt = Dil.T(guc > 0f ? "Korku: nişanın titriyor, nefesin kesildi, bacakların ağırlaştı" : "Korku dalgası sana ulaşmadı");
+            if (n > 0) alt += "  ·  " + Dil.F("{0} zombi kudurdu", n);
+            if (rezonans) alt += "  ·  " + Dil.T("<color=#BFF6FF>YANKIN YANINDA: KORKU YARIYA İNDİ</color>");
+            hud.Duyur(Dil.T("UYARI"), Dil.F("{0} KÜKREDİ", Dil.T(boss.bossAdi)), alt, "", 1.8f, true);
         }
     }
 

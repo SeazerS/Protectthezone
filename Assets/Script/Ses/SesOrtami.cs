@@ -13,6 +13,7 @@ public class SesOrtami : MonoBehaviour
     AudioReverbZone yanki;
     float sonrakiBakis, taramaZamani;
     int tarama;
+    bool donguIsitildi;
 
     public static bool Dinleyici(out Vector3 konum)
     {
@@ -43,6 +44,7 @@ public class SesOrtami : MonoBehaviour
         if (m != LoadSceneMode.Single) return;
         dinleyici = null;
         dinleyiciBileseni = null;
+        donguIsitildi = false;
         Ayarla();
     }
 
@@ -69,6 +71,8 @@ public class SesOrtami : MonoBehaviour
         dinleyiciBileseni = al;
         if (al.GetComponent<SesSinirlayici>() == null) al.gameObject.AddComponent<SesSinirlayici>();
         YankiKur(al.transform);
+        // 08.12 ilk zombilerde takılmasın diye tür döngüleri önceden belleğe
+        if (yanki != null && !donguIsitildi) { donguIsitildi = true; StartCoroutine(DonguleriIsit()); }
         tarama = 0;
         taramaZamani = 0f;
     }
@@ -148,9 +152,11 @@ public class SesOrtami : MonoBehaviour
     // zombi sesleri: logaritmik eğri en uzak mesafeden sonra hiç azalmıyordu (haritanın öbür ucundaki kalabalık hep -12 dB'de duyuluyordu);
     // artık uzakta söner, yaklaşan zombi duyulur. Döngülerin perdesi / başlangıcı karışık: kalabalık aynı ağızdan homurdanmasın.
     // Koşucu (Ghost_Run) ve dev adımları (Steps) silah kadar yüksekti, sıradan homurtu ise duyulmuyordu (Normal.wav +11 dB)
+    // 08.12 hepsi aynı sesi veriyordu: dört tür kendi döngüsünden çalar, devin adımı yalnız yürürken
     public static void ZombiSesleri(Dusman d)
     {
         if (d == null) return;
+        string tur = ZombiTuru(d.name);
         foreach (var k in d.GetComponentsInChildren<AudioSource>(true))
         {
             if (k.clip == null || k.spatialBlend < 0.5f || k.rolloffMode != AudioRolloffMode.Logarithmic) continue;
@@ -161,11 +167,163 @@ public class SesOrtami : MonoBehaviour
             k.dopplerLevel = 0f;
             if (!k.loop) continue;
             string ad = k.clip.name;
+            // prefabdaki Normal.wav yer tutucu
+            if (tur != null && ad == "Normal" && TurDongusu(d, k, tur)) continue;
             if (ad == "Ghost_Run") k.volume *= 0.6f;
-            else if (ad == "Steps") k.volume *= 0.8f;
+            else if (ad == "Steps") { k.volume *= 0.8f; AdimDongusu.Kur(d, k); }
             k.pitch *= Random.Range(0.93f, 1.07f);
             if (k.isPlaying) k.time = Random.Range(0f, k.clip.length * 0.9f);
         }
+    }
+
+    // 08.12 döngüler Resources/ZombiSes'te; asker kalın, izci kız ince
+    static readonly (string onek, string ad, float perde)[] Turler =
+    {
+        ("Warzombie", "asker", 0.86f), ("copzombie", "polis", 0.94f), ("Zombiegirl", "kadin", 1.10f), ("Girlscout", "izci", 1.20f)
+    };
+
+    // koşucu, dev ve boss kendi sesinde kalır
+    public static string ZombiTuru(string zombiAdi)
+    {
+        if (string.IsNullOrEmpty(zombiAdi)) return null;
+        foreach (var t in Turler) if (zombiAdi.StartsWith(t.onek)) return t.ad;
+        return null;
+    }
+
+    public static float TurPerdesi(string tur)
+    {
+        foreach (var t in Turler) if (t.ad == tur) return t.perde;
+        return 1f;
+    }
+
+    static readonly Dictionary<string, AudioClip[]> turKlipleri = new Dictionary<string, AudioClip[]>();
+
+    // test de bakıyor
+    public static AudioClip[] TurDongu(string tur)
+    {
+        if (tur == null) return null;
+        if (turKlipleri.TryGetValue(tur, out var k) && k != null && k.Length > 0 && k[0] != null) return k;
+        k = Resources.LoadAll<AudioClip>("ZombiSes/" + tur);
+        System.Array.Sort(k, (a, b) => string.CompareOrdinal(a.name, b.name));
+        turKlipleri[tur] = k;
+        return k;
+    }
+
+    System.Collections.IEnumerator DonguleriIsit()
+    {
+        foreach (var t in Turler)
+        {
+            var set = TurDongu(t.ad);
+            if (set == null) continue;
+            foreach (var c in set)
+            {
+                if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+                yield return null;
+            }
+        }
+    }
+
+    // art arda doğan aynı türler aynı döngüyü çalmasın
+    static readonly Dictionary<string, List<AudioClip>> desteler = new Dictionary<string, List<AudioClip>>();
+    static readonly Dictionary<string, AudioClip> sonCekilen = new Dictionary<string, AudioClip>();
+
+    static AudioClip DestedenCek(string tur, AudioClip[] set)
+    {
+        if (!desteler.TryGetValue(tur, out var deste)) desteler[tur] = deste = new List<AudioClip>();
+        deste.RemoveAll(c => c == null);
+        if (deste.Count == 0)
+        {
+            deste.AddRange(set);
+            for (int i = deste.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); var x = deste[i]; deste[i] = deste[j]; deste[j] = x; }
+            // yeni destenin ilki bir öncekinin sonuncusu olmasın
+            int s = deste.Count - 1;
+            if (s > 0 && sonCekilen.TryGetValue(tur, out var son) && deste[s] == son) { deste[s] = deste[0]; deste[0] = son; }
+        }
+        var klip = deste[deste.Count - 1];
+        deste.RemoveAt(deste.Count - 1);
+        sonCekilen[tur] = klip;
+        return klip;
+    }
+
+    // tür içinde perdeler ±%5'e eşit yayılsın: altı dilimlik deste
+    const int PerdeDilim = 6;
+    static readonly Dictionary<string, List<int>> perdeDesteleri = new Dictionary<string, List<int>>();
+
+    static int PerdeDilimi(string tur)
+    {
+        if (!perdeDesteleri.TryGetValue(tur, out var d)) perdeDesteleri[tur] = d = new List<int>();
+        if (d.Count == 0)
+        {
+            for (int i = 0; i < PerdeDilim; i++) d.Add(i);
+            for (int i = d.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); int x = d[i]; d[i] = d[j]; d[j] = x; }
+        }
+        int s = d[d.Count - 1];
+        d.RemoveAt(d.Count - 1);
+        return s;
+    }
+
+    class DonguKaydi { public Dusman d; public AudioClip klip; public float perde, bas, zaman; }
+    static readonly List<DonguKaydi> donguler = new List<DonguKaydi>();
+    // test kancası (zombi, kaynak, başlangıç sn)
+    public static System.Action<Dusman, AudioSource, float> DonguOlayi;
+
+    // aynı döngüde perdesi yakın iki zombi iki dakika içinde aynı ağızdan çıkmasın
+    const float AyniPerde = 0.025f, Ufuk = 120f, AyrikSn = 0.6f;
+
+    static bool TurDongusu(Dusman d, AudioSource k, string tur)
+    {
+        var set = TurDongu(tur);
+        if (set == null || set.Length == 0) return false;
+        var klip = DestedenCek(tur, set);
+        if (klip == null) return false;
+        float taban = TurPerdesi(tur), simdi = Time.unscaledTime;
+        int dilim = PerdeDilimi(tur);
+        donguler.RemoveAll(r => r.d == null || r.d.OlduMu || r.klip == null);
+        float p = taban, b = 0f, enIyi = -1f;
+        for (int i = 0; i < 16 && enIyi < AyrikSn; i++)
+        {
+            float pp = taban * (0.95f + 0.1f * (dilim + Random.value) / PerdeDilim), bb = Random.Range(0f, klip.length * 0.98f);
+            float a = Ayrilik(klip, pp, bb, simdi);
+            if (a > enIyi) { enIyi = a; p = pp; b = bb; }
+        }
+        int ornek = Mathf.Clamp(Mathf.RoundToInt(b * klip.frequency), 0, Mathf.Max(0, klip.samples - 1));
+        k.Stop();
+        k.clip = klip;
+        k.pitch = p;
+        k.volume *= Random.Range(0.85f, 1f);
+        k.timeSamples = ornek;
+        k.Play();
+        // yükleme Play'de olursa ilk atama düşebiliyor
+        if (k.isPlaying) k.timeSamples = ornek;
+        donguler.Add(new DonguKaydi { d = d, klip = klip, perde = p, bas = b, zaman = simdi });
+        DonguOlayi?.Invoke(d, k, b);
+        return true;
+    }
+
+    static float Ayrilik(AudioClip klip, float p, float b, float simdi)
+    {
+        float enAz = float.MaxValue, uzunluk = klip.length;
+        if (uzunluk <= 0f) return enAz;
+        foreach (var r in donguler)
+        {
+            if (r.klip != klip || Mathf.Abs(p - r.perde) >= AyniPerde * r.perde) continue;
+            float faz = r.bas + (simdi - r.zaman) * r.perde;
+            enAz = Mathf.Min(enAz, EnYakinHiza(b - faz, (p - r.perde) * Ufuk, uzunluk));
+        }
+        return enAz;
+    }
+
+    // faz farkı kayarken döngü başına en çok ne kadar yaklaşıyor
+    static float EnYakinHiza(float fark, float kayma, float uzunluk)
+    {
+        float a = Mathf.Repeat(fark, uzunluk), lo = Mathf.Min(a, a + kayma), hi = Mathf.Max(a, a + kayma);
+        float enAz = float.MaxValue;
+        for (int n = Mathf.FloorToInt(lo / uzunluk); n <= Mathf.CeilToInt(hi / uzunluk); n++)
+        {
+            float c = n * uzunluk;
+            enAz = Mathf.Min(enAz, c < lo ? lo - c : c > hi ? c - hi : 0f);
+        }
+        return enAz;
     }
 
     // min'e kadar tam, sonra logaritmik (min / d), en uzak mesafenin %55'inden sonra yumuşakça sıfıra

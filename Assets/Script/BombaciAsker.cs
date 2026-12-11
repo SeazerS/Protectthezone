@@ -300,8 +300,8 @@ public class BombaciAsker : MonoBehaviour
         }
         if (isik != null) isik.enabled = true;
 
-        GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<b>PİM ÇEKİLDİ</b>", new Color(1f, 0.3f, 0.22f));
-        GeriBildirimHUD.IpucuGoster("bombaci", "BOMBACI", "pimi çekti: jeneratöre varmadan indir, bombası düştüğü yerde patlar", 3, 5f);
+        GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<b>" + Dil.T("PİM ÇEKİLDİ") + "</b>", new Color(1f, 0.3f, 0.22f));
+        GeriBildirimHUD.IpucuGoster("bombaci", Dil.T("BOMBACI"), Dil.T("pimi çekti: jeneratöre varmadan indir, bombası düştüğü yerde patlar"), 3, 5f);
     }
 
     void KosuyaGec()
@@ -681,6 +681,8 @@ public class BombaciAsker : MonoBehaviour
             var kut = SesKutuphanesi.Al();
             if (kut != null) SesCalar.Cal(kut.bombaPatlamasi, merkez, 1f, 0.95f, 1.05f, 14f, 180f);
             if (BombaAtici.Instance != null) BombaAtici.Instance.PatlamaSarsintisi(merkez);
+            // 08.12: yarıçaptaki oyuncu kısa süre sersemler (oyuncunun bombasıyla aynı kural)
+            Patlama.OyuncuSersem(merkez, yaricap, true);
 
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -720,7 +722,7 @@ public class BombaciAsker : MonoBehaviour
                 s.Vuruldu(p, gameObject);
             }
             if (gm != null && savunmaHasari > 0f && enCok > 0f) gm.AttackHealtBar(savunmaHasari * enCok, enYakin);
-            if (kredi) GeriBildirimHUD.PatlamaOldurmesi(merkez, olen, "BOMBACI");
+            if (kredi) GeriBildirimHUD.PatlamaOldurmesi(merkez, olen, Dil.T("BOMBACI"));
             StartCoroutine(Flas(merkez));
             Destroy(gameObject, 0.8f);
         }

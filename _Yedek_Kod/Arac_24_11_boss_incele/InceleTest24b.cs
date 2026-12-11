@@ -123,10 +123,16 @@ public static class InceleTest24b
             float z = c.transform.InverseTransformPoint(tr.position).z;
             if (!enYakin.TryGetValue(ad, out var e) || z < e.z) enYakin[ad] = (z, n, SilahInceleme.Instance.Zaman);
         }
-        if (s is Sniper && SilahInceleme.Instance.DugmeBulundu && SilahInceleme.Instance.SolEl != null)
+        // 08.12 gece (Fable A1B): dugme geri geldi, el kapagi parmak uclariyla kistirir; olcu bas parmak ve isaret ucunun dugme ortasina uzakligi
+        if (s is Sniper && SilahInceleme.Instance.DugmeBulundu)
         {
             float w = SilahInceleme.Instance.DugmeAgirligi;
-            if (w > 0.95f) { var orta = s.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name == "middle_01_l"); var p = orta != null ? orta.position : SilahInceleme.Instance.SolEl.position; dugmeEnIyi = Mathf.Min(dugmeEnIyi, Vector3.Distance(p, SilahInceleme.Instance.DugmeDunya)); }
+            if (w > 0.95f)
+            {
+                var bas = s.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name == "thumb_03_l_end");
+                var isr = s.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name == "index_03_l_end");
+                if (bas != null && isr != null) dugmeEnIyi = Mathf.Min(dugmeEnIyi, Mathf.Max(Vector3.Distance(bas.position, SilahInceleme.Instance.DugmeDunya), Vector3.Distance(isr.position, SilahInceleme.Instance.DugmeDunya)));
+            }
             dugmeAgirlikEnCok = Mathf.Max(dugmeAgirlikEnCok, w);
         }
     }
@@ -148,7 +154,8 @@ public static class InceleTest24b
 
         // her silah: sec, bekle, incele, 0.2 sn'de bir kare (kendi suresi boyunca)
         string[] adlar = { "keles", "pompali", "magnum", "sniper", "balta" };
-        float[] sureler = { 1.95f, 2.5f, 2.65f, 3.55f, 2.4f };
+        // 08.12 gece sniper yine 3.55 sn (Fable A1B: dugme cevirmesi geri geldi); balta 10.12'de 3.2 -> 2.6 sn (iki parmakla kistirma, BaltaKollari.IncelemeSuresi)
+        float[] sureler = { 1.95f, 2.5f, 2.65f, 3.55f, BaltaKollari.IncelemeSuresi };
         var magnumAcilar = new List<float>();
         float horozBas = 0f, horozIndi = 0f;
         for (int i = 0; i < adlar.Length; i++)
@@ -178,7 +185,8 @@ public static class InceleTest24b
                 Kontrol(!SilahInceleme.Suruyor, $"{adlar[ix]}: inceleme bitti");
                 var s = SilahTemel.Eldeki;
                 if (s != null && enYakin.TryGetValue(s.SilahAdı, out var e)) Kontrol(e.z > 0.215f, $"{adlar[ix]}: el kameraya en cok {e.z:F3} m yaklasti ({e.kemik}, t {e.t:F2}; yakin kesme 0.2)");
-                if (ix == 3) Kontrol(SilahInceleme.Instance.DugmeBulundu && dugmeAgirlikEnCok > 0.99f && dugmeEnIyi < 0.06f, $"sniper: sol el durbun dugmesine gitti (dugme bulundu {SilahInceleme.Instance.DugmeBulundu}, agirlik {dugmeAgirlikEnCok:F2}, parmak kokune uzaklik {dugmeEnIyi * 100f:F1} cm)");
+                // 08.12 gece (Fable A1B): dugme geri geldi; el dugmeye gider, bas parmak ve isaret ucu dugme ortasina 3 cm icinde (kapak yaricapi + parmak yastigi)
+                if (ix == 3) Kontrol(SilahInceleme.Instance.DugmeBulundu && dugmeAgirlikEnCok > 0.99f && dugmeEnIyi < 0.03f, $"sniper: sol el durbun dugmesine gitti (dugme bulundu {SilahInceleme.Instance.DugmeBulundu}, agirlik {dugmeAgirlikEnCok:F2}, bas / isaret ucunun dugme ortasina uzakligi {dugmeEnIyi * 100f:F1} cm, kapi < 3)");
             });
             if (ix == 1) Sonra(1, () =>
             {

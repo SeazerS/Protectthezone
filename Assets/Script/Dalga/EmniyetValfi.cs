@@ -46,7 +46,7 @@ public class EmniyetValfi : MonoBehaviour
         if (mp.Hizlandir(ErkenSure) < 0.5f) return;
         kullanilanDalga = dalga;
         AcilIkmalSayisi++;
-        GeriBildirimHUD.Bildir("İKMAL", "acil ikmal yolda  ·  mermi kutusu erken geliyor", 3f);
+        GeriBildirimHUD.Bildir(Dil.T("İKMAL"), Dil.T("acil ikmal yolda  ·  mermi kutusu erken geliyor"), 3f);
     }
 
     // ateşli silahların yedek mermisi (balta hariç)

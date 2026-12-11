@@ -73,8 +73,7 @@ public class MarkaGirisi : MonoBehaviour
         var olcek = gameObject.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        olcek.matchWidthOrHeight = 0.5f;
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         gameObject.AddComponent<GraphicRaycaster>();
         kok = (RectTransform)transform;
         var orta = new Vector2(0.5f, 0.5f);
@@ -142,7 +141,7 @@ public class MarkaGirisi : MonoBehaviour
         mg.AddComponent<RectMask2D>();
         supurKopya = Resim(supurMaske, "SupurKopya", new Color(1f, 1f, 1f, 0f), yaziSprite);
         Dizilis(supurKopya.rectTransform, orta, orta, new Vector2(900f, 0f), new Vector2(YaziGen, yh));
-        sunar = Yazi(kok, "Sunar", "SUNAR", 26f, new Color(0.6f, 0.75f, 0.9f, 0f), 18f);
+        sunar = Yazi(kok, "Sunar", Dil.T("SUNAR"), 26f, new Color(0.6f, 0.75f, 0.9f, 0f), 18f);
         Dizilis(sunar.rectTransform, orta, orta, SunarMerkez, new Vector2(600f, 40f));
         flas = Resim(kok, "Flas", new Color(0.85f, 0.95f, 1f, 0f), null); Doldur(flas.rectTransform);
         perde = Resim(kok, "Perde", new Color(0f, 0f, 0f, 1f), null); Doldur(perde.rectTransform);

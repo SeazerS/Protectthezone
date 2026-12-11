@@ -67,7 +67,7 @@ public class ZaferSahnesi : MonoBehaviour
         var olcek = go.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.matchWidthOrHeight = 0.5f;
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         var rt = (RectTransform)go.transform;
 
         vinyet = Resim("Vinyet", rt, VinyetSprite(), new Color(0f, 0f, 0f, 0f));
@@ -75,7 +75,10 @@ public class ZaferSahnesi : MonoBehaviour
         ustBant = Bant(rt, "UstBant", true);
         altBant = Bant(rt, "AltBant", false);
         TMP_FontAsset font = gm.EnemyCounter != null ? gm.EnemyCounter.font : null;
-        etiket = Yazi("Etiket", rt, "SON DÜŞMAN DÜŞTÜ", font, 22f, new Color(1f, 0.69f, 0.12f, 0f), new Vector2(0f, -(540f - BantBoyu * 0.5f)), new Vector2(900f, 30f));
+        // alt bandın ortası, ekranın altına bağlı: tuval 1080'den uzun olunca (4:3, 5:4) merkeze göre konunca bandın üstünde boşta kalıyordu
+        etiket = Yazi("Etiket", rt, Dil.T("SON DÜŞMAN DÜŞTÜ"), font, 22f, new Color(1f, 0.69f, 0.12f, 0f), Vector2.zero, new Vector2(900f, 30f));
+        etiket.rectTransform.anchorMin = etiket.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+        etiket.rectTransform.anchoredPosition = new Vector2(0f, BantBoyu * 0.5f);
         etiket.characterSpacing = 14f;
         etiket.fontStyle = FontStyles.Bold;
         TextMeshProUGUI b = Yazi("Baslik", rt, "", font, 110f, Color.white, new Vector2(0f, 250f), new Vector2(1600f, 130f));
@@ -136,7 +139,7 @@ public class ZaferSahnesi : MonoBehaviour
         if (!baslikOynadi && t >= 1.2f)
         {
             baslikOynadi = true;
-            baslik.Oynat("ZAFER");
+            baslik.Oynat(Dil.T("ZAFER"));
             Ses("Zafer/zafer_sting", 0.9f);
         }
         if (t >= ToplamSure)
@@ -168,7 +171,8 @@ public class ZaferSahnesi : MonoBehaviour
             ustBant.anchoredPosition = new Vector2(0f, BantBoyu * u);
             altBant.anchoredPosition = new Vector2(0f, -BantBoyu * u);
             vinyet.color = new Color(0f, 0f, 0f, 0.7f * (1f - u));
-            Color e = etiket.color; e.a = 1f - u; etiket.color = e;
+            // yazı bant altından çekilmeden söner
+            Color e = etiket.color; e.a = Mathf.Clamp01(1f - u * 3f); etiket.color = e;
             baslik.alfa = 1f - u;
             yield return null;
         }

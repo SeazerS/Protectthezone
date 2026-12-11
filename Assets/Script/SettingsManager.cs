@@ -18,7 +18,6 @@ public class SettingsManager : MonoBehaviour
     public Slider sensitivitySlider;
     [Tooltip("Bos birakilirsa fare hassasiyeti satiri kopyalanip altina eklenir.")]
     public Slider durbunSlider;
-    public Toggle fullscreenToggle;
 
     [Header("Grafik kalitesi (istege bagli)")]
     [Tooltip("Secili kalite seviyesinin adi; < > dugmeleri KaliteOnceki / KaliteSonraki'ye baglanir.")]
@@ -31,7 +30,6 @@ public class SettingsManager : MonoBehaviour
     // 1 = ekranda normal görüşle aynı hız; biraz altı daha ince
     const float DEFAULT_DURBUN = 0.85f;
     const float DURBUN_EN_AZ = 0.3f, DURBUN_EN_COK = 1.4f;
-    const bool DEFAULT_FULLSCREEN = true;
     // kayıtlı eski ayarlar bir kez yeni varsayılanlara çekilsin (başlangıç da yarıda açılsın)
     const int AYAR_SURUMU = 2;
     static readonly string[] KaliteAdlari = { "ÇOK DÜŞÜK", "DÜŞÜK", "ORTA", "YÜKSEK", "ÇOK YÜKSEK", "ULTRA" };
@@ -42,12 +40,25 @@ public class SettingsManager : MonoBehaviour
     public static float durbunHassasiyeti = 0.85f;
 
     float savedMaster, savedMusic, savedSfx, savedSensitivity, savedDurbun;
-    bool savedFullscreen;
     int savedKalite, kalite;
+    // 05.12: tam ekran ayarı kalktı, oyun hep tam ekran (oturumda bir kez)
+    static bool tamEkranUygulandi;
+    // dil değişip kaydedilince ana menü yeniden kurulur; açılınca ayarlar paneli açık gelsin
+    public static bool DilYenilemesi;
+    Dil.Kod secilenDil, kayitliDil;
+    TextMeshProUGUI dilYazi;
 
     void Start()
     {
-        if (varsayilanKalite < 0) varsayilanKalite = QualitySettings.GetQualityLevel();
+        if (!tamEkranUygulandi)
+        {
+            tamEkranUygulandi = true;
+            if (PlayerPrefs.HasKey("TamEkran")) PlayerPrefs.DeleteKey("TamEkran");
+            Screen.fullScreen = true;
+        }
+        secilenDil = kayitliDil = Dil.Aktif;
+        Dil.Degisti += DilYenile;
+        if (varsayilanKalite < 0) varsayilanKalite = IlkKalite();
         if (PlayerPrefs.GetInt("AyarSurumu", 0) < AYAR_SURUMU)
         {
             PlayerPrefs.SetFloat("GenelSes", DEFAULT_VOLUME);
@@ -63,15 +74,14 @@ public class SettingsManager : MonoBehaviour
         savedSfx = PlayerPrefs.GetFloat("EfektSesi", DEFAULT_VOLUME);
         savedSensitivity = PlayerPrefs.GetFloat("FareHassasiyeti", DEFAULT_SENSITIVITY);
         savedDurbun = PlayerPrefs.GetFloat("DurbunHassasiyeti", DEFAULT_DURBUN);
-        savedFullscreen = PlayerPrefs.GetInt("TamEkran", DEFAULT_FULLSCREEN ? 1 : 0) == 1;
         savedKalite = Mathf.Clamp(PlayerPrefs.GetInt("GrafikKalitesi", varsayilanKalite), 0, QualitySettings.names.Length - 1);
         savedParlaklik = Mathf.Clamp01(PlayerPrefs.GetFloat("Parlaklik", Parlaklik.Varsayilan));
         Parlaklik.Uygula(savedParlaklik);
 
         DuzeniKur();
         GorunumuGiydir();
-        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
-        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
+        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedKalite);
+        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedKalite);
         DurbunUygula(savedDurbun, true);
 
         if (masterSlider != null) masterSlider.onValueChanged.AddListener(ApplyMaster);
@@ -79,7 +89,39 @@ public class SettingsManager : MonoBehaviour
         if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(ApplySfx);
         if (sensitivitySlider != null) sensitivitySlider.onValueChanged.AddListener(ApplySensitivity);
         if (durbunSlider != null) durbunSlider.onValueChanged.AddListener(v => DurbunUygula(v, false));
-        if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
+    }
+
+    void OnDestroy() => Dil.Degisti -= DilYenile;
+
+    // ilk açılışta kayıtlı kalite yokken zayıf ekran kartı Ultra ile başlamasın
+    static int IlkKalite()
+    {
+        int k = QualitySettings.GetQualityLevel();
+        if (Application.isEditor) return k;
+        string ad = (SystemInfo.graphicsDeviceName ?? "").ToLowerInvariant();
+        int vram = SystemInfo.graphicsMemorySize;
+        bool tumlesik = (ad.Contains("intel") && !ad.Contains("arc")) || (ad.Contains("radeon") && !ad.Contains("rx")) || ad.Contains("microsoft basic");
+        if (tumlesik || (vram > 0 && vram <= 2100)) return Mathf.Min(k, 1);
+        if (vram > 0 && vram <= 4200) return Mathf.Min(k, 2);
+        if (vram > 0 && vram <= 6200) return Mathf.Min(k, 3);
+        if (vram > 0 && vram <= 8200) return Mathf.Min(k, 4);
+        return k;
+    }
+
+    // dil değişti: sayı / ad yazıları yeniden (birebir etiketleri DilTarayici çevirir)
+    void DilYenile()
+    {
+        KaliteYazisi();
+        DegerleriYaz();
+        if (dilYazi != null) dilYazi.text = Dil.Ad(secilenDil);
+    }
+
+    // < > ikisi de öbür dile geçer; hemen önizlenir, KAYDET kalıcı yapar, KAPAT geri alır
+    public void DilDegistir()
+    {
+        secilenDil = secilenDil == Dil.Kod.TR ? Dil.Kod.EN : Dil.Kod.TR;
+        Dil.Ayarla(secilenDil, false);
+        if (dilYazi != null) dilYazi.text = Dil.Ad(secilenDil);
     }
 
     // panelin yerleşimi (dürbün satırı, kalite satırı, alt düğmeler, yazı küçültme). Oyun başlarken de, düzenleyicide
@@ -110,7 +152,6 @@ public class SettingsManager : MonoBehaviour
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(DEFAULT_VOLUME);
         if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(DEFAULT_SENSITIVITY);
         if (durbunSlider != null) durbunSlider.SetValueWithoutNotify(DEFAULT_DURBUN);
-        if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(DEFAULT_FULLSCREEN);
     }
 
     // satırı kopyalayıp hemen altına koyar: üst kenar yerinde kalsın diye panel yarım satır iner, içindekiler yarım satır çıkar, alttakiler bir satır iner
@@ -149,7 +190,7 @@ public class SettingsManager : MonoBehaviour
         if (yeni == null) return;
         durbunSlider = yeni.GetComponentInChildren<Slider>(true);
         TextMeshProUGUI yazi = yeni.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (yazi != null) yazi.text = "Dürbün Hassasiyeti";
+        if (yazi != null) yazi.text = Dil.T("Dürbün Hassasiyeti");
         if (durbunSlider != null)
         {
             durbunSlider.minValue = DURBUN_EN_AZ;
@@ -237,12 +278,14 @@ public class SettingsManager : MonoBehaviour
     // Çalışma anında ve menü önizlemesinde kurulur, sahneye yazılmaz (MenuDugmesi dokuları kaydedilemez); ikinci çağrı bir şey yapmaz
     static readonly Color Amber = new Color32(0xFF, 0xAF, 0x1F, 0xFF), Celik = new Color32(0x8E, 0x9B, 0xA9, 0xFF);
     // 24.11: TUŞLAR bölümü (satırları sahnede yok, TuslarBolumu kurar) ve GÖRÜNTÜ'ye Parlaklık
+    // 05.12: tam ekran satırı çıktı, en alta DİL (Türkçe / İngilizce)
     static readonly (string ad, string[] satirlar)[] Bolumler =
     {
         ("SES", new[] { "General_Audio", "Music", "EffecktAudio" }),
         ("KONTROL", new[] { "MouseSensitive", "DurbunHassasiyeti" }),
         ("TUŞLAR", new string[0]),
-        ("GÖRÜNTÜ", new[] { "FullScreen", "GrafikKalitesi", "Parlaklik" }),
+        ("GÖRÜNTÜ", new[] { "GrafikKalitesi", "Parlaklik" }),
+        ("DİL", new[] { "Dil" }),
     };
     const float TusSatirAdim = 46f;
     static readonly Tuslar.Eylem[] TusSirasi = { Tuslar.Eylem.Fener, Tuslar.Eylem.Incele, Tuslar.Eylem.Etkilesim, Tuslar.Eylem.Bomba, Tuslar.Eylem.Sarjor, Tuslar.Eylem.Alarm };
@@ -272,6 +315,19 @@ public class SettingsManager : MonoBehaviour
             s.onValueChanged.AddListener(_ => y.text = DegerYazisi(s));
         }
         DegerleriYaz();
+        // dil satırı PaneliGiydir'de kalite satırından kopyalandı: oklar dili değiştirsin
+        var ds = panel.Find("Dil");
+        if (ds != null)
+        {
+            var d = ds.Find("Deger");
+            dilYazi = d != null ? d.GetComponent<TextMeshProUGUI>() : null;
+            if (dilYazi != null) dilYazi.text = Dil.Ad(secilenDil);
+            foreach (string ad in new[] { "Onceki", "Sonraki" })
+            {
+                var o = ds.Find(ad);
+                if (o != null && o.TryGetComponent(out Button b)) b.onClick.AddListener(DilDegistir);
+            }
+        }
     }
 
     void DegerleriYaz()
@@ -283,7 +339,7 @@ public class SettingsManager : MonoBehaviour
     {
         // parlaklık: ortası 0, -5 .. +5
         if (s.transform.parent != null && s.transform.parent.name == "Parlaklik") return Mathf.RoundToInt((s.value - Parlaklik.Varsayilan) * 10f).ToString("+0;-0;0");
-        return s.maxValue <= 1.001f ? "%" + Mathf.RoundToInt(s.value * 100f) : s.value.ToString("0.00", CultureInfo.InvariantCulture) + "x";
+        return s.maxValue <= 1.001f ? Dil.F("%{0}", Mathf.RoundToInt(s.value * 100f)) : s.value.ToString("0.00", CultureInfo.InvariantCulture) + "x";
     }
 
     // sahnedeki ayar panelini (menü ya da oyun; önizlemede kopyasını) giydirir. degerler: kaydırıcı -> değer yazısı (null = sadece görünüm)
@@ -294,6 +350,10 @@ public class SettingsManager : MonoBehaviour
         TMP_FontAsset font = baslik != null ? baslik.font : null;
         if (baslik != null) baslik.characterSpacing = 5f;
         ParlaklikSatiriKur(panel);
+        // 05.12: tam ekran gereksiz bulundu (oyun hep tam ekran); yerine dil satırı
+        var tamEkran = panel.Find("FullScreen");
+        if (tamEkran != null) Object.DestroyImmediate(tamEkran.gameObject);
+        DilSatiriKur(panel);
         // 24.11: bölüm başlığı ve satırlar sıkıldı (TUŞLAR + parlaklık sığsın, 768 yükseklikte de)
         const float ustPay = 112f, baslikBoy = 28f, satirAdim = 52f, bolumArasi = 6f, dugmeBoy = 54f;
         int satirSayisi = 0;
@@ -336,8 +396,33 @@ public class SettingsManager : MonoBehaviour
             if (d == null) continue;
             d.anchoredPosition = new Vector2(d.anchoredPosition.x, dy);
             var t = d.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (t != null) { t.text = yazi; t.margin = Vector4.zero; }
+            if (t != null) { t.text = Dil.T(yazi); t.margin = Vector4.zero; }
             if (d.TryGetComponent(out Button b)) MenuDugmesi.Kur(b, tur, simge, i, font);
+        }
+        // sahnede kayıtlı Türkçe etiketler (oyunda DilTarayici sahne açılırken çevirir; menü önizlemesinde burada)
+        if (Dil.Ingilizce) DilTarayici.Cevir(panel.gameObject, Dil.Kod.EN);
+    }
+
+    // dil satırı: grafik kalitesi satırının kopyası (< TÜRKÇE >); okları SettingsManager bağlar, etiket iki dilde de okunur
+    static void DilSatiriKur(RectTransform panel)
+    {
+        if (panel.Find("Dil") != null) return;
+        var ornek = panel.Find("GrafikKalitesi") as RectTransform;
+        if (ornek == null) return;
+        var yeni = Object.Instantiate(ornek, panel);
+        yeni.name = "Dil";
+        foreach (var t in yeni.GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            if (t.transform.parent != yeni) continue;
+            t.text = t.name == "Deger" ? Dil.Ad(Dil.Aktif) : "Dil / Language";
+        }
+        foreach (string ad in new[] { "Onceki", "Sonraki" })
+        {
+            var o = yeni.Find(ad);
+            if (o == null || !o.TryGetComponent(out Button b)) continue;
+            // kopyalanan kalite okları kaliteyi değiştirmesin
+            for (int i = 0; i < b.onClick.GetPersistentEventCount(); i++) b.onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
+            b.onClick.RemoveAllListeners();
         }
     }
 
@@ -378,7 +463,7 @@ public class SettingsManager : MonoBehaviour
     // amber küçük başlık + sağına doğru ince çizgi
     static void BolumBasligi(RectTransform panel, string ad, TMP_FontAsset font, float y)
     {
-        var t = Yazi(panel, "Bolum_" + ad, ad, font, 14f, Amber, new Vector2(-330f, y), new Vector2(240f, 22f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f));
+        var t = Yazi(panel, "Bolum_" + ad, Dil.T(ad), font, 14f, Amber, new Vector2(-330f, y), new Vector2(240f, 22f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f));
         t.fontStyle = FontStyles.Bold;
         t.characterSpacing = 7f;
         t.ForceMeshUpdate();
@@ -406,7 +491,7 @@ public class SettingsManager : MonoBehaviour
         var deger = yeni.Find("Deger");
         if (deger != null) Object.DestroyImmediate(deger.gameObject);
         var etiket = yeni.Find("Text (TMP)") != null ? yeni.Find("Text (TMP)").GetComponent<TextMeshProUGUI>() : null;
-        if (etiket != null) etiket.text = "Parlaklık";
+        if (etiket != null) etiket.text = Dil.T("Parlaklık");
         var s = yeni.GetComponentInChildren<Slider>(true);
         if (s != null)
         {
@@ -433,7 +518,8 @@ public class SettingsManager : MonoBehaviour
             hr.pivot = new Vector2(0f, 0.5f);
             hr.anchoredPosition = new Vector2(x, y);
             hr.sizeDelta = new Vector2(310f, 40f);
-            var ad = Yazi(hr, "Ad", Tuslar.Adlar[(int)e], font, 19f, new Color(0.92f, 0.94f, 0.96f), new Vector2(0f, 0f), new Vector2(200f, 34f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f));
+            // tuş düğmesi genişledi: EN "MIDDLE CLICK" 104'lük düğmede 12 punta iniyordu
+            var ad = Yazi(hr, "Ad", Dil.T(Tuslar.Adlar[(int)e]), font, 19f, new Color(0.92f, 0.94f, 0.96f), new Vector2(0f, 0f), new Vector2(176f, 34f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f));
             ad.rectTransform.anchorMin = ad.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ad.characterSpacing = 1f;
             ad.enableAutoSizing = true; ad.fontSizeMax = 19f; ad.fontSizeMin = 13f;
@@ -444,7 +530,7 @@ public class SettingsManager : MonoBehaviour
             dr.anchorMin = dr.anchorMax = new Vector2(0f, 0.5f);
             dr.pivot = new Vector2(1f, 0.5f);
             dr.anchoredPosition = new Vector2(310f, 0f);
-            dr.sizeDelta = new Vector2(104f, 36f);
+            dr.sizeDelta = new Vector2(128f, 36f);
             var zemin = d.AddComponent<Image>();
             zemin.sprite = dolgu; zemin.type = Image.Type.Sliced; zemin.color = new Color(0.08f, 0.1f, 0.12f, 0.95f);
             var cg = new GameObject("Cerceve", typeof(RectTransform)) { layer = panel.gameObject.layer };
@@ -453,7 +539,7 @@ public class SettingsManager : MonoBehaviour
             cr.anchorMin = Vector2.zero; cr.anchorMax = Vector2.one; cr.offsetMin = cr.offsetMax = Vector2.zero;
             var ci = cg.AddComponent<Image>();
             ci.sprite = cerceve; ci.type = Image.Type.Sliced; ci.color = new Color(Amber.r, Amber.g, Amber.b, 0.85f); ci.raycastTarget = false;
-            var t = Yazi(dr, "Harf", Tuslar.Ad(e), font, 17f, Amber, Vector2.zero, new Vector2(100f, 34f), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f));
+            var t = Yazi(dr, "Harf", Tuslar.Ad(e), font, 17f, Amber, Vector2.zero, new Vector2(120f, 34f), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f));
             t.fontStyle = FontStyles.Bold; t.characterSpacing = 2f;
             t.enableAutoSizing = true; t.fontSizeMax = 17f; t.fontSizeMin = 10f;
             TusRozeti.Bagla(t, e);
@@ -494,23 +580,21 @@ public class SettingsManager : MonoBehaviour
         if (arayuz && durbunSlider != null) { durbunSlider.SetValueWithoutNotify(durbunHassasiyeti); DegerleriYaz(); }
     }
 
-    void ApplyAll(float master, float music, float sfx, float sens, bool fullscreen, int kaliteSeviyesi)
+    void ApplyAll(float master, float music, float sfx, float sens, int kaliteSeviyesi)
     {
         ApplyMaster(master);
         ApplyMusic(music);
         ApplySfx(sfx);
         ApplySensitivity(sens);
-        Screen.fullScreen = fullscreen;
         KaliteUygula(kaliteSeviyesi);
     }
 
-    void UpdateUIFromValues(float master, float music, float sfx, float sens, bool fullscreen, int kaliteSeviyesi)
+    void UpdateUIFromValues(float master, float music, float sfx, float sens, int kaliteSeviyesi)
     {
         if (masterSlider != null) masterSlider.SetValueWithoutNotify(master);
         if (musicSlider != null) musicSlider.SetValueWithoutNotify(music);
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(sfx);
         if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(sens);
-        if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(fullscreen);
         kalite = kaliteSeviyesi;
         KaliteYazisi();
         DegerleriYaz();
@@ -521,7 +605,6 @@ public class SettingsManager : MonoBehaviour
     void ApplyMusic(float value) { if (audioMixer != null) audioMixer.SetFloat("MusicVolume", LinearToDecibel(value)); }
     void ApplySfx(float value) { if (audioMixer != null) audioMixer.SetFloat("SFXVolume", LinearToDecibel(value)); }
     void ApplySensitivity(float value) => mouseSensitivity = Mathf.Clamp(value, HASSASIYET_EN_AZ, HASSASIYET_EN_COK);
-    void ApplyFullscreen(bool value) => Screen.fullScreen = value;
 
     public void KaliteOnceki() => KaliteUygula(kalite - 1);
     public void KaliteSonraki() => KaliteUygula(kalite + 1);
@@ -537,7 +620,7 @@ public class SettingsManager : MonoBehaviour
     {
         if (kaliteYazi == null) return;
         kaliteYazi.text = kalite < KaliteAdlari.Length && QualitySettings.names.Length == KaliteAdlari.Length
-            ? KaliteAdlari[kalite] : QualitySettings.names[Mathf.Clamp(kalite, 0, QualitySettings.names.Length - 1)].ToUpperInvariant();
+            ? Dil.T(KaliteAdlari[kalite]) : QualitySettings.names[Mathf.Clamp(kalite, 0, QualitySettings.names.Length - 1)].ToUpperInvariant();
     }
 
     public void SaveSettings()
@@ -547,7 +630,6 @@ public class SettingsManager : MonoBehaviour
         if (sfxSlider != null) savedSfx = sfxSlider.value;
         if (sensitivitySlider != null) savedSensitivity = sensitivitySlider.value;
         if (durbunSlider != null) savedDurbun = durbunSlider.value;
-        if (fullscreenToggle != null) savedFullscreen = fullscreenToggle.isOn;
         savedKalite = kalite;
 
         PlayerPrefs.SetFloat("GenelSes", savedMaster);
@@ -555,19 +637,27 @@ public class SettingsManager : MonoBehaviour
         PlayerPrefs.SetFloat("EfektSesi", savedSfx);
         PlayerPrefs.SetFloat("FareHassasiyeti", savedSensitivity);
         PlayerPrefs.SetFloat("DurbunHassasiyeti", savedDurbun);
-        PlayerPrefs.SetInt("TamEkran", savedFullscreen ? 1 : 0);
         PlayerPrefs.SetInt("GrafikKalitesi", savedKalite);
         if (parlaklikSlider != null) savedParlaklik = parlaklikSlider.value;
         PlayerPrefs.SetFloat("Parlaklik", savedParlaklik);
         PlayerPrefs.Save();
         Tuslar.Kaydet();
+        // dil: kaydedilince kalıcı; ana menüde menü yeni dille baştan kurulur (sayılı yazılar da), panel açık gelir
+        bool dilDegisti = kayitliDil != secilenDil;
+        kayitliDil = secilenDil;
+        Dil.Ayarla(secilenDil, true);
+        if (dilDegisti && Application.isPlaying && FindObjectOfType<AnaMenu>() != null)
+        {
+            DilYenilemesi = true;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
     }
 
     public void ResetToDefaults()
     {
         int k = varsayilanKalite >= 0 ? varsayilanKalite : QualitySettings.GetQualityLevel();
-        UpdateUIFromValues(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN, k);
-        ApplyAll(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, DEFAULT_FULLSCREEN, k);
+        UpdateUIFromValues(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, k);
+        ApplyAll(DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_VOLUME, DEFAULT_SENSITIVITY, k);
         DurbunUygula(DEFAULT_DURBUN, true);
         // 24.11: parlaklık ortaya, tuşlar varsayılana (fener G, incele F ...)
         if (parlaklikSlider != null) parlaklikSlider.SetValueWithoutNotify(Parlaklik.Varsayilan);
@@ -580,9 +670,13 @@ public class SettingsManager : MonoBehaviour
     // Kapat'a basınca kaydedilmemiş ayarları geri al
     public void RevertToSaved()
     {
-        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
-        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedFullscreen, savedKalite);
+        UpdateUIFromValues(savedMaster, savedMusic, savedSfx, savedSensitivity, savedKalite);
+        ApplyAll(savedMaster, savedMusic, savedSfx, savedSensitivity, savedKalite);
         DurbunUygula(savedDurbun, true);
+        // kaydedilmemiş dil seçimi geri
+        secilenDil = kayitliDil;
+        Dil.Ayarla(secilenDil, false);
+        if (dilYazi != null) dilYazi.text = Dil.Ad(secilenDil);
         if (parlaklikSlider != null) parlaklikSlider.SetValueWithoutNotify(savedParlaklik);
         Parlaklik.Uygula(savedParlaklik);
         Tuslar.GeriAl();

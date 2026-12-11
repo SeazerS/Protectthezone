@@ -1,0 +1,13 @@
+# 07.12 gece: Fable G1 (destek cipi ipucunu izler) + G2 (gorev karti acikken yildiz paneli gizli) sonrasi hedefli 12 test
+ipucu_tr|Arac_07_12_son_test\IpucuTest.cs|IpucuTest.Run|-ipOut|-dil tr|15
+ipucu_en|Arac_07_12_son_test\IpucuTest.cs,Arac_05_12_dil\DilEksikYaz.cs|IpucuTest.Run|-ipOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ipucu_en.txt|15
+hedef24|Arac_24_11_bomba_hedef\HedefTest24.cs|HedefTest24.Run|-h4Out|-dil tr|25
+hedef24_en|Arac_24_11_bomba_hedef\HedefTest24.cs,Arac_05_12_dil\DilEksikYaz.cs|HedefTest24.Run|-h4Out|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hedef24_en.txt|25
+kartbalta_en|Arac_25_11_kart_balta\KartBaltaTest.cs,Arac_05_12_dil\DilEksikYaz.cs|KartBaltaTest.Run|-kbOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\kartbalta_en.txt|25
+hud_en|Arac_13_11_elektrik\HudTest.cs,Arac_05_12_dil\DilEksikYaz.cs|HudTest.Run|-htOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hud_en.txt|20
+elektrik_en|Arac_13_11_elektrik\ElektrikTest.cs,Arac_05_12_dil\DilEksikYaz.cs|ElektrikTest.Run|-etOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\elektrik_en.txt|20
+guc|Arac_21_11_guc\GucTest.cs|GucTest.Run|-gtOut|-dil tr|25
+akis_en|Arac_17_11_oyun_ici\AkisTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AkisTest.Run|-akOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_en.txt|40
+akis_sehir_en|Arac_22_11_denetim\AkisSehirTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_sehir_en.txt|45
+uidurum_k_en|Arac_17_11_ses_ui\UiDurumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|UiDurumTest.Run|-udOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\uidurum_k_en.txt|25
+saglik|Arac_22_11_denetim\SaglikTaramasi.cs|SaglikTaramasi.Run|-stOut|-dil tr|25

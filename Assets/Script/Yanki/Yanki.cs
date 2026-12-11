@@ -536,7 +536,7 @@ public class Yanki : MonoBehaviour
         parlama.intensity = Mathf.MoveTowards(parlama.intensity, 0f, dt * 60f);
         Color rc = Rezonans ? Color.Lerp(renk, Color.white, 0.45f) : renk;
         halka.startColor = halka.endColor = new Color(rc.r, rc.g, rc.b, (Rezonans ? 0.9f : 0.55f) * sonum * Mathf.Clamp01(t / 0.9f));
-        etiket.text = mudahale != null ? "MÜDAHALE" : Rezonans ? "REZONANS" : (kayit.kayip ? "KAYIP YANKI" : "YANKI - DALGA " + (kayit.dalga + 1)) + (OdakGorunur() ? " · BOSS" : "");
+        etiket.text = mudahale != null ? Dil.T("MÜDAHALE") : Rezonans ? Dil.T("REZONANS") : (kayit.kayip ? Dil.T("KAYIP YANKI") : Dil.F("YANKI - DALGA {0}", kayit.dalga + 1)) + (OdakGorunur() ? " · BOSS" : "");
         etiket.color = new Color(rc.r, rc.g, rc.b, 0.9f * sonum);
 
         DogusHalkasiGuncelle(konum);
@@ -578,7 +578,7 @@ public class Yanki : MonoBehaviour
         if (k != null) SesCalar.Cal2B(k.yankiRezonans, 0.5f);
         if (gm == null || gm.Hud == null) return;
         gm.Hud.YankiFlas(0.7f);
-        if (rezonansVurgusu++ < 2) gm.Hud.YankiVurgu("REZONANS", "YANKIN %50 DAHA SERT VURUYOR");
+        if (rezonansVurgusu++ < 2) gm.Hud.YankiVurgu(Dil.T("REZONANS"), Dil.T("YANKIN %50 DAHA SERT VURUYOR"));
         // yankı oyuncunun dibinde doğunca "rezonans" satırı doğuş anonsundan önce çıkıyordu
         if (!rezonansSoylendi) { if (Time.time - bas > 10f) RezonansSoyle(); else rezonansSoyleBekliyor = true; }
     }
@@ -879,8 +879,8 @@ public class Yanki : MonoBehaviour
         if (gm != null && gm.Hud != null)
         {
             gm.Hud.YankiFlas(0.5f);
-            if (mudahaleVurgusu++ < 2) gm.Hud.YankiVurgu("MÜDAHALE", "YANKIN JENERATÖRE VURAN ZOMBİYE DÖNDÜ");
-            else gm.Hud.YankiEtiket(transform.position + Vector3.up * 2.3f, "<b>MÜDAHALE</b>", Color.Lerp(renk, Color.white, 0.4f));
+            if (mudahaleVurgusu++ < 2) gm.Hud.YankiVurgu(Dil.T("MÜDAHALE"), Dil.T("YANKIN JENERATÖRE VURAN ZOMBİYE DÖNDÜ"));
+            else gm.Hud.YankiEtiket(transform.position + Vector3.up * 2.3f, "<b>" + Dil.T("MÜDAHALE") + "</b>", Color.Lerp(renk, Color.white, 0.4f));
         }
     }
 
@@ -983,7 +983,7 @@ public class Yanki : MonoBehaviour
         }
         if (gm == null || gm.Hud == null) return;
         string ad = bomba ? "YANKI BOMBASI" : mudahale != null ? "MÜDAHALE" : Rezonans ? "REZONANS" : kayit.kayip ? "KAYIP YANKI" : "YANKI";
-        string metin = "<b>" + ad + "</b>" + (adet >= 2 ? "  <size=135%><b>×" + adet + "</b></size>" : "");
+        string metin = "<b>" + Dil.T(ad) + "</b>" + (adet >= 2 ? "  <size=135%><b>×" + adet + "</b></size>" : "");
         gm.Hud.YankiEtiket(nokta + (bomba ? Vector3.up * 2.4f : Vector3.zero), metin, Color.Lerp(renk, Color.white, 0.4f));
     }
 

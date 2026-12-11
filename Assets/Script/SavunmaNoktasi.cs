@@ -45,8 +45,9 @@ public class SavunmaNoktasi : MonoBehaviour
     public Gorev gorev;
     public bool ikiGorev;
     static bool gorevDagitildi;
-    public string GorevKisa => ikiGorev ? "IŞIK + İKMAL" : gorev == Gorev.Isik ? "IŞIK" : "İKMAL";
-    public string GorevAdi => ikiGorev ? "IŞIK + İKMAL HATTI" : gorev == Gorev.Isik ? "IŞIK HATTI" : "İKMAL HATTI";
+    // ekranda görünen adlar: seçili dile çevrilmiş döner
+    public string GorevKisa => Dil.T(ikiGorev ? "IŞIK + İKMAL" : gorev == Gorev.Isik ? "IŞIK" : "İKMAL");
+    public string GorevAdi => Dil.T(ikiGorev ? "IŞIK + İKMAL HATTI" : gorev == Gorev.Isik ? "IŞIK HATTI" : "İKMAL HATTI");
 
     public static void GorevleriDagit()
     {

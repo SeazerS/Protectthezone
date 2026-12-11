@@ -99,7 +99,7 @@ public class MermiEtiketi : MonoBehaviour
 
         TMP_FontAsset font = GameManager.Instance != null && GameManager.Instance.EnemyCounter != null ? GameManager.Instance.EnemyCounter.font : TMP_Settings.defaultFontAsset;
         int i = Mathf.Clamp(kutu.SilahIndeksi, 0, Adlar.Length - 1);
-        ad = Yazi("Ad", font, Adlar[i], 26f, Kemik, TextAlignmentOptions.MidlineLeft, new Vector2(-38f, -48f), new Vector2(188f, 34f));
+        ad = Yazi("Ad", font, Dil.T(Adlar[i]), 26f, Kemik, TextAlignmentOptions.MidlineLeft, new Vector2(-38f, -48f), new Vector2(188f, 34f));
         ad.characterSpacing = 4f;
         adet = Yazi("Adet", font, "+" + kutu.Olusan_Mermisi, 28f, Amber, TextAlignmentOptions.MidlineRight, new Vector2(78f, -48f), new Vector2(104f, 34f));
         adet.fontStyle = FontStyles.Bold;
@@ -161,7 +161,7 @@ public class MermiEtiketi : MonoBehaviour
         if (dolu != sonDolu || adet.text.Length == 0)
         {
             sonDolu = dolu;
-            adet.text = dolu ? "DOLU" : "+" + kutu.Olusan_Mermisi;
+            adet.text = dolu ? Dil.T("DOLU") : "+" + kutu.Olusan_Mermisi;
             adet.color = dolu ? Soluk : Amber;
             adet.fontSize = dolu ? 22f : 28f;
             siluet.color = dolu ? new Color(Kemik.r, Kemik.g, Kemik.b, 0.55f) : Kemik;

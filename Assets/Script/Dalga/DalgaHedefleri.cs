@@ -24,6 +24,9 @@ public class DalgaHedefleri : MonoBehaviour
 
     static Hedef H(Tur t, int n, string ad, Odul o) => new Hedef { tur = t, hedef = n, ad = ad, odul = o };
 
+    // ekranda görünen ad: tablo Türkçe kalır, savunma eşiği değişebildiği için sayıyla kurulur
+    static string Ad(Hedef h) => h.tur == Tur.Savunma ? Dil.F("SAVUNMA %{0} ÜSTÜNDE", h.hedef) : Dil.T(h.ad);
+
     // harita -> dalga -> iki hedef. Sayılar ORTA bileşimine göre; KOLAY'da da ulaşılabilir (gölge 9, polis 8, asker 7, parazit 2, dev 1)
     static readonly Dictionary<string, Hedef[][]> Tablo = new Dictionary<string, Hedef[][]>
     {
@@ -54,6 +57,7 @@ public class DalgaHedefleri : MonoBehaviour
     public static DalgaHedefleri Aktif { get; private set; }
 
     GameManager gm;
+    YankiAnlatimi yankiAnlatimi;
     string harita;
     int dalga = -1;
     readonly List<Hedef> hedefler = new List<Hedef>();
@@ -130,7 +134,7 @@ public class DalgaHedefleri : MonoBehaviour
         kafaSayisi = enSeri = sizanSayisi = 0;
         dalgaAcik = false;
         dalgaBas = -1f;
-        for (int i = 0; i < pop.Length; i++) pop[i] = 0f;
+        for (int i = 0; i < pop.Length; i++) { pop[i] = 0f; if (yildizlar[i] != null) yildizlar[i].rectTransform.localScale = Vector3.one; }
         HudYenile();
     }
 
@@ -147,7 +151,7 @@ public class DalgaHedefleri : MonoBehaviour
         if (hedefler.Count == 0) return "";
         string y = YildizGlif(true);
         var p = new List<string>();
-        foreach (var h in hedefler) p.Add((y.Length > 0 ? "<color=#FFAF1F>" + y + "</color> " : "") + h.ad);
+        foreach (var h in hedefler) p.Add((y.Length > 0 ? "<color=#FFAF1F>" + y + "</color> " : "") + Ad(h));
         return string.Join(y.Length > 0 ? "      " : "   ·   ", p);
     }
 
@@ -174,18 +178,18 @@ public class DalgaHedefleri : MonoBehaviour
         int eski = Rekorlar.DalgaSuresi(harita, index);
         bool rekor = sn > 0 && Rekorlar.DalgaSuresiKaydet(harita, index, sn);
         var s = new System.Text.StringBuilder();
-        s.Append("DALGA ").Append(index + 1).Append(" TEMİZLENDİ");
+        s.Append(Dil.F("DALGA {0} TEMİZLENDİ", index + 1));
         if (sn > 0)
         {
             s.Append("  ·  ").Append(Rekorlar.SureYazisi(sn));
-            if (rekor && eski > 0) s.Append("  <color=#FFAF1F>YENİ DALGA REKORU</color> <color=#8E9BA9>(").Append(Rekorlar.SureYazisi(eski)).Append(")</color>");
-            else if (rekor) s.Append("  <color=#FFAF1F>İLK KAYIT</color>");
-            else if (eski > 0) s.Append("  <color=#8E9BA9>(rekor ").Append(Rekorlar.SureYazisi(eski)).Append(")</color>");
+            if (rekor && eski > 0) s.Append("  <color=#FFAF1F>").Append(Dil.T("YENİ DALGA REKORU")).Append("</color> <color=#8E9BA9>(").Append(Rekorlar.SureYazisi(eski)).Append(")</color>");
+            else if (rekor) s.Append("  <color=#FFAF1F>").Append(Dil.T("İLK KAYIT")).Append("</color>");
+            else if (eski > 0) s.Append("  <color=#8E9BA9>(").Append(Dil.F("rekor {0}", Rekorlar.SureYazisi(eski))).Append(")</color>");
         }
         s.Append("  ·  ").Append(YildizYazisi(yildiz, hedefler.Count));
-        if (yeni > 0) s.Append(" <color=#FFAF1F>+").Append(yeni).Append(" YENİ</color>");
-        if (kafaSayisi > 0) s.Append("  ·  KAFA ").Append(kafaSayisi);
-        if (enSeri >= 2) s.Append("  ·  SERİ ×").Append(enSeri);
+        if (yeni > 0) s.Append(" <color=#FFAF1F>").Append(Dil.F("+{0} YENİ", yeni)).Append("</color>");
+        if (kafaSayisi > 0) s.Append("  ·  ").Append(Dil.F("KAFA {0}", kafaSayisi));
+        if (enSeri >= 2) s.Append("  ·  ").Append(Dil.F("SERİ ×{0}", enSeri));
         SonKarne = s.ToString();
         dalgaAcik = false;
         HudYenile();
@@ -197,13 +201,13 @@ public class DalgaHedefleri : MonoBehaviour
     {
         int t = Rekorlar.YildizToplam(harita), a = Rekorlar.YildizAzami(harita);
         if (a <= 0) return null;
-        return "YILDIZ " + t + " / " + a + (kosudaYeniYildiz > 0 ? " (+" + kosudaYeniYildiz + ")" : "");
+        return Dil.F("YILDIZ {0} / {1}", t, a) + (kosudaYeniYildiz > 0 ? " (+" + kosudaYeniYildiz + ")" : "");
     }
 
     string YildizYazisi(int n, int m)
     {
         string dolu = YildizGlif(true), bos = YildizGlif(false);
-        if (dolu.Length == 0) return "YILDIZ " + n + "/" + m;
+        if (dolu.Length == 0) return Dil.F("YILDIZ {0}/{1}", n, m);
         var s = new System.Text.StringBuilder("<color=#FFAF1F>");
         for (int i = 0; i < n; i++) s.Append(dolu);
         s.Append("</color><color=#5A6470>");
@@ -347,7 +351,7 @@ public class DalgaHedefleri : MonoBehaviour
         int i = hedefler.IndexOf(h);
         if (i >= 0 && i < pop.Length) pop[i] = 1f;
         string odul = Odullendir(h.odul, out AudioClip ses);
-        GeriBildirimHUD.Bildir((YildizGlif(true).Length > 0 ? YildizGlif(true) + " " : "") + "HEDEF TAMAM", h.ad + "   ·   <color=#7FD99A>" + odul + "</color>", 3.2f);
+        GeriBildirimHUD.Bildir((YildizGlif(true).Length > 0 ? YildizGlif(true) + " " : "") + Dil.T("HEDEF TAMAM"), Ad(h) + "   ·   <color=#7FD99A>" + odul + "</color>", 3.2f);
         if (ses != null) SesCalar.Cal2B(ses, 0.6f);
         HudYenile();
     }
@@ -356,7 +360,7 @@ public class DalgaHedefleri : MonoBehaviour
     {
         if (h.tamam || h.bozuldu) return;
         h.bozuldu = true;
-        if (duyur) GeriBildirimHUD.Bildir("HEDEF KAÇTI", h.ad, 2.2f);
+        if (duyur) GeriBildirimHUD.Bildir(Dil.T("HEDEF KAÇTI"), Ad(h), 2.2f);
         HudYenile();
     }
 
@@ -374,15 +378,15 @@ public class DalgaHedefleri : MonoBehaviour
             case Odul.Bomba:
                 if (gm.GranadeCounter != null) gm.GranadeCounter.text = Kaynaklar.Ekle(Kaynaklar.Bomba, 1).ToString(); else Kaynaklar.Ekle(Kaynaklar.Bomba, 1);
                 ses = k != null ? k.kutuBombaAl : null;
-                return "+1 BOMBA";
+                return Dil.T("+1 BOMBA");
             case Odul.Kit:
                 if (gm.HealthCounter != null) gm.HealthCounter.text = Kaynaklar.Ekle(Kaynaklar.Saglik, 1).ToString(); else Kaynaklar.Ekle(Kaynaklar.Saglik, 1);
                 ses = k != null ? k.kutuKitAl : null;
-                return "+1 ONARIM KİTİ";
+                return Dil.T("+1 ONARIM KİTİ");
             default:
                 gm.MermiEkle("Keles", MermiOdulu);
                 ses = k != null ? k.kutuMermiAl : null;
-                return "+" + MermiOdulu + " KELEŞ MERMİSİ";
+                return Dil.F("+{0} KELEŞ MERMİSİ", MermiOdulu);
         }
     }
 
@@ -423,7 +427,7 @@ public class DalgaHedefleri : MonoBehaviour
         grup.interactable = false;
 
         var baslik = Yazi("Baslik", kok, 12f, new Vector2(14f, -5f), new Vector2(200f, 16f), TextAlignmentOptions.Left);
-        baslik.text = "YILDIZ HEDEFLERİ";
+        baslik.text = Dil.T("YILDIZ HEDEFLERİ");
         baslik.color = Amber;
         baslik.characterSpacing = 5f;
         Sprite yildiz = YildizSprite();
@@ -448,7 +452,8 @@ public class DalgaHedefleri : MonoBehaviour
             yildizlar[i].sprite = yildiz;
             yildizlar[i].raycastTarget = false;
             adlar[i] = Yazi("Ad", satir, 15f, new Vector2(38f, 0f), new Vector2(250f, 22f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
-            sayaclar[i] = Yazi("Sayac", satir, 15f, new Vector2(-12f, 0f), new Vector2(80f, 22f), TextAlignmentOptions.MidlineRight, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
+            YaziSigdir.Sigdir(adlar[i], 0.72f);
+            sayaclar[i] =Yazi("Sayac", satir, 15f, new Vector2(-12f, 0f), new Vector2(80f, 22f), TextAlignmentOptions.MidlineRight, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
             sayaclar[i].fontStyle = FontStyles.Bold;
         }
         HudYenile();
@@ -486,10 +491,13 @@ public class DalgaHedefleri : MonoBehaviour
             if (!var) continue;
             var h = hedefler[i];
             Color renk = h.tamam ? Iyi : h.bozuldu ? Soluk : Metin;
-            adlar[i].text = h.bozuldu ? "<s>" + h.ad + "</s>" : h.ad;
+            adlar[i].text = h.bozuldu ? "<s>" + Ad(h) + "</s>" : Ad(h);
             adlar[i].color = renk;
-            string sayac = h.tamam ? "TAMAM" : h.bozuldu ? "KAÇTI" : h.SayacVar ? (h.tur == Tur.Parazit || h.tur == Tur.Dev ? h.ilerleme.ToString() : h.ilerleme + "/" + h.hedef) : "";
+            string sayac = h.tamam ? Dil.T("TAMAM") : h.bozuldu ? Dil.T("KAÇTI") : h.SayacVar ? (h.tur == Tur.Parazit || h.tur == Tur.Dev ? h.ilerleme.ToString() : h.ilerleme + "/" + h.hedef) : "";
             sayaclar[i].text = sayac;
+            // uzun hedef adı "…" ile kesiliyordu: sayaca kadar olan yeri kullanır, yine sığmazsa küçülür
+            float sayacGen = string.IsNullOrEmpty(sayac) ? 0f : sayaclar[i].GetPreferredValues(sayac).x + 8f;
+            adlar[i].rectTransform.sizeDelta = new Vector2(Mathf.Max(120f, kok.rect.width - 38f - 12f - sayacGen), adlar[i].rectTransform.sizeDelta.y);
             sayaclar[i].color = h.tamam ? Amber : h.bozuldu ? Soluk : Metin;
             yildizlar[i].color = h.tamam ? Amber : h.bozuldu ? new Color(Soluk.r, Soluk.g, Soluk.b, 0.35f) : new Color(1f, 1f, 1f, 0.3f);
         }
@@ -498,16 +506,19 @@ public class DalgaHedefleri : MonoBehaviour
     void HudGuncelle()
     {
         if (kok == null || grup == null) return;
+        if (yankiAnlatimi == null) yankiAnlatimi = gm.GetComponent<YankiAnlatimi>();
         bool goster = hedefler.Count > 0 && !GameManager.isGamePaused && !GirisSahnesi.Oynuyor && !BossGirisi.Oynuyor && !ZaferSahnesi.Aktif && !gm.OyunBitti
-                      && (ust == null || ust.gameObject.activeInHierarchy);
+                      && (ust == null || ust.gameObject.activeInHierarchy) && (yankiAnlatimi == null || !yankiAnlatimi.KartGorunur)
+                      && !GeriBildirimHUD.DuyuruKartiAcik;
         alfa = Mathf.MoveTowards(alfa, goster ? 1f : 0f, Time.unscaledDeltaTime * 4f);
         grup.alpha = alfa;
         for (int i = 0; i < 2 && i < hedefler.Count; i++)
         {
             if (pop[i] <= 0f) continue;
-            pop[i] = Mathf.MoveTowards(pop[i], 0f, Time.unscaledDeltaTime * 2.2f);
-            float s = 1f + 0.18f * Mathf.Sin(pop[i] * Mathf.PI);
-            yildizlar[i].rectTransform.localScale = new Vector3(s * 1.6f, s * 1.6f, 1f);
+            // yıldız 1'den birden 1.6'ya sıçrayıp sonunda 1'e geri çakılıyordu: 0.6 sn'de 1 → 1.75 → 1 yumuşak şişer
+            pop[i] = Mathf.MoveTowards(pop[i], 0f, Time.unscaledDeltaTime / 0.6f);
+            float s = 1f + 0.75f * Mathf.Sin(pop[i] * Mathf.PI);
+            yildizlar[i].rectTransform.localScale = new Vector3(s, s, 1f);
             if (pop[i] <= 0f) yildizlar[i].rectTransform.localScale = Vector3.one;
         }
     }

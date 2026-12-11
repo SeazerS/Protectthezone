@@ -97,6 +97,28 @@ public static class VurguTest
             ar.Vurgu(KISA, 2f, 4f);
             Kontrol(Mathf.Abs(tmp.fontSize - taban) < 0.01f, $"[{tuvalGen}] bos sozden sonra kisa soz tam boyutta: font {tmp.fontSize:F1}");
         }
+
+        // 07.12: DevAd (boss adi karti) - Ingilizce "THE EXECUTIONER" sigar, sonra gelen kisa ad tam boyuta doner
+        var devYazi = Al(ar, "devAd");
+        var dtmp = (TextMeshProUGUI)Al(devYazi, "y");
+        float devTaban = -1f;
+        foreach (int tuvalGen in new[] { 1920, 1440, 1280, 1100 })
+        {
+            olcek.scaleFactor = Screen.width / (float)tuvalGen;
+            Canvas.ForceUpdateCanvases();
+            float cg = kok.rect.width;
+            ar.DevAd("FINAL WAVE", "CELLAT", "UNVAN", 1.5f, 5f);
+            if (devTaban < 0f) devTaban = dtmp.fontSize;
+            float k1 = Genislik(dtmp);
+            Kontrol(k1 <= cg * 0.8f * 1.02f, $"[{tuvalGen}] DevAd CELLAT sigdi: {k1:F0} <= {cg * 0.8f:F0} (font {dtmp.fontSize:F1})");
+            ar.DevAd("FINAL WAVE", "THE EXECUTIONER", "UNVAN", 1.5f, 5f);
+            float k2 = Genislik(dtmp);
+            Kontrol(k2 <= cg * 0.8f * 1.03f && k2 > 0f, $"[{tuvalGen}] DevAd THE EXECUTIONER sigdi: {k2:F0} <= {cg * 0.8f:F0} (font {dtmp.fontSize:F1})");
+            ar.DevAd("FINAL WAVE", "CELLAT", "UNVAN", 1.5f, 5f);
+            bool sigarsaTam = k1 <= cg * 0.8f;
+            Kontrol(!sigarsaTam || Mathf.Abs(dtmp.fontSize - devTaban) < 0.01f, $"[{tuvalGen}] DevAd kisa ad tam boyuta dondu: font {dtmp.fontSize:F1} (taban {devTaban:F1})");
+            ar.DevAd(null, null, null, -1f, 1f);
+        }
     }
 
     // Harfli.Genislik(-1) ile ayni olcu: son gorunur harfin sag ucu x2 (merkezli yazi)

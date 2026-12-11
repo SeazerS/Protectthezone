@@ -80,6 +80,11 @@ public class GirisKartlari
         TehditKur();
         TechizatKur();
         CipKur();
+
+        // İngilizce rütbe / zorluk / kural adları kutusundan taşıyordu: her yazı kendi kutusuna sığana kadar küçülür (çiplerde kenar payı)
+        var hepsi = new List<TextMeshProUGUI>(alan.GetComponentsInChildren<TextMeshProUGUI>(true));
+        if (cipKok != null) hepsi.AddRange(cipKok.GetComponentsInChildren<TextMeshProUGUI>(true));
+        foreach (var y in hepsi) YaziSigdir.Sigdir(y, 0.5f, y.transform.parent.name.StartsWith("Cip_") ? 9f : 0f);
     }
 
     // ---------------------------------------------------------------- canlı kamera bandı
@@ -129,19 +134,20 @@ public class GirisKartlari
         Yer(opKok, new Vector2(0.945f, 1f), new Vector2(1f, 1f), new Vector2(0f, -86f), new Vector2(420f, 112f));
         Plaka(opKok, rc);
         RutbeRozeti.Kur(opKok, b, 68f, new Vector2(54f, 0f), new Vector2(0f, 0.5f));
-        opEtiket = Txt("Etiket", opKok, "OPERATÖR", 14f, Soluk, TextAlignmentOptions.MidlineLeft, 6f);
+        opEtiket = Txt("Etiket", opKok, Dil.T("OPERATÖR"), 14f, Soluk, TextAlignmentOptions.MidlineLeft, 6f);
         Yer(opEtiket.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, 36f), new Vector2(300f, 20f));
-        opAd = Txt("Ad", opKok, Rutbe.Ad(b), 30f, rc, TextAlignmentOptions.MidlineLeft, 4f);
+        opAd = Txt("Ad", opKok, Dil.T(Rutbe.Ad(b)), 30f, rc, TextAlignmentOptions.MidlineLeft, 4f);
         opAd.fontStyle = FontStyles.Bold;
         Yer(opAd.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, 10f), new Vector2(300f, 36f));
+        // çubuk kısaldı: "11.999 / 12.000" kartın sağ kenarından taşıyordu
         var zemin = Img("CubukZemin", opKok, null, new Color(1f, 1f, 1f, 0.14f));
-        Yer(zemin.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, -17f), new Vector2(210f, 4f));
+        Yer(zemin.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, -17f), new Vector2(180f, 4f));
         var dolgu = Img("Dolgu", opKok, null, rc);
-        Yer(dolgu.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, -17f), new Vector2(210f * Rutbe.Ilerleme(t), 4f));
-        string ilerleme = son < 0 ? "EN ÜST RÜTBE" : Rekorlar.Sayi(t) + " / " + Rekorlar.Sayi(son);
+        Yer(dolgu.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, -17f), new Vector2(180f * Rutbe.Ilerleme(t), 4f));
+        string ilerleme = son < 0 ? Dil.T("EN ÜST RÜTBE") : Rekorlar.Sayi(t) + " / " + Rekorlar.Sayi(son);
         var iy = Txt("Ilerleme", opKok, ilerleme, 13f, Soluk, TextAlignmentOptions.MidlineLeft, 2f);
-        Yer(iy.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(324f, -17f), new Vector2(160f, 18f));
-        var st = Txt("Sicil", opKok, Rekorlar.Sayi(Rekorlar.ToplamOldurme) + " ZOMBİ   ·   " + Rekorlar.ToplamZafer + " ZAFER", 13f, Soluk, TextAlignmentOptions.MidlineLeft, 3f);
+        Yer(iy.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(294f, -17f), new Vector2(112f, 18f));
+        var st = Txt("Sicil", opKok, Dil.F("{0} ZOMBİ   ·   {1} ZAFER", Rekorlar.Sayi(Rekorlar.ToplamOldurme), Rekorlar.ToplamZafer), 13f, Soluk, TextAlignmentOptions.MidlineLeft, 3f);
         Yer(st.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(104f, -38f), new Vector2(300f, 18f));
     }
 
@@ -154,7 +160,7 @@ public class GirisKartlari
         var o = Zorluk.Olc(z);
         seglerDeger = new[] { o.suru, o.guc, o.boss, o.kaynak, o.yanki, o.mola };
         var kurallar = new List<string>();
-        foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) kurallar.Add(kb.ad);
+        foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) kurallar.Add(Dil.T(kb.ad));
         const float en = 440f, icGenislik = en - 48f;
 
         // çipler satırlara bölünür
@@ -184,9 +190,9 @@ public class GirisKartlari
         Doldur(thAlt);
         thAltGrup = Grup(thAlt);
 
-        thBaslik = Txt("Baslik", thKok, "TEHDİT ANALİZİ", 14f, Soluk, TextAlignmentOptions.MidlineLeft, 6f);
+        thBaslik = Txt("Baslik", thKok, Dil.T("TEHDİT ANALİZİ"), 14f, Soluk, TextAlignmentOptions.MidlineLeft, 6f);
         Yer(thBaslik.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(26f, -24f), new Vector2(240f, 22f));
-        string zad = Zorluk.Al(Zorluk.Secili).ad;
+        string zad = Dil.T(Zorluk.Al(Zorluk.Secili).ad);
         thZorluk = Txt("Zorluk", thKok, zad, 28f, aksan, TextAlignmentOptions.MidlineRight, 5f);
         thZorluk.fontStyle = FontStyles.Bold;
         Yer(thZorluk.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-24f, -24f), new Vector2(220f, 34f));
@@ -201,7 +207,7 @@ public class GirisKartlari
             var sat = Yeni("Satir" + i, thKok);
             Yer(sat, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(0f, y), new Vector2(en, 26f));
             thSatirlar[i] = Grup(sat);
-            var ad = Txt("Ad", sat, OlcumAdlari[i], 14f, Soluk, TextAlignmentOptions.MidlineLeft, 3f);
+            var ad = Txt("Ad", sat, Dil.T(OlcumAdlari[i]), 14f, Soluk, TextAlignmentOptions.MidlineLeft, 3f);
             Yer(ad.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, 0f), new Vector2(170f, 22f));
             Color rc = i < 3 ? aksan : Mavi;
             segler[i] = new Image[5];
@@ -215,7 +221,7 @@ public class GirisKartlari
         float ky = -(66f + 6f * 30f + 14f);
         if (kurallar.Count > 0)
         {
-            var et = Txt("KuralEtiketi", thAlt, "EK KURALLAR", 13f, Soluk, TextAlignmentOptions.MidlineLeft, 6f);
+            var et = Txt("KuralEtiketi", thAlt, Dil.T("EK KURALLAR"), 13f, Soluk, TextAlignmentOptions.MidlineLeft, 6f);
             Yer(et.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(26f, ky - 8f), new Vector2(240f, 20f));
             for (int i = 0; i < kurallar.Count; i++)
             {
@@ -226,8 +232,8 @@ public class GirisKartlari
         }
         if (z.kafaAvi > 0)
         {
-            var kn = Txt("KafaAvi", thAlt, "KAFA AVI   <size=88%><color=#8E9BA9>kafadan öldürme mermi iade eder</color></size>", 15f, aksan, TextAlignmentOptions.MidlineLeft, 3f);
-            Yer(kn.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(26f, ky - 12f), new Vector2(en - 40f, 22f));
+            var kn = Txt("KafaAvi", thAlt, Dil.T("KAFA AVI   <size=88%><color=#8E9BA9>kafadan öldürme mermi iade eder</color></size>"), 15f, aksan, TextAlignmentOptions.MidlineLeft, 3f);
+            Yer(kn.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(26f, ky - 12f), new Vector2(en - 52f, 22f));
         }
     }
 
@@ -241,8 +247,9 @@ public class GirisKartlari
         tzGrup = Grup(Yeni("Techizat", alan));
         var kok = (RectTransform)tzGrup.transform;
         Yer(kok, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 74f), new Vector2(genislik, yuvaBoy));
-        string ek = "<color=#8E9BA9>BOMBA</color> " + Kaynaklar.Al(Kaynaklar.Bomba) + "   <color=#8E9BA9>·   ONARIM KİTİ</color> " + Kaynaklar.Al(Kaynaklar.Saglik);
-        var et = Txt("Etiket", kok, "TEÇHİZAT   <color=#8E9BA9>·</color>   " + ek, 15f, Metin, TextAlignmentOptions.Center, 5f);
+        string ek = Dil.F("TEÇHİZAT   <color=#8E9BA9>·</color>   <color=#8E9BA9>BOMBA</color> {0}   <color=#8E9BA9>·   ONARIM KİTİ</color> {1}",
+                          Kaynaklar.Al(Kaynaklar.Bomba), Kaynaklar.Al(Kaynaklar.Saglik));
+        var et = Txt("Etiket", kok, ek, 15f, Metin, TextAlignmentOptions.Center, 5f);
         Yer(et.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(genislik + 200f, 22f));
         tzYuvalar = new CanvasGroup[n];
         for (int i = 0; i < n; i++)
@@ -257,11 +264,11 @@ public class GirisKartlari
             Doldur(kenar.rectTransform);
             var siluet = Img("Siluet", yuva, SilahSeridi.SiluetAl(s), new Color(Metin.r, Metin.g, Metin.b, 0.88f));
             Yer(siluet.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 7f), new Vector2(68f, 28f));
-            var ad = Txt("Ad", yuva, SilahAdi(s), 12f, Soluk, TextAlignmentOptions.MidlineLeft, 3f);
+            var ad = Txt("Ad", yuva, Dil.T(SilahAdi(s)), 12f, Soluk, TextAlignmentOptions.MidlineLeft, 3f);
             Yer(ad.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, -17f), new Vector2(100f, 16f));
             string sayi;
             if (s == null) sayi = "";
-            else if (s is Balta b) sayi = "%" + b.CanYuzdesi;
+            else if (s is Balta b) sayi = Dil.F("%{0}", b.CanYuzdesi);
             else sayi = s.SarjordakiMermi + "<size=70%><color=#8E9BA9> / " + s.YedekMermi + "</color></size>";
             var m = Txt("Mermi", yuva, sayi, 17f, Metin, TextAlignmentOptions.MidlineRight, 0f);
             m.fontStyle = FontStyles.Bold;
@@ -285,8 +292,8 @@ public class GirisKartlari
         if (baslikKarti == null) return;
         cipGrup = Grup(Yeni("ModCipleri", baslikKarti));
         cipKok = (RectTransform)cipGrup.transform;
-        var adlar = new List<string> { Zorluk.Al(Zorluk.Secili).ad };
-        foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) adlar.Add(kb.ad);
+        var adlar = new List<string> { Dil.T(Zorluk.Al(Zorluk.Secili).ad) };
+        foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) adlar.Add(Dil.T(kb.ad));
         var gen = new List<float>();
         float toplam = 0f;
         for (int i = 0; i < adlar.Count; i++)
@@ -323,7 +330,7 @@ public class GirisKartlari
         {
             sonCekim = ci;
             kesmeAni = t;
-            kamYazi.text = "<color=#FF4538>CANLI</color>      " + (plan.cekimler[ci].kam ?? "");
+            kamYazi.text = Dil.F("<color=#FF4538>CANLI</color>      {0}", plan.cekimler[ci].kam ?? "");
         }
         float gir = Yum((t - 0.9f) / 0.5f) * ekran;
         kamGrup.alpha = gir * (0.72f + 0.28f * Yum((t - kesmeAni) / 0.35f));

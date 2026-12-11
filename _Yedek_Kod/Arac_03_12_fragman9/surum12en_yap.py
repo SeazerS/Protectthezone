@@ -2,6 +2,7 @@
 # 03.12: 12. surumun birebir Ingilizce metinli kopyasi (itch.io / YouTube icin). Once surum12_yap.py calisir (fragman_surum12.py taze),
 # sonra yalniz ekrandaki yazilar ve cikti yollari degisir -> fragman_surum12en.py. Kurgu, ses, sureler 12 ile ayni.
 # Oyunun kendi arayuz yazilari (SEBEKE COKTU uyarisi, CELLAT karti, YANKI etiketleri, HUD) cekime gomulu, Turkce kalir.
+# 04.12: boss sozu de Ingilizce (Arac_04_12_boss_ses_en; oyunun Resources\BossGirisi sozu Turkce kalir).
 import os, io, subprocess, sys
 burasi = os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable, os.path.join(burasi, "surum12_yap.py")], check=True)
@@ -23,6 +24,12 @@ degis('os.path.join(OUT9, "kontak12.jpg")', 'os.path.join(OUT9, "kontak12en.jpg"
 degis('os.path.join(OUT9, "ornek12.jpg")', 'os.path.join(OUT9, "ornek12en.jpg")', 2)
 degis('sesyol = os.path.join(OUT9, "fragman12_ses.wav")', 'sesyol = os.path.join(OUT9, "fragman12en_ses.wav")')
 degis('os.path.join(OUT9, "etiket12.txt")', 'os.path.join(OUT9, "etiket12en.txt")')
+
+# boss sozu Ingilizce: "Quarantine is over... The execution begins." (ayni canavar zinciri, 2. cumle Turkcedeki gibi ~1.3 sn'de)
+degis('BOSS_SES = os.path.join(P, "Assets", "Resources", "BossGirisi")',
+      'BOSS_SES = os.path.join(P, "Assets", "Resources", "BossGirisi")\nBOSS_SOZ_EN = os.path.join(OUT9, "boss_en")         # Ingilizce soz (oyununki Turkce)')
+degis('open(os.path.join(BOSS_SES, "boss_soz_zarf.txt"))', 'open(os.path.join(BOSS_SOZ_EN, "boss_soz_en_zarf.txt"))')
+degis('wav(os.path.join(BOSS_SES, "boss_soz.wav"))', 'wav(os.path.join(BOSS_SOZ_EN, "boss_soz_en.wav"))')
 
 # kayit / oynatma / geri sarma ust yazisi
 degis('"KAYIT", f1,', '"REC", f1,')
@@ -52,7 +59,7 @@ ALT = [
     ('("BOMBAYI PİŞİR,", 0.15, BEYAZ), ("HAVADA PATLAT.", 1.1, AMBER)', '("COOK THE GRENADE,", 0.15, BEYAZ), ("DETONATE MID-AIR.", 1.1, AMBER)'),
     ('("DÖRT ZORLUK.", 0.2, BEYAZ), ("KÂBUS SENİ BEKLİYOR.", 0.7, KIRMIZI)', '("FOUR DIFFICULTIES.", 0.2, BEYAZ), ("NIGHTMARE AWAITS.", 0.7, KIRMIZI)'),
     ('("BÖLÜM 2:", 0.35, BEYAZ), ("ŞEHİR MERKEZİ.", 0.75, AMBER)', '("CHAPTER 2:", 0.35, BEYAZ), ("DOWNTOWN.", 0.75, AMBER)'),
-    ('("KARANTİNA BİTTİ...", 0.36, BEYAZ), ("İNFAZ BAŞLIYOR.", 1.6, KIRMIZI)', '("QUARANTINE IS OVER...", 0.36, BEYAZ), ("THE EXECUTION BEGINS.", 1.6, KIRMIZI)'),
+    ('("KARANTİNA BİTTİ...", 0.36, BEYAZ), ("İNFAZ BAŞLIYOR.", 1.6, KIRMIZI)', '("QUARANTINE IS OVER...", 0.36, BEYAZ), ("THE EXECUTION BEGINS.", 1.45, KIRMIZI)'),   # Ingilizce sozun 2. cumlesi 1.47'de
     ('("TAKVİYE YOK.", 0.3, BEYAZ), ("YANKIN VAR.", 0.9, MAVI)', '("NO BACKUP.", 0.3, BEYAZ), ("ONLY YOUR ECHO.", 0.9, MAVI)'),
     ('("ONLAR DURMUYOR.", 0.2, BEYAZ)', '("THEY NEVER STOP.", 0.2, BEYAZ)'),
 ]

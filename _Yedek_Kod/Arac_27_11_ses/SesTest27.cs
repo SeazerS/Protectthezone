@@ -61,12 +61,18 @@ public static class SesTest27
         var normal = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Enemy/Normal.wav");
         Klip(normal, "Normal", 8.0f, 8.2f, 2);
         Kontrol(AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Enemy/Normal.mp3") == null, "eski Normal.mp3 yok");
+        // 08.12 kullanici "zombiler yururken hepsi ayni sesi veriyor": eski kosul dort turun de Normal.wav calmasini sart tutuyordu, sikayetin kendisi buydu.
+        // Yeni beklenti: prefab yine Normal.wav'a bagli (yer tutucu, prefab degismedi), oyunda her tur kendi >= 2 dongusunu calar, turler arasi ortak dongu yok
+        var gorulen = new HashSet<AudioClip>();
         foreach (var ad in new[] { "copzombie_l_actisdato", "Girlscout T Masuyama", "Warzombie F Pedroso", "Zombiegirl W Kurniawan" })
         {
             var g = AssetDatabase.FindAssets(ad + " t:Prefab").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == ad);
             var pf = g != null ? AssetDatabase.LoadAssetAtPath<GameObject>(g) : null;
             var dongu = pf != null ? pf.GetComponentsInChildren<AudioSource>(true).FirstOrDefault(a => a.loop) : null;
-            Kontrol(dongu != null && dongu.clip == normal, $"{ad} homurtu dongusu Normal.wav'a bagli ({(dongu?.clip != null ? dongu.clip.name : "BOS")})");
+            var tur = SesOrtami.TurDongu(SesOrtami.ZombiTuru(ad)) ?? new AudioClip[0];
+            bool ayri = tur.All(c => c != null && c != normal && gorulen.Add(c));
+            Kontrol(dongu != null && dongu.clip == normal && tur.Length >= 2 && ayri,
+                    $"{ad}: prefab dongusu {(dongu?.clip != null ? dongu.clip.name : "BOS")} (yer tutucu), oyunda kendi {tur.Length} dongusu ({string.Join(", ", tur.Select(c => c != null ? c.name : "BOS"))}), turler arasi ortak yok: {ayri}");
         }
 
         Zorluk.Secili = Zorluk.Seviye.Orta;

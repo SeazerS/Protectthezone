@@ -68,7 +68,7 @@ public class TusAtama : MonoBehaviour
             // atanamaz tuş
             bekleyen = null;
             olmazBitis = Time.unscaledTime + 0.8f;
-            if (yazi != null) { yazi.text = "OLMAZ"; yazi.color = Kizil; }
+            if (yazi != null) { yazi.text = Dil.T("OLMAZ"); yazi.color = Kizil; }
             if (cerceve != null) cerceve.color = Kizil;
             return;
         }
@@ -88,7 +88,7 @@ public class TusAtama : MonoBehaviour
         if (bekleyen == this)
         {
             if (rozet != null) rozet.enabled = false;
-            yazi.text = "TUŞA BAS";
+            yazi.text = Dil.T("TUŞA BAS");
             yazi.color = Color.white;
         }
         else

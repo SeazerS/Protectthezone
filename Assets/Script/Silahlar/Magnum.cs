@@ -200,7 +200,7 @@ public class Magnum : SilahTemel
     {
         base.SilahaGec();
         tetikBirakildi = true;
-        GeriBildirimHUD.IpucuGoster("MagnumNisan", "SAĞ TIK", "NİŞAN AL   ·   TETİĞİ BASILI TUT: YELPAZE ATIŞ   ·   MERMİ DELİP GEÇER", 3, 6f);
+        GeriBildirimHUD.IpucuGoster("MagnumNisan", Dil.T("SAĞ TIK"), Dil.T("NİŞAN AL   ·   TETİĞİ BASILI TUT: YELPAZE ATIŞ   ·   MERMİ DELİP GEÇER"), 3, 6f);
     }
 
     public override void SilahiBirak()
@@ -415,6 +415,7 @@ public class Magnum : SilahTemel
         {
             MermiKovanSesi.Play();
         }
+        if (silahAktif) ElTitret(-0.3f, 0.25f);
     }
 
     protected override void EkGirdi(bool durdu)

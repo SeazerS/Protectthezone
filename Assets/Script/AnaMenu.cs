@@ -50,6 +50,22 @@ public class AnaMenu : MonoBehaviour
         Cursor.visible = true;
         SesleriMikseraBagla();
         ArayuzuKur(false);
+        // dil ayarlardan kaydedilip menü yeniden kurulduysa oyuncu ayarlarda kaldığı yerden devam etsin
+        if (SettingsManager.DilYenilemesi) { SettingsManager.DilYenilemesi = false; Ayarlar(); }
+    }
+
+    // 05.12: dil ayarlarda değişince sayılı / birleşik yazılar yeniden kurulur (birebir yazıları DilTarayici çevirir)
+    void OnEnable() => Dil.Degisti += DilDegisti;
+    void OnDisable() => Dil.Degisti -= DilDegisti;
+
+    void DilDegisti()
+    {
+        if (enIyiYazi != null) enIyiYazi.text = ToplamSatiri();
+        RutbeGoster();
+        HizliBaslaGoster();
+        ZorlukGoster();
+        HaritaRozetleri();
+        if (surumYazi != null) surumYazi.text = SurumMetni();
     }
 
     // sahnedeki müzik ve rüzgâr kaynağının çıkış grubu boş kalmış: ses ayarları menüde de işlesin diye burada bağlanıyor
@@ -135,12 +151,12 @@ public class AnaMenu : MonoBehaviour
         foreach (var t in nasilPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
         {
             // satır adına göre: eski metne ("Nişan al (Sniper)") bakan eşleşme sahne metni değişince hiç tutmuyordu
-            if (t.name == "Aciklama_SAĞ TIK") t.text = "Nişan al / çift namlu / ağır balta";
+            if (t.name == "Aciklama_SAĞ TIK") t.text = Dil.T("Nişan al / çift namlu / ağır balta");
             // 24.11 tuşlar ayardan (Tuslar): "E (basılı)" satırı silah incelemeye verildi, onarım E satırına katıldı
-            else if (t.name == "Aciklama_E") t.text = "Kutu al  ·  onar (basılı tut)";
-            else if (t.name == "Aciklama_E (basılı)") t.text = "Silahı incele";
-            // tuş ayarlardan değişince metin de değişsin (25.11: aynı menü oturumunda eski tuş yazıyordu)
-            else if (t.name == "Gorev_2") TusRozeti.Bagla(t, Tuslar.Eylem.Etkilesim, "Savunma sıfırlanırsa kaybedersin. Hasarlı jeneratörde ", " basılı tut: 1 kit harcar, az az onarır.");
+            else if (t.name == "Aciklama_E") t.text = Dil.T("Kutu al  ·  onar (basılı tut)");
+            else if (t.name == "Aciklama_E (basılı)") t.text = Dil.T("Silahı incele");
+            // tuş ayarlardan değişince metin de değişsin (25.11: aynı menü oturumunda eski tuş yazıyordu); 05.12: kalıp, dil değişince de
+            else if (t.name == "Gorev_2") TusRozeti.BaglaKalip(t, Tuslar.Eylem.Etkilesim, "Savunma sıfırlanırsa kaybedersin. Hasarlı jeneratörde {0} basılı tut: 1 kit harcar, az az onarır.");
             else if (t.name == "Tus" && t.transform.parent != null)
             {
                 string cip = t.transform.parent.name;
@@ -150,8 +166,8 @@ public class AnaMenu : MonoBehaviour
                 else if (cip == "Tus_F") TusRozeti.Bagla(t, Tuslar.Eylem.Fener);
                 else if (cip == "Tus_R") TusRozeti.Bagla(t, Tuslar.Eylem.Sarjor);
             }
-            // mola bilgisi zaten ENTER satırında ve sonraki maddede: satır panelden taşmasın
-            else if (t.text.StartsWith("5 dalgayı temizle.")) t.text = "Dalgaları temizle (Bölüm 1: 5, Bölüm 2: 6). Son dalgada boss gelir. Şehir, Karantina temizlenince açılır.";
+            // mola bilgisi zaten ENTER satırında ve sonraki maddede: satır panelden taşmasın (05.12: sahne yazısı İngilizceye çevrilmiş olabilir, Türkçesine bakılır)
+            else if (Turkcesi(t.text).StartsWith("5 dalgayı temizle.")) t.text = Dil.T("Dalgaları temizle (Bölüm 1: 5, Bölüm 2: 6). Son dalgada boss gelir. Şehir, Karantina temizlenince açılır.");
             // sığmayan satır kutusuna küçülsün, taşmasın (tuş açıklamaları + görev maddeleri)
             if ((t.name.StartsWith("Gorev_") || t.name.StartsWith("Aciklama_")) && !t.enableAutoSizing)
             {
@@ -160,8 +176,13 @@ public class AnaMenu : MonoBehaviour
                 t.fontSizeMin = t.fontSize * 0.72f;
                 t.enableAutoSizing = true;
             }
+            // uzun atanmış tuş adı (ORTA TIK, PAGEDOWN...) çipten taşmasın, küçülsün
+            if (t.name == "Tus" && !t.enableAutoSizing) YaziSigdir.Sigdir(t, 0.6f);
         }
     }
+
+    // ekrandaki birebir yazının Türkçesi (tabloda yoksa kendisi): sahne yazısına bakan eşleşmeler iki dilde de tutsun
+    static string Turkcesi(string s) => Dil.Cevir(s, Dil.Kod.TR, out string tr) ? tr : s;
 
     // 17.11: kritik savunma alarmını susturan M tuşu, sağ sütunda ESC'nin üstüne (ESC bir sıra iner); iki kez çalışsa tekrar eklemez
     void AlarmTusSatiri()
@@ -181,8 +202,11 @@ public class AnaMenu : MonoBehaviour
         var tus = yeniChip.GetComponentInChildren<TextMeshProUGUI>(true);
         if (tus != null) TusRozeti.Bagla(tus, Tuslar.Eylem.Alarm);
         var yazi = yeniAciklama.GetComponent<TextMeshProUGUI>();
-        if (yazi != null) yazi.text = "Kritik savunma alarmını kapat / aç";
+        if (yazi != null) yazi.text = Dil.T("Kritik savunma alarmını kapat / aç");
     }
+
+    TextMeshProUGUI surumYazi;
+    static string SurumMetni() => Dil.F("v{0}   ·   F12 ekran görüntüsü", Application.version);
 
     // sağ altta sürüm ve ekran görüntüsü tuşu
     void SurumYazisi()
@@ -190,8 +214,9 @@ public class AnaMenu : MonoBehaviour
         Canvas c = anaPanel != null ? anaPanel.GetComponentInParent<Canvas>() : null;
         if (c == null) return;
         TMP_FontAsset font = enIyiYazi != null ? enIyiYazi.font : null;
-        var y = MenuYazisi(c.rootCanvas.transform, "Surum", "v" + Application.version + "   ·   F12 ekran görüntüsü", font, 15f,
+        var y = MenuYazisi(c.rootCanvas.transform, "Surum", SurumMetni(), font, 15f,
                            new Color32(0x8E, 0x9B, 0xA9, 0xC0), Vector2.zero, new Vector2(520f, 24f), TextAlignmentOptions.BottomRight);
+        surumYazi = y;
         var rt = y.rectTransform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
         rt.anchoredPosition = new Vector2(-26f, 16f);
@@ -231,7 +256,7 @@ public class AnaMenu : MonoBehaviour
             sicil.anchoredPosition = cikis.anchoredPosition;
             cikis.anchoredPosition += new Vector2(0f, adim);
             var yazi = sicil.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (yazi != null) yazi.text = "SİCİL";
+            if (yazi != null) yazi.text = Dil.T("SİCİL");
             var b = sicil.GetComponent<Button>();
             b.onClick = new Button.ButtonClickedEvent();
             b.onClick.AddListener(Sicil);
@@ -271,11 +296,12 @@ public class AnaMenu : MonoBehaviour
         int t = Rutbe.Tecrube, b = Rutbe.Basamak(t), sonraki = Rutbe.SonrakiEsik(b);
         rutbeRozet.Ayarla(b);
         string renk = ColorUtility.ToHtmlStringRGB(RutbeRozeti.KademeRengi(b));
-        rutbeAd.text = "<size=65%><color=#8E9BA9>RÜTBE</color></size>   <b><color=#" + renk + ">" + Rutbe.Ad(b) + "</color></b>";
+        // Rutbe.Ad seçili dilde döner
+        rutbeAd.text = Dil.F("<size=65%><color=#8E9BA9>RÜTBE</color></size>   <b><color=#{0}>{1}</color></b>", renk, Rutbe.Ad(b));
         rutbeDolgu.color = RutbeRozeti.KademeRengi(b);
         rutbeDolgu.rectTransform.sizeDelta = new Vector2(260f * Rutbe.Ilerleme(t), 4f);
-        rutbeIlerleme.text = sonraki < 0 ? Rekorlar.Sayi(t) + " TECRÜBE  ·  EN ÜST RÜTBE"
-                                         : Rekorlar.Sayi(t) + " / " + Rekorlar.Sayi(sonraki) + "  ·  SONRAKİ: " + Rutbe.Ad(b + 1);
+        rutbeIlerleme.text = sonraki < 0 ? Dil.F("{0} TECRÜBE  ·  EN ÜST RÜTBE", Rekorlar.Sayi(t))
+                                         : Dil.F("{0} / {1}  ·  SONRAKİ: {2}", Rekorlar.Sayi(t), Rekorlar.Sayi(sonraki), Rutbe.Ad(b + 1));
     }
 
     // OYNA'nın sağında: son oynanan bölüm + zorluk, tek tıkla aynı ayarlarla başlar
@@ -319,11 +345,13 @@ public class AnaMenu : MonoBehaviour
         var seviye = (Zorluk.Seviye)Mathf.Clamp(PlayerPrefs.GetInt("SonZorluk", (int)Zorluk.Secili), 0, Zorluk.Sayi - 1);
         var kurallar = (Zorluk.Kural)PlayerPrefs.GetInt("SonKurallar", 0);
         string ek = "";
-        foreach (var kb in Zorluk.Kurallar) if ((kurallar & kb.kural) != 0) ek += " +" + kb.ad;
+        foreach (var kb in Zorluk.Kurallar) if ((kurallar & kb.kural) != 0) ek += " +" + Dil.T(kb.ad);
         string renk = ColorUtility.ToHtmlStringRGB(Zorluk.Al(seviye).renk);
-        hizliYazi.text = "<color=#8E9BA9>SON OYUN</color>   " + HaritaAdi(sahne) + "   <color=#" + renk + ">" + Zorluk.Al(seviye).ad + ek + "</color>";
+        // etiket + harita + zorluk yan yana (cümle değil): parçalar ayrı çevrilir
+        string son = Dil.T("SON OYUN"), harita = HaritaAdi(sahne), zad = Dil.T(Zorluk.Al(seviye).ad);
+        hizliYazi.text = "<color=#8E9BA9>" + son + "</color>   " + harita + "   <color=#" + renk + ">" + zad + ek + "</color>";
         // çip yazıya göre genişler (KÂBUS + dört ek kural uzun): harf başına ~12 px (15 pt + aralık), yazı çipin dışına çıkmasın
-        int harf = ("SON OYUN   " + HaritaAdi(sahne) + "   " + Zorluk.Al(seviye).ad + ek).Length;
+        int harf = (son + "   " + harita + "   " + zad + ek).Length;
         float en = Mathf.Clamp(52f + harf * 12.3f, 360f, 760f);
         hizliKok.sizeDelta = new Vector2(en, hizliKok.sizeDelta.y);
         hizliYazi.rectTransform.sizeDelta = new Vector2(en - 52f, 40f);
@@ -343,8 +371,8 @@ public class AnaMenu : MonoBehaviour
     {
         switch (sahne)
         {
-            case "KarantinaSokagi": return "KARANTİNA SOKAĞI";
-            case "SampleScene": return "ŞEHİR MERKEZİ";
+            case "KarantinaSokagi": return Dil.T("KARANTİNA SOKAĞI");
+            case "SampleScene": return Dil.T("ŞEHİR MERKEZİ");
             default: return sahne.ToUpperInvariant();
         }
     }
@@ -400,7 +428,7 @@ public class AnaMenu : MonoBehaviour
         kok.sizeDelta = new Vector2(1100f, 46f);
 
         TMP_FontAsset font = geri.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        var etiket = MenuYazisi(kok, "Etiket", "ZORLUK", font, 18f, SolukRenk, new Vector2(-392f, 0f), new Vector2(160f, 30f), TextAlignmentOptions.MidlineRight);
+        var etiket = MenuYazisi(kok, "Etiket", Dil.T("ZORLUK"), font, 18f, SolukRenk, new Vector2(-392f, 0f), new Vector2(160f, 30f), TextAlignmentOptions.MidlineRight);
         etiket.rectTransform.pivot = new Vector2(1f, 0.5f);
         etiket.characterSpacing = 8f;
 
@@ -425,13 +453,15 @@ public class AnaMenu : MonoBehaviour
             zorlukYazilari[i] = d.GetComponentInChildren<TextMeshProUGUI>(true);
             if (zorlukYazilari[i] != null)
             {
-                zorlukYazilari[i].text = Zorluk.Al(seviye).ad;
+                zorlukYazilari[i].text = Dil.T(Zorluk.Al(seviye).ad);
                 zorlukYazilari[i].fontSize = 22f;
+                // kilitliyken EN "NIGHTMARE" kilit payıyla sığmıyordu: gerekirse küçülsün
+                zorlukYazilari[i].enableAutoSizing = true; zorlukYazilari[i].fontSizeMax = 22f; zorlukYazilari[i].fontSizeMin = 14f;
             }
             if (seviye == Zorluk.Seviye.Kabus) kabusKilidi = KucukKilit(d, geri);
         }
         // önerilen seviyenin üstünde küçük çip (yeri ZorlukGoster'de)
-        onerilenCipi = Cip(kok, "Onerilen", "ÖNERİLEN", geri.GetComponent<Image>()?.sprite, font, Amber, KoyuYazi, new Vector2(0.5f, 0.5f), Vector2.zero);
+        onerilenCipi = Cip(kok, "Onerilen", Dil.T("ÖNERİLEN"), geri.GetComponent<Image>()?.sprite, font, Amber, KoyuYazi, new Vector2(0.5f, 0.5f), Vector2.zero);
         onerilenCipi.sizeDelta = new Vector2(96f, 18f);
         var oy = onerilenCipi.GetComponentInChildren<TextMeshProUGUI>();
         oy.fontSize = 11f; oy.characterSpacing = 3f; oy.rectTransform.sizeDelta = onerilenCipi.sizeDelta;
@@ -440,6 +470,8 @@ public class AnaMenu : MonoBehaviour
 
         zorlukAciklama = MenuYazisi(p, "ZorlukAciklama", "", font, 16f, SolukRenk, new Vector2(0f, -287f), new Vector2(1120f, 60f), TextAlignmentOptions.Center);
         zorlukAciklama.enableWordWrapping = true;
+        // KÂBUS açıklaması + kuralı + ek kural satırı üç satırla kutunun sınırında: sığmazsa küçülür
+        zorlukAciklama.enableAutoSizing = true; zorlukAciklama.fontSizeMax = 16f; zorlukAciklama.fontSizeMin = 12f;
         zorlukAciklama.transform.SetSiblingIndex(geri.GetSiblingIndex());
 
         EkKurallar(p, font, geri);
@@ -480,7 +512,7 @@ public class AnaMenu : MonoBehaviour
             o.pivot = new Vector2(0f, 0.5f);
             o.anchoredPosition = new Vector2(-555f + i * 190f, 0f);
             o.sizeDelta = new Vector2(170f, 30f);
-            var ad = MenuYazisi(o, "Ad", OlcumAdlari[i], font, 11f, SolukRenk, new Vector2(0f, 9f), new Vector2(170f, 14f), TextAlignmentOptions.MidlineLeft);
+            var ad = MenuYazisi(o, "Ad", Dil.T(OlcumAdlari[i]), font, 11f, SolukRenk, new Vector2(0f, 9f), new Vector2(170f, 14f), TextAlignmentOptions.MidlineLeft);
             ad.rectTransform.anchorMin = ad.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ad.rectTransform.pivot = new Vector2(0f, 0.5f);
             ad.characterSpacing = 3f;
@@ -504,7 +536,7 @@ public class AnaMenu : MonoBehaviour
         kok.anchorMin = kok.anchorMax = new Vector2(0.5f, 0.5f);
         kok.anchoredPosition = new Vector2(0f, -336f);
         kok.sizeDelta = new Vector2(1100f, 34f);
-        var etiket = MenuYazisi(kok, "Etiket", "EK KURALLAR", font, 15f, SolukRenk, new Vector2(-448f, 0f), new Vector2(170f, 30f), TextAlignmentOptions.MidlineRight);
+        var etiket = MenuYazisi(kok, "Etiket", Dil.T("EK KURALLAR"), font, 15f, SolukRenk, new Vector2(-448f, 0f), new Vector2(170f, 30f), TextAlignmentOptions.MidlineRight);
         etiket.rectTransform.pivot = new Vector2(1f, 0.5f);
         etiket.characterSpacing = 5f;
         int n = Zorluk.Kurallar.Length;
@@ -524,16 +556,20 @@ public class AnaMenu : MonoBehaviour
             b.onClick.AddListener(() => KuralDegistir(kural));
             kuralCipleri[i] = d.GetComponent<MenuDugmeSesi>();
             var y = d.GetComponentInChildren<TextMeshProUGUI>(true);
-            y.text = kb.ad;
+            y.text = Dil.T(kb.ad);
+            y.enableAutoSizing = false;
+            y.enableWordWrapping = false;
             y.fontSize = 14f;
             y.characterSpacing = 3f;
-            y.margin = new Vector4(22f, 0f, 0f, 0f);
+            // "GLASS GENERATOR" elmasa ve sağ kenara değiyordu: iki yanda pay, sığmazsa küçülür
+            y.margin = new Vector4(24f, 0f, 8f, 0f);
+            YaziSigdir.Sigdir(y, 0.6f);
             kuralYazilari[i] = y;
             kuralIsiklari[i] = Resim(d, "Isik", Beyaz(), SolukRenk, new Vector2(0f, 0.5f), new Vector2(15f, 0f), new Vector2(7f, 7f));
             kuralIsiklari[i].transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
             string aciklama = kb.aciklama;
             var ip = d.gameObject.AddComponent<MenuIpucu>();
-            ip.girdi = () => { ipucuMetni = "<color=#EAF0F5>" + kb.ad + "</color>  ·  " + aciklama; AciklamaGoster(); };
+            ip.girdi = () => { ipucuMetni = "<color=#EAF0F5>" + Dil.T(kb.ad) + "</color>  ·  " + Dil.T(aciklama); AciklamaGoster(); };
             ip.cikti = () => { ipucuMetni = null; AciklamaGoster(); };
         }
     }
@@ -552,7 +588,7 @@ public class AnaMenu : MonoBehaviour
             // kilitli: hata sesi, düğme sarsılır, şart açıklama satırında (KilitUyari değil: o Şehir kartının kilidini de sallıyordu)
             HataSesi();
             kabusSarsinti = Time.unscaledTime;
-            uyariMetni = "<color=#FF5A4A>KÂBUS KİLİTLİ</color>  ·  herhangi bir bölümde ZOR'u temizle";
+            uyariMetni = Dil.T("<color=#FF5A4A>KÂBUS KİLİTLİ</color>  ·  herhangi bir bölümde ZOR'u temizle");
             uyariBitis = Time.unscaledTime + 3f;
             AciklamaGoster();
             return;
@@ -585,7 +621,8 @@ public class AnaMenu : MonoBehaviour
             if (zorlukYazilari[i] != null)
             {
                 zorlukYazilari[i].color = i == secili ? Zorluk.Al(seviye).renk : kilitli ? new Color(0.56f, 0.61f, 0.66f, 0.5f) : MetinRengi;
-                zorlukYazilari[i].margin = kilitli ? new Vector4(26f, 0f, 0f, 0f) : Vector4.zero;
+                // kilit 16-36 arasında: yazı 42'den başlasın, kilidin üstüne binmesin; sağda 14 pay çerçeveye yapışmasın
+                zorlukYazilari[i].margin = kilitli ? new Vector4(42f, 0f, 14f, 0f) : Vector4.zero;
             }
         }
         if (kabusKilidi != null) kabusKilidi.SetActive(Zorluk.Kilitli(Zorluk.Seviye.Kabus));
@@ -611,7 +648,7 @@ public class AnaMenu : MonoBehaviour
                 bool dolu = k < degerler[i];
                 dilimler[i][k].color = dolu ? c : new Color(c.r, c.g, c.b, 0.14f);
             }
-            olcumAdlari[i].text = i == 4 && simdiki.yankiKapali ? "YANKI  <color=#FF5A4A>KAPALI</color>" : OlcumAdlari[i];
+            olcumAdlari[i].text = i == 4 && simdiki.yankiKapali ? Dil.T("YANKI  <color=#FF5A4A>KAPALI</color>") : Dil.T(OlcumAdlari[i]);
         }
 
         // ek kural çipleri
@@ -635,11 +672,11 @@ public class AnaMenu : MonoBehaviour
         if (uyariBitis > Time.unscaledTime && uyariMetni != null) { zorlukAciklama.text = uyariMetni; return; }
         Zorluk.Ayar a = Zorluk.Simdiki;
         string renk = ColorUtility.ToHtmlStringRGB(a.renk);
-        string m = a.aciklama;
-        if (!string.IsNullOrEmpty(a.ozelKural)) m += "  <color=#" + renk + ">" + a.ozelKural + "</color>";
+        string m = Dil.T(a.aciklama);
+        if (!string.IsNullOrEmpty(a.ozelKural)) m += "  <color=#" + renk + ">" + Dil.T(a.ozelKural) + "</color>";
         int sayi = 0;
         foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) sayi++;
-        if (sayi > 0) m += "\n<color=#EAF0F5>" + sayi + " ek kural açık</color>  ·  zaferde nişan kazandırır, rekorlar yine sayılır";
+        if (sayi > 0) m += Dil.F("\n<color=#EAF0F5>{0} ek kural açık</color>  ·  zaferde nişan kazandırır, rekorlar yine sayılır", sayi);
         zorlukAciklama.text = m;
     }
 
@@ -687,9 +724,10 @@ public class AnaMenu : MonoBehaviour
     {
         int oldurme = Rekorlar.ToplamOldurme, zafer = Rekorlar.ToplamZafer;
         if (oldurme <= 0 && zafer <= 0) return "";
-        return Soluk + "İNDİRİLEN ZOMBİ</color>  " + Parlak + Rekorlar.Sayi(oldurme) + Kapat
-             + "        " + Soluk + "ZAFER</color>  " + Parlak + zafer + Kapat
-             + (Rekorlar.NisanSayisi > 0 ? "        " + Soluk + "NİŞAN</color>  " + Parlak + Rekorlar.NisanSayisi + Kapat : "");
+        // anahtar = Soluk / Parlak / Kapat açılmış hali
+        return Dil.F("<color=#8E9BA9>İNDİRİLEN ZOMBİ</color>  <color=#EAF0F5><b>{0}</b></color>        <color=#8E9BA9>ZAFER</color>  <color=#EAF0F5><b>{1}</b></color>",
+                     Rekorlar.Sayi(oldurme), zafer)
+             + (Rekorlar.NisanSayisi > 0 ? Dil.F("        <color=#8E9BA9>NİŞAN</color>  <color=#EAF0F5><b>{0}</b></color>", Rekorlar.NisanSayisi) : "");
     }
 
     // kart adı -> sahne (kartlar menü kurulumunda: Oyun > Menu ve Savunma > Hepsini kur)
@@ -706,13 +744,14 @@ public class AnaMenu : MonoBehaviour
             string metin = RozetMetni(sahne);
             if (resim == null) continue;
             MadalyaSeridi(resim, kart, sahne);
+            BolumCipiYeri(resim, metin != null);
             Transform eski = resim.Find("Rekor");
             if (eski != null)
             {
                 // zorluk değişince
                 eski.gameObject.SetActive(metin != null);
                 var eskiYazi = eski.GetComponentInChildren<TextMeshProUGUI>(true);
-                if (metin != null && eskiYazi != null) eskiYazi.text = metin;
+                if (metin != null && eskiYazi != null) { eskiYazi.text = metin; RozetSigdir(eskiYazi, resim); }
                 continue;
             }
             if (metin == null) continue;
@@ -748,7 +787,23 @@ public class AnaMenu : MonoBehaviour
             yazi.enableWordWrapping = false;
             yazi.raycastTarget = false;
             yazi.text = metin;
+            RozetSigdir(yazi, resim);
         }
+    }
+
+    // rekor rozeti resmin genişliğini aşmasın (uzun süre, İngilizce): sığmazsa küçülür
+    static void RozetSigdir(TextMeshProUGUI yazi, RectTransform resim)
+    {
+        yazi.fontSize = 18f;
+        float sinir = resim.rect.width - 28f - 32f, w = yazi.GetPreferredValues(yazi.text).x;
+        if (sinir > 50f && w > sinir) yazi.fontSize = Mathf.Max(12f, 18f * sinir / w);
+    }
+
+    // rekor rozeti varken BÖLÜM çipi sağ altta onun üstüne biniyordu ("YILDIZ 8 / 10"): rozet satırının üstüne, madalyalarla aynı hizaya çıkar
+    static void BolumCipiYeri(RectTransform resim, bool rozetVar)
+    {
+        var cip = resim != null ? resim.Find("Bolum") as RectTransform : null;
+        if (cip != null) cip.anchoredPosition = new Vector2(-12f, rozetVar ? 56f : 12f);
     }
 
     // resmin sol altında, rekor rozetinin üstünde: dört madalya yuvası (temizlenen zorluklar dolu, seçili olan büyük)
@@ -796,26 +851,26 @@ public class AnaMenu : MonoBehaviour
         if (haritaPanel == null) return;
         Transform karantina = haritaPanel.transform.Find("Kart_Karantina"), sehir = haritaPanel.transform.Find("Kart_Sehir");
         bool acik = SehirAcik;
-        KartAciklamasi(karantina, "Sürü kuzeyden barikata dayandı.\nKontrol noktasındaki iki jeneratörü koru.");
-        KartAciklamasi(sehir, acik ? "Yağmur hiç dinmedi, ışıklar birer birer sönüyor.\nİki trafoyu koru. Altı dalga, üçüncüsünde şebeke çöker."
-                                   : "Kilitli. Karantina Sokağı'nı temizleyince açılır.");
+        KartAciklamasi(karantina, Dil.T("Sürü kuzeyden barikata dayandı.\nKontrol noktasındaki iki jeneratörü koru."));
+        KartAciklamasi(sehir, acik ? Dil.T("Yağmur hiç dinmedi, ışıklar birer birer sönüyor.\nİki trafoyu koru. Altı dalga, üçüncüsünde şebeke çöker.")
+                                   : Dil.T("Kilitli. Karantina Sokağı'nı temizleyince açılır."));
         if (!kartlarKuruldu)
         {
             kartlarKuruldu = true;
             // başlık: harita değil bölüm seçiliyor; şehir zaten açıksa "yeni bölüm" duyurusu yapılmaz
             Transform baslik = haritaPanel.transform.Find("Baslik");
-            if (baslik != null && baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = "BÖLÜM SEÇ";
+            if (baslik != null && baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = Dil.T("BÖLÜM SEÇ");
             if (acik) PlayerPrefs.SetInt("Bolum2Duyuruldu", 1);
             // 03.12: bölüm 3 (karlı harita) yakında: Şehir kartının temiz kopyası, atmosferden önce
             Transform kis = YakindaKartiKur(karantina, sehir);
-            HaritaKartiAtmosfer.Kur(karantina, HaritaKartiAtmosfer.Tur.Karantina, "KAM 02 · KONTROL NOKTASI", 0.6f);
-            HaritaKartiAtmosfer.Kur(sehir, HaritaKartiAtmosfer.Tur.Sehir, "KAM 07 · ŞEHİR MERKEZİ", 20.4f);
-            BolumCipi(karantina, "BÖLÜM 1");
-            BolumCipi(sehir, "BÖLÜM 2");
+            HaritaKartiAtmosfer.Kur(karantina, HaritaKartiAtmosfer.Tur.Karantina, Dil.T("KAM 02 · KONTROL NOKTASI"), 0.6f);
+            HaritaKartiAtmosfer.Kur(sehir, HaritaKartiAtmosfer.Tur.Sehir, Dil.T("KAM 07 · ŞEHİR MERKEZİ"), 20.4f);
+            BolumCipi(karantina, Dil.T("BÖLÜM 1"));
+            BolumCipi(sehir, Dil.T("BÖLÜM 2"));
             if (kis != null)
             {
-                HaritaKartiAtmosfer.Kur(kis, HaritaKartiAtmosfer.Tur.Kis, "KAM 09 · KUZEY HATTI", 23.7f);
-                BolumCipi(kis, "BÖLÜM 3");
+                HaritaKartiAtmosfer.Kur(kis, HaritaKartiAtmosfer.Tur.Kis, Dil.T("KAM 09 · KUZEY HATTI"), 23.7f);
+                BolumCipi(kis, Dil.T("BÖLÜM 3"));
                 YakindaDamgasi(kis);
             }
             // kilitli karta tıklanınca onay sesi çalmasın (hata sesini KilitUyari çalıyor)
@@ -855,8 +910,8 @@ public class AnaMenu : MonoBehaviour
         Sprite kare = Resources.Load<Sprite>("Kis/harita_kis");
         if (resim != null && kare != null && resim.TryGetComponent(out Image ri)) ri.sprite = kare;
         // 03.12: ad Şehir'e benzemesin (yeni, ayrı bir harita olacak)
-        if (kart.Find("Isim") is Transform isim && isim.TryGetComponent(out TextMeshProUGUI iy)) iy.text = "KUZEY HATTI";
-        KartAciklamasi(kart, "Kar hiç dinmedi, şebeke buz tuttu.\nYakında, bir sonraki güncellemeyle.");
+        if (kart.Find("Isim") is Transform isim && isim.TryGetComponent(out TextMeshProUGUI iy)) iy.text = Dil.T("KUZEY HATTI");
+        KartAciklamasi(kart, Dil.T("Kar hiç dinmedi, şebeke buz tuttu.\nYakında, bir sonraki güncellemeyle."));
         // oyuna girmez: yakında uyarısı
         if (kart.TryGetComponent(out Button b))
         {
@@ -912,11 +967,14 @@ public class AnaMenu : MonoBehaviour
         var kenar = Resim(yakindaDamga, "Kenar", cerceve, Amber, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         Ger(kenar.rectTransform);
         if (cerceve != null) { kenar.type = Image.Type.Sliced; kenar.pixelsPerUnitMultiplier = 1.2f; }
-        var baslik = MenuYazisi(yakindaDamga, "Baslik", "YAKINDA", font, 46f, Amber, new Vector2(0f, 14f), new Vector2(320f, 56f), TextAlignmentOptions.Center);
+        var baslik = MenuYazisi(yakindaDamga, "Baslik", Dil.T("YAKINDA"), font, 46f, Amber, new Vector2(0f, 14f), new Vector2(320f, 56f), TextAlignmentOptions.Center);
         baslik.fontStyle = FontStyles.Bold;
         baslik.characterSpacing = 16f;
-        var alt = MenuYazisi(yakindaDamga, "Alt", "GÜNCELLEMEYLE GELİYOR", font, 15f, new Color32(0xEA, 0xF0, 0xF5, 0xD8), new Vector2(0f, -30f), new Vector2(320f, 22f), TextAlignmentOptions.Center);
+        // İngilizcesi (COMING SOON) daha uzun: damgaya sığana dek küçülsün
+        baslik.enableAutoSizing = true; baslik.fontSizeMin = 24f; baslik.fontSizeMax = 46f;
+        var alt = MenuYazisi(yakindaDamga, "Alt", Dil.T("GÜNCELLEMEYLE GELİYOR"), font, 15f, new Color32(0xEA, 0xF0, 0xF5, 0xD8), new Vector2(0f, -30f), new Vector2(320f, 22f), TextAlignmentOptions.Center);
         alt.characterSpacing = 6f;
+        alt.enableAutoSizing = true; alt.fontSizeMin = 10f; alt.fontSizeMax = 15f;
     }
 
     // yakında kartına tıklanınca: hata sesi, damga sarsılır, zorluk açıklamasının yerinde kısa not
@@ -924,7 +982,7 @@ public class AnaMenu : MonoBehaviour
     {
         HataSesi();
         yakindaSarsinti = Time.unscaledTime;
-        uyariMetni = "<color=#FFAF1F>BÖLÜM 3 · KUZEY HATTI YAKINDA</color>  ·  bir sonraki güncellemeyle eklenecek";
+        uyariMetni = Dil.T("<color=#FFAF1F>BÖLÜM 3 · KUZEY HATTI YAKINDA</color>  ·  bir sonraki güncellemeyle eklenecek");
         uyariBitis = Time.unscaledTime + 3f;
         AciklamaGoster();
     }
@@ -939,6 +997,8 @@ public class AnaMenu : MonoBehaviour
         // sağ altta (sol üstte kamera etiketi, sol altta rekor rozeti var)
         var cip = Cip(resim, "Bolum", metin, s, font, Amber, new Color(0.1f, 0.07f, 0.02f), new Vector2(1f, 0f), new Vector2(-12f, 12f));
         cip.SetAsLastSibling();
+        var rozet = resim.Find("Rekor");
+        BolumCipiYeri(resim, rozet != null && rozet.gameObject.activeSelf);
     }
 
     static void YeniRozeti(Transform kart)
@@ -948,7 +1008,7 @@ public class AnaMenu : MonoBehaviour
         Sprite s = kart.TryGetComponent(out Image ki) ? ki.sprite : null;
         TMP_FontAsset font = kart.Find("Isim")?.GetComponent<TextMeshProUGUI>()?.font;
         // kamera saatinin altında
-        var cip = Cip(resim, "Yeni", "YENİ", s, font, new Color32(0x7F, 0xD9, 0x9A, 0xFF), new Color(0.03f, 0.1f, 0.05f), new Vector2(1f, 1f), new Vector2(-12f, -44f));
+        var cip = Cip(resim, "Yeni", Dil.T("YENİ"), s, font, new Color32(0x7F, 0xD9, 0x9A, 0xFF), new Color(0.03f, 0.1f, 0.05f), new Vector2(1f, 1f), new Vector2(-12f, -44f));
         cip.SetParent(kart, true);
         cip.SetAsLastSibling();
     }
@@ -1012,10 +1072,10 @@ public class AnaMenu : MonoBehaviour
         var di = delik.gameObject.AddComponent<Image>();
         di.color = new Color(0.1f, 0.07f, 0.02f); di.raycastTarget = false;
 
-        var baslik = MenuYazisi(kilit, "Baslik", "KİLİTLİ", font, 28f, Color.white, new Vector2(0f, -22f), new Vector2(400f, 36f), TextAlignmentOptions.Center);
+        var baslik = MenuYazisi(kilit, "Baslik", Dil.T("KİLİTLİ"), font, 28f, Color.white, new Vector2(0f, -22f), new Vector2(400f, 36f), TextAlignmentOptions.Center);
         baslik.fontStyle = FontStyles.Bold;
         baslik.characterSpacing = 12f;
-        var sart = MenuYazisi(kilit, "Sart", "Karantina Sokağı'nı temizle", font, 16f, new Color32(0xEA, 0xF0, 0xF5, 0xC8), new Vector2(0f, -54f), new Vector2(460f, 24f), TextAlignmentOptions.Center);
+        var sart = MenuYazisi(kilit, "Sart", Dil.T("Karantina Sokağı'nı temizle"), font, 16f, new Color32(0xEA, 0xF0, 0xF5, 0xC8), new Vector2(0f, -54f), new Vector2(460f, 24f), TextAlignmentOptions.Center);
         sart.characterSpacing = 3f;
     }
 
@@ -1039,22 +1099,27 @@ public class AnaMenu : MonoBehaviour
     static void KartAciklamasi(Transform kart, string metin)
     {
         Transform t = kart != null ? kart.Find("Aciklama") : null;
-        if (t != null && t.TryGetComponent(out TextMeshProUGUI yazi)) yazi.text = metin;
+        if (t == null || !t.TryGetComponent(out TextMeshProUGUI yazi)) return;
+        yazi.text = metin;
+        // İngilizcesi dört satıra kayıp kartın alt kenarına dayanıyordu: alanına sığmazsa biraz küçülür
+        if (!yazi.enableAutoSizing) { yazi.fontSizeMax = yazi.fontSize; yazi.fontSizeMin = yazi.fontSize * 0.78f; yazi.enableAutoSizing = true; }
     }
 
     static string RozetMetni(string sahne)
     {
         // 24.11 akşam: dalga yıldızları (hedefler) her haritada "★ 7/10"; hiç oynanmadıysa rozet yok
         int yt = Rekorlar.YildizToplam(sahne), ya = Rekorlar.YildizAzami(sahne);
-        string yildiz = ya > 0 ? "     " + Soluk + "YILDIZ</color>  " + (yt >= ya ? "<color=#FFAF1F><b>" : Parlak) + yt + " / " + ya + Kapat : "";
+        // anahtarlar Soluk / Parlak / Kapat açılmış hali; {0} yıldızın açılış etiketi (hepsi toplandıysa kehribar)
+        string yildiz = ya > 0 ? Dil.F("     <color=#8E9BA9>YILDIZ</color>  {0}{1} / {2}</b></color>", yt >= ya ? "<color=#FFAF1F><b>" : Parlak, yt, ya) : "";
         if (Rekorlar.Zafer(sahne) > 0)
         {
             int sn = Rekorlar.Sure(sahne);
             string renk = ColorUtility.ToHtmlStringRGB(Zorluk.Simdiki.renk);
-            return "<color=#" + renk + "><b>TEMİZLENDİ</b></color>" + (sn > 0 ? "     " + Soluk + "EN İYİ SÜRE</color>  " + Parlak + Rekorlar.SureYazisi(sn) + Kapat : "") + yildiz;
+            return Dil.F("<color=#{0}><b>TEMİZLENDİ</b></color>", renk)
+                 + (sn > 0 ? Dil.F("     <color=#8E9BA9>EN İYİ SÜRE</color>  <color=#EAF0F5><b>{0}</b></color>", Rekorlar.SureYazisi(sn)) : "") + yildiz;
         }
         int dalga = Rekorlar.Dalga(sahne);
-        return dalga > 0 ? Soluk + "REKOR</color>  " + Parlak + dalga + ". DALGA" + Kapat + yildiz : (yt > 0 ? yildiz.TrimStart() : null);
+        return dalga > 0 ? Dil.F("<color=#8E9BA9>REKOR</color>  <color=#EAF0F5><b>{0}. DALGA</b></color>", dalga) + yildiz : (yt > 0 ? yildiz.TrimStart() : null);
     }
 
     // ------------------------------------------------------------------ sicil: harita × zorluk rekorları, toplamlar, rütbe, nişanlar
@@ -1095,7 +1160,7 @@ public class AnaMenu : MonoBehaviour
         if (ayirac != null) ayirac.anchoredPosition += new Vector2(0f, fark + 17f);
         Transform aksan = govde.Find("AksanCizgi");
         if (aksan is RectTransform art) art.anchoredPosition += new Vector2(0f, fark);
-        if (baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = "SİCİL";
+        if (baslik.TryGetComponent(out TextMeshProUGUI baslikYazi)) baslikYazi.text = Dil.T("SİCİL");
         geri.anchoredPosition = new Vector2(0f, -288f);
         var gb = geri.GetComponent<Button>();
         gb.onClick = new Button.ButtonClickedEvent();
@@ -1119,7 +1184,7 @@ public class AnaMenu : MonoBehaviour
         float sutun0 = -330f, sutunAdim = 108f;
         for (int z = 0; z < seviyeSayisi; z++)
         {
-            var b = MenuYazisi(kok, "Sutun_" + z, Zorluk.Al((Zorluk.Seviye)z).ad, font, 14f, Zorluk.Al((Zorluk.Seviye)z).renk, new Vector2(sutun0 + z * sutunAdim + 12f, 196f), new Vector2(100f, 20f), TextAlignmentOptions.MidlineLeft);
+            var b = MenuYazisi(kok, "Sutun_" + z, Dil.T(Zorluk.Al((Zorluk.Seviye)z).ad), font, 14f, Zorluk.Al((Zorluk.Seviye)z).renk, new Vector2(sutun0 + z * sutunAdim + 12f, 196f), new Vector2(100f, 20f), TextAlignmentOptions.MidlineLeft);
             b.characterSpacing = 4f;
             b.fontStyle = FontStyles.Bold;
         }
@@ -1153,7 +1218,7 @@ public class AnaMenu : MonoBehaviour
 
         // sol alt: nişanlar
         Baslik(kok, "NİŞANLAR", font, new Vector2(-560f, -60f));
-        var not = MenuYazisi(kok, "NisanNot", "ek kural açıkken kazanılan zafer", font, 12f, SolukRenk, new Vector2(-400f, -60f), new Vector2(400f, 18f), TextAlignmentOptions.MidlineLeft);
+        var not = MenuYazisi(kok, "NisanNot", Dil.T("ek kural açıkken kazanılan zafer"), font, 12f, SolukRenk, new Vector2(-400f, -60f), new Vector2(400f, 18f), TextAlignmentOptions.MidlineLeft);
         not.rectTransform.pivot = new Vector2(0f, 0.5f);
         int ns = Zorluk.Kurallar.Length;
         nisanElmaslari = new Image[ns]; nisanAdlari = new TextMeshProUGUI[ns]; nisanAltlari = new TextMeshProUGUI[ns]; nisanZeminleri = new Image[ns];
@@ -1168,17 +1233,18 @@ public class AnaMenu : MonoBehaviour
             var elmas = Resim(zemin.rectTransform, "Elmas", Beyaz(), Amber, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(16f, 16f));
             elmas.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
             nisanElmaslari[i] = elmas;
-            var ad = MenuYazisi(zemin.rectTransform, "Ad", Zorluk.Kurallar[i].nisan, font, 12f, MetinRengi, new Vector2(38f, 10f), new Vector2(108f, 18f), TextAlignmentOptions.MidlineLeft);
+            var ad = MenuYazisi(zemin.rectTransform, "Ad", Dil.T(Zorluk.Kurallar[i].nisan), font, 12f, MetinRengi, new Vector2(38f, 10f), new Vector2(100f, 18f), TextAlignmentOptions.MidlineLeft);
             ad.rectTransform.anchorMin = ad.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ad.rectTransform.pivot = new Vector2(0f, 0.5f);
             ad.fontStyle = FontStyles.Bold;
             ad.enableAutoSizing = true; ad.fontSizeMin = 9f; ad.fontSizeMax = 12f;
             nisanAdlari[i] = ad;
-            var alt = MenuYazisi(zemin.rectTransform, "Alt", Zorluk.Kurallar[i].ad + " ile zafer", font, 10f, SolukRenk, new Vector2(38f, -10f), new Vector2(108f, 16f), TextAlignmentOptions.MidlineLeft);
+            // "CAM JENERATÖR ile zafer" / "GLASS GENERATOR win" kartın kenarına dayanıyordu: sağda pay, sığmazsa iki satır
+            var alt = MenuYazisi(zemin.rectTransform, "Alt", Dil.F("{0} ile zafer", Dil.T(Zorluk.Kurallar[i].ad)), font, 10f, SolukRenk, new Vector2(38f, -14f), new Vector2(100f, 26f), TextAlignmentOptions.MidlineLeft);
             alt.rectTransform.anchorMin = alt.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             alt.rectTransform.pivot = new Vector2(0f, 0.5f);
-            // "CAM JENERATÖR ile zafer" kartın dışına çıkıyordu
-            alt.enableAutoSizing = true; alt.fontSizeMin = 7f; alt.fontSizeMax = 10f;
+            alt.enableWordWrapping = true; alt.lineSpacing = -12f;
+            alt.enableAutoSizing = true; alt.fontSizeMin = 8f; alt.fontSizeMax = 10f;
             nisanAltlari[i] = alt;
         }
 
@@ -1188,7 +1254,7 @@ public class AnaMenu : MonoBehaviour
         for (int i = 0; i < etiketler.Length; i++)
         {
             float y = 196f - i * 34f;
-            var e = MenuYazisi(kok, "ToplamAd_" + i, etiketler[i], font, 15f, SolukRenk, new Vector2(150f, y), new Vector2(250f, 24f), TextAlignmentOptions.MidlineLeft);
+            var e = MenuYazisi(kok, "ToplamAd_" + i, Dil.T(etiketler[i]), font, 15f, SolukRenk, new Vector2(150f, y), new Vector2(250f, 24f), TextAlignmentOptions.MidlineLeft);
             e.rectTransform.pivot = new Vector2(0f, 0.5f);
             e.characterSpacing = 3f;
             var v = MenuYazisi(kok, "Toplam_" + i, "", font, 19f, MetinRengi, new Vector2(560f, y), new Vector2(220f, 26f), TextAlignmentOptions.MidlineRight);
@@ -1228,7 +1294,8 @@ public class AnaMenu : MonoBehaviour
             if (i % 4 != 0)
                 basamakCizgileri[i] = Resim(kok, "BasamakCizgi_" + i, null, new Color(1f, 1f, 1f, 0.12f), new Vector2(0.5f, 0.5f), new Vector2(x - 51f, y), new Vector2(56f, 2f));
             basamakRozetleri[i] = RutbeRozeti.Kur(kok, i, 38f, new Vector2(x, y));
-            var ad = MenuYazisi(kok, "BasamakAd_" + i, Rutbe.Basamaklar[i].ad, font, 11f, SolukRenk, new Vector2(x, y - 28f), new Vector2(100f, 15f), TextAlignmentOptions.Center);
+            // şimdiki basamak kalın yazılınca EN "EXECUTIONER HUNTER" 100'lük kutuya 8'de de sığmıyordu: kutu komşu adlara değmeden 114
+            var ad = MenuYazisi(kok, "BasamakAd_" + i, Rutbe.Ad(i), font, 11f, SolukRenk, new Vector2(x, y - 28f), new Vector2(114f, 15f), TextAlignmentOptions.Center);
             ad.characterSpacing = 1f;
             ad.enableAutoSizing = true; ad.fontSizeMin = 8f; ad.fontSizeMax = 11f;
             basamakAdlari[i] = ad;
@@ -1236,7 +1303,7 @@ public class AnaMenu : MonoBehaviour
             esik.characterSpacing = 2f;
             basamakEsikleri[i] = esik;
         }
-        var hesap = MenuYazisi(kok, "RutbeHesap", "TECRÜBE   zombi başına 1  ·  zafer KOLAY 100 · ORTA 250 · ZOR 500 · KÂBUS 900", font, 11f,
+        var hesap = MenuYazisi(kok, "RutbeHesap", Dil.T("TECRÜBE   zombi başına 1  ·  zafer KOLAY 100 · ORTA 250 · ZOR 500 · KÂBUS 900"), font, 11f,
                                new Color(0.56f, 0.61f, 0.66f, 0.8f), new Vector2(150f, -244f), new Vector2(410f, 16f), TextAlignmentOptions.MidlineLeft);
         hesap.rectTransform.pivot = new Vector2(0f, 0.5f);
         hesap.enableAutoSizing = true; hesap.fontSizeMin = 8f; hesap.fontSizeMax = 11f;
@@ -1244,9 +1311,10 @@ public class AnaMenu : MonoBehaviour
         kopya.SetActive(false);
     }
 
+    // metin Türkçe gelir (nesne adı Türkçe kalsın), ekrana seçili dilde yazılır
     static void Baslik(Transform ust, string metin, TMP_FontAsset font, Vector2 konum)
     {
-        var b = MenuYazisi(ust, "Baslik_" + metin, metin, font, 18f, Amber, konum, new Vector2(400f, 26f), TextAlignmentOptions.MidlineLeft);
+        var b = MenuYazisi(ust, "Baslik_" + metin, Dil.T(metin), font, 18f, Amber, konum, new Vector2(400f, 26f), TextAlignmentOptions.MidlineLeft);
         b.rectTransform.pivot = new Vector2(0f, 0.5f);
         b.characterSpacing = 8f;
         var cizgi = Resim(ust, "BaslikCizgi_" + metin, null, new Color(Amber.r, Amber.g, Amber.b, 0.5f), new Vector2(0.5f, 0.5f), konum + new Vector2(0f, -17f), new Vector2(40f, 2f));
@@ -1270,21 +1338,21 @@ public class AnaMenu : MonoBehaviour
                 sicilMadalyaIc[h, z].color = var ? Color.Lerp(c, Color.white, 0.35f) : new Color(1f, 1f, 1f, 0f);
                 if (var)
                 {
-                    sicilAna[h, z].text = sure > 0 ? Rekorlar.SureYazisi(sure) : "TEMİZ";
+                    sicilAna[h, z].text = sure > 0 ? Rekorlar.SureYazisi(sure) : Dil.T("TEMİZ");
                     sicilAna[h, z].color = MetinRengi;
-                    sicilAlt[h, z].text = zafer + " ZAFER";
+                    sicilAlt[h, z].text = Dil.F("{0} ZAFER", zafer);
                 }
                 else if (dalga > 0)
                 {
-                    sicilAna[h, z].text = dalga + ". DALGA";
+                    sicilAna[h, z].text = Dil.F("{0}. DALGA", dalga);
                     sicilAna[h, z].color = SolukRenk;
-                    sicilAlt[h, z].text = "en ileri dalga";
+                    sicilAlt[h, z].text = Dil.T("en ileri dalga");
                 }
                 else
                 {
                     sicilAna[h, z].text = "—";
                     sicilAna[h, z].color = new Color(0.56f, 0.61f, 0.66f, 0.5f);
-                    sicilAlt[h, z].text = Zorluk.Kilitli(seviye) ? "kilitli" : "oynanmadı";
+                    sicilAlt[h, z].text = Zorluk.Kilitli(seviye) ? Dil.T("kilitli") : Dil.T("oynanmadı");
                 }
             }
         }
@@ -1300,15 +1368,15 @@ public class AnaMenu : MonoBehaviour
         sicilRutbe.color = kademe;
         sicilRutbeDolgu.color = kademe;
         sicilRutbeDolgu.rectTransform.sizeDelta = new Vector2(324f * Rutbe.Ilerleme(t), 4f);
-        sicilRutbeIlerleme.text = sonraki < 0 ? Rekorlar.Sayi(t) + " TECRÜBE  ·  EN ÜST RÜTBE"
-                                              : Rekorlar.Sayi(t) + " / " + Rekorlar.Sayi(sonraki) + " TECRÜBE  ·  SONRAKİ: " + Rutbe.Ad(b + 1);
+        sicilRutbeIlerleme.text = sonraki < 0 ? Dil.F("{0} TECRÜBE  ·  EN ÜST RÜTBE", Rekorlar.Sayi(t))
+                                              : Dil.F("{0} / {1} TECRÜBE  ·  SONRAKİ: {2}", Rekorlar.Sayi(t), Rekorlar.Sayi(sonraki), Rutbe.Ad(b + 1));
         for (int i = 0; i < basamakRozetleri.Length; i++)
         {
             bool gecti = i <= b;
             basamakRozetleri[i].Kilitle(!gecti);
             basamakAdlari[i].color = i == b ? kademe : gecti ? MetinRengi : SolukRenk;
             basamakAdlari[i].fontStyle = i == b ? FontStyles.Bold : FontStyles.Normal;
-            basamakEsikleri[i].text = i == b ? "ŞİMDİ" : gecti ? "" : Rekorlar.Sayi(Rutbe.Basamaklar[i].esik);
+            basamakEsikleri[i].text = i == b ? Dil.T("ŞİMDİ") : gecti ? "" : Rekorlar.Sayi(Rutbe.Basamaklar[i].esik);
             basamakEsikleri[i].color = i == b ? Amber : new Color(0.56f, 0.61f, 0.66f, 0.6f);
             if (basamakCizgileri[i] != null)
             {
@@ -1444,7 +1512,7 @@ public class AnaMenu : MonoBehaviour
         {
             float oran = Mathf.Clamp01(op.progress / 0.9f);
             if (yuklemeDolgu != null) yuklemeDolgu.fillAmount = oran;
-            if (yuklemeYazi != null) yuklemeYazi.text = "YÜKLENİYOR  %" + Mathf.RoundToInt(oran * 100f);
+            if (yuklemeYazi != null) yuklemeYazi.text = Dil.F("YÜKLENİYOR  %{0}", Mathf.RoundToInt(oran * 100f));
             yield return null;
         }
     }
@@ -1459,7 +1527,7 @@ public class AnaMenu : MonoBehaviour
         "İpucu: Pompalıda sağ tık iki namluyu birden ateşler. Yakından kol bacak koparır.",
         "İpucu: Zombinin koluna art arda vurursan kol kopar ve savunmaya daha zayıf vurur.",
         "İpucu: Polis zombinin yeleği gövde atışlarını yutar; kafaya ya da kol / bacağa vur.",
-        "İpucu: Gölge kadın karanlıkta görünmez ve mermiyi az alır; feneri ({F}) üstüne tut, ışıkta tam vurursun.",
+        "İpucu: Gölge kadın karanlıkta görünmez ve mermiyi az alır. Jeneratör ışıkları gölgeyi göstermez; feneri ({F}) üstüne tut, ışıkta tam vurursun.",
         "İpucu: Feneri yakındaki zombinin yüzüne tut: gözü kamaşır, sendeler, jeneratöre inen vuruşu kesilir. Pil kapalıyken dolar.",
         "İpucu: Asker pimi çekince uzaktan vur; bombayı jeneratörün dibine bırakmasın.",
         "İpucu: Balta yıprandıkça kırılabilir; kırılsa da mermi kutuları onu azar azar onarır. ZOR ve KÂBUS'ta her vuruşta daha az yıpranır.",
@@ -1474,8 +1542,8 @@ public class AnaMenu : MonoBehaviour
         "İpucu: Rütben indirdiğin zombi ve zaferlerle yükselir; zor zorluktaki zafer daha çok tecrübe verir.",
     };
 
-    // ipucundaki tuşlar ayardaki atamadan (24.11)
-    static string IpucuMetni(string s) => s.Replace("{E}", Tuslar.Ad(Tuslar.Eylem.Etkilesim)).Replace("{F}", Tuslar.Ad(Tuslar.Eylem.Fener)).Replace("{I}", Tuslar.Ad(Tuslar.Eylem.Incele));
+    // ipucundaki tuşlar ayardaki atamadan (24.11); 05.12: önce seçili dile çevrilir ({E} {F} {I} çeviride de durur)
+    static string IpucuMetni(string s) => Dil.T(s).Replace("{E}", Tuslar.Ad(Tuslar.Eylem.Etkilesim)).Replace("{F}", Tuslar.Ad(Tuslar.Eylem.Fener)).Replace("{I}", Tuslar.Ad(Tuslar.Eylem.Incele));
 
     // yükleme ekranındaki ipucu her seferinde değişsin
     void IpucuSec()

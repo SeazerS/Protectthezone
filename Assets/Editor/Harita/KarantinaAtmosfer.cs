@@ -204,17 +204,21 @@ public static partial class KarantinaSahne
         L("Kum torbasi siperleri: 6");
     }
 
+    // Ceset_1..7'nin prefabları sırayla (CesetYatir yeniden pişirirken de bunu okur)
+    public static readonly string[] CesetPrefablari =
+        { "Warzombie F Pedroso", "copzombie_l_actisdato", "Zombiegirl W Kurniawan", "Girlscout T Masuyama", "copzombie_l_actisdato", "Warzombie F Pedroso", "Zombiegirl W Kurniawan" };
+
     static void Cesetler(Transform grp)
     {
         var liste = new (string pf, Vector3 p, float yaw)[]
         {
-            ("Warzombie F Pedroso", Z(-4.9f, -38.4f), 200f),
-            ("copzombie_l_actisdato", Z(4.6f, -37.0f), 150f),
-            ("Zombiegirl W Kurniawan", Z(-7.3f, -26.5f), 80f),
-            ("Girlscout T Masuyama", Z(2.2f, -12.5f), 310f),
-            ("copzombie_l_actisdato", Z(3.0f, 39.0f), 20f),
-            ("Warzombie F Pedroso", Z(-27.5f, 40.5f), 95f),
-            ("Zombiegirl W Kurniawan", Z(-0.8f, 79.2f), 175f),
+            (CesetPrefablari[0], Z(-4.9f, -38.4f), 200f),
+            (CesetPrefablari[1], Z(4.6f, -37.0f), 150f),
+            (CesetPrefablari[2], Z(-7.3f, -26.5f), 80f),
+            (CesetPrefablari[3], Z(2.2f, -12.5f), 310f),
+            (CesetPrefablari[4], Z(3.0f, 39.0f), 20f),
+            (CesetPrefablari[5], Z(-27.5f, 40.5f), 95f),
+            (CesetPrefablari[6], Z(-0.8f, 79.2f), 175f),
         };
         int i = 0;
         foreach (var (pf, p, yaw) in liste)

@@ -150,7 +150,12 @@ public static class InceleTest
                 int kk = k;
                 Sonra(k == 0 ? 3 : 8, () => Cek($"{adlar[ix]}_{kk + 1:00}"));
             }
-            Sonra(10, () => Kontrol(!SilahInceleme.Suruyor, $"{adlar[ix]}: inceleme bitti"));
+            // 08.12 bitis kontrolu silahin kendi suresinden 0.2 sn sonra: eskiden 2.57 sn'de sabitti, 2.65 / 3.0 / 3.2 sn suren magnum / sniper / baltada
+            // inceleme surerken bakip HATA veriyordu (gevsetme degil: sure SilahInceleme.Sure'den, payi 6 kare)
+            var silahKomp = gm.Weapons != null && ix < gm.Weapons.Length && gm.Weapons[ix] != null ? gm.Weapons[ix].GetComponent<SilahTemel>() : null;
+            // 08.12 gece: yedek sure bayat 2.4 (eski balta) yerine en uzun guncel inceleme suresi 3.55 (dugmeli sniper); bilesen varsa silahin kendi suresi
+            float kendiSure = silahKomp != null ? SilahInceleme.Sure(silahKomp) : 3.55f;
+            Sonra(Mathf.Max(10, Mathf.CeilToInt(kendiSure * 30f) + 6 - 67), () => Kontrol(!SilahInceleme.Suruyor, $"{adlar[ix]}: inceleme bitti (kendi suresi {kendiSure:F2} sn)"));
         }
         // iptal: inceleme sırasında ateş tuşu
         if (!parmakProbe)

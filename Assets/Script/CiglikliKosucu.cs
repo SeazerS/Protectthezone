@@ -67,6 +67,8 @@ public class CiglikliKosucu : MonoBehaviour
     void LateUpdate()
     {
         if (!bekliyor) return;
+        // 08.12 boss girişinde dünya donukken çığlık başlamasın, giriş bitince atsın
+        if (dusman.Donuk && !dusman.OlduMu) return;
         // boss düzenli kükremesinin ortasındaysa bitmesini bekle (en çok 5 sn): aynı Roar durumu ve tetik, öfke çığlığı ikinci kez kayarak oynuyordu
         if (kukreme != null && !dusman.OlduMu && Time.time - beklemeBas < 5f
             && (kukreme.Kukruyor || (animator != null && animator.GetCurrentAnimatorStateInfo(0).IsName("Roar")))) return;

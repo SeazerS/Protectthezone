@@ -149,7 +149,12 @@ public static class InceleTest25
             for (int i = 0; i <= 10; i++)
             {
                 // ust kol (omuz ucu dahil)
-                if (Gorunur(Vector3.Lerp(u.position, a.position, i / 10f), 0.03f, out float z1)) { ustVar = true; ustZ = Mathf.Min(ustZ, z1); }
+                if (Gorunur(Vector3.Lerp(u.position, a.position, i / 10f), 0.03f, out float z1))
+                {
+                    // 08.12 tani: sniperda ust kolun hangi anda ve hangi kolda gorundugunu yaz (olcu degismez)
+                    if (!ustVar && anahtar.StartsWith("sniper")) L($"UST {anahtar} t {zt:F2} kol {y} nokta {i} z {z1:F3}");
+                    ustVar = true; ustZ = Mathf.Min(ustZ, z1);
+                }
                 if (Gorunur(Vector3.Lerp(a.position, e.position, i / 10f), 0.03f, out float z2) && z2 < k.enYakin) { k.enYakin = z2; k.enYakinT = zt; }
             }
         }
@@ -174,7 +179,7 @@ public static class InceleTest25
         if (s is Balta)
         {
             var bk = s.GetComponent<BaltaKollari>();
-            if (bk != null && bk.SuzmeAgirligi > 0.99f)
+            if (bk != null && bk.KistirAgirligi > 0.99f)
             {
                 float u = Vector3.Distance(bk.SonParmakUcu, bk.SonKenarNoktasi);
                 baltaUcEnKotu = Mathf.Max(baltaUcEnKotu, u); baltaUcToplam += u; baltaKareSayisi++;
@@ -214,7 +219,7 @@ public static class InceleTest25
                 bool kp = kapali;
                 float py = pay;
                 string ek = kp ? "eski" : ix == 4 ? $"pay{py:0.0}".Replace('.', '_').Replace(',', '_') : "yeni";
-                Sonra(5, () => { SilahInceleme.TestGovdeSabitKapali = kp; if (ix == 4) { BaltaKollari.SuzmeAgizPayi = py; simdikiPay = py; } anahtar = adlar[ix] + "_" + ek; olc = true; Kontrol(SilahInceleme.Instance.Baslat(), $"{adlar[ix]} ({ek}) inceleme basladi, kol koku {SilahInceleme.Instance.GovdeKokAdi}"); });
+                Sonra(5, () => { SilahInceleme.TestGovdeSabitKapali = kp; if (ix == 4) { simdikiPay = py; } anahtar = adlar[ix] + "_" + ek; olc = true; Kontrol(SilahInceleme.Instance.Baslat(), $"{adlar[ix]} ({ek}) inceleme basladi, kol koku {SilahInceleme.Instance.GovdeKokAdi}"); });
                 int n = Mathf.CeilToInt(sureler[i] / 0.2f);
                 for (int k = 0; k < n; k++)
                 {
@@ -234,7 +239,7 @@ public static class InceleTest25
                         {
                             var bk = SilahTemel.Eldeki.GetComponent<BaltaKollari>();
                             Yakin($"balta_{ek}_parmak_{zt:0.0}".Replace('.', '_').Replace(',', '_'), bk.SonKenarNoktasi, (bk.SonKenarNoktasi - cam.transform.position).normalized, 0.28f);
-                            L($"balta {ek} t {zt:F1}: suzme agirlik {bk.SuzmeAgirligi:F2}, parmak ucu - kenar {Vector3.Distance(bk.SonParmakUcu, bk.SonKenarNoktasi) * 100f:F1} cm, sol bilek {BilekAcisi(SilahTemel.Eldeki.transform, "l"):F0}");
+                            L($"balta {ek} t {zt:F1}: kistirma agirlik {bk.KistirAgirligi:F2}, parmak ucu - kenar {Vector3.Distance(bk.SonParmakUcu, bk.SonKenarNoktasi) * 100f:F1} cm, sol bilek {BilekAcisi(SilahTemel.Eldeki.transform, "l"):F0}");
                         }
                     });
                 }

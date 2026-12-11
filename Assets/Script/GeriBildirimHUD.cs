@@ -48,11 +48,16 @@ public class GeriBildirimHUD : MonoBehaviour
     float bekleyenZaman = -1f, bekleyenSes, bekleyenPerde = 1f;
 
     // öldürünce zombinin yanında "33 m  KAFADAN" (bütün silahlar, bomba ve varil de): çarparak iner, altından çizgi çıkar, yükselip söner
-    class Etiket { public RectTransform kok, cizgi; public TextMeshProUGUI yazi; public Image cizgiResim; public Vector3 dunya; public Color renk; public float bas = -10f, genislik; public bool acik; }
+    class Etiket { public RectTransform kok, cizgi; public TextMeshProUGUI yazi; public Image cizgiResim; public Vector3 dunya; public Color renk; public float bas = -10f, genislik; public bool acik, solda; }
+    // 09.12 (kullanıcı: arayüz pürüzü): etiket doğuşta 2.3 kat büyüyüp sağ kenardan taşıyordu; kenar payı ve büyümenin tepesi
+    // harf payı: hizalanan kenarda son / ilk harf çerçeveden birkaç birim taşar (büyüyünce o kadar fazla)
+    const float EtiketKenarPayi = 16f, EtiketPopTepe = 2.3f, EtiketHarfPayi = 5f;
     // kafadan: vuruş yerinde açılan halka
     class Halka { public RectTransform rt; public Image resim; public Vector3 dunya; public float bas = -10f; public bool acik; }
     const int EtiketSayisi = 8, HalkaSayisi = 4;
     const float EtiketOmru = 1.4f, HalkaOmru = 0.45f;
+    // boss barı 124'te, yıldız paneli ~273'te bitiyor: dünya etiketi 290'ın altında kalır
+    const float EtiketTavani = 290f;
     readonly Etiket[] etiketler = new Etiket[EtiketSayisi];
     readonly Halka[] halkalar = new Halka[HalkaSayisi];
     RectTransform etiketKatmani;
@@ -74,7 +79,7 @@ public class GeriBildirimHUD : MonoBehaviour
     CanvasGroup vurguGrup;
     float vurguBas = -10f, vurguGenislik;
     // seri vurgusu kısa, yankı rezonans yazısı biraz daha uzun kalıyor
-    float vurguOmru = 1.25f;
+    float vurguOmru = 1.25f, vurguPop = 0.5f;
 
     static GeriBildirimHUD etkin;
 
@@ -266,6 +271,8 @@ public class GeriBildirimHUD : MonoBehaviour
         vurguSayi.color = Metin;
         vurguSayi.outlineWidth = 0.2f;
         vurguSayi.outlineColor = new Color32(0, 0, 0, 220);
+        // uzun yankı cümlesi ("YOUR ECHO TURNED ON A GENERATOR ATTACKER") ekrandan taşıyordu: kutusuna sığana kadar küçülür
+        YaziSigdir.Sigdir(vurguSayi, 0.5f);
 
         vurguSol = VurguSeridi("Sol", MenuBasligi.Serit(true));
         vurguSag = VurguSeridi("Sag", MenuBasligi.Serit(false));
@@ -298,7 +305,8 @@ public class GeriBildirimHUD : MonoBehaviour
         seriGrup.interactable = false;
 
         seriAd = YeniYazi("Ad", seriKok, font, 16f, Vector2.zero, new Vector2(260f, 22f));
-        Sola(seriAd.rectTransform, new Vector2(0f, 24f));
+        // ×N büyüyüp otururken Ç çengeline biniyordu: ad biraz yukarıda
+        Sola(seriAd.rectTransform, new Vector2(0f, 30f));
         seriAd.alignment = TextAlignmentOptions.MidlineLeft;
         seriAd.characterSpacing = 8f;
         seriAd.color = Metin;
@@ -519,7 +527,7 @@ public class GeriBildirimHUD : MonoBehaviour
         if (bossEvre != null) bossEvre.enabled = !acik;
         if (bossCerceveResim != null) bossCerceveResim.color = acik ? Color.Lerp(new Color(1f, 1f, 1f, 0.22f), new Color(SersemRengi.r, SersemRengi.g, SersemRengi.b, 0.75f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 9f)) : new Color(1f, 1f, 1f, 0.22f);
         if (!acik) return;
-        string m = "SERSEMLEDİ  ·  " + kalan.ToString("0.0") + " sn";
+        string m = Dil.F("SERSEMLEDİ  ·  {0:0.0} sn", kalan);
         if (bossSersem.text != m) bossSersem.text = m;
         bossSersem.color = Color.Lerp(SersemRengi, Color.white, 0.25f + 0.25f * Mathf.Sin(Time.unscaledTime * 9f));
         float u = Mathf.Clamp01(kalan / Mathf.Max(0.01f, toplam));
@@ -531,7 +539,7 @@ public class GeriBildirimHUD : MonoBehaviour
     public void BossEvre(int evre)
     {
         bossEvreNo = Mathf.Clamp(evre, 0, 3);
-        if (bossEvre != null) bossEvre.text = "EVRE " + (bossEvreNo + 1) + " / 4" + (bossEvreNo == 1 ? "  ·  YARALI" : bossEvreNo == 2 ? "  ·  ÖFKE" : bossEvreNo == 3 ? "  ·  SON GÜÇ" : "");
+        if (bossEvre != null) bossEvre.text = Dil.F("EVRE {0} / 4", bossEvreNo + 1) + (bossEvreNo == 1 ? "  ·  " + Dil.T("YARALI") : bossEvreNo == 2 ? "  ·  " + Dil.T("ÖFKE") : bossEvreNo == 3 ? "  ·  " + Dil.T("SON GÜÇ") : "");
         if (bossDolguResim != null) bossDolguResim.color = EvreRenkleri[bossEvreNo];
     }
 
@@ -619,7 +627,7 @@ public class GeriBildirimHUD : MonoBehaviour
         Vector2 ust = bossDolgu.anchorMax;
         ust.x = bossOran;
         bossDolgu.anchorMax = ust;
-        if (bossYuzde != null) bossYuzde.text = "%" + Mathf.CeilToInt(bossOran * 100f);
+        if (bossYuzde != null) bossYuzde.text = Dil.F("%{0}", Mathf.CeilToInt(bossOran * 100f));
     }
 
     public void BossBariGizle()
@@ -717,12 +725,12 @@ public class GeriBildirimHUD : MonoBehaviour
         karedeOlen = oldurmeKaresi == Time.frameCount ? karedeOlen + 1 : 1;
         oldurmeKaresi = Time.frameCount;
         // baltada metre yazmanın anlamı yok
-        string metin = balta ? "<size=120%><b>BALTA</b></size>" : "<size=135%><b>" + Mathf.RoundToInt(mesafe) + "</b></size><size=70%> m</size>";
-        if (kafa) metin += "   <b>KAFADAN</b>";
-        if (karedeOlen == 2) metin += "   ÇİFTE";
-        else if (karedeOlen == 3) metin += "   ÜÇLÜ";
+        string metin = balta ? "<size=120%><b>" + Dil.T("BALTA") + "</b></size>" : "<size=135%><b>" + Mathf.RoundToInt(mesafe) + "</b></size><size=70%> m</size>";
+        if (kafa) metin += "   <b>" + Dil.T("KAFADAN") + "</b>";
+        if (karedeOlen == 2) metin += "   " + Dil.T("ÇİFTE");
+        else if (karedeOlen == 3) metin += "   " + Dil.T("ÜÇLÜ");
         else if (karedeOlen > 3) metin += "   ×" + karedeOlen;
-        if (mesafe >= 60f) metin = "<size=70%>UZAK ATIŞ</size>   " + metin;
+        if (mesafe >= 60f) metin = "<size=70%>" + Dil.T("UZAK ATIŞ") + "</size>   " + metin;
         Color renk = karedeOlen >= 2 ? oldurmeRengi : kafa ? kafaIsabetRengi : Metin;
         Vector3 tepe = d.KafaUstu;
         EtiketGoster(tepe, metin, renk);
@@ -764,6 +772,22 @@ public class GeriBildirimHUD : MonoBehaviour
         e.yazi.ForceMeshUpdate();
         e.genislik = Mathf.Max(40f, e.yazi.preferredWidth);
         e.cizgiResim.color = renk;
+        // sağa sığmıyorsa (büyümenin tepesiyle) hedefin soluna, sağa hizalı kurulur: büyüme ekranın içine doğru olur; ömrü boyunca yanı değişmez
+        e.solda = false;
+        if (Ekranda(dunya, out Vector2 yer))
+        {
+            float yari = etiketKatmani.rect.width * 0.5f - EtiketKenarPayi, w = (e.genislik + 2f) * EtiketPopTepe;
+            float sagBos = yari - (yer.x + 26f), solBos = (yer.x - 26f) + yari;
+            e.solda = sagBos < w && solBos > sagBos;
+        }
+        Vector2 yon = e.solda ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
+        e.kok.pivot = yon;
+        e.yazi.rectTransform.anchorMin = e.yazi.rectTransform.anchorMax = yon;
+        e.yazi.rectTransform.pivot = yon;
+        e.yazi.alignment = e.solda ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+        e.cizgi.anchorMin = e.cizgi.anchorMax = yon;
+        e.cizgi.pivot = yon;
+        e.cizgi.anchoredPosition = new Vector2(e.solda ? -2f : 2f, -17f);
         EtiketYerlestir(e, 0f);
     }
 
@@ -801,9 +825,16 @@ public class GeriBildirimHUD : MonoBehaviour
         e.cizgiResim.enabled = gorunur;
         if (!gorunur) return;
         float yukselme = 44f * (1f - Mathf.Pow(1f - Mathf.Clamp01(gecen / EtiketOmru), 2f));
-        e.kok.anchoredPosition = yerel + new Vector2(26f, 20f + yukselme);
         float u = Mathf.Clamp01(gecen / 0.16f);
         float pop = 1f + 1.3f * Mathf.Pow(1f - u, 2.2f) - 0.1f * Mathf.Sin(u * Mathf.PI);
+        Vector2 konum = yerel + new Vector2(e.solda ? -26f : 26f, 20f + yukselme);
+        // üst banda çıkan etiket (boss sersemi) boss adının / üst panellerin üstüne biniyordu: üst kenarı tavanın altında kalsın
+        float tavan = etiketKatmani.rect.height * 0.5f - EtiketTavani - 28f * pop;
+        if (konum.y > tavan) konum.y = tavan;
+        // 09.12: yatayda tuvalin içinde kalsın (alt çizgi dahil, kenardan 16 birim pay)
+        float yari = etiketKatmani.rect.width * 0.5f - EtiketKenarPayi, harf = EtiketHarfPayi * pop, gen = (e.genislik + 2f) * pop + harf;
+        konum.x = e.solda ? Mathf.Clamp(konum.x, -yari + gen, Mathf.Max(-yari + gen, yari - harf)) : Mathf.Clamp(konum.x, -yari + harf, Mathf.Max(-yari + harf, yari - gen));
+        e.kok.anchoredPosition = konum;
         e.kok.localScale = new Vector3(pop, pop, 1f);
         float alfa = Mathf.Clamp01((EtiketOmru - gecen) / 0.35f);
         Color c = Color.Lerp(Color.white, e.renk, Mathf.Clamp01((gecen - 0.06f) / 0.16f));
@@ -900,9 +931,9 @@ public class GeriBildirimHUD : MonoBehaviour
         gosterilenIpuclari.Add(anahtar);
         PlayerPrefs.SetInt(k, n + 1);
         etkin.seritIpucu = new Ipucu { anahtar = anahtar, tus = tus, metin = metin, azami = azami, sure = sure };
-        etkin.ipucuYazi.text = (string.IsNullOrEmpty(tus) ? "" : "<color=#FFAF1F><b>" + tus + "</b></color>    ") + metin;
-        etkin.ipucuYazi.ForceMeshUpdate();
-        etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
+        etkin.dengeliYaz = anahtar.StartsWith("Kontroller");
+        etkin.IpucuYaz((string.IsNullOrEmpty(tus) ? "" : "<color=#FFAF1F><b>" + tus + "</b></color>    ") + metin);
+        etkin.dengeliYaz = false;
         etkin.ipucuBas = Time.unscaledTime;
         etkin.ipucuSure = sure;
     }
@@ -912,12 +943,73 @@ public class GeriBildirimHUD : MonoBehaviour
     {
         if (etkin == null || etkin.ipucuYazi == null) return;
         etkin.IpucuKesildi();
-        etkin.ipucuYazi.text = "<color=#FFAF1F><b>" + tus + "</b></color>    " + metin;
-        etkin.ipucuYazi.ForceMeshUpdate();
-        etkin.ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, etkin.ipucuYazi.preferredWidth + 140f), 46f);
+        etkin.IpucuYaz("<color=#FFAF1F><b>" + tus + "</b></color>    " + metin);
         etkin.ipucuBas = Time.unscaledTime;
         etkin.ipucuSure = sure;
     }
+
+    // uzun ipucu (özellikle İngilizce) sağdaki silah paneline biniyordu: kutu en çok 980 px ya da tuval - 900, sığmayan iki satıra kayar
+    void IpucuYaz(string metin)
+    {
+        float tuval = 1920f;
+        if (kokCanvas != null && kokCanvas.rootCanvas.transform is RectTransform kt && kt.rect.width > 1f) tuval = kt.rect.width;
+        float azami = Mathf.Max(420f, Mathf.Min(980f, tuval - 900f));
+        RectTransform yrt = ipucuYazi.rectTransform;
+        ipucuYazi.enableWordWrapping = false;
+        yrt.sizeDelta = new Vector2(1100f, 46f);
+        ipucuYazi.text = metin;
+        ipucuYazi.ForceMeshUpdate();
+        float gen = ipucuYazi.preferredWidth;
+        if (gen + 140f <= azami)
+        {
+            ipucuKok.sizeDelta = new Vector2(Mathf.Max(420f, gen + 140f), 46f);
+            return;
+        }
+        float ic = azami - 140f;
+        // 09.12 tuş satırı kendiliğinden kayınca son çift ("T bomba") alt satırda yalnız kalıyordu: ayraçtan iki dengeli satıra bölünür
+        if (dengeliYaz && IkiSatiraBol(metin, ic, out string iki, out float genis))
+        {
+            ipucuYazi.text = iki;
+            yrt.sizeDelta = new Vector2(ic, 46f);
+            ipucuYazi.ForceMeshUpdate();
+            float boy2 = Mathf.Max(46f, ipucuYazi.preferredHeight + 18f);
+            yrt.sizeDelta = new Vector2(ic, boy2);
+            ipucuKok.sizeDelta = new Vector2(Mathf.Clamp(genis + 140f, 420f, azami), boy2);
+            return;
+        }
+        ipucuYazi.enableWordWrapping = true;
+        yrt.sizeDelta = new Vector2(ic, 46f);
+        ipucuYazi.ForceMeshUpdate();
+        float boy = Mathf.Max(46f, ipucuYazi.preferredHeight + 18f);
+        yrt.sizeDelta = new Vector2(ic, boy);
+        ipucuKok.sizeDelta = new Vector2(azami, boy);
+    }
+
+    // tuş satırı ipuçları (Kontroller) dengeli bölünür; test de açıp kapatır
+    bool dengeliYaz;
+    const string IpucuAyraci = "  ·  ";
+
+    // iki satır en dar hangi ayraçtan olur; iki yarı da kutuya sığmıyorsa bölünmez (eski kayma)
+    bool IkiSatiraBol(string metin, float ic, out string iki, out float genis)
+    {
+        iki = null; genis = 0f;
+        float enIyi = float.MaxValue; int yer = -1;
+        for (int i = metin.IndexOf(IpucuAyraci); i > 0; i = metin.IndexOf(IpucuAyraci, i + 1))
+        {
+            float m = Mathf.Max(ipucuYazi.GetPreferredValues(metin.Substring(0, i)).x, ipucuYazi.GetPreferredValues(metin.Substring(i + IpucuAyraci.Length)).x);
+            if (m <= ic && m < enIyi) { enIyi = m; yer = i; }
+        }
+        if (yer < 0) return false;
+        iki = metin.Substring(0, yer) + "\n" + metin.Substring(yer + IpucuAyraci.Length);
+        genis = enIyi;
+        return true;
+    }
+
+    // jeneratör desteği çipi iki-üç satırlık ipucunun altında kalıyordu: çip bu kenarın üstüne çıkar (giriş kayması çipi titretmesin diye sabit 128)
+    public static float IpucuUstKenar => etkin != null && etkin.ipucuGrup != null && etkin.ipucuGrup.alpha > 0.01f ? 128f + etkin.ipucuKok.sizeDelta.y : 0f;
+
+    // görev kartının uzun başlığı (İngilizce, 16:10 / 5:4) sağ üstteki yıldız hedeflerine biniyordu: kart açıkken o panel gizlenir
+    public static bool DuyuruKartiAcik => etkin != null && etkin.kart != null && etkin.kart.Acik && !etkin.kart.Gizli;
 
     // bildirim hemen çıkar; yarısına gelmemiş bir ipucunun üstüne yazdıysa o ipucunun hakkı geri verilir, yuva boşsa bildirimden sonra yeniden çıkar
     void IpucuKesildi()
@@ -964,6 +1056,8 @@ public class GeriBildirimHUD : MonoBehaviour
         if (vurguSlam == null) return;
         VurguRenk(YankiHarf, YankiHarf, new Color(0.55f, 0.78f, 0.86f));
         vurguOmru = 2.2f;
+        // uzun cümle ×N gibi 1.5 kat zıplarsa kenardan taşar
+        vurguPop = 0.12f;
         vurguBas = Time.unscaledTime;
         vurguSlam.Oynat(ad);
         vurguSayi.text = alt;
@@ -986,6 +1080,7 @@ public class GeriBildirimHUD : MonoBehaviour
     {
         VurguRenk(Kemik, Kemik, kafaIsabetRengi);
         vurguOmru = 1.25f;
+        vurguPop = 0.5f;
         vurguBas = Time.unscaledTime;
         vurguSlam.Oynat(ad);
         vurguSayi.text = "×" + sayi;
@@ -1018,7 +1113,7 @@ public class GeriBildirimHUD : MonoBehaviour
         float x = Mathf.Lerp(vurguGenislik * 0.5f + 260f, vurguGenislik * 0.5f + 42f, u);
         vurguSol.anchoredPosition = new Vector2(-x, 12f);
         vurguSag.anchoredPosition = new Vector2(x, 12f);
-        float pop = 1f + 0.5f * Mathf.Pow(1f - Mathf.Clamp01((t - 0.2f) / 0.18f), 2f);
+        float pop = 1f + vurguPop * Mathf.Pow(1f - Mathf.Clamp01((t - 0.2f) / 0.18f), 2f);
         vurguSayi.rectTransform.localScale = t < 0.2f ? Vector3.zero : new Vector3(pop, pop, 1f);
         vurguSlam.alfa = 1f;
     }
@@ -1041,6 +1136,7 @@ public class GeriBildirimHUD : MonoBehaviour
         for (int i = 0; i < SeriAdlari.Length; i++)
             if (seri >= SeriAdlari[i].adet) { ad = SeriAdlari[i].ad; basamak = i; }
         bool yeniBasamak = basamak >= 0 && onceki < SeriAdlari[basamak].adet;
+        ad = Dil.T(ad);
         seriAd.text = ad;
         seriSayi.text = "×" + seri;
         seriVurus = Time.time;

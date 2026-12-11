@@ -60,7 +60,7 @@ public class BossSersemleme : MonoBehaviour
         Sayi++;
         d.Sersemlet(toplam, animHizi);
         if (hud == null && GameManager.Instance != null) hud = GameManager.Instance.Hud;
-        GeriBildirimHUD.DunyaYazisi(d.KafaUstu, "<size=85%>SERSEMLEDİ</size>", new Color(1f, 0.72f, 0.3f));
+        GeriBildirimHUD.DunyaYazisi(d.KafaUstu, Dil.T("<size=85%>SERSEMLEDİ</size>"), new Color(1f, 0.72f, 0.3f));
     }
 
     void Update()

@@ -103,7 +103,7 @@ public class GirisPlani
     // kesmede ekranın patladığı renk (alfa 0 = doğrudan siyah)
     public Color kesmeFlasi = new Color(1f, 0.93f, 0.8f, 1f);
     // 17.11: bitiş kartındaki alt yazı (haritaya göre), renk filtresi (kâbus kızıla çalar), teçhizat şeridinin zamanı (0 = yok)
-    public string baslikAlti = "KARANTİNA BÖLGESİNİ SAVUN";
+    public string baslikAlti = Dil.T("KARANTİNA BÖLGESİNİ SAVUN");
     public Color renkFiltresi = Color.white;
     public float techizatBas, techizatSon;
 
@@ -147,13 +147,21 @@ public class GirisPlani
             if (y.tur != YaziTuru.Vurgu) continue;
             if (ilk == null) ilk = y; else ikinci = y;
         }
-        if (ilk != null && s == Zorluk.Seviye.Kabus) ilk.ust = "BU BİR KÂBUS.";
+        if (ilk != null && s == Zorluk.Seviye.Kabus) ilk.ust = Dil.T("BU BİR KÂBUS.");
         if (ikinci == null) return;
-        if (Zorluk.Simdiki.kafaAvi > 0) ikinci.ust = "KAFAYA NİŞAN AL.";
-        else if (Zorluk.KuralAcik(Zorluk.Kural.Yalniz)) ikinci.ust = "BU SEFER YALNIZSIN.";
-        else if (Zorluk.KuralAcik(Zorluk.Kural.Kitlik)) ikinci.ust = "HER MERMİ SAYILIR.";
-        else if (Zorluk.KuralAcik(Zorluk.Kural.CamJenerator)) ikinci.ust = "JENERATÖRLER KIRILGAN.";
-        else if (Zorluk.KuralAcik(Zorluk.Kural.Cevik)) ikinci.ust = "ÇOK HIZLILAR.";
+        if (Zorluk.Simdiki.kafaAvi > 0) ikinci.ust = Dil.T("KAFAYA NİŞAN AL.");
+        else if (Zorluk.KuralAcik(Zorluk.Kural.Yalniz)) ikinci.ust = Dil.T("BU SEFER YALNIZSIN.");
+        else if (Zorluk.KuralAcik(Zorluk.Kural.Kitlik)) ikinci.ust = Dil.T("HER MERMİ SAYILIR.");
+        else if (Zorluk.KuralAcik(Zorluk.Kural.CamJenerator)) ikinci.ust = Dil.T("JENERATÖRLER KIRILGAN.");
+        else if (Zorluk.KuralAcik(Zorluk.Kural.Cevik)) ikinci.ust = Dil.T("ÇOK HIZLILAR.");
+    }
+
+    // damgadaki zorluk etiketi etkin dilde (Zorluk.Etiket gibi: "KÂBUS +YALNIZ")
+    static string ZorlukEtiketi()
+    {
+        string e = Dil.T(Zorluk.Simdiki.ad);
+        foreach (var kb in Zorluk.Kurallar) if (Zorluk.KuralAcik(kb.kural)) e += " +" + Dil.T(kb.ad);
+        return e;
     }
 
     static Aktor Z(string tur, float x, float z, int hedef = 0, float hiz = 1f)
@@ -183,7 +191,7 @@ public class GirisPlani
             sicaklik = 8f,
             vinyet = 0.36f,
             tane = 0.32f,
-            baslikAlti = "KARANTİNA BÖLGESİNİ SAVUN",
+            baslikAlti = Dil.T("KARANTİNA BÖLGESİNİ SAVUN"),
             techizatBas = 12.7f,
             techizatSon = 15.5f,
         };
@@ -220,30 +228,30 @@ public class GirisPlani
 
         p.cekimler = new[]
         {
-            new Cekim { ad = "fisek", kam = "KAM 01  ·  JENERATÖR HATTI", bas = 0f, son = 4.4f, k0 = new Vector3(2.95f, 1.15f, -50.9f), k1 = new Vector3(2.4f, 1.8f, -53.2f),
+            new Cekim { ad = "fisek", kam = Dil.T("KAM 01  ·  JENERATÖR HATTI"), bas = 0f, son = 4.4f, k0 = new Vector3(2.95f, 1.15f, -50.9f), k1 = new Vector3(2.4f, 1.8f, -53.2f),
                         b0 = new Vector3(2.5f, 0.95f, -48.8f), b1 = new Vector3(0.6f, 1.9f, -30f), fov0 = 30f, fov1 = 38f,
                         sarsinti = 0.2f, diyafram = 2.8f, odak0 = 2.2f, odak1 = 30f },
-            new Cekim { ad = "projektor", kam = "KAM 02  ·  KONTROL NOKTASI", bas = 4.4f, son = 8.0f, k0 = new Vector3(7.0f, 1.3f, -24f), k1 = new Vector3(7.0f, 1.3f, -27.5f),
+            new Cekim { ad = "projektor", kam = Dil.T("KAM 02  ·  KONTROL NOKTASI"), bas = 4.4f, son = 8.0f, k0 = new Vector3(7.0f, 1.3f, -24f), k1 = new Vector3(7.0f, 1.3f, -27.5f),
                         takip = 1, takipOfset = new Vector3(0f, -0.35f, 0f), fov0 = 28f, fov1 = 28f,
                         sarsinti = 0.3f, hareket = Hareket.Yumusak, diyafram = 4f },
-            new Cekim { ad = "patlama", kam = "KAM 03  ·  ORTA SOKAK", bas = 8.0f, son = 12.0f, k0 = new Vector3(-0.8f, 1.1f, -52.2f), k1 = new Vector3(0.9f, 1.15f, -51.4f),
+            new Cekim { ad = "patlama", kam = Dil.T("KAM 03  ·  ORTA SOKAK"), bas = 8.0f, son = 12.0f, k0 = new Vector3(-0.8f, 1.1f, -52.2f), k1 = new Vector3(0.9f, 1.15f, -51.4f),
                         b0 = new Vector3(1.6f, 1.4f, -24f), b1 = new Vector3(1.2f, 1.5f, -24f), fov0 = 24f, fov1 = 28f, sarsinti = 0.15f },
-            new Cekim { ad = "ciglik", kam = "KAM 04  ·  KUZEY BARİKATI", bas = 12.0f, son = 15.4f, k0 = new Vector3(-3.6f, 1.15f, -42.6f), k1 = new Vector3(-3.5f, 1.2f, -42.0f),
+            new Cekim { ad = "ciglik", kam = Dil.T("KAM 04  ·  KUZEY BARİKATI"), bas = 12.0f, son = 15.4f, k0 = new Vector3(-3.6f, 1.15f, -42.6f), k1 = new Vector3(-3.5f, 1.2f, -42.0f),
                         takip = 0, takipOfset = new Vector3(0f, -0.05f, 0f), fov0 = 30f, fov1 = 22f,
                         sarsinti = 0.3f, diyafram = 2.8f },
             // son: jeneratörlerin arkasından yükselip geri çekilen vinç; sürü tam boy, arkada yanan sokak ve araba patlaması
-            new Cekim { ad = "vinc", kam = "KAM 05  ·  VİNÇ KAMERASI", bas = 15.4f, son = 19.2f, k0 = new Vector3(3.4f, 3.0f, -54.8f), k1 = new Vector3(4.4f, 4.1f, -56.6f),
+            new Cekim { ad = "vinc", kam = Dil.T("KAM 05  ·  VİNÇ KAMERASI"), bas = 15.4f, son = 19.2f, k0 = new Vector3(3.4f, 3.0f, -54.8f), k1 = new Vector3(4.4f, 4.1f, -56.6f),
                         b0 = new Vector3(0.2f, 1.1f, -44.5f), b1 = new Vector3(0f, 0.9f, -45.5f), fov0 = 38f, fov1 = 42f, sarsinti = 0.2f,
                         hareket = Hareket.Yumusak },
         };
 
         p.yazilar = new[]
         {
-            new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "JENERATÖRLER", aciklama = "KARANTİNANIN SON ENERJİSİ" },
-            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "KARANTİNA SOKAĞI", alt = "BÖLÜM 1  ·  KUZEY KONTROL NOKTASI  ·  " + Zorluk.Etiket },
-            new Yazi { bas = 10.1f, son = 12.3f, tur = YaziTuru.Vurgu, ust = "ONLAR DURMUYOR." },
+            new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = Dil.T("SAVUNMA NOKTASI"), alt = Dil.T("JENERATÖRLER"), aciklama = Dil.T("KARANTİNANIN SON ENERJİSİ") },
+            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = Dil.T("KARANTİNA SOKAĞI"), alt = Dil.F("BÖLÜM 1  ·  KUZEY KONTROL NOKTASI  ·  {0}", ZorlukEtiketi()) },
+            new Yazi { bas = 10.1f, son = 12.3f, tur = YaziTuru.Vurgu, ust = Dil.T("ONLAR DURMUYOR.") },
             // son çekimde, araba patlarken
-            new Yazi { bas = 16.2f, son = 19.0f, tur = YaziTuru.Vurgu, ust = "GERİ ÇEKİLMEK YOK." },
+            new Yazi { bas = 16.2f, son = 19.0f, tur = YaziTuru.Vurgu, ust = Dil.T("GERİ ÇEKİLMEK YOK.") },
         };
         return p;
     }
@@ -287,7 +295,7 @@ public class GirisPlani
             sicaklik = -10f,
             vinyet = 0.42f,
             tane = 0.28f,
-            baslikAlti = "ŞEHİR MERKEZİNİ SAVUN",
+            baslikAlti = Dil.T("ŞEHİR MERKEZİNİ SAVUN"),
             techizatBas = 12.2f,
             techizatSon = 15.4f,
             simsekGucu = 1.6f,
@@ -327,27 +335,27 @@ public class GirisPlani
 
         p.cekimler = new[]
         {
-            new Cekim { ad = "kutu", kam = "KAM 01  ·  BATI TRAFOSU", bas = 0f, son = 4.4f, k0 = new Vector3(-46.0f, 0.5f, -66.2f), k1 = new Vector3(-47.3f, 1.0f, -65.3f),
+            new Cekim { ad = "kutu", kam = Dil.T("KAM 01  ·  BATI TRAFOSU"), bas = 0f, son = 4.4f, k0 = new Vector3(-46.0f, 0.5f, -66.2f), k1 = new Vector3(-47.3f, 1.0f, -65.3f),
                         b0 = new Vector3(-45.4f, 2.6f, -70.3f), b1 = new Vector3(-45.5f, 2.2f, -70.3f), fov0 = 50f, fov1 = 46f,
                         sarsinti = 0.2f },
-            new Cekim { ad = "meydan", kam = "KAM 02  ·  MERKEZ MEYDANI", bas = 4.4f, son = 8.0f, k0 = new Vector3(-47.5f, 3.4f, -67.8f), k1 = new Vector3(-47.0f, 3.3f, -66.8f),
+            new Cekim { ad = "meydan", kam = Dil.T("KAM 02  ·  MERKEZ MEYDANI"), bas = 4.4f, son = 8.0f, k0 = new Vector3(-47.5f, 3.4f, -67.8f), k1 = new Vector3(-47.0f, 3.3f, -66.8f),
                         b0 = new Vector3(-37f, 0.8f, -48f), b1 = new Vector3(-37.5f, 0.8f, -48f), fov0 = 44f, fov1 = 40f, sarsinti = 0.18f },
-            new Cekim { ad = "lamba", kam = "KAM 03  ·  CADDE", bas = 8.0f, son = 12.0f, k0 = new Vector3(-41f, 1.2f, -67f), k1 = new Vector3(-40.6f, 1.25f, -66.4f),
+            new Cekim { ad = "lamba", kam = Dil.T("KAM 03  ·  CADDE"), bas = 8.0f, son = 12.0f, k0 = new Vector3(-41f, 1.2f, -67f), k1 = new Vector3(-40.6f, 1.25f, -66.4f),
                         b0 = new Vector3(-34f, 1.8f, -57f), b1 = new Vector3(-34f, 1.8f, -57f), fov0 = 30f, fov1 = 27f, sarsinti = 0.15f },
-            new Cekim { ad = "dev", kam = "KAM 04  ·  TAKİP KAMERASI", bas = 12.0f, son = 15.4f, konumTakip = 0, k0 = new Vector3(0.4f, 0.45f, 4.2f), k1 = new Vector3(0.6f, 0.4f, 3.4f),
+            new Cekim { ad = "dev", kam = Dil.T("KAM 04  ·  TAKİP KAMERASI"), bas = 12.0f, son = 15.4f, konumTakip = 0, k0 = new Vector3(0.4f, 0.45f, 4.2f), k1 = new Vector3(0.6f, 0.4f, 3.4f),
                         takip = 0, takipOfset = new Vector3(0f, -0.3f, 0f), fov0 = 34f, fov1 = 30f, sarsinti = 0.3f, diyafram = 3.2f },
             // son: meydandan kutuya göz hizasında yavaş yaklaşma; kutuya yüklenen sürü tam boy, patlamada siluet
-            new Cekim { ad = "kutuya", kam = "KAM 05  ·  TRAFO HATTI", bas = 15.4f, son = 19.2f, k0 = new Vector3(-43.6f, 2.1f, -57.8f), k1 = new Vector3(-44.0f, 2.0f, -59.4f),
+            new Cekim { ad = "kutuya", kam = Dil.T("KAM 05  ·  TRAFO HATTI"), bas = 15.4f, son = 19.2f, k0 = new Vector3(-43.6f, 2.1f, -57.8f), k1 = new Vector3(-44.0f, 2.0f, -59.4f),
                         b0 = new Vector3(-45.6f, 2.0f, -69.0f), b1 = new Vector3(-45.6f, 1.9f, -69.1f), fov0 = 44f, fov1 = 41f, sarsinti = 0.25f },
         };
 
         p.yazilar = new[]
         {
-            new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = "SAVUNMA NOKTASI", alt = "TRAFOLAR", aciklama = "ŞEHRİN SON ENERJİ HATTI" },
-            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = "ŞEHİR MERKEZİ", alt = "BÖLÜM 2  ·  FIRTINA UYARISI  ·  " + Zorluk.Etiket },
-            new Yazi { bas = 8.6f, son = 11.8f, tur = YaziTuru.Vurgu, ust = "IŞIKLAR SÖNÜYOR." },
+            new Yazi { bas = 0.9f, son = 4.2f, tur = YaziTuru.Gorev, ust = Dil.T("SAVUNMA NOKTASI"), alt = Dil.T("TRAFOLAR"), aciklama = Dil.T("ŞEHRİN SON ENERJİ HATTI") },
+            new Yazi { bas = 4.8f, son = 7.9f, tur = YaziTuru.Damga, ust = Dil.T("ŞEHİR MERKEZİ"), alt = Dil.F("BÖLÜM 2  ·  FIRTINA UYARISI  ·  {0}", ZorlukEtiketi()) },
+            new Yazi { bas = 8.6f, son = 11.8f, tur = YaziTuru.Vurgu, ust = Dil.T("IŞIKLAR SÖNÜYOR.") },
             // trafo patlamadan hemen önce söner, ardından karanlık
-            new Yazi { bas = 15.8f, son = 18.3f, tur = YaziTuru.Vurgu, ust = "ŞEHRİN SON IŞIĞI." },
+            new Yazi { bas = 15.8f, son = 18.3f, tur = YaziTuru.Vurgu, ust = Dil.T("ŞEHRİN SON IŞIĞI.") },
         };
         if (gm != null && gm.EnemyAttackPoint != null && gm.EnemyAttackPoint.Length > 0 && gm.EnemyAttackPoint[0] != null)
             Kaydir(p, gm.EnemyAttackPoint[0].transform.position - SehirEskiTrafo);

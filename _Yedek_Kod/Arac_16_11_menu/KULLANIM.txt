@@ -11,7 +11,7 @@ MenuTest.cs (sadece kopyada) -mtOut <klasor>: PlayerPrefs'i bilinen bir sicile a
   baslangic bombasi / giris damgasi / yanki kaydi yok / sebeke egrisi (%50 hasarda lamba sayisi) olcer, WinGame'i tetikler, bitis
   panelinin alt satirini (NISAN / YENI RUTBE) okur.
 geri3.py <once.reg> <simdi.reg> <cikti.reg> <anahtar>: PlayerPrefs'i tabana dondurur (ilk turda kullanildi: prefs_once_16_11_menu.reg).
-  Anahtar: HKEY_CURRENT_USER\Software\Unity\UnityEditor\DefaultCompany\Protect The Zone
+  Anahtar: HKEY_CURRENT_USER\Software\Unity\UnityEditor\WinterAp\Protect The Zone   (07.12'den once ...\DefaultCompany\...; companyName WinterAp oldu)
 GECE 2 (OKU 84b): esitle.ps1 kopyanin productName'ini "Protect The Zone Kopya" yapar -> kopya testleri AYRI kayit anahtarina yazar,
   gercek rekorlara dokunmaz, geri alma gerekmez. calistir_hepsi.ps1 -Gercek (Get-Location).Path: esitle + MenuTest + KafaAviTest +
   AyarTest sirayla (E:\ptz_out\tur2). KafaAviTest.cs -kaOut: KABUS'ta kafadan olduren keles atisi +3 mermi, govdeden 0. AyarTest.cs -atOut:

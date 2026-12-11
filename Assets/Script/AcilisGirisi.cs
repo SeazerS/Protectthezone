@@ -11,11 +11,11 @@ using Random = UnityEngine.Random;
 // oyun açılınca (unity logosundan sonra) ana menüden önce ~16 sn korku "son kayıt" (8. sürüm = 11.11'deki 3. sürümün geliştirilmişi, 18.11):
 // telsiz çıtırtısı, daktilo satırları, güvenlik kamerası kesitleri (artık oyunun gerçek sahnesinde çekilmiş hareketli gece kamerası klipleri:
 // StreamingAssets/Acilis/kam1.mp4, kam2.mp4, yuz.mp4; açılmazsa Resources/Acilis/kam1..yuz.png), yaklaşan hareket algılayıcı, önden geçen
-// gerçek silüet (Resources/Acilis/golge.png), güç kesilmesi, karanlıkta yüz, BÖLGEYİ KORU. Yazılarda fosfor parlaması. Bir tuşla atlanır, oturumda bir kez.
+// gerçek silüet (Resources/Acilis/golge.png), güç kesilmesi, karanlıkta yüz, PROTECT THE ZONE. (07.12'den beri iki dilde de oyunun adı). Yazılarda fosfor parlaması. Bir tuşla atlanır, oturumda bir kez.
 // çekim / ses: _Yedek_Kod\Arac_18_11_acilis8 (KameraCekim.cs, kamera_isle8.py, ses_uret8.py)
 // 24.11 cila (kullanıcı: "giriş ekranındaki video kısmını güzelleştir"): yazılar, çizelge ve ses aynı. Yayın artık bir tüp monitörde: açılışta tüp
 // yanar, arkada bulanık gece sokağı (Resources/Acilis/arka), kırmızı nabız kenarlara itildi (ortada kara leke kalmıyordu), yuvarlak köşe + yuvarlanan
-// parlak bant, sonda BÖLGEYİ KORU. çizgiye çöküp söner (eski gri tam ekran parlama gitti). Kamera klipleri yeniden çekildi: _Yedek_Kod\Arac_24_11_acilis9
+// parlak bant, sonda PROTECT THE ZONE. çizgiye çöküp söner (eski gri tam ekran parlama gitti). Kamera klipleri yeniden çekildi: _Yedek_Kod\Arac_24_11_acilis9
 public class AcilisGirisi : MonoBehaviour
 {
     // tüp: açılış (yanma) süresi, finalde kelimelerin çizgiye çökmesi
@@ -149,8 +149,7 @@ public class AcilisGirisi : MonoBehaviour
         var olcek = gameObject.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        olcek.matchWidthOrHeight = 0.5f;
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         gameObject.AddComponent<GraphicRaycaster>();
         kok = (RectTransform)transform;
 
@@ -296,12 +295,12 @@ public class AcilisGirisi : MonoBehaviour
         }
         for (int i = 0; i < kamKose.Length; i++) kamKose[i] = Resim(kameraKok, "Kose" + i, new Color(0.92f, 1f, 0.94f, 0.8f), null);
         kamAdYazi = Yazi(kameraKok, "KameraAdi", "", 26f, new Color(0.9f, 1f, 0.92f, 0.95f), TextAlignmentOptions.TopLeft, 6f);
-        kamCanliYazi = Yazi(kameraKok, "Canli", "CANLI", 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0.95f), TextAlignmentOptions.TopRight, 6f);
+        kamCanliYazi = Yazi(kameraKok, "Canli", Dil.T("CANLI"), 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0.95f), TextAlignmentOptions.TopRight, 6f);
         kamNokta = Resim(kameraKok, "CanliNokta", Kirmizi, BasitDaire());
         kamSaatYazi = Yazi(kameraKok, "KameraSaati", "", 26f, new Color(0.9f, 1f, 0.92f, 0.95f), TextAlignmentOptions.BottomLeft, 5f);
         Parlat(kamAdYazi, new Color(0.3f, 1f, 0.5f, 0.45f), 0.2f, 0.6f);
         Parlat(kamSaatYazi, new Color(0.3f, 1f, 0.5f, 0.45f), 0.2f, 0.6f);
-        canliGenislik = kamCanliYazi.GetPreferredValues("CANLI").x;
+        canliGenislik = kamCanliYazi.GetPreferredValues(kamCanliYazi.text).x;
         kameraKok.gameObject.SetActive(false);
     }
 
@@ -313,10 +312,10 @@ public class AcilisGirisi : MonoBehaviour
         logKok.SetParent(metin, false);
         Doldur(logKok);
 
-        baslik = Yazi(logKok, "Baslik", BaslikMetni, 30f, new Color(Amber.r, Amber.g, Amber.b, 0f), TextAlignmentOptions.MidlineLeft, 14f);
+        baslik = Yazi(logKok, "Baslik", Dil.T(BaslikMetni), 30f, new Color(Amber.r, Amber.g, Amber.b, 0f), TextAlignmentOptions.MidlineLeft, 14f);
         Parlat(baslik, new Color(1f, 0.6f, 0.1f, 0.5f), 0.3f, 0.8f);
         for (int i = 0; i < 2; i++)
-            baslikHayalet[i] = Yazi(logKok, "BaslikHayalet" + i, BaslikMetni, 30f, i == 0 ? new Color(1f, 0.15f, 0.1f, 0f) : new Color(0.1f, 0.85f, 1f, 0f), TextAlignmentOptions.MidlineLeft, 14f);
+            baslikHayalet[i] = Yazi(logKok, "BaslikHayalet" + i, Dil.T(BaslikMetni), 30f, i == 0 ? new Color(1f, 0.15f, 0.1f, 0f) : new Color(0.1f, 0.85f, 1f, 0f), TextAlignmentOptions.MidlineLeft, 14f);
         // hayaletler başlığın altında kalsın
         foreach (var h in baslikHayalet) h.transform.SetSiblingIndex(baslik.transform.GetSiblingIndex());
         cizgi = Resim(logKok, "Cizgi", new Color(Amber.r, Amber.g, Amber.b, 0.55f), null);
@@ -327,13 +326,13 @@ public class AcilisGirisi : MonoBehaviour
             Parlat(satirlar[i], new Color(0.9f, 0.95f, 1f, 0.28f), 0.2f, 0.7f);
         }
 
-        sinyalYazi = Yazi(logKok, "Sinyal", "SİNYAL ZAYIF", 22f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomLeft, 6f);
+        sinyalYazi = Yazi(logKok, "Sinyal", Dil.T("SİNYAL ZAYIF"), 22f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomLeft, 6f);
         for (int i = 0; i < cubuklar.Length; i++) cubuklar[i] = Resim(logKok, "Cubuk" + i, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), null);
         zamanKodu = Yazi(logKok, "ZamanKodu", "", 26f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.TopRight, 5f);
-        kayitYazi = Yazi(logKok, "Kayit", "KAYIT", 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), TextAlignmentOptions.TopLeft, 6f);
+        kayitYazi = Yazi(logKok, "Kayit", Dil.T("KAYIT"), 26f, new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), TextAlignmentOptions.TopLeft, 6f);
         Parlat(kayitYazi, new Color(1f, 0.2f, 0.1f, 0.5f), 0.25f, 0.7f);
         kayitNokta = Resim(logKok, "KayitNokta", new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, 0f), BasitDaire());
-        atlaYazi = Yazi(logKok, "Atla", "ATLAMAK İÇİN BİR TUŞA BASIN", 20f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomRight, 5f);
+        atlaYazi = Yazi(logKok, "Atla", Dil.T("ATLAMAK İÇİN BİR TUŞA BASIN"), 20f, new Color(Soluk.r, Soluk.g, Soluk.b, 0f), TextAlignmentOptions.BottomRight, 5f);
 
         // hareket algılayıcı: kırmızı nokta + HAREKET ALGILANDI + mesafe, altında yaklaştıkça dolan 24 bölme
         var tg = new GameObject("Takip", typeof(RectTransform));
@@ -345,7 +344,7 @@ public class AcilisGirisi : MonoBehaviour
         var sol = new Vector2(0f, 0.5f);
         takipNokta = Resim(takipKok, "Nokta", Kirmizi, BasitDaire());
         Dizilis(takipNokta.rectTransform, sol, sol, new Vector2(0f, 20f), new Vector2(16f, 16f));
-        takipYazi = Yazi(takipKok, "Etiket", "HAREKET ALGILANDI", 24f, Kirmizi, TextAlignmentOptions.MidlineLeft, 8f);
+        takipYazi = Yazi(takipKok, "Etiket", Dil.T("HAREKET ALGILANDI"), 24f, Kirmizi, TextAlignmentOptions.MidlineLeft, 8f);
         Parlat(takipYazi, new Color(1f, 0.2f, 0.1f, 0.5f), 0.25f, 0.7f);
         Dizilis(takipYazi.rectTransform, sol, sol, new Vector2(28f, 20f), new Vector2(420f, 34f));
         mesafeYazi = Yazi(takipKok, "Mesafe", "", 24f, Celik, TextAlignmentOptions.MidlineRight, 6f);
@@ -357,8 +356,9 @@ public class AcilisGirisi : MonoBehaviour
         }
         takipKok.gameObject.SetActive(false);
 
-        kelime1 = Yazi(metin, "Kelime1", "BÖLGEYİ", 170f, new Color(Celik.r, Celik.g, Celik.b, 0f), TextAlignmentOptions.Center, 6f);
-        kelime2 = Yazi(metin, "Kelime2", "KORU.", 170f, new Color(0.88f, 0.1f, 0.07f, 0f), TextAlignmentOptions.Center, 6f);
+        // oyunun adı iki dilde de çevrilmez (genişlikler aşağıda yazıdan ölçülüyor)
+        kelime1 = Yazi(metin, "Kelime1", "PROTECT THE", 170f, new Color(Celik.r, Celik.g, Celik.b, 0f), TextAlignmentOptions.Center, 6f);
+        kelime2 = Yazi(metin, "Kelime2", "ZONE.", 170f, new Color(0.88f, 0.1f, 0.07f, 0f), TextAlignmentOptions.Center, 6f);
         Parlat(kelime1, new Color(0.85f, 0.92f, 1f, 0.35f), 0.25f, 0.85f);
         Parlat(kelime2, new Color(1f, 0.12f, 0.05f, 0.7f), 0.4f, 0.9f);
         kelimeRenk1 = kelime1.color; kelimeRenk2 = kelime2.color;
@@ -370,9 +370,15 @@ public class AcilisGirisi : MonoBehaviour
             k1Hayalet[i].transform.SetSiblingIndex(kelime1.transform.GetSiblingIndex());
             k2Hayalet[i].transform.SetSiblingIndex(kelime2.transform.GetSiblingIndex());
         }
-        // iki kelime yan yana, ortalı
+        // iki kelime yan yana, ortalı; toplam 1400'ü geçerse (tuval Expand: her oranda en az 1920 geniş, sonda %7 büyür) ikisi birlikte küçülür
         float w1 = kelime1.GetPreferredValues(kelime1.text).x, w2 = kelime2.GetPreferredValues(kelime2.text).x, aralik = 46f;
         float top = w1 + aralik + w2;
+        if (top > 1400f)
+        {
+            float k = 1400f / top;
+            foreach (var y in new[] { kelime1, kelime2, k1Hayalet[0], k1Hayalet[1], k2Hayalet[0], k2Hayalet[1] }) y.fontSize *= k;
+            w1 *= k; w2 *= k; aralik *= k; top = w1 + aralik + w2;
+        }
         kelimeKonum1 = new Vector2(-top * 0.5f + w1 * 0.5f, 0f);
         kelimeKonum2 = new Vector2(top * 0.5f - w2 * 0.5f, 0f);
         kelime1.rectTransform.anchoredPosition = kelimeKonum1;
@@ -541,7 +547,9 @@ public class AcilisGirisi : MonoBehaviour
         float yalniz = 0f;
         if (t >= TYalnizAtim) yalniz += Mathf.Exp(-(t - TYalnizAtim) / 0.13f);
         if (t >= TYalnizAtim + Dub) yalniz += 0.65f * Mathf.Exp(-(t - TYalnizAtim - Dub) / 0.12f);
-        metin.localScale = Vector3.one * (once ? 1f + 0.045f * u : 1f);
+        // 21:9'da içeri itiş köşe yazılarını (zaman kodu, ATLA) ekran kenarına itiyordu: geniş / uzun tuvalde itiş o oranda az (16:9'da aynı)
+        float itis = Mathf.Min(1f, Mathf.Min(1920f / Mathf.Max(1f, kok.rect.width), 1080f / Mathf.Max(1f, kok.rect.height)));
+        metin.localScale = Vector3.one * (once ? 1f + 0.045f * u * itis : 1f);
         kenar.rectTransform.localScale = Vector3.one * (once ? Mathf.Lerp(1.3f, 1f, u) : 1f);
         ArkaGuncelle(t, kam, once, cz, nabiz, u);
 
@@ -561,8 +569,8 @@ public class AcilisGirisi : MonoBehaviour
         if (once)
         {
             baslik.color = new Color(Amber.r, Amber.g, Amber.b, 0.92f * ba);
-            if (bozuk > 0f) { baslik.text = Boz(BaslikMetni, bozuk); baslikBozuk = true; }
-            else if (baslikBozuk) { baslik.text = BaslikMetni; baslikBozuk = false; }
+            if (bozuk > 0f) { baslik.text = Boz(Dil.T(BaslikMetni), bozuk); baslikBozuk = true; }
+            else if (baslikBozuk) { baslik.text = Dil.T(BaslikMetni); baslikBozuk = false; }
             for (int i = 0; i < 2; i++)
             {
                 var h = baslikHayalet[i];
@@ -600,7 +608,7 @@ public class AcilisGirisi : MonoBehaviour
         for (int i = 0; i < satirlar.Length; i++)
         {
             if (t < TSatir[i] || !once) continue;
-            string tam = SatirOn + SatirZaman[i] + SatirAra + SatirMetin[i];
+            string tam = SatirOn + SatirZaman[i] + SatirAra + Dil.T(SatirMetin[i]);
             int n = Mathf.Min(tam.Length, Mathf.FloorToInt((t - TSatir[i]) * YazmaHizi) + 1);
             bool kirmizi = i == 3 && t >= TSonKirmizi;
             // imleç sadece son yazılan satırda; yazarken hep açık, bitince yanıp söner
@@ -612,7 +620,7 @@ public class AcilisGirisi : MonoBehaviour
             if (n != satirSayac[i] || imlecBu != satirImlec[i] || kirmizi != satirKirmizi[i] || bozuk > 0f || hs != hayaletSecim[i])
             {
                 satirSayac[i] = n; satirImlec[i] = imlecBu; satirKirmizi[i] = kirmizi; hayaletSecim[i] = hs;
-                satirlar[i].text = Satirla(tam, i, n, kirmizi, imlecBu, bozuk, hs >= 0 ? Hayaletler[hs] : null);
+                satirlar[i].text = Satirla(tam, i, n, kirmizi, imlecBu, bozuk, hs >= 0 ? Dil.T(Hayaletler[hs]) : null);
             }
             // çıtırtıda satır yana kayar
             float kayma = cz > 0f && Random.value < 0.6f ? Random.Range(-1f, 1f) * 26f * cz : 0f;
@@ -774,8 +782,8 @@ public class AcilisGirisi : MonoBehaviour
         kamResim.uvRect = new Rect(0.5f - uw * 0.5f + jx, 0.5f - uh * 0.5f + jy, uw, uh);
         float parlak = 0.82f + 0.18f * Mathf.PerlinNoise(t * 17f, 4.2f);
         kamResim.color = new Color(parlak, parlak, parlak, kam == 2 ? 0.92f : 1f);
-        kamAdYazi.text = KameraAdi[kam];
-        kamSaatYazi.text = "KAYIT  " + Saat(KameraSaati[kam] + Mathf.FloorToInt(t - K.x));
+        kamAdYazi.text = Dil.T(KameraAdi[kam]);
+        kamSaatYazi.text = Dil.F("KAYIT  {0}", Saat(KameraSaati[kam] + Mathf.FloorToInt(t - K.x)));
         kamNokta.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, Mathf.Repeat(t, 0.8f) < 0.5f ? 0.95f : 0.15f);
     }
 
@@ -791,7 +799,7 @@ public class AcilisGirisi : MonoBehaviour
         foreach (float b in bipler) if (t >= b) bip = Mathf.Exp(-(t - b) / 0.09f);
         takipNokta.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, (0.25f + 0.75f * bip) * gir);
         takipYazi.color = new Color(Kirmizi.r, Kirmizi.g, Kirmizi.b, (0.65f + 0.35f * bip) * gir);
-        mesafeYazi.text = "MESAFE  " + Mathf.CeilToInt(d) + " M";
+        mesafeYazi.text = Dil.F("MESAFE  {0} M", Mathf.CeilToInt(d));
         Color mr = d < 40f ? Kirmizi : Celik;
         mesafeYazi.color = new Color(mr.r, mr.g, mr.b, 0.92f * gir);
         int dolu = Mathf.Clamp(Mathf.RoundToInt(takipBolme.Length * (1f - (d - TakipYakin) / (TakipUzak - TakipYakin))), 1, takipBolme.Length);
@@ -812,7 +820,10 @@ public class AcilisGirisi : MonoBehaviour
         if (!var) return;
         float w = kok.rect.width;
         bool siluet = golge.sprite != bulut;
-        golge.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-w * 0.5f - (siluet ? 1300f : 800f), w * 0.5f + (siluet ? 1300f : 800f), s), siluet ? -40f + 30f * Mathf.Sin(s * 3.14f) : -60f + 40f * Mathf.Sin(s * 3.14f));
+        // tuval 1080'den uzunsa (4:3, 5:4) silüetin kesik kenarı görünmesin: boyuna göre büyür (16:9'da aynı)
+        float k = siluet ? Mathf.Max(1f, (kok.rect.height + 120f) / 1294f) : 1f;
+        if (siluet) golge.rectTransform.sizeDelta = new Vector2(2300f, 1294f) * k;
+        golge.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-w * 0.5f - (siluet ? 1300f * k : 800f), w * 0.5f + (siluet ? 1300f * k : 800f), s), siluet ? -40f + 30f * Mathf.Sin(s * 3.14f) : -60f + 40f * Mathf.Sin(s * 3.14f));
         golge.color = new Color(0.01f, 0f, 0f, (siluet ? 0.97f : 0.93f) * Mathf.Min(1f, Mathf.Sin(s * Mathf.PI) * 1.4f));
         sarsinti = Mathf.Max(sarsinti, 9f * Mathf.Sin(s * Mathf.PI));
     }
@@ -824,11 +835,12 @@ public class AcilisGirisi : MonoBehaviour
         bool var = t >= TFisilti && t < yuz;
         if (fisilti.gameObject.activeSelf != var) fisilti.gameObject.SetActive(var);
         if (!var) return;
-        int n = Mathf.Min(FisiltiMetni.Length, Mathf.FloorToInt((t - TFisilti) * 26f) + 1);
-        if (n > fisiltiSayac && fisiltiSayac >= 0 && FisiltiMetni[n - 1] != ' ') Tik();
+        string fm = Dil.T(FisiltiMetni);
+        int n = Mathf.Min(fm.Length, Mathf.FloorToInt((t - TFisilti) * 26f) + 1);
+        if (n > fisiltiSayac && fisiltiSayac >= 0 && fm[n - 1] != ' ') Tik();
         if (n == fisiltiSayac) return;
         fisiltiSayac = n;
-        fisilti.text = FisiltiMetni.Substring(0, n) + "<color=#FF2A1F>_</color>";
+        fisilti.text = fm.Substring(0, n) + "<color=#FF2A1F>_</color>";
     }
 
     static string Boz(string s, float oran)

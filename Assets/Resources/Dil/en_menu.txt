@@ -1,0 +1,168 @@
+# G1 ana menu
+# tuslar (Tuslar.Yazi / Tuslar.Adlar)
+SOL CTRL	LEFT CTRL
+SAĞ CTRL	RIGHT CTRL
+SOL ALT	LEFT ALT
+SİL	BKSP
+ORTA TIK	MIDDLE CLICK
+FARE 4	MOUSE 4
+FARE 5	MOUSE 5
+FARE 6	MOUSE 6
+FARE 7	MOUSE 7
+Silahı incele	Inspect weapon
+Bomba	Grenade
+Kutu al / onar	Pick up / repair
+Şarjör	Reload
+Alarmı sustur	Mute alarm
+OLMAZ	INVALID
+TUŞA BAS	PRESS KEY
+# zorluk seviyeleri + ek kurallar + nisanlar (Zorluk)
+KOLAY	EASY
+ZOR	HARD
+KÂBUS	NIGHTMARE
+Daha az ve daha zayıf zombi, bol mermi ve kit, güçlü yankı. Hikâyeyi görmek için.	Fewer, weaker zombies, plenty of ammo and kits, a strong echo. For seeing the story.
+Asıl deneyim: kalabalık dalgalar, kıt kaynak, sürüsünü çağıran öfkeli boss.	The intended experience: crowded waves, scarce supplies, an enraged boss that calls its horde.
+Daha kalabalık sürü, kıt mermi ve kit, zayıf yankı, kısa mola, boss sık sürü çağırır. Hata affetmez.	Bigger horde, scarce ammo and kits, weak echo, short breaks, the boss calls its horde often. Unforgiving.
+Sürü daha kalabalık ve dayanıklı, kutular seyrek, yankı silik, boss hiç susmaz. Kafaya nişan alan hayatta kalır.	A bigger, tougher horde, rare crates, a faint echo, a boss that never lets up. Aim for the head to survive.
+KAFA AVI: kafadan öldüren atış mermi iade eder (keleş +3). Mola 12 sn, onarım kiti %18, lambalar erken söner.	HEADHUNT: headshot kills refund ammo (AK-47 +3). 12 s breaks, repair kit 18%, lights fail early.
+YALNIZ	ALONE
+YALNIZ KURT	LONE WOLF
+Yankı Protokolü kapalı: kayıt yok, hologram yok. Sahada bir tek sen varsın.	Echo Protocol off: no recording, no hologram. It's just you out there.
+KITLIK	SCARCITY
+SON KURŞUN	LAST ROUND
+Kutular %40 seyrek ve %30 az dolu, başlangıç mermisi %30 az, bir bomba eksik.	Crates 40% rarer and 30% emptier, 30% less starting ammo, one grenade fewer.
+ÇEVİK SÜRÜ	SWIFT HORDE
+KOŞUCU AVCISI	RUNNER HUNTER
+Zombiler %15 hızlı, %15 sık doğar, aynı anda daha kalabalık.	Zombies are 15% faster, spawn 15% more often, and more of them at once.
+CAM JENERATÖR	GLASS GENERATOR
+CAM USTASI	GLASS MASTER
+Jeneratöre vuruşlar %50 sert, onarım kiti %30 az doldurur.	Hits on generators are 50% harder, repair kits restore 30% less.
+# rutbeler + sure / sayi (Rekorlar)
+ÇAYLAK	ROOKIE
+BEKÇİ	GUARD
+NÖBETÇİ	SENTRY
+AVCI	HUNTER
+GAZİ	VETERAN
+KOMUTAN	COMMANDER
+CELLAT AVCISI	EXECUTIONER HUNTER
+EFSANE	LEGEND
+{0} sa {1} dk	{0} h {1} min
+{0} dk {1} sn	{0} min {1} s
+{0} sn	{0} s
+# marka karti, ekran goruntusu, harita karti kamera yazisi
+SUNAR	PRESENTS
+EKRAN GÖRÜNTÜSÜ KAYDEDİLDİ  ·  {0}	SCREENSHOT SAVED  ·  {0}
+Resimler > Protect The Zone	Pictures > Protect The Zone
+oyunun kayıt klasörü > EkranGoruntuleri	game save folder > EkranGoruntuleri
+CANLI   {0}	LIVE   {0}
+# baslik alti (MenuBasligi)
+<color=#FF5A4D><b>YANKI PROTOKOLÜ KAPALI</b></color>  ·  bu sefer yalnızsın	<color=#FF5A4D><b>ECHO PROTOCOL OFF</b></color>  ·  this time you're alone
+<color=#6FE3FF><b>YANKI PROTOKOLÜ</b></color>  ·  önceki dalgadaki sen, şimdi yanında	<color=#6FE3FF><b>ECHO PROTOCOL</b></color>  ·  you from the last wave, now at your side
+# nasil oynanir > yanki protokolu sayfasi (YankiMenuSayfasi); ">" ile baslayan satir cevirisi de ">" ile baslar
+YANKI PROTOKOLÜ	ECHO PROTOCOL
+KONTROLLER	CONTROLS
+ÖNCEKİ DALGADAKİ SEN, ŞİMDİ YANINDA	YOU FROM THE LAST WAVE, NOW AT YOUR SIDE
+Her dalga kaydedilir: yürüdüğün yol, nişanın, silahın, atışların ve bombaların.	Every wave is recorded: your path, your aim, your weapon, your shots and your grenades.
+Kayıt sürerken sağ üstte kırmızı KAYIT ışığı yanar.	While recording, a red REC light glows at the top right.
+<color=#6FE3FF>MAVİ YANKI</color>  sonraki dalgada o kayıt hologram klonun olarak döner ve aynısını yapar.	<color=#6FE3FF>BLUE ECHO</color>  next wave, that recording returns as your hologram clone and does the same.
+Yankı isabetli atışlarını tekrarlar, ıskaladığını o da ıskalar.	The echo repeats your hits; what you missed, it misses too.
+>Gücü ORTA %{0}  ·  KOLAY %{1}  ·  ZOR %{2}  ·  KÂBUS %{3}; YALNIZ kuralında kapalı.	>Power MEDIUM {0}%  ·  EASY {1}%  ·  HARD {2}%  ·  NIGHTMARE {3}%; off under the ALONE rule.
+B (İKMAL) jeneratörü hasar aldıkça yankı zayıflar; B'yi koru ki yankın da güçlü kalsın.	As generator B (SUPPLY) takes damage the echo weakens; protect B to keep your echo strong.
+<color=#FFFFFF>BEYAZ PARILTI = REZONANS</color>  yankının 7 m yakınında savaşırsan beyaz parlar,	<color=#FFFFFF>WHITE GLOW = RESONANCE</color>  fight within 7 m of your echo and it glows white,
+>aranızda ışık bağı çıkar ve yankı %50 daha sert vurur. Sağ üstte REZONANS yazar.	>a beam of light links you and the echo hits 50% harder. RESONANCE shows at the top right.
+<color=#FF6A5A>KIRMIZI = KAYIP YANKI</color>  1. dalgada kaybedip TEKRAR OYNA dersen, önceki	<color=#FF6A5A>RED = LOST ECHO</color>  if you lose in wave 1 and choose PLAY AGAIN, with no earlier
+>dalga kaydı olmadığı için kaybettiğin o deneme kırmızı hologram olarak yanında savaşır.	>wave recorded, the attempt you lost fights beside you as a red hologram.
+İPUCU: Bir dalgayı iyi oyna, sonraki dalgada sana yardım edecek olan o kayıt.	TIP: Play a wave well; that recording is what helps you in the next wave.
+<color=#6FE3FF>MAVİ</color>  önceki dalgadaki sen    <color=#FF6A5A>KIRMIZI</color>  1. dalgada kaybettiğin deneme    <color=#FFFFFF>BEYAZ PARILTI</color>  yankının yanındasın	<color=#6FE3FF>BLUE</color>  you from the last wave    <color=#FF6A5A>RED</color>  your lost wave-1 attempt    <color=#FFFFFF>WHITE GLOW</color>  you're near your echo
+# nasil oynanir > kontroller (AnaMenu.KontrolMetinleri / AlarmTusSatiri)
+Nişan al / çift namlu / ağır balta	Aim / double barrel / heavy axe
+Kutu al  ·  onar (basılı tut)	Pick up crate  ·  repair (hold)
+Savunma sıfırlanırsa kaybedersin. Hasarlı jeneratörde {0} basılı tut: 1 kit harcar, az az onarır.	If the defense drops to zero, you lose. Hold {0} at a damaged generator: uses 1 kit, repairs bit by bit.
+Dalgaları temizle (Bölüm 1: 5, Bölüm 2: 6). Son dalgada boss gelir. Şehir, Karantina temizlenince açılır.	Clear the waves (Chapter 1: 5, Chapter 2: 6). The boss arrives in the final wave. Downtown unlocks after Quarantine.
+Kritik savunma alarmını kapat / aç	Turn the critical defense alarm off / on
+# ana panel: surum, sicil dugmesi, rutbe, son oyun, toplam satiri
+v{0}   ·   F12 ekran görüntüsü	v{0}   ·   F12 screenshot
+SİCİL	SERVICE RECORD
+<size=65%><color=#8E9BA9>RÜTBE</color></size>   <b><color=#{0}>{1}</color></b>	<size=65%><color=#8E9BA9>RANK</color></size>   <b><color=#{0}>{1}</color></b>
+{0} TECRÜBE  ·  EN ÜST RÜTBE	{0} XP  ·  TOP RANK
+{0} / {1}  ·  SONRAKİ: {2}	{0} / {1}  ·  NEXT: {2}
+SON OYUN	LAST RUN
+<color=#8E9BA9>İNDİRİLEN ZOMBİ</color>  <color=#EAF0F5><b>{0}</b></color>        <color=#8E9BA9>ZAFER</color>  <color=#EAF0F5><b>{1}</b></color>	<color=#8E9BA9>ZOMBIES DOWNED</color>  <color=#EAF0F5><b>{0}</b></color>        <color=#8E9BA9>WINS</color>  <color=#EAF0F5><b>{1}</b></color>
+        <color=#8E9BA9>NİŞAN</color>  <color=#EAF0F5><b>{0}</b></color>	        <color=#8E9BA9>MEDALS</color>  <color=#EAF0F5><b>{0}</b></color>
+# bolum sec: zorluk, olcumler, ek kurallar, aciklama satiri
+ZORLUK	DIFFICULTY
+ÖNERİLEN	SUGGESTED
+SÜRÜ	HORDE
+ZOMBİ GÜCÜ	ZOMBIE POWER
+BOSS	BOSS
+KAYNAK	SUPPLY
+YANKI	ECHO
+MOLA / ONARIM	BREAK / REPAIR
+YANKI  <color=#FF5A4A>KAPALI</color>	ECHO  <color=#FF5A4A>OFF</color>
+EK KURALLAR	EXTRA RULES
+<color=#FF5A4A>KÂBUS KİLİTLİ</color>  ·  herhangi bir bölümde ZOR'u temizle	<color=#FF5A4A>NIGHTMARE LOCKED</color>  ·  clear HARD in any chapter
+\n<color=#EAF0F5>{0} ek kural açık</color>  ·  zaferde nişan kazandırır, rekorlar yine sayılır	\n<color=#EAF0F5>Extra rules on: {0}</color>  ·  a win earns medals, records still count
+# bolum sec: harita kartlari, kilit, yakinda karti, rekor rozeti
+BÖLÜM SEÇ	SELECT CHAPTER
+Yağmur hiç dinmedi, ışıklar birer birer sönüyor.\nİki trafoyu koru. Altı dalga, üçüncüsünde şebeke çöker.	The rain never stopped; the lights are going out one by one.\nProtect the two transformers. Six waves; the grid fails in the third.
+Kilitli. Karantina Sokağı'nı temizleyince açılır.	Locked. Unlocks when you clear Quarantine Street.
+KAM 02 · KONTROL NOKTASI	CAM 02 · CHECKPOINT
+KAM 07 · ŞEHİR MERKEZİ	CAM 07 · DOWNTOWN
+KAM 09 · KUZEY HATTI	CAM 09 · NORTHERN LINE
+BÖLÜM 1	CHAPTER 1
+BÖLÜM 2	CHAPTER 2
+BÖLÜM 3	CHAPTER 3
+KUZEY HATTI	NORTHERN LINE
+Kar hiç dinmedi, şebeke buz tuttu.\nYakında, bir sonraki güncellemeyle.	The snow never stopped; the grid has frozen over.\nComing soon, in the next update.
+YAKINDA	COMING SOON
+GÜNCELLEMEYLE GELİYOR	IN A FUTURE UPDATE
+<color=#FFAF1F>BÖLÜM 3 · KUZEY HATTI YAKINDA</color>  ·  bir sonraki güncellemeyle eklenecek	<color=#FFAF1F>CHAPTER 3 · NORTHERN LINE COMING SOON</color>  ·  arrives with the next update
+YENİ	NEW
+KİLİTLİ	LOCKED
+Karantina Sokağı'nı temizle	Clear Quarantine Street
+     <color=#8E9BA9>YILDIZ</color>  {0}{1} / {2}</b></color>	     <color=#8E9BA9>STARS</color>  {0}{1} / {2}</b></color>
+<color=#{0}><b>TEMİZLENDİ</b></color>	<color=#{0}><b>CLEARED</b></color>
+     <color=#8E9BA9>EN İYİ SÜRE</color>  <color=#EAF0F5><b>{0}</b></color>	     <color=#8E9BA9>BEST TIME</color>  <color=#EAF0F5><b>{0}</b></color>
+<color=#8E9BA9>REKOR</color>  <color=#EAF0F5><b>{0}. DALGA</b></color>	<color=#8E9BA9>BEST</color>  <color=#EAF0F5><b>WAVE {0}</b></color>
+# sicil paneli
+HARİTA REKORLARI	MAP RECORDS
+NİŞANLAR	MEDALS
+ek kural açıkken kazanılan zafer	victories won with extra rules on
+{0} ile zafer	{0} win
+TOPLAM	TOTALS
+İNDİRİLEN ZOMBİ	ZOMBIES DOWNED
+ZAFER	VICTORY
+TOPLAM SÜRE	TOTAL TIME
+EN UZUN SERİ	LONGEST STREAK
+RÜTBE	RANK
+TECRÜBE   zombi başına 1  ·  zafer KOLAY 100 · ORTA 250 · ZOR 500 · KÂBUS 900	XP   1 per zombie  ·  win EASY 100 · MEDIUM 250 · HARD 500 · NIGHTMARE 900
+TEMİZ	CLEAR
+{0} ZAFER	WINS: {0}
+{0}. DALGA	WAVE {0}
+en ileri dalga	furthest wave
+kilitli	locked
+oynanmadı	not played
+{0} / {1} TECRÜBE  ·  SONRAKİ: {2}	{0} / {1} XP  ·  NEXT: {2}
+ŞİMDİ	NOW
+# yukleme ekrani + ipuclari ({E} {F} {I} tus yer tutuculari ceviride de kalir)
+YÜKLENİYOR  %{0}	LOADING  {0}%
+İpucu: Hasarlı jeneratörün yanında {E} tuşuna basılı tut; her onarım bir kit harcar, kitleri kritik anlara sakla.	Tip: Hold {E} next to a damaged generator; each repair uses one kit, so save kits for critical moments.
+İpucu: Her dalga kaydedilir, sonraki dalgada yankın seninle savaşır. Yanında savaşırsan REZONANS ile güçlenir.	Tip: Every wave is recorded; in the next wave your echo fights with you. Fight beside it and RESONANCE makes it stronger.
+İpucu: Karantina'da yol boyunca varil ve tüpler var; zombiler yanından geçerken vur. Yan yana olanlar zincirleme patlar, dalga arasında yenileri konur.	Tip: Quarantine Street is lined with barrels and gas tanks; shoot them as zombies pass. Neighbors chain-explode, and new ones are placed between waves.
+İpucu: Varil, kutu ve bidonları yürüyerek itebilirsin; vurduğun eşya da sarsılıp devrilir.	Tip: You can push barrels, crates and canisters by walking into them; things you shoot also shake and topple over.
+İpucu: Pompalıda sağ tık iki namluyu birden ateşler. Yakından kol bacak koparır.	Tip: Right click on the shotgun fires both barrels at once. Up close it tears off arms and legs.
+İpucu: Zombinin koluna art arda vurursan kol kopar ve savunmaya daha zayıf vurur.	Tip: Hit a zombie's arm repeatedly and it comes off; the zombie then hits the defense more weakly.
+İpucu: Polis zombinin yeleği gövde atışlarını yutar; kafaya ya da kol / bacağa vur.	Tip: A cop zombie's vest soaks up body shots; aim for the head or the arms / legs.
+İpucu: Gölge kadın karanlıkta görünmez ve mermiyi az alır. Jeneratör ışıkları gölgeyi göstermez; feneri ({F}) üstüne tut, ışıkta tam vurursun.	Tip: The shadow woman is invisible in the dark and takes little bullet damage. The generator lights won't reveal her; keep the flashlight ({F}) on her for full damage.
+İpucu: Feneri yakındaki zombinin yüzüne tut: gözü kamaşır, sendeler, jeneratöre inen vuruşu kesilir. Pil kapalıyken dolar.	Tip: Shine the flashlight in a nearby zombie's face: it's blinded, staggers, and its blow on the generator is cut short. The battery recharges while off.
+İpucu: Asker pimi çekince uzaktan vur; bombayı jeneratörün dibine bırakmasın.	Tip: When a soldier pulls the pin, shoot him from afar; don't let him drop the grenade at the generator.
+İpucu: Balta yıprandıkça kırılabilir; kırılsa da mermi kutuları onu azar azar onarır. ZOR ve KÂBUS'ta her vuruşta daha az yıpranır.	Tip: The axe can break as it wears; even broken, ammo crates repair it bit by bit. On HARD and NIGHTMARE it wears less with each hit.
+İpucu: CELLAT yaralandıkça sürüsünü çağırır; önce sürüyü temizle, bombaları ona sakla.	Tip: THE EXECUTIONER calls his horde as he gets wounded; clear the horde first and save your grenades for him.
+İpucu: A jeneratörü ışık hattı, B ikmal hattı. A düşerse sokak kararır, B düşerse kutular geç gelir.	Tip: Generator A is the light line, B the supply line. If A falls the street goes dark; if B falls crates arrive late.
+İpucu: Dalga arası molada mermi topla, jeneratör onar; ENTER ile molayı atlayabilirsin.	Tip: During the break between waves, collect ammo and repair generators; press ENTER to skip the break.
+İpucu: Şehir Merkezi'nde KARARTMA dalgasında şebeke çöker; fenersiz çıkma.	Tip: In Downtown the grid fails during the BLACKOUT wave; don't go out without a flashlight.
+İpucu: Jeneratörün dibinde ateş edersen mermilerin daha sert vurur, akım zombiyi bir an sendeletir; yerini koru.	Tip: Fire from right beside a generator and your bullets hit harder, and the current briefly staggers zombies; hold your ground.
+İpucu: {I} ile eldeki silahı incelersin; her silahın kendi gösterisi var, magnumu parmağında çevirir. Ateş edince hemen toparlar.	Tip: Press {I} to inspect your weapon; each one has its own routine, the magnum gets twirled on a finger. Firing cuts it short.
+İpucu: Jeneratöre vuran zombi görüş alanındaysa yankın kaydı durdurup ona döner; boss gelince ona odaklanır.	Tip: If a zombie hitting a generator is in view, your echo breaks from its recording to turn on it; once the boss arrives it focuses on him.
+İpucu: EK KURALLAR ile zafer kazanırsan nişan alırsın; KÂBUS zorluğu, ZOR'u temizleyene açılır.	Tip: Win with EXTRA RULES on to earn medals; NIGHTMARE difficulty unlocks once you clear HARD.
+İpucu: Rütben indirdiğin zombi ve zaferlerle yükselir; zor zorluktaki zafer daha çok tecrübe verir.	Tip: Your rank rises with zombies downed and victories; wins on harder difficulties give more XP.

@@ -1,0 +1,11 @@
+# 08.12 Fable bomba sersemligi: kapi testi + regresyon (F2 cila_oyun, bomba24, patlayici, boss girisi sesi)
+sersem|Arac_08_12_sersem\SersemTest0812.cs|SersemTest0812.Run|-ssOut||20
+bossses_s|Arac_08_12_ses\BossSesTest.cs|BossSesTest.Run|-bsOut|-bsSahne Assets/Scenes/SampleScene.unity|25
+bossses_k|Arac_08_12_ses\BossSesTest.cs|BossSesTest.Run|-bsOut|-bsSahne Assets/Scenes/KarantinaSokagi.unity -bsSenaryo normal,atla1|25
+cila_oyun_tr|Arac_07_12_cila\CilaOlcum.cs|CilaOlcum.Oyun|-coOut|-dil tr|30
+bomba24_4|Arac_24_11_bomba_hedef\BombaTest24.cs,Arac_07_12_tasma\TasmaYaz.cs|BombaTest24.Run|-b4Out|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\bomba24_4.txt|25
+bomba24_5|Arac_24_11_bomba_hedef\BombaTest24.cs,Arac_07_12_tasma\TasmaYaz.cs|BombaTest24.Run|-b4Out|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\bomba24_5.txt|25
+patlayici_test|Arac_24_11_patlayici\PatlayiciTest.cs,Arac_07_12_tasma\TasmaYaz.cs|PatlayiciTest.Run|-ptOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\patlayici_test.txt|20
+kosuvaril|Arac_19_11_kosu_varil\KosuVarilTest.cs|KosuVarilTest.Run|-kvOut||25
+oyunici|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil tr -tasmaOut E:\ptz_out\cila_08_12\yazi\oyunici.txt|25
+sersem2|Arac_08_12_sersem\SersemTest0812.cs|SersemTest0812.Run|-ssOut||20

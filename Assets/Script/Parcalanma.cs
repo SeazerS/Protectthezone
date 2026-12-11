@@ -638,7 +638,13 @@ public class Parcalanma : MonoBehaviour
                 go.transform.SetParent(kokler[p].transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = ag;
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterials = y.mat.ToArray();
+                // 10.12 (kullanıcı: "zombi parçaları yere düşünce pembe"): gölge zombinin saydam malzeme kopyaları zombiyle birlikte siliniyor, parçalar
+                // onları kullanınca boş malzemeyle pembe çiziliyordu; her parça (kök) malzemelerinin kendi kopyasını taşır ve parçayla birlikte siler
+                var tutucu = kokler[p].GetComponent<KopanMalzeme>();
+                if (tutucu == null) tutucu = kokler[p].AddComponent<KopanMalzeme>();
+                var kendi = y.mat.ToArray();
+                for (int q = 0; q < kendi.Length; q++) kendi[q] = tutucu.Al(kendi[q]);
+                mr.sharedMaterials = kendi;
             }
         }
         yaricap = rSay > 0 ? rToplam / rSay : 0.05f;
@@ -806,6 +812,26 @@ public class Parcalanma : MonoBehaviour
         rb.velocity = hiz + Random.insideUnitSphere * 0.6f + Vector3.up * Random.Range(1f, 2.2f);
         rb.angularVelocity = Random.insideUnitSphere * Random.Range(6f, 12f) * (donme > 0f ? donme : 1.4f);
         g.AddComponent<KopanParca>();
+    }
+}
+
+// kopan parçanın kendi malzeme kopyaları: kaynak zombi silinse de parça bozulmaz, parça silinince kopyalar da gider
+public class KopanMalzeme : MonoBehaviour
+{
+    readonly List<(Material kaynak, Material kopya)> ciftler = new List<(Material, Material)>();
+
+    public Material Al(Material kaynak)
+    {
+        if (kaynak == null) return null;
+        foreach (var c in ciftler) if (c.kaynak == kaynak) return c.kopya;
+        var kopya = new Material(kaynak) { name = kaynak.name };
+        ciftler.Add((kaynak, kopya));
+        return kopya;
+    }
+
+    void OnDestroy()
+    {
+        foreach (var c in ciftler) if (c.kopya != null) Destroy(c.kopya);
     }
 }
 

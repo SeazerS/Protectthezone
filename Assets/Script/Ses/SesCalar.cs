@@ -32,14 +32,15 @@ public static class SesCalar
     }
 
     // kuru: sokak yankısına girmez (vuruş tiki, geri sayım gibi arayüz geri bildirimi)
-    public static AudioSource Cal2B(AudioClip klip, float ses = 1f, bool kuru = false)
+    // 08.12 perde çalmadan önce verilir, bitiş süresi de ona göre
+    public static AudioSource Cal2B(AudioClip klip, float ses = 1f, bool kuru = false, float perde = 1f)
     {
         if (klip == null) return null;
         AudioSource k = BosKaynak();
         k.spatialBlend = 0f;
         Suzgec(k, 22000f);
         k.reverbZoneMix = kuru ? 0f : 1f;
-        return Baslat(k, klip, ses, 1f);
+        return Baslat(k, klip, ses, perde);
     }
 
     static void Suzgec(AudioSource k, float kesim)

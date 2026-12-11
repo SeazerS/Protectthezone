@@ -105,7 +105,7 @@ public class BossIsareti : MonoBehaviour
         float hs = 1f + 0.9f * ((Time.unscaledTime * 0.8f) % 1f);
         halka.rectTransform.localScale = new Vector3(hs, hs, 1f);
         halka.color = new Color(Kizil.r, Kizil.g, Kizil.b, alfa * 0.55f * (1f - (hs - 1f) / 0.9f));
-        string metin = ad + "  ·  " + Mathf.RoundToInt(uzaklik) + " m";
+        string metin = Dil.T(ad) + "  ·  " + Mathf.RoundToInt(uzaklik) + " m";
         if (yazi.text != metin) yazi.text = metin;
         yazi.color = new Color(1f, 0.82f, 0.78f, alfa);
         // kenarda yazı ekrandan taşmasın

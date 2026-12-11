@@ -389,7 +389,7 @@ public static class OyunMenuKurulumu
         var olcek = cgo.AddComponent<CanvasScaler>();
         olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         olcek.referenceResolution = new Vector2(1920f, 1080f);
-        olcek.matchWidthOrHeight = 0.5f;
+        olcek.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         cgo.AddComponent<GraphicRaycaster>();
         var kok = (RectTransform)cgo.transform;
 
@@ -464,7 +464,6 @@ public static class OyunMenuKurulumu
             ayar.musicSlider = kopya.transform.Find("Music/Slider")?.GetComponent<Slider>();
             ayar.sfxSlider = kopya.transform.Find("EffecktAudio/Slider")?.GetComponent<Slider>();
             ayar.sensitivitySlider = kopya.transform.Find("MouseSensitive/Slider")?.GetComponent<Slider>();
-            ayar.fullscreenToggle = kopya.transform.Find("FullScreen/Toggle")?.GetComponent<Toggle>();
             ayar.kaliteYazi = kopya.transform.Find("GrafikKalitesi/Deger")?.GetComponent<TextMeshProUGUI>();
             Baglan(kopya.transform.Find("Save"), ayar.SaveSettings);
             Baglan(kopya.transform.Find("Default"), ayar.ResetToDefaults);

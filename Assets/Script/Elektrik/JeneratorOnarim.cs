@@ -40,7 +40,9 @@ public class JeneratorOnarim : MonoBehaviour
     CanvasGroup istemGrup;
     TextMeshProUGUI istemYazi;
     Image dolguResim;
-    float istemAlfa;
+    float istemAlfa, istemGenislik = 480f;
+    int istemTur = -1;
+    const float IstemEnFazla = 1100f;
 
     // kollar (kamera uzayı, metre): sol avuç panele dayanır, sağ el anahtarı panelin üstünde sıkar; döngü 0.35-1.15 (0.8 sn), çıkış 1.15-1.5
     // sagBilek.x: önkol ekseni etrafında büküm (anahtarı çevirme)
@@ -279,7 +281,7 @@ public class JeneratorOnarim : MonoBehaviour
         kitHarcandi = gm.OnarimKitiKullan();
         if (kollar != null) { kollar.gameObject.SetActive(true); kollar.BombaElde(true); }
         SilahDegistirme.SesIndir();
-        GeriBildirimHUD.IpucuGoster("Onarim", Tuslar.Ad(Tuslar.Eylem.Etkilesim), "basılı tut  ·  bırakırsan onarım yarıda kalır", 2, 3.5f);
+        GeriBildirimHUD.IpucuGoster("Onarim", Tuslar.Ad(Tuslar.Eylem.Etkilesim), Dil.T("basılı tut  ·  bırakırsan onarım yarıda kalır"), 2, 3.5f);
     }
 
     void Bitir(bool tamam)
@@ -304,10 +306,10 @@ public class JeneratorOnarim : MonoBehaviour
             SesleriBul();
             if (tamamSesi != null) SesCalar.Cal(tamamSesi, hedef.GovdeSiniri.center, 0.9f, 0.98f, 1.02f, 2f, 40f);
             if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.Titret(0.8f, 0.6f);
-            GeriBildirimHUD.Bildir(hedef.ad, (saglam ? "SAĞLAM" : "ONARILDI") + "  <color=#7FD99A>+%" + yuzde + "</color>" +
-                                   (saglam ? "" : "  ·  " + CanMetni(hedef, false)) + (iade ? "  ·  kit geri verildi" : ""), 3f);
+            GeriBildirimHUD.Bildir(Dil.T(hedef.ad), Dil.T(saglam ? "SAĞLAM" : "ONARILDI") + "  <color=#7FD99A>" + Dil.F("+%{0}", yuzde) + "</color>" +
+                                   (saglam ? "" : "  ·  " + CanMetni(hedef, false)) + (iade ? "  ·  " + Dil.T("kit geri verildi") : ""), 3f);
         }
-        else if (!tamam) GeriBildirimHUD.Bildir("ONARIM", "YARIDA KALDI" + (iade ? "  ·  kit geri verildi" : yuzde > 0 ? "  ·  <color=#7FD99A>+%" + yuzde + "</color> kaldı  ·  kit harcandı" : ""), 2.2f);
+        else if (!tamam) GeriBildirimHUD.Bildir(Dil.T("ONARIM"), Dil.T("YARIDA KALDI") + (iade ? "  ·  " + Dil.T("kit geri verildi") : yuzde > 0 ? "  ·  " + Dil.F("<color=#7FD99A>+%{0}</color> kaldı  ·  kit harcandı", yuzde) : ""), 2.2f);
     }
 
     bool kitHarcandi;
@@ -388,8 +390,9 @@ public class JeneratorOnarim : MonoBehaviour
         istemYazi.color = new Color(0.918f, 0.941f, 0.961f);
         istemYazi.outlineWidth = 0.18f;
         istemYazi.outlineColor = new Color32(0, 0, 0, 200);
+        YaziSigdir.Sigdir(istemYazi, 0.6f);
 
-        cizgi = new GameObject("Cizgi", typeof(RectTransform)).GetComponent<RectTransform>();
+        cizgi =new GameObject("Cizgi", typeof(RectTransform)).GetComponent<RectTransform>();
         cizgi.gameObject.layer = istem.gameObject.layer;
         cizgi.SetParent(istem, false);
         cizgi.anchorMin = new Vector2(0f, 0f); cizgi.anchorMax = new Vector2(1f, 0f); cizgi.pivot = new Vector2(0.5f, 0f);
@@ -414,22 +417,33 @@ public class JeneratorOnarim : MonoBehaviour
         bool gizli = GameManager.isGamePaused;
         istemAlfa = Mathf.MoveTowards(istemAlfa, goster && !gizli ? 1f : 0f, dt * 6f);
         istemGrup.alpha = istemAlfa;
-        if (istemAlfa <= 0f) return;
+        if (istemAlfa <= 0f) { istemGenislik = 480f; istemTur = -1; return; }
         SavunmaNoktasi n = hedef != null ? hedef : aday;
-        string ad = n != null ? n.ad : "JENERATÖR";
+        string ad = Dil.T(n != null ? n.ad : "JENERATÖR");
         string m;
         float ilerleme = 0f;
+        // istemin türü değişince (onarıyor -> SAĞLAM) kutu yeniden ölçülür: kısa yazı geniş kutuda kalmasın
+        int tur = durum == Durum.Onariyor ? 0 : saglam ? 1 : !kitVar ? 2 : soguma > 0f ? 3 : !olur ? 4 : 5;
+        if (tur != istemTur) { istemTur = tur; istemGenislik = 480f; istemYazi.text = ""; }
         if (durum == Durum.Onariyor)
         {
-            m = "<color=#FFAF1F><b>ONARILIYOR</b></color>   " + ad + "   <color=#7FD99A>+%" + KazancYuzde(oturumOnarilan) + "</color>   <size=80%>" + CanMetni(n, false) + "  ·  " + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + " basılı tut</size>";
+            m = Dil.F("<color=#FFAF1F><b>ONARILIYOR</b></color>   {0}   <color=#7FD99A>+%{1}</color>   <size=80%>{2}  ·  {3} basılı tut</size>",
+                      ad, KazancYuzde(oturumOnarilan), CanMetni(n, false), Tuslar.Ad(Tuslar.Eylem.Etkilesim));
             ilerleme = Mathf.Clamp01(oturumOnarilan / Mathf.Max(0.01f, oturumSinir));
         }
-        else if (saglam) m = "<color=#8E9BA9>" + ad + "  ·  SAĞLAM</color>";
-        else if (!kitVar) m = "<color=#FF5A4D>ONARIM KİTİ YOK</color>   <color=#8E9BA9>" + ad + "  ·  " + CanMetni(n, true) + "  ·  <size=80%>kutulardan topla</size></color>";
-        else if (soguma > 0f) m = "<color=#8E9BA9>" + ad + "  ·  " + CanMetni(n, true) + "  ·  SOĞUYOR  " + Mathf.CeilToInt(soguma) + " sn</color>";
+        else if (saglam) m = "<color=#8E9BA9>" + ad + "  ·  " + Dil.T("SAĞLAM") + "</color>";
+        else if (!kitVar) m = Dil.F("<color=#FF5A4D>ONARIM KİTİ YOK</color>   <color=#8E9BA9>{0}  ·  {1}  ·  <size=80%>kutulardan topla</size></color>", ad, CanMetni(n, true));
+        else if (soguma > 0f) m = Dil.F("<color=#8E9BA9>{0}  ·  {1}  ·  SOĞUYOR  {2} sn</color>", ad, CanMetni(n, true), Mathf.CeilToInt(soguma));
         else if (!olur) m = "<color=#8E9BA9>" + ad + "  ·  " + CanMetni(n, true) + "</color>";
-        else m = "<color=#FFAF1F><b>" + Tuslar.Ad(Tuslar.Eylem.Etkilesim) + "</b></color>  basılı tut   ·   " + ad + " ONAR   <size=80%>" + CanMetni(n, false) + "  ·  <color=#7FD99A>en çok +%" + KazancYuzde(Zorluk.Simdiki.onarimMiktari) + "</color>  ·  1 kit (" + gm.OnarimKiti + ")</size>";
-        if (istemYazi.text != m) istemYazi.text = m;
+        else m = Dil.F("<color=#FFAF1F><b>{0}</b></color>  basılı tut   ·   {1} ONAR   <size=80%>{2}  ·  <color=#7FD99A>en çok +%{3}</color>  ·  1 kit ({4})</size>",
+                       Tuslar.Ad(Tuslar.Eylem.Etkilesim), ad, CanMetni(n, false), KazancYuzde(Zorluk.Simdiki.onarimMiktari), gm.OnarimKiti);
+        if (istemYazi.text != m)
+        {
+            istemYazi.text = m;
+            // uzun istem 480'lik kutudan taşıyordu: kutu yazıyla genişler (görünürken daralmaz, titremesin), sınırı aşarsa yazı küçülür
+            istemGenislik = Mathf.Max(istemGenislik, Mathf.Min(IstemEnFazla, istemYazi.GetPreferredValues(m).x + 40f));
+            istem.sizeDelta = new Vector2(istemGenislik, 50f);
+        }
         dolgu.anchorMax = new Vector2(ilerleme, 1f);
         cizgi.gameObject.SetActive(durum == Durum.Onariyor);
     }
@@ -440,10 +454,10 @@ public class JeneratorOnarim : MonoBehaviour
     // kendi canı sıfırın altına inmiş jeneratörde satır hemen oynamaz: çalışmasına ne kadar onarım kaldığını yazar
     static string CanMetni(SavunmaNoktasi n, bool buyuk)
     {
-        if (n == null) return buyuk ? "CAN %100" : "can %100";
+        if (n == null) return Dil.F(buyuk ? "CAN %{0}" : "can %{0}", 100);
         float acik = SavunmaNoktasi.KendiOlcek(n.Hasar) - 1f;
-        if (acik > 0.005f) return (buyuk ? "ÇÖKTÜ  ·  %" : "çöktü  ·  %") + Mathf.Max(1, Mathf.RoundToInt(acik * 100f)) + (buyuk ? " ONARINCA ÇALIŞIR" : " onarınca çalışır");
-        return (buyuk ? "CAN %" : "can %") + Mathf.CeilToInt(n.KendiCan * 100f);
+        if (acik > 0.005f) return Dil.F(buyuk ? "ÇÖKTÜ  ·  %{0} ONARINCA ÇALIŞIR" : "çöktü  ·  %{0} onarınca çalışır", Mathf.Max(1, Mathf.RoundToInt(acik * 100f)));
+        return Dil.F(buyuk ? "CAN %{0}" : "can %{0}", Mathf.CeilToInt(n.KendiCan * 100f));
     }
 
     static void SesleriBul()

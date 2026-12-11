@@ -1,0 +1,8 @@
+# 07.12 gece Fable B1 / B2 / B3a ONCESI: ISARET_EKRAN / ISARET_BINME olcusu + kenar supurme eski kodda (anlik kopyada yalniz araclar yeni)
+kenar_tr|Arac_07_12_tasma\KenarSupurmeTest.cs|KenarSupurmeTest.Run|-ksOut|-dil tr|25
+hud_uzun|Arac_13_11_elektrik\HudTest.cs,Arac_07_12_tasma\TasmaYaz.cs|HudTest.Run|-htOut|-dil tr -tasmaOut E:\ptz_out\tasma_07_12f_once\yazi\hud_uzun.txt -uzunTus|20
+hud_en_uzun|Arac_13_11_elektrik\HudTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|HudTest.Run|-htOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hud_en_uzun.txt -tasmaOut E:\ptz_out\tasma_07_12f_once\yazi\hud_en_uzun.txt -uzunTus|20
+elektrik_uzun|Arac_13_11_elektrik\ElektrikTest.cs,Arac_07_12_tasma\TasmaYaz.cs|ElektrikTest.Run|-etOut|-dil tr -tasmaOut E:\ptz_out\tasma_07_12f_once\yazi\elektrik_uzun.txt -uzunTus|20
+elektrik_en_uzun|Arac_13_11_elektrik\ElektrikTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|ElektrikTest.Run|-etOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\elektrik_en_uzun.txt -tasmaOut E:\ptz_out\tasma_07_12f_once\yazi\elektrik_en_uzun.txt -uzunTus|20
+oyunici_uzun|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil tr -tasmaOut E:\ptz_out\tasma_07_12f_once\yazi\oyunici_uzun.txt -uzunTus|25
+oyunici_en_uzun|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_05_12_dil\DilEksikYaz.cs,Arac_07_12_tasma\TasmaYaz.cs|OyunIciTest.Run|-oiOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\oyunici_en_uzun.txt -tasmaOut E:\ptz_out\tasma_07_12f_once\yazi\oyunici_en_uzun.txt -uzunTus|25

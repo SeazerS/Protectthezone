@@ -1,0 +1,76 @@
+07.12 GECE - YAZI TASMASI TARAYICISI (OKU madde 150). Kullanici: "Ingilizce rutbe adlari kutudan tasiyor; bunun gibi seyleri
+engelle ve oyunun her yerinde var mi bak". Kararlar Fable (yayin denetcisi ajan) ile: secenek C = butun tuvaller Expand + yerel duzeltmeler.
+
+DOSYALAR (hepsi GECICI: yalniz kopyada Assets\Editor'e konur, gercek projeye girmez):
+  TasmaYaz.cs   TasmaOlcer.Tara(): sahnedeki her etkin TextMeshProUGUI icin harflerin gercek alani (characterInfo) olculur.
+                Bulgu turleri:
+                  KUTU / KUTU_DIKEY  yazi kendi levhasindan (ust zincir ya da hemen arkasindaki zemin) tasiyor
+                  KUTU_SIKI          harf levha kenarina 4 birimden yakin
+                  EKRAN              yazi ekran (kok tuval) disinda
+                  ORTU               sonradan cizilen opak bir resim yazinin %6-94'unu ortuyor
+                  BINME              gorunur iki yazinin harfleri ust uste
+                  OLCEK              kok tuvalin olcekleyicisi Expand degil
+                  KUCUK  (Fable)     sigdi ama okunmuyor: otomatik boyut en buyugunun %75'inin ya da 9 pt'nin altina inmis
+                  KESIK  (Fable)     isTextTruncated ("..." ile kesilmis)
+                  OLCULMEDI          olcegi 0'dan buyuyen yazi hic olculmedi ("# olculdu" satiri baska testte olculdugunu yazar)
+                ORTU / BINME pencere suzgeci YONLU: yalniz sonra cizilen ust Settings / Pause penceresindeyse atlanir.
+                BINME yalniz AYNI kok tuvalde bakar (tuvaller arasi bakmaz: giris sinematiginde oyun tuvalleri saydam).
+                -uzunTus: bellekteki tus atamalari en uzun adlara (ORTA TIK, PAGEDOWN, SOL CTRL, FARE 4, SAG CTRL, INSERT) cekilir,
+                  kayda yazilmaz.
+                -tasmaOut <dosya>: Play'de her 6 karede tarar, 5 sn'de bir yazar (her kuyruk testine eklenebilir).
+                -tasmaOran 1920x1080: ekran tuvallerini o boyda gizli kameraya baglar (batch ekrani 4:3; HUD gercek 16:9'da taranir).
+  TasmaTest.cs  Matris: acilis (oyun adi iki dilde PROTECT THE ZONE.), ana menu / ayarlar / nasil oynanir / bolum sec (4 zorluk,
+                butun kurallar) / sicil, 8 rutbe; giris sinematigi yazilari, operator karti (8 rutbe), tehdit karti + cipler
+                (4 zorluk x kural 0/15); oyun sonu paneli (zafer / kayip, en uzun ek duyuru), duraklatma, ayarlar, HUD.
+                4 oran: 16x9, 21x9 (2560x1080), 16x10, 5x4. Arg: -tsOut <klasor>, -dil tr|en, -acilisGoster.
+                Kopyanin PlayerPrefs anahtarlarini (Toplam_Oldurme, Toplam_Zafer, Zorluk, ZorlukKurallar, Rekor_*_Zafer_*) geri yukler.
+  tasma_ozet.py python tasma_ozet.py <kok>  -> <kok>\tasma_ozet.txt (yazi\*.txt + kuyruk\*\tasma.txt birlesir, sayilar # olur,
+                dunyaya bagli isaretlerin EKRAN / BINME'si atilir).
+  liste_yap.py  python liste_yap.py <cikti kok>  -> Arac_22_11_denetim\liste_07_12_tasma.txt (tasma_en / tasma_tr + 46'lik regresyonun
+                her testine -tasmaOut + akis_en_169 / akis_sehir_orta_169) ve liste_07_12_tasma_eski.txt.
+                python liste_yap.py <cikti kok> <liste adi>  -> liste_07_12_tasma_son.txt (54; fener / ortam_en 3 tekrar).
+  fable_liste.py python fable_liste.py <cikti kok> -> liste_07_12_fable.txt (23: yeni tarayici TR + EN, -uzunTus 11 test, fener_en_uzun,
+                bomba24 tekrar) + liste_07_12_eski2.txt (ESKI kodda guncel TasmaTest: E:\ptz_snap_eski ile once / sonra).
+  goruntu_fark.py python goruntu_fark.py <eski kuyruk\tasma_xx_eski> <yeni kuyruk\tasma_xx> <cikti>  -> eski / yeni yan yana *_fark.jpg,
+                24 px hucrede sert fark (arka plan yagmur / sis hep oynar: sayi degil resme bak).
+
+CALISTIRMA:
+  robocopy gercek -> E:\ptz_snap (Assets, Packages, ProjectSettings, _Yedek_Kod; /MIR)
+  Arac_22_11_denetim\baslat.ps1 -Gercek E:\ptz_snap -Liste <liste_07_12_tasma.txt> -Kok <kok>\kuyruk -Iscler '1,2,3'
+  python tasma_ozet.py <kok>
+
+YANLIS ALARM AYIKLAMA (TasmaYaz icinde):
+  parilti / golge / vinyet / band / perde / tarama / karartma / "Dalga" halkasi kutu ya da ortu sayilmaz; cerceve / kenar / kose
+  ortu sayilmaz; donuk (egik) damgalar BINME'ye girmez; ustune acilan panelin altinda tamamen kalan yazi sayilmaz; yumusak gecisli
+  zeminde (duyuru karti golgesi) o noktadaki sprite alfasi 0.5'ten azsa ortu sayilmaz.
+BILINEN TEST ARTIGI (oyun hatasi degil): TasmaTest kartlari sahne oynarken olcer: HUD ve gorev karti (DuyuruKarti) arkada gorunur;
+  oyun sonu panelinde yildiz paneli (oyunda gm.OyunBitti ile gizli) ve JENERATOR DESTEGI cipi (duraklatinca soner) gorunur kalir.
+
+07.12 GECE SON KAPI EKLERI (Fable B1 / B2 / B3a):
+  TasmaYaz      ISARET_EKRAN: kutu isareti (KutuIsaretleri/) ve savunma isareti (/Isaret_) yazisi ekrandan tasiyor (alfa > 0.35).
+                ISARET_BINME: isaret yazisi baska bir isaret yazisinin ya da sabit yazinin ustune biniyor (ayni kok tuval, >= 3 px,
+                kucugun alaninin %15'i). Oteki turlere karismaz, ozette ayri satirda (once / sonra olcusu icin).
+  KenarSupurmeTest.cs  Iki harita (Karantina + Sehir), oyuncu jeneratorlerin ortasindan 20 m uzakta; bakis 0-360 derece, 2 derece
+                adim, egim -20 / 0 / +20 (her bakista 3 kare). Kosul: ayni kenarda disaridaki iki savunma isareti en az hedef - 2
+                aralikli (yan kenar 120, ust / alt 150), yakinken (iki karede de fark < hedef + 20) sira degisimi 0, kit / bomba
+                kutusu hemen dogar ve yazisi ("ONARIM KITI . 47 m") ekrandan tasmaz, istisna 0. Halka binmesi (iki isaret
+                farkli kenarda kosede) yalniz bilgi. Sonda arka / sag / sol / arka_sag / arka_sol kareleri (k_*, s_*.jpg).
+                Arg: -ksOut <klasor> -dil tr|en.
+  son_liste.py  python son_liste.py <cikti kok> [son3|once|son4]
+                once: B1 / B2 / B3a ONCESI (anlik kopyada yalniz araclar yeni) -> liste_07_12_once.txt (kenar_tr + 6 uzun adli HUD).
+                son4: SON KAPI -> liste_07_12_son4.txt (kenar_tr / kenar_en + son3'un 24'u + varsayilan tusla hud / hud_en /
+                elektrik / elektrik_en).
+KABUL EDILEN ISTISNALAR (Fable, yayin sonrasina): M2 operator kartinda EN "EXECUTIONER HUNTER" 22.2 punta (kutuya siger, kucuk);
+  M4 "COMING SOON" 33.5 punta; M3 sicil merdiveninde EXECUTIONER HUNTER 8.8 punta; N2-N6, N8, B3b, B4, B5 (son-test notu).
+BILINEN TEST ARTIGI (ek): oyun sonu paneli karelerinde nisangah ve A / B savunma isaretleri gorunur (oyunda oyun bitince
+  isGamePaused = true: GameManager 1053 / 1196, NisangahHissi 92, SavunmaIsaretleri 143 gizler). OyunIciTest molada kendi Turkce
+  "SOKAK TEMIZLIGI" yazisini kullanir (OyunIciTest.cs 287): EN kosuda Turkce gorunmesi test artigi.  DuyuruTabloOlc.cs  Fable B1 kapisi: gorev / dalga karti brifing tablosu her dalganin gercek DALGA + HEDEF satiri x 3 YANKI satiri
+                (kayit basliyor / onceki dalgadaki sen 9:59 238 isabet 12 bomba / kaybettigin deneme) + BALTA ile dolar; ekDeger
+                textBounds kok tuvale cevrilir. Kosul sag uc <= +410 (Yanki ANLATIM karti sol kenari +446: YankiAnlatimi.cs, sag ust
+                capa x -34 genislik 480). 16:9 / 16:10 / 5:4, iki harita. Arg: -dtOut <klasor> -dil tr|en.
+                SONUC 07.12: her durumda sag uc 410.4 (kod GetPreferredValues ile 820'ye sigdirir, textBounds glif tasmasini sayar:
+                0.4 olcum farki), karta pay 35.6; EN en kotu bilesimde deger puntosu tabanda (15.1). Fable: kabul.
+                BILINEN TEST KUSURU: "YankiPaneli" adiyla aranan nesne sag ustteki KAYIT paneli (626), Yanki anlatim karti degil.
+  KenarSupurmeTest BILINEN KUSUR: Karantina'da 20 m noktasi zemin disina dusuyor; DusmeKorumasi oyuncuyu merkezden ~5.5 m'ye geri
+                koyar (sonuc.txt'deki "uzaklik 20,0 m" yerlestirme anini gosterir, yaniltici). Sehir'de 20 m noktasi cephe kapsulune
+                giriyor (Kayma engellendi uyarisi). B2 araligi ekran uzayinda kuruldugu icin olcum gecerli (Fable), ama duzeltilmeli.

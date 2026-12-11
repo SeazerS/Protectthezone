@@ -19,6 +19,56 @@ public class SavunmaIsaretleri : MonoBehaviour
         public string adliMetin;
         public float adliGenislik;
         public float sonSaldiri = -100f;
+        // 0: ekranda, 1 sol, 2 sağ, 3 üst, 4 alt kenar
+        public int kenar;
+    }
+
+    // 07.12: iki bölge aynı kenara sıkışınca tam üst üste biniyordu: yan kenarda dikey, üst / alt kenarda yatay aralanır
+    const float YanAralik = 120f, UstAralik = 150f;
+    readonly Dictionary<(Isaret, Isaret), bool> ciftSira = new Dictionary<(Isaret, Isaret), bool>();
+
+    void KenardaArala(Vector2 yari, float ustSinir, float altSinir)
+    {
+        for (int a = 0; a < isaretler.Count; a++)
+            for (int b = a + 1; b < isaretler.Count; b++)
+            {
+                var i = isaretler[a]; var j = isaretler[b];
+                var anahtar = (i, j);
+                if (!i.kok.gameObject.activeSelf || !j.kok.gameObject.activeSelf || i.kenar == 0 || i.kenar != j.kenar) { ciftSira.Remove(anahtar); continue; }
+                bool yan = i.kenar <= 2;
+                float hedef = yan ? YanAralik : UstAralik;
+                Vector2 p = i.kok.anchoredPosition, q = j.kok.anchoredPosition;
+                // artı: i önde (yan kenarda üstte, üst / alt kenarda solda)
+                float gercek = yan ? p.y - q.y : q.x - p.x;
+                if (!ciftSira.TryGetValue(anahtar, out bool iOnde))
+                {
+                    if (Mathf.Abs(gercek) >= hedef) continue;
+                    // üst üste dururken farkın işareti gürültülü: sıra bir kez seçilir, A önde
+                    iOnde = Mathf.Abs(gercek) >= 30f ? gercek > 0f : HarfSirasi(i, j) <= 0;
+                    ciftSira[anahtar] = iOnde;
+                }
+                else if (Mathf.Abs(gercek) > hedef + 20f) { ciftSira.Remove(anahtar); continue; }
+                float ayrim = (gercek > 0f) == iOnde ? Mathf.Max(hedef, Mathf.Abs(gercek)) : hedef;
+                float y = iOnde ? ayrim * 0.5f : -ayrim * 0.5f;
+                if (yan)
+                {
+                    float orta = Mathf.Clamp((p.y + q.y) * 0.5f, -altSinir + YanAralik * 0.5f, ustSinir - YanAralik * 0.5f);
+                    i.kok.anchoredPosition = new Vector2(p.x, orta + y);
+                    j.kok.anchoredPosition = new Vector2(q.x, orta - y);
+                }
+                else
+                {
+                    float orta = Mathf.Clamp((p.x + q.x) * 0.5f, -yari.x + UstAralik * 0.5f, yari.x - UstAralik * 0.5f);
+                    i.kok.anchoredPosition = new Vector2(orta - y, p.y);
+                    j.kok.anchoredPosition = new Vector2(orta + y, q.y);
+                }
+            }
+    }
+
+    static int HarfSirasi(Isaret i, Isaret j)
+    {
+        string a = i.harf != null ? i.harf.text : "", b = j.harf != null ? j.harf.text : "";
+        return string.CompareOrdinal(a, b);
     }
 
     // 23.11: neon yeşil yerine soluk adaçayı (HudGorunum ile aynı)
@@ -126,6 +176,7 @@ public class SavunmaIsaretleri : MonoBehaviour
                 i.ok.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg - 90f);
             }
             i.kok.anchoredPosition = yerel;
+            i.kenar = !disarida ? 0 : Mathf.Abs(yerel.x) >= yari.x - 1f ? (yerel.x < 0f ? 1 : 2) : yerel.y > 0f ? 3 : 4;
             if (i.ok.gameObject.activeSelf != disarida) i.ok.gameObject.SetActive(disarida);
             i.uc.enabled = !disarida;
 
@@ -165,6 +216,7 @@ public class SavunmaIsaretleri : MonoBehaviour
             i.adli = disarida || uzaklik > 22f || dikkat > 0f || saldiri;
             i.uzaklik = Mathf.RoundToInt(uzaklik);
         }
+        KenardaArala(yari, ustSinir, altSinir);
 
         for (int a = 0; a < isaretler.Count; a++)
         {
@@ -209,12 +261,15 @@ public class SavunmaIsaretleri : MonoBehaviour
     {
         // saldırı varken uzaklık yerine kaç zombi vurduğu; hasarlı noktada kendi canı (onarılacak olan belli olsun; HUD satırıyla aynı sayı)
         int n = i.nokta.SaldiranSayisi;
-        string sag = n > 0 ? n + " ZOMBİ" : i.uzaklik + " m";
+        string sag = n > 0 ? Zombi(n) : i.uzaklik + " m";
         int can = Mathf.CeilToInt(i.nokta.KendiCan * 100f);
-        if (can < 100 && adli) sag += "  ·  CAN %" + can;
+        if (can < 100 && adli) sag += "  ·  " + Dil.F("CAN %{0}", can);
         // hangi hat: A ışık, B ikmal
-        return (adli ? i.nokta.ad + " · " + i.nokta.GorevKisa + "  " : "") + sag;
+        return (adli ? Dil.T(i.nokta.ad) + " · " + i.nokta.GorevKisa + "  " : "") + sag;
     }
+
+    // "3 ZOMBİ": İngilizcede tekil ayrı anahtar
+    static string Zombi(int n) => n == 1 ? Dil.T("1 ZOMBİ") : Dil.F("{0} ZOMBİ", n);
 
     static bool SaldiriAltinda(SavunmaNoktasi n) => n.SaldiranSayisi > 0 || Time.time - n.SonVurus < 1.5f;
 
@@ -304,6 +359,7 @@ public class SavunmaIsaretleri : MonoBehaviour
         // tek bölgeli haritada şerit yok, işaret yeter
         bool goster = !gizle && hedefler.Count > 0 && SavunmaNoktasi.Hepsi.Count >= 2;
         float dt = Time.unscaledDeltaTime;
+        float oncekiAlfa = seritAlfa;
         seritAlfa = Mathf.MoveTowards(seritAlfa, goster ? 1f : 0f, dt * (goster ? 5f : 1.6f));
         seritPop = Mathf.MoveTowards(seritPop, 0f, dt * 3f);
         seritGrup.alpha = seritAlfa;
@@ -311,16 +367,16 @@ public class SavunmaIsaretleri : MonoBehaviour
         if (goster)
         {
             string ad;
-            if (hedefler.Count == 1) ad = "<b>" + hedefler[0].ad + "</b>";
+            if (hedefler.Count == 1) ad = "<b>" + Dil.T(hedefler[0].ad) + "</b>";
             else
             {
                 hedefler.Sort((x, y) => string.CompareOrdinal(x.harf, y.harf));
                 var harfler = new List<string>();
-                foreach (var h in hedefler) harfler.Add(string.IsNullOrEmpty(h.harf) ? h.ad : h.harf);
-                ad = "<b>" + string.Join(" VE ", harfler) + "</b> BÖLGESİ";
+                foreach (var h in hedefler) harfler.Add(string.IsNullOrEmpty(h.harf) ? Dil.T(h.ad) : h.harf);
+                ad = Dil.F("<b>{0}</b> BÖLGESİ", string.Join(" " + Dil.T("VE") + " ", harfler));
             }
-            string metin = ad + " SALDIRI ALTINDA";
-            if (toplam > 0) metin += "  ·  " + toplam + " ZOMBİ";
+            string metin = Dil.F("{0} SALDIRI ALTINDA", ad);
+            if (toplam > 0) metin += "  ·  " + Zombi(toplam);
             if (hedefler.Count == 1 && kam != null) metin += "  ·  " + Yon(hedefler[0]);
             if (seritYazi.text != metin)
             {
@@ -331,7 +387,13 @@ public class SavunmaIsaretleri : MonoBehaviour
         // dalga başındaki görev kartı açıkken onun altına kayar (üstüne biniyordu)
         if (kart == null) kart = FindObjectOfType<DuyuruKarti>();
         float y = kart != null && kart.Acik && !kart.Gizli ? Mathf.Min(SeritKartAlti, kart.Alt - 4f) : SeritY;
-        serit.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(serit.anchoredPosition.y, y, dt * 900f));
+        // dalga molası panelinin de altına (molada kalan zombi saldırınca iki başlık üst üste biniyordu)
+        float molaAlt = DalgaMolasi.AltKenar;
+        if (molaAlt < 0f) y = Mathf.Min(y, molaAlt - 8f);
+        // yeni beliren şerit kaymadan yerinde çıkar; mola panelinin altına kaçarken hızlı iner (yolda bir an panelin yazısına biniyordu)
+        bool kacis = molaAlt < 0f && serit.anchoredPosition.y > y + 0.5f;
+        if (oncekiAlfa <= 0.01f) serit.anchoredPosition = new Vector2(0f, y);
+        else serit.anchoredPosition = new Vector2(0f, Mathf.MoveTowards(serit.anchoredPosition.y, y, dt * (kacis ? 7200f : 900f)));
         float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
         seritZemin.color = new Color(0.28f + 0.12f * nabiz, 0.02f, 0.02f, 0.78f);
         seritIkon.color = Color.Lerp(Saldiri, Color.white, 0.3f * nabiz);
@@ -344,13 +406,13 @@ public class SavunmaIsaretleri : MonoBehaviour
     {
         Vector3 fark = n.GovdeSiniri.center - kam.transform.position;
         fark.y = 0f;
-        if (fark.magnitude < 12f) return "YANINDA";
+        if (fark.magnitude < 12f) return Dil.T("YANINDA");
         Vector3 ileri = kam.transform.forward;
         ileri.y = 0f;
         float aci = Vector3.SignedAngle(ileri, fark, Vector3.up);
-        if (Mathf.Abs(aci) < 45f) return "ÖNÜNDE";
-        if (Mathf.Abs(aci) > 135f) return "ARKANDA";
-        return aci > 0f ? "SAĞINDA" : "SOLUNDA";
+        if (Mathf.Abs(aci) < 45f) return Dil.T("ÖNÜNDE");
+        if (Mathf.Abs(aci) > 135f) return Dil.T("ARKANDA");
+        return Dil.T(aci > 0f ? "SAĞINDA" : "SOLUNDA");
     }
 
     // ---------------------------------------------------------------- vuran zombilerin başında kızıl işaret

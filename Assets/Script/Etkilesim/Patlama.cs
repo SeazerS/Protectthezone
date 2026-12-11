@@ -46,9 +46,12 @@ public static class Patlama
             if (rb != null && !rb.isKinematic && a.itme > 0f) rb.AddExplosionForce(a.itme, merkez, r * 1.3f, a.itmeYukari, ForceMode.Impulse);
         }
         s.vurulan = vurulan.Count;
+        // 08.12: yarıçaptaki oyuncu kısa süre sersemler (zombideki koşulla aynı: yarıçap + duvar arkası değil)
+        OyuncuSersem(merkez, r, a.gorusGerek && !havada);
         // 02.12 kış: yerdeki patlama çevreye kar savurur
         if (!havada) KarEfektleri.Patlama(merkez, r);
-        GeriBildirimHUD.PatlamaOldurmesi(merkez, s.olen, a.ad);
+        // etiket ekranda çevrilir; olaya kimlik olarak Türkçesi gider (DalgaHedefleri karşılaştırıyor)
+        GeriBildirimHUD.PatlamaOldurmesi(merkez, s.olen, Dil.T(a.ad));
         Oldurdu?.Invoke(merkez, s.olen, a.ad, havada);
         return s;
     }
@@ -66,7 +69,7 @@ public static class Patlama
             {
                 h *= SersemCarpani;
                 s.sersemVurus = true;
-                GeriBildirimHUD.DunyaYazisi(d.KafaUstu + Vector3.up * 0.5f, "SERSEM VURUŞU  ×" + SersemCarpani.ToString("0.0"), SersemRengi);
+                GeriBildirimHUD.DunyaYazisi(d.KafaUstu + Vector3.up * 0.5f, Dil.F("SERSEM VURUŞU  ×{0:0.0}", SersemCarpani), SersemRengi);
             }
             d.EnemyHeal(h);
             s.bossVurus++;
@@ -103,6 +106,34 @@ public static class Patlama
         foreach (var h in Physics.RaycastAll(bas, fark.normalized, fark.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             if (h.collider.attachedRigidbody != null || h.collider is CharacterController || h.collider.GetComponentInParent<Dusman>() != null) continue;
+            return false;
+        }
+        return true;
+    }
+
+    // 08.12 (kullanıcı: "karakter bombanın etki alanında kalırsa ufak sersemlemeler yaşasın"): şiddet 1 - uzaklık / yarıçap; hasar yok
+    public static void OyuncuSersem(Vector3 merkez, float yaricap, bool gorusGerek)
+    {
+        var fpc = StarterAssets.FirstPersonController.Aktif;
+        if (fpc == null || yaricap <= 0f) return;
+        var cc = fpc.GetComponent<CharacterController>();
+        Vector3 yakin = cc != null && cc.enabled ? cc.bounds.ClosestPoint(merkez) : fpc.transform.position;
+        float uzak = Vector3.Distance(merkez, yakin);
+        if (uzak >= yaricap) return;
+        if (gorusGerek && !OyuncuGorunur(merkez, cc != null ? cc.bounds.center : fpc.transform.position + Vector3.up, fpc.transform)) return;
+        SersemEtkisi.Uygula(1f - uzak / yaricap);
+    }
+
+    // oyuncu ile patlama arasında duvar / araç var mı (zombi için Gorunur ile aynı kural; oyuncunun kendi kapsülleri engel değil)
+    static bool OyuncuGorunur(Vector3 merkez, Vector3 hedef, Transform oyuncu)
+    {
+        Vector3 bas = merkez + Vector3.up * 0.3f;
+        Vector3 fark = hedef - bas;
+        if (fark.sqrMagnitude < 0.01f) return true;
+        foreach (var h in Physics.RaycastAll(bas, fark.normalized, fark.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (h.collider.attachedRigidbody != null || h.collider is CharacterController || h.collider.GetComponentInParent<Dusman>() != null) continue;
+            if (h.collider.gameObject.layer == 8 || h.collider.transform.IsChildOf(oyuncu)) continue;
             return false;
         }
         return true;

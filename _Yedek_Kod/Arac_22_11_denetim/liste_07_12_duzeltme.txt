@@ -1,0 +1,30 @@
+# 07.12 duzeltme sonrasi: Fable kararlarindan etkilenen testler + dil / ayar_en 3'er tekrar
+akis_en|Arac_17_11_oyun_ici\AkisTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AkisTest.Run|-akOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_en.txt|40
+akis_sehir_en|Arac_22_11_denetim\AkisSehirTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\akis_sehir_en.txt|45
+akis_sehir_orta|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil tr|45
+akis_sehir_kabus|Arac_22_11_denetim\AkisSehirTest.cs|AkisSehirTest.Run|-akOut|-akZorluk 3 -dil tr|45
+akis|Arac_17_11_oyun_ici\AkisTest.cs|AkisTest.Run|-akOut|-dil tr|40
+ayar_play|Arac_17_11_ayar_onizleme\AyarTest.cs|AyarTest.Run|-atOut|-dil tr|30
+menu|Arac_16_11_menu\MenuTest.cs|MenuTest.Run|-mtOut|-dil tr|20
+menugorunum|Arac_16_11_menu\MenuGorunumTest.cs|MenuGorunumTest.Run|-mgOut|-dil tr|20
+menugorunum_en|Arac_16_11_menu\MenuGorunumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|MenuGorunumTest.Run|-mgOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\menugorunum_en.txt|20
+uidurum_k_en|Arac_17_11_ses_ui\UiDurumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|UiDurumTest.Run|-udOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\uidurum_k_en.txt|25
+giris_s_en|Arac_17_11_giris\GirisGorunumTest.cs,Arac_05_12_dil\DilEksikYaz.cs|GirisGorunumTest.Run|-ggOut|-ggSahne Assets/Scenes/SampleScene.unity -ggZorluk 3 -ggKural 0 -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\giris_s_en.txt|20
+hud_en|Arac_13_11_elektrik\HudTest.cs,Arac_05_12_dil\DilEksikYaz.cs|HudTest.Run|-htOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\hud_en.txt|20
+oyunici_en|Arac_17_11_oyun_ici\OyunIciTest.cs,Arac_05_12_dil\DilEksikYaz.cs|OyunIciTest.Run|-oiOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\oyunici_en.txt|25
+bossdonma_k|Arac_18_11_boss_donma\BossDonmaTest.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/KarantinaSokagi.unity -dil tr|25
+bossdonma_s|Arac_18_11_boss_donma\BossDonmaTest.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/SampleScene.unity -dil tr|25
+bossdonma_k_en|Arac_18_11_boss_donma\BossDonmaTest.cs,Arac_05_12_dil\DilEksikYaz.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/KarantinaSokagi.unity -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\bossdonma_k_en.txt|25
+boss_sersem|Arac_24_11_boss_incele\BossSersemTest.cs|BossSersemTest.Run|-bsOut|-dil tr|20
+valf|Arac_26_11_valf\ValfTest.cs|ValfTest.Run|-vtOut|-dil tr|20
+vurgutest|Arac_01_12_test\VurguTest.cs|VurguTest.Run|-vgOut|-dil tr|15
+saglik|Arac_22_11_denetim\SaglikTaramasi.cs|SaglikTaramasi.Run|-stOut|-dil tr|25
+sonmermi_k_en|Arac_18_11_sonmermi\SonMermiTest.cs,Arac_05_12_dil\DilEksikYaz.cs|SonMermiTest.Run|-smOut|-smMod tam -smSilah Ak47 -smHedef kafa -smSahne KarantinaSokagi -smZombi copzombie_l_actisdato -smNamluOlcu 0 -smYuz on -sonMermiGoster -dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\sonmermi_k_en.txt|20
+kartbalta_en|Arac_25_11_kart_balta\KartBaltaTest.cs,Arac_05_12_dil\DilEksikYaz.cs|KartBaltaTest.Run|-kbOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\kartbalta_en.txt|25
+rutbe_en|Arac_25_11_rutbe\RutbeTest.cs,Arac_05_12_dil\DilEksikYaz.cs|RutbeTest.Run|-rtOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\rutbe_en.txt|25
+dil_t1|Arac_05_12_dil\DilTest.cs|DilTest.Run|-dtOut||30
+dil_t2|Arac_05_12_dil\DilTest.cs|DilTest.Run|-dtOut||30
+dil_t3|Arac_05_12_dil\DilTest.cs|DilTest.Run|-dtOut||30
+ayar_en_t1|Arac_17_11_ayar_onizleme\AyarTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AyarTest.Run|-atOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ayar_en.txt|30
+ayar_en_t2|Arac_17_11_ayar_onizleme\AyarTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AyarTest.Run|-atOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ayar_en.txt|30
+ayar_en_t3|Arac_17_11_ayar_onizleme\AyarTest.cs,Arac_05_12_dil\DilEksikYaz.cs|AyarTest.Run|-atOut|-dil en -dilEksikOut E:\ptz_out\dil_05_12_eksik\ayar_en.txt|30

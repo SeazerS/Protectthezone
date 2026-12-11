@@ -1,0 +1,14 @@
+# 10.12 pembe dinamik: oyun boyunca bekci (-pbBekci); kaynak E:\ptz_snap_11; isci 1
+balta_kistir|Arac_10_12_balta\BaltaKistirTest.cs|BaltaKistirTest.Run|-bkOut||20
+pb_akis|Arac_17_11_oyun_ici\AkisTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|AkisTest.Run|-akOut|-dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\akis_bekci.txt|40
+pb_sehir|Arac_22_11_denetim\AkisSehirTest.cs,Arac_10_12_pembe\PembeBekci.cs|AkisSehirTest.Run|-akOut|-akZorluk 1 -dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\sehir_bekci.txt|45
+pb_parca|Arac_09_11_bitirme\ParcalanmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|ParcalanmaTest.Run|-ptOut|-dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\parca_bekci.txt|30
+pb_patlayici|Arac_24_11_patlayici\PatlayiciTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|PatlayiciTest.Run|-ptOut|-dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\patlayici_bekci.txt|20
+pb_bomba4|Arac_24_11_bomba_hedef\BombaTest24.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|BombaTest24.Run|-b4Out|-dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\bomba4_bekci.txt|25
+pb_varil|Arac_19_11_kosu_varil\KosuVarilTest.cs,Arac_10_12_pembe\PembeBekci.cs|KosuVarilTest.Run|-kvOut|-pbBekci E:\ptz_out\p10_12b\dinamik\varil_bekci.txt|25
+pb_boss|Arac_18_11_boss_donma\BossDonmaTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|BossDonmaTest.Run|-bdOut|-bdSahne Assets/Scenes/KarantinaSokagi.unity -dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\boss_bekci.txt|25
+pb_elektrik|Arac_13_11_elektrik\ElektrikTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|ElektrikTest.Run|-etOut|-dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\elektrik_bekci.txt|20
+pb_lod_k|Arac_10_12_pembe\PembeTest.cs|PembeTest.Run|-pbOut|-pbGezi -pbLod -pbAdim 8|40
+pb_lod_s|Arac_10_12_pembe\PembeTest.cs|PembeTest.Run|-pbOut|-pbSahne Assets/Scenes/SampleScene.unity -pbGezi -pbLod -pbAdim 8|40
+pb_akis2|Arac_17_11_oyun_ici\AkisTest.cs,Arac_07_12_tasma\TasmaYaz.cs,Arac_10_12_pembe\PembeBekci.cs|AkisTest.Run|-akOut|-dil tr -pbBekci E:\ptz_out\p10_12b\dinamik\akis2_bekci.txt|40
+pb_vm|Arac_10_12_pembe\VarsayilanMalzemeTest.cs|VarsayilanMalzemeTest.Run|-vmOut||15

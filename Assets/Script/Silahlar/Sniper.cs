@@ -474,7 +474,7 @@ public class Sniper : SilahTemel
         ipucu.characterSpacing = 6f;
         ipucu.alignment = TextAlignmentOptions.Center;
         ipucu.raycastTarget = false;
-        ipucu.text = "SHIFT  NEFES TUT";
+        ipucu.text = Dil.T("SHIFT  NEFES TUT");
         ipucu.color = Color.clear;
     }
 

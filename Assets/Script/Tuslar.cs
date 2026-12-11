@@ -67,7 +67,10 @@ public static class Tuslar
     public static KeyCode Alarm => Al(Eylem.Alarm);
     public static KeyCode VarsayilanTus(Eylem e) => Varsayilan[(int)e];
 
-    // ekranda gösterilen ad ("G", "SOL ALT", "FARE 4")
+    // eylemin ekrandaki adı, seçili dilde (Adlar Türkçe kalır)
+    public static string EylemAdi(Eylem e) => Dil.T(Adlar[(int)e]);
+
+    // ekranda gösterilen ad ("G", "SOL ALT", "FARE 4"), seçili dilde
     public static string Ad(Eylem e) => Yazi(Al(e));
 
     public static string Yazi(KeyCode k)
@@ -76,19 +79,28 @@ public static class Tuslar
         if (k >= KeyCode.Keypad0 && k <= KeyCode.Keypad9) return "NUM " + (int)(k - KeyCode.Keypad0);
         switch (k)
         {
-            case KeyCode.LeftControl: return "SOL CTRL";
-            case KeyCode.RightControl: return "SAĞ CTRL";
-            case KeyCode.LeftAlt: return "SOL ALT";
+            case KeyCode.LeftControl: return Dil.T("SOL CTRL");
+            case KeyCode.RightControl: return Dil.T("SAĞ CTRL");
+            case KeyCode.LeftAlt: return Dil.T("SOL ALT");
             case KeyCode.RightAlt: case KeyCode.AltGr: return "ALT GR";
             case KeyCode.Tab: return "TAB";
             case KeyCode.CapsLock: return "CAPS";
-            case KeyCode.Backspace: return "SİL";
+            case KeyCode.Backspace: return Dil.T("SİL");
             case KeyCode.BackQuote: return "\"";
-            case KeyCode.Mouse2: return "ORTA TIK";
-            case KeyCode.Mouse3: return "FARE 4";
-            case KeyCode.Mouse4: return "FARE 5";
-            case KeyCode.Mouse5: return "FARE 6";
-            case KeyCode.Mouse6: return "FARE 7";
+            case KeyCode.Mouse2: return Dil.T("ORTA TIK");
+            case KeyCode.Mouse3: return Dil.T("FARE 4");
+            case KeyCode.Mouse4: return Dil.T("FARE 5");
+            case KeyCode.Mouse5: return Dil.T("FARE 6");
+            case KeyCode.Mouse6: return Dil.T("FARE 7");
+            // KeyCode adı aynen basılınca "KEYPADMULTIPLY" tuş çipinden taşıyordu
+            case KeyCode.KeypadMultiply: return "NUM *";
+            case KeyCode.KeypadDivide: return "NUM /";
+            case KeyCode.KeypadMinus: return "NUM -";
+            case KeyCode.KeypadPlus: return "NUM +";
+            case KeyCode.KeypadPeriod: return "NUM .";
+            case KeyCode.KeypadEquals: return "NUM =";
+            case KeyCode.LeftBracket: return "[";
+            case KeyCode.RightBracket: return "]";
             default: return k.ToString().ToUpperInvariant();
         }
     }

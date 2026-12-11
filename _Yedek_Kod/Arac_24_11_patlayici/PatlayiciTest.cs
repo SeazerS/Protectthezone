@@ -33,6 +33,15 @@ public static class PatlayiciTest
     static void L(string s) { sb.AppendLine($"[k{kare} t{Time.time:F1}] {s}"); File.WriteAllText(Path.Combine(cikti, "sonuc.txt"), sb.ToString()); }
     static void Kontrol(bool ok, string s) { if (!ok) hata++; L((ok ? "TAMAM " : "HATA  ") + s); }
     static void Sonra(int bekle, Action a) => isler.Add((bekle, a));
+    static readonly HashSet<Action> kartBekle = new HashSet<Action>();
+    static readonly Dictionary<Action, Func<bool>> kartHazir = new Dictionary<Action, Func<bool>>();
+    static int kartAcikKare = -1000, kartAcikEnCok, kartAcilis;
+    static bool kartOnceAcik;
+    static float kartKapanisT = -100f;
+    // 07.12 U4: kart kapaninca en cok 0.5 sn (unscaledTime) hazir olana dek yokla; kare sayisi sure degil
+    static void KartKapaninca(int bekle, Func<bool> hazir, Action a) { kartBekle.Add(a); kartHazir[a] = hazir; isler.Add((bekle, a)); }
+    static string KartSuresi => kartAcilis == 0 ? "kart hic acilmadi" : $"kart kapanisindan {Time.unscaledTime - kartKapanisT:F2} sn sonra (unscaledTime)";
+    static VarilIsaretleri VI() => Object.FindObjectOfType<VarilIsaretleri>();
     static string V(Vector3 v) => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:F2} {1:F2} {2:F2}", v.x, v.y, v.z);
 
     public static void Run()
@@ -60,9 +69,25 @@ public static class PatlayiciTest
             if (kare == 1) { Time.captureFramerate = 30; return; }
             if (kare == 60) { adimBas = kare; Kur(); return; }
             if (kare < 60) return;
+            bool kartAcik = GeriBildirimHUD.DuyuruKartiAcik;
+            if (kartAcik)
+            {
+                kartAcikKare = kare;
+                if (!kartOnceAcik) kartAcilis++;
+                kartOnceAcik = true;
+                var vi0 = VI();
+                if (vi0 != null) kartAcikEnCok = Mathf.Max(kartAcikEnCok, vi0.GorunenSayisi);
+            }
+            else if (kartOnceAcik) { kartOnceAcik = false; kartKapanisT = Time.unscaledTime; }
             if (isler.Count == 0) { Bitir(); return; }
             var adim = isler[0];
             if (kare - adimBas < adim.bekle) return;
+            // 07.12 U4: gorev / dalga karti acikken isaretler gizli; kart kapanana dek (en cok 30 sn), sonra en cok 0.5 sn hazir olana dek yokla
+            if (kartBekle.Contains(adim.is_) && kare - adimBas < adim.bekle + 900)
+            {
+                if (kartAcik) return;
+                if (!kartHazir[adim.is_]() && Time.unscaledTime - kartKapanisT < 0.5f) return;
+            }
             isler.RemoveAt(0);
             adimBas = kare;
             adim.is_();
@@ -178,12 +203,14 @@ public static class PatlayiciTest
         });
         // oyuncu bakisi: isaretler
         Sonra(5, () => { Bak(new Vector3(2f, 1f, -20f)); });
-        Sonra(8, () =>
+        KartKapaninca(8, () => VI() != null && VI().GorunenSayisi >= 5, () =>
         {
             Cek("01_oyuncu_bakis");
-            var vi = Object.FindObjectOfType<VarilIsaretleri>();
-            L("isaretler: " + (vi != null ? vi.GorunenSayisi + " gorunuyor" : "yok"));
-            Kontrol(vi != null && vi.GorunenSayisi >= 5, $"oyuncu bakisinda en az 5 patlayici isareti ({(vi != null ? vi.GorunenSayisi : 0)})");
+            var vi = VI();
+            L("kart acik " + GeriBildirimHUD.DuyuruKartiAcik + "; " + KartSuresi + "; isaretler: " + (vi != null ? vi.GorunenSayisi + " gorunuyor" : "yok"));
+            Kontrol(vi != null && vi.GorunenSayisi >= 5, $"oyuncu bakisinda en az 5 patlayici isareti ({(vi != null ? vi.GorunenSayisi : 0)}), {KartSuresi}");
+            if (kartAcilis > 0) Kontrol(kartAcikEnCok == 0, $"kart acikken gorunen isaret {kartAcikEnCok} = 0 ({kartAcilis} acilis)");
+            else L("BILGI kart hic acilmadi: kart acikken 0 denetimi bu kosuda olculemedi");
         });
         // FIRSAT: barikat onundeki varilin dibine 4 zombi
         Sonra(3, () =>
@@ -201,8 +228,9 @@ public static class PatlayiciTest
             }
             Bak(c + Vector3.up * 0.5f);
         });
-        Sonra(20, () =>
+        KartKapaninca(20, () => VI() != null && VI().GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.enabled && t.text.Contains("FIRSAT")), () =>
         {
+            L("kart acik " + GeriBildirimHUD.DuyuruKartiAcik + "; " + KartSuresi);
             var v = Nokta("barikat_onu");
             int n = PatlayiciYerlesim.YakinZombi(v);
             var vi = Object.FindObjectOfType<VarilIsaretleri>();

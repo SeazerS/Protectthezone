@@ -1,0 +1,58 @@
+05.12 FRAGMAN 13 - TAMAMEN INGILIZCE (~83.5 sn), OKU madde 148
+
+ISTEK: "protectthezone projesi icin 80 90 saniyelik bir tane daha fragman yayinla ingilizce olarak herseyi sonra ben onun paylasimini yapayim."
+CIKTI: masaustu Fragman13_EN.mp4 (1080p30) + Fragman13_EN_kucuk.mp4 (crf 24, paylasim icin)
+
+NEDEN YENI CEKIM: 12en'de yalniz fragmanin kendi yazilari Ingilizceydi; oyunun cekime gomulu arayuzu (SEBEKE COKTU, CELLAT karti,
+YANKI etiketleri, HUD, son mermi ZAFER / BOLGE TEMIZLENDI, marka SUNAR) Turkce kaliyordu. Oyun artik -dil en ile Ingilizce (OKU 147):
+butun kaynaklar yeniden cekildi.
+
+DOSYALAR
+  yama13.py          Arac_03_12_fragman9\TanitimCek9.cs -> TanitimCek13.cs (sinif adi + cekim betiginin kendi duyurulari Ingilizce:
+                     WARNING / GRID DOWN, dalga karti Dil.F, ECHO PROTOCOL satirlari, bitis paneli)
+  cek13.ps1          Bir kopyada is listesini sirayla calistirir (GIZLI pencere, -dil en her ise eklenir):
+                       & 'E:\ptz_snap\_Yedek_Kod\Arac_05_12_fragman13\cek13.ps1' -Kopya 'E:\ptz_kopya2' -Isler 'sinema8b=tc:sinema8','yanki8=tc:yanki8' -Esitleme
+                     ad=tc:<mod> [arg..] TanitimCek13 | ad=sm son mermi (SonMermiTest, Ak47 kafa) | ad=mk WinterAp marka (MarkaTest)
+                     Cikti E:\ptz_out\fragman13\<ad>, ozet E:\ptz_out\fragman13\_ozet.txt ("BITTI <kopya>" zincir sonu)
+                     !! Start-Process ile cagirirken -Command kullan: -File dizi gecmez, ikinci is $Kok'a baglanip proje klasorune "marka=mk"
+                        klasoru acti (silindi). Betik yolu E:\ptz_snap'ten (proje yolundaki "i" harfi yuzunden).
+                     !! betikte $y adli degisken kullanma: PowerShell buyuk / kucuk harf ayirmaz, $Y'yi ezer (sm / mk "class could not be found")
+  kurgu13_blok.txt   Kesit listesi (bes perde: giris, ECHO, mekanikler, tehdit + boss, son mermi + baslik + logo)
+  ses13_bas.txt      Muzik girisi .. Sehir (12'nin yapisi; giris sokakta, fenerde hamle, sebeke cokusunde darbe, kalp golgeden bossa)
+  surum13_yap.py     Arac_03_12_fragman9\fragman_surum9.py -> fragman_surum13.py: kaynak yollari fragman13, 12'nin miks yamalari
+                     (ses11_son / ses12_miks / ses12_olcum 9'un klasorunden), 12en'in Ingilizce ust yazilari, boss sozu
+                     Resources\BossGirisi\boss_soz_en(.wav / _zarf.txt), sebeke cizirtisi -6 dB, kesitlerde Turkce harf denetimi
+  fragman_surum13.py Uretilen betik (elle duzenleme; surum13_yap.py'yi degistirip yeniden uret)
+  render_surum13.ps1 8 parca kare (gizli) + ses + birlestirme + kucuk kopya
+
+CALISTIRMA
+  python surum13_yap.py
+  python fragman_surum13.py x.mp4 -kontak                 -> E:\ptz_out\fragman13\kontak13.jpg (kesit basina 2 kare)
+  python fragman_surum13.py x.mp4 -ornek "varil+42,boss_soz+55"   -> ornek13.jpg (ustte 12en, altta 13)
+  .\render_surum13.ps1                                    -> masaustu Fragman13_EN.mp4 + _kucuk
+
+KAYNAKLAR (E:\ptz_out\fragman13; eski cekimlerle kare eslemesi scratchpad esle.py ile yapildi)
+  yanki7f, yanki8, yanki7boss, sinema8b, sniper8, his9c, yeni_k2: kareler eskisiyle ayni
+  his8: magnum / balta / sniper +1..+5 kare -> kurguda "seg:magnum+35"
+  his9: eski his9b duzeni; sekme +3, mermi kutusu etiketi +82 (1206); keles kesiti yeni icerik (110: parazit, 159 parcalanir)
+  sehir6: dev +7 erken (seg goreli, sorun yok); boss8: Ingilizce soz kisa, kukreme 288-294 (eski 358): boss_kare olaylardan
+  sonmermi / marka: kopyalarda ses kapali -> ses.wav / video_ses.wav ESKI cekimlerden kopyalandi (ses olay zamanlari birebir ayni;
+    SES_NOTU.txt). Son mermi testi hata=2 veriyor (kafadan yazisi + sting olayi yok): goruntu dogru, VICTORY / LAST ENEMY DOWN.
+
+OYUNDA DUZELTILEN (cekimde goruldu)
+  GirisArayuzu.DevAd: Ingilizce boss adi "THE EXECUTIONER" ekrana sigmiyordu (iki kenardan kesik "HE EXECUTIONE"); ad ekranin %80'ine
+  sigacak kadar kuculur (Vurgu'daki yontem). Turkce "CELLAT" kisa: degismez.
+
+SES (13'e ozel, surum13_yap.py)
+  boss sozu: soz altinda kuru muzik / boss sesleri -11 dB (12: -7), soz +1.5 dB, sozden once baslayan gumleme / yukselis / darbe soz
+    baslamadan kesilir. Neden: islenmis soz tek basina whisper turbo'da hatasiz, mikste "Quarantine" -> "Call game" duyuldu.
+    Sonuc: soz / arka plan 18.1 -> 23.5 dB; bitmis mp4'ten kesilen soz medium'da iki kesimde hatasiz, turbo sozun basindan kesimde dogru
+    ("The quarantine is over. The execution begins."), 0.3 sn onceden baslayan kesimde hala "Call game".
+  son miks -1.2 dB: yumusak kirpma tepeyi 1.0'a yaklastiriyordu, AAC gercek tepe +0.9 dBFS cikti -> ana -0.1, kucuk +0.2 dBFS.
+  sebeke cizirtisi / patlagi (yeni cekimlerde 5 karede bir) -6 dB.
+  OLCUM (bitmis dosya): 83.47 sn, 2504 kare, 1080p30, -12.4 LUFS, LRA 4.5; ana 162.8 MB, kucuk 72.7 MB.
+  Whisper denetimi: E:\ptz_tts\venv + Arac_04_12_boss_ses_en\en_olc.py <klasor> --model turbo|medium (HF_HOME=E:\ptz_tts\hf, HF_HUB_OFFLINE=1).
+
+KURGUDAN CIKANLAR
+  firsat_patlama (varil kesitiyle ayni patlama), sok (jenerator / sok etkisi gorunmuyor, yaniltici olurdu), silah inceleme (karanlik, silah
+  kosede), ayri karartma kesiti (genis planla ayni kareler: tek kesitte isiklar soner).

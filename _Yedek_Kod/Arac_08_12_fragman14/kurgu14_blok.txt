@@ -1,0 +1,112 @@
+# --- 14. surum (08.12, ~87 sn, TAMAMEN INGILIZCE): kullanici "son testlerden sonra fragmani yaptiklarinla birlikte son olacak sekilde guncelle;
+#     cok iyi uyarla" (Fable plani). Butun cekimler 08.12 kaynagindan -dil en ile yeniden (E:\ptz_out\fragman14). 13'un bes perdesi korunur;
+#     yeni: golge_fener (jenerator lambasi golgeyi gostermez, fener gosterir), bombaci_sersem (patlamanin kenarinda sersemlik + bogukluk),
+#     onay alirsa magnum_cevir / sniper_ayar; ikmal_etiket 1.4; boss darbesinden once 0.40 sn tam sessizlik, darbe kesimde.
+#     Yazilarda Turkce harf yok (yap betigi denetler).
+GF = os.path.join(OUT14, "golge_fener")          # 14: Sehir, sebeke cokuk; calisma lambasinin altinda golge kadin, fener yanar, kamasir, magnum
+BS = os.path.join(OUT14, "bombaci_sersem")       # 14: Sehir; pimi cekik bombaci dibinde indirilir, dusen bomba patlar, oyuncu sersemler
+MC = os.path.join(OUT14, "incele14")             # 14: Paket 2 kaynagindan, sokak lambasinin onunde: magnum tek el cevirme (mc_bas) + sniper dugme (sa_bas)
+SA = MC
+INCELE = [a for a in sys.argv[sys.argv.index("-incele") + 1].split(",")] if "-incele" in sys.argv else []
+
+
+def _bs_plan(n=72, on=15, hizli=2.4):
+    """bombaci_sersem: atistan 0.5 sn gercek hiz, fitil hizli, patlamadan 3 kare once yine gercek hiz (sersemlik tam hizda gorunsun)"""
+    A = isaret(BS, "ev:bs_atis")
+    E = next((kf for kf, tip, d in olaylar(BS) if tip == "sersem" and kf > A), A + 48)
+    m = max(1, int(round(((E - 3) - (A - 9 + on)) / hizli)))
+    u1, u2 = on / (n - 1), (on + m) / (n - 1)
+    print("bombaci_sersem: atis %d patlama %d, hizli bolum %d kare -> patlama ciktida %.2f sn" % (A, E, m, (on + m + 3) / FPS))
+    return [(0.0, 1.0), (u1, 1.0), (u1 + 0.01, hizli), (u2 - 0.01, hizli), (u2, 1.0), (1.0, 1.0)], (on + m + 3) / n
+
+
+BS_HIZ, BS_PATLAMA_U = _bs_plan() if os.path.isdir(BS) else (1.0, 0.6)
+# --- 1) giris: karantina sokagi, lambanin altindan gecen siluetler, fenerde yuz ve hamle, son jenerator
+V(SN8, "seg:sokak_dolly+72", 3.2, stil="gece", isik=1.4, girisKarart=14, etiket="sokak", vurus=0.0,
+  alt=[("QUARANTINE ZONE  ·  03:14", 0.5, SOLUK)])
+V(SN8, "seg:siluet+40", 2.0, stil="gece", isik=1.3, etiket="siluet", vurus=0.0, harman=6)
+# 477 saldiri: hamle kesitin 1.2. saniyesinde, 493'te oyunun agir cekimi
+V(SN8, KF["fener_yuz"], 2.0, stil="gece", isik=1.2, etiket="fener_yuz", vurus=0.0, ca=1)
+SIYAH(0.35, "fener_son")
+V(SN8, "seg:jen_yakin+88", 1.8, stil="gece", isik=1.45, etiket="jen_yakin", vurus=0.5, sars=0.1,
+  alt=[("PROTECT THE", 0.15, BEYAZ), ("LAST GENERATOR.", 0.55, AMBER)])
+# --- 2) ECHO: kayit, geri sarma, yankinin dogusu, protokol karti, ayni an iki dalga, tele yakin, rezonans, yan yana, kayip yanki
+V(Y7, KF["y_kayit"], 2.4, stil="gece", isik=1.3, etiket="y_kayit", ust=("kayit", T1), vurus=0.6,
+  alt=[("EVERY MOVE", 0.3, BEYAZ), ("IS RECORDED.", 0.85, KIRMIZI)])
+V(Y7, KF["y_geri"], 0.6, hiz=-5.0, stil="gece", isik=1.25, etiket="y_geri", vhs=True, ust=("geri", T1), ses=False, vurus=0.0)
+V(Y8, 696, 2.0, hiz=0.75, stil="gece", isik=1.3, etiket="y_dogus", ust=("oynat", T2D), vurus=0.0, flas=0.18, flas_renk=MAVI_FLAS,
+  alt=[("NEXT WAVE,", 0.45, BEYAZ), ("IT FIGHTS BESIDE YOU.", 1.0, MAVI)])
+HOLO("ECHO PROTOCOL", 1.8, "YOU ARE NOT ALONE.", 0.45, etiket="kart_yanki", vurus=0.8)
+BOLUNMUS(Y7, T1 + KF["bolunmus_t"], T2O + KF["bolunmus_t"], 3.0, (T1, T2O), odak_sol=KF["odak_sol"], odak_sag=KF["odak_sag"], etiket="y_bolunmus",
+         vurus=0.7, stil="gece", isik=1.3)
+V(Y8, "seg:oynat_teleyakin+125", 2.3, stil="gece", isik=1.3, etiket="y_teleyakin", vurus=0.5, harman=5)
+V(Y8, 864, 1.7, hiz=0.8, stil="gece", isik=1.3, etiket="y_rezonans", vurus=0.6,
+  alt=[("STAY CLOSE:", 0.15, BEYAZ), ("YOUR ECHO HITS HARDER.", 0.5, MAVI)])
+V(Y7, "seg:oynat_yanyana+18", 2.2, stil="gece", isik=1.25, zoom=1.15, odak=(0.5, 0.6), etiket="y_yanyana", vurus=0.5)
+V(Y7, KF["y_kayip"], 2.4, stil="gece", isik=1.35, etiket="y_kayip", vurus=0.6, zoom=1.3, odak=(0.56, 0.52), flas=0.18, flas_renk=(1.0, 0.25, 0.2),
+  alt=[("EVEN YOUR FAILED RUNS", 0.3, BEYAZ), ("COME BACK.", 0.95, KIRMIZI)])
+# --- 3) mekanikler: her silah kendi kesitinde; ayni cekimden art arda kesitler zamanda ileri
+V(H9, 110, 2.4, stil="gece", isik=1.3, vurus=0.9, etiket="keles", ca=1,
+  alt=[("EVERY WEAPON", 0.2, BEYAZ), ("HAS ITS OWN FEEL.", 0.6, AMBER)])
+V(H9, 404, 1.6, stil="gece", isik=1.4, vurus=0.6, etiket="keles_sekme")
+V(H8, KF["h_pompali"], 1.8, stil="gece", isik=1.4, vurus=1.0, sars=0.5, etiket="pompali", zoom=1.06, odak=(0.5, 0.5))
+# 14 (Fable): magnum tek el cevirme, yakalama karesinde mevcut kafa vurusuna kesilir (magnum kesiti +74'ten: +80 agir cekimde kafadan, +114 horoz)
+if "magnum" in INCELE and os.path.isdir(MC):
+    V(MC, "ev:mc_bas+6", 1.3, stil="gece", isik=1.15, vurus=0.4, etiket="magnum_cevir", zoom=1.3, odak=(0.6, 0.48))
+    V(H8, "seg:magnum+74", 1.9, stil="gece", isik=1.25, vurus=0.6, etiket="magnum")
+    MAGNUM_OLDUR = 6
+else:
+    V(H8, "seg:magnum+35", 2.9, stil="gece", isik=1.25, vurus=0.6, etiket="magnum")
+    MAGNUM_OLDUR = 45
+# 14 (Fable): once ayar, sonra atis: sniper dugme ayari (sol el sol alttan, kistirma 421-436), lamba altinda
+if "sniper" in INCELE and os.path.isdir(SA):
+    V(SA, "ev:sa_bas+63", 1.2, stil="gece", isik=1.15, vurus=0.4, etiket="sniper_ayar", zoom=1.2, odak=(0.6, 0.5))
+V(S8, 140, 2.9, stil="gece", isik=1.75, vurus=0.6, etiket="sniper", zoom=1.45, odak=(0.545, 0.56))
+V(H9C, 134, 3.47, hiz=[(0.0, 1.0), (0.655, 1.0), (0.662, 3.0), (0.81, 3.0), (0.817, 1.0), (1.0, 1.0)], stil="gece", isik=1.0, vurus=0.6, etiket="balta",
+  ykay=[(0.0, 0), (0.311, 0), (0.408, 120), (0.515, 120), (0.631, 0), (0.835, 0), (0.932, -110), (1.0, -110)],
+  alt=[("RIGHT CLICK:", 1.0, BEYAZ), ("HEAVY STRIKE.", 1.3, AMBER)])
+V(YK2, 330, 2.2, stil="gece", isik=1.25, vurus=0.6, etiket="varil",
+  alt=[("SHOOT THE BARREL,", 0.2, BEYAZ), ("TAKE THEM ALL.", 1.2, AMBER)])
+V(YK2, 912, 2.1, stil="sicak", isik=1.15, vurus=0.5, etiket="bomba_hava",
+  alt=[("COOK THE GRENADE,", 0.15, BEYAZ), ("DETONATE MID-AIR.", 1.1, AMBER)])
+# 14: 1.8 -> 1.4 (Fable): levha okunur, kesit kisalir
+V(H9, 1206, 1.4, hiz=1.2, stil="gece", isik=1.3, zoom=1.2, odak=(0.5, 0.55), vurus=0.5, etiket="ikmal_etiket")
+V(H8, KF["h_seri"], 1.5, stil="gece", isik=1.25, vurus=0.9, etiket="seri", ca=1)
+# --- 4) tehdit: kosan suru (NIGHTMARE), Bolum 2, fenerde golge (14), bombaci sersemi (14), dev; boss
+V(SN8, KF["suru_kosu"], 1.8, stil="gece", isik=1.25, etiket="suru_kosu", vurus=0.8, ca=1,
+  alt=[("FOUR DIFFICULTIES.", 0.2, BEYAZ), ("NIGHTMARE AWAITS.", 0.7, KIRMIZI)])
+V(S6, "seg:sokak+43", 3.5, stil="yagmur", isik=1.6, etiket="sehir_genis", vurus=0.8,
+  alt=[("CHAPTER 2:", 0.35, BEYAZ), ("DOWNTOWN.", 0.75, AMBER)])
+# 14 (Fable 09.12): lambasiz karanlikta golge kadin neredeyse gorunmez; fener yanar (0.9 sn), belirir, kamasir, magnumla kafadan
+V(GF, "ev:gf_fener-27", 2.8, stil="yagmur", isik=1.2, vurus=0.0, etiket="golge_fener", darbe=0.8, darbe_j=33, zoom=1.25, odak=(0.45, 0.52),
+  alt=[("DARK HIDES THEM.", 0.2, BEYAZ), ("YOUR LIGHT FINDS THEM.", 1.0, AMBER)])
+# 14: bombaci dibinde iner, bomba dusup yanip soner (fitil 1.6 sn hizlanir), patlar, oyuncu sersemler (salinim + vinyet + bogukluk)
+V(BS, "ev:bs_atis-9", 2.4, hiz=BS_HIZ, stil="yagmur", isik=1.3, vurus=0.6, etiket="bombaci_sersem", alt_zemin=0.6,
+  alt=[("STAND TOO CLOSE,", 0.15, BEYAZ), ("FEEL THE BLAST.", BS_PATLAMA_U * 2.4 + 0.05, AMBER)])
+V(S6, "seg:dev+124", 1.4, stil="yagmur", flas=0.4, vurus=0.7, etiket="dev_simsek", zoom=1.1, odak=(0.5, 0.42), darbe=0.7)
+# 14 (Fable b): 0.35 -> 0.40 sn tam sessizlik; boss darbesi kesimle ayni karede
+SIYAH(0.40, "boss_oncesi")
+V(B8, boss_kare("boss_darbe", 0), 1.0, stil="gece", etiket="boss_vurus", sars=0.4, kirp=BOSS_KIRP)
+V(B8, "seg:basla+59", 1.5, stil="gece", etiket="boss_ad", kirp=BOSS_KIRP, vurus=0.6, zoom=1.12, odak=(0.5, 0.42))
+V(B8, boss_kare("boss_soz", -6), min(SOZ_SURE + 0.1, (boss_kare("boss_kukreme", -3) - boss_kare("boss_soz", -6)) / 30.0), stil="gece", etiket="boss_soz",
+  isik=1.06, kirp=KUKREME_KIRP, alt=[("QUARANTINE IS OVER...", 0.36, BEYAZ), ("THE EXECUTION BEGINS.", 1.45, KIRMIZI)])
+V(B8, boss_kare("boss_kukreme", 2), 1.0, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=KUKREME_KIRP, darbe=0.8)
+V(B8, "seg:yuz+14", 1.5, stil="gece", isik=1.15, etiket="boss_yuz", vurus=0.5, sars=0.2, ca=1)
+V(Y7B, "seg:boss_yanki+89", 2.3, stil="gece", isik=1.45, etiket="y_boss", vurus=0.9, braam=True, alt_y=UST,
+  alt=[("NO BACKUP.", 0.3, BEYAZ), ("ONLY YOUR ECHO.", 0.9, MAVI)])
+# --- 5) dusus + son mermi + baslik + logo
+# 14: suru 13'tekinden 23 kare gec yaklasti: agir cekim olayindan (13'te seg+146 = olay+6)
+V(SN8, "ev:suru_yavas+6", 1.8, stil="gece", isik=1.25, etiket="suru_yavas", vurus=1.0, ca=2, alt=[("THEY NEVER STOP.", 0.25, BEYAZ)])
+KART("LAST BULLET.", 0.7, px=84, etiket="kart8", vurus=1.0, braam=True, whoosh=False)
+V(KIL, 44, 0.45, stil="kil", etiket="kil_ucus")
+# 14 (Fable): arka plandaki FIRIN tabelasi kare kare izlenen yumusak bulaniklikla okunmaz
+V(KIL, 67, 1.05, stil="kil", etiket="kil_yakin", kisik=[(87, 1.0), (88, 0.5), (89, 0.6), (90, 0.7), (92, 0.85), (95, 1.0)],
+  bulanik=[(67, 0.435, 0.34), (80, 0.303, 0.333), (90, 0.22, 0.30), (100, 0.14, 0.28)], bulanik_boy=(0.11, 0.085))
+V(KIL, 128, 1.1, stil="kil", etiket="kil_olum", isik=1.6, zoom=1.12, odak=(0.5, 0.36))
+V(KIL, 186, 1.1, stil="kil", etiket="kil_zafer", cikisKarart=6, isik=1.35)
+SIYAH(0.3, "sessizlik")
+BASLIK(3.4, 1.5, 2.0, 2.9)
+SIYAH(0.2, "marka_oncesi")
+V(MRK, 38, 2.4, stil="temiz", etiket="marka", vurus=0.0, girisKarart=5, crt_kapanis=8, ykay=[(0.0, 30), (1.0, 30)],
+  siyah=[(36, 0.54), (38, 0.40), (40, 0.30), (42, 0.21), (44, 0.155), (46, 0.10), (48, 0.083), (50, 0.055), (52, 0.02), (54, 0.0)])
+SIYAH(0.5, "son")

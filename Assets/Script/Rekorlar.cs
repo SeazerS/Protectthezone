@@ -137,10 +137,14 @@ public static class Rekorlar
 
     public static string SureYazisi(int sn) => (sn / 60).ToString("00") + ":" + (sn % 60).ToString("00");
     // 3 sa 12 dk gibi (sicil toplamı)
-    public static string UzunSure(int sn) => sn >= 3600 ? (sn / 3600) + " sa " + (sn % 3600 / 60) + " dk" : sn >= 60 ? (sn / 60) + " dk " + (sn % 60) + " sn" : sn + " sn";
+    public static string UzunSure(int sn) => sn >= 3600 ? Dil.F("{0} sa {1} dk", sn / 3600, sn % 3600 / 60) : sn >= 60 ? Dil.F("{0} dk {1} sn", sn / 60, sn % 60) : Dil.F("{0} sn", sn);
 
-    // 1284 -> "1.284"
-    public static string Sayi(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');
+    // 1284 -> "1.284" (İngilizcede "1,284")
+    public static string Sayi(int n)
+    {
+        string s = n.ToString("#,0", CultureInfo.InvariantCulture);
+        return Dil.Ingilizce ? s : s.Replace(',', '.');
+    }
 
     static readonly Color32[] MadalyaRenkleri =
     {
@@ -179,7 +183,8 @@ public static class Rutbe
     }
 
     public static int Simdiki => Basamak(Tecrube);
-    public static string Ad(int basamak) => Basamaklar[Mathf.Clamp(basamak, 0, Basamaklar.Length - 1)].ad;
+    // rütbenin ekrandaki adı, seçili dilde (Basamaklar Türkçe kalır)
+    public static string Ad(int basamak) => Dil.T(Basamaklar[Mathf.Clamp(basamak, 0, Basamaklar.Length - 1)].ad);
     // sonraki basamağın eşiği; en üstteyse -1
     public static int SonrakiEsik(int basamak) => basamak + 1 < Basamaklar.Length ? Basamaklar[basamak + 1].esik : -1;
     // bu basamakta ne kadar yol alındı (0-1; en üstte 1)

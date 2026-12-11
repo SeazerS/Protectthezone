@@ -90,7 +90,9 @@ public class HaritaKartiAtmosfer : MonoBehaviour, IPointerEnterHandler, IPointer
         TMP_FontAsset font = null;
         var isim = transform.Find("Isim");
         if (isim != null && isim.TryGetComponent(out TextMeshProUGUI iy)) font = iy.font;
-        kayit = Yazi(resim, "Kayit", sira++, font, "CANLI   " + kamera, new Vector2(0f, 1f), new Vector2(32f, -10f), TextAlignmentOptions.TopLeft);
+        kayit = Yazi(resim, "Kayit", sira++, font, Dil.F("CANLI   {0}", kamera), new Vector2(0f, 1f), new Vector2(32f, -10f), TextAlignmentOptions.TopLeft);
+        // "CANLI   KAM 02 · KONTROL NOKTASI" 260'lık kutuyu aşıyordu; saat sağ üstte, arada yer var
+        kayit.rectTransform.sizeDelta = new Vector2(340f, 24f);
         kayitNokta = Katman<Image>(resim, "KayitNokta", sira++, 0f);
         kayitNokta.sprite = isikSprite;
         var nrt = kayitNokta.rectTransform;

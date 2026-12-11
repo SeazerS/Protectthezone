@@ -110,14 +110,14 @@ public class BossZombi : MonoBehaviour
     void Duyur()
     {
         if (hud == null) return;
-        hud.BossBariGoster(bossAdi);
+        hud.BossBariGoster(Dil.T(bossAdi));
         // bar %100 / EVRE 1 açılıyor: sinematik başlamadan yediği hasar da görünsün
         if (dusman != null)
         {
             hud.BossCanGuncelle(dusman.CanOrani);
             hud.BossEvre(Evre);
         }
-        hud.Duyur("UYARI", bossAdi + " GELDİ!", "Bombayla ve ağır silahla vur", "", 3f, true);
+        hud.Duyur(Dil.T("UYARI"), Dil.F("{0} GELDİ!", Dil.T(bossAdi)), Dil.T("Bombayla ve ağır silahla vur"), "", 3f, true);
     }
 
     void SinematikBitti()
@@ -154,7 +154,7 @@ public class BossZombi : MonoBehaviour
 
     void OnDestroy()
     {
-        if (sarsinti != null && kameraTakip != null) kameraTakip.ShoulderOffset = kameraDinlenme;
+        if (sarsinti != null && kameraTakip != null) kameraTakip.ShoulderOffset = Dinlenme;
 
         if (dusman != null)
         {
@@ -199,7 +199,7 @@ public class BossZombi : MonoBehaviour
         Toz(transform.position + transform.forward * 0.8f, 50);
         SesCal(darbeKlibi, 0.6f, 0.68f, 0.9f);
         Sars(sarsintiGucu * 0.8f, 0.35f);
-        if (hud != null) hud.Duyur("FIRSAT", bossAdi + " SERSEMLEDİ", Mathf.RoundToInt(sersem.Sure * 10f) / 10f + " saniye vuramıyor  ·  ağır silahla yüklen", "", 2.2f, true);
+        if (hud != null) hud.Duyur(Dil.T("FIRSAT"), Dil.F("{0} SERSEMLEDİ", Dil.T(bossAdi)), Dil.F("{0} saniye vuramıyor  ·  ağır silahla yüklen", Mathf.RoundToInt(sersem.Sure * 10f) / 10f), "", 2.2f, true);
         sersem.Baslat(() => EvreUygula(bekleyenAsama));
     }
 
@@ -225,10 +225,11 @@ public class BossZombi : MonoBehaviour
         if (kk != null && (ck == null || !ck.Bekliyor)) kk.Zamanla(0.35f);
         if (hud == null) return;
         hud.BossEvre(asama);
-        string baslik = asama == 1 ? bossAdi + " YARALANDI" : asama == 2 ? bossAdi + " ÖFKELENDİ" : bossAdi + " SON GÜCÜNÜ TOPLUYOR";
-        string alt = (asama == 1 ? "Sürüsü peşinden geliyor" : asama == 2 ? "Daha hızlı ve sert vuruyor" : "Çıldırdı: durmadan vuruyor")
-                     + (adet > 0 ? "  ·  sürüsünü çağırdı: " + adet + " zombi" : "");
-        hud.Duyur("UYARI", baslik, alt, "", 2.5f, true);
+        string ad = Dil.T(bossAdi);
+        string baslik = asama == 1 ? Dil.F("{0} YARALANDI", ad) : asama == 2 ? Dil.F("{0} ÖFKELENDİ", ad) : Dil.F("{0} SON GÜCÜNÜ TOPLUYOR", ad);
+        string alt = Dil.T(asama == 1 ? "Sürüsü peşinden geliyor" : asama == 2 ? "Daha hızlı ve sert vuruyor" : "Çıldırdı: durmadan vuruyor")
+                     + (adet > 0 ? "  ·  " + Dil.F("sürüsünü çağırdı: {0} zombi", adet) : "");
+        hud.Duyur(Dil.T("UYARI"), baslik, alt, "", 2.5f, true);
     }
 
     void Update()
@@ -241,7 +242,7 @@ public class BossZombi : MonoBehaviour
         int adet = DuzenliAdet() + (cagriAsamasi >= 3 ? 1 : 0);
         if (adet <= 0 || GameManager.Instance == null) return;
         GameManager.Instance.SuruCagir(adet, cagriAsamasi >= 3);
-        if (hud != null) hud.Duyur("UYARI", bossAdi + " SÜRÜ ÇAĞIRDI", adet + " zombi daha geliyor", "", 1.6f, true);
+        if (hud != null) hud.Duyur(Dil.T("UYARI"), Dil.F("{0} SÜRÜ ÇAĞIRDI", Dil.T(bossAdi)), Dil.F("{0} zombi daha geliyor", adet), "", 1.6f, true);
     }
 
     void CanDegistiginde(float guncel, float maksimum)
@@ -324,6 +325,9 @@ public class BossZombi : MonoBehaviour
         }
     }
 
+    // boss bir patlamanın sarsıntısı sürerken doğunca sarsılmış omzu dinlenme sanıyordu: dinlenme bombacının sahne başında aldığı değer
+    Vector3 Dinlenme => BombaAtici.Instance != null && BombaAtici.Instance.KameraDinlenmeVar ? BombaAtici.Instance.KameraDinlenme : kameraDinlenme;
+
     IEnumerator Sarsinti(float sure, float guc)
     {
         float t = 0f;
@@ -331,11 +335,11 @@ public class BossZombi : MonoBehaviour
         {
             // duraklatma / oyun sonu panelinin arkasında kamera titremesin
             float k = Time.deltaTime > 0f ? guc * (1f - t / sure) : 0f;
-            kameraTakip.ShoulderOffset = kameraDinlenme + new Vector3(Random.Range(-k, k), Random.Range(-k, k), 0f);
+            kameraTakip.ShoulderOffset = Dinlenme + new Vector3(Random.Range(-k, k), Random.Range(-k, k), 0f);
             t += Time.deltaTime;
             yield return null;
         }
-        kameraTakip.ShoulderOffset = kameraDinlenme;
+        kameraTakip.ShoulderOffset = Dinlenme;
         sarsinti = null;
     }
 
@@ -344,6 +348,6 @@ public class BossZombi : MonoBehaviour
         if (hud == null) return;
         hud.BossBariGizle();
         bool yenildi = dusman.heal <= 0f;
-        hud.Duyur("BOSS", yenildi ? bossAdi + " YENİLDİ!" : bossAdi + " SAVUNMAYI EZDİ!", "", "", 3f, !yenildi);
+        hud.Duyur(Dil.T("BOSS"), Dil.F(yenildi ? "{0} YENİLDİ!" : "{0} SAVUNMAYI EZDİ!", Dil.T(bossAdi)), "", "", 3f, !yenildi);
     }
 }

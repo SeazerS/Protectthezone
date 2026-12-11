@@ -177,6 +177,9 @@ public class KameraTepmesi : MonoBehaviour
         // dürbünde görüntü büyüdüğü için sarsma da büyüyor; kısıyoruz
         float olcek = Mathf.Pow(1f / Mathf.Max(1f, Sniper.ZoomOrani), durbunSarsmaUssu);
         Darbe = (darbe + titresim * efektCarpani) * olcek;
+        // 08.12 bomba sersemliği: nişan salınımı, dürbünde zoom kadar küçük
+        Vector3 salinim = SersemEtkisi.Salinim;
+        if (salinim != Vector3.zero) Darbe += salinim / Mathf.Max(1f, Sniper.ZoomOrani);
 
         FovUygula();
         return uygula;

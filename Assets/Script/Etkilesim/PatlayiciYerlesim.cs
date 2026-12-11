@@ -205,7 +205,7 @@ public class PatlayiciYerlesim : MonoBehaviour
         if (bu > 0) Physics.SyncTransforms();
         ikmalSayisi += bu;
         ToplamYenilenen += bu;
-        if (bu > 0) GeriBildirimHUD.Bildir("", "İKMAL  ·  " + ikmalSayisi + " PATLAYICI YERİNE KONDU", 3f);
+        if (bu > 0) GeriBildirimHUD.Bildir("", Dil.F("İKMAL  ·  {0} PATLAYICI YERİNE KONDU", ikmalSayisi), 3f);
     }
 
     void Update()
@@ -218,7 +218,7 @@ public class PatlayiciYerlesim : MonoBehaviour
         if (!ipucuVerildi && Time.timeSinceLevelLoad > 8f && !GirisSahnesi.Oynuyor && !GameManager.isGamePaused)
         {
             ipucuVerildi = true;
-            GeriBildirimHUD.IpucuGoster("Patlayicilar", "", "YOL BOYUNCA PATLAYICILAR VAR  ·  ZOMBİLER YANINDAN GEÇERKEN VUR  ·  YAN YANA OLANLAR ZİNCİRLEME PATLAR", 3, 6f);
+            GeriBildirimHUD.IpucuGoster("Patlayicilar", "", Dil.T("YOL BOYUNCA PATLAYICILAR VAR  ·  ZOMBİLER YANINDAN GEÇERKEN VUR  ·  YAN YANA OLANLAR ZİNCİRLEME PATLAR"), 3, 6f);
         }
         if (Time.time - sonTarama < 0.25f) return;
         sonTarama = Time.time;
@@ -246,7 +246,7 @@ public class PatlayiciYerlesim : MonoBehaviour
             if (say >= 3 && !firsatIpucu && (oyuncu - c).sqrMagnitude < 65f * 65f)
             {
                 firsatIpucu = true;
-                GeriBildirimHUD.IpucuGoster("VarilFirsat", "", "PATLAYICININ YANINDA ZOMBİ YIĞILDI  ·  ŞİMDİ VUR", 3, 4f);
+                GeriBildirimHUD.IpucuGoster("VarilFirsat", "", Dil.T("PATLAYICININ YANINDA ZOMBİ YIĞILDI  ·  ŞİMDİ VUR"), 3, 4f);
             }
         }
     }

@@ -223,7 +223,9 @@ public static class TusAyarTest
             // parlaklik kaydiricisi: degeri ayarlayinca uygulanir
             var s = p.Find("Parlaklik").GetComponentInChildren<Slider>(true);
             s.value = 0.8f;
-            Kontrol(Mathf.Abs(Parlaklik.Deger - 0.8f) < 0.001f && Parlaklik.Ofset > 0.1f, $"parlaklik kaydiricisi uyguluyor (deger {Parlaklik.Deger:F2}, gama ofseti {Parlaklik.Ofset:F2}, yazi '{Yazi(p.Find("Parlaklik/Deger"))}')");
+            // 08.12 Fable E: acma tarafi yeniden tasarlandi (gama en cok +0.04 + orta ton en cok 0.10); 0.8'de gama 0.024, orta ton 0.060 (+-0.003). Gevsetme degil, yeni tanim
+            Kontrol(Mathf.Abs(Parlaklik.Deger - 0.8f) < 0.001f && Mathf.Abs(Parlaklik.Ofset - 0.024f) <= 0.003f && Mathf.Abs(Parlaklik.OrtaTon - 0.060f) <= 0.003f,
+                $"parlaklik kaydiricisi uyguluyor (deger {Parlaklik.Deger:F2}, gama ofseti {Parlaklik.Ofset:F3}, orta ton {Parlaklik.OrtaTon:F3}, yazi '{Yazi(p.Find("Parlaklik/Deger"))}')");
             s.value = 0.5f;
             Cek("05_ayarlar_son");
             gm.CloseSettings(); gm.ResumePanel();

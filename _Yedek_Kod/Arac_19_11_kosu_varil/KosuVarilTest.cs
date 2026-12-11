@@ -280,17 +280,18 @@ public static class KosuVarilTest
             foreach (var v in hepsi.Where(v => Ortada(v.transform.position)).OrderBy(v => v.transform.position.z))
                 L($"  {(v.tup ? "tup  " : "varil")} {v.transform.position.x,6:F1} {v.transform.position.y,5:F2} {v.transform.position.z,6:F1}");
         });
-        Sonra(15, () =>
+        // 07.12 U4: gorev / dalga karti acikken isaretler gizlenir, sayim kart kapaninca
+        Kosulla(15, () => !GeriBildirimHUD.DuyuruKartiAcik, () =>
         {
             var isaret = Object.FindObjectOfType<VarilIsaretleri>();
-            L($"VarilIsaretleri sayisi {Object.FindObjectsOfType<VarilIsaretleri>().Length}; {(isaret != null ? isaret.Durum : "-")}");
+            L($"kart acik {GeriBildirimHUD.DuyuruKartiAcik}; VarilIsaretleri sayisi {Object.FindObjectsOfType<VarilIsaretleri>().Length}; {(isaret != null ? isaret.Durum : "-")}");
             Kontrol(isaret != null && isaret.GorunenSayisi >= 3, $"avludan kuzeye bakinca varil isaretleri gorunur ({(isaret != null ? isaret.GorunenSayisi : -1)})");
             Cek("3_varil_isaretleri");
             // en yakın öndeki varile nişan
             hedefVaril = PatlayanVaril.Hepsi.Where(v => v != null && !v.tup && Ortada(v.transform.position)).OrderBy(v => Vector3.Distance(v.transform.position, fpc.transform.position)).FirstOrDefault();
             if (hedefVaril != null) Bak(hedefVaril.Sinir().center);
         });
-        Sonra(6, () =>
+        Kosulla(6, () => !GeriBildirimHUD.DuyuruKartiAcik, () =>
         {
             var isaret = Object.FindObjectOfType<VarilIsaretleri>();
             string y = isaret != null ? isaret.NisanlananYazi : "";
@@ -319,6 +320,7 @@ public static class KosuVarilTest
         Sonra(12, () =>
         {
             var isaret = Object.FindObjectOfType<VarilIsaretleri>();
+            L("kart acik " + GeriBildirimHUD.DuyuruKartiAcik);
             Kontrol(hedefVaril != null && hedefVaril.Yaniyor, "varil yaniyor");
             Kontrol(isaret != null && isaret.NisanlananYazi == "PATLIYOR!", $"isaret 'PATLIYOR!' ({(isaret != null ? isaret.NisanlananYazi : "-")})");
             Cek("3_varil_yaniyor");

@@ -248,6 +248,8 @@ public class BossGirisi : MonoBehaviour
         dusman.zararGormezMi = true;
         // video sürerken boss dışındaki zombiler donar (yürümez, vurmaz, yeni zombi doğmaz); devirde kaldıkları yerden sürer
         Dusman.DunyayiDondur(true, dusman);
+        // 08.12 konuşurken arkada zombiler duyuluyordu: zombi / alarm / siren susar, hava kısılır, yalnız boss kalır
+        SesKapisi.Sinematik(true);
         // ilk kesmeye kadar donuk: hızlı yürüyüş adımları ses / toz çıkarmasın
         if (animator != null)
         {
@@ -376,7 +378,9 @@ public class BossGirisi : MonoBehaviour
 
     void SesKur()
     {
-        soz = Resources.Load<AudioClip>("BossGirisi/boss_soz");
+        // 05.12: İngilizcede boss İngilizce konuşur (fragmanla aynı ses: "Quarantine is over... The execution begins.")
+        string sozAd = Dil.Ingilizce && Resources.Load<AudioClip>("BossGirisi/boss_soz_en") != null ? "BossGirisi/boss_soz_en" : "BossGirisi/boss_soz";
+        soz = Resources.Load<AudioClip>(sozAd);
         kukreme = Resources.Load<AudioClip>("BossGirisi/boss_kukreme");
         darbeAlt = Resources.Load<AudioClip>("BossGirisi/boss_darbe");
         yukselis = Resources.Load<AudioClip>("BossGirisi/boss_yukselis");
@@ -385,7 +389,7 @@ public class BossGirisi : MonoBehaviour
         kalpSes = Resources.Load<AudioClip>("BossGirisi/boss_kalp");
         lambaSes = Resources.Load<AudioClip>("BossGirisi/boss_lamba");
         ugultu = Resources.Load<AudioClip>("BossGirisi/boss_ugultu");
-        TextAsset z = Resources.Load<TextAsset>("BossGirisi/boss_soz_zarf");
+        TextAsset z = Resources.Load<TextAsset>(sozAd + "_zarf");
         if (z != null)
         {
             string[] s = z.text.Split(new[] { ' ', '\n', '\r', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
@@ -1456,7 +1460,7 @@ public class BossGirisi : MonoBehaviour
         if (!sozCaldi && zaman >= sozBas && !atlandi)
         {
             sozCaldi = true;
-            if (soz != null) { sozKaynagi.clip = soz; sozKaynagi.volume = 1f; sozKaynagi.Play(); SesOlayi?.Invoke(soz.name, 1f); }
+            if (soz != null) { sozKaynagi.clip = soz; sozKaynagi.volume = 1f; sozKaynagi.Play(); SesOlayi?.Invoke("boss_soz", 1f); }
         }
 
         if (!kukredi && zaman >= kukremeBas && !atlandi)
@@ -1622,12 +1626,12 @@ public class BossGirisi : MonoBehaviour
         float gb = darbeAni >= 0f ? darbeAni + 0.18f : darbeTahmini + 0.6f, gs = BBas + 0.05f - gb;
         float gt = zaman - gb;
         bool adGorunur = yazi && gt >= 0f && gt <= gs;
-        arayuz.DevAd(adGorunur ? "BÜYÜK TEHDİT" : null, adGorunur ? boss.bossAdi : null, boss.unvan, adGorunur ? gt : -1f, gs);
+        arayuz.DevAd(adGorunur ? Dil.T("BÜYÜK TEHDİT") : null, adGorunur ? Dil.T(boss.bossAdi) : null, Dil.T(boss.unvan), adGorunur ? gt : -1f, gs);
 
         float vb = sozBas - 0.05f, vs = kukremeBas + 1.1f - vb;
         float vt = zaman - vb;
         bool sozGorunur = yazi && vt >= 0f && vt <= vs && !string.IsNullOrEmpty(boss.soz);
-        arayuz.Vurgu(sozGorunur ? boss.soz : null, sozGorunur ? vt : -1f, vs);
+        arayuz.Vurgu(sozGorunur ? Dil.T(boss.soz) : null, sozGorunur ? vt : -1f, vs);
         arayuz.YaziZemini(0f);
         arayuz.Atla(yazi ? Mathf.Clamp01((zaman - 1.0f) / 0.5f) * 0.7f : 0f);
     }
@@ -1690,10 +1694,14 @@ public class BossGirisi : MonoBehaviour
         hizlananlar.Clear();
 
         Dusman.DunyayiDondur(false);
+        SesKapisi.Sinematik(false);
         if (zamanBizde)
         {
             Time.timeScale = 1f;
             GameManager.isGamePaused = false;
+            // ara sahnede alt-tab yapıldıysa imleç serbest kalmasın
+            var gmi = GameManager.Instance;
+            if (gmi != null && !gmi.OyunBitti) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             // silah ele aşağıdan, karartma açılırken gelsin
             if (SilahDegistirme.Instance != null) SilahDegistirme.Instance.ElineAl(0.3f);
         }
@@ -1724,6 +1732,9 @@ public class BossGirisi : MonoBehaviour
         {
             Time.timeScale = 1f;
             GameManager.isGamePaused = false;
+            // ara sahnede alt-tab yapıldıysa imleç serbest kalmasın
+            var gmi = GameManager.Instance;
+            if (gmi != null && !gmi.OyunBitti) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
         }
         System.Action f = bitince;
         bitince = null;
@@ -1739,7 +1750,7 @@ public class BossGirisi : MonoBehaviour
         if (dusman != null) dusman.CanDegisti -= Vuruldu;
         if (!devredildi)
         {
-            if (basladi) Dusman.DunyayiDondur(false);
+            if (basladi) { Dusman.DunyayiDondur(false); SesKapisi.Sinematik(false); }
             if (brain != null) brain.enabled = brainAcikti;
             if (zamanBizde)
             {

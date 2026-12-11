@@ -79,6 +79,7 @@ F3 = os.path.join(S, "fragman3")                      # 12.11 suru plani
 MENU_KABUS = r"E:\ptz_out\menu2\005_bolum_kabus.jpg"
 MENU_SICIL = r"E:\ptz_out\menu2\009_sicil.jpg"
 BOSS_SES = os.path.join(P, "Assets", "Resources", "BossGirisi")
+BOSS_SOZ_EN = os.path.join(OUT9, "boss_en")         # Ingilizce soz (oyununki Turkce)
 WAV_KAYNAK = {MRK: (os.path.join(MRK, "video_ses.wav"), 0.0), ACI: (os.path.join(ACI, "video_ses.wav"), 0.0), KIL: (os.path.join(KIL, "ses.wav"), 0.0)}
 
 
@@ -1023,7 +1024,7 @@ def boss_kare(ad, ofset=0):
 
 
 try:
-    _zb = [float(v) for v in open(os.path.join(BOSS_SES, "boss_soz_zarf.txt")).read().split()]
+    _zb = [float(v) for v in open(os.path.join(BOSS_SOZ_EN, "boss_soz_en_zarf.txt")).read().split()]
     SOZ_SURE = (max(i for i, v in enumerate(_zb) if v > 0.05) + 1) / 60 + 0.1
 except Exception:
     SOZ_SURE = 3.0
@@ -1089,7 +1090,7 @@ V(S6, "ev:fener+6", 1.4, stil="yagmur", vurus=0.0, etiket="golge", isik=1.1, nab
 SIYAH(0.2, "boss_oncesi")
 V(B8, "seg:basla+59", 1.4, stil="gece", etiket="boss_ad", kirp=BOSS_KIRP, vurus=0.6, zoom=1.12, odak=(0.5, 0.42))
 V(B8, boss_kare("boss_soz", -6), 2.8, stil="gece", etiket="boss_soz", isik=1.06, kirp=KUKREME_KIRP,
-  alt=[("QUARANTINE IS OVER...", 0.36, BEYAZ), ("THE EXECUTION BEGINS.", 1.6, KIRMIZI)])
+  alt=[("QUARANTINE IS OVER...", 0.36, BEYAZ), ("THE EXECUTION BEGINS.", 1.45, KIRMIZI)])
 V(B8, boss_kare("boss_kukreme", 2), 1.0, stil="gece", vurus=0.9, etiket="boss_kukreme", sars=0.35, ca=2, kirp=KUKREME_KIRP, darbe=0.8)
 V(Y7B, "seg:boss_yanki+89", 2.3, stil="gece", isik=1.45, etiket="y_boss", vurus=0.9, braam=True, alt_y=UST,
   alt=[("NO BACKUP.", 0.3, BEYAZ), ("ONLY YOUR ECHO.", 0.9, MAVI)])
@@ -2038,7 +2039,7 @@ T_darbe = max(T_darbe, T_bv)
 ekle(kuru, vurus(1.2), T_darbe); duck_zaman.append((T_darbe, 1.0))
 ekle(kuru, sub_dron(T_bv, T_drop + 0.4, D1, 0.5), T_bv)
 # soze parlaklik + sikistirma (canavar sozu miksin ustunde okunsun)
-x = wav(os.path.join(BOSS_SES, "boss_soz.wav")).astype(np.float64)
+x = wav(os.path.join(BOSS_SOZ_EN, "boss_soz_en.wav")).astype(np.float64)
 Xf = np.fft.rfft(x, axis=0); fr = np.fft.rfftfreq(len(x), 1 / SR) + 1e-6
 Xf *= (1 + (10 ** (8 / 20) - 1) / (1 + (1200 / fr) ** 2))[:, None]
 x = np.fft.irfft(Xf, len(x), axis=0)

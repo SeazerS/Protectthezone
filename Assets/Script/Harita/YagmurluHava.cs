@@ -433,9 +433,9 @@ public class YagmurluHava : MonoBehaviour
         if (gurultuAni > 0f && an >= gurultuAni)
         {
             gurultuAni = -1f;
-            // kışta gök gürültüsü yok: uzak trafonun patlayıp çıtırdaması
+            // kışta gök gürültüsü yok: uzak trafonun patlayıp çıtırdaması; boss girişinde yalnız bossun kendi çaktırdığı gürler
             AudioClip[] sesler = kis ? arkSesleri : gokGurultusu;
-            if (sesler.Length > 0)
+            if (sesler.Length > 0 && (!SesKapisi.Kapali || gurultuGiriste))
             {
                 AudioClip c = sesler[Random.Range(0, sesler.Length)];
                 if (c != null) SesCalar.Cal2B(c, gurultuSesi);
@@ -445,6 +445,7 @@ public class YagmurluHava : MonoBehaviour
         bool giris = GirisSahnesi.Oynuyor;
         // giriş kendi şimşeklerini çakıyor; bitince hemen değil, biraz sonra
         if (giris) sonrakiSimsek = Mathf.Max(sonrakiSimsek, an + Random.Range(8f, 16f));
+        else if (SesKapisi.Kapali) sonrakiSimsek = Mathf.Max(sonrakiSimsek, an + Random.Range(3f, 6f));
         else if (an >= sonrakiSimsek) Cak(Random.Range(0.45f, 1f), Random.value < 0.25f);
         if (kis) TipiGuncelle(giris);
 
@@ -483,6 +484,9 @@ public class YagmurluHava : MonoBehaviour
         }
     }
 
+    // bu gök gürültüsü boss girişinde mi çaktı (bossun kendi vuruşu): girişten önce çakanın sesi girişte gelmez
+    bool gurultuGiriste;
+
     // dışarıdan da çaktırılabilir (boss yere vurunca)
     public void Cak(float guc, bool yakin)
     {
@@ -494,6 +498,7 @@ public class YagmurluHava : MonoBehaviour
         simsekYonu = new Vector3(Mathf.Sin(aci), Random.Range(0.35f, 0.8f), Mathf.Cos(aci)).normalized;
         // ışık önce gelir, ses mesafe kadar geç
         gurultuAni = an + (yakin ? Random.Range(0.15f, 0.5f) : Random.Range(1.2f, 3.8f));
+        gurultuGiriste = SesKapisi.Kapali;
         gurultuSesi = gokGurultusuSes * (yakin ? 1f : Random.Range(0.5f, 0.8f)) * Mathf.Lerp(0.7f, 1f, guc);
         if (kis)
         {

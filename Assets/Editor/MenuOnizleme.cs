@@ -104,6 +104,8 @@ public static class MenuOnizleme
             menu.ArayuzuKur(true);
             // ayar paneli de oyundaki gibi giyinsin (bölüm başlıkları, değerler, pahlı düğmeler; 21.11)
             if (menu.ayarlarPanel != null) SettingsManager.PaneliGiydir(menu.ayarlarPanel.transform as RectTransform, null);
+            // 05.12: dil İngilizceyse sahnede kayıtlı Türkçe yazılar da önizlemede çevrilsin
+            if (Dil.Ingilizce) DilTarayici.Cevir(kok, Dil.Kod.EN);
             Oturt();
         }
         catch (Exception e) { Hatali(e); }
