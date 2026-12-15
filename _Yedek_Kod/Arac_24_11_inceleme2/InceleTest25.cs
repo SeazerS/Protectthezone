@@ -113,6 +113,8 @@ public static class InceleTest25
     class Kayit { public float enYakin = 9f, enYakinT; public int ustGorunur, kare; public float ustGorunurEnYakin = 9f; }
     static readonly Dictionary<string, Kayit> kayit = new Dictionary<string, Kayit>();
     static float dugmeUcEnKotu, dugmeKareSayisi, baltaUcEnKotu, baltaUcToplam, baltaKareSayisi, baltaBilekEnCok, bileKKareT;
+    // cevirme koreografisi: ucus olcum kareleri, en buyuk takla acisi
+    static int baltaUcusKare; static float baltaTaklaEnCok;
     static float sniperBilekEnCok;
 
     static bool Gorunur(Vector3 p, float r, out float z)
@@ -179,7 +181,15 @@ public static class InceleTest25
         if (s is Balta)
         {
             var bk = s.GetComponent<BaltaKollari>();
-            if (bk != null && bk.KistirAgirligi > 0.99f)
+            // 11.12: cevirme koreografisi (2): kistirma yok; ucus kareleri + takla + sol bilek (tum inceleme) olculur
+            if (bk != null && BaltaKollari.Koreografi == 2)
+            {
+                if (bk.SonCevirme > 1f) { baltaUcusKare++; baltaTaklaEnCok = Mathf.Max(baltaTaklaEnCok, bk.SonCevirme); }
+                float b2 = BilekAcisi(s.transform, "l");
+                if (b2 > baltaBilekEnCok) { baltaBilekEnCok = b2; bileKKareT = zt; }
+                paySonuc[simdikiPay] = Mathf.Max(paySonuc.TryGetValue(simdikiPay, out var eb2) ? eb2 : 0f, b2);
+            }
+            else if (bk != null && bk.KistirAgirligi > 0.99f)
             {
                 float u = Vector3.Distance(bk.SonParmakUcu, bk.SonKenarNoktasi);
                 baltaUcEnKotu = Mathf.Max(baltaUcEnKotu, u); baltaUcToplam += u; baltaKareSayisi++;
@@ -235,7 +245,12 @@ public static class InceleTest25
                             Yakin($"sniper_dugme_{zt:0.0}_ust".Replace('.', '_').Replace(',', '_'), si.DugmeDunya, (si.DugmeDunya - cam.transform.position).normalized);
                             Yakin($"sniper_dugme_{zt:0.0}_yan".Replace('.', '_').Replace(',', '_'), si.DugmeDunya, kok.right);
                         }
-                        if (ix == 4 && (Mathf.Abs(zt - 0.9f) < 0.05f || Mathf.Abs(zt - 1.1f) < 0.05f || Mathf.Abs(zt - 1.3f) < 0.05f))
+                        if (ix == 4 && BaltaKollari.Koreografi == 2 && (Mathf.Abs(zt - 1.1f) < 0.05f || Mathf.Abs(zt - 1.7f) < 0.05f))
+                        {
+                            var bk = SilahTemel.Eldeki.GetComponent<BaltaKollari>();
+                            L($"balta {ek} t {zt:F1}: takla {bk.SonCevirme:F0}, yukseklik {bk.SonFirlatma * 100f:F1} cm, sol bilek {BilekAcisi(SilahTemel.Eldeki.transform, "l"):F0}, sag bilek {BilekAcisi(SilahTemel.Eldeki.transform, "r"):F0}");
+                        }
+                        else if (ix == 4 && (Mathf.Abs(zt - 0.9f) < 0.05f || Mathf.Abs(zt - 1.1f) < 0.05f || Mathf.Abs(zt - 1.3f) < 0.05f))
                         {
                             var bk = SilahTemel.Eldeki.GetComponent<BaltaKollari>();
                             Yakin($"balta_{ek}_parmak_{zt:0.0}".Replace('.', '_').Replace(',', '_'), bk.SonKenarNoktasi, (bk.SonKenarNoktasi - cam.transform.position).normalized, 0.28f);
@@ -264,10 +279,19 @@ public static class InceleTest25
                 Kontrol(y.enYakin > 0.215f, $"{ad}: on kol / el kameraya en cok {y.enYakin:F3} m (yakin kesme 0.2)");
             }
             Kontrol(dugmeKareSayisi > 5 && dugmeUcEnKotu < 0.012f, $"sniper: parmak uclari dugmenin cevresinde ({dugmeKareSayisi} kare, en kotu tasma {dugmeUcEnKotu * 100f:F1} cm); sol bilek en cok {sniperBilekEnCok:F0}");
-            Kontrol(baltaKareSayisi > 5 && baltaUcEnKotu < 0.015f, $"balta: iki parmak ucu agiz kenarinda ({baltaKareSayisi} kare, ort {baltaUcToplam / Mathf.Max(1, baltaKareSayisi) * 100f:F1} cm, en kotu {baltaUcEnKotu * 100f:F1} cm)");
-            foreach (var kv in paySonuc) L($"BALTA pay {kv.Key:F1}: sol bilek en cok {kv.Value:F0} (bosta {bostaSolBilek:F0}), parmak ucu - kenar en kotu {(payUc.TryGetValue(kv.Key, out var uu) ? uu * 100f : -1f):F1} cm");
-            float enIyi = paySonuc.Count > 0 ? paySonuc.Values.Min() : 999f;
-            Kontrol(enIyi < Mathf.Max(50f, bostaSolBilek + 20f), $"balta: en iyi payda sol bilek {enIyi:F0} derece (bosta {bostaSolBilek:F0})");
+            if (BaltaKollari.Koreografi == 2)
+            {
+                // olcum 0.2 sn'de bir: 0.35 sn ucusta 1-2 kare dusmesi beklenir
+                Kontrol(baltaUcusKare >= 1 && baltaTaklaEnCok >= 100f, $"balta: cevirme ucusu goruldu ({baltaUcusKare} olcum karesi, takla en cok {baltaTaklaEnCok:F0} derece)");
+                Kontrol(baltaBilekEnCok <= 45f, $"balta: sol bilek en cok {baltaBilekEnCok:F0} derece (t {bileKKareT:F1}; bosta {bostaSolBilek:F0}; kapi <= 45)");
+            }
+            else
+            {
+                Kontrol(baltaKareSayisi > 5 && baltaUcEnKotu < 0.015f, $"balta: iki parmak ucu agiz kenarinda ({baltaKareSayisi} kare, ort {baltaUcToplam / Mathf.Max(1, baltaKareSayisi) * 100f:F1} cm, en kotu {baltaUcEnKotu * 100f:F1} cm)");
+                foreach (var kv in paySonuc) L($"BALTA pay {kv.Key:F1}: sol bilek en cok {kv.Value:F0} (bosta {bostaSolBilek:F0}), parmak ucu - kenar en kotu {(payUc.TryGetValue(kv.Key, out var uu) ? uu * 100f : -1f):F1} cm");
+                float enIyi = paySonuc.Count > 0 ? paySonuc.Values.Min() : 999f;
+                Kontrol(enIyi < Mathf.Max(50f, bostaSolBilek + 20f), $"balta: en iyi payda sol bilek {enIyi:F0} derece (bosta {bostaSolBilek:F0})");
+            }
         });
     }
 }

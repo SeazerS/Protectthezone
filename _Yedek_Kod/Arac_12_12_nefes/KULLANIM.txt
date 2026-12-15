@@ -1,0 +1,223 @@
+12.12 - OYUNCU NEFESI (spec A: nefes_sentez.md) - KULLANIM
+SES DINLENMEDI, ELLE OYNANMADI. Unity acilmadi; asagidaki kapilar Unity'de kosulmadi.
+Her sahip kendi bolumunu yazar: RUNTIME = nefes_kod (bu bolum); uretim / olcum (nefes_uret.py, nefes_olc.py) = nefes_ses; NefesTest.cs = nefes_test.
+
+==== RUNTIME (nefes_kod) ====
+
+DOSYALAR
+  YENI  Assets\Script\Ses\NefesModeli.cs   saf C# model (I surus, B borc, M hafiza, E efor, A agiz/burun, TepeB); UnityEngine yok.
+  YENI  Assets\Script\Ses\OyuncuNefesi.cs  bilesen: [DefaultExecutionOrder(-4)], butun is LateUpdate'te.
+  DEGISEN (eski davranis OyuncuNefesi.Etkin == null iken aynen):
+    GameManager.cs      HareketHissi satirinin altina tek AddComponent<OyuncuNefesi> satiri (ana menude GameManager yok -> bilesen yok).
+    HareketHissi.cs     kamera gogsu: g = 2*Gogus-1, nefes = (1-Hareket)^2 * (1+1.6*Genlik) * GorselCarpan; konum.y += g*0.0025*nefes, aci.x += g*0.12*nefes.
+    SilahSalinim.cs     silah nefesi Gogus'tan (Time.time*2.6 sayaci yok): konum.y += g*nefesKonum*Lerp(1-hareket, 3.5, Genlik), aci.x -= g*0.35*Genlik (g GorselCarpan'li).
+    OrtamYonetmeni.cs   buhar her duyulan verisle (VermeSayisi): 0.05 sn sonra, sure clamp(0.55*SonVermeSure, 0.28, 0.70),
+                        hiz Lerp(14,28,d), alfa Lerp(0.14,0.21,d)*soguk (d = SonVermeDerinlik). nefesSistem adi korundu (OrtamTest).
+                        Test icin: public static int PufSayisi; public static float SonPufZamani.
+    HudGorunum.cs       yorgun karti nabzi = Gogus (153).
+    Sniper.cs           salt okunur: public bool NefesTutuluyor, NefesCezada (oyun satiri 232 dokunulmadi).
+    BossKukremesi.cs    public static event Action<BossKukremesi> KukremeBasladi; Kukre() basinda (iki yol da) cagrilir.
+  Arac: nefes_ref.py (Python esi + N17 tablolari), n17_girdi.csv, n17_beklenen.csv.
+
+CALISMA
+  - Ses saati: saat += min(timeScale > 0.001 ? deltaTime/timeScale : unscaledDeltaTime, 0.1). Zaman olcegi kapisi YOK (vurus durmasi,
+    dalga sonu x0.35 nefesi kesmez). Duraklatma (isGamePaused veya timeScale <= 0, Settings dahil): 4 ses Pause, model + saat donar,
+    Duraklatildi = true. Kapali (fpc yok/kapali, BossGirisi, GirisSahnesi, ZaferSahnesi.Aktif (zafer/kayip/son mermi), DunyaDonuk,
+    gm.OyunBitti): sesler 0.15 sn'de soner, model donar, Durum = Sessiz; acilinca ilk Al +0.4 sn. Zafer / kayip vuruslari kapaliyken
+    efor sesinde calar (zafer: en uzun rahatlama 0.30; kayip: irkilme 0.40, bitisinden 0.35 sn sonra titrek 0.25).
+  - Model (her kare, vurus itkileri once): spec A 2.2 birebir. Kosu yorgunlugu YALNIZ okunur (FPC'ye yazilan hicbir sey yok).
+  - Ritim: adima kilitli (Yuruyus/Kosu, ya da Toparlanma/Tukenme + hareket > 0.3; yerde; en az 2 ardisik adim; son adim
+    1.5*aralik+0.1 icinde): Al/Ver baslangiclari adim karesinde, N secimi {6,8} / {4,6,8} / Tukenme {3,4}, 0.88 histerezis.
+    Serbest: P = 60/(14+44*I) (zorunlu taban varken I yerine max(I, taban)), titreme %8 / Tukenme %15 / Korku %20 (+%8*S).
+    Bir faz ancak onceki klibin cekirdek sonuna 0.06 sn kala baslar; klipler kesilmez (yalniz vuruslar / kalkis 50-80 ms kisar).
+  - Kalkis (Kosuyor yukselince): spec 3.3 + iki ek: (a) siradaki Al zaten 0.35 sn icindeyse o Al agizdan (L2) olur;
+    (b) ic cekis surerken basladiysa ic cekis KESILMEZ, ardindan kisa agiz verisi (L2, ~2 adim) ve kalkis nefesi ilk adimda.
+    (Vekil olcum: 17 baslangic evresinden 15'inde ilk L2 <= 0.9 sn; uzun burun ic cekisinin basinda baslarsa ~1.4 sn.)
+  - Rahatlama (kazanilmis, RahatlamaHakki): Bekle'de hemen; Al'de gelen Ver'in yerine; serbest Ver'den sonra Bekle'de.
+    Adima kilitliyken yalniz Ver'in yerine (nefes_ref.py gibi). Rahatla() rahatlamanin basladigi karede (B -0.12, TepeB 0),
+    veris "ver" isaretinde sayilir, cekirdek sonu + 0.6 sn bekleme.
+  - Vuruslar (oncelik): P6 bitis > P5 kukreme soku > P4 kukreme bekleyisi, sersemlik > P3 durbun, inceleme, bomba > P2 tukenis
+    > P1 efor, kurma, sekme, inis, kirilma, dalga > P0 ritim. Esit/ustun oncelik keser (efor 40 ms, cekirdekteki nefes 50 ms);
+    dusuk oncelik duser (model itkisi yine uygulanir). Vurus bitince ritim 0.15-0.30 sn sonra Al ile doner.
+    Tutus 0.5 sn'yi gecince B +0.02/sn (durbun +0.04/sn). Sok/sersemlik tutus suresi irkilme/of'un cekirdek sonundan sayilir.
+  - Balta incelemesi (UZLASMA KARARI, spec A 4.3 ve N18'in yerine): kendi zaman cizelgesi YOK; SilahInceleme.NefesIstekOlayi dinlenir.
+      Al   -> hemen hazirlik ic cekisi: 'tut' kovasinin en kisasi (cekirdek ~0.17-0.21), 0.10; ardindan istek beklenir (0.9 sn).
+              Tut gelmeden Birak / sure / inceleme biterse SESSIZ biter (veris yok), ritim doner.
+      Tut  -> tutus (Tutuyor = true), yeni baslangic yok; 0.9 sn'de Ver/Birak gelmezse kisa 'birak' 0.10.
+      Ver  -> rahat veris: uzun 'birak' (cekirdek >= 0.75), min(0.18, 0.14+0.06*I), veris sayilir (buhar).
+      Birak-> tutus > 0.3 sn idiyse kisa 'birak' 0.12, degilse sessiz.
+    Her incelemede (magnum dahil) nefes x0.5 (0.15 sn rampa) ve mutlak tavan 0.12, yayinlanan Genlik x0.5.
+    Balta incelemesinde (SilahInceleme.Suruyor && Eldeki is Balta) GorselCarpan 0.15 sn'de 0'a iner: kamera gogsu ve silah nefesi 0.
+  - Kismalar: adim 0.84 kosu / 0.89 yuruyus (0.02 tut, 0.12 donus), kendi atesimiz (balta disi) 0.50 (0.12 / 0.13),
+    balta isabeti 0.63 (0.08 / 0.12) + efor sesi x0.55 (0.08 sn), sersemlik telafisi x(1+0.4*SersemEtkisi.Siddet),
+    zombi dibinde (<= 4 m, onde, I < 0.75, yorgun / korku degil) x0.71. Nefes baska hicbir sesi kismaz.
+  - Sesler: oyuncunun cocuklari SesNefes0..2 (oncelik 80) + SesNefesEfor (72); 2B, dongusuz, reverb bypass, efektGrubu.
+    Ses seviyesi her kare yazilir; zamanlama isPlaying / timeSamples okumaz.
+
+KLIPLER
+  Resources/Nefes/nefes_tablo.txt (TSV; baslik adiyla okunur: ad kova uzunluk on tepe son10 ver ikinci ...; ver/ikinci 0 = yok,
+  "ikinci=0.123" bicimi de okunur), klipler Resources/Nefes/<ad>. Karede 4 klip LoadAudioData.
+  Tablo ya da klip yoksa YALNIZ Debug.LogWarning (tek toplu uyari), bilesen sessiz calisir: kovanin sanal cekirdek araligi
+  (nefes_uret.py araliklari) ile ritim, gogus, buhar ve NefesOlayi akmaya devam eder (Kayit.klip = "").
+  birak: cekirdek < 0.75 kisa, >= 0.75 uzun. Kova turleri: ic = l*_al yakala tukenis irkilme tut efor_al;
+  dis = l*_ver titrek birak of efor_hafif efor_agir; bilesik = rahatlama.
+
+TEST ICIN (NefesTest.cs bunlara gore yazildi)
+  public static event Action<OyuncuNefesi.Kayit> NefesOlayi   (Play'den once)
+  public static OyuncuNefesi Etkin; Durum SimdikiDurum; float Siddet(I) Borc Hafiza Efor Agiz Gogus Genlik Tempo Kazanc SesSaati
+  SonVermeDerinlik SonVermeSure GorselCarpan; bool Tutuyor Duraklatildi; int VermeSayisi KaymaSayisi CakismaSayisi KesmeSayisi
+  (hepsi get; private set). Ayar / test: NefesSesCarpani = 1, TestSiddet = -1, TestTohum = -1, TestSniperDurum = -1 (0 serbest,
+  1 tutus, 2 ceza), TestYakin = -1, TestKapali; TestKukreme(konum, menzil, guc), TestKukremeBitti(susturuldu).
+  Sifirla (SubsystemRegistration + Awake) yalniz deger statiklerini sifirlar; olaylar, Test* ve NefesSesCarpani'na dokunmaz.
+  Ornek uzerinde: public NefesModeli Model (TepeB okumak icin). Rastgelelik yalniz System.Random(TestTohum).
+  Isleyiciler yalniz bayrak kurar (private AtesEdildi(SilahTemel) adiyla, N21 bunu cagirabilir).
+
+N17 (model tekrar oynatimi)
+  python -I nefes_ref.py              -> bu klasore n17_girdi.csv + n17_beklenen.csv (900 kare, 30 kare/sn, tek tukenme, ayakta)
+  python -I nefes_ref.py <klasor>     -> baska klasore;   python -I nefes_ref.py -ozet -> tasarim ozeti (spec 1.2 / 1.3 sayilari)
+  Yalniz standart kutuphane; numpy (1.26.4) varsa float32 sapma tahmini de basilir.
+  n17_girdi.csv:   kare,saat,dt,D,Y,kosuyor,hareket,F,S,onarim,taban,yakin,korkuDurum,dE,dB,dM,rahatla  (bool 0/1, nokta ondalik)
+  n17_beklenen.csv: kare,saat,I,B,M,A,TepeB,Toparlanma
+  Her kare: dE/dB/dM sifir degilse Ekle(dE,dB,dM) -> Adim(girdi) -> rahatla=1 ise Rahatla() -> I,B,M,A,TepeB karsilastir (<= 2e-3).
+  Degerler 10 anlamli basamakla yazilir (tukenme karesindeki 2e-15'lik D artigi korunur; yoksa o karede B 0.005 sapar).
+  Unity disi C# denetimi (Unity'nin Roslyn'i + .NET 6 ile NefesModeli.cs): en buyuk fark 1.2e-6 -> GECTI.
+  Belge degerleri: 0 / 4.65 / 9 / 11.25 sn: I 0.861 / 0.941 / 0.451 / 0.247, B 0.880 / 0.611 / 0.432 / 0.361, M 0.350 / 0.332 / 0.317 / 0.309.
+
+UNITY DISI VEKIL (yalniz zamanlama; sahte UnityEngine ile OyuncuNefesi.cs kare kare, scratch'te kaldi)
+  Gecen: N1 (15.2/dk, l1, veris 0.051-0.068), N2 (%100 adimda, N=8, 21.7/dk), N4, N5 (55.6/dk, L3, yakala, veris >= 0.38), N6 pencereleri
+  ileri periyotla, N7 (rahatlama 12.3 sn, B -0.121, sonraki L1), N8 kenet/hiz, N10, N12, N13, inceleme sozlesmesi, N22, N23 (1.403 sn),
+  N24 (0.648 sn), N25, N26, N27 (rahatlama, ses saati 1/30), N20 agir, N29, N30.
+  Evreye bagli / spec ile celisen (Unity'de bakilmali):
+    N3 "son 2 sn 52-63/dk": nefes_ref.py'nin kendisi 48.7 veriyor (N=6 ve N=4 birer); evreye gore 39-58.5.
+    N3 "ilk L2 <= 0.9 sn": kosu uzun bir burun ic cekisinin basinda baslarsa ~1.4 sn (spec: "Al'deyse dokunma").
+    N6 [9.5, 11.25): rahatlamadan hemen onceki Al'in ileri periyodu bilesigi kapsar (Tur.Ozel Al sayilmiyor) -> ~15/dk gorunebilir.
+    N8 alt sinir 13.0: B <= 0.40 ~12.85 sn'de; Ver o anda gelirse rahatlama 12.9 sn olabilir (nefes_ref 14.5).
+
+NOTLAR
+  - Fragman araclari (TanitimCek*) artik nefes de kaydeder: sessiz cekim icin OyuncuNefesi.NefesSesCarpani = 0.
+  - Buhar puf'u UnityEngine.Random cekiyor (eskisi gibi); puf zamanlamasi artik nefese bagli -> soguk/gece botlarinda gurultu duzeyinde kayma beklenir.
+  - FirstPersonController, SesKutuphanesi, SesKapisi, SesCalar, OyuncuAdimSesi, SilahInceleme, BaltaKollari, Balta dokunulmadi.
+
+==== /RUNTIME ====
+
+==== VARLIK / URETIM / OLCUM (nefes_ses) ====
+SES DINLENMEDI: klipler yalniz olcu, spektrogram ve kodla ayarlandi. Kullanici dinleyip onaylamadan entegrasyon "bitti" sayilmaz.
+
+DOSYALAR
+  nefes_uret.py   uretec (tek dosya, yalniz numpy; hicbir ses dosyasi okumaz). 79 klip + nefes_tablo.txt + .meta'lar.
+  nefes_olc.py    kabul kapilari A1-A17 (spec A 9.1). Kova tarifleri nefes_uret.py'den okunur (tek kaynak). Resmi araclari alt
+                  surecle cagirir: ..\Arac_27_11_ses\ton_olc.py (A1, A15; ffmpeg yolu oradaki sabit), ..\Arac_23_11_efekt_ses\
+                  ses_incele.py (A2), ..\Arac_23_11_ses2\spektro.py (A17 PNG; matplotlib ister).
+  nefes_dizi.py   dinleme paketi (yalniz cevrimdisi; cikti yolu Assets icindeyse reddeder).
+  Assets\Resources\Nefes\  79 wav (mono, 16 bit, 44.1 kHz) + 79 .wav.meta + nefes_tablo.txt + .meta;  Assets\Resources\Nefes.meta
+  Python: proje pythonu (3.12, numpy 1.26.4, matplotlib 3.9), her zaman -I ile (yan dosya import yok, __pycache__ yazilmaz).
+
+CALISTIRMA (Unity kapali, kuyruk calismiyorken; sira onemli)
+  python -I nefes_uret.py <hedef kok> <rapor>          -> <hedef kok>\Assets\Resources\Nefes\ ; <rapor>\uretim.txt, eski\
+  python -I nefes_dizi.py <hedef kok> <rapor> [adim kok] -> <rapor>\dinleme\ (Footstep01-04 [adim kok]\Assets\Standard Assets\...)
+  python -I nefes_olc.py  <hedef kok> <rapor>          -> <rapor>\kapilar.txt, olcum.csv (BOM'suz), ton.csv, olcum_klip.csv,
+                                                          kova\kova_<kova>.wav, spektro_kova_1.png / _2.png; kalan kapi -> cikis 1
+  Ilk calistirma scratch koke (orn. <scratch>\proj), kapilar gecince proje koku. Uretim deterministik: ayni dosyalar
+  (12.12 kurulumu scratch ile bayt bayt ayni, SHA256 karsilastirildi). Yaklasik 15 sn uretim, 20 sn olcum.
+  .meta yalniz yoksa yazilir (GUID korunur); var olan wav uzerine yazilmadan once <rapor>\eski\'ye kopyalanir.
+  wav .meta sablonu: Assets\Audio\Enemy\Normal.wav.meta (Unity'nin yazdigi), normalize: 0; loadType 0 (DecompressOnLoad),
+  compressionFormat 1 (Vorbis), quality 1, preloadAudioData 0. Klasor meta = Resources\Kis.meta bicimi, tablo meta =
+  Dil\en_ayar.txt.meta bicimi (TextScriptImporter). GUID'ler uuid4, tum Assets'teki guid'lerle carpismaz (A13 sayar).
+
+nefes_tablo.txt (TSV, LF, UTF-8 BOM'suz, nokta ondalik)
+  ad kova uzunluk on tepe son10 ver ikinci deneme ton_db etkin_db   (sureler sn; uzunluk 6 hane = ornek dogrulugu)
+  on = kemerin basladigi an (duyulan baslangic), tepe = kemer tepesi, son10 = tepeden sonra zarfin %15'e indigi son an,
+  cekirdek = son10 - on. ver = rahatlamada verisin basladigi an, ikinci = yakalada ikinci (asil) ic cekisin basi; digerlerinde 0.
+  deneme = secilen yeniden-zar (0..7), ton_db = ton_olc ikizinin ortancasi, etkin_db = proje etkin olcusu (50 ms, %1 esik).
+
+KOVALAR (adlar nefes_<kova>_<n>; cekirdek araligi; etkin hedef; varyant i kendi diliminden)
+  kova        n  cekirdek (sn)                 etkin dB   tarif / not
+  l1_al       6  0.60-1.20                     -20        burun
+  l1_ver      6  0.80-1.60                     -20        burun
+  l2_al       6  0.40-0.80                     -20        1-3 kosu (agiz), 4-6 agiz (FLEURS)
+  l2_ver      6  0.45-0.95                     -20        1-3 kosu_ver, 4-6 agiz_ver
+  l3_al       8  0.26-0.48                     -20        1-4 solu, 5-8 agir
+  l3_ver      8  0.30-0.58                     -20        1-4 solu_ver (takilma %30, bolunme %15), 5-8 agir_ver (takilma %20)
+  yakala      4  0.36-0.52 (toplam)            -20        ilk .10-.14 + bosluk .035-.06 + asil .20-.32; tablo 'ikinci'
+  tukenis     3  0.32-0.46                     -20 (8.3: -19)
+  irkilme     3  0.22-0.34                     -20.5 (8.3: -19)
+  of          3  0.14-0.24                     -21 (8.3: -19)
+  rahatlama   3  ic .75-1.00 + tepe .08-.16 + veris 1.30-1.80  -20   veris agiz_ver -> burun; tablo 'ver'
+  titrek      3  0.90-1.50                     -21.5 (8.3: -20)  titreme 5-9 Hz bant GURULTUSU (sinus yok) + 2-3 kirilma
+  tut         3  1: 0.17-0.21, 2-3: 0.26-0.38  -21        sert son. 1 numara balta incelemesi icin (Al 1.28 -> Tut 1.50 penceresi)
+  birak       4  1-2: 0.50-0.65 (kisa), 3-4: 0.85-1.05 (uzun)  -20
+  efor_al     3  0.16-0.26                     -19        sert son
+  efor_hafif  6  0.10-0.18                     -21.5 (8.3: -18)
+  efor_agir   4  0.20-0.32                     -21 (8.3: -18)
+  Toplam 79 klip, 73.0 sn ses (~6.4 MB acilmis PCM; tahmin 55 sn idi: dosyalar son10'dan sonra 3.6*tau kuyruk tasir).
+  ic = l*_al yakala tukenis irkilme tut efor_al; dis = l*_ver titrek birak of efor_hafif efor_agir; bilesik = rahatlama.
+
+SPEC A 8'DEN SAPMALAR (hepsi kapilar icin; nedeni olculdu)
+  1. Etkin hedefi dusen kovalar: tukenis -1, irkilme -1.5, of -2, titrek -1.5, efor_hafif -3.5, efor_agir -3 dB. Kisa sivri
+     gurultu patlamasinda -18/-19 etkin ile "-3 dBFS tepe + tanh orneklerin en cok %0.1'i" (A3) birlikte tutmuyor (tanh %0.4-0.9
+     cikti; zarf bastirma da, suzgecli tepe indirme de yetmedi / renk bozdu). Fark tabloda (etkin_db); runtime isterse
+     ses x10^((8.3 hedefi - etkin_db)/20) ile telafi eder (0.40 tavani icinde).
+  2. Egim bicimi 300 Hz altinda ve 4 kHz ustunde duz (spec: tum bantta log2(f/1000)); tum sablonlara 7 kHz ustu ek -12 dB/oktav.
+     Ilk uretimde >10 kHz payi -11..-17 dB idi (A10 <= -18); simdi en cok -22.8. Merkez cozucu ayni bicimi kullanir.
+  3. Gogus bandi: efor_hafif .5 -> .40, efor_agir 1.0 -> .55, of .6 -> .5 (<300 Hz payi -3..-5 dB idi, A9 [-12,-5]; ses_incele
+     payi 0.16, A2); birak 0 -> .25 (veris -12 dB'den az bas tasiyordu, A9).
+  4. tukenis / irkilme: 350 Hz alti ek 6 dB/oktav kesim; rahatlamanin ic cekisi 300 Hz alti 6 dB/oktav (koyu baslangicta
+     <300 Hz payi -10'u asiyordu, A9). a/b araliklari hizli atakli ucta: tukenis a .40-.45 b .95-1.10, irkilme a .40-.47
+     b .85-1.20, efor_al a .45-.53 b .40-.50, birak a .20-.26 b .38-.50 (A6 atak, A8 tepe konumu).
+  5. tut: bir varyant 0.17-0.21 (balta incelemesi uzlasmasi: Al 1.28'de baslar, 1.50 Tut'ta biter, dosya 1.57 birakmadan once
+     susar). yakala toplami .36-.52 (8.3'teki .56'ya parca araliklari izin vermiyor).
+  6. Yazici: 25 Hz alcak kesim sifir dolgulu (dairesel sizinti yok), 2 ms bas rampasi (|x[0]| < 1e-3, A3).
+  7. Yeniden zar: ton ikizi (<= 10.0 / 0.00) yaninda tanh <= %0.1 ve A5-A10'un klip basina kopyasi; kova icinde A12 icin
+     deterministik geri izleme (her varyant en kucuk uygun deneme). 8 denemede (0..7) cozum yoksa cikis 1, hicbir sey yazilmaz.
+  8. yumusak_gurultu beklenen varyansa gore olceklenir (prototip kisa klipte kendi std'sine bolup sonsuza gidiyordu).
+
+KAPILAR (nefes_olc.py; 12.12 kurulu agacta HEPSI GECTI, 17 kapi). Olcu tanimlari:
+  A1  ton_olc klip basina ve kova birlesigi (varyantlar + 50 ms sessizlik): tepe_yerel <= 11.0, sabit_ton_orani 0.00.
+  A2  ses_incele pay (>= 0.25 sn klipler) <= 0.15.
+  A3  etkin hedef +-0.5; ornek tepesi <= -3.0 dBFS; |x| > 0.7*10^(-3/20) orani <= %0.1; |DC| < 1e-4; |x[0]|, |x[-1]| < 1e-3.
+  A4  l2_al 4-6 cekirdek PSD 1/3 oktav (200-6300, 16 bant, en yuksege gore) FLEURS'a rms: ortanca <= 2.0, en cok <= 3.0.
+  A5  cekirdek ucte birleri (welch 1024) merkez 100-7500 Hz / tarif yolu u = 1/6, 1/2, 5/6 (karisik kovada varyantin kendi
+      tarifi): kova ortancasi +-%12, her varyant +-%20 (l*_al, l*_ver, titrek, birak).
+  A6  tukenis / irkilme / efor_al: son/bas merkez >= 1.25 her klipte; ortanca atak 10->90 <= 0.12 sn (+ l3_al solu; solu tarifi
+      dusen merkezli, 2000->1450, ona yukselis aranmaz).
+  A7  l2_al agiz kemer uydurmasi ortanca a [0.18,0.55], b [0.23,0.65], tepe konumu [0.28,0.58].
+  A8  dis kovalar: ortanca tepe konumu <= 0.35; her klipte birakma >= 1.5 x atak.
+  A9  cekirdekte <300 Hz / toplam: ic <= -10 dB; dis [-12,-5] dB; rahatlama [on, ver-0.1] ic, [ver, son10] dis.
+  A10 >10 kHz / toplam <= -18 dB.
+  A11 cekirdekler alt araliginda +-%2; komsu bosluk <= 2(ust-alt)/n (tut ve birak alt araliklari ayri; rahatlama parcalari).
+  A12 kova ici her cift: mutlak zamanli 10 ms dogrusal RMS zarf korelasyonu < 0.98; ortalamasi cikarilmis 1/3 oktav (125-8000)
+      farki > 0.5 dB rms; normalize dalga capraz korelasyonu < 0.3.
+  A13 79 satir = 79 wav, 0 < on < tepe < son10 < uzunluk, uzunluk = ornek sayisi +-1, ver/ikinci, BOM/CR yok, meta alanlari,
+      GUID tum Assets'te tek.   A14 ^nefes_[a-z0-9_]+_\d+$, SesKapisi ad kurallarina takilmaz.
+  A15 ton_olc dizi_toparlanma.wav / dizi_kosu.wav <= 11 / 0.00.   A16 uretec ses okumaz, sin/cos yalniz pencere/rampa
+      fonksiyonlarinda, yasak kelimeler yok.   A17 kova seritlerinde dar cizgi kaliciligi < 0.2 (otomatik) + PNG goz kontrolu.
+
+OLCULEN DEGERLER (12.12, kurulu agac; kova: ton_olc en cok (ortanca) / birlesik; <300 Hz; >10 kHz en cok)
+  l1_al 9.5 (7.6) / 7.3; -12.6..-11.0; -31     l1_ver 7.4 (6.5) / 6.5; -10.6..-8.5; -33
+  l2_al 9.1 (7.4) / 7.6; -13.6..-10.2; -25     l2_ver 7.9 (5.2) / 5.8; -8.3..-6.8; -25
+  l3_al 8.9 (7.9) / 7.8; -15.3..-12.2; -24     l3_ver 4.9 (4.4) / 4.5; -7.7..-5.3; -23
+  yakala 8.2 (7.9) / 7.7; -15.7..-11.8; -23    tukenis 8.2 (7.8) / 7.1; -13.2..-11.3; -28
+  irkilme 9.6 (7.9) / 7.9; -15.7..-13.0; -26   of 5.3 (4.8) / 4.0; -7.7..-6.6; -23
+  rahatlama 6.1 (5.4) / 5.4; ic <= -11.4, veris -6.6..-5.6; -27   titrek 7.2 (3.7) / 5.1; -7.1..-7.0; -26
+  tut 9.1 (7.5) / 7.7; -12.4..-10.5; -26       birak 6.6 (6.3) / 6.5; -10.2..-9.4; -26
+  efor_al 9.1 (7.5) / 7.1; -14.6..-11.5; -23   efor_hafif 9.2 (5.8) / 5.8; -10.0..-6.2; -25   efor_agir 7.0 (3.9) / 4.1; -7.7..-6.3; -26
+  Sabit ton orani her yerde 0.00. A2 pay en cok 0.070. A3 tanh orani en cok 0.0010, tepe en cok -3.26 dBFS. A4 1.32/1.51/1.61 dB.
+  A5 ortancalar 0.91-1.09. A6 tukenis 1.54/1.40/1.45 atak 0.090; irkilme 1.43/1.56/1.42 atak 0.065; efor_al 1.46/1.38/1.41
+  atak 0.090; l3_al solu atak 0.060. A7 a 0.39 b 0.49 tepe 0.31. A8 tepe konumu ortancalari 0.05-0.26. A12 zarf en cok 0.978
+  (efor_hafif_5~6), 1/3 oktav en az 0.56 dB (l1_al_5~6), capraz 0.180. A15 6.2 / 3.0 dB, 0.00. A17 kalicilik en cok 0.054.
+
+DINLEME PAKETI (nefes_dizi.py; <rapor>\dinleme\)
+  serit_<kova>.wav x17 (varyantlar 0.3 sn arayla, ham duzey). dizi_toparlanma.wav (20 sn, 0.5 sn = tukenme karesi):
+  tukenis -> soluma (yakala 2.2 sn) -> 4.65 sn donus -> yavaslayan derin nefes -> rahatlama 11.97 sn -> burun.
+  Pencere hizlari (nefes/dk, NefesTest tanimi): [0.5,4.65) 52.4, [4.65,6.5) 48.6, [6.5,8) 40.9, [8,9.5) 35.3, [9.5,11.25) 32.1,
+  [15,20) 16.5. dizi_kosu.wav (12 sn): yuruyus N=8 (22.5/dk) -> 3.4 sn kosu N=6 -> ~8.6 sn'den N=4 -> 10.3 sn dur.
+  Footstep01-04 oyundaki goreli duzeyde (0.5 x 0.8 yuruyus / 1.0 kosu x 0.85-1, perde 0.92-1.08), adim kismasi 0.84 / 0.89.
+  Iki diziye ayni kazanc (+2.2 dB) verildi, goreli duzey korunur. Zamanlayici dizi icinde kopya (nefes_ref.py modeli +
+  spec 3), OyuncuNefesi.cs'in birebir aynisi degil. dizi_olay.txt: her olay (zaman, klip, tur, ses, perde, durum).
+
+AYAR (dinledikten sonra; ~15 sn yeniden uretim)
+  Renk: SABLON (agiz FLEURS olculu, digerleri cikarim) ve TARIF mz merkezleri; ugultu/hisiltiya kayarsa X1K kirpma sinirlari.
+  Doku: cp (cirpinti dB / bant), k (akis-merkez baglantisi), gogus. Sure: KOVALAR araliklari. Duzey: KOVALAR etkin hedefleri
+  (A3'e dikkat). Oyunda toplu duzey: OyuncuNefesi.NefesSesCarpani. Kendi kayitlarla degisim: ayni ad + tablo yeniden olculur.
+
+==== /VARLIK ====

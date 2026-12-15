@@ -1,0 +1,96 @@
+12.12 - BALTA INCELEMESI (F, Koreografi 2) "HIS" TURU - KOD KISMI (spec B: P1 hareket / iptal / saat / kilit, P3 bakis, P5 gece isigi,
+P6 nefes istekleri; P4 Olay satirlari). Ses / asset kismi: KULLANIM_SES.txt (balta_ses).
+SES DINLENMEDI. Unity acilmadi; asagidaki kapilar Unity'de kosulmadi (yalniz vekil ve derleme denetimi).
+
+DEGISEN DOSYALAR
+  Assets\Script\Silahlar\BaltaKollari.cs
+    - Kol.burulmaHiz; onkol burulmasi MoveTowards(150/sn) yerine SmoothDamp (BurulmaYumusama 0.10 sn, BurulmaAzamiHiz 240/sn),
+      bilek gevsetmede ikinci cozumde hiz da geri alinir (sag + sol).
+    - Cevirme izi yeniden: konum anahtarlari (hepsi dur) + akan donus (kalkis E5, yatis E3, donus E3 + 3 derece tasma) + katmanlar:
+      SunumYukseklik, SapYuvarlanma (sunum kaymasi, kurma, fiske, yakalanan donusun tepkisi 1.30'da tam 0), avucta donus tablosu
+      (fiske 0.59, surtunme, parmak freni 0.94-1.10, toplam tam 360), yorunge 2 mm, yalpa 0.8 (yalniz baltada), FirlatmaKurma
+      (-2.2 cm / -10, birakista +0.40 m/sn / +240 derece/sn), ElUcus (takip +16, -3.0 cm, +2.5 cm saga, yakalamaya durarak),
+      YakalamaTepki (-0.50 m/sn / 270 derece/sn sonumlu, 2.45'te tam 0). Katmanlar kavrama pivotlu (BilekPivotPay 0).
+    - FirlatKonum (0.19, -0.081, 0.46): takla tepesinde kafa kadrajda.
+    - Parmaklar trapez hizla, parmak kademeli (ElAcilma(t, parmak)); yakalamaya 0.60 acik gelir, 2.08'de yumruk.
+    - Ucus: her karede TabanPozu() (birakis aninin pozu, kok + kosu zinciriyle, durumsuz); karisim yok (YakalaKarisim = 0 sabit).
+    - Ucustayken saldiri: havadaki balta KapmaSuresi 0.06 sn'de ele kapilir, acik parmaklar birlikte kapanir.
+    - Ornekle(Cevirme, t) birlesik pozu dondurur (araclar da akan donusu gorur); saldiri dizileri ve Koreografi 1 OrnekleIc'ten aynen.
+    - Silinen sabitler: SapTasma, SapKayma, GevsekAcik, FirlatElItme, FirlatElCokme, ElKapaOnce, ElKapaSure, Yatis(), cevirmeImza,
+      BurulmaCozHizi (yalniz bu dosya ve BaltaCevirTest kullaniyordu).
+  Assets\Script\Silahlar\Balta.cs (LateUpdate): poz, iz ani, agirlik, iptal suresi SilahInceleme.BaltaPozu'dan.
+  Assets\Script\Silahlar\SilahInceleme.cs
+    - BaltaPozu yeni imza; havadaki baltada iptal ucusu kesmez (CevirSon'da avuca duser, +0.40 sn'de Bosta), kok devrinde 3 kat saat
+      (el yakalama pozuna dogrusal), saldiri devralinca kilit (savurmaDevraldi: kollar bir daha incelemeden surulmez, olaylar durur).
+    - Olay tablosu: eldiven 0.04 / 1.12 / 1.38, savurus 0.56 / 0.80 / 1.57, balta_cek 0.939 / 1.875, titremeler ASAGI (kavrama -0.10,
+      balta_yakalama -0.30), oturma 1.99; balta_suzme bu listeden cikti (Koreografi 1'de duruyor). Nefes: Al 1.28, Tut 1.50, Ver 1.99.
+    - Bakis (BakisYaz): 1.55-2.00 arasi sin^2, tepe BaltaBakis 0.45 derece (1.775); yalniz gorunen bakis (KameraTepmesi.IncelemeBakis).
+    - Gece: baltada dolgu dar spot (34 / ic 16 derece, 0.5 m, golgesiz, ForcePixel), sag elin (-0.02, 0.07, -0.16) yaninda, ele
+      (1 cm altina) bakar; celik koruma: kafa merkezi (0, 0.19, 0) konide (yari aci 17) -> SmoothStep((aci-17)/9), 20/sn.
+      Agiz parlitisi: [0.34, 0.56] ve [1.00, 1.22] pencereleri, sin^2, ParlitiTaban x gece x (1 - DolguOrtam/2) x dolgu agirligi;
+      pencereye girerken isik bicak ortasi (0, 0.19, 0.045) + 0.20 m ayna yonunde (L = 2(n.V)n - V) kamera uzayinda donar.
+      Isik: nokta, menzil 0.3 m, renk (0.90, 0.94, 1.00), golgesiz, ForcePixel. OrtamIsigi parlitiyi saymaz.
+    - Dolgu iptalde havadaki baltada yakalamadan sonra soner.
+  Assets\Script\Silahlar\KameraTepmesi.cs: IncelemeBakis alani.
+  Assets\StarterAssets\FirstPersonController\Scripts\FirstPersonController.cs:189: darbe += IncelemeBakis (yalniz gorunen bakis).
+  _Yedek_Kod\Arac_11_12_balta_cevir\BaltaCevirTest.cs: yeni kapilar (asagida), -bcFps, -bcGece, -bcFener, iptal turlari, probe 5.
+  _Yedek_Kod\Arac_10_12_dolgu\DolguIsik1012.cs: D8 (balta gece).
+
+AYAR DEGERLERI (public static; Unity'de denenir, kodu degistirmeden)
+  BaltaKollari: FirlatKonum, KaldirCokme 0.010, SunumKayma -3, SapKurmaAci -10, SapFiskeAci 8, SapSurtunme 1.0, SapKavramaUs 1.0,
+    SapYakalamaPayi 0.45, SapYorunge 0.002, SapYalpa 0.8, SapSikma 0.10, YakalaAcik 0.60, KurmaDerin 0.022, KurmaAci 10, FiskeHiz 0.40,
+    FiskeBilekHiz 240, UcusCekilme 0.030, UcusSaga 0.025, UcusBilek 16, YakalaHiz 0.50, YakalaBurguHiz 270, DonusTasma 0.022,
+    BilekPivotPay 0, KapmaSuresi 0.06, BurulmaYumusama 0.10, BurulmaAzamiHiz 240.
+  SilahInceleme: BaltaBakis 0.45, BaltaDolgu 0.055, ParlitiTaban 0.03, TestKokDevri, TestParlitiKapali.
+  Yedekler (spec 8): R1 YakalaAcik 0.70 / YakalaHazir 1.84 (const), R2 FirlatKonum.y -0.087, R3 UcusSaga 0.035 (egim 0.30 kodda 0.15
+    sabit), R4/R5 KurmaAci 6, BurulmaAzamiHiz 200, R6 SapYakalamaPayi 0.62, R9 BaltaDolgu 0 ve/veya ParlitiTaban 0.
+
+VEKIL ON KONTROLU (Unity'den once; sabit degisirse yeniden)
+  python -B <scratch>\wf2\sentez_b\sentez.py 30 0 cky=-0.081   ve   60 0 cky=-0.081
+  12.12 sonucu: 30 fps kafa 49/49, aciklik 1.633'te 9.39 cm (en az 9.39), avuc vekili 1.900'de +0.46, parmak 9.0 derece/kare,
+  ust kol 5.9 derece/kare, G-Y6 0.86 mm / 1.30 derece; 60 fps kafa 98/98, aciklik 9.39, avuc +0.46, parmak 4.5, ust kol 1.6.
+  Kapi ongorusu (kapi_vekil.py, 30 / 60 fps): B1 -10 mm, B2 0.57/0.80/0.80 (60: 0.46/0.87/0.64), B3 0.86-3.21, B4a 34.2 (60: 17.5),
+  B4d 0.700 (60: 0.667), B4e 4.16, B5 0.86 (60: 0.73), G-R1 +11.0 / -9.2, G-R4 1.04 (60: 0.85), G-Y1 25 / 83, G-Y2 47.4 / 19.1,
+  G-Y3 23.6 -> 3.5 -> 0.7, G-Y4 +5.3 (1/30 sn), G-Y5 0.59, A1 6.59 (1.967), A2 16.6 mm, A3 0.
+
+TESTLER (kopyada, sessiz, en cok 2 Unity, sessiz_baslat.ps1; PlayerPrefs tabani her turdan hemen once)
+  BaltaCevirTest.Run  -bcOut <klasor> [-bcSerit] [-bcIptalYok] [-bcProbe 4|5] [-bcFps 60] [-bcGece] [-bcFener]
+    ana tur: eski kapilar + B1 B2 B3 B4a-f B5 G-R1..4 G-Y1..5 A1..3 D-kenar(bilgi) B12a B12b B13(P1) B13(P4) B14
+    iptal turlari: 0.30 0.70 1.00 1.20 1.45 1.52 1.58 1.77 2.30 (iptal, inceleme zamani o ana gelince Olc icinde; 1.58 -> 1.600 karesi)
+      0.70 / 1.00: avuctaki donus ileri; 1.58 / 1.77: ucus kesilmez, yakalanir, <= 0.74 sn; digerleri <= 0.45 sn
+    saldiri_ucus (1.70: Iptal + Balta.istek = Hafif yansima ile): savurus 1. karede, balta <= 3 karede bilekte, kapma adimi <= 110 mm,
+      1.80'den sonra balta_cek yok, savurus bitince 10 kare <= 3 mm, <= 0.75 sn'de biter, nefes Birak tam 1
+    hizli_iptal (1.70: TestKokDevri ile Iptal): <= 3 karede yakalanir, yakalamadan <= 0.40 sn + 1 karede biter, Bosta <= 2 mm
+    -bcProbe 5: G-F (1.70 sonra 1.585; analitik ucus <= 0.5 mm / 0.3 derece), G-Y6 (1.921 / 1.919 <= 3 mm / 2.5), B12c (1.75'te bakis
+      0.45 -> 0: el <= 0.5 mm, balta <= 1.5 mm), bilek pivotu yazilir (BilekPivotBalta)
+    -bcFps 60: kare basi esikler x0.5, kare sayilari x2, uzaysal esikler ayni
+    ciktilar: sonuc.txt, olcum.csv (yeni sutunlar sap_toplam, tepki, el_kam_xyz, kutle_kam_xyz, bakis, savuruyor), sesler.csv (tur
+      sutunu), titreme.csv, nefes.csv
+  DolguIsik1012.Run  -diOut <klasor> [-diTara]
+    D8: balta gece (karanlik yer, fener kapali): D2 eldiven 0.05-0.15 (0.40 1.05 1.45 2.00), D3 celik 5x5 <= 0.6 (0.40 0.48 1.05 1.12
+    1.45 1.75 1.95 2.00; dolgu + parlti acik / ikisi kapali), parlti 5x5 artis >= 0.12 (0.45 1.11; parlti acik / kapali ayni poz),
+    D4 duvar <= 1/255 (0.45), D6 gunduz iki isik 0. -diTara: 0.45 / 1.05'te BaltaDolgu {0.03 0.045 0.06 0.08 0.10} x ParlitiTaban
+    {0.01 0.02 0.03 0.05} TARA satirlari (en dusuk gecen cift secilir).
+
+SPEC'TEN AYRILAN / YORUMLANAN NOKTALAR
+  - B14 / nefes Birak: kod spec 4.3'teki gibi YALNIZ nefes tutulurken (Tut 1.50'den sonra) gonderilir (iptal, saldiri devri, Bitir).
+    Spec B14 tablosundaki "0.70, 1.20, 1.45 turlarinda bir Birak" bu kodla celisir (o anlarda tutulan nefes yok); test 0.70 / 1.20 /
+    1.45'te Birak 0, eklenen 1.52 turunda Birak 1, ucusta iptalde (1.58 / 1.77) Birak 0 + Ver 1 bekler. OyuncuNefesi Al'dan sonra
+    Tut gelmezse 0.9 sn'de / inceleme bitince kendisi kisa birak yapiyor (onaylandi: OyuncuNefesi.cs IncelemeVurusu).
+  - B1 donus kosulu: 0.03-0.14 arasinda karelerin ilk incelemeli kareye gore TOPLAM donusu <= 0.5 (60 fps'de kare basi 0.25 esigi
+    E5 basladigi 0.133 karesinde 0.35 veriyordu).
+  - B2 bastan / sondan atlanan kare 2 x fps/30. G-Y4 yukselme penceresi 1/30 sn (60 fps'de son karede +1.0 mm, esige esit).
+  - Parlti isiginin rengi, menzili (0.3 m) ve bicak ortasi (0, 0.19, 0.045) spec'te yoktu (sunum kodu elde degildi): secildi.
+    Parlti dolgu agirligiyla da carpilir (iptalde 0.2 sn'de soner; normal akista 1).
+  - Kapmada parmaklar da 0.06 sn'de kapanir (spec'te yok; saldiri dizisi degismez).
+
+UNITY'DE DOGRULANACAKLAR
+  1. Derleme: kopyada hata yok (burada Roslyn ile paket taslaklari uzerinden denetlendi, kendi dosyalarda hata yok).
+  2. balta_cevir ana + iptaller + saldiri_ucus + hizli_iptal + -bcProbe 5 + -bcFps 60: hepsi TAMAM; CSV tablo30.txt'ye tutulan
+     karelerde +-2 mm / +-2 derece, ucusta +-1 mm.
+  3. G-F'nin 0.5 mm'si: SilahKoku yerel pozu ve SilahSalinim kosu agirligi probe sirasinda 0 olmali (degilse bilgi satirina bak).
+  4. D-kenar bilgisi + kenarGecme (R1); ucus acikligi >= 8 cm (R3); bilek / sicrama (R4, R5).
+  5. InceleHis0812 (a3_his: H-O / H-T / H-N), AnimOyunIciTest, InceleTest24 / 24b / 25, balta18, baltabilek, baltacan, balta_suzme,
+     baltaasinma, kartbalta, balta_kistir: tabanla ayni (bostaki burulma yakinsamasi degisti, <= 8 derece/kare).
+  6. DolguIsik1012 D8 + -diTara kalibrasyonu (Karantina 23:00, lambasiz); gerekirse R9.
+  7. Gece / fenerli serit (-bcGece, -bcFener) ve gunduz serit: kullanici bakar; yeni klipler kullanici dinler (SES DINLENMEDI).

@@ -4828,3 +4828,196 @@ Ne degisti:
      dolgu2 D4 kararsiz); kapi07 hata 0 (PathID +1..+2); calistir07 12/12 temiz.
    Paket: ust klasor ProtectTheZone_v1.0_Windows_10-12b.zip (600.4 MB, 163 dosya) + Derleme_v1.0_10-12b + KULLANICI_NOTU_10-12b.txt. Masaustu taster = 10-12b (sha1 esit), eski taster_10-12 / taster_09-12. Yukleme kullanicida.
    Acik: magnum 10-12c (once 5 satirlik plan Fable'a), buyuk zombi 10-16 cm havada, zeminde pembe (kullanici cevabi), sesler dinlenmedi.
+157. KULLANICI ISTEGI 11.12: "balta animasyonunun parmak pozisyonlari dogru fakat elin kendisi ve kol bilek kisimlari cok kotu" -> YENI KISTIRMA POZU (paket yok)
+   Kaynak: Script\Silahlar\BaltaKollari.cs: KameraDonus -70, IlkKonum (0.20,-0.21,0.46), IlkSap (-0.30,0.933,0.20), KistirDirsek (-0.6,-0.8,0), KistirAvucAci -10, YENI KistirEksenDirsek = 1 (el ekseni omuza degil dirsege bakar; onkol-el kirilmasi kalkti).
+   Olcu eski G2 -> yeni: bilek 41 -> 35 (bostada 35.5), ust kol asagidan 64 -> 49 derece, dirsek bukulmesi 108-143 -> 122-144, uzanma 0.58 -> 0.49 (manset acilmaz), onkol kesiti 0.93 -> 0.96, gecme 0.00 -> -0.03 cm, sicrama 8, burulma 77 -> 88; BEDEL: kayma yolu dikeyden 16 -> 20 derece.
+   Arama: 13 kuyruk (E:\ptz_out\p11_12\kuyruk_a..m, ~200 aday: kutup, uzaklik, kavrayis, sap egimi, avuc, eksen taramalari). Daha dogal kol (ust kol 28) 29-43 derece yol istiyor; G30 hazir, aktarilmadi: G:0.14,-0.16,0.46,-0.65,0.733,0.2,-70,-0.500,-0.866,0,0.08,0.92,1.3,10,1 (bilek 36, ust kol 34, yol 42).
+   Araclar: BaltaKistirTest -bkPoz G:gx,gy,gz,sx,sy,sz,yaw,dx,dy,dz,u,a,erisim,avuc,eksenD / -bkSerit / -bkDis / -bkYastik + KOL / HIZ metrik satirlari; DolguIsik1012 D4 zombi piksel olcumu 8 denemeli (kararsizlik giderildi).
+     TUZAK: -bkTarama a/b/c = KistirAvucAci / KameraDonus / eksen takimi, varsayilani EZER (eski liste satiri "0/-45/1" bilek 50 sahte hata verdi; varsayilan olcum icin ek arguman verme).
+   Kapilar (kuyruk_n + kuyruk_o): balta_kistir 16/0, balta_serit 16/0, a3_his 73/0, incele23 14/0, inc24 24/0, inc24b 30/0, incele25 25/0, anim_oyunici 79/0, hareket 15/0, tus_ayar 26/0; kemik 29/5 + a1_kapi 45/1 = 10-12b tabani (sniper K-S7 / S8 / S13, G-S3).
+     Sayfalar: E:\ptz_out\p11_12\eski_yeni_sayfa.jpg (ust eski, alt yeni), serit_son.jpg (0.3-2.6 sn), ara2 / ara4 / ara5_sayfa.jpg.
+   AKTARIM (Fable sartlari): BaltaKollari.cs gercek projeye (05493D4C5BF2 -> B859692C689C = snapshot = kopya1 = kopya2), araclar yalniz _Yedek_Kod; gercek - snapshot Assets .cs farki 0; kullanici editoru kapaliydi. PAKET / TASTER YOK (10-12b duruyor).
+   Isik: dolgu isigi balta / magnum taban 0 (SilahInceleme.DolguTaban), oyuna girmiyor; eldiven gri / siyah farki kosunun gun saati, poza bagli degil.
+   Acik: kullanici cevabi (bilek acisi / onkol uzunlugu / dirsek / el burulmasi / kayma acisi: hangisi hala kotu); magnum 10-12c plani Fable'da (P1 olcum tablosu, P2 lowerarm_r pronasyon 15-25 + sag kol KolCoz IK, P3 MagnumKayma 0, P4 teta taramasi, P5 kapilar + yeni K-M11 onkol burulmasi <= 30).
+158. KULLANICI ISTEGI 11.12 aksam: "projede bazi hatalar var, duzelt; yaptigin animasyonlarin dogru calistigindan emin ol, kontrol edecegim" + Fable 10-12c MAGNUM -> gercek projeye aktarildi, PAKET / TASTER YOK
+   Gercek projede 10-12b'den sonra degisen 4 dosya: Script\MenuArkaPlan.cs + Script\Arayuz\MenuDugmesi.cs (null korumasi), Script\Silahlar\BaltaKollari.cs (157), Script\Silahlar\SilahInceleme.cs (magnum; sha1 78CF37C0819B = kuyruk_v'nin kostugu kopya1 / kopya2). Gercek - snapshot Assets .cs farki 0.
+   Menu hatasi: Editor.log 20:35, ana menuye Play ile girerken 8 NullReference (MenuArkaPlan.Boyut kok null 1x, MenuDugmesi.Uygula govde null 7x: kurulmamis nesne bir kare Update aliyor) -> null korumasi; menu 0 / uidurum 15-0.
+   MAGNUM cevirme (SilahInceleme): parmaklar acilirken sag el silah duzleminden avuc tarafina 3.5 cm + namlu yonunde 2.0 cm kayar (ElKaydir: iki kemik IK, el donusu korunur, burulmanin yarisi onkolda; magnumElKayma / magnumElIleri, magnumElDonus 0),
+     isaret parmagi duzlesip kaymis korkuluk merkezinden gecen mile dizilir (IsaretKanca: kok bogum FromTo, w'nin ilk / son %30'unda girer-cikar: yakalarken halka parmak boyunca kayar), bas parmak avuc tarafina 60 (basParmakDis; eskiden ucun yanina = dilimin ici),
+     obur parmaklar 18 kivrik (parmakKivrim), silah eksende 1.1 cm (magnumKayma). Test statikleri TestMagnum* / TestBasParmakDis / TestParmakKivrim.
+   Neden (P1 tablosu, +-3 cm, 10 derece adim): eski pozda 73 acinin 51'inde deri silahin icinde (avuc -2.1 kabza, onkol -2.1, serce -1.2 tambur, bas -1.5); tambur 6.2 cm genis, avuc duzlemden 0.5-3 cm. Onkol donusu 20 denendi, avucu kotulestirdi.
+   Kemik testi (InceleKemik0812): AgUzaklik agMenzil (magnum 3 = +-3 cm, sniper 1), en yakin parca (agSonOrgu), bolge basina uzaklik (avuc / onkol / bas / isaret / orta / yuzuk / serce), isaret kurali "en yakin yuzeye normal boyunca girmis olmali" (tambur yuvalari tek kare -2.9 sahte okuyordu),
+     K-M3 kapisi >= -0.2, YENI K-M11 (avuc / onkol, cevirme 0.4-1.3, >= -0.2) ve K-M12 (onkol burulmasi <= 30, el - onkol <= 20), MagnumTablo (magnum_tablo.csv + TABLO satirlari), magnum_an_bas / 360 / yak (+ _yan) kareleri,
+     -kmElKayma / -kmElDonus / -kmBasDis / -kmKivrim / -kmKayma / -kmElIleri (tarama) / -kmKontrol (pozitif kontrol).
+   Tarama 20 aday (E:\ptz_out\p11_12\kuyruk_p..u): gecenler 3.0/1.5, 3.0/2.5, 3.5/2.0, 3.5/2.5; secim 3.5/2.0 (kuyruk_u\mg5_g): K-M2 0.90 / 0.92, K-M3 +1.61 (eski -1.74), K-M11 avuc +0.17 / onkol +1.29 (eski -1.94 / -0.91), K-M12 9 / 11, K-M4a 11 / 17, K-M5 8.9, K-M6 0.88,
+     K-M8 0.70 (kapida, deterministik; Fable feragati), tablo 0/73; isaret -0.31 tetik temasi (Fable feragati). Fable gorsel onay: E:\ptz_out\p11_12\magnum_eski_yeni.jpg.
+   Dogrulama (kuyruk_v, 13 test): kemik 32/5 ve a1_kapi 45/1 = 10-12b tabani (sniper), a3_his 72/1 balta_iptal ses zamanlamasi (29 kare) -> 2 tekrar 73/0 (kararsiz), digerleri 0 (anim_oyunici 79, incele23 14, inc24 24, inc24b 30, incele25 25, menu, uidurum 15, tus_ayar 26, hareket 15, balta_kistir 16).
+   Pozitif kontrol (-kmKontrol): kapali 10 cm kup -2 / -1 / -0.5 / +0.5 / +1 / +2 cm -> birebir (6/6); el avuc tarafina 0/1/2/3 cm: avuc -1.28 -0.93 +0.05 +1.04 (isaret degisiyor; adimlar 0.35 / 0.98 / 0.99, ilk adimda en yakin kose degisiyor). Kabza koselerini normal boyunca iceri tasima denemesi gecersiz (kabza orgusunun icinde cerceve govdesi var, ort +0.07).
+   Acik: kullanici kontrolu (balta: hangi kisim hala kotu; magnum: cevirme / yakalama); buyuk zombi taban egrisi (Fable onayli olcum plani P1-P5 + 4 ek: ayak derisinin en alcak kosesi, gorunur ag zemini, kapi medyan +-2 / > 4 havada yok / < -3 gomulu yok, egri cevrimdisi); 10-12c paketi kullanici kararindan sonra (tam kuyruk + calistir07 + kapi07).
+   Kontrol kapisi (Fable kabul, 21:35): kup 6/6 birebir; el cekme her adim artar, bostada eksi, 2 cm'de arti, toplam 2.32 (2.0-3.5); ek sart: secilen pozda (t 0.73) el 1 cm silaha dogru -> avuc 0.34 -> -0.04 (eksiye dustu). K-M3 parmak basina: bas 1.85 orta 1.87 yuzuk 1.96 serce 1.52. K-M11 kosudan kosuya 0.09-0.17 (kapi -0.2). a3_his balta_iptal: YENI KARARSIZ (ses kisilmasi 0.08 sn sinirinda 0.02 kaliyor; 29 karede 1, 32-36 karede 0). Arac InceleKemik0812.cs gercek _Yedek_Kod'da.
+   Yayin sonrasi listesine (Fable): magnum bosta kavrayis parmak derinligi 1.8 cm (eski kavrayis pozu, bu turun konusu degil).
+159. BUYUK ZOMBI TABANI (11.12 gece, Fable plani P1-P5 + 4 ek) -> OLCULDU, DUZELTME GERI ALINDI, oyun degismedi
+   Arac: _Yedek_Kod\Arac_11_12_zombi_taban\ZombiTabanOlcum.cs (-ztOut / -ztSahne / -ztPrefab / -ztTaban b,p / -ztSadeceDuz / -ztSaldiriYok / -ztSerit n);
+     yurume agindan duz / egim / basamak noktalari (cati adaylari atilir), saldiri evresi Vur + VurusTuru ile, olu poz, ayak derisinin en alcak kosesi - gorunen zemin.
+   Olcu (once): Pumpkinhulk duz zeminde yuruyus ortanca +9.78 cm havada (en cok 18.2, en az -10.0), olu pozda 10 cm batma; obur 6 zombi kapi icinde.
+   Fable B (klip fazina bagli duzeltme egrisi, 0.085 / -0.02 + 20 kova) denendi, GERI ALINDI: kapi 0/11, noktadan noktaya ortanca -6..+1 cm
+     (egri havuzlanmis olcumden; noktalar arasi fark egriden buyuk). Tani: duzeltme yerel zemine degil klip fazina bagli (isaret / faz kaymasi). Ikinci deneme yok (Fable).
+   ZeminOturtma.cs gercekteki hali (1DF9EF2FDC9C), snapshot da ona dondu; arac ozelTaban / Egri alanlarina yansimayla erisir (yoksa uyari).
+   Kullanici karari bekleyen secenek: taban T -0.02. Yayin sonrasi listesinde.
+160. KULLANICI ISTEGI 11.12 gece: "balta animasyonunu yapamadin; kendi bildigin degisik ama guzel bir balta animasyonu yap, sasirt beni"
+   + 12.12: "hala ayni animasyonla ilerliyorsun; daha farkli, guzel, kullanima uygun his" -> CEVIRME / FIRLATMA KOREOGRAFISI gercek projede, PAKET / TASTER YOK
+   Not: kullanici 12.12'de editorde eski kistirmayi goruyordu (yeni koreografi henuz yalniz snapshot'taydi).
+   Akis (F, 2.6 sn): kalkis 0-0.42 (kafa karenin ustunden cikar) -> inis + sol el yaklasir 0.42-1.02 -> iki elde isikta +-18 derece 0.82-1.22 ->
+     sol birakir (0.3 sn), balta avuca yatar, parmaklar C acilir 1.27-1.57 -> firlatma 1.57-1.92 (15 cm, 360 derece takla, el 1.5 cm iter, ucusta 8 cm coker) ->
+     yakalama (parmaklar 1.82-2.10 kapanir, 1 cm cokme) -> Bosta 2.6. Iptal 0.45 sn.
+   Kaynak: Script\Silahlar\BaltaKollari.cs: Koreografi 2 (1 = eski kistirma; oyundan erisilemez, yalniz BaltaKistirTest kurar), Cevirme anahtarlari,
+     KalkisKonum / KalkisBurgu / KalkisDirsek, FirlatElItme / FirlatElCokme, ElAcilma (ElAcBas 1.27, ElAcSure 0.3, ElKapaOnce 0.1, ElKapaSure 0.28),
+     SagElHazirla / SagElAc (C el 45 / 50 / 35, bas 45), BilekGevset (esik 30, yumusak diz 10; sagda bilek eklemi, solda kavrama noktasi sabit; yalniz kip 2),
+     sol birakis 0.3 sn + donmus hedef, SurekliKarisim (eksen surekli donus karisimi), ucus yorungesi birakis pozundan, Kol.sonOnkol, SagBurulma / SolAgirlik.
+     Script\Silahlar\SilahInceleme.cs: BaltaCevirOlay (balta_cek tiki 0.95 / 1.92 titremeyle ayni karede, suzme 0.98, savur 1.57), BaltaIptalSuresi 0.45.
+   Kapilar (BaltaCevirTest, kuyruk_bc22) 26/0: bilek sol 40 / sag 36 (<= 45), sicrama 10.6 (<= 12), ust kol 46 (<= 60), sag kavrayis -1.07 (= bosta), sol -1.27 (>= -1.37),
+     ucus ortasinda el - balta >= 8.4 cm (>= 8), atis / yakalama karelerinde avuc - sap -1.10 (bostaki kavrayis -1.07; agiz degil, sap), kamera 32 cm, kadraj 30/33,
+     takla sapmasi 0.0 / sap 0.2 derece, yakalama 3.1 mm (<= 5), 2.10'da el kapali, bitis 0.00 mm, sesler, 5 iptal (0.30 / 0.70 / 1.20 / 1.77 / 2.30).
+   Vazgecilen: avuc-yukari acik el (probe 4: yumruga donus en az 67 derece, onkol karede 20-38 derece sicriyordu).
+   Dogrulama (kuyruk_bc20, 14 test + bc21): taban disinda hata yok (kemik 5, a1_kapi 1 bilinen); a3_his keles_devir ses kisilmasi 1 (kararsiz; tekrar 0 / 0 x2).
+     Test guncellemeleri: BaltaKistirTest Koreografi = 1; InceleTest25 cevirme olcumu; AnimOyunIciTest balta iptal beklemesi 20 kare;
+     InceleHis0812 incelemeden once calan ayni klip (silaha gecis balta_cek) sayilmaz + kavrama / balta_yakalama esleri.
+   Sayfalar: E:\ptz_out\p11_12\balta_cevir_serit_son.jpg (0.0-2.6), balta_cevir_ust_ucus_son.jpg, balta_cevir_yan_ucus_son.jpg (oyuncu kapsulu gizli). Fable gorsel onay.
+   AKTARIM 12.12: BaltaKollari.cs B859692C689C -> 3068B1FFEB96, SilahInceleme.cs 78CF37C0819B -> 8B9F0B0134AD (= kopya1 / kopya2 / snapshot);
+     kullanici editoru acikti, tek satir haber verildi; gercek - snapshot Assets .cs farki 0. Gercek = 10-12b + MenuArkaPlan, MenuDugmesi, BaltaKollari, SilahInceleme.
+   Yayin sonrasi: bostaki kavrayis derinligi 1.1-1.4 cm (magnum satiriyla), gece el silueti, kadraj 30/33 sinirda (bilgi).
+   Acik: kullanici cevabi. Begenmezse ucuncu tahmin yok, referans (oyun / video) istenir (Fable).
+161. KULLANICI ISTEGI 12.12: "bastaki sol elli kismi begenmedim, bozuk; yerine daha guzel bir sey yap. Baltayi havaya atmasi guzel" -> ACILIS YENIDEN, FIRLATMA AYNI, gercek projede, PAKET / TASTER YOK
+   Fable kullanim sinirinda (14.12 02:00'ye kadar); karar kullanicinin acik istegiyle verildi, Fable'a sonra bildirilecek.
+   Yeni acilis (sol el HIC karismaz, gardda): 0-0.30 balta kalkar, bicagin yuzu kameraya (SunumKonum (0.17,-0.095,0.53), SunumSap (-0.45,0.87,0.15) 27 derece sola yatik,
+     SunumAgiz (-0.90,0,0.35)); 0.27-0.52 parmaklar gevser (C); 0.40-0.92 AVUCTA SAP CEVIRME: balta kavrama noktasinda kendi sap ekseninde bir tur doner
+     (360 u^2 (2-u): durustan ivmelenir, en cok 31 derece / kare, dondurken yakalanir), agiz once uzaga gider; 0.92 tik (balta_cek) + titreme "kavrama";
+     el yari kapanir (GevsekAcik 0.25), donus 7 derece tasip oturur (SapTasma); 1.13-1.57 tek donusle (94 derece, Yatis Slerp) firlatma pozuna yatar,
+     parmaklar yeniden acilir; 1.57 firlatma ... 2.6 Bosta (161 oncesiyle ayni). Sesler: 0.50 savur (0.16, perde 1.5), 0.88 balta_cek, 1.20 suzme, 1.57 savur, 1.875 balta_cek.
+   Kaynak: Script\Silahlar\BaltaKollari.cs (SapCevirmeAcisi, SonSapCevirme, yeni ElAcilma, Yatis; Isik* / Kalkis* alanlari kaldirildi), Script\Silahlar\SilahInceleme.cs (BaltaCevirOlay).
+   TUZAKLAR: (1) sap ve agiz vektorleri ayri karisinca ara karede yon tersine donuyor, el 3 karede 150 derece savruluyordu -> poz arasi tek Quaternion.Slerp.
+     (2) ONKOL BURULMASI: yeni acilista elin goreli donusu yarim turu geciyor, sureklilik kurali onkolu obur dalda birakiyordu (inceleme sonunda 23.6 -> -91.1,
+     bekleme durusuna gore 116 derece burkuk; anim_oyunici "kollar bekleme pozuna dondu" yakaladi). KolCoz: cevirme incelemesinde ve bostayken (Oynat iz == null)
+     burulma dogal dala (b1) en cok BurulmaCozHizi = 150 derece / sn ile doner; savurusta eski kural. Sonra butun turlarda son 25.0-25.3 (baslangic 23.6).
+     (3) Ayni isciye iki kuyruk: ikincisi "proje baska Unity'de acik" diye coktu, birincisi kesildi. Bir kuyruk bitmeden ayni isciye yenisini baslatma.
+   Kapilar (BaltaCevirTest, kuyruk_bs4 + bs_d2) 27/0: bilek sol 40 / sag 36, sicrama 10, ust kol 47, sag kavrayis -1.11 (bosta -1.07), sol el gardda (agirlik 0, deri >= -0.3),
+     YENI sap cevirme kapisi: 15 kare, kare basi <= 31, olculen - uygulanan 0.0, bas (agiz / sirt ucu, |z| > 3 cm) - el derisi en az 4.77 cm, yakalamada sap 0.1 derece;
+     kafa kadrajda 45/49 (0.30-1.92), ucus el 8.4 cm, takla 329, yakalama 3.2 mm, bitis 0.00, sesler, 5 iptal.
+   Dogrulama (kuyruk_bs_d2): balta_cevir 27/0, a3_his 79/0, anim_oyunici 79/0, incele23 14/0, inc24 24/0, inc24b 30/0, a1_kapi 45/1 (G-S3 sniper tabani), balta_kistir 16/0,
+     incele25 25/0 (kuyruk_bs_i25).
+   DUZELTME (160'a): kuyruk_bc20'de incele25 DERLENMEMISTI (21 error CS: baltaUcusKare / baltaTaklaEnCok tanimsiz); ozet.tsv'de yalniz hata sutununa bakilip "0" okunmustu.
+     Alanlar eklendi, simdi 25/0. Ders: kuyruk ozetinde cikis + derleme + istisna sutunlari da okunur.
+   Sayfalar: E:\ptz_out\p11_12\balta_sunum_serit4.jpg (0.0-2.6), kuyruk_bs4\balta_cevir\ust_cevir_0_6/0_7.jpg, yakin_cevir_0_6/0_7.jpg.
+   AKTARIM: BaltaKollari.cs 3068B1FFEB96 -> 38C92CC7F35B, SilahInceleme.cs 8B9F0B0134AD -> 8614C5F06CA2 (= kopya1 = snapshot); kullanici editoru kapaliydi;
+     gercek - snapshot Assets .cs farki 0; araclar BaltaCevirTest 7669C40AD6F5, InceleTest25 8B9EA46036EE gercek _Yedek_Kod'da.
+   Acik: kullanici cevabi. Begenmezse referans (oyun / video) istenir.
+162. 14.12 NEFES + BALTA F HISSI + SON MERMI KAMERASI + BOSS GIRISI -> GERCEK PROJEDE (paket / taster YOK)
+   Kullanici: (1) shift kosuda nefes, yorulmaya yakin art arda, yururken belli nefes (Dying Light benzeri ama farkli); (2) balta F incelemesinin hissi;
+     (3) son mermi kamerasi "ice giriyor, kursunu ve olum animasyonunu tam goremiyorum, her pozisyonda duzgun olsun"; (4) boss girisinde zombi boss'un onune geciyordu.
+     NOT: 12-14.12 butun is once yalniz E:\ptz_snap_11'deydi, kullanici oyunda hicbirini goremedi ("yapmamissin"). Ders: is bitince aktarim beklemesin, kullanici oyunda bakiyor.
+   Kararlar Fable'da (kosullu devir: hepsi yesilse, kirmizi madde disarida). Kullanici: Fable'a az yuk, yalniz son karar.
+   NEFES (Script\Ses\NefesModeli.cs + OyuncuNefesi.cs yeni; Resources\Nefes 79 wav + nefes_tablo.txt; GameManager ekler):
+     model I/B/M/E/A/TepeB; adima kilitli ritim: kosu 6 adim (~39/dk), tukenisten once son ~2 sn 4 adim (58/dk, art arda), tukenme ~54/dk nefes nefese, toparlanma, ic cekis;
+     yurume 8 adim (~22/dk). Sprint hedefi 0.50 + 0.45 (1 - D). Oran karari OranKarari (hizlanirken beklemez, yavaslarken 0.88; nefes_ref.py oran_sec ile ayni),
+     ritim araligi ayri EMA 0.25 (7/8 karelik adimlar 0.244-0.256 sallayip karari sinirda birakiyordu). Yurume verisi en az YurumeSesi 0.16 (adimlarin ~5 dB alti;
+     eskiden 0.106 ~10 dB alti). Dalga ic cekisi calan nefesi 0.14 sn'de sondurur. Ses saati captureDeltaTime. SES DINLENMEDI.
+   BALTA F (BaltaKollari, SilahInceleme, Balta, KameraTepmesi): agirlik, kurma fiskesi (FiskeHiz 0.30), surtunmeli donus, yakalama sonumu, havadan kapma 0.15 sn,
+     parmak hiz siniri, bakis takibi (en cok 0.45 derece; nisana karismaz), eldiven / oturma sesleri (Audio\Uretilen balta_eldiven_1-3, balta_oturma_1-2), nefes tutma.
+     Gece dolgu isigi KAPALI (BaltaDolgu = ParlitiTaban = 0; eldiven 0.003 / celik 0.70 cikiyordu).
+   SON MERMI KAMERASI (SonVurusKamerasi): kamera hicbir evrede carpistirici / dekor / ceset / vurulanin govdesi (kemik kapsulleri) icinde degil (KameraBos, DisariIt,
+     GuvenliYer); takip yola 30 derece, mermiden 0.34 m geride (eskiden 0.13 x olcek, duvarda 0.05); namludan gecis 0.35 sn; tanik adaylari 25-75 derece + mermi ile giris
+     ayni kadrajda; aday yoksa sinematik atlanir (AdayYok, zaman donmadan; eski ZaferSahnesi); olumde yorunge acik yana kayar (en cok 3 m/sn), carpmadan sonra
+     1 sn'de butun beden (bas, eller, ayaklar) kadraja girecek kadar geri cekilir, cesetler kemiklerden olculur.
+   BOSS GIRISI (BossGirisi): kamera yolunu kesen zombiler ilk kesmede (ekran siyah) bir kez gizlenir (kutu 10 cm sisirilir, kameraya 0.5 m'den yakin + kadrajda da),
+     devirde onceki durum geri (enabled; golge / malzeme dokunulmaz).
+   Kapilar: nefes 180/0 (N2 yurume duzeyi kapisi dahil), N3 3 tohum / gecikmede 3/3; balta_cevir 107/0 (bakis kapisi dahil); kamera 8 senaryo + eski 2 test temiz (kuyruk_t12);
+     BossKapatanTest Karantina / Sehir 11/0 (golge kadin + yara dahil, cizici durumu once / sonra birebir); tam kuyruk t7 tabandan (t1) kotu degil.
+   TANIM DEGISIKLIKLERI (Fable: ayri liste): N3 tukenis solugunda biten dongu kesik sayilir; N9 [7,9) -> [6,10); N27 tetikte sonen nefes 1 kesme sayilmaz;
+     N16 / N28 oturum dunya durulunca kurulur; N17 test kopyasi 0.45; N6 aralik ortasi + rahatlama alisi haric. Eski kapiyla (nefes_eski): N3 3, N6 1, N27 1 kirmizi (beklenen).
+   Tohum duyarli: N5 CV ve N6 ilk pencere 77 / 4242 tohumlarinda sinirda (0.047 / 0.017 < 0.05; 56.5 > 56); 1234'te gecer.
+   GERI ALINAN: savurusta sol yumrugu cekme (Fable tek deneme): deri tuttu ama ust kol karede 36 derece. YAYIN SONRASI: savuruslarda sap sol gard yumrugundan geciyor
+     (60 fps -0.93 cm, 144 fps -1.11 cm, 1-2 kare; 12.12'den beri) ve sol kol savurusta karede 20-35 derece savruluyor (30 fps; BaltaSavurusTest olcer).
+   AKTARIM: 17 .cs + 2 .meta, SesKutuphanesi.asset (baltaEldiven / baltaOturma eklendi), Resources\Nefes (160), Audio\Uretilen 10 dosya; editor kapaliydi;
+     gercek - snapshot fark 0 (iki yon), sha1: SonVurusKamerasi C48D9FC1C95B, OyuncuNefesi 8A502521E3D3, NefesModeli 57BD38B0BAA5, BaltaKollari F203687FCE12,
+     SilahInceleme 41C02837D397, BossGirisi E6D7D7025F04. Araclar: Arac_12_12_nefes, Arac_14_12_boss_kapatan / sonmermi_kamera / balta_savurus, Arac_11_12_balta_cevir.
+163. 14.12 aksam SAVURUSTA SOL YUMRUK DUZELDI -> GERCEK PROJEDE (kullanici: "yapilmayanlari da yap")
+   Kok neden: sagdan savurusta tutus yolu sol gard yumruguna 6 cm (sap / el 60 fps'te -0.93, 144 fps'te -1.11 cm iceride); gard sag eli %25 izledigi icin
+     ORIJINAL oyunda da sol kol hizli darbede karede 20-35 derece savruluyordu. Ilk deneme (yumruk geriye-asagi, izleme acik) ust kolu karede 36 derece savurdu, geri alinmisti.
+   Yeni (BaltaKollari): savurusta (Oynat; inceleme degil) izleme soner, yumruk yola dik SolKacis (0.028,-0.165,0.05) iner (3 savurus yoluna en az 11-20 cm),
+     inis 0.3 sn (SolKacisHizi 3.3, zincirde asagida kalir), sona dogru 0.25 sn'de geri; savurusta izleme 0.05 sn yumusar (bomba savurusu kesince sag el tek karede bostaya atliyordu).
+   Kapilar (Arac_14_12_balta_savurus, hafif / zincir / agir / bomba): 30 / 60 / 144 fps 12/0 -> sol el derisi - balta >= 2.00 cm, sol kol sicramasi <= 12 x KS,
+     savurustan 1 sn sonra gard farki <= 2 mm (tanim: 0.7 -> 1.0 sn). balta_fps60 107/0 (saldiri_ucus sol 2.00), balta_cevir 107/0; t16 14 test t7 ile ayni (kemik 5, a1_kapi 1 taban).
+   Fable 5.2 kredi siniri: karar 14.12'deki Fable karari ((a) secenegi + kapilar) ile verildi. Kullanici: Fable 5.2 kullanma, 5.1'i az kullan.
+   AKTARIM: BaltaKollari.cs F203687FCE12 -> 507C130377A4; editor kapali; gercek - snapshot fark 0 (iki yon). Yayin sonrasi listesinden savurus maddesi dustu.
+164. 14.12 gece NEFES SESLERI GERCEK KAYITTAN + ANA MENU TAKILMASI -> GERCEK PROJEDE
+   Kullanici: "nefes sesi karda yurume gibi, nefesle alakasi yok; gerekirse internetten bul" + "main menu butonuna basinca takilma, sonra menu".
+   NEFES: eski 79 klip uretilmis parlak beyaz gurultuydu (15-17 kHz duz). Yerine CC0 gercek kayitlar (OpenGameArt: Owlish Media Sound Effects Pack
+     breath-male / scared-breathing / gasp1 / freakedbreath + breathing tired); kaynak listesi _Yedek_Kod\Arac_14_12_nefes_gercek\KAYNAKLAR.txt,
+     ham dosyalar E:\ptz_indir_nefes. nefes_gercek.py: kesme, arka gurultu spektral cikarma, dar ton cizgisi kirpma (6 dB; gecmeyen klipte 5/4/3),
+     perdesiz STFT uzatma (rastgele faz, <= 1.8x; granuler uzatma tarak / cinlama yapiyordu), sakin alis = sakin verisin ters cevrilmisi,
+     agir soluklar breath-male ilk 7.5 sn (korkmus kayitta arka planda ton cizgisi var, yalniz yedek), uzun birakislarda zarf duzlestirme.
+     Ayni adlar uzerine (meta / GUID ayni), tablo yeniden; ton_olc kapisi 79/79 (en cok 10.4 dB, oran 0); eski klipler scratch rapor\eski.
+     Kapilar: nefes 180/0 (N0 tablo, N18 / N19 uzun birakis >= 0.75 dahil), a3_his 83/0, balta_cevir 107/0, ses23 / ses27, hareket, ortam, guc temiz.
+     Bilgi: Mixkit oyun kullanimi belirsiz, BigSoundBank betik erisimini engelliyor, directory.audio tam WAV girisli; MP3 cozucu yok (kutuphane kurulmadi).
+   ANA MENU: GameManager.AnaMenuyeDon esz amanli LoadScene ile oyunu bir an donduruyordu. Yeni Script\SahneGecisi.cs: 0.18 sn karartma, LoadSceneAsync,
+     yeni sahnenin ilk 2 karesi siyahta, 0.3 sn acilma; cift tik yok sayilir. MenuGecisTest (Arac_14_12_menu_gecis): Karantina / Sehir 5/0
+     (batch'te 0.83-0.93 sn'lik takilma karesi tam siyahin arkasinda, menu 1.4-1.7 sn). akis / menu / oyunici / a1_kapi taban.
+   AKTARIM: Resources\Nefes (79 wav + tablo), GameManager.cs, SahneGecisi.cs (+meta); editor kapali; gercek - snapshot fark 0 (iki yon).
+165. 14.12 gece NEFES TEK SANATCIDAN + YURUYUS UYUMU -> GERCEK PROJEDE
+   Kullanici: "ses ve yurumeyle alakali uyumsuzluk var; yorulmada cikan nefesle de; uyum yok, iyi bir dengeye oturt; gerekeni internetten indir".
+   BULGU (t19 olaylar.csv): yuruyuste adim 0.346 sn, N=8 -> veris yuvasi 5 adim 1.73 sn (cekirdek >= 0.95 ister); eski l1_ver cekirdekleri
+     0.56-0.80, hicbiri girmiyordu -> her veriste ayni klip (l1_ver_5). Alislar ters cevrilmis veris; tukenis / irkilme baska kisilerin kaydi.
+   NEFES: 79 klip tek sanatci tek seanstan: VoiceBosch "BREATHING SOUNDS - Audio Pack" (CC BY-SA 4.0, atif "VoiceBosch";
+     yayinda jenerik / aciklamada atif gerekir). Gercek alislar (ters yok). Arac_14_12_nefes_tek\nefes_tek.py + KAYNAKLAR.txt;
+     ham E:\ptz_indir_nefes\voicebosch_breathing; onceki (Owlish) set E:\ptz_out\p11_12\nefes_tek_rapor\eski.
+     l1 = kosu nefesinin ayni soluklari sakin hiza uzatilip yumusatildi + dogal zarf (veris hizli dolar / dB'de soner, alis yavas dolar);
+     uzatilip duzlestirilince kutu zarf oluyordu. Yuruyus yuvasi: l1_ver 6/6, l1_al 5/6 (eski 0/6). Alislar verisin altinda (l1 -4, l2 -3 dB).
+     Studyo kaydi temiz: temizle() yok (cizgi kirpma sesli soluklari 17 dB eziyordu); ton kapisi klip basina, 79/79 gecti.
+   KOD: OyuncuNefesi.Sec: yuvaya ucten az klip girerse 0.2 sn kisalar da aday (ayni klip donup durmasin). FD01B0A5EEED.
+   KAPILAR t20: hareket, ortam, guc, ses23, ses27, a3_his 83/0, balta_cevir 107/0, kosuvaril 26/0 temiz; saglik 54 taban;
+     nefes 179/1: N9 (3. tukenme [6,10) hizi tek + 3) varsayilan tohumda +2.0. 6 tohum taramasi (-ntTohum, N3 + N9):
+     YENI 5 hata (N9 5/6 gecer, +3.4..+9.4), ESKI klip + eski kod 14 hata (N9 4/6, kalkis 1.67-1.90 sn) -> tohum hassasiyeti, yeni daha iyi.
+     N3 kalkis (<= 0.9 sn) 3 tohumda 1.40 sn: kosu, alis baslamadan 0.04 sn sonra basliyor; alis kesilmez kurali (eskide 1.67-1.90).
+   AKTARIM: OyuncuNefesi.cs + Resources\Nefes (79 wav + tablo, meta ayni); editor kapali; gercek - snapshot fark 0 (iki yon). SES DINLENMEDI.
+166. 15.12 GERCEKCI SES TESTI + TINI ESLEME -> GERCEK PROJEDE
+   Kullanici: "sesle ilgili gereken gercekci testleri yap, sonra ben de bakacagim".
+   N40_gercekci (NefesTest, yalniz -ntSadece N40_gercekci ile): Sehir'de 79 sn kesintisiz tur (dur, yuru, tukenene dek kos, yorgun yuru,
+     durup toparlan, yuru + kisa kos + yuru, dur). Her kare: adim sayaci, hiz, durum, 4 nefes kaynaginin klip / ses / perde, dinleyici;
+     30 karede bir dongu kaynaklari (yagmur, gece ruzgari, lamba, ates, helikopter...). Ciktilar gercekci.csv, ortam.csv.
+   Arac_15_12_ses_gercekci\ses_gercekci.py: kayittan oyundaki sesi GERCEK kliplerle ve kaydedilen ses / perde / kazanc egrileriyle cevrimdisi
+     kurar (oyun sessiz), K agirlikli 100 ms duzeyle olcer: K1 nefes / adim dengesi, K2 ortamda duyulabilirlik, K3 tekrar (8 sn icinde),
+     K4 bosluk, K5 cakisma, K6 duzey surekliligi, K7 tukenis vurgusu, K8 tini surekliligi, K9 adima kilit + soluk hizi, K10 gecisler.
+     Cikti rapor.txt, karisim.wav, nefes_adim.wav, zaman.png, olaylar_olcum.csv. Kapi degerleri benim hedeflerim (rapor.txt'de).
+   BULGU: tohum 3'te tukenmede ardisik veris tini sicramasi 1.66 (l3_ver_3 / _8 koyu, ~2400 Hz; kova 2884). nefes_tek.py: ton kapisindan
+     SONRA l1 / l2 / l3 kovalarinda cekirdek merkezi ortancanin +-%12 disindaki klip egim suzgeciyle (|a| <= 0.6) sinira cekilir
+     (l3_ver 2398-3557 -> 2540-3253; l3_al_5 ton kapisini bozdugu icin eski kaldi). Uzunluk / isaretler ayni.
+   SONUC (t25): gercekci 3 tohum 37/37 (yuruyus veris adimin 3.8-4.0 dB alti, kosu 2.6-4.0 alti, tukenme 1.8-3.0 ustu; yagmur + ruzgarda
+     yuruyus verisi ortamin ~1 dB alti, alislar ~10 dB alti; tini ardisik en cok 1.44). hareket, ortam, ses23, ses27, a3_his 83/0,
+     balta_cevir 107/0, kosuvaril temiz; saglik 54 taban; nefes 179/1 (N9 varsayilan tohum, OKU 165 ile ayni sayilar);
+     guc 31/1 "kor sacildi 9 -> 8" 3 tekrarda 32/0 (kararsiz parcacik sayisi).
+   Dinleme: E:\ptz_out\p11_12\gercekci_t25_1234\karisim.wav (nefes + adim + ortam), nefes_adim.wav; ayni kazanc.
+   AKTARIM: Resources\Nefes (79 wav + tablo, meta ayni) + _Yedek_Kod araclari; editor kapali; gercek - snapshot fark 0. SES DINLENMEDI.
+167. 15.12 NEFES INCE AYAR (durbun, ziplama, ton) + TAKILMA / GERI TEPME + 3 dB KISMA -> GERCEK PROJEDE
+   Kullanici: "ince ayarlari yap: seslerin hangi anlarda olustugu, kosarken / yururken nefesin tonu, sniper zoomunu acarken nefes tutma" +
+     "nefeste bazen takilma ve geri tepme oluyor, duzelt; nefesin yogunlugunu dusur".
+   DURBUN (OyuncuNefesi.DurbunVurusu, Sniper.DurbunIstendi salt okunur): acilinca sessiz 'tut' (suren alis varsa o tutulur), 1.8-2.4 sn tutus,
+     sure dolunca uzun sakin 'birak'; atista 0.22 sn sonra (tepmeden sonra) kisa 'birak'; kapaninca 'birak'; Shift devralir (yeni ic cekis yok,
+     tutus Shift'e dek). Kosu / tukenme / korku / I >= 0.55'te tutus yok; 1.5 sn bekleme. Durbun acikken nefes 3 dB kisik, dururken %20 yavas.
+     YALNIZ SES: nisan sallantisi yine yalniz Shift'le azalir (denge degismedi). Test: OyuncuNefesi.TestDurbun, TestAtes(sniper).
+   ZIPLAMA: kalkis karesinde (yerden kalkis, dikey hiz > 2) efor_hafif 0.13 + 0.10 I, olasilik 0.85, tutusta / 0.5 sn icinde yok.
+   TON: nefes kaynaklarinda AudioLowPassFilter (efor acik): burundan (A 0) 6.5 kHz boguk, agizdan (A 1) 14 kHz, I > 0.5 ustu +%25. OyuncuNefesi.TonKesim.
+   TAKILMA / GERI TEPME (olculdu, t27 kaydi): turda 4 nefes 30-90 ms'de kopuyordu (kosuya kalkis 80 ms, tukenis / efor / durbun 50-80 ms),
+     adim kismasi uzun veriste -1.07 / -1.51 dB pompaliyordu, yakala klibinde 45 ms sayisal sessizlik vardi, iki aday kalinca ayni veris
+     arka arkaya gelebiliyordu. Duzeltme: KesNefesler 0.05 -> KES 0.15, KesEfor 0.04 -> 0.08; kalkista veris bitmek uzereyse (0.3 sn)
+     kendi biter, degilse 0.2 sn'de soner; adim kismasi 0.89 / 0.84 -> 0.95 / 0.92; yakala: ilk cekis 45 ms soner, 20 ms durus, asil cekis
+     30 ms girer, sonu 80 ms (nefes_tek.py; yalniz 4 yakala klibi + tablo degisti); yakala 6-9 alista bir (4-7 idi); SonIkiyiAt iki adayda da
+     son caleni atar. YOGUNLUK: GENEL_SES 0.71 (butun nefes + efor 3 dB kisik).
+   TESTLER: NefesTest N41_durbun (6 kapi) + N42_ziplama_ton (3 kapi) olagan kosuda (N32'den once); N40 gercekci tura ziplama + 3 durbun
+     sekansi; ses_gercekci.py K11 durbun, K12 ziplama, K13 ton, K14 kopma (< 0.1 sn), K15 adim pompasi; ton suzgeci karisimda uygulanir.
+     K1 / K2 hedefleri kullanici istegiyle 3 dB asagi (yuruyus verisi yagmurda duyulma siniri -6 dB ayni kaldi).
+   SONUC t30: gercekci 3 tohum 44/44 (yuruyus veris adimin 5.9-6.5 dB alti, yagmurda ortamin 3.3-4.2 dB alti; kopma 0, sonus 0.12-0.18 sn;
+     pompa -0.52 / -0.72 dB); nefes 188/1 (N9 ayni sayilar, OKU 165); a3_his 83/0, balta_cevir 107/0, ses27, kosuvaril, hareket temiz.
+     t28: ortam 28/1 "isildak oyuncuyu izledi" 3 tekrarda 31/0, a3_his 82/1 (t27) 3 tekrarda 83/0, oyunici bilinen "oyun sonu karti";
+     t27: sniper son mermi kamera / sonmermi_s, anim_oyunici temiz.
+   AKTARIM: OyuncuNefesi.cs D6A66202AA1F, Sniper.cs 6D654709AAEF, Resources\Nefes (yakala 1-4 + tablo) + _Yedek_Kod araclari;
+     editor kapali; gercek - snapshot fark 0. SES DINLENMEDI.

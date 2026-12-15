@@ -1,0 +1,8 @@
+NEFES SESLERI KAYNAKLARI (14.12) - hepsi CC0 (kamu mali; ticari kullanim serbest, isim belirtme gerekmez)
+- Owlish Media "Sound Effects Pack" (OpenGameArt): https://opengameart.org/content/sound-effects-pack
+  kullanilan: Human\breath-male.wav, Human\scared-breathing.wav, Human\gasp1.wav, Human\freakedbreath.wav
+- "breathing tired" (OpenGameArt): https://opengameart.org/content/breathing-tired
+Indirilen ham dosyalar proje disinda: E:\ptz_indir_nefes (Assets'e girmez).
+Klipler: nefes_gercek.py (kesme, arka gurultu temizleme, dar ton cizgisi kirpma, perdesiz STFT uzatma <= 1.8x,
+sakin alis = sakin verisin ters cevrilmisi, etkin -20 dB, ton_olc kapisi <= 11 dB / oran 0). SES DINLENMEDI.
+Calistirma: python -I nefes_gercek.py E:\ptz_indir_nefes <proje kok> <rapor klasor>  (eski uretilmis klipler rapor\eski'de)

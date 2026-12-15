@@ -1,0 +1,34 @@
+14.12 gece - OYUNCU NEFESI TEK KAYNAK (79 klip, Assets\Resources\Nefes)
+
+KAYNAK (tek sanatci, tek seans):
+  VoiceBosch - "BREATHING SOUNDS - Audio Pack" (Out of Breath, Male), SoundBiter SFX kutuphanesi
+  https://voicebosch.itch.io/breathing-sounds-audio-pack  (itch.io, "name your own price", 0 ile indirildi)
+  LISANS: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+  Tercih edilen atif: "VoiceBosch"
+  ONEMLI: oyun yayinlanirsa jenerikte / aciklamada atif gerekir, ornek:
+          "Breathing sounds: VoiceBosch (voicebosch.itch.io), CC BY-SA 4.0, modified"
+          Bu kayitlardan uretilen 79 nefes klibi (degistirilmis surum) de CC BY-SA 4.0 altindadir.
+
+HAM DOSYALAR (proje disinda): E:\ptz_indir_nefes\voicebosch_breathing
+  01_recovery_moderate_breath.wav   (Recovery Breathing (Moderate))
+  02_recovery_heavy_breath.wav      (Recovery Breathing (Heavy))
+  03_recovery_intense_breath.wav    (Recovery Breathing (Intense))
+  04_pained_gasping.wav             (Pained Gasping/Choking)
+  05_recovery_extreme_breath.wav    (Recovery Breathing (Extreme))
+  06_pained_breathing.wav           (Pained Breathing)
+  07_exertion_breath.wav            (Exertion Breathing)
+
+KOVA -> KAYNAK:
+  l1 (yuruyus, sakin)  : 07 alis / veris, sakin hiza uzatilmis + yumusatilmis, dogal alis / veris zarfi
+  l2 (kosu)            : 07 alis / veris (kosu nefesi), az uzatma
+  l3 (gec kosu, tukenme): 03 / 05 sik soluma, 01 / 02 yedek
+  tukenis, irkilme, tut, yakala ilk cekis: 04 soluk kesilmeleri (6.9 sn sonrasi tik sesleri alinmadi)
+  of, birak, rahatlama, efor_agir: 01 / 02 (rahatlama alisi verisin 5 dB altina)
+  efor_al, efor_hafif  : 07
+  titrek               : 06
+
+URETIM: python -I nefes_tek.py E:\ptz_indir_nefes\voicebosch_breathing <proje kok> <rapor> <12.12 ilk tablo>
+  ilk tablo (kova / sayi / etkin_db): E:\ptz_out\p11_12\nefes_tek_rapor\ilk_tablo_12_12.txt
+  bir onceki (14.12 Owlish CC0) set: E:\ptz_out\p11_12\nefes_tek_rapor\eski
+SES DINLENMEDI.

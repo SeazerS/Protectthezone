@@ -1,0 +1,68 @@
+12.12 - BALTA INCELEMESI (F, Koreografi 2) - SES KISMI (spec B, P4)
+(KULLANIM.txt balta_kod'un; bu dosya yalniz ses / asset bolumu.)
+
+DOSYALAR
+  ses_uret_balta_his.py   python -B ses_uret_balta_his.py <proje kok> [-cikti <klasor>] [-kutuphane]
+                          numpy yeterli. Kaynaklar yalniz projenin kendi uretilmis klipleri (Assets\Audio\Uretilen):
+                          balta_cek, carpma_ahsap_1 / _2, silah_indir + gurultu govdesi. Sinus / nota / bip uretici YOK.
+                          -cikti : deneme klasorune yazar, .meta yazmaz.
+                          -kutuphane : Assets\Resources\SesKutuphanesi.asset'e baltaEldiven / baltaOturma dizilerini baltaSuzme
+                                       satirinin hemen ardina yazar (satir sonlari korunur; alanlar varsa dokunmaz). UNITY KAPALIYKEN.
+                          Yeniden calistirmak wav'lari yeniden yazar, var olan .meta'lara (GUID) dokunmaz.
+  Uretilenler (Assets\Audio\Uretilen, 44.1 kHz, 16 bit, tek kanal):
+    balta_eldiven_1.wav  0.120 sn  etkin -30.0 dB  tepe -16.5 dBFS   guid a3ca1aada9f04c92bff45d1fd20256b3
+    balta_eldiven_2.wav  0.110 sn  etkin -30.0 dB  tepe -14.4 dBFS   guid 360269019e9f411b9335a12ace197eb2
+    balta_eldiven_3.wav  0.130 sn  etkin -30.0 dB  tepe -16.3 dBFS   guid 2e6c1530880148cb9d06c1c74cdf77e9
+    balta_oturma_1.wav   0.130 sn  etkin -22.0 dB  tepe  -8.8 dBFS   guid 79eab3354a024d6e9dad644f6d10116d
+    balta_oturma_2.wav   0.120 sn  etkin -22.2 dB  tepe  -8.2 dBFS   guid 1f040ac2204c4e318ffc19bb843f2002
+    (etkin = ses_olc.py tanimi: 50 ms pencereler, en guclu pencerenin %1'i ustu)
+  .meta: balta_cek.wav.meta kopyasi, GUID uuid4 (Assets'teki 2386 .meta icinde tek), normalize 0 (duzeyler betikte; forceToMono 0
+         iken zaten etkisiz). preloadAudioData 0 sablondaki gibi (SesKutuphanesi.Isit kisa klipleri isitiyor).
+  Assets\Script\Ses\SesKutuphanesi.cs: baltaSuzme'nin ardina iki alan (Tooltip'li):
+    public AudioClip[] baltaEldiven;   public AudioClip[] baltaOturma;
+  Assets\Resources\SesKutuphanesi.asset: baltaEldiven (3) + baltaOturma (2) baglandi (ses23 her AudioClip[] dizisini dolu ister).
+
+TARIFLER
+  balta_eldiven_1-3 (eldiven sap sargisinda hisirti): spec'teki gibi. hisirti(sure, 600, 4500) bant gurultusu, iki Gauss lobu
+    (0.030 s / 0.020 / 1.0 ve 0.075 s / 0.025 / 0.6, lob anlari tohumla +-10 ms), 60 Hz alti titrek taneler; balta_cek 0.035-0.060
+    (0.045 tiki) 1.5 kHz ustu, -18 dB, 12 ms'de; tohum 1-3, perde x0.92 / x1.00 / x1.08 (ham sure = sure x oran); 8 ms giris,
+    30 ms cikis (yukseltilmis kosinus).
+  balta_oturma_1-2 (avuca oturma vurusu): SPEC TARIFINDEN SAPMA.
+    carpma_ahsap_1 / _2 klipleri saf sentez mod cizgileri tasiyor (197 / 472 / 836 / 1301 Hz; ses_olc pay_db 68-72). Spec tarifi
+    (0-90 ms, x0.85, 2.2 kHz alcak geciren, e^(-t/22 ms)) ses_incele payi 0.43 / 0.44 verdi; spec yedegi (60 ms dilim, 15 ms sonum)
+    0.40 / 0.41. Ikisi de kabul siniri 0.15'in cok ustunde (cinliyor). Son tarif:
+      govde   : ayni dilim (0-60 ms, x0.85 / x0.80, 2.2 kHz alcak geciren) ama eldiven sonumu e^(-t/5 ms), 140 Hz alti kesik
+      parmak  : ayni govdeden iki kucuk tik: 9 ms'de perde x1.12 kazanc 0.45, 21 ms'de x0.93 kazanc 0.30 (sonum 4 ms)
+      kuyruk  : 15 ms sonumlu govde, mod cizgileri (uzun kaynak klipte bulunan, +-1/3 oktav medyanindan >15 dB tepeler) Gauss
+                centikle (40 Hz, derinlik 0.99) silinmis, 300 Hz ustu, kazanc 0.25
+      deri    : silah_indir 35-60 ms, 1.5 kHz ustu, -10 dB, 1 ms'de
+      zarf    : 1.5 ms atak, sonda 40 ms kapanis
+    Guc merkezi ~1.0 kHz (spec'teki 350-500 Hz cinlayan govdeye aitti; o govde pay sinirini gecemiyor). Daha tok istenirse:
+    ALT_KESIM 140 -> 110 ve KUYRUK_ALT 300 -> 200 denendi: pay 0.11 / 0.14 (sinira yakin), guc merkezi ancak ~0.9 kHz.
+  Yazici: DC, 25 Hz yuksek geciren, hedef etkin duzey, tavanin 0.7'si ustunde tanh yumusak kirpma, 4 ms son kapanis.
+    suz() sifir dolgulu (ses_uret2'deki dairesel surum yuksek geciren on cinlamasini klibin sonuna sariyordu: sonda 90 Hz iz);
+    DC suzgecten ONCE (sonra cikarinca sessiz kuyrukta sabit kayma = 0 Hz cizgisi kaliyordu).
+
+KABUL OLCUMLERI (hepsi gecti; son kliplerde)
+                         ton_olc yerel / sabit   ses_incele pay   alt bant (30-1000 Hz) en uzun cizgi
+    balta_eldiven_1       6.2 dB / 0.00          0.05             0 ms
+    balta_eldiven_2      10.0 dB / 0.00          0.07             11.6 ms (iki ardisik kare, 13 dB; cizgi degil)
+    balta_eldiven_3       9.2 dB / 0.00          0.03             0 ms
+    balta_oturma_1        2.6 dB / 0.00          0.12             0 ms
+    balta_oturma_2        0.5 dB / 0.00          0.09             0 ms
+  Sinirlar: ton_olc <= 11 dB ve oran 0.00; pay <= 0.15; spektro'da yatay cizgi yok (120 Hz alti dahil).
+  NOT: 0.11-0.13 sn klipte ton_olc tek 4096'lik kare olcer; duz gurultu bile tek karede ~9-10 dB verir. eldiven_2 10.0 dB (pay 1 dB).
+  Tohum / sure / bant degisirse yeniden olc.
+  Komutlar (proje python'u, -I):
+    ..\Arac_27_11_ses\ton_olc.py <klasor> <csv: 'dosya' sutunu, klasore gore yol>
+    ..\Arac_23_11_efekt_ses\ses_incele.py a.wav ...
+    ..\Arac_23_11_ses2\spektro.py cikti.png a.wav ...   (70 dB olcek; oturma_1'de 40-65 ms arasi 400-600 Hz'te tepeden -53..-57 dB
+                                                         soluk leke var: centikli kuyrugun artigi, cizgi degil)
+  Karsilastirma: ayni olcutle carpma_ahsap_2'de 196 Hz'te 278 ms suren, 62 dB'lik cizgi var.
+
+OLAY TABLOSU (SilahInceleme.BaltaCevirOlay, balta_kod'un dosyasi; spec B 4.3, P4 satirlari)
+  0.04 eldiven (ses 0.10, perde 1.00) / 1.12 eldiven (0.14, 0.95) / 1.38 eldiven (0.10, 1.08) / 1.99 oturma (0.22, 1.0) + Nefes Ver.
+  Begenilmezse (R8): o Olay satirlarini sil; P1 programi tek basina calisir. Klipler / alanlar kalabilir (ses23 dolu dizi ister).
+  Tamamen geri almak: 5 wav + .meta sil, asset'ten 7 satiri, SesKutuphanesi.cs'ten iki alani kaldir (UNITY KAPALIYKEN).
+
+SES DINLENMEDI: olcu, spektrogram ve kodla ayarlandi; kullanici dinleyecek.

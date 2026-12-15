@@ -146,13 +146,26 @@ public class HareketHissi : MonoBehaviour
         float yatma = Mathf.Lerp(yurumeYatma, kosuYatma, kw) * genlik;
         Vector3 konum = new Vector3(Mathf.Sin(Faz) * yan, (Mathf.Cos(Faz * 2f) * 0.5f - 0.5f) * dikey, 0f);
         Vector3 aci = new Vector3((Mathf.Cos(Faz * 2f) * 0.5f - 0.5f) * yatma * 0.5f, 0f, Mathf.Sin(Faz) * yatma + donusYat);
-        // dururken nefes (yorgunken derin ve hızlı)
-        float nefes = (1f - Hareket) * (1f + 2f * yorgun);
-        float nefesHizi = Mathf.Lerp(1.6f, 3.2f, yorgun);
-        // faz birikir: hız yorgunlukla değişirken Time.time ile çarpınca nefes sıçrıyordu
-        nefesFaz += dt * nefesHizi;
-        konum.y += Mathf.Sin(nefesFaz) * 0.0025f * nefes;
-        aci.x += Mathf.Sin(nefesFaz + 0.4f) * 0.12f * nefes;
+        // 12.12 göğüs duyulan nefesle inip kalkar (balta incelemesinde söner); nefes yoksa eski sayaç
+        if (OyuncuNefesi.Etkin != null)
+        {
+            float w = 1f - Hareket;
+            w *= w;
+            float nefes = w * (1f + 1.6f * OyuncuNefesi.Genlik) * OyuncuNefesi.GorselCarpan;
+            float g = OyuncuNefesi.Gogus * 2f - 1f;
+            konum.y += g * 0.0025f * nefes;
+            aci.x += g * 0.12f * nefes;
+        }
+        else
+        {
+            // dururken nefes (yorgunken derin ve hızlı)
+            float nefes = (1f - Hareket) * (1f + 2f * yorgun);
+            float nefesHizi = Mathf.Lerp(1.6f, 3.2f, yorgun);
+            // faz birikir: hız yorgunlukla değişirken Time.time ile çarpınca nefes sıçrıyordu
+            nefesFaz += dt * nefesHizi;
+            konum.y += Mathf.Sin(nefesFaz) * 0.0025f * nefes;
+            aci.x += Mathf.Sin(nefesFaz + 0.4f) * 0.12f * nefes;
+        }
 
         // iniş çöküşü: kamera iner, bakış hafif aşağı
         konum.y += inisYay;

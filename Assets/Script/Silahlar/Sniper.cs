@@ -96,6 +96,11 @@ public class Sniper : SilahTemel
     float tabanSallanti = -1f, sallantiCarpani = 1f;
     float nefesKalan, nefesCezaBitis = -1f;
     bool nefesTutuluyor;
+    // 12.12 nefes sesi okur: tutuluyor mu, ceza sürüyor mu
+    public bool NefesTutuluyor => isActiveAndEnabled && nefesTutuluyor;
+    public bool NefesCezada => isActiveAndEnabled && Time.time < nefesCezaBitis;
+    // 15.12 nefes sesi okur: dürbün açık mı (açılırken nefes yerleşir)
+    public bool DurbunIstendi => isActiveAndEnabled && durbunIstendi;
     float atisZamani = -10f;
     int surguAdimi = 99;
     CharacterController oyuncuGovde;

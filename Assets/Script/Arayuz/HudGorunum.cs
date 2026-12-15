@@ -150,7 +150,8 @@ public class HudGorunum : MonoBehaviour
         kosuDolgu.rectTransform.sizeDelta = new Vector2(dolu, KosuBoy);
         kosuUc.rectTransform.anchoredPosition = new Vector2(KosuSol + dolu, KosuCubukY);
         kosuUc.enabled = dolu > 4f;
-        float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
+        // 12.12 yorgun kartı duyulan nefesle atar (göğüs dolunca parlar); nefes yoksa eski sayaç
+        float nabiz = OyuncuNefesi.Etkin != null ? OyuncuNefesi.Gogus : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
         Color renk = yorgun ? Color.Lerp(Kritik, Color.white, 0.4f * nabiz) : oran < 0.3f ? Color.Lerp(Orta, Kritik, (0.3f - oran) / 0.3f) : Amber;
         kosuDolgu.color = renk;
         kosuSimge.color = renk;

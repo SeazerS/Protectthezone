@@ -45,6 +45,13 @@ public static class InceleKemik0812
         cikti = Arg("-kmOut") ?? "E:/ptz_out/a1b_08_12/kemik";
         tani = Environment.GetCommandLineArgs().Contains("-kmTani");
         ara = Environment.GetCommandLineArgs().Contains("-kmAra");
+        // 11.12 (10-12c P2 taramasi): -kmElKayma <cm> -kmElDonus <derece> (SilahInceleme.TestMagnumElKayma / TestMagnumElDonus)
+        if (Arg("-kmElKayma") != null) Statik("TestMagnumElKayma", float.Parse(Arg("-kmElKayma"), IC) / 100f);
+        if (Arg("-kmElDonus") != null) Statik("TestMagnumElDonus", float.Parse(Arg("-kmElDonus"), IC));
+        if (Arg("-kmBasDis") != null) Statik("TestBasParmakDis", float.Parse(Arg("-kmBasDis"), IC));
+        if (Arg("-kmKivrim") != null) Statik("TestParmakKivrim", float.Parse(Arg("-kmKivrim"), IC));
+        if (Arg("-kmKayma") != null) Statik("TestMagnumKayma", float.Parse(Arg("-kmKayma"), IC) / 100f);
+        if (Arg("-kmElIleri") != null) Statik("TestMagnumElIleri", float.Parse(Arg("-kmElIleri"), IC) / 100f);
         Directory.CreateDirectory(cikti);
         foreach (var f in Directory.GetFiles(cikti, "*.jpg")) File.Delete(f);
         Zorluk.Secili = Zorluk.Seviye.Orta;
@@ -55,7 +62,7 @@ public static class InceleKemik0812
         typeof(GirisSahnesi).GetField("oynandi", SO).SetValue(null, true);
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Error || t == LogType.Exception) { hata++; L("[" + t + "] " + m.Split('\n')[0] + " | " + st.Split('\n').FirstOrDefault()); } };
         SilahInceleme.SesOlayi += (ad, zt) => sesler.Add((ad, zt, kare));
-        csv.AppendLine("seri,i,inc_t,isaret,agirlik,dirsek,bilek_buk,bilek_sap,onkol_don,parmak_min,parmak_max,sicrama_der,sicrama_kemik,el_sicrama_cm,bas_uc_cm,isaret_uc_cm,orta_uc_cm,avuc_taret_cm,el_ag_cm,onkol_ag_cm,parmak_ag_cm,diger_parmak_ag_cm,durbun_ortu,govde_onkol,taret_tepe,donus_der,korkuluk_cm,sag_gor,sol_piksel,eksen_hata,kadraj,panel,cevirme,bilek_itis,diger_kemik,isaret_ag_cm");
+        csv.AppendLine("seri,i,inc_t,isaret,agirlik,dirsek,bilek_buk,bilek_sap,onkol_don,parmak_min,parmak_max,sicrama_der,sicrama_kemik,el_sicrama_cm,bas_uc_cm,isaret_uc_cm,orta_uc_cm,avuc_taret_cm,el_ag_cm,onkol_ag_cm,parmak_ag_cm,diger_parmak_ag_cm,durbun_ortu,govde_onkol,taret_tepe,donus_der,korkuluk_cm,sag_gor,sol_piksel,eksen_hata,kadraj,panel,cevirme,bilek_itis,diger_kemik,isaret_ag_cm,avuc_ag3_cm,onkol_ag3_cm,el_onkol_der");
         EditorApplication.update += Tick;
         EditorApplication.isPlaying = true;
     }
@@ -340,7 +347,8 @@ public static class InceleKemik0812
     static Vector3 AvucMerkezi(string y) => (K("hand_" + y).position + K("index_01_" + y).position + K("middle_01_" + y).position + K("ring_01_" + y).position + K("pinky_01_" + y).position) / 5f;
 
     // ---------------------------------------------------------------- kol derisi ve silah agi (A1 InceleKapi0812 ile ayni yontem, taraf / parmak ayrimli)
-    class Deri { public SkinnedMeshRenderer smr; public Vector3[] v; public BoneWeight[] bw; public Matrix4x4[] bp; public int[] taraf, tur, ucgen; public bool[] isaretP; public int[] secili; }
+    // 11.12: bolge = 0 avuc (hand + magnumda thumb_01), 1 onkol, 2 bas, 3 isaret, 4 orta, 5 yuzuk, 6 serce
+    class Deri { public SkinnedMeshRenderer smr; public Vector3[] v; public BoneWeight[] bw; public Matrix4x4[] bp; public int[] taraf, tur, ucgen, bolge; public bool[] isaretP; public int[] secili; }
     static Deri deri;
     static Vector3[] deriDunya = new Vector3[0];
     static Matrix4x4[] kemikM = new Matrix4x4[0];
@@ -350,7 +358,7 @@ public static class InceleKemik0812
     static void AgHazirla(string y)
     {
         taraf = y;
-        deri = null; silahAg.Clear(); izgaralar.Clear();
+        deri = null; silahAg.Clear(); izgaralar.Clear(); agMenzil = 1;
         foreach (var smr in S.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             var m = smr.sharedMesh;
@@ -359,7 +367,7 @@ public static class InceleKemik0812
             if (bw == null || bw.Length != m.vertexCount) continue;
             var d = new Deri { smr = smr, v = m.vertices, bw = bw, bp = m.bindposes, ucgen = m.triangles };
             int n = bw.Length;
-            d.taraf = new int[n]; d.tur = new int[n]; d.isaretP = new bool[n];
+            d.taraf = new int[n]; d.tur = new int[n]; d.isaretP = new bool[n]; d.bolge = new int[n];
             for (int i = 0; i < n; i++)
             {
                 var b = smr.bones[bw[i].boneIndex0];
@@ -373,6 +381,7 @@ public static class InceleKemik0812
                 d.taraf[i] = sol ? 1 : 2;
                 d.tur[i] = parmak ? 1 : onkol ? 2 : 0;
                 d.isaretP[i] = a.StartsWith("index");
+                d.bolge[i] = onkol ? 1 : !parmak ? 0 : a.StartsWith("thumb") ? 2 : a.StartsWith("index") ? 3 : a.StartsWith("middle") ? 4 : a.StartsWith("ring") ? 5 : 6;
             }
             int ist = y == "l" ? 1 : 2;
             d.secili = Enumerable.Range(0, n).Where(i => d.taraf[i] == ist).ToArray();
@@ -443,31 +452,38 @@ public static class InceleKemik0812
                     l.Add(i / 3);
                 }
             }
-            g.sinir.Expand(2f * Hucre);
+            g.sinir.Expand(2f * agMenzil * Hucre);
             izgaralar.Add(g);
         }
     }
 
+    // 11.12 (Fable 10-12c): arama yaricapi hucre sayisiyla (agMenzil 1 = +-1 cm, sniper; magnumda 3 = +-3 cm, 1 cm'de doyan olcu yok);
+    // en yakin orgunun sirasi agSonOrgu'da kalir (hangi parca: handle / chamber / hammer ...)
+    static int agMenzil = 1, agSonOrgu = -1;
     static float AgUzaklik(Vector3 pd)
     {
-        float en = Hucre * Hucre, isaret = 1f; bool bulundu = false;
-        foreach (var g in izgaralar)
+        float doy = agMenzil * Hucre;
+        float en = doy * doy, isaret = 1f; bool bulundu = false; agSonOrgu = -1;
+        for (int gi = 0; gi < izgaralar.Count; gi++)
         {
+            var g = izgaralar[gi];
             Vector3 p = Vector3.Scale(g.tr.InverseTransformPoint(pd), g.olcek);
             if (!g.sinir.Contains(p)) continue;
             int cx = Mathf.FloorToInt(p.x / Hucre), cy = Mathf.FloorToInt(p.y / Hucre), cz = Mathf.FloorToInt(p.z / Hucre);
-            for (int x = cx - 1; x <= cx + 1; x++) for (int y = cy - 1; y <= cy + 1; y++) for (int z = cz - 1; z <= cz + 1; z++)
+            for (int x = cx - agMenzil; x <= cx + agMenzil; x++) for (int y = cy - agMenzil; y <= cy + agMenzil; y++) for (int z = cz - agMenzil; z <= cz + agMenzil; z++)
             {
                 if (!g.iz.TryGetValue(Anahtar(x, y, z), out var l)) continue;
                 foreach (int id in l)
                 {
                     Vector3 q = NoktaUcgen(p, g.u[id * 3], g.u[id * 3 + 1], g.u[id * 3 + 2]);
                     float d = (q - p).sqrMagnitude;
-                    if (d < en) { en = d; bulundu = true; isaret = Vector3.Dot(p - q, g.n[id]) < -1e-5f ? -1f : 1f; }
+                    // 11.12: iceride sayilmasi icin en yakin yuzeye normal boyunca girmis olmali (tambur yuvalarinin ic yuzleri disaridaki
+                    // noktayi yalancidan "3 cm iceride" gosteriyordu: tek kare -2.9 sicramalari)
+                    if (d < en) { en = d; bulundu = true; isaret = Vector3.Dot(p - q, g.n[id]) < -0.5f * Mathf.Sqrt(d) - 1e-5f ? -1f : 1f; agSonOrgu = gi; }
                 }
             }
         }
-        return bulundu ? Mathf.Sqrt(en) * isaret : Hucre;
+        return bulundu ? Mathf.Sqrt(en) * isaret : doy;
     }
 
     static Vector3 NoktaUcgen(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
@@ -496,15 +512,23 @@ public static class InceleKemik0812
     static int onkolGorSon;
     static string digerAdSon = "-";
     static int agAdim = 2;
+    // 11.12: bolge basina en kisa uzaklik + en yakin silah parcasi (P1 tablosu, K-M11)
+    static readonly string[] BolgeAd = { "avuc", "onkol", "bas", "isaret", "orta", "yuzuk", "serce" };
+    static readonly float[] bolgeDSon = new float[7];
+    static readonly string[] bolgeParcaSon = new string[7];
     static void KolAgUzakligi(out float el, out float onkol, out float parmak, out float diger)
     {
-        el = onkol = parmak = diger = isaretAgSon = Hucre * 100f;
+        float doy = agMenzil * Hucre * 100f;
+        el = onkol = parmak = diger = isaretAgSon = doy;
         digerAdSon = "-";
+        for (int b = 0; b < 7; b++) { bolgeDSon[b] = doy; bolgeParcaSon[b] = "-"; }
         if (deri == null || silahAg.Count == 0) return;
         for (int k = 0; k < deri.secili.Length; k += agAdim)
         {
             int i = deri.secili[k];
             float d = AgUzaklik(deriDunya[i]) * 100f;
+            int bg = deri.bolge[i];
+            if (d < bolgeDSon[bg]) { bolgeDSon[bg] = d; bolgeParcaSon[bg] = agSonOrgu >= 0 ? silahAg[agSonOrgu].mf.name : "-"; }
             if (deri.tur[i] == 1)
             {
                 parmak = Mathf.Min(parmak, d);
@@ -792,6 +816,8 @@ public static class InceleKemik0812
         public string seri, isaret = ""; public int i; public float incT, w, sic, elSic, bas = 99f, isr = 99f, orta = 99f, avuc = 99f, elAg = 4.5f, onkolAg = 4.5f, parmakAg = 4.5f, digerAg = 4.5f;
         public float durbun, govde, tepe = -1f, donus, korkuluk = -1f, sagGor = -1f, eksen, kadraj = -1f, cevirme, itis, isaretAg = 1f, tetikOrta = -1f, onkolOrtu, durbunOrtu, durbunOnde, avucAlti, avucSol, dirsekY; public int solPiksel, onkolGor, ustKol; public bool panel;
         public string sicAd = "-", digerAd = "-"; public Aci a; public Vector3 elKam, silahKam; public float sicEski;
+        // 11.12: bolge basina deri - silah agi (cm) + parca; el - onkol acisi (derece)
+        public float[] bolgeD; public string[] bolgeParca; public float elOnkol;
     }
     static readonly List<Satir> seri = new List<Satir>();
     static string seriAd;
@@ -802,6 +828,7 @@ public static class InceleKemik0812
         var si = SilahInceleme.Instance;
         var r = new Satir { seri = seriAd, i = seri.Count, incT = SilahInceleme.Suruyor ? si.Zaman : -1f, w = si.DugmeAgirligi, cevirme = si.CevirmeAcisi };
         r.a = Acilar(taraf);
+        r.elOnkol = Vector3.Angle(K("middle_01_" + taraf).position - K("hand_" + taraf).position, K("hand_" + taraf).position - K("lowerarm_" + taraf).position);
         r.sic = Sicrama(out r.sicAd); r.sicEski = sicramaEski;
         r.elKam = cam.transform.InverseTransformPoint(K("hand_" + taraf).position);
         r.silahKam = Dugum != null ? cam.transform.InverseTransformPoint(Dugum.position) : Vector3.zero;
@@ -811,6 +838,7 @@ public static class InceleKemik0812
             DeriPisir();
             AgDunya();
             KolAgUzakligi(out r.elAg, out r.onkolAg, out r.parmakAg, out r.digerAg);
+            r.bolgeD = (float[])bolgeDSon.Clone(); r.bolgeParca = (string[])bolgeParcaSon.Clone();
             Izdusum(out r.durbun, out r.govde, out r.tepe, out r.solPiksel);
             r.onkolOrtu = onkolOrtuSon; r.durbunOrtu = durbunOrtuSon; r.durbunOnde = durbunOndeSon; r.onkolGor = onkolGorSon;
         }
@@ -868,7 +896,8 @@ public static class InceleKemik0812
         {
             csv.AppendLine(string.Join(",", r.seri, r.i.ToString(IC), F(r.incT, "F3"), r.isaret, F(r.w), F(r.a.dirsek, "F1"), F(r.a.buk, "F1"), F(r.a.sap, "F1"), F(r.a.burgu, "F1"),
                 F(r.a.pMin, "F1"), F(r.a.pMax, "F1"), F(r.sic, "F1"), r.sicAd, F(r.elSic), F(r.bas), F(r.isr), F(r.orta), F(r.avuc), F(r.elAg), F(r.onkolAg), F(r.parmakAg), F(r.digerAg),
-                F(r.durbun, "F3"), F(r.govde, "F3"), F(r.tepe), F(r.donus), F(r.korkuluk), F(r.sagGor), r.solPiksel.ToString(IC), F(r.eksen), F(r.kadraj), r.panel ? "1" : "0", F(r.cevirme, "F1"), F(r.itis), r.digerAd, F(r.isaretAg)));
+                F(r.durbun, "F3"), F(r.govde, "F3"), F(r.tepe), F(r.donus), F(r.korkuluk), F(r.sagGor), r.solPiksel.ToString(IC), F(r.eksen), F(r.kadraj), r.panel ? "1" : "0", F(r.cevirme, "F1"), F(r.itis), r.digerAd, F(r.isaretAg),
+                F(r.bolgeD != null ? r.bolgeD[0] : -9f), F(r.bolgeD != null ? r.bolgeD[1] : -9f), F(r.elOnkol, "F1")));
         }
     }
 
@@ -1276,6 +1305,110 @@ public static class InceleKemik0812
         yield return 10;
     }
 
+    // 11.12 (Fable 10-12c P1): cevirme 0..720 adim 10, dogal poz (TestSabitZaman: inceleme o anda durur, parmaklar acik, bilek itisi dahil):
+    // bolge basina deri - silah agi en kisa (+-3 cm) ve en yakin parca; magnum_tablo.csv + TABLO satirlari
+    static readonly StringBuilder tablo = new StringBuilder();
+    static IEnumerator MagnumTablo()
+    {
+        var si = SilahInceleme.Instance;
+        seriAd = "magnum_tablo"; seri.Clear(); karede = false;
+        float cb = si.magnumCevirmeBasi, cs = si.magnumCevirmeSuresi, h = si.magnumSonHiz, S = Mathf.Abs(si.magnumYon * 360f * si.magnumTur);
+        Kontrol(si.Baslat(), $"magnum tablo: inceleme basladi (cevirme {F(cb)}-{F(cb + cs)} sn, {F(S, "F0")} derece, son hiz payi {F(h)})");
+        tablo.Clear(); tablo.AppendLine("aci,inc_t,cevirme," + string.Join(",", BolgeAd.Select(b => b + "_cm," + b + "_parca")));
+        var enKotu = new float[7]; var enKotuAci = new float[7]; var enKotuParca = new string[7];
+        for (int b = 0; b < 7; b++) { enKotu[b] = 99f; enKotuParca[b] = "-"; }
+        var kotuAci = new List<string>();
+        for (int aci = 0; aci <= 720 && SilahInceleme.Suruyor; aci += 10)
+        {
+            // S egrisinin tersi: aci(u) = S ((1 - h) u^2 (3 - 2u) + h u), u ikiye bolmeyle
+            float lo = 0f, hi = 1f;
+            for (int k = 0; k < 40; k++) { float m = (lo + hi) * 0.5f; float a = S * ((1f - h) * m * m * (3f - 2f * m) + h * m); if (a < aci) lo = m; else hi = m; }
+            float u = aci >= S ? 1f : (lo + hi) * 0.5f;
+            Statik("TestSabitZaman", cb + u * cs);
+            yield return 2;
+            var r = Olc();
+            tablo.Append(aci.ToString(IC)).Append(',').Append(F(r.incT, "F3")).Append(',').Append(F(r.cevirme, "F0"));
+            var par = new List<string>();
+            for (int b = 0; b < 7; b++)
+            {
+                tablo.Append(',').Append(F(r.bolgeD[b])).Append(',').Append(r.bolgeParca[b]);
+                par.Add($"{BolgeAd[b]} {F(r.bolgeD[b], "F1")} {r.bolgeParca[b]}");
+                if (r.bolgeD[b] < enKotu[b]) { enKotu[b] = r.bolgeD[b]; enKotuAci[b] = aci; enKotuParca[b] = r.bolgeParca[b]; }
+            }
+            tablo.AppendLine();
+            if (Enumerable.Range(0, 7).Any(b => b != 3 && r.bolgeD[b] < -0.2f)) kotuAci.Add(aci.ToString(IC));
+            L($"TABLO {aci,3} (t {F(r.incT, "F2")}, cevirme {F(r.cevirme, "F0")}): {string.Join(" | ", par)}");
+        }
+        File.WriteAllText(Path.Combine(cikti, "magnum_tablo.csv"), tablo.ToString());
+        L($"TABLO OZET en kotu (cm @ aci, parca): {string.Join("; ", Enumerable.Range(0, 7).Select(b => $"{BolgeAd[b]} {F(enKotu[b])} @ {F(enKotuAci[b], "F0")} {enKotuParca[b]}"))}; -0.2'nin altinda (isaret haric) {kotuAci.Count}/73 aci: {string.Join(" ", kotuAci)}");
+        Statik("TestSabitZaman", -1f);
+        si.Iptal();
+        int guv = 0; while (SilahInceleme.Suruyor && guv++ < 100) yield return 1;
+        yield return 15;
+    }
+
+    // 11.12 (Fable): olcu kor degil kontrolu (-kmKontrol): kabza orgusunun koseleri kendi normali boyunca 1 cm iceri / disari tasinir
+    // (beklenen -1.0 / +1.0), serce parmak kemigi kabzaya dogru 1 cm daha gomulur (serce - ag ~1 cm daha eksi okumali)
+    static float SerceAg(Satir r) => r.bolgeD != null ? r.bolgeD[6] : 99f;
+    // ilk deneme (kabza koselerini normal boyunca 1 cm iceri tasimak) gecersiz cikti: kabza orgusunun icinde cerceve govdesi var, 1 cm icerideki
+    // nokta o yuzeyin disinda kaliyor (ort +0.07). Simdi: (a) kapali 10 cm kup ile islev kontrolu, (b) el avuc tarafina 1 cm adimlarla
+    // cekilince avuc - ag okumasi adim basi ~1 cm artmali ve bostada eksi olmali (isaret degisimi)
+    static IEnumerator PozitifKontrol()
+    {
+        seriAd = "kontrol"; seri.Clear(); karede = false;
+        Olc(); yield return 1;
+        var kupGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        kupGo.name = "kontrol_kup"; kupGo.transform.position = cam.transform.position + cam.transform.forward * 5f; kupGo.transform.localScale = Vector3.one * 0.10f;
+        var kupMf = kupGo.GetComponent<MeshFilter>();
+        silahAg.Add((kupMf, kupMf.sharedMesh.vertices, kupMf.sharedMesh.triangles, false, false));
+        izgaralar.Clear(); AgDunya();
+        Vector3 c = kupGo.transform.position;
+        float[] bek = { -2f, -1f, -0.5f, 0.5f, 1f, 2f };
+        var ok = new List<string>(); int tut = 0;
+        foreach (float b in bek)
+        {
+            float d = AgUzaklik(c + new Vector3(0.05f + b * 0.01f, 0.01f, -0.005f)) * 100f;
+            if (Mathf.Abs(d - b) <= 0.2f) tut++;
+            ok.Add($"{F(b, "F1")}->{F(d)}");
+        }
+        silahAg.RemoveAt(silahAg.Count - 1); izgaralar.Clear(); AgDunya(); Object.DestroyImmediate(kupGo);
+        Kontrol(tut == bek.Length, $"KONTROL kup (10 cm, kapali): +x yuzeyinden beklenen -> okunan cm: {string.Join(" ", ok)} ({tut}/{bek.Length} +-0.2 icinde)");
+        Vector3 yan = govdeT != null ? govdeT.TransformDirection(modelEksen).normalized : cam.transform.right;
+        Vector3 avucYon = Vector3.Dot(K("hand_r").position - KorkulukMerkezi(), yan) >= 0f ? yan : -yan;
+        var el = K("hand_r"); Vector3 eski = el.position;
+        var serceS = new List<float>(); var avucS = new List<float>(); var parcaS = new List<string>();
+        for (int k = 0; k <= 3; k++)
+        {
+            el.position = eski + avucYon * (0.01f * k);
+            var rr = Olc();
+            serceS.Add(SerceAg(rr)); avucS.Add(rr.bolgeD != null ? rr.bolgeD[0] : 99f); parcaS.Add(rr.bolgeParca != null ? rr.bolgeParca[0] : "-");
+        }
+        el.position = eski;
+        // avuc okumasi avucun butun koselerinin en kucugu: ilk adimda en yakin kose degisebilir (0.35 olctu), ondan sonra adim basi ~1.0;
+        // kapi: her adim artar, bostada eksi / 2 cm'de arti (isaret degisir), 3 cm'lik toplam artis 2.0-3.5
+        bool artan = true;
+        for (int k = 1; k < 4; k++) if (avucS[k] - avucS[k - 1] < 0.2f) artan = false;
+        float toplam = avucS[3] - avucS[0];
+        Kontrol(artan && avucS[0] < 0f && avucS[2] > 0f && toplam >= 2.0f && toplam <= 3.5f, $"KONTROL el avuc tarafina 0/1/2/3 cm cekildi: avuc - ag {string.Join(" ", avucS.Select(x => F(x)))} cm (parca {string.Join("/", parcaS)}; kapi: her adim artar, bostada eksi, 2 cm'de arti, toplam artis 2.0-3.5 = {F(toplam)}); serce - ag {string.Join(" ", serceS.Select(x => F(x)))} (bilgi: serce kabzanin onunu sariyor, yana cekmek az degistirir)");
+        // (c) Fable ek sarti: secilen cevirme pozunda (t 0.73, K-M11'in en kisa ani) el kaymasi 1 cm azaltilinca avuc okumasi dusmeli
+        var si = SilahInceleme.Instance;
+        Kontrol(si.Baslat(), "KONTROL secilen poz icin inceleme basladi");
+        Statik("TestSabitZaman", 0.73f);
+        yield return 3;
+        var p0 = Olc(); float a0 = p0.bolgeD != null ? p0.bolgeD[0] : 99f;
+        float kay0 = si.magnumElKayma;
+        Statik("TestMagnumElKayma", Mathf.Max(0f, kay0 - 0.01f));
+        yield return 3;
+        var p1 = Olc(); float a1 = p1.bolgeD != null ? p1.bolgeD[0] : 99f;
+        Statik("TestMagnumElKayma", -1f);
+        Statik("TestSabitZaman", -1f);
+        si.Iptal();
+        int guv = 0; while (SilahInceleme.Suruyor && guv++ < 100) yield return 1;
+        Kontrol(a1 < 0f || a1 - a0 <= -0.7f, $"KONTROL secilen pozda (t 0.73, el kaymasi {F(kay0 * 100f, "F1")} cm) el 1 cm silaha dogru cekildi: avuc - ag {F(a0)} -> {F(a1)} cm (fark {F(a1 - a0)}; parca {p1.bolgeParca?[0]}; kapi: eksiye duser ya da >= 0.7 azalir)");
+        seri.Clear();
+        yield return 15;
+    }
+
     static IEnumerator MagnumAkis()
     {
         foreach (var x in Sec(2)) yield return x;
@@ -1287,9 +1420,14 @@ public static class InceleKemik0812
         MagnumTabanAl();
         AciTabanAl("r");
         AgHazirla("r");
+        // 11.12 (Fable 10-12c): magnumda deri - silah agi +-3 cm aralikla (1 cm'de doyan olcu yok); sniper +-1 (AgHazirla sifirlar)
+        agMenzil = 3;
+        L($"BILGI magnum deri - silah agi arama araligi +-{agMenzil} cm; el kaymasi {F(((float)typeof(SilahInceleme).GetField("TestMagnumElKayma", SO).GetValue(null) >= 0f ? (float)typeof(SilahInceleme).GetField("TestMagnumElKayma", SO).GetValue(null) : si.magnumElKayma) * 100f, "F1")} cm, onkol donusu {F((float)typeof(SilahInceleme).GetField("TestMagnumElDonus", SO).GetValue(null) > -900f ? (float)typeof(SilahInceleme).GetField("TestMagnumElDonus", SO).GetValue(null) : si.magnumElDonus, "F0")} derece");
         KolKemikleriAl("r");
         TaniDok("r");
         KorkulukDok();
+        if (Environment.GetCommandLineArgs().Contains("-kmKontrol")) { var ekK = PozitifKontrol(); while (ekK.MoveNext()) yield return ekK.Current; }
+        { var et = MagnumTablo(); while (et.MoveNext()) yield return et.Current; }
         seriAd = "magnum_kemik"; seri.Clear(); karede = true;
         for (int j = 0; j < 3; j++) { Olc(); yield return 1; }
         var b0 = seri[0];
@@ -1297,10 +1435,14 @@ public static class InceleKemik0812
         sesler.Clear();
         Kontrol(si.Baslat(), $"magnum: inceleme basladi (sure {F(SilahInceleme.Sure(S))} sn)");
         int bas = seri.Count, guv = 0;
-        bool c1 = false, c2 = false;
+        bool c1 = false, c2 = false, cBas = false, c360 = false, cYak = false;
         while (SilahInceleme.Suruyor && guv++ < 200)
         {
             var r = Olc();
+            // 11.12 (Fable): uc an, oyuncu kamerasi + yandan: cevirme basi, 360, yakalama
+            if (!cBas && r.incT >= 0.4f) { cBas = true; Cek("magnum_an_bas"); YanCek("magnum_an_bas_yan", KorkulukMerkezi(), cam.transform.right, 0.36f); }
+            if (!c360 && Mathf.Abs(r.cevirme) >= 360f) { c360 = true; Cek("magnum_an_360"); YanCek("magnum_an_360_yan", KorkulukMerkezi(), cam.transform.right, 0.36f); }
+            if (!cYak && r.incT >= 1.3f) { cYak = true; Cek("magnum_an_yak"); YanCek("magnum_an_yak_yan", KorkulukMerkezi(), cam.transform.right, 0.36f); }
             if (!c1 && r.incT >= 0.85f) { c1 = true; Cek("magnum_tam_1"); YanCek("magnum_yan_sol", KorkulukMerkezi(), cam.transform.right, 0.36f); }
             if (!c2 && r.incT >= 1.34f) { c2 = true; Cek("magnum_tam_2"); }
             yield return 1;
@@ -1319,12 +1461,24 @@ public static class InceleKemik0812
         // korkuluk merkezi = silahin dondugu nokta (korkulugun icinde); ek olarak isaret parmagi derisi silaha bostakinden derin girmez
         var kk = sy.OrderByDescending(r => r.korkuluk).First();
         float isDerin = b0.isaretAg - sy.Min(r => r.isaretAg);
+        L($"BILGI K-M2 pencereleri: cevirmede (0.4-1.3) isaret - merkez en cok {F(spin.Max(r => r.korkuluk))} cm (t {F(spin.OrderByDescending(r => r.korkuluk).First().incT, "F2")}), yakalamada (1.3-1.5) {F(yak.Max(r => r.korkuluk))} cm; el kaymasi {F(((float)typeof(SilahInceleme).GetField("TestMagnumElKayma", SO).GetValue(null) >= 0f ? (float)typeof(SilahInceleme).GetField("TestMagnumElKayma", SO).GetValue(null) : si.magnumElKayma) * 100f, "F1")} cm, bas parmak disa {F((float)typeof(SilahInceleme).GetField("TestBasParmakDis", SO).GetValue(null) >= 0f ? (float)typeof(SilahInceleme).GetField("TestBasParmakDis", SO).GetValue(null) : si.basParmakDis, "F0")}, kivrim {F((float)typeof(SilahInceleme).GetField("TestParmakKivrim", SO).GetValue(null) >= 0f ? (float)typeof(SilahInceleme).GetField("TestParmakKivrim", SO).GetValue(null) : si.parmakKivrim, "F0")}");
         Kontrol(kk.korkuluk <= 1f && isDerin <= 0.2f, $"K-M2 isaret parmagi korkuluk (donme) merkezine en cok {F(kk.korkuluk)} cm (t {F(kk.incT, "F2")}; cevirme + yakalama; kapi <= 1); isaret derisi silaha bostakinden en cok {F(isDerin)} cm derin (kapi <= 0.2; bostada {F(b0.isaretAg)}, en kisa {F(sy.Min(r => r.isaretAg))}); tetik orgusu ortasina {F(sy.Min(r => r.tetikOrta))}..{F(sy.Max(r => r.tetikOrta))} cm (bostada {F(b0.tetikOrta)}; bilgi)");
         // donen silah: parmaklar acikken (0.4-1.2); kavrayista parmaklar kabzaya bostaki kadar gomulu (bilgi)
         var acikP = inc.Where(r => r.incT >= 0.4f && r.incT < 1.2f).ToList();
         var dg = acikP.OrderBy(r => r.digerAg).First();
         // 08.12 gece 2. tur (Fable): 08-12 degerinden (-1.00) en cok 0.2 cm kotu; > 0 hedef
-        Kontrol(dg.digerAg >= -1.2f, $"K-M3 oteki parmaklar - donen silah agi en kisa {F(dg.digerAg)} cm ({dg.digerAd}, t {F(dg.incT, "F2")}, cevirme {F(dg.cevirme, "F0")}; parmaklar acik 0.4-1.2; kapi >= -1.2 = 08-12 -1.00 - 0.2; hedef > 0); yakalamada {F(yak.Min(r => r.digerAg))}, bostada {F(b0.digerAg)} (kabza kavrayisi, bilgi)");
+        // 11.12 (Fable 10-12c): kapi >= -0.2 (+-3 cm aralik), hedef > 0
+        var acikB = acikP.Where(r => r.bolgeD != null).ToList();
+        Kontrol(dg.digerAg >= -0.2f, $"K-M3 oteki parmaklar - donen silah agi en kisa {F(dg.digerAg)} cm ({dg.digerAd}, t {F(dg.incT, "F2")}, cevirme {F(dg.cevirme, "F0")}; parmaklar acik 0.4-1.2; kapi >= -0.2 (11.12 Fable; 08-12 -1.00); hedef > 0); parmak basina en kisa: bas {F(acikB.Count > 0 ? acikB.Min(r => r.bolgeD[2]) : 99f)}, orta {F(acikB.Count > 0 ? acikB.Min(r => r.bolgeD[4]) : 99f)}, yuzuk {F(acikB.Count > 0 ? acikB.Min(r => r.bolgeD[5]) : 99f)}, serce {F(acikB.Count > 0 ? acikB.Min(r => r.bolgeD[6]) : 99f)}; yakalamada {F(yak.Min(r => r.digerAg))}, bostada {F(b0.digerAg)} (kabza kavrayisi, bilgi)");
+        // 11.12 (Fable 10-12c) K-M11: avuc / bilek / onkol derisi (isaret parmagi haric) donen silaha, cevirme karelerinde, +-3 cm aralik; -0.2 cm'den derin girmez
+        var spinB = spin.Where(r => r.bolgeD != null).ToList();
+        var k11 = spinB.OrderBy(r => Mathf.Min(r.bolgeD[0], r.bolgeD[1])).First();
+        int k11b = k11.bolgeD[0] <= k11.bolgeD[1] ? 0 : 1;
+        Kontrol(k11.bolgeD[k11b] >= -0.2f, $"K-M11 avuc / onkol derisi - donen silah agi en kisa {F(k11.bolgeD[k11b])} cm ({BolgeAd[k11b]}, parca {k11.bolgeParca[k11b]}, t {F(k11.incT, "F2")}, cevirme {F(k11.cevirme, "F0")}; cevirme 0.4-1.3; +-3 cm aralik; kapi >= -0.2); avuc en kisa {F(spinB.Min(r => r.bolgeD[0]))}, onkol {F(spinB.Min(r => r.bolgeD[1]))}; yakalamada avuc {F(yak.Where(r => r.bolgeD != null).Min(r => r.bolgeD[0]))}, bostada avuc {F(b0.bolgeD[0])} / onkol {F(b0.bolgeD[1])} (kavrayis, bilgi)");
+        // 11.12 (Fable 10-12c) K-M12: el silah duzleminden onkol donusuyle cikar, bilek sapmasiyla degil: onkol burulmasi bostaya gore <= 30, el - onkol acisi bostakinden <= 20
+        var mo12 = inc.OrderByDescending(r => Mathf.Abs(r.a.burgu)).First();
+        var eo12 = inc.OrderByDescending(r => Mathf.Abs(r.elOnkol - b0.elOnkol)).First();
+        Kontrol(Mathf.Abs(mo12.a.burgu) <= 30f && Mathf.Abs(eo12.elOnkol - b0.elOnkol) <= 20f, $"K-M12 sag onkol burulmasi bostaya gore en cok {F(mo12.a.burgu, "F1")} derece (t {F(mo12.incT, "F2")}; kapi <= 30), el - onkol acisi bostakinden en cok {F(eo12.elOnkol - b0.elOnkol, "F1")} derece (t {F(eo12.incT, "F2")}; kapi <= 20; bostada {F(b0.elOnkol, "F1")})");
         // magnum kavrayisi bostada bilegi zaten -68 derece bukuk tutuyor (animasyon pozu): bilek kapisi bostaya gore fark, mutlak deger bilgi
         var fb = inc.OrderByDescending(r => Mathf.Abs(Mathf.DeltaAngle(b0.a.buk, r.a.buk))).First();
         var fs = inc.OrderByDescending(r => Mathf.Abs(Mathf.DeltaAngle(b0.a.sap, r.a.sap))).First();

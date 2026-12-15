@@ -152,3 +152,20 @@ FRAGMAN 14: golge_fener lambasiz ara sokakta (isik 0.01; gorunurluk fenerden onc
   TEST + YAYIN build 41 + 61 sn, kapi07 hata 0 (KAYMA 2: OtoTest07 + PembeIzleyici07, PathID +1..+2 aciklanir; kapi07.py'ye eklendi). calistir07 12/12 temiz (not_found 0, exception 0, log hatasi 0, pembe kare 0; perf Karantina +0.3..0.7 ms, Sehir ayni).
 23:20 10-12b PAKETI HAZIR: ust klasor ProtectTheZone_v1.0_Windows_10-12b.zip (600.4 MB, 163 dosya, sha1 birebir) + Derleme_v1.0_10-12b + KULLANICI_NOTU_10-12b.txt; masaustu taster = 10-12b (sha1 = YAYIN = paket klasoru), eski taster_10-12 / taster_09-12; taster_NOTU guncel. Yukleme kullanicida.
   Siradaki: MAGNUM 10-12c (FABLE: once 5 satirlik plan + kapilar; el silah duzleminin disina on kol donusu + IK ile cikar, bilek <= 20, sicrama <= 12, K-M11 / K-M3 >= -0.2, tek el, 720 derece) + buyuk zombi taban egrisi; zeminde pembe: kullanici cevabi bekleniyor.
+11.12 06:25 BALTA EL / KOL / BILEK (kullanici: "parmaklar dogru, el + kol + bilek cok kotu"): BaltaKollari yeni poz: KameraDonus -70, IlkKonum (0.20,-0.21,0.46), IlkSap (-0.30,0.933,0.20), KistirDirsek (-0.6,-0.8,0), KistirAvucAci -10, KistirEksenDirsek 1 (yeni).
+  bilek 41 -> 35, ust kol 64 -> 49, uzanma 0.58 -> 0.49, gecme -0.03 cm; bedel yol 16 -> 20 derece. Kapilar 10 test 0 hata (kemik 5 + a1_kapi 1 = taban). Gercek projeye aktarildi (B859692C689C), fark 0, paket yok. G30 (dogal kol, yol 42) yedek. OKU 157.
+  Siradaki: kullanici cevabi; magnum 10-12c plani Fable'da (onay bekleniyor).
+11.12 21:25 MAGNUM 10-12c + MENU NULL: SilahInceleme (el 3.5 cm yana + 2.0 ileri IK, isaret kanca mile, bas parmak 60 avuc tarafina, kivrim 18) gercek projeye aktarildi (78CF37C0819B); MenuArkaPlan + MenuDugmesi null korumasi (kullanicinin gordugu 8 NullReference). Gercek = 10-12b + 4 dosya, fark 0, paket yok.
+  Kapilar: kemik K-M 16/16 (K-M11 avuc +0.17, K-M3 +1.61, K-M2 0.92, K-M8 0.70 feragat), 13 test tabandan kotu degil (a3_his balta_iptal kararsiz: 1 hata -> 73/0 x2). Pozitif kontrol: kup 6/6, el cekme isaret degisimi tamam. OKU 158.
+  Siradaki: kullanici kontrolu; buyuk zombi taban egrisi olcumu (plan onayli, kod yok); paket kullanici kararindan sonra.
+12.12 BALTA CEVIRME gercek projede (kullanici: "hala ayni animasyon; farkli, guzel, kullanima uygun"): editorde eski kistirma duruyordu.
+  BaltaKollari 3068B1FFEB96 + SilahInceleme 8B9F0B0134AD aktarildi, fark 0, paket yok. BaltaCevirTest 26/0, 14 test taban. Buyuk zombi: B geri alindi, OKU 159. OKU 160.
+12.12 sabah BALTA ACILIS YENIDEN (kullanici: "sol elli bas kisim bozuk; havaya atma guzel"): sol el gardda, avucta sap cevirme + yakalama, sonra ayni firlatma.
+  BaltaKollari 38C92CC7F35B + SilahInceleme 8614C5F06CA2 gercekte, fark 0, paket yok. Onkol burulmasi dogal dala cozuluyor. incele25 bc20'de derlenmemisti (duzeltildi). OKU 161.
+14.12 NEFES + BALTA F HISSI + SON MERMI KAMERASI + BOSS GIRISI gercek projeye aktarildi (17 cs + Resources/Nefes + 5 balta sesi + SesKutuphanesi.asset), fark 0, paket yok.
+  Kamera 10 test temiz (olum tam beden kadrajda), nefes 180/0, balta_cevir 107/0, boss 11/0; savurus sol yumruk denemesi geri alindi (yayin sonrasi). OKU 162.
+14.12 aksam SAVURUS SOL YUMRUK duzeldi (yumruk yoldan iner, izleme soner): BaltaKollari 507C130377A4 gercekte, fark 0; 30/60/144 fps 12/0, balta_fps60 107/0. OKU 163.
+14.12 gece NEFES gercek CC0 kayitlardan (79 klip, ton kapisi temiz, nefes 180/0) + ANA MENU takilmasi (SahneGecisi: karar, arkada yukle) gercekte, fark 0. OKU 164.
+14.12 gece NEFES tek sanatcidan (VoiceBosch CC BY-SA 4.0, atif gerekli) + yuruyus yuvasi (her veris ayni klip sorunu) + Sec genisletme gercekte, fark 0. N9 tohum gurultusu (6 tohum: yeni 5 / eski 14 hata). OKU 165.
+15.12 GERCEKCI SES TESTI (N40 + ses_gercekci.py, 3 tohum 37/37) + nefes tini esleme gercekte, fark 0. Dinleme E:\ptz_out\p11_12\gercekci_t25_1234\karisim.wav. OKU 166.
+15.12 NEFES INCE AYAR: durbun nefes tutma (yalniz ses), ziplama efor solugu, burun / agiz tonu, takilma / geri tepme (kopma 4 -> 0, pompa yari), 3 dB kisma gercekte, fark 0. OKU 167.

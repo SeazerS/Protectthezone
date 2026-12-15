@@ -804,6 +804,122 @@ public class BossGirisi : MonoBehaviour
         return true;
     }
 
+    // ---------------------------------------------------------------- önüne geçen zombiler
+    // 14.12 kadrajda öbür zombiler boss'un önüne geçmesin: kamerayla boss arasına giren zombi sinematik boyunca gizlenir, devirde geri gelir
+    class Kapatan { public Dusman d; public Renderer[] govde, hepsi; public bool gizli; }
+    readonly List<Kapatan> kapatanlar = new List<Kapatan>();
+    readonly List<Vector3> bossNoktalari = new List<Vector3>();
+    bool kapatanHazir;
+    // test kaydı okuyor
+    public int GizlenenZombi { get; private set; }
+
+    // ilk kesmede (ekran tam siyahken) bir kez: çekimlerin geçeceği bütün yerlerden bakılır, çekim ortasında zombi kaybolmaz
+    void KapatanlariHazirla()
+    {
+        kapatanHazir = true;
+        var set = new HashSet<Dusman>();
+        foreach (Dusman d in Dusman.Hepsi) if (d != null) set.Add(d);
+        foreach (Dusman d in FindObjectsOfType<Dusman>()) set.Add(d);
+        foreach (Dusman d in set)
+        {
+            if (d == dusman || d.transform.IsChildOf(boss.transform)) continue;
+            var govde = new List<Renderer>();
+            foreach (Renderer r in d.GetComponentsInChildren<Renderer>(true))
+                if (r is SkinnedMeshRenderer || r is MeshRenderer) govde.Add(r);
+            if (govde.Count > 0) kapatanlar.Add(new Kapatan { d = d, govde = govde.ToArray(), hepsi = d.GetComponentsInChildren<Renderer>(true) });
+        }
+        // çekimlerin geçeceği yerler (geniş, yakın, kükremede geri itiliş) ve o anki bakış hedefleri
+        Vector3 gov = GenisHedef(), yuz = YuzNoktasi();
+        float yG = YatayYariAci(genis.fov0), yY = YatayYariAci(yakin.fov0 + 7f);
+        for (int i = 0; i <= 4; i++)
+        {
+            KapatanlariGizle(Vector3.Lerp(genis.k0, genis.k1, i / 4f), gov, yG);
+            KapatanlariGizle(Vector3.Lerp(yakin.k0, yakin.k1, i / 4f), yuz, yY);
+        }
+        for (int i = 1; i <= 3; i++) KapatanlariGizle(Vector3.Lerp(yakin.k1, kukremeKonum, i / 3f), Vector3.Lerp(yuz, gov, 0.4f), yY);
+    }
+
+    static float YatayYariAci(float fov) => Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * 16f / 9f) * Mathf.Rad2Deg;
+
+    void BossNoktalariniTopla(Vector3 kam)
+    {
+        bossNoktalari.Clear();
+        Vector3 bp = boss.transform.position;
+        Vector3 gov = GenisHedef();
+        bossNoktalari.Add(YuzNoktasi());
+        bossNoktalari.Add(BasNoktasi());
+        bossNoktalari.Add(gov);
+        bossNoktalari.Add(kalca != null ? kalca.position : bp + Vector3.up * boy * 0.45f);
+        bossNoktalari.Add(bp + Vector3.up * 0.15f * Olcek);
+        Vector3 d = gov - kam;
+        d.y = 0f;
+        if (d.sqrMagnitude > 1e-4f)
+        {
+            Vector3 sag = Vector3.Cross(Vector3.up, d.normalized) * 0.4f * Olcek;
+            bossNoktalari.Add(gov + sag);
+            bossNoktalari.Add(gov - sag);
+        }
+        // kükremede öne atılır, kollar açılır: gövde kutusunun köşeleri de (merkeze %40 çekik)
+        var rs = boss.GetComponentsInChildren<SkinnedMeshRenderer>();
+        if (rs.Length > 0)
+        {
+            Bounds b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            for (int i = 0; i < 8; i++)
+                bossNoktalari.Add(b.center + Vector3.Scale(b.extents * 0.6f, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f)));
+        }
+    }
+
+    void KapatanlariGizle(Vector3 kam, Vector3 bakis, float yatayYari)
+    {
+        BossNoktalariniTopla(kam);
+        Vector3 ileriB = bakis - kam;
+        foreach (Kapatan z in kapatanlar)
+        {
+            if (z.gizli || z.d == null || !Sinir(z.govde, out Bounds b)) continue;
+            // ışın kalın: kutu her yandan 10 cm şişer
+            b.Expand(0.2f);
+            // kameraya 0.5 m'den yakın ve kadrajda olan da kapatır
+            bool kapatir = false;
+            if (b.SqrDistance(kam) < 0.5f * 0.5f)
+            {
+                Vector3 m = b.center - kam;
+                float aci = Vector3.Angle(ileriB, m) - Mathf.Atan2(b.extents.magnitude, Mathf.Max(0.05f, m.magnitude)) * Mathf.Rad2Deg;
+                kapatir = b.Contains(kam) || aci < yatayYari;
+            }
+            for (int i = 0; !kapatir && i < bossNoktalari.Count; i++)
+            {
+                Vector3 yon = bossNoktalari[i] - kam;
+                float u = yon.magnitude;
+                if (u < 0.05f) continue;
+                if (b.IntersectRay(new Ray(kam, yon / u), out float t) && t < u - 0.1f) kapatir = true;
+            }
+            if (!kapatir) continue;
+            z.gizli = true;
+            GizlenenZombi++;
+            foreach (Renderer r in z.hepsi)
+            {
+                if (r == null) continue;
+                gizliler.Add(r);
+                gizliDurum.Add(r.enabled);
+                r.enabled = false;
+            }
+        }
+    }
+
+    static bool Sinir(Renderer[] rs, out Bounds b)
+    {
+        b = default;
+        bool bulundu = false;
+        foreach (Renderer r in rs)
+        {
+            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+            if (!bulundu) { b = r.bounds; bulundu = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        return bulundu;
+    }
+
     Vector3 BasNoktasi() => bas != null ? bas.position : boss.transform.position + Vector3.up * boy * 0.9f;
     Vector3 GenisHedef() => gogus != null && bas != null
         ? Vector3.Lerp(gogus.position, YuzNoktasi(), 0.35f)
@@ -1392,6 +1508,7 @@ public class BossGirisi : MonoBehaviour
             Akis();
             KameraUygula(dt);
             KemikUygula(dt);
+            if (zaman >= ABas && !kapatanHazir) KapatanlariHazirla();
             foreach (Renderer r in gizliler) if (r != null) r.enabled = false;
             float son = atlandi ? atlaZamani + 0.22f : cikis + 0.28f;
             if (zaman >= son) Devret();

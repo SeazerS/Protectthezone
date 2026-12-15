@@ -119,6 +119,29 @@ public static class BaltaKistirTest
         Object.DestroyImmediate(go);
     }
 
+    // 11.12: kolun tamami disaridan (ustten / soldan / omuz arkasindan): onkol burulmasi, bilek, el biçimi gorunsun
+    static void DisKamera(string ad, Vector3 konum, Vector3 hedef, float fov)
+    {
+        var go = new GameObject("DisKamera");
+        var c = go.AddComponent<Camera>();
+        c.CopyFrom(cam);
+        c.nearClipPlane = 0.02f; c.fieldOfView = fov;
+        go.transform.position = konum;
+        go.transform.rotation = Quaternion.LookRotation(hedef - konum, Vector3.up);
+        Cek(ad, c);
+        Object.DestroyImmediate(go);
+    }
+
+    static void DisGorunum(string ad)
+    {
+        var kok = SilahTemel.Eldeki.transform;
+        Vector3 el = Bul(kok, "hand_l").position, omuz = Bul(kok, "upperarm_l").position;
+        Vector3 yukari = cam.transform.up, sag = cam.transform.right, ileri = cam.transform.forward;
+        DisKamera(ad + "_dis_ust", el + yukari * 0.55f - ileri * 0.05f, el, 40f);
+        DisKamera(ad + "_dis_yan", el - sag * 0.7f, el, 40f);
+        DisKamera(ad + "_dis_geri", omuz + yukari * 0.3f - ileri * 0.5f - sag * 0.1f, el, 50f);
+    }
+
     static Transform Bul(Transform k, string ad) => k.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == ad);
 
     // ---- balta örgüsü: uç kemiğinin en yakın yüzeye uzaklığı (dünya, m)
@@ -287,13 +310,129 @@ public static class BaltaKistirTest
         return Vector3.Angle((el.position - alt.position).normalized, (orta.position - el.position).normalized);
     }
 
+    // ---- 11.12 kol / el / bilek biçimi (kullanıcı: "parmaklar doğru ama elin kendisi, kol ve bilek çok kötü"): eklem burulmaları (bind'e göre),
+    // dirsek bükülmesi, kolun uzanma oranı ve önkol kesitinin (candy-wrapper) çökmesi; kesit oranı kılavuz karedeki (inceleme başı) yarıçaplara göre
+    static int bU = -1, bA = -1, bE = -1;
+    static Quaternion rbU, rbA, rbE;
+    static Vector3 pbU, pbA, pbE, axAyerel, axUyerel;
+    static int[] kesitIx; static int[] kesitBin; static float[] kesitRef; static int kesitBinSay = 12;
+    static void KolMetrikHazirla()
+    {
+        if (deriSmr == null) return;
+        var b = deriSmr.bones;
+        for (int i = 0; i < b.Length; i++)
+        {
+            if (b[i] == null) continue;
+            if (b[i].name == "upperarm_l") bU = i; else if (b[i].name == "lowerarm_l") bA = i; else if (b[i].name == "hand_l") bE = i;
+        }
+        if (bU < 0 || bA < 0 || bE < 0) { L("UYARI: kol metrik kemikleri yok"); return; }
+        Func<int, Quaternion> br = i => deriBp[i].inverse.rotation;
+        Func<int, Vector3> bp = i => (Vector3)deriBp[i].inverse.GetColumn(3);
+        rbU = br(bU); rbA = br(bA); rbE = br(bE); pbU = bp(bU); pbA = bp(bA); pbE = bp(bE);
+        axAyerel = (Quaternion.Inverse(rbA) * (pbE - pbA)).normalized;
+        axUyerel = (Quaternion.Inverse(rbU) * (pbA - pbU)).normalized;
+        // onkol dilimleri: agirligi onkol / elde olan koseler, bind'de onkol ekseni boyunca 0..1.1
+        Vector3 ax = (pbE - pbA).normalized; float len = (pbE - pbA).magnitude;
+        var ix = new List<int>(); var bin = new List<int>();
+        for (int i = 0; i < deriBw.Length; i++)
+        {
+            var w = deriBw[i];
+            float a = (w.boneIndex0 == bA || w.boneIndex0 == bE ? w.weight0 : 0f) + (w.boneIndex1 == bA || w.boneIndex1 == bE ? w.weight1 : 0f)
+                    + (w.boneIndex2 == bA || w.boneIndex2 == bE ? w.weight2 : 0f) + (w.boneIndex3 == bA || w.boneIndex3 == bE ? w.weight3 : 0f);
+            if (a < 0.5f) continue;
+            float t = Vector3.Dot(deriV[i] - pbA, ax) / len;
+            if (t < 0.05f || t > 1.1f) continue;
+            ix.Add(i); bin.Add(Mathf.Clamp(Mathf.FloorToInt(t / 1.1f * kesitBinSay), 0, kesitBinSay - 1));
+        }
+        kesitIx = ix.ToArray(); kesitBin = bin.ToArray(); kesitRef = null;
+        // el + parmak koseleri (baskin kemik sol el / parmak): gunes isigi okunurlugu icin
+        var eli = new List<int>(); var adlar = new[] { "hand_l", "thumb", "index", "middle", "ring", "pinky" };
+        for (int i = 0; i < deriBw.Length; i++)
+        {
+            var bb = deriSmr.bones[deriBw[i].boneIndex0];
+            if (bb != null && deriBw[i].weight0 >= 0.5f && bb.name.EndsWith("_l") || (bb != null && bb.name.EndsWith("_l_end")))
+                if (adlar.Any(a => bb.name.StartsWith(a))) eli.Add(i);
+        }
+        elIx = eli.ToArray(); deriN = deriSmr.sharedMesh.normals;
+        L($"kol metrik: el / parmak koseleri {elIx.Length}");
+        L($"kol metrik: onkol dilimi {kesitIx.Length} kose, kemikler {bU}/{bA}/{bE}");
+    }
+
+    static Quaternion oncekiNE, oncekiNA;
+    static int[] elIx; static Vector3[] deriN;
+    static float ElIsigi()
+    {
+        var gunes = RenderSettings.sun != null ? RenderSettings.sun : Object.FindObjectsOfType<Light>().FirstOrDefault(l => l.type == LightType.Directional);
+        if (gunes == null || elIx == null || elIx.Length == 0) return -1f;
+        Vector3 ys = -gunes.transform.forward, kp = cam.transform.position;
+        float top = 0f; int say = 0;
+        for (int j = 0; j < elIx.Length; j += 3)
+        {
+            int i = elIx[j]; var w = deriBw[i];
+            Vector3 n = kemikM[w.boneIndex0].MultiplyVector(deriN[i]) * w.weight0;
+            if (w.weight1 > 0f) n += kemikM[w.boneIndex1].MultiplyVector(deriN[i]) * w.weight1;
+            if (w.weight2 > 0f) n += kemikM[w.boneIndex2].MultiplyVector(deriN[i]) * w.weight2;
+            if (w.weight3 > 0f) n += kemikM[w.boneIndex3].MultiplyVector(deriN[i]) * w.weight3;
+            n.Normalize(); Vector3 p = Deri(i);
+            if (Vector3.Dot(n, kp - p) <= 0f) continue;
+            top += Mathf.Max(0f, Vector3.Dot(n, ys)); say++;
+        }
+        return say > 0 ? top / say : 0f;
+    }
+
+    static float BurulmaAcisi(Quaternion dq, Vector3 eksen)
+    {
+        float p = dq.x * eksen.x + dq.y * eksen.y + dq.z * eksen.z;
+        return Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(p, dq.w) * Mathf.Rad2Deg);
+    }
+
+    static void KolMetrik(Kayit r)
+    {
+        if (bU < 0 || kesitIx == null) return;
+        var b = deriSmr.bones;
+        Quaternion nU = b[bU].rotation, nA = b[bA].rotation, nE = b[bE].rotation;
+        // bilek: el onkola gore, onkol ekseni etrafinda bind'e gore burulma; dirsek: onkol ustkola gore ustkol ekseni etrafinda
+        Quaternion dEl = (Quaternion.Inverse(nA) * nE) * Quaternion.Inverse(Quaternion.Inverse(rbA) * rbE);
+        Quaternion dAl = (Quaternion.Inverse(nU) * nA) * Quaternion.Inverse(Quaternion.Inverse(rbU) * rbA);
+        r.twEl = BurulmaAcisi(dEl, axAyerel); r.twDirsek = BurulmaAcisi(dAl, axUyerel);
+        // elin / onkolun dunyadaki acisal hizi (derece / sn; 30 fps) - hizli donus "kol savruluyor" gorunur
+        if (oncekiNE != default(Quaternion) && Time.deltaTime > 1e-4f) { r.hizEl = Quaternion.Angle(oncekiNE, nE) / Time.deltaTime; r.hizAlt = Quaternion.Angle(oncekiNA, nA) / Time.deltaTime; }
+        oncekiNE = nE; oncekiNA = nA;
+        Vector3 pu = b[bU].position, pa = b[bA].position, pe = b[bE].position;
+        r.dirsekAci = Vector3.Angle(pa - pu, pe - pa);
+        {
+            // ekran duzleminde onkol / el cizgisi (kameranin goruntusu): + = el onkola gore yukari dönüyor (soldan gelen kol, sagdaki hedef)
+            var ck = cam.transform; Vector3 ca = ck.InverseTransformPoint(pa), ce = ck.InverseTransformPoint(pe), cm = ck.InverseTransformPoint(Bul(deriSmr.transform.root, "middle_01_l") != null ? Bul(deriSmr.transform.root, "middle_01_l").position : pe);
+            r.ekran = Vector2.SignedAngle(new Vector2(ce.x - ca.x, ce.y - ca.y), new Vector2(cm.x - ce.x, cm.y - ce.y));
+            Vector3 vp = cam.WorldToViewportPoint(pa); r.dirsekX = vp.x; r.dirsekY = vp.y;
+            r.abd = Vector3.Angle(ck.InverseTransformDirection(pa - pu), Vector3.down);
+        }
+        r.uzanma = (pe - pu).magnitude / Mathf.Max(1e-5f, (pa - pu).magnitude + (pe - pa).magnitude);
+        // kesit: onkol ekseni (onkol kemiginin kendi ekseni) boyunca yaricap ortalamalari
+        for (int k = 0; k < b.Length; k++) kemikM[k] = b[k] != null ? b[k].localToWorldMatrix * deriBp[k] : Matrix4x4.identity;
+        Vector3 ax = nA * axAyerel;
+        var top = new float[kesitBinSay]; var say = new int[kesitBinSay];
+        for (int j = 0; j < kesitIx.Length; j++)
+        {
+            Vector3 d = Deri(kesitIx[j]) - pa; float tt = Vector3.Dot(d, ax);
+            top[kesitBin[j]] += (d - ax * tt).magnitude; say[kesitBin[j]]++;
+        }
+        var ort = new float[kesitBinSay];
+        for (int j = 0; j < kesitBinSay; j++) ort[j] = say[j] > 0 ? top[j] / say[j] : 0f;
+        if (kesitRef == null) kesitRef = ort;
+        float en = 9f; int enT = -1;
+        for (int j = 2; j < kesitBinSay; j++) { if (kesitRef[j] <= 1e-6f) continue; float o = ort[j] / kesitRef[j]; if (o < en) { en = o; enT = j; } }
+        r.kesit = en; r.kesitBin = enT;
+        if (r.w > 0.999f) r.elIsik = ElIsigi();
+    }
+
     // ---- ölçüm
     static bool olc;
     static BaltaKollari bk;
     static Transform[] eklemler;
     static Quaternion[] oncekiDonus;
     static Transform[][] parmakZ;
-    class Kayit { public float t, w, s, bas, isr, bilek, parmakMax, sicrama, burulma; public int basTaraf, isrTaraf; public bool arada, basGorus, kenarGorus; public Vector3 balta; public string sicAd; }
+    class Kayit { public float t, w, s, bas, isr, bilek, parmakMax, sicrama, burulma, twEl, twDirsek, dirsekAci, uzanma, kesit, ekran, dirsekX, dirsekY, hizEl, hizAlt, abd, elIsik; public int kesitBin; public int basTaraf, isrTaraf; public bool arada, basGorus, kenarGorus; public Vector3 balta; public string sicAd; }
     static string sicAd = "";
     static readonly List<Kayit> kayit = new List<Kayit>();
     static string tur = "0";
@@ -319,7 +458,7 @@ public static class BaltaKistirTest
         foreach (var z in parmakZ)
             for (int j = 1; j <= 3; j++) pm = Mathf.Max(pm, Vector3.Angle(z[j].position - z[j - 1].position, z[j + 1].position - z[j].position));
         r.parmakMax = pm;
-        if (SilahInceleme.Suruyor) Gecme(r.t);
+        if (SilahInceleme.Suruyor) { Gecme(r.t); KolMetrik(r); }
         if (r.w > 0.999f)
         {
             Vector3 bu = bk.BasUcu.position, iu = bk.IsaretUcu.position, E = bk.SonKenarNoktasi;
@@ -343,11 +482,11 @@ public static class BaltaKistirTest
     // 10.12 akşam poz adayları (kamera uzayı): g = sag el kavrayisi, s = sap yonu, yaw = agzin kameraya donusu, dirsek = sol dirsek kutbu, u / a = kayma araligi
     class Poz
     {
-        public string ad; public Vector3 g, s, dirsek; public float yaw, u, a, erisim = 0.85f;
+        public string ad; public Vector3 g, s, dirsek; public float yaw, u, a, erisim = 0.85f, avuc, eksenD = 1f;
         public void Uygula()
         {
             BaltaKollari.IlkKonum = g; BaltaKollari.IlkSap = s; BaltaKollari.KameraDonus = yaw;
-            BaltaKollari.KistirDirsek = dirsek; BaltaKollari.KistirUst = u; BaltaKollari.KistirAlt = a; BaltaKollari.KistirErisim = erisim;
+            BaltaKollari.KistirDirsek = dirsek; BaltaKollari.KistirUst = u; BaltaKollari.KistirAlt = a; BaltaKollari.KistirErisim = erisim; BaltaKollari.KistirAvucAci = avuc; BaltaKollari.KistirEksenDirsek = eksenD;
         }
     }
     static readonly Vector3 DirsekVars = new Vector3(-1f, -1f, 0f), DirsekAlt = new Vector3(-0.6f, -1f, 0.3f);
@@ -365,7 +504,7 @@ public static class BaltaKistirTest
     static Poz PozCoz(string spec, int sira)
     {
         var v = spec.Substring(2).Split(',').Select(x => float.Parse(x, IC)).ToArray();
-        return new Poz { ad = "G" + sira, g = new Vector3(v[0], v[1], v[2]), s = new Vector3(v[3], v[4], v[5]), yaw = v[6], dirsek = new Vector3(v[7], v[8], v[9]), u = v[10], a = v[11], erisim = v.Length > 12 ? v[12] : 0.85f };
+        return new Poz { ad = "G" + sira, g = new Vector3(v[0], v[1], v[2]), s = new Vector3(v[3], v[4], v[5]), yaw = v[6], dirsek = new Vector3(v[7], v[8], v[9]), u = v[10], a = v[11], erisim = v.Length > 12 ? v[12] : 0.85f, avuc = v.Length > 13 ? v[13] : 0f, eksenD = v.Length > 14 ? v[14] : 1f };
     }
 
     static void Baslangic()
@@ -378,6 +517,7 @@ public static class BaltaKistirTest
         agBas = bk.balta.localToWorldMatrix;
         L($"balta orgusu {baltaUcgen.Count} ucgen, bicak kalinligi {F(bk.BicakKalinligi * 1000f, "F1")} mm, uclar {(bk.BasUcu != null ? "var" : "YOK")}");
         DeriHazirla();
+        KolMetrikHazirla();
     }
 
     static string KamV(Vector3 dunya) => cam.transform.InverseTransformPoint(dunya).ToString("F3");
@@ -402,13 +542,13 @@ public static class BaltaKistirTest
             Sonra(ix == 0 ? 40 : 30, () =>
             {
                 poz.Uygula();
-                BaltaKollari.KistirAvucAci = 0f; BaltaKollari.KistirParmak = YeniParmak;
+                BaltaKollari.KistirParmak = YeniParmak;
                 tur = poz.ad;
                 bk = SilahTemel.Eldeki.GetComponent<BaltaKollari>();
                 if (ix == 0) Baslangic();
                 bk.KistirKur();
                 oncekiDonus = new Quaternion[eklemler.Length];
-                kayit.Clear(); suzmeSesi = savurSesi = false; enGecme = 99f; gecmeAd = "-"; gecmeT = -1f; temasEn = 99f;
+                kayit.Clear(); kesitRef = null; suzmeSesi = savurSesi = false; enGecme = 99f; gecmeAd = "-"; gecmeT = -1f; temasEn = 99f;
                 L($"==== POZ {poz.ad}: kavrayis {poz.g.ToString("F2")}, sap {poz.s.ToString("F2")}, donus {poz.yaw:F0}, dirsek {poz.dirsek.ToString("F1")}, kayma {poz.u:F2}-{poz.a:F2}, erisim {poz.erisim:F2}");
                 Kontrol(SilahInceleme.Instance.Baslat(), "balta incelemesi basladi");
                 olc = true;
@@ -421,6 +561,7 @@ public static class BaltaKistirTest
                 Sonra(Mathf.RoundToInt(bekle * 30f), () =>
                 {
                     Cek($"p_{poz.ad}_{ann:0.00}".Replace('.', '_').Replace(',', '_'));
+                    if (Arg("-bkDis") != null && (ann == 0.88f || ann == 1.15f || ann == 1.44f)) DisGorunum($"p_{poz.ad}_{ann:0.00}".Replace('.', '_').Replace(',', '_'));
                     var kok = SilahTemel.Eldeki.transform;
                     L($"   {poz.ad} t {ann:F2}: kenar {KamV(bk.SonKenarNoktasi)} sol omuz {KamV(Bul(kok, "upperarm_l").position)} dirsek {KamV(Bul(kok, "lowerarm_l").position)} el {KamV(Bul(kok, "hand_l").position)} sol bilek {BilekAcisi(kok):F0}");
                 });
@@ -440,6 +581,8 @@ public static class BaltaKistirTest
         foreach (var d in Dusman.Hepsi.ToArray()) if (d != null) Object.Destroy(d.gameObject);
         fpc.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
         typeof(FirstPersonController).GetField("_cinemachineTargetPitch", O).SetValue(fpc, 0f);
+        // 11.12: oyun artik cevirme koreografisinde (2); bu test eski kistirma koreografisini (1) olcer
+        BaltaKollari.Koreografi = 1;
         var ham = Arg("-bkPoz") ?? ""; var pozAdlari = (ham.Contains("G:") ? ham.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries) : ham.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
         if (pozAdlari.Length > 0) { PozlariKur(pozAdlari); return; }
         // takim: "avuc" ya da "avuc/donus" (KameraDonus)
@@ -468,9 +611,9 @@ public static class BaltaKistirTest
                     L($"balta orgusu {baltaUcgen.Count} ucgen, bicak kalinligi {F(bk.BicakKalinligi * 1000f, "F1")} mm, uclar {(bk.BasUcu != null ? "var" : "YOK")}");
                 }
                 bk.KistirKur();
-                if (a == 0) DeriHazirla();
+                if (a == 0) { DeriHazirla(); KolMetrikHazirla(); }
                 oncekiDonus = new Quaternion[eklemler.Length];
-                kayit.Clear(); suzmeSesi = savurSesi = false; enGecme = 99f; gecmeAd = "-"; gecmeT = -1f; temasEn = 99f;
+                kayit.Clear(); kesitRef = null; suzmeSesi = savurSesi = false; enGecme = 99f; gecmeAd = "-"; gecmeT = -1f; temasEn = 99f;
                 L($"==== avuc acisi {F(aci, "F0")}, balta kameraya {F(donus, "F0")} derece, parmaklar {(pk == 1 ? "kademeli kivrik (orta 55-65, yuzuk 65-75, serce 70-80)" : "eski yari acik (35-50)")}");
                 Kontrol(bk != null && SilahInceleme.Instance.Baslat(), "balta incelemesi basladi");
                 olc = true;
@@ -479,6 +622,8 @@ public static class BaltaKistirTest
             {
                 // kareler (inceleme saatiyle): geliş, kıstırma, kayma ortası, alt uç, sürtme, dönüş, iniş; kayma ortasında yandan yakın
                 float[] anlar = { 0.7f, 0.88f, 1.15f, 1.44f, 1.56f, 1.85f, 2.3f };
+                // 11.12 -bkSerit: butun inceleme 0.1 sn araliklarla (kol / el / bilek akisini gormek icin)
+                if (Arg("-bkSerit") != null) anlar = Enumerable.Range(3, 24).Select(i => i * 0.1f).ToArray();
                 float onceki = 0f;
                 foreach (float an in anlar)
                 {
@@ -488,6 +633,7 @@ public static class BaltaKistirTest
                     {
                         string ad = $"balta_{ann:0.00}".Replace('.', '_').Replace(',', '_');
                         Cek(ad);
+                        if (Arg("-bkDis") != null && (ann == 0.88f || ann == 1.15f || ann == 1.44f)) DisGorunum(ad);
                         if (Mathf.Abs(ann - 1.15f) < 0.01f)
                         {
                             Yakin("yakin_" + ad, bk.SonKenarNoktasi, (bk.SonKenarNoktasi - cam.transform.position).normalized, 0.24f);
@@ -551,6 +697,16 @@ public static class BaltaKistirTest
             for (int i = 1; i < kis.Count; i++) if (kis[i].s < kis[i - 1].s - 1e-4f) tekduze0 = false;
             int gor0 = kis.Count(r => r.basGorus && r.kenarGorus);
             L($"OZET {tur}: burulma {F(inc.Max(r => Mathf.Abs(r.burulma)), "F0")} bilek {F(inc.Max(r => r.bilek), "F0")} sicrama {F(inc.Skip(1).Max(r => r.sicrama), "F0")} ({s1.sicAd}) gecme {F(enGecme * 100f)} cm gorus {gor0}/{kis.Count} tekduze {tekduze0} yastik {F(kis.Min(r => Mathf.Min(r.bas, r.isr)) * 100f)}..{F(kis.Max(r => Mathf.Max(r.bas, r.isr)) * 100f)} cm");
+        }
+        if (inc.Any(r => r.kesit > 0f))
+        {
+            var kk = inc.Where(r => r.kesit > 0f && r.kesit < 9f).ToList();
+            var tw = inc.OrderByDescending(r => Mathf.Abs(r.twEl)).First(); var td = inc.OrderByDescending(r => Mathf.Abs(r.twDirsek)).First();
+            var uz = inc.OrderByDescending(r => r.uzanma).First(); var ke = kk.Count > 0 ? kk.OrderBy(r => r.kesit).First() : null;
+            var kisE = kis.Count > 0 ? kis : inc; float ekMax = kisE.Max(r => Mathf.Abs(r.ekran)), ekOrt = kisE.Average(r => r.ekran); int dg = kisE.Count(r => r.dirsekX > -0.05f && r.dirsekX < 1.05f && r.dirsekY > -0.05f && r.dirsekY < 1.05f);
+            L($"KOL {tur}: bilek burulmasi en cok {F(tw.twEl, "F0")} (t {F(tw.t)}), dirsek burulmasi {F(td.twDirsek, "F0")} (t {F(td.t)}), dirsek bukulmesi {F(inc.Min(r => r.dirsekAci), "F0")}..{F(inc.Max(r => r.dirsekAci), "F0")}, uzanma en cok {F(uz.uzanma, "F3")} (t {F(uz.t)}), onkol kesiti en az {(ke != null ? F(ke.kesit, "F2") + " (dilim " + ke.kesitBin + ", t " + F(ke.t) + ")" : "-")}, ekranda onkol-el acisi kistirmada ort {F(ekOrt, "F0")} en cok {F(ekMax, "F0")}, dirsek ekranda {dg}/{kisE.Count}, ustkol asagidan {F(kisE.Average(r => r.abd), "F0")} derece, el gunes isigi {F(kisE.Where(r => r.elIsik >= 0f).DefaultIfEmpty(kisE[0]).Average(r => r.elIsik), "F2")}");
+            var hz = inc.OrderByDescending(r => r.hizEl).First(); var hz2 = inc.OrderByDescending(r => r.hizAlt).First();
+            L($"HIZ {tur}: elin acisal hizi en cok {F(hz.hizEl, "F0")} derece/sn (t {F(hz.t)}), onkolun {F(hz2.hizAlt, "F0")} (t {F(hz2.t)})");
         }
         Kontrol(sic <= 12f, $"karede en buyuk eklem sicramasi {F(sic, "F1")} derece ({s1.sicAd}, t {F(s1.t)}; kapi <= 12)");
         int gor = kis.Count(r => r.basGorus && r.kenarGorus);

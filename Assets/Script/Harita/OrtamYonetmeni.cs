@@ -400,7 +400,12 @@ public class OrtamYonetmeni : MonoBehaviour
     // ================================================================ 3) nefes
 
     ParticleSystem nefesSistem;
-    float nefesSonraki, nefesBitis, nefesHiz;
+    float nefesSonraki, nefesBitis, nefesHiz, pufBas, pufAlfa = 0.15f;
+    int sonVerme;
+    bool pufSayildi;
+    // test: kaç buhar başladı, sonuncusu ne zaman
+    public static int PufSayisi;
+    public static float SonPufZamani;
     ParticleSystem.EmitParams nefesParam;
 
     void NefesKur()
@@ -430,32 +435,53 @@ public class OrtamYonetmeni : MonoBehaviour
         yav.dampen = 0.08f;
         nefesSistem.Play();
         nefesSonraki = Time.time + Random.Range(1f, 3f);
+        sonVerme = OyuncuNefesi.VermeSayisi;
     }
 
     void NefesGuncelle(Transform k, float gece)
     {
         // 02.12 kış: ayaz, buhar koyu ve sık
         float soguk = kis ? 1.3f : yagmur ? 0.85f : Mathf.InverseLerp(0.55f, 0.9f, gece);
-        if (soguk <= 0.01f || GirisSahnesi.Oynuyor || ZaferSahnesi.Aktif || Time.timeScale < 0.5f) return;
+        // ağır çekimde / kapalıyken geçen verişler buhar çıkarmaz (sayaç eşitlenir)
+        if (soguk <= 0.01f || GirisSahnesi.Oynuyor || ZaferSahnesi.Aktif || Time.timeScale < 0.5f) { sonVerme = OyuncuNefesi.VermeSayisi; return; }
         bool yorgun = StarterAssets.FirstPersonController.YorgunMu;
         float kosu = SilahSalinim.KosuAgirligi;
-        if (Time.time >= nefesSonraki)
+        if (OyuncuNefesi.Etkin != null)
+        {
+            // 12.12 buhar duyulan her verişte çıkar: derin verişte koyu ve bol
+            if (OyuncuNefesi.VermeSayisi != sonVerme)
+            {
+                sonVerme = OyuncuNefesi.VermeSayisi;
+                float d = OyuncuNefesi.SonVermeDerinlik;
+                pufBas = Time.time + 0.05f;
+                nefesBitis = pufBas + Mathf.Clamp(OyuncuNefesi.SonVermeSure * 0.55f, 0.28f, 0.70f);
+                nefesHiz = Mathf.Lerp(14f, 28f, d);
+                pufAlfa = Mathf.Lerp(0.14f, 0.21f, d);
+                pufSayildi = false;
+            }
+            if (Time.time < pufBas) return;
+        }
+        else if (Time.time >= nefesSonraki)
         {
             float aralik = (yorgun ? 1.15f : (kosu > 0.5f ? 1.6f : 3.4f)) * (kis ? 0.8f : 1f);
             nefesSonraki = Time.time + aralik * Random.Range(0.88f, 1.12f);
             nefesBitis = Time.time + (yorgun ? 0.38f : 0.55f);
             nefesHiz = yorgun ? 26f : 15f;
+            pufBas = Time.time;
+            pufSayildi = false;
         }
         if (Time.time >= nefesBitis) return;
         // nişan alırken / dürbünde görüşü bulandırmasın
         if (Input.GetKey(KeyCode.Mouse1) || Sniper.ZoomOrani > 1.01f) return;
+        if (!pufSayildi) { pufSayildi = true; PufSayisi++; SonPufZamani = Time.time; }
+        float alfa = OyuncuNefesi.Etkin != null ? pufAlfa : (yorgun ? 0.2f : 0.15f);
         int adet = Mathf.FloorToInt(nefesHiz * Time.deltaTime + Random.value);
         Vector3 hiz = OyuncuHizi();
         for (int i = 0; i < adet; i++)
         {
             nefesParam.position = k.position + k.forward * 0.2f - k.up * 0.13f + Random.insideUnitSphere * 0.012f;
             nefesParam.velocity = k.forward * Random.Range(0.32f, 0.6f) + Vector3.up * 0.05f + hiz * 0.85f + Random.insideUnitSphere * 0.05f;
-            nefesParam.startColor = new Color(0.88f, 0.9f, 0.93f, (yorgun ? 0.2f : 0.15f) * soguk);
+            nefesParam.startColor = new Color(0.88f, 0.9f, 0.93f, alfa * soguk);
             nefesParam.applyShapeToPosition = false;
             nefesSistem.Emit(nefesParam, 1);
         }

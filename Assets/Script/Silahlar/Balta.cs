@@ -681,11 +681,10 @@ public class Balta : SilahTemel
     {
         if (kollar == null || !silahAktif) return;
         // inceleme (G, 23.11): savuruş yokken kollar inceleme izini oynar; iptalde kaldığı pozdan Bosta'ya karışır
-        if (darbe == null && SilahInceleme.Instance != null && SilahInceleme.Instance.BaltaPozu(out float izZamani, out float geri))
+        // 12.12 his: poz, iz anı, ağırlık ve iptal süresi incelemeden (havadaki balta iptalde önce avuca düşer)
+        if (darbe == null && SilahInceleme.Instance != null && SilahInceleme.Instance.BaltaPozu(kollar, out var p, out float izZamani, out float w, out float iptalGecen))
         {
-            var p = BaltaKollari.Ornekle(BaltaKollari.Inceleme, izZamani);
-            if (geri > 0f) p = BaltaKollari.Poz.Karistir(p, BaltaKollari.PozAl(BaltaKollari.Bosta), geri);
-            kollar.Uygula(p, izZamani, 1f - geri);
+            kollar.Uygula(p, izZamani, w, iptalGecen);
             return;
         }
         // isabette balta saplanmış gibi titrer

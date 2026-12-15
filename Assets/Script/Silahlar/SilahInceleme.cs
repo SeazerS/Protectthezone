@@ -39,6 +39,16 @@ public class SilahInceleme : MonoBehaviour
     [Tooltip("Parmaklarin acilma derecesi (01 / 02 / 03 bogumlari); eksen kemiklerin kendi bukulme yonunden hesaplanir.")]
     public Vector3 parmakAcisi = new Vector3(55f, 60f, 40f);
     public Vector3 basParmakAcisi = new Vector3(25f, 30f, 15f);
+    [Tooltip("Cevirmede sag el silah duzleminden avuc tarafina bu kadar kayar (metre; onkol + IK, bilek degil) ve onkol bu kadar doner (derece).")]
+    // 11.12 taramasi (kemik K-M1..M12 + 10 derecelik tablo, 20 aday): 3.5 cm yana + 2.0 cm ileri, bas parmak 60, kivrim 18, silah 1.1 cm
+    public float magnumElKayma = 0.035f, magnumElDonus = 0f;
+    [Tooltip("Cevirmede el namlu yonunde de bu kadar ilerler (metre): isaret parmagi korkuluga yetissin.")]
+    public float magnumElIleri = 0.02f;
+    public static float TestMagnumElIleri = -1f;
+    [Tooltip("Cevirmede bas parmak silah duzleminden disa bu kadar acilir (derece); obur parmaklar bogum basina bu kadar kivrik kalir (derece).")]
+    public float basParmakDis = 60f, parmakKivrim = 18f;
+    // test: el kayması (metre), önkol dönüşü, baş parmak açılması, parmak kıvrımı taraması
+    public static float TestMagnumElKayma = -1f, TestMagnumElDonus = -999f, TestBasParmakDis = -1f, TestParmakKivrim = -1f;
 
     // test: parmakları hep bu kadar açık tut; 0 = kapalı
     public static float TestParmakAcik;
@@ -48,6 +58,14 @@ public class SilahInceleme : MonoBehaviour
     public static event Action<string, float, float, float> TitretOlayi;
     // test: inceleme zamanını sabitle (< 0 kapalı)
     public static float TestSabitZaman = -1f;
+    // 12.12 nefes sistemi dinler: balta incelemesinde nefes al / tut / ver / bırak (inceleme zamanıyla)
+    public enum NefesIstegi { Al, Tut, Ver, Birak }
+    public static event Action<NefesIstegi, float> NefesIstekOlayi;
+    // test: kök devri sayılsın (havadaki balta 3 kat hızlı yakalanır), ağız parıltısı kapalı
+    public static bool TestKokDevri, TestParlitiKapali;
+    // balta: atılan baltayı izleyen bakış (derece), gece spot dolgusu ve ağız parıltısı şiddeti
+    // 12.12: dolgu / parıltı kapalı (D8: eldiven 0.003 aydınlanıyor, çelik 0.70 parlıyor; ayar turu gerekiyor)
+    public static float BaltaBakis = 0.45f, BaltaDolgu = 0f, ParlitiTaban = 0f;
 
     struct Anahtar { public float t; public Vector3 kayma, aci; public Anahtar(float t, Vector3 k, Vector3 a) { this.t = t; kayma = k; aci = a; } }
 
@@ -157,13 +175,35 @@ public class SilahInceleme : MonoBehaviour
     };
     // 24.11 akşam 2 (kullanıcı: "yaptığın animasyonların sesini unutma"): balta çekilirken kenar parmak uçlarından geçer (çelik süzülmesi),
     // ikinci yüze çevrilirken kısa, hafif savruluş
-    static readonly Olay[] BaltaOlay =
+    static readonly Olay[] BaltaKistirOlay =
     {
         new Olay(BaltaKollari.KistirBas - 0.03f, s => Ses(k => k.baltaSuzme, 0.55f, 1f)),
         new Olay(BaltaKollari.KistirBas - 0.03f + BaltaSonTik, s => Titret("suzme_sonu", 0.1f, 0.15f)),
         // 10.12: ikinci yüz yok; balta bekleme pozuna inerken hafif savruluş
         new Olay(2.05f, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaSavur), 0.16f, 1.35f)),
     };
+    // 11.12 gece fırlatma koreografisi: sol el sapı tutunca kavrama sesi + ufak titreme, yatırmada ince çelik, fırlatmada savuruş, yakalamada
+    // kavrama + titreme (yalnız var olan kayıtlar)
+    static readonly Olay[] BaltaCevirOlay =
+    {
+        // 12.12 his: kaldırırken eldiven hışırtısı, fiskede ve dönüşün ortasında savruluş, dönerken yakalayınca tık + aşağı titreme, sıkarken
+        // ve parmaklar açılırken hışırtı, atışta savruluş, yakalamada tık + aşağı titreme, oturma vuruşu. Nefes: al, tut, ver.
+        // Titreme sesin tıkıyla aynı karede (balta_cek tıkı klibin 0.045 sn içinde): ses tıktan önce başlar
+        new Olay(0.04f, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaEldiven), 0.10f, 1.00f)),
+        new Olay(BaltaKollari.SapSavurSesi, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaSavur), 0.16f, 1.5f)),
+        new Olay(0.80f, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaSavur), 0.10f, 1.35f)),
+        new Olay(BaltaKollari.SapCevirSon - 0.045f / 1.1f, s => Ses(k => k.baltaCek, 0.25f, 1.1f)),
+        new Olay(BaltaKollari.SapCevirSon, s => Titret("kavrama", -0.10f, 0.06f)),
+        new Olay(1.12f, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaEldiven), 0.14f, 0.95f)),
+        new Olay(1.28f, s => Nefes(NefesIstegi.Al)),
+        new Olay(1.38f, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaEldiven), 0.10f, 1.08f)),
+        new Olay(1.50f, s => Nefes(NefesIstegi.Tut)),
+        new Olay(BaltaKollari.CevirBas, s => Ses(k => SesKutuphanesi.Rastgele(k.baltaSavur), 0.3f, 1.2f)),
+        new Olay(BaltaKollari.CevirSon - 0.045f, s => Ses(k => k.baltaCek, 0.3f, 1f)),
+        new Olay(BaltaKollari.CevirSon, s => Titret("balta_yakalama", -0.30f, 0.15f)),
+        new Olay(1.99f, s => { Ses(k => SesKutuphanesi.Rastgele(k.baltaOturma), 0.22f, 1f); Nefes(NefesIstegi.Ver); }),
+    };
+    static Olay[] BaltaOlay => BaltaKollari.Koreografi == 2 ? BaltaCevirOlay : BaltaKistirOlay;
     // 08.12: sürgü sesleri sürgünün kendi hareketiyle aynı karede; titreme klibin tıkında. 08.12 akşam düğme tıkları geri geldi (kapak
     // tıkın sonunda yerine oturduğu karede)
     static readonly Olay[] SniperOlay =
@@ -179,6 +219,8 @@ public class SilahInceleme : MonoBehaviour
 
     GameManager gm;
     bool aktif, iptal, sertIptal, horozYapildi, cevirSesi, tusIpucu, horozInik;
+    // balta: iptal kök devriyle mi (havadaki balta 3 kat hızlı yakalanır), iptalden sonra savuruş devraldı mı, nefes tutuluyor mu
+    bool iptalHizli, savurmaDevraldi, nefesTutuluyor;
     float t, iptalBas;
     // pompalı: tıkı beklenen horozlar (1 sol, 2 sağ)
     int olaySirasi, horozTik;
@@ -195,7 +237,7 @@ public class SilahInceleme : MonoBehaviour
     Quaternion govdeTabanDonus;
     float cevirmeAcisi, magnumBilek, bilek0;
     // parmak: üç boğum, her boğumun açılma ekseni kendi üst kemiğinin uzayında (boğum büküldükçe eksen onunla döner)
-    class Parmak { public Transform[] kemik; public float[] derece; public Vector3[] eksenYerel; }
+    class Parmak { public Transform[] kemik; public float[] derece; public Vector3[] eksenYerel; public Transform uc; }
     readonly List<Parmak> parmaklar = new List<Parmak>();
     // sniper sürgüsü
     Transform surgu;
@@ -222,13 +264,44 @@ public class SilahInceleme : MonoBehaviour
     public static Vector3 MagnumCevirmeKayma => CevirmeKayma;
     public static Vector3 MagnumCevirmeAci => CevirmeAci;
 
-    // balta: Balta.LateUpdate buradan okur; geri = iptalde Bosta'ya dönüş payı (0 iz, 1 tam Bosta)
-    public bool BaltaPozu(out float zaman, out float geri)
+    // balta: Balta.LateUpdate buradan okur (kamera uzayında kol pozu, iz anı, ağırlık, avuç dönüşü iptal süresi)
+    // 11.12: balta iptali 0.45 sn (fırlatma koreografisi: omuzdan / iki elden 0.2 sn'de dönüş kolu karede 17-47 derece sıçratıyordu)
+    public bool BaltaPozu(BaltaKollari kol, out BaltaKollari.Poz p, out float zaman, out float w, out float iptalGecen)
     {
-        zaman = t; geri = 0f;
-        if (!aktif || !(silah is Balta)) return false;
-        if (iptal) { geri = Yumusak((t - iptalBas) / Mathf.Max(0.01f, iptalSuresi)); zaman = iptalBas; }
+        p = default; zaman = t; w = 1f; iptalGecen = -1f;
+        if (!aktif || !(silah is Balta) || kol == null || savurmaDevraldi) return false;
+        if (!iptal) { p = kol.IncelemePozu(t); return true; }
+        float yak = BaltaYakalamaAni;
+        if (yak > iptalBas)
+        {
+            // 12.12 his: havadaki balta kesilmez, önce avuca düşer; kök devralındıysa el yakalama pozuna doğrudan gider
+            zaman = Mathf.Min(t, yak + BaltaYakalamaOlay);
+            p = iptalHizli && t < yak
+                ? BaltaKollari.Poz.Karistir(kol.IncelemePozu(iptalBas), kol.IncelemePozu(yak), Mathf.Clamp01((t - iptalBas) / (yak - iptalBas)))
+                : kol.IncelemePozu(zaman);
+            float g = Yumusak((t - yak) / BaltaIptalDonus);
+            if (g > 0f) p = BaltaKollari.Poz.Karistir(p, BaltaKollari.PozAl(BaltaKollari.Bosta), g);
+            w = 1f - g;
+            return true;
+        }
+        zaman = iptalBas; iptalGecen = t - iptalBas;
+        float gg = Yumusak(iptalGecen / BaltaIptalSuresi);
+        p = kol.IncelemePozu(iptalBas);
+        if (gg > 0f) p = BaltaKollari.Poz.Karistir(p, BaltaKollari.PozAl(BaltaKollari.Bosta), gg);
+        w = 1f - gg;
         return true;
+    }
+    public const float BaltaIptalSuresi = 0.45f, BaltaIptalDonus = 0.40f, BaltaYakalamaOlay = 0.10f, BaltaHizliSaat = 3f;
+    // havadaki baltanın avuca düşeceği an (uçuşta iptal edildiyse CevirSon, yoksa iptal anı)
+    float BaltaYakalamaAni => silah is Balta && BaltaKollari.Koreografi == 2 && iptalBas > BaltaKollari.CevirBas && iptalBas < BaltaKollari.CevirSon ? BaltaKollari.CevirSon : iptalBas;
+    // test: iptalden sonra savuruş kolları devraldı mı; nefes tutuluyor mu
+    public bool SavurmaDevraldi => aktif && savurmaDevraldi;
+    public bool NefesTutuluyor => nefesTutuluyor;
+    static void Nefes(NefesIstegi n)
+    {
+        if (Instance == null) return;
+        if (n == NefesIstegi.Tut) Instance.nefesTutuluyor = true; else if (n != NefesIstegi.Al) Instance.nefesTutuluyor = false;
+        NefesIstekOlayi?.Invoke(n, Instance.t);
     }
 
     static bool Mesgul => BombaAtici.Mesgul || SilahDegistirme.Suruyor || JeneratorOnarim.Mesgul || ZaferSahnesi.Aktif || GameManager.isGamePaused
@@ -311,6 +384,8 @@ public class SilahInceleme : MonoBehaviour
 
     // kökü başka hareket devraldı (bomba, silah değişimi, onarım)
     static bool KokDevralindi => BombaAtici.Mesgul || SilahDegistirme.Suruyor || JeneratorOnarim.Mesgul;
+    // 12.12 his: iptal anında kök devralındıysa ya da sahne başladıysa havadaki balta hızlı yakalanır
+    static bool HizliBitir => KokDevralindi || ZaferSahnesi.Aktif || BossGirisi.Oynuyor || GirisSahnesi.Oynuyor || Dusman.DunyaDonuk || TestKokDevri;
 
     // 24.11 akşam 3: devralınınca incelemenin 0.2 sn'lik dönüşü yeni hareketle aynı kökü sürüp kolları kameraya sokuyordu (oyun içi test:
     // üst kol 17 cm'ye kadar). Hemen biter, kökün o anki pozu KokDevri'yle yeni hareketin üstünde söner
@@ -365,6 +440,7 @@ public class SilahInceleme : MonoBehaviour
         Transform el = Bul(s.transform, "hand_r");
         pivot = el != null ? cam.InverseTransformPoint(el.position) : new Vector3(0.2f, -0.2f, 0.4f);
         aktif = true; iptal = false; sertIptal = false; horozYapildi = false; cevirSesi = false; horozInik = false; elSonusSilah = null; ortamTaze = true; dolguYerTaze = true;
+        iptalHizli = false; savurmaDevraldi = false; nefesTutuluyor = false; parlitiPencere = -1;
         t = 0f; cevirmeAcisi = 0f; surguZ = 0f; horozTik = 0;
         calanlar.Clear();
         MagnumHazirla(s);
@@ -381,6 +457,7 @@ public class SilahInceleme : MonoBehaviour
         if (!aktif || iptal) return;
         iptal = true;
         iptalBas = t;
+        iptalHizli = HizliBitir;
         dolguIptal0 = dolguWi;
         iptalSurgu = surguZ;
         bilek0 = magnumBilek;
@@ -389,7 +466,9 @@ public class SilahInceleme : MonoBehaviour
         if (silah is Pompalı && horozInik) silah.IncelemeHorozKur(0.08f, 0.04f);
         horozInik = false; horozTik = 0;
         if (silah != null) silah.IncelemeKurmaKes();
-        SesleriKes();
+        bool ucustaB = BaltaYakalamaAni > iptalBas;   // havadaki baltanın sesleri ve yakalama tıkı sürer
+        if (!ucustaB) SesleriKes();
+        if (silah is Balta && !ucustaB && nefesTutuluyor) Nefes(NefesIstegi.Birak);
     }
 
     // 08.12 ateş / nişan / şarjör (sniper, magnum): gövde, parmaklar ve sürgü aynı karede tabana, kök 0.2 sn'de yerine
@@ -421,8 +500,10 @@ public class SilahInceleme : MonoBehaviour
     void MagnumHazirla(SilahTemel s)
     {
         govde = null; tetik = null; sagEl = null; mSolUst = mSolAlt = mSolEl = null; solKolW = solKolW0 = 0f; parmaklar.Clear();
+        mSagZincir = null; isaretParmak = null; elTaraf = 1f;
         if (!(s is Magnum)) return;
         sagEl = Bul(s.transform, "hand_r");
+        mSagZincir = Zincir(s.transform, "r");
         mSolUst = Bul(s.transform, "upperarm_l"); mSolAlt = Bul(s.transform, "lowerarm_l"); mSolEl = Bul(s.transform, "hand_l");
         govde = Bul(s.transform, "gun_complete_v2");
         if (govde == null) govde = Bul(s.transform, "Silah");
@@ -444,6 +525,7 @@ public class SilahInceleme : MonoBehaviour
             yanal = govde.TransformDirection(eksenYerel).normalized;
             Vector3 yukari = Vector3.Cross(namlu, yanal).normalized;
             if (Vector3.Dot(yukari, yukariK) < 0f) yukari = -yukari;
+            namluYerel = govde.InverseTransformDirection(namlu).normalized;
             // dönme merkezi: tetik korkuluğu + silahın kendi yukarı / ileri yönünde kayma; gövde uzayında saklanır
             // 08.12 gece: silah korkuluktaki işaret parmağının etrafında döner (parmak mil olur, korkulukta kalır); eskiden merkez parmaktan
             // 2.3 cm uzaktaydı, dönerken korkuluk parmağın içinden geçiyordu
@@ -456,13 +538,17 @@ public class SilahInceleme : MonoBehaviour
             kaymaIsaret = i1 != null && i4 != null && Vector3.Dot(i4.position - i1.position, yanal) < 0f ? -1f : 1f;
             yanalD = yanal * kaymaIsaret;
             pivotD = p;
+            // 11.12: avuç silah düzleminin hangi yanında (işaret parmağı kökü); el o yana kayar
+            if (i1 != null && Mathf.Abs(Vector3.Dot(i1.position - p, yanal)) > 1e-4f) elTaraf = Mathf.Sign(Vector3.Dot(i1.position - p, yanal));
         }
         // açılacak parmaklar: orta / yüzük / serçe + baş parmak (işaret parmağı korkulukta kalır). Eksen kemik adlarından değil
         // kavrama pozundaki bükülmeden: boğum yönü ile sonraki boğumun sapması (avuca doğru) -> dik eksen; + yön açılma olacak şekilde işaretlenir
         // 08.12 gece: açılma sabit derece değil, her boğum düze yakın (6 derece) açılır (serçe geri bükülüyordu); parmaklar avucun önünde
         // ileri uzanır. Baş parmak düzleşip silah düzleminden dışa açılır
         Transform el = Bul(s.transform, "hand_r");
-        foreach (var ad in new[] { "middle", "ring", "pinky", "thumb" })
+        float kivrimAci = TestParmakKivrim >= 0f ? TestParmakKivrim : parmakKivrim, basDis = TestBasParmakDis >= 0f ? TestBasParmakDis : basParmakDis;
+        // 11.12: işaret parmağı da düzleşme açılarıyla alınır ama parmaklar listesine girmez (kanca: IsaretKanca)
+        foreach (var ad in new[] { "middle", "ring", "pinky", "thumb", "index" })
         {
             Transform k1 = Bul(s.transform, ad + "_01_r"), k2 = Bul(s.transform, ad + "_02_r"), k3 = Bul(s.transform, ad + "_03_r"), k4 = Bul(s.transform, ad + "_03_r_end");
             if (k1 == null || k2 == null || k3 == null || k4 == null || el == null) continue;
@@ -479,21 +565,26 @@ public class SilahInceleme : MonoBehaviour
             {
                 Vector3 once = yer[i + 1] - yer[i], sonra = yer[i + 2] - yer[i + 1];
                 float buk = -Vector3.SignedAngle(Vector3.ProjectOnPlane(once, eksen), Vector3.ProjectOnPlane(sonra, eksen), eksen);
-                p.derece[i] = Mathf.Clamp(buk - ParmakDuz, 0f, 90f);
+                p.derece[i] = Mathf.Clamp(buk - (ad == "index" ? ParmakDuz : kivrimAci), 0f, 90f);
                 p.eksenYerel[i] = kemikler[i].parent.InverseTransformDirection(eksen);
             }
             if (ad == "thumb")
             {
-                // baş parmak kökü: ucu silah düzleminden dışa (baş parmağın bulunduğu yana) döner
-                Vector3 dis = yanalD * (Vector3.Dot(k4.position - pivotD, yanalD) >= 0f ? 1f : -1f);
+                // baş parmak kökü: ucu silah düzleminden dışa döner. 11.12: avuç tarafına (eskiden ucun bulunduğu yana açılıyordu, uç kabzayı
+                // saran yandaydı, açılınca tamburun süpürdüğü dilimin içinde kalıyordu)
+                Vector3 dis = yanalD * (kaymaIsaret * elTaraf);
                 Vector3 ab = Vector3.Cross(k4.position - k1.position, dis);
-                if (ab.sqrMagnitude > 1e-10f) { p.eksenYerel[0] = k1.parent.InverseTransformDirection(ab.normalized); p.derece[0] = BasParmakDis; }
+                if (ab.sqrMagnitude > 1e-10f) { p.eksenYerel[0] = k1.parent.InverseTransformDirection(ab.normalized); p.derece[0] = basDis; }
             }
-            parmaklar.Add(p);
+            p.uc = k4;
+            if (ad == "index") isaretParmak = p; else parmaklar.Add(p);
         }
     }
 
-    const float ParmakDuz = 6f, BasParmakDis = 30f, MagnumKayma = 0.011f;
+    const float ParmakDuz = 6f, BasParmakDis = 30f;
+    // 11.12: parmaklar açıkken silahın eksende parmak ucuna kayması (metre); kanca mile dizildiğinden artık gerekmiyor olabilir (tarama)
+    public float magnumKayma = 0.011f;
+    public static float TestMagnumKayma = -1f;
     float kaymaIsaret = 1f;
     Vector3 yanalD = Vector3.right, pivotD;
 
@@ -591,6 +682,7 @@ public class SilahInceleme : MonoBehaviour
         LateUpdateIc();
         // dolgu ışığı bu karenin son el pozuna (IK sonrası) oturur
         if (dolgu != null && dolgu.gameObject.activeSelf) DolguKonum();
+        BakisYaz(); ParlitiYaz();
     }
 
     void LateUpdateIc()
@@ -611,16 +703,22 @@ public class SilahInceleme : MonoBehaviour
         if (!sertIptal && AyniKare(silah) && (SilahTemel.SarjorDegisiyorMu || (silah is Magnum mg && mg.NisanOrani > 0f)
                                               || (silah is Sniper sn && sn.Scope != null && sn.Scope.activeSelf))) IptalSert();
         float dt = Time.deltaTime;
-        t = TestSabitZaman >= 0f ? TestSabitZaman : t + dt;
-        // dolgu ışığı girişte 0.25 sn'de yanar, bitişten 0.2 sn önce ya da iptalde 0.2 sn'de söner
-        DolguYaz(iptal ? dolguIptal0 * (1f - Mathf.Clamp01((t - iptalBas) / Mathf.Max(0.01f, iptalSuresi)))
+        // 12.12 his: kök devralınınca (bomba / değişim / onarım / sahne) havadaki balta 3 kat hızlı yakalanır
+        float hiz = iptal && iptalHizli && t < BaltaYakalamaAni ? BaltaHizliSaat : 1f;
+        t = TestSabitZaman >= 0f ? TestSabitZaman : t + dt * hiz;
+        // dolgu ışığı girişte 0.25 sn'de yanar, bitişten 0.2 sn önce ya da iptalde 0.2 sn'de söner (havadaki baltada yakalamadan sonra)
+        DolguYaz(iptal ? dolguIptal0 * (1f - Mathf.Clamp01((t - BaltaYakalamaAni) / Mathf.Max(0.01f, iptalSuresi)))
                        : Mathf.Clamp01(t / DolguGiris) * Mathf.Clamp01(((silah is Balta ? BaltaSuresi : iz[iz.Length - 1].t) - t) / DolguCikis));
-        if (silah is Balta)
+        if (silah is Balta bs)
         {
             // kollar Balta.LateUpdate'te BaltaPozu ile kurulur; burada süre, sesler ve iptal
-            if (iptal && t - iptalBas >= iptalSuresi) Bitir(kok);
+            float yak = BaltaYakalamaAni;
+            bool ucustaIptal = iptal && yak > iptalBas;
+            // iptalden sonra savuruş başladıysa inceleme kolları bir daha sürmez (savuruş bitince poza sıçramasın)
+            if (iptal && bs.Savuruyor && !savurmaDevraldi) { savurmaDevraldi = true; if (nefesTutuluyor) Nefes(NefesIstegi.Birak); }
+            if (iptal && (ucustaIptal ? t >= yak + BaltaIptalDonus : t - iptalBas >= BaltaIptalSuresi)) Bitir(kok);
             else if (!iptal && t >= BaltaSuresi) { Titret("bitis", -0.12f, 0.1f); Bitir(kok); }
-            else if (!iptal) OlaylariIsle();
+            else if (!iptal || (ucustaIptal && !savurmaDevraldi && t <= yak + BaltaYakalamaOlay)) OlaylariIsle();
             return;
         }
         float sure = iz[iz.Length - 1].t;
@@ -641,6 +739,7 @@ public class SilahInceleme : MonoBehaviour
             }
             Uygula(kok, kayma, q0);
             GovdeSabitle(kok);
+            ElKaydir(acik);
             MagnumUygula(acik);
             BilekUygula(sertIptal ? 0f : bilek0 * (1f - u));
             SolKolIndir(kok, solKolW0 * (1f - u));
@@ -696,6 +795,8 @@ public class SilahInceleme : MonoBehaviour
                 Ses(k => k.magnumHoroz, 0.5f, 1f);
                 Titret("yakalama", 0.2f, 0.35f);
             }
+            // 11.12: parmaklar açılırken el silah düzleminden dışarı kayar, işaret parmağı mile dizilir; yakalarken geri gelir
+            ElKaydir(acik);
             MagnumUygula(acik);
             BilekUygula(BilekEgrisi(t, cb, tc, Mathf.Abs(S) * magnumSonHiz / cs));
             SolKolIndir(kok, Yumusak(t / SolKolSure) * (1f - Yumusak((t - (sure - SolKolSure)) / SolKolSure)));
@@ -1130,7 +1231,7 @@ public class SilahInceleme : MonoBehaviour
             govde.localPosition = govdeTabanKonum + govdeTabanDonus * m - govdeTabanDonus * (r * m);
         }
         // parmaklar açıkken silah eksende parmak ucuna doğru kayık
-        if (acik > 0f) govde.position += govde.TransformDirection(eksenYerel).normalized * (kaymaIsaret * MagnumKayma * acik);
+        if (acik > 0f) govde.position += govde.TransformDirection(eksenYerel).normalized * (kaymaIsaret * (TestMagnumKayma >= 0f ? TestMagnumKayma : magnumKayma) * acik);
         ParmaklariAc(acik);
     }
 
@@ -1178,6 +1279,75 @@ public class SilahInceleme : MonoBehaviour
         return r != null ? r.bounds.center : tetik.position;
     }
 
+    // 11.12 (Fable 10-12c; kullanıcı: çevirirken kabza ve tambur avuca giriyordu): çevirirken sağ el silah düzleminden avuç tarafına kayar
+    // (önkol + iki kemikli IK; bilek sapması yok, burulmanın yarısı önkolda) ve işaret parmağı düzleşip korkuluktaki dönme merkezinden geçen
+    // mile dizilir: silah parmağın etrafında döner, avuç ve öbür parmaklar tamburun süpürdüğü dilimin dışında kalır. Yakalarken el geri gelir
+    Transform[] mSagZincir;
+    Parmak isaretParmak;
+    float elTaraf = 1f;
+    const float IsaretKancaSinir = 110f;
+    Vector3 PivotDunya() => govde.parent.TransformPoint(govdeTabanKonum + govdeTabanDonus * Vector3.Scale(govde.localScale, pivotYerel));
+    Vector3 YanalDunya() => govde.parent.TransformDirection(govdeTabanDonus * eksenYerel).normalized;
+    Vector3 NamluDunya() => govde.parent.TransformDirection(govdeTabanDonus * namluYerel).normalized;
+    Vector3 namluYerel = Vector3.forward;
+
+    void ElKaydir(float w)
+    {
+        if (w <= 0.0005f || govde == null || govde.parent == null || mSagZincir == null) return;
+        float kay = TestMagnumElKayma >= 0f ? TestMagnumElKayma : magnumElKayma;
+        float don = TestMagnumElDonus > -900f ? TestMagnumElDonus : magnumElDonus;
+        float ileriKay = TestMagnumElIleri >= 0f ? TestMagnumElIleri : magnumElIleri;
+        float silahKay = TestMagnumKayma >= 0f ? TestMagnumKayma : magnumKayma;
+        Transform el = mSagZincir[2];
+        Vector3 yanal = YanalDunya() * elTaraf, pivot = PivotDunya();
+        // kanca hedefi: silah parmaklar açıkken eksende kaydığı kadar (MagnumUygula) kaymış korkuluk merkezi
+        Vector3 pivotKanca = pivot + YanalDunya() * (kaymaIsaret * silahKay * w);
+        foreach (var tr in mSagZincir) { TabanEkle(tr); TabanEkle(tr.parent); }
+        Vector3 hedef = el.position + yanal * (kay * w) + NamluDunya() * (ileriKay * w);
+        Quaternion elDonus = el.rotation;
+        if (Mathf.Abs(don) > 0.01f && isaretParmak != null && isaretParmak.kemik[0] != null)
+        {
+            // önkol ekseninde döner; işaret kökünü silah düzleminden uzaklaştıran yön seçilir
+            Vector3 eksen = (el.position - mSagZincir[1].position).normalized, kok = isaretParmak.kemik[0].position;
+            float enIyi = float.MinValue; Quaternion secim = elDonus;
+            foreach (float isaret in new[] { 1f, -1f })
+            {
+                Quaternion r = Quaternion.AngleAxis(isaret * don * w, eksen);
+                float u = Vector3.Dot(hedef + r * (kok - el.position) - pivot, yanal);
+                if (u > enIyi) { enIyi = u; secim = r * el.rotation; }
+            }
+            elDonus = secim;
+        }
+        IkCoz(mSagZincir[0], mSagZincir[1], el, hedef, elDonus);
+        IsaretKanca(w, pivotKanca);
+    }
+
+    // işaret parmağı: boğumlar düzleşir, kök boğum parmağı mile (korkuluktaki dönme merkezi) doğrultur; parmak ucu düzlemin öbür yanına çıkar
+    void IsaretKanca(float w, Vector3 pivot)
+    {
+        if (isaretParmak == null) return;
+        for (int i = 0; i < 3; i++)
+        {
+            var k = isaretParmak.kemik[i];
+            if (k == null) continue;
+            TabanEkle(k);
+            Vector3 e = k.parent.TransformDirection(isaretParmak.eksenYerel[i]);
+            k.rotation = Quaternion.AngleAxis(isaretParmak.derece[i] * w, e) * k.rotation;
+        }
+        Transform k1 = isaretParmak.kemik[0], uc = isaretParmak.uc;
+        if (k1 == null || uc == null) return;
+        // hedef: kirişin (kök -> uç) mile en yakın noktasıyla milin arası; ağırlık w'nin ilk / son %30'unda girer-çıkar: el geri gelirken
+        // parmak korkulukta kalır (halka parmak boyunca kayar), w 0'da dönüş yok (kare sıçraması yok)
+        Vector3 c = uc.position - k1.position;
+        float s = c.sqrMagnitude > 1e-10f ? Mathf.Clamp01(Vector3.Dot(pivot - k1.position, c) / c.sqrMagnitude) : 0f;
+        Vector3 hedef = Vector3.Lerp(k1.position + c * s, pivot, Mathf.Clamp01(w / 0.3f));
+        Quaternion q = Quaternion.FromToRotation(c, hedef - k1.position);
+        q.ToAngleAxis(out float aci, out Vector3 eksen);
+        if (aci > 180f) aci -= 360f;
+        if (float.IsNaN(eksen.x) || float.IsInfinity(eksen.x)) return;
+        k1.rotation = Quaternion.AngleAxis(Mathf.Clamp(aci, -IsaretKancaSinir, IsaretKancaSinir), eksen) * k1.rotation;
+    }
+
     // 08.12 gece: animatör sağ el parmaklarını her karede yazmıyor, açma her karede üst üste biniyordu (parmaklar dönüp kırık kalıyordu):
     // kemikler karenin başında açılmadan önceki hallerine döner
     void ParmaklariAc(float acik)
@@ -1211,6 +1381,11 @@ public class SilahInceleme : MonoBehaviour
         magnumBilek = bilek0 = solKolW = solKolW0 = 0f;
         horozTik = 0;
         calanlar.Clear();
+        // 12.12: tutulan nefes bırakılır; balta durumları ve parıltı sıfırlanır
+        if (nefesTutuluyor) Nefes(NefesIstegi.Birak);
+        nefesTutuluyor = false; savurmaDevraldi = false; iptalHizli = false;
+        if (parilti != null) parilti.enabled = false;
+        parlitiPencere = -1;
         silah = null;
         DolguKapat();
     }
@@ -1240,6 +1415,7 @@ public class SilahInceleme : MonoBehaviour
     {
         if (silah == null || cam == null) return;
         if (dolguSilah != silah) { dolguSilah = silah; dolguSolEl = Bul(silah.transform, "hand_l"); dolguSagEl = Bul(silah.transform, "hand_r"); dolguYerTaze = true; }
+        if (silah is Balta && dolguSagEl != null) { BaltaDolguKonum(); return; }
         // bilek kemiği çoğu zaman kadraj kenarının hemen dışında (eldiven içeride): görünürlüğe bakılmaz, el silaha göre seçilir
         Transform sol = dolguSolEl, sag = dolguSagEl;
         Vector3 el;
@@ -1263,8 +1439,8 @@ public class SilahInceleme : MonoBehaviour
     static Vector3? DolguOfseti(SilahTemel s) => s is Sniper ? (Vector3?)null : DolguSolUst;
 
     // karanlıkta eldiven lumasını 0.06-0.08'e getiren şiddet (10.12 taraması). Magnum (krom gövde) ve baltada (çelik ağız) eldiven 0.05'e
-    // çıkmadan silahta 5x5'lik parlak lekeler 0.6'yı geçiyordu: ikisinde dolgu yok
-    static float DolguTaban(SilahTemel s) => s is Sniper ? 0.04f : s is Pompalı ? 0.07f : s is Magnum || s is Balta ? 0f : 0.1f;
+    // çıkmadan silahta 5x5'lik parlak lekeler 0.6'yı geçiyordu: ikisinde dolgu yok. 12.12: baltada dar spot eldivene, çelik başı konide kısılır
+    static float DolguTaban(SilahTemel s) => s is Sniper ? 0.04f : s is Pompalı ? 0.07f : s is Balta ? BaltaDolgu : s is Magnum ? 0f : 0.1f;
 
     // ellerin olduğu yerde sahne ışıklarının (lamba, jeneratör lambası, fener) URP'ye benzer toplamı: aydınlık yerde dolgu kısılır
     Light[] ortamIsiklari;
@@ -1275,7 +1451,7 @@ public class SilahInceleme : MonoBehaviour
         float e = 0f;
         foreach (var l in ortamIsiklari)
         {
-            if (l == null || l == dolgu || !l.enabled || !l.gameObject.activeInHierarchy || l.intensity <= 0f || l.type == LightType.Directional) continue;
+            if (l == null || l == dolgu || l == parilti || !l.enabled || !l.gameObject.activeInHierarchy || l.intensity <= 0f || l.type == LightType.Directional) continue;
             Vector3 f = p - l.transform.position;
             float d2 = f.sqrMagnitude, r2 = l.range * l.range;
             if (d2 >= r2) continue;
@@ -1319,9 +1495,20 @@ public class SilahInceleme : MonoBehaviour
             dolgu.renderMode = LightRenderMode.ForcePixel;
         }
         if (dolgu.transform.parent != cam) { dolgu.transform.SetParent(cam, false); dolgu.transform.localPosition = DolguYeri; dolguYerTaze = true; }
+        // 12.12: baltada dar spot (eldivene), öbür silahlarda nokta ışık
+        bool spot = silah is Balta;
+        if (spot && dolgu.type != LightType.Spot)
+        {
+            dolgu.type = LightType.Spot; dolgu.spotAngle = BaltaSpotAci; dolgu.innerSpotAngle = BaltaSpotIc; dolgu.range = BaltaSpotMenzil; dolguYerTaze = true;
+        }
+        else if (!spot && dolgu.type != LightType.Point)
+        {
+            dolgu.type = LightType.Point; dolgu.range = DolguMenzil; dolgu.transform.localRotation = Quaternion.identity; dolguYerTaze = true;
+        }
         if (!dolgu.gameObject.activeSelf) dolgu.gameObject.SetActive(true);
         dolgu.enabled = true;
-        dolgu.intensity = s;
+        dolguHam = s;
+        dolgu.intensity = s * (spot ? celikKisma : 1f);
     }
 
     void DolguKapat()
@@ -1330,5 +1517,107 @@ public class SilahInceleme : MonoBehaviour
         dolgu.intensity = 0f;
         dolgu.enabled = false;
         if (dolgu.gameObject.activeSelf) dolgu.gameObject.SetActive(false);
+    }
+
+    // ---------------------------------------------------------------- balta: bakış, gece spot dolgusu, ağız parıltısı (12.12 his)
+    float bakis;
+    // atılan baltayı baş hafifçe izler (yalnız görünen bakış, nişan kaymaz)
+    void BakisYaz()
+    {
+        var kt = KameraTepmesi.Instance; if (kt == null) return;
+        float hedef = 0f;
+        if (aktif && silah is Balta b && !b.Savuruyor && !savurmaDevraldi && BaltaKollari.Koreografi == 2 && !SonVurusKamerasi.Suruyor && (!iptal || BaltaYakalamaAni > iptalBas))
+        { float u = (t - 1.55f) / 0.45f; if (u > 0f && u < 1f) { float s = Mathf.Sin(Mathf.PI * u); hedef = BaltaBakis * s * s; } }
+        bakis = hedef >= bakis ? hedef : Mathf.MoveTowards(bakis, hedef, Time.deltaTime * 3f);
+        kt.IncelemeBakis = new Vector3(bakis, 0f, 0f);
+    }
+
+    BaltaKollari dolguKol; SilahTemel dolguKolSilah;
+    Transform BaltaModeli()
+    {
+        if (silah == null) return null;
+        if (dolguKolSilah != silah) { dolguKolSilah = silah; dolguKol = silah.GetComponent<BaltaKollari>(); }
+        return dolguKol != null ? dolguKol.balta : null;
+    }
+
+    // spot dolgu sağ elin hafif sol üst-gerisinde, ele (biraz altına) bakar; çelik başın merkezi koninin kenarına yaklaşınca kısılır
+    // (5x5 çelik parlaması 0.6'yı geçmesin)
+    static readonly Vector3 BaltaDolguOfset = new Vector3(-0.02f, 0.07f, -0.16f), BaltaBasMerkez = new Vector3(0f, 0.19f, 0f);
+    const float BaltaSpotAci = 34f, BaltaSpotIc = 16f, BaltaSpotMenzil = 0.5f;
+    float celikKisma = 1f, dolguHam;
+    public float CelikKisma => celikKisma;
+    void BaltaDolguKonum()
+    {
+        Vector3 el = dolguSagEl.position;
+        Vector3 hedef = el + cam.rotation * BaltaDolguOfset;
+        Vector3 yerel = cam.InverseTransformPoint(hedef);
+        Vector3 bak = cam.InverseTransformDirection(el - cam.up * 0.01f - hedef);
+        Quaternion yon = bak.sqrMagnitude > 1e-8f ? Quaternion.LookRotation(bak, Vector3.up) : Quaternion.identity;
+        float k = 1f - Mathf.Exp(-Time.deltaTime / 0.1f);
+        dolgu.transform.localPosition = dolguYerTaze ? yerel : Vector3.Lerp(dolgu.transform.localPosition, yerel, k);
+        dolgu.transform.localRotation = dolguYerTaze ? yon : Quaternion.Slerp(dolgu.transform.localRotation, yon, k);
+        float hedefK = 1f;
+        Transform b = BaltaModeli();
+        if (b != null)
+        {
+            Vector3 bas = b.TransformPoint(BaltaBasMerkez) - dolgu.transform.position;
+            hedefK = Mathf.SmoothStep(0f, 1f, (Vector3.Angle(dolgu.transform.forward, bas) - BaltaSpotAci * 0.5f) / 9f);
+        }
+        celikKisma = dolguYerTaze ? hedefK : Mathf.MoveTowards(celikKisma, hedefK, 20f * Time.deltaTime);
+        dolguYerTaze = false;
+        if (dolgu.type == LightType.Spot) dolgu.intensity = dolguHam * celikKisma;
+    }
+
+    // gece ağız iki anda parlar (yüz kameraya dönünce, dönüş yakalanınca): ışık pencereye girerken aynanın kameraya yansıttığı yerde
+    // (kamera uzayında) donar, dönen bıçak parıltıyı üstünden geçirir
+    Light parilti;
+    int parlitiPencere = -1;
+    Vector3 parlitiYer;
+    static readonly Vector2[] ParlitiPencereleri = { new Vector2(0.34f, 0.56f), new Vector2(1.00f, 1.22f) };
+    static readonly Vector3 BaltaAgizMerkez = new Vector3(0f, 0.19f, 0.045f);
+    static readonly Color ParlitiRengi = new Color(0.9f, 0.94f, 1f);
+    const float ParlitiMenzil = 0.3f, ParlitiUzak = 0.20f;
+    public Light ParlitiIsigi => parilti;
+    public float ParlitiSiddeti => parilti != null && parilti.enabled ? parilti.intensity : 0f;
+    void ParlitiYaz()
+    {
+        Transform b = aktif && silah is Balta && !savurmaDevraldi && BaltaKollari.Koreografi == 2 && cam != null && !TestParlitiKapali ? BaltaModeli() : null;
+        int pencere = -1;
+        if (b != null)
+            for (int i = 0; i < ParlitiPencereleri.Length; i++)
+                if (t > ParlitiPencereleri[i].x && t < ParlitiPencereleri[i].y) pencere = i;
+        if (pencere >= 0 && pencere != parlitiPencere)
+        {
+            // bıçak ortası + aynanın yansıttığı yönde 20 cm: L = 2(n.V)n - V
+            Vector3 c = b.TransformPoint(BaltaAgizMerkez), v = (cam.position - c).normalized, n = b.right;
+            if (Vector3.Dot(n, v) < 0f) n = -n;
+            Vector3 ayna = 2f * Vector3.Dot(n, v) * n - v;
+            parlitiYer = cam.InverseTransformPoint(c + ayna * ParlitiUzak);
+        }
+        parlitiPencere = pencere;
+        float s = 0f;
+        if (pencere >= 0)
+        {
+            if (gunSistemi == null) gunSistemi = FindObjectOfType<GeceGunduzSistemi>();
+            float gece = gunSistemi != null ? gunSistemi.GeceAgirligi : 0f;
+            Vector2 p = ParlitiPencereleri[pencere];
+            float e = Mathf.Sin(Mathf.PI * (t - p.x) / (p.y - p.x));
+            s = ParlitiTaban * e * e * gece * Mathf.Clamp01(1f - DolguOrtam * 0.5f) * dolguWi;
+        }
+        if (s <= 0.0005f) { if (parilti != null && parilti.enabled) parilti.enabled = false; return; }
+        if (parilti == null)
+        {
+            var go = new GameObject("IncelemeParlitiIsigi");
+            parilti = go.AddComponent<Light>();
+            parilti.type = LightType.Point;
+            parilti.range = ParlitiMenzil;
+            parilti.shadows = LightShadows.None;
+            parilti.color = ParlitiRengi;
+            parilti.renderMode = LightRenderMode.ForcePixel;
+        }
+        if (parilti.transform.parent != cam) parilti.transform.SetParent(cam, false);
+        parilti.transform.localPosition = parlitiYer;
+        parilti.enabled = true;
+        parilti.intensity = s;
     }
 }

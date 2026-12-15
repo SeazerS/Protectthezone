@@ -16,6 +16,7 @@ using Object = UnityEngine.Object;
 // D0 inceleme yokken isik kapali (kare ayni), D1 giris 0.25 sn / iptal ve bitis <= 0.2 sn, D2 lambasiz karanlikta eldiven luma 0.05-0.15 (bes silah),
 // D3 silahta isiktan gelen en yuksek luma <= 0.6 ve patlama yok, D4 1.5 m duvar ve 2 m zombi farki <= 1/255, D5 destek bolgesinde ek parlama <= 0.05,
 // D6 gunduz 0, D7 Low kalitede hata yok. Onay kareleri (oyuncu kamerasi, HUD'lu). -diOut <klasor> [-diTara] (siddet taramasi)
+// 12.12 D8: balta gece spot dolgusu + agiz parlitisi (eldiven, celik, parlti gorunurlugu, duvar, gunduz; -diTara ile BaltaDolgu x ParlitiTaban)
 public static class DolguIsik1012
 {
     static string cikti;
@@ -251,6 +252,150 @@ public static class DolguIsik1012
 
     static Vector3 karanlikYer, destekYer;
 
+    // ---------------------------------------------------------------- D8 (12.12): balta gece spot dolgusu + agiz parlitisi
+    // D2 eldiven luma 0.05-0.15 (0.40 / 1.05 / 1.45 / 2.00), D3 celik (dolgu + parlti) 5x5 <= 0.6 ve patlama yok (0.40 0.48 1.05 1.12 1.45
+    // 1.75 1.95 2.00), parlti gorunur: agiz maskesinde 5x5 artis >= 0.12 (0.45 / 1.11; acik - parlti kapali, ayni poz), D4 1.5 m duvar <= 1/255
+    // (0.45), D6 gunduz iki isik da 0. -diTara: 0.45 / 1.05'te BaltaDolgu x ParlitiTaban taramasi
+    static bool Icinde(float an, params float[] l) => l.Any(x => Mathf.Abs(x - an) < 1e-3f);
+    // ayni pozda uc cizim: hepsi acik, parlti kapali, iki isik da kapali
+    static (Color32[] acik, Color32[] parlitisiz, Color32[] karanlik) Uclu()
+    {
+        var si = SilahInceleme.Instance;
+        Light dl = si.DolguIsigi, pl = si.ParlitiIsigi;
+        bool de = dl != null && dl.enabled, pe = pl != null && pl.enabled;
+        var a = Ciz(false);
+        if (pl != null) pl.enabled = false;
+        var b = Ciz(false);
+        if (dl != null) dl.enabled = false;
+        var c = Ciz(false);
+        if (dl != null) dl.enabled = de;
+        if (pl != null) pl.enabled = pe;
+        return (a, b, c);
+    }
+    // maskede isiktan gelen luma artisinin en buyuk 5x5 alan ortalamasi; tek piksel en cok ve yeni patlayan (>= 0.98) piksel sayisi
+    static float Alan5(Color32[] a, Color32[] k, bool[] m, out float tek, out int patlama)
+    {
+        int W = rt.width, H = rt.height;
+        var artis = new float[m.Length];
+        tek = 0f; patlama = 0;
+        for (int i = 0; i < m.Length; i++)
+        {
+            if (!m[i]) continue;
+            float la = Luma(a[i]), lk = Luma(k[i]);
+            artis[i] = Mathf.Max(0f, la - lk);
+            tek = Mathf.Max(tek, artis[i]);
+            if (la >= 0.98f && lk < 0.98f) patlama++;
+        }
+        var ig = new double[(W + 1) * (H + 1)];
+        for (int y = 0; y < H; y++) { double satir = 0; for (int x = 0; x < W; x++) { satir += artis[y * W + x]; ig[(y + 1) * (W + 1) + x + 1] = ig[y * (W + 1) + x + 1] + satir; } }
+        float en = 0f;
+        for (int y = 0; y + 5 <= H; y++)
+            for (int x = 0; x + 5 <= W; x++)
+            {
+                double s = ig[(y + 5) * (W + 1) + x + 5] - ig[y * (W + 1) + x + 5] - ig[(y + 5) * (W + 1) + x] + ig[y * (W + 1) + x];
+                if (s > en * 25.0) en = (float)(s / 25.0);
+            }
+        return en;
+    }
+
+    static IEnumerator D8()
+    {
+        var si = SilahInceleme.Instance;
+        var gun = Object.FindObjectOfType<GeceGunduzSistemi>();
+        L($"==== D8 balta gece: BaltaDolgu {F(SilahInceleme.BaltaDolgu)}, ParlitiTaban {F(SilahInceleme.ParlitiTaban)}, gece agirligi {F(gun != null ? gun.GeceAgirligi : -1f)}");
+        // 12.12: ilk olcumde eldiven aydinlanmadi, celik parladi; dolgu ve parlti kapatildi (yedek plan R9). Kapaliyken D8 atlanir (-diTara haric)
+        if (SilahInceleme.BaltaDolgu <= 0f && SilahInceleme.ParlitiTaban <= 0f && Arg("-diTara") == null) { L("BILGI D8 atlandi: balta dolgu ve parlti kapali (BaltaDolgu = ParlitiTaban = 0)"); yield break; }
+        foreach (var x in Sec(4)) yield return x;
+        foreach (var anm in S.GetComponentsInChildren<Animator>(true)) anm.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        foreach (var smr in S.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = true;
+        var bkol = S.GetComponent<BaltaKollari>();
+        Kontrol(si.Baslat(), "D8 balta incelemesi basladi");
+        foreach (float an in new[] { 0.40f, 0.45f, 0.48f, 1.05f, 1.11f, 1.12f, 1.45f, 1.75f, 1.95f, 2.00f })
+        {
+            int guv = 0;
+            while (SilahInceleme.Suruyor && si.Zaman < an - 1e-3f && guv++ < 300) yield return 1;
+            if (!SilahInceleme.Suruyor) { Kontrol(false, $"D8 {F(an, "F2")}: inceleme erken bitti"); break; }
+            SilahInceleme.TestSabitZaman = si.Zaman;
+            yield return 4;
+            float z = si.Zaman;
+            var em = EldivenMaskesi(); var sm = Maske(SilahOrguleri());
+            var bm = bkol != null && bkol.balta != null ? Maske(bkol.balta.GetComponentsInChildren<Renderer>(false)) : sm;
+            var (acik, parlitisiz, karanlik) = Uclu();
+            var (ea, ek, en) = Ortalama(acik, karanlik, em);
+            float celik = Alan5(acik, karanlik, sm, out float celikTek, out int patlama);
+            float par = Alan5(acik, parlitisiz, bm, out float parTek, out _);
+            string bilgi = $"t {F(z)}: dolgu {F(si.DolguSiddeti, "F4")} (celik kisma {F(si.CelikKisma, "F2")}), parlti {F(si.ParlitiSiddeti, "F4")}, ortam {F(si.DolguOrtam, "F2")}; eldiven acik {F(ea)} / karanlik {F(ek)} ({en} px), celik 5x5 {F(celik)} / tek piksel {F(celikTek)} (yeni patlayan {patlama}), parlti 5x5 {F(par)} / tek piksel {F(parTek)}";
+            if (Icinde(an, 0.40f, 1.05f, 1.45f, 2.00f)) Kontrol(ea >= 0.05f && ea <= 0.15f, $"D8 D2 balta eldiven luma {F(ea)} (kapi 0.05-0.15); {bilgi}");
+            if (Icinde(an, 0.40f, 0.48f, 1.05f, 1.12f, 1.45f, 1.75f, 1.95f, 2.00f)) Kontrol(patlama == 0 && celik <= 0.6f, $"D8 D3 balta celik (dolgu + parlti) 5x5 {F(celik)} (kapi <= 0.6, yeni patlayan yok); {bilgi}");
+            if (Icinde(an, 0.45f, 1.11f)) Kontrol(par >= 0.12f, $"D8 parlti gorunur: agiz maskesinde 5x5 artis {F(par)} (kapi >= 0.12; acik / parlti kapali ayni poz); {bilgi}");
+            if (!Icinde(an, 0.40f, 0.48f, 1.05f, 1.12f, 1.45f, 1.75f, 1.95f, 2.00f, 0.45f, 1.11f)) L("BILGI D8 " + bilgi);
+            Kaydet($"balta_d8_{an:0.00}".Replace('.', '_').Replace(',', '_'));
+            if (Icinde(an, 0.45f))
+            {
+                // D4: 1.5 m duvar, balta isiklari (dolgu + parlti) acik / kapali
+                var duvar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.Destroy(duvar.GetComponent<Collider>());
+                duvar.transform.position = cam.transform.position + cam.transform.forward * 1.5f;
+                duvar.transform.rotation = cam.transform.rotation;
+                duvar.transform.localScale = new Vector3(4f, 3f, 0.05f);
+                yield return 2;
+                var dm = Maske(new[] { duvar.GetComponent<Renderer>() });
+                var km = Maske(KolOrguleri().Concat(SilahOrguleri()));
+                var tut = new HashSet<Renderer>(KolOrguleri().Concat(SilahOrguleri())) { duvar.GetComponent<Renderer>() };
+                var kapat = Object.FindObjectsOfType<Renderer>().Where(r => r.enabled && !tut.Contains(r)).ToList();
+                foreach (var r in kapat) r.enabled = false;
+                var (wa, _, wk) = Uclu();
+                foreach (var r in kapat) r.enabled = true;
+                int farkUzak = 0, W = rt.width, H = rt.height;
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        int i = y * W + x; if (!dm[i] || km[i]) continue;
+                        bool yakin = false;
+                        for (int dy = -24; dy <= 24 && !yakin; dy += 6) for (int dx = -24; dx <= 24 && !yakin; dx += 6)
+                        { int xx = x + dx, yy2 = y + dy; if (xx >= 0 && xx < W && yy2 >= 0 && yy2 < H && km[yy2 * W + xx]) yakin = true; }
+                        if (!yakin) farkUzak = Math.Max(farkUzak, Math.Max(Math.Abs(wa[i].r - wk[i].r), Math.Max(Math.Abs(wa[i].g - wk[i].g), Math.Abs(wa[i].b - wk[i].b))));
+                    }
+                Kontrol(farkUzak <= 1, $"D8 D4 1.5 m duvar (balta dolgu + parlti): acik / kapali en buyuk fark {farkUzak}/255 (silah / kol kenarindan 24 px uzakta; kapi <= 1)");
+                Object.Destroy(duvar);
+                yield return 2;
+            }
+            if (tara && Icinde(an, 0.45f, 1.05f))
+            {
+                float d0 = SilahInceleme.BaltaDolgu, p0 = SilahInceleme.ParlitiTaban;
+                foreach (float bd in new[] { 0.03f, 0.045f, 0.06f, 0.08f, 0.10f })
+                    foreach (float pt in new[] { 0.01f, 0.02f, 0.03f, 0.05f })
+                    {
+                        SilahInceleme.BaltaDolgu = bd; SilahInceleme.ParlitiTaban = pt;
+                        yield return 2;
+                        var (a2, p2, k2) = Uclu();
+                        var (e2, _, _) = Ortalama(a2, k2, em);
+                        float c2 = Alan5(a2, k2, sm, out _, out int pat2);
+                        float g2 = Alan5(a2, p2, bm, out _, out _);
+                        L($"TARA D8 t {F(an, "F2")} BaltaDolgu {F(bd)} ParlitiTaban {F(pt, "F2")}: eldiven {F(e2)}, celik 5x5 {F(c2)} (yeni patlayan {pat2}), parlti 5x5 {F(g2)}, dolgu {F(si.DolguSiddeti, "F4")}, parlti {F(si.ParlitiSiddeti, "F4")}");
+                    }
+                SilahInceleme.BaltaDolgu = d0; SilahInceleme.ParlitiTaban = p0;
+                yield return 2;
+            }
+            SilahInceleme.TestSabitZaman = -1f;
+        }
+        SilahInceleme.TestSabitZaman = -1f;
+        var eb = Birak(); while (eb.MoveNext()) yield return eb.Current;
+        // D6 balta: gunduz iki isik da yanmaz
+        if (gun != null)
+        {
+            gun.Saat = 12f;
+            yield return 10;
+            Kontrol(si.Baslat(), "D8 gunduz balta incelemesi basladi");
+            int guv = 0;
+            while (SilahInceleme.Suruyor && si.Zaman < 0.45f && guv++ < 300) yield return 1;
+            Kontrol(si.DolguSiddeti == 0f && si.ParlitiSiddeti == 0f, $"D8 D6 gunduz (gece agirligi {F(gun.GeceAgirligi)}): balta dolgu {F(si.DolguSiddeti, "F4")}, parlti {F(si.ParlitiSiddeti, "F4")} (kapi 0)");
+            eb = Birak(); while (eb.MoveNext()) yield return eb.Current;
+            gun.Saat = 23f;
+            yield return 10;
+        }
+    }
+
     static IEnumerator Akis()
     {
         var si = SilahInceleme.Instance;
@@ -441,17 +586,26 @@ public static class DolguIsik1012
                 L($"BILGI zombi govde merkezi kameraya {F(zu, "F2")} m, oyuncuya yatay {F(new Vector2(zg.x - fpc.transform.position.x, zg.z - fpc.transform.position.z).magnitude, "F2")} m");
                 var zb = z.GetComponentsInChildren<Renderer>(false).Where(r => r.enabled).Select(r => r.bounds).ToList();
                 L($"BILGI zombi {z.name} kameraya {F(zu, "F2")} m, orgu {zb.Count}, govde merkezi {(zb.Count > 0 ? zb[0].center.ToString("F2") : "-")}, oyuncu {fpc.transform.position.ToString("F2")}");
-                var zm = Maske(z.GetComponentsInChildren<Renderer>(false));
-                var tutZ = new HashSet<Renderer>(KolOrguleri().Concat(SilahOrguleri()).Concat(z.GetComponentsInChildren<Renderer>(false)));
-                var kapatZ = Object.FindObjectsOfType<Renderer>().Where(r => r.enabled && !tutZ.Contains(r)).ToList();
-                foreach (var r in kapatZ) r.enabled = false;
-                var (za, zk) = Cift();
-                foreach (var r in kapatZ) r.enabled = true;
+                // 11.12: zombinin ekrandaki kapladigi piksel kareden kareye cok degisiyor (toprak cikisi / durus: 9 px ... 48 000 px); gorunur oldugu ilk karede olc (en cok 8 deneme)
                 int zf = 0, zn = 0;
-                for (int i = 0; i < zm.Length; i++)
+                for (int deneme = 0; deneme < 8; deneme++)
                 {
-                    if (!zm[i] || km[i]) continue;
-                    zf = Math.Max(zf, Math.Max(Math.Abs(za[i].r - zk[i].r), Math.Max(Math.Abs(za[i].g - zk[i].g), Math.Abs(za[i].b - zk[i].b)))); zn++;
+                    var zm = Maske(z.GetComponentsInChildren<Renderer>(false));
+                    var tutZ = new HashSet<Renderer>(KolOrguleri().Concat(SilahOrguleri()).Concat(z.GetComponentsInChildren<Renderer>(false)));
+                    var kapatZ = Object.FindObjectsOfType<Renderer>().Where(r => r.enabled && !tutZ.Contains(r)).ToList();
+                    foreach (var r in kapatZ) r.enabled = false;
+                    var (za, zk) = Cift();
+                    foreach (var r in kapatZ) r.enabled = true;
+                    zf = 0; zn = 0;
+                    for (int i = 0; i < zm.Length; i++)
+                    {
+                        if (!zm[i] || km[i]) continue;
+                        zf = Math.Max(zf, Math.Max(Math.Abs(za[i].r - zk[i].r), Math.Max(Math.Abs(za[i].g - zk[i].g), Math.Abs(za[i].b - zk[i].b)))); zn++;
+                    }
+                    if (zn > 200) break;
+                    L($"BILGI D4 zombi {deneme + 1}. denemede {zn} px (zombi yeterince gorunmuyor), 30 kare sonra tekrar");
+                    yield return 30;
+                    z.transform.position = zp;
                 }
                 Kontrol(zn > 200 && zf <= 1, $"D4 zombi ({F(zu, "F2")} m): isik acik / kapali en buyuk fark {zf}/255 ({zn} px; kapi <= 1)");
                 Object.Destroy(z.gameObject);
@@ -459,6 +613,9 @@ public static class DolguIsik1012
             }
             e = Birak(); while (e.MoveNext()) yield return e.Current;
         }
+
+        // D8 (12.12): balta gece spot dolgusu + agiz parlitisi (ayni karanlik yer, fener kapali)
+        e = D8(); while (e.MoveNext()) yield return e.Current;
 
         // lamba altinda sniper (bilgi + onay karesi)
         SokakLambasi enYakin = null; float enD = float.MaxValue;

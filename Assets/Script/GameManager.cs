@@ -208,6 +208,8 @@ public class GameManager : MonoBehaviour
         if (oyuncu != null && oyuncu.GetComponent<DusmeKorumasi>() == null) oyuncu.gameObject.AddComponent<DusmeKorumasi>();
         // adımla salınan kamera, basış darbeleri, koşu dalışı, iniş çöküşü (21.11)
         if (oyuncu != null && oyuncu.GetComponent<HareketHissi>() == null) oyuncu.gameObject.AddComponent<HareketHissi>();
+        // 12.12 oyuncunun nefesi: yorulunca nefes nefese, dinlenince düzelir; adım, balta, korku, incelemeyle
+        if (oyuncu != null && oyuncu.GetComponent<OyuncuNefesi>() == null) oyuncu.gameObject.AddComponent<OyuncuNefesi>();
         // eşya itme, patlayan varil / tüp
         Etkilesim.Kur();
         // 24.11: Karantina'da patlayıcılar zombi yoluna, dalga arasında yenilenir
@@ -1271,6 +1273,8 @@ public class GameManager : MonoBehaviour
 
     public void AnaMenuyeDon()
     {
+        // geçiş sürüyorsa ikinci tıklama yok sayılır
+        if (SahneGecisi.Suruyor) return;
         if (!Application.CanStreamedLevelBeLoaded(anaMenuSahnesi))
         {
             Debug.LogWarning("Ana menu sahnesi '" + anaMenuSahnesi + "' Build Settings'te yok (Oyun > Menu ve Savunma > Hepsini kur).");
@@ -1281,7 +1285,8 @@ public class GameManager : MonoBehaviour
         // duraklatıp menüye dönülen koşunun öldürme / dalga kaydı kaybolmasın
         PlayerPrefs.Save();
         YeniOyunHazirla();
-        SceneManager.LoadScene(anaMenuSahnesi);
+        // 14.12: eşzamanlı yükleme oyunu bir an donduruyordu (sonra menü geliyordu): ekran kararır, menü arkada yüklenir
+        SahneGecisi.Yukle(anaMenuSahnesi);
     }
 
     // menüden yeni oyun: 1. dalgadan başla

@@ -271,7 +271,8 @@ public static class AnimOyunIciTest
         // S3 koşu: yürürken başlayan inceleme koşuya geçince kesilir; koşarken başlamaz (24.11 akşam 3)
         Sonra(2, () => { girdi.move = new Vector2(0f, 1f); olcAnahtar = ad + "_kos"; Kontrol(SilahInceleme.Instance.Baslat(), $"{ad}: yururken inceleme basladi"); });
         Kosulla(1, () => SilahInceleme.Instance.Zaman >= sure * 0.4f || !SilahInceleme.Suruyor, () => girdi.sprint = true);
-        Sonra(14, () =>
+        // balta iptali 0.45 sn (cevirme koreografisi): bitisi 14 degil 20 karede beklenir
+        Sonra(w == 4 ? 20 : 14, () =>
         {
             Kontrol(!SilahInceleme.Suruyor, $"{ad}: kosuya gecince inceleme kesildi (kosu agirligi {SilahSalinim.KosuAgirligi:F2})");
             Cek($"{w}_{ad}_03_kos_kesildi");

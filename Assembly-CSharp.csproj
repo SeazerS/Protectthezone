@@ -113,6 +113,7 @@
     <Compile Include="Assets\Script\Arayuz\HudGorunum.cs" />
     <Compile Include="Assets\StarterAssets\Mobile\Scripts\VirtualInputs\UIVirtualTouchZone.cs" />
     <Compile Include="Assets\Script\Harita\YagmurluHava.cs" />
+    <Compile Include="Assets\Script\Ses\OyuncuNefesi.cs" />
     <Compile Include="Assets\Script\SonMermiKlipleri.cs" />
     <Compile Include="Assets\Script\Ses\OyuncuAdimSesi.cs" />
     <Compile Include="Assets\UnityTechnologies\ParticlePack\Shared\Ramps\Runtime\RampAsset.cs" />
@@ -156,6 +157,7 @@
     <Compile Include="Assets\Script\BombaciAsker.cs" />
     <Compile Include="Assets\Script\Arayuz\UiYardim.cs" />
     <Compile Include="Assets\Script\ParticleTimeOut.cs" />
+    <Compile Include="Assets\Script\Ses\NefesModeli.cs" />
     <Compile Include="Assets\Script\TuvalOlcegi.cs" />
     <Compile Include="Assets\Script\Etkilesim\Patlama.cs" />
     <Compile Include="Assets\Script\Silahlar\Pompalı.cs" />
@@ -230,6 +232,7 @@
     <Compile Include="Assets\Script\BossSersemleme.cs" />
     <Compile Include="Assets\Script\AnaMenu.cs" />
     <Compile Include="Assets\Script\Silahlar\NamluEfekti.cs" />
+    <Compile Include="Assets\Script\SahneGecisi.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
@@ -239,6 +242,7 @@
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader" />
     <None Include="Assets\Resources\Dil\en_veri.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc" />
+    <None Include="Assets\Resources\Nefes\nefes_tablo.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader" />
     <None Include="Assets\Resources\BossGirisi\boss_soz_zarf.txt" />
     <None Include="Assets\Material\Shader\KarliLit.shader" />

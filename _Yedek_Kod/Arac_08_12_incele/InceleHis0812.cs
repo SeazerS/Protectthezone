@@ -53,6 +53,9 @@ public static class InceleHis0812
         ("surgu_kapa", "surgu_kapa", "surgu_kapa", 1f),
         ("suzme_sonu", "balta_suzme", "balta_son", 1f),
         ("yakalama", "magnum_horoz", "horoz", 1f),
+        // 11.12 gece balta firlatma koreografisi: sol el kavrama + yakalama titremeleri baltaCek sesiyle
+        ("kavrama", "balta_cek", "balta_cek", 1.1f),
+        ("balta_yakalama", "balta_cek", "balta_cek", 1f),
     };
 
     static string Arg(string ad) { var x = Environment.GetCommandLineArgs(); int i = Array.IndexOf(x, ad); return i >= 0 && i + 1 < x.Length ? x[i + 1] : null; }
@@ -172,6 +175,7 @@ public static class InceleHis0812
         atak["surgu_ac"] = Atak("surgu_ac", 0f, 0.28f);
         atak["surgu_kapa"] = Atak("surgu_kapa", 0f, 0.26f);
         atak["balta_son"] = Atak("balta_suzme", 0.67f, 0.78f);
+        atak["balta_cek"] = Atak("balta_cek", 0f, 0.25f);
         L("BILGI klip tik anlari (wav, -6 dB atak): " + string.Join(", ", atak.Select(x => x.Key + " " + F(x.Value))));
         Kontrol(atak.Values.All(v => v >= 0f), "tik tablosu wav'lardan okundu");
     }
@@ -490,12 +494,14 @@ public static class InceleHis0812
         var si = SilahInceleme.Instance;
         MekanikHazirla();
         orn.Clear();
+        // incelemeden once calmaya baslamis kaynaklar (silaha gecis sesi balta_cek 0.63, inceleme sesiyle ayni klip) sayilmaz: bitis zamani degismemis olanlar
+        var onceBitis = Havuz().ToDictionary(x => x.a, x => x.bitis);
         si.Baslat();
         int guv = 0;
         while (SilahInceleme.Suruyor && si.Zaman < an && guv++ < 200) { Ornekle(); yield return 1; }
         float incT = si.Zaman;
         var adlar = new HashSet<string>(sesler.Where(s => s.seri == seri).Select(s => s.ad));
-        var iz = Havuz().Where(x => x.a.clip != null && adlar.Contains(x.a.clip.name) && x.bitis > Time.unscaledTime && x.a.volume > 0f).Select(x => x.a).ToList();
+        var iz = Havuz().Where(x => x.a.clip != null && adlar.Contains(x.a.clip.name) && x.bitis > Time.unscaledTime && x.a.volume > 0f && !(onceBitis.TryGetValue(x.a, out float ob) && Mathf.Abs(ob - x.bitis) < 1e-4f)).Select(x => x.a).ToList();
         var v0 = iz.Select(a => a.volume).ToArray();
         var klip = iz.Select(a => a.clip.name).ToArray();
         float surgu0 = surguT != null ? surguT.parent.TransformVector(surguT.localPosition - surguTaban).magnitude * 1000f : 0f;

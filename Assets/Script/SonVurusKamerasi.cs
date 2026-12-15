@@ -42,7 +42,7 @@ public class SonVurusKamerasi : MonoBehaviour
     static int zorlananKare = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Sifirla() { etkin = null; zorlanan = null; zorlananKare = -1; TestAdimi = 0f; }
+    static void Sifirla() { etkin = null; zorlanan = null; zorlananKare = -1; TestAdimi = 0f; TestAdayYok = false; }
 
     // pompalı: saçmaların toplamı öldürüyor, bu karede bu zombiye gelen bütün saçmalar ertelensin
     public static void SacmaZorla(Dusman d) { zorlanan = d; zorlananKare = Time.frameCount; }
@@ -70,6 +70,15 @@ public class SonVurusKamerasi : MonoBehaviour
         try
         {
             k.Kur(gm, d, silah, kayit);
+        }
+        catch (AdayYok)
+        {
+            // 14.12 (Fable): hiçbir yerden düzgün görünmüyor (dar köşe): kötü açı gösterilmez, isabet hemen işlenir, doğrudan ZAFER
+            Debug.Log("Son mermi kamerasi: duzgun tanik yeri yok, sinematik atlandi");
+            k.GeriVer();
+            k.bitti = true;
+            Destroy(go);
+            return false;
         }
         catch (Exception e)
         {
@@ -178,12 +187,14 @@ public class SonVurusKamerasi : MonoBehaviour
         gm = g; dusman = d; silah = s;
         yakalamaKaresi = Time.frameCount;
         isabetler.Add(ilk);
-        Time.timeScale = 0f;
+        korunmaOnce = d.zararGormezMi;
 
         tur = s is Pompalı ? "sacma" : s is Sniper ? "sniper" : s is Magnum ? "magnum" : "tufek";
         namlu0 = s.NamluNoktasi;
 
         engelMaskesi = Physics.DefaultRaycastLayers & ~(1 << d.gameObject.layer) & ~(1 << 8) & ~(1 << 9) & ~(1 << 2);
+        // 14.12 kamera duvara / zombiye girmesin: oyuncu (8) ve yok sayılan (2) dışında her şey; vurulan zombi kemiklerinden ölçülür
+        kameraMaskesi = Physics.DefaultRaycastLayers & ~(1 << 8) & ~(1 << 2);
         zombiRenderer = d.GetComponentsInChildren<Renderer>();
         var an = d.GetComponentInChildren<Animator>();
         if (an != null && an.isHuman)
@@ -194,9 +205,14 @@ public class SonVurusKamerasi : MonoBehaviour
         }
         gogus = GogusNoktasi();
         animator = an;
+        GovdeKur(an);
+        DigerZombileriTopla();
+        BoyOlcuHesapla();
+        EngelleriTopla();
+        // düzgün tanık yeri yoksa burada AdayYok atılır: zaman henüz donmadı, hiçbir şey değişmedi
         YolKur();
+        Time.timeScale = 0f;
         // uçuşta zaman ağır akar: hedef zombiye başka hasar (yankı, ateş, bomba) gelmesin, yeni saldırı başlatmasın
-        korunmaOnce = d.zararGormezMi;
         d.zararGormezMi = true;
         OlumKlibiSec();
 
@@ -275,10 +291,16 @@ public class SonVurusKamerasi : MonoBehaviour
         engelKutulari.Clear();
         if (dusman == null) return;
         Vector3 m = dusman.transform.position;
-        float r = 3f * Mathf.Max(1f, boyOlcu);
+        // 14.12: kamera adayları (tanık, ölüm yörüngesi) 3.5 m'ye dek uzanıyor
+        float r = 4.5f * Mathf.Max(1f, boyOlcu);
+        // oyuncunun silahı / kolları dekor sayılmasın (yakın atışta namlu çekimi onları engel sanıyordu)
+        var oyuncuParca = new HashSet<Renderer>();
+        var oy = FindObjectOfType<StarterAssets.FirstPersonController>();
+        if (oy != null) oyuncuParca.UnionWith(oy.GetComponentsInChildren<Renderer>(true));
+        if (gm != null && gm.Weapons != null) foreach (GameObject w in gm.Weapons) if (w != null) oyuncuParca.UnionWith(w.GetComponentsInChildren<Renderer>(true));
         foreach (var mr in FindObjectsOfType<MeshRenderer>())
         {
-            if (mr == null || !mr.enabled || mr.transform.IsChildOf(dusman.transform)) continue;
+            if (mr == null || !mr.enabled || mr.transform.IsChildOf(dusman.transform) || oyuncuParca.Contains(mr)) continue;
             Bounds b = mr.bounds;
             if (b.size.x > 4f || b.size.z > 4f || b.size.y > 4f || b.size.y < 0.15f) continue;
             if (b.max.y < m.y + 0.15f || b.min.y > m.y + 2.5f) continue;
@@ -385,9 +407,18 @@ public class SonVurusKamerasi : MonoBehaviour
         tSon = tur == "sacma" ? 0.7f : 0.85f;
         tUcus = tHizli + tSon;
         tCarpma = TGiris + tUcus;
-        TanikSec();
+        Vector3 tanik0 = tanikPos;
+        // kurulumda düzgün tanık yeri yoksa sinematik hiç başlamaz; sonradan (saçmalar eklenince) bulunamazsa eskisi kalır
+        if (!TanikSec())
+        {
+            if (!yolKuruldu) throw new AdayYok();
+            tanikPos = tanik0;
+        }
+        yolKuruldu = true;
         tanikOfset = tanikPos - hedef;
     }
+
+    bool yolKuruldu;
 
     Vector3 tanikOfset;
 
@@ -966,13 +997,18 @@ public class SonVurusKamerasi : MonoBehaviour
         }
         else if (!tanik)
         {
-            Poz pf = TakipPoz(b, hx, olcek);
-            kp = hx < 0.15f ? Poz.Karis(pa, pf, Ara(hx, 0f, 0.15f)) : pf;
+            Poz pf = TakipPoz(b, hx, olcek, dt);
+            // 14.12: takip yola 30 derece bakıyor; namludan geçiş süreye bağlı (0.35 sn), kısa atışta 4-6 karede 30 derece savruluyordu
+            float gecis = Ara(t - TGiris, 0f, NamluGecis);
+            kp = gecis < 1f ? Poz.Karis(pa, pf, gecis) : pf;
         }
         else
         {
-            Vector3 bak = hedef - yon * Mathf.Lerp(0.45f, 0.2f, Yum(sx));
-            kp = Poz.Bak(tanikPos + (hedef - tanikPos) * (0.08f * Yum(sx)), bak, Mathf.Lerp(36f, 32f, sx));
+            // 14.12 bakış mermiyle giriş arasında: mermi gelirken ikisi de kadrajda, kadraj sona doğru daralır
+            Vector3 bak = TanikBakis(b);
+            // zombi ağır çekimde kıpırdıyor: tanık yeri onunla gider, gövdeye / engele girerse dışarıda tutulur
+            Vector3 tp = GuvenliYer(tanikPos + (hedef - tanikPos) * (0.08f * Yum(sx)), 0.15f, 0.32f * boyOlcu);
+            kp = Poz.Bak(tp, bak, Mathf.Lerp(TanikFov0, TanikFov1, Yum(sx)));
         }
         // irkilme: donmanın ilk anı
         kp.pos += (UnityEngine.Random.insideUnitSphere * 0.004f) * Mathf.Exp(-t / 0.12f);
@@ -1041,51 +1077,429 @@ public class SonVurusKamerasi : MonoBehaviour
     {
         float yan = Vector3.Dot(namlu - kam0Pos, sag) >= 0f ? -1f : 1f;
         Vector3 pos = namlu - yon * 0.45f + sag * (0.16f * yan) + ust * 0.07f;
+        // 14.12 o yan duvara / dekora yaslıysa öbür yan
+        if (!KameraBos(pos, 0.05f, 0.1f))
+        {
+            Vector3 ters = namlu - yon * 0.45f - sag * (0.16f * yan) + ust * 0.07f;
+            if (KameraBos(ters, 0.05f, 0.1f)) pos = ters;
+        }
         Vector3 fark = pos - namlu;
         if (Physics.SphereCast(namlu, 0.04f, fark.normalized, out RaycastHit h, fark.magnitude, engelMaskesi, QueryTriggerInteraction.Ignore))
             pos = namlu + fark.normalized * Mathf.Max(0.12f, h.distance - 0.03f);
         return Poz.Bak(pos, namlu + yon * 0.8f, 46f);
     }
 
-    // merminin yan-arkasından: mermi ekranın bir yanında, ilerideki zombi ortaya yakın; açı yavaşça yandan alta iner
-    Poz TakipPoz(Vector3 b, float x, float olcek)
+    // merminin arkasından, hafif yandan-üstten izler; bakış yolun ilerisinde (hedef ortaya yakın, mermi alt üçte birde, nereye gittiği okunur).
+    // 14.12: 13 cm × ölçek çok içerideydi (mermi ekranı kaplıyordu) ve duvar dibinde kamera 5 cm'ye çöküyordu: artık 0.3-0.4 m geride;
+    // istenen yan kapalıysa (duvar, dekor, zombi) kamera mermi ekseni etrafında açık yana yumuşakça döner
+    float takipAci = float.NaN, takipAciHiz;
+    static readonly float[] TakipSapma = { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 120f, -120f, 150f, -150f, 180f };
+
+    Vector3 TakipYeri(Vector3 b, float aci, float geri, float yanUz)
     {
-        float aci = Mathf.Lerp(38f, 6f, x) * Mathf.Deg2Rad;
-        Vector3 ofs = sag * (Mathf.Cos(aci) * yorungeYon) + ust * Mathf.Sin(aci);
-        Vector3 pos = b - yon * (0.13f * olcek) + ofs * (0.085f * olcek);
-        // duvar dibinden geçen mermide kamera duvara girmesin
-        Vector3 fark = pos - b;
-        if (Physics.SphereCast(b, 0.03f, fark.normalized, out RaycastHit h, fark.magnitude, engelMaskesi, QueryTriggerInteraction.Ignore))
-            pos = b + fark.normalized * Mathf.Max(0.05f, h.distance - 0.02f);
-        Vector3 bakis = Vector3.Slerp((b - pos).normalized, yon, 0.5f);
-        return Poz.Bak(pos, pos + bakis, 46f, yorungeYon * Mathf.Lerp(-4f, 3f, x));
+        float a = aci * Mathf.Deg2Rad;
+        return b - yon * geri + (sag * Mathf.Cos(a) + ust * Mathf.Sin(a)) * yanUz;
+    }
+
+    // 14.12 (Fable): yola 25-75 derece açıyla bakılır, tam arkadan yön okunmuyordu. kamera merminin arka-yanında (yatay ağırlıklı), bakış mermiyle
+    // hedef arasında yolla 30 derece: mermi kadraj ortasına yakın, hedef yan tarafta, iz ekranı çaprazlama keser
+    const float TakipBakisAcisi = 30f;
+    public const float NamluGecis = 0.35f;
+
+    Poz TakipPoz(Vector3 b, float x, float olcek, float dt)
+    {
+        float k = Mathf.Lerp(1f, olcek, 0.5f);
+        float geri = 0.34f * k, yanUz = 0.24f * k;
+        float a0 = Mathf.Lerp(16f, 8f, x);
+        float istenen = yorungeYon >= 0f ? a0 : 180f - a0;
+        float hedefAci = istenen;
+        foreach (float s in TakipSapma)
+        {
+            Vector3 p = TakipYeri(b, istenen + s, geri, yanUz);
+            if (KameraBos(p, 0.06f, 0.12f) && GorusAcik(p, b, false)) { hedefAci = istenen + s; break; }
+        }
+        takipAci = float.IsNaN(takipAci) ? hedefAci : Mathf.SmoothDampAngle(takipAci, hedefAci, ref takipAciHiz, 0.1f, Mathf.Infinity, Mathf.Max(dt, 1e-4f));
+        float olc = 1f;
+        Vector3 pos = TakipYeri(b, takipAci, geri, yanUz);
+        // dönerken arada kapalı yerden geçmesin: mermiye doğru kısalır (açı aynı kalır)
+        if (!KameraBos(pos, 0.06f, 0.12f))
+            foreach (float u in new[] { 0.75f, 0.5f, 0.3f })
+            {
+                Vector3 p = TakipYeri(b, takipAci, geri * u, yanUz * u);
+                if (KameraBos(p, 0.05f, 0.1f)) { pos = p; olc = u; break; }
+            }
+        pos = GuvenliYer(pos, 0.05f, 0.1f);
+        // bakış noktası yol üstünde: kameradan yola 30 derece
+        float ileri = Mathf.Max(0.04f, yanUz * olc / Mathf.Tan(TakipBakisAcisi * Mathf.Deg2Rad) - geri * olc);
+        return Poz.Bak(pos, b + yon * ileri, 50f, yorungeYon * Mathf.Lerp(-4f, 3f, x));
     }
 
     float boyOlcu = 1f;
 
-    // girişi yandan görecek yer: sağ ya da sol, kapalıysa yakın yan, o da kapalıysa arkadan
-    void TanikSec()
+    // iri düşmanda (boss, dev) kamera gövdenin içine düşmesin; tanık ve ölüm yörüngesi buna göre
+    void BoyOlcuHesapla()
     {
-        Vector3 bas = hedef - yon * 0.2f;
-        // iri düşmanda (boss, dev) kamera gövdenin içine düşmesin; ölüm yörüngesi de buna göre
         boyOlcu = 1f;
-        if (dusman != null)
+        if (dusman == null) return;
+        Bounds g = dusman.GovdeSiniri;
+        boyOlcu = Mathf.Max(1f, Mathf.Max(g.extents.x, g.extents.z) * 3f / 1.45f);
+    }
+
+    // girişi yandan görecek yer (14.12): yol çevresinde açı / uzaklık / yükseklik adayları puanlanır. kamera duvarın, dekorun, zombinin (vurulan dahil)
+    // içinde olmaz, gövdeye en az 0.4 m (iri düşmanda ölçekli) kalır, girişi ve yolun son yarım metresini açıkça görür
+    // açı: hedeften kameraya yatay yönün atıcı yönüyle yaptığı açı (0 = atıcının arkası, 90 = tam yan). 14.12 (Fable): bakış ile yol arası 25-75 derece,
+    // mermi (tanığın başında) ile giriş birlikte kadrajda; hiçbir aday tutmazsa sinematik yok (kötü açı gösterilmez)
+    static readonly float[] TanikAci = { 45f, 55f, 35f, 62f, 28f, 70f };
+    static readonly float[] TanikUzak = { 1.45f, 1.2f, 1.75f, 2.2f, 0.95f };
+    static readonly float[] TanikYuk = { 0.06f, 0.3f, -0.12f, 0.6f };
+    public const float TanikFov0 = 46f, TanikFov1 = 34f;
+    public static bool TestAdayYok;
+
+    class AdayYok : Exception { }
+
+    // tanık evresinde bakış: mermiyle giriş arası (mermi gelirken ikisi de kadrajda)
+    Vector3 TanikBakis(Vector3 mermi) => Vector3.Lerp(mermi, hedef - yon * 0.06f, 0.5f);
+
+    bool TanikUygun(Vector3 p, float pay)
+    {
+        if (!KameraBos(p, 0.2f, pay)) return false;
+        Vector3 giris = hedef - yon * 0.08f;
+        if (!GorusAcik(p, giris, true)) return false;
+        // tanığın başı, ortası, sonu: mermi görünür, yol açısı 25-75 (5 derece pay), mermi ile giriş aynı kadrajda
+        foreach (float oran in new[] { 1f, 0.5f, 0.04f })
         {
-            Bounds g = dusman.GovdeSiniri;
-            boyOlcu = Mathf.Max(1f, Mathf.Max(g.extents.x, g.extents.z) * 3f / 1.45f);
+            Vector3 m = hedef - yon * (sonBolum * oran);
+            if (oran > 0.3f && !GorusAcik(p, m, true)) return false;
+            Vector3 bak = TanikBakis(m) - p;
+            float aci = Vector3.Angle(bak, yon);
+            if (aci < 30f || aci > 70f) return false;
+            float fov = Mathf.Lerp(TanikFov0, TanikFov1, 1f - oran);
+            float yariY = Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * 16f / 9f) * Mathf.Rad2Deg;
+            if (Vector3.Angle(bak, m - p) > yariY - 6f || Vector3.Angle(bak, giris - p) > yariY - 6f) return false;
         }
-        foreach (float yanUzak in new[] { 1.45f * boyOlcu, 0.85f * boyOlcu })
-            foreach (float yan in new[] { 1f, -1f })
+        return true;
+    }
+
+    bool TanikSec()
+    {
+        BoyOlcuHesapla();
+        if (TestAdayYok) return false;
+        // yolun yatay yönü (sag yatay; dik atışta da tanımlı)
+        Vector3 f = Vector3.Cross(sag, Vector3.up).normalized;
+        bool zv = Physics.Raycast(hedef + Vector3.up * 0.3f, Vector3.down, out RaycastHit zh, 4f, engelMaskesi, QueryTriggerInteraction.Ignore);
+        float pay = 0.4f * boyOlcu;
+        float enIyi = float.MaxValue;
+        Vector3 sec = Vector3.zero;
+        for (int yi = 0; yi < 2; yi++)
+        {
+            float yan = yi == 0 ? 1f : -1f;
+            for (int ai = 0; ai < TanikAci.Length; ai++)
+                for (int ui = 0; ui < TanikUzak.Length; ui++)
+                    for (int hi = 0; hi < TanikYuk.Length; hi++)
+                    {
+                        float puan = ai * 1.0f + ui * 0.8f + hi * 0.9f + yi * 0.3f;
+                        if (puan >= enIyi) continue;
+                        Vector3 d = Quaternion.AngleAxis(-yan * TanikAci[ai], Vector3.up) * -f;
+                        Vector3 p = hedef + d * (TanikUzak[ui] * boyOlcu) + Vector3.up * (TanikYuk[hi] * boyOlcu);
+                        if (zv) p.y = Mathf.Max(p.y, zh.point.y + 0.3f);
+                        if (!TanikUygun(p, pay)) continue;
+                        enIyi = puan; sec = p;
+                    }
+        }
+        if (enIyi == float.MaxValue) return false;
+        tanikPos = sec;
+        float taraf = Vector3.Dot(tanikPos - hedef, sag);
+        yorungeYon = taraf < 0f ? -1f : 1f;
+        return true;
+    }
+
+    // ---------------- 14.12 kamera güvenliği ----------------
+    // kamera hiçbir evrede duvarın, siperin, çarpıştırıcısız dekorun ya da bir zombinin (vurulan dahil) içine girmez; vurulanın gövdesi kemikten
+    // kemiğe kapsüllerle ölçülür (düşerken de). kapalı yer bulunursa dışarı itilir, o da olmazsa son temiz yerde kalır
+    int kameraMaskesi;
+    readonly List<Transform> parcaA = new List<Transform>(), parcaB = new List<Transform>();
+    readonly List<float> parcaR = new List<float>();
+    Transform kafaKemik, boyunKemik;
+    float iskeletOlcek = 1f;
+    readonly List<Renderer[]> digerZombiler = new List<Renderer[]>();
+    readonly RaycastHit[] isinTampon = new RaycastHit[32];
+    Vector3 sonGuvenli;
+    bool guvenliVar;
+
+    void GovdeKur(Animator an)
+    {
+        if (an == null || !an.isHuman) return;
+        Transform B(HumanBodyBones k) => an.GetBoneTransform(k);
+        Transform kalca = B(HumanBodyBones.Hips), kafa = B(HumanBodyBones.Head), omurga = B(HumanBodyBones.Spine);
+        Transform gogusK = B(HumanBodyBones.Chest) != null ? B(HumanBodyBones.Chest) : omurga;
+        Transform boyun = B(HumanBodyBones.Neck) != null ? B(HumanBodyBones.Neck) : gogusK;
+        if (kalca != null && kafa != null) iskeletOlcek = Mathf.Clamp(Vector3.Distance(kalca.position, kafa.position) / 0.62f, 0.6f, 3f);
+        kafaKemik = kafa; boyunKemik = boyun;
+        void Ekle(Transform a, Transform b, float r)
+        {
+            if (a == null || b == null || a == b) return;
+            parcaA.Add(a); parcaB.Add(b); parcaR.Add(r * iskeletOlcek);
+        }
+        Ekle(kalca, omurga, 0.16f); Ekle(omurga, gogusK, 0.17f); Ekle(gogusK, boyun, 0.16f); Ekle(boyun, kafa, 0.07f);
+        Ekle(gogusK, B(HumanBodyBones.LeftUpperArm), 0.08f); Ekle(gogusK, B(HumanBodyBones.RightUpperArm), 0.08f);
+        Ekle(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), 0.07f); Ekle(B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), 0.06f);
+        Ekle(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), 0.07f); Ekle(B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), 0.06f);
+        Ekle(kalca, B(HumanBodyBones.LeftUpperLeg), 0.1f); Ekle(kalca, B(HumanBodyBones.RightUpperLeg), 0.1f);
+        Ekle(B(HumanBodyBones.LeftUpperLeg), B(HumanBodyBones.LeftLowerLeg), 0.09f); Ekle(B(HumanBodyBones.LeftLowerLeg), B(HumanBodyBones.LeftFoot), 0.07f);
+        Ekle(B(HumanBodyBones.RightUpperLeg), B(HumanBodyBones.RightLowerLeg), 0.09f); Ekle(B(HumanBodyBones.RightLowerLeg), B(HumanBodyBones.RightFoot), 0.07f);
+    }
+
+    Vector3 KafaMerkezi()
+    {
+        Vector3 k = kafaKemik.position;
+        Vector3 d = boyunKemik != null && boyunKemik != kafaKemik ? k - boyunKemik.position : Vector3.up;
+        return k + (d.sqrMagnitude > 1e-6f ? d.normalized : Vector3.up) * (0.09f * iskeletOlcek);
+    }
+
+    // gövde yüzeyine uzaklık (içerideyse eksi); en yakın eksen noktası itme yönü için
+    float GovdeUzak(Vector3 p, out Vector3 eksen)
+    {
+        eksen = p + Vector3.up;
+        if (dusman == null) return 99f;
+        float en = 99f;
+        for (int i = 0; i < parcaA.Count; i++)
+        {
+            if (parcaA[i] == null || parcaB[i] == null) continue;
+            Vector3 q = EnYakinNokta(p, parcaA[i].position, parcaB[i].position);
+            float d = Vector3.Distance(p, q) - parcaR[i];
+            if (d < en) { en = d; eksen = q; }
+        }
+        if (kafaKemik != null)
+        {
+            Vector3 km = KafaMerkezi();
+            float d = Vector3.Distance(p, km) - 0.13f * iskeletOlcek;
+            if (d < en) { en = d; eksen = km; }
+        }
+        if (parcaA.Count == 0)
+        {
+            Bounds b = dusman.GovdeSiniri;
+            float d = b.Contains(p) ? -0.01f : Mathf.Sqrt(b.SqrDistance(p));
+            if (d < en) { en = d; eksen = b.center; }
+        }
+        return en;
+    }
+
+    float GovdeUzak(Vector3 p) => GovdeUzak(p, out _);
+
+    // a-b doğru parçası vurulanın gövdesine (pay kadar şişirilmiş) değiyor mu
+    bool GovdeKeser(Vector3 a, Vector3 b, float pay)
+    {
+        if (dusman == null) return false;
+        for (int i = 0; i < parcaA.Count; i++)
+            if (parcaA[i] != null && parcaB[i] != null && ParcaParcaUzak(a, b, parcaA[i].position, parcaB[i].position) < parcaR[i] + pay) return true;
+        if (kafaKemik != null && Vector3.Distance(EnYakinNokta(KafaMerkezi(), a, b), KafaMerkezi()) < 0.13f * iskeletOlcek + pay) return true;
+        if (parcaA.Count == 0)
+        {
+            Vector3 d = b - a;
+            float u = d.magnitude;
+            if (u > 1e-4f && dusman.GovdeSiniri.IntersectRay(new Ray(a, d / u), out float t) && t < u) return true;
+        }
+        return false;
+    }
+
+    static Vector3 EnYakinNokta(Vector3 p, Vector3 a, Vector3 b)
+    {
+        Vector3 ab = b - a;
+        float l = ab.sqrMagnitude;
+        float t = l > 1e-8f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / l) : 0f;
+        return a + ab * t;
+    }
+
+    // iki doğru parçası arası en kısa uzaklık
+    static float ParcaParcaUzak(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2)
+    {
+        Vector3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
+        float a = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, r);
+        float s, t;
+        if (a <= 1e-8f && e <= 1e-8f) return r.magnitude;
+        if (a <= 1e-8f) { s = 0f; t = Mathf.Clamp01(f / e); }
+        else
+        {
+            float c = Vector3.Dot(d1, r);
+            if (e <= 1e-8f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+            else
             {
-                Vector3 aday = hedef - yon * (yanUzak * 0.35f) + sag * (yanUzak * yan) + ust * 0.06f;
-                if (Physics.Linecast(bas, aday, engelMaskesi, QueryTriggerInteraction.Ignore)) continue;
-                if (Physics.Raycast(aday + Vector3.up * 1.5f, Vector3.down, out RaycastHit z, 3f, engelMaskesi, QueryTriggerInteraction.Ignore))
-                    aday.y = Mathf.Max(aday.y, z.point.y + 0.2f);
-                tanikPos = aday; yorungeYon = yan;
-                return;
+                float b = Vector3.Dot(d1, d2), den = a * e - b * b;
+                s = den > 1e-8f ? Mathf.Clamp01((b * f - c * e) / den) : 0f;
+                t = (b * s + f) / e;
+                if (t < 0f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                else if (t > 1f) { t = 1f; s = Mathf.Clamp01((b - c) / a); }
             }
-        tanikPos = hedef - yon * Mathf.Min(1.5f, mesafe * 0.6f) + ust * 0.25f + sag * 0.3f;
-        yorungeYon = 1f;
+        }
+        return Vector3.Distance(p1 + d1 * s, p2 + d2 * t);
+    }
+
+    // sahnedeki öbür zombiler (yerdeki cesetler dahil): çarpıştırıcısı kapalı olsa da görünen bedenleri sayılır
+    void DigerZombileriTopla()
+    {
+        var set = new HashSet<Dusman>();
+        foreach (var x in Dusman.Hepsi) if (x != null) set.Add(x);
+        foreach (var x in FindObjectsOfType<Dusman>()) set.Add(x);
+        foreach (var x in set)
+        {
+            if (x == dusman) continue;
+            // insansı ceset kemiklerinden ölçülür: yatan cesedin çizici kutusu ayaktaki boyda kalıyor, kamera hayali kutuya girip sıçrıyordu
+            var an = x.GetComponentInChildren<Animator>();
+            if (an != null && an.isHuman)
+            {
+                Transform B(HumanBodyBones k) => an.GetBoneTransform(k);
+                void Ekle(Transform a, Transform b) { if (a != null && b != null && a != b) { digerA.Add(a); digerB.Add(b); } }
+                Ekle(B(HumanBodyBones.Hips), B(HumanBodyBones.Head)); Ekle(B(HumanBodyBones.Hips), B(HumanBodyBones.LeftFoot)); Ekle(B(HumanBodyBones.Hips), B(HumanBodyBones.RightFoot));
+                Ekle(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftHand)); Ekle(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightHand));
+                continue;
+            }
+            var rs = new List<Renderer>();
+            foreach (var r in x.GetComponentsInChildren<Renderer>()) if (r is SkinnedMeshRenderer || r is MeshRenderer) rs.Add(r);
+            if (rs.Count > 0) digerZombiler.Add(rs.ToArray());
+        }
+    }
+
+    readonly List<Transform> digerA = new List<Transform>(), digerB = new List<Transform>();
+
+    bool DigerZombide(Vector3 p, float r)
+    {
+        for (int i = 0; i < digerA.Count; i++)
+            if (digerA[i] != null && digerB[i] != null && Vector3.Distance(p, EnYakinNokta(p, digerA[i].position, digerB[i].position)) < r + 0.18f) return true;
+        foreach (var rs in digerZombiler)
+        {
+            bool ilk = true;
+            Bounds b = default;
+            foreach (var x in rs)
+            {
+                if (x == null || !x.enabled) continue;
+                if (ilk) { b = x.bounds; ilk = false; } else b.Encapsulate(x.bounds);
+            }
+            if (!ilk && b.SqrDistance(p) < r * r) return true;
+        }
+        return false;
+    }
+
+    bool KameraBos(Vector3 p, float r, float govdePay)
+    {
+        int n = Physics.OverlapSphereNonAlloc(p, r, carpTampon, kameraMaskesi, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var c = carpTampon[i];
+            if (c == null || c == yoklayici) continue;
+            if (dusman != null && c.transform.IsChildOf(dusman.transform)) continue;
+            return false;
+        }
+        if (KutuyaYakin(p, r) || DigerZombide(p, r)) return false;
+        return GovdeUzak(p) >= govdePay;
+    }
+
+    // a'dan q'ya görüş: duvar, dekor, öbür zombi kesmesin; govdeEngel: vurulanın gövdesi de engel (girişi görmek için)
+    bool GorusAcik(Vector3 a, Vector3 q, bool govdeEngel)
+    {
+        Vector3 d = q - a;
+        float u = d.magnitude;
+        if (u < 1e-3f) return true;
+        Vector3 y = d / u;
+        int n = Physics.RaycastNonAlloc(a, y, isinTampon, u, kameraMaskesi, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var c = isinTampon[i].collider;
+            if (c == null || c == yoklayici) continue;
+            if (dusman != null && c.transform.IsChildOf(dusman.transform)) continue;
+            return false;
+        }
+        var isin = new Ray(a, y);
+        foreach (var b in engelKutulari) if (b.IntersectRay(isin, out float t) && t < u - 0.02f) return false;
+        if (govdeEngel && GovdeKeser(a, q - y * Mathf.Min(0.1f, u * 0.5f), -0.03f)) return false;
+        return true;
+    }
+
+    void YoklayiciKur()
+    {
+        if (yoklayici != null) return;
+        var go = new GameObject("SonMermiYoklayici") { layer = 2 };
+        go.transform.position = new Vector3(0f, -5000f, 0f);
+        yoklayici = go.AddComponent<SphereCollider>();
+        yoklayici.isTrigger = true;
+    }
+
+    // kapalı yerdeki kamerayı dışarı iter: çarpıştırıcılardan, dekor kutularından, vurulanın gövdesinden
+    Vector3 DisariIt(Vector3 p, float r, float govdePay)
+    {
+        YoklayiciKur();
+        for (int k = 0; k < 4; k++)
+        {
+            Vector3 it = Vector3.zero;
+            yoklayici.radius = r;
+            int n = Physics.OverlapSphereNonAlloc(p, r, carpTampon, kameraMaskesi, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = carpTampon[i];
+                if (c == null || c == yoklayici || (dusman != null && c.transform.IsChildOf(dusman.transform))) continue;
+                if (Physics.ComputePenetration(yoklayici, p, Quaternion.identity, c, c.transform.position, c.transform.rotation, out Vector3 yonu, out float boy))
+                    it += yonu * boy;
+            }
+            foreach (var b in engelKutulari) it += KutudanCikar(b, p, r);
+            float g = GovdeUzak(p, out Vector3 eksen);
+            if (g < govdePay)
+            {
+                Vector3 d = p - eksen;
+                if (d.sqrMagnitude < 1e-8f) d = Vector3.up;
+                it += d.normalized * (govdePay - g);
+            }
+            if (it.sqrMagnitude < 1e-8f) break;
+            p += it * 1.05f;
+        }
+        return p;
+    }
+
+    // kamera yeri son denetim: temizse olduğu gibi; değilse dışarı itilir; o da olmazsa son temiz yer
+    Vector3 GuvenliYer(Vector3 p, float r, float govdePay)
+    {
+        if (KameraBos(p, r, govdePay)) { sonGuvenli = p; guvenliVar = true; return p; }
+        Vector3 q = DisariIt(p, r, govdePay);
+        if (KameraBos(q, r * 0.8f, govdePay * 0.8f)) { sonGuvenli = q; guvenliVar = true; return q; }
+        return guvenliVar ? sonGuvenli : q;
+    }
+
+    // ölüm yörüngesi: istenen yer kapalıysa (duvar, siper, düşen gövde) yörüngede en yakın açık yere yumuşakça kayar
+    float yorungeEkYaw, yorungeEkYawHiz, yorungeEkUzak, yorungeEkUzakHiz, sonEkYaw, sonEkUzak;
+    static readonly float[] YorungeSapma = { 0f, 20f, -20f, 40f, -40f, 65f, -65f, 90f, -90f, 120f, -120f, 150f, -150f, 180f };
+    static readonly float[] YorungeUzama = { 0f, 0.4f, 0.8f };
+
+    static Vector3 Yorunge(Vector3 merkez, float yaw, float uzak, float yuk) => merkez + new Vector3(Mathf.Sin(yaw) * uzak, yuk, Mathf.Cos(yaw) * uzak);
+
+    Vector3 YorungeGuvenli(Vector3 bakis, float yaw, float uzak, float yuk, float dt)
+    {
+        float pay = 0.35f * boyOlcu;
+        bool Uygun(float dy, float du)
+        {
+            Vector3 p = Yorunge(bakis, yaw + dy * Mathf.Deg2Rad, uzak + du * boyOlcu, yuk);
+            return KameraBos(p, 0.18f, pay) && GorusAcik(p, bakis, false);
+        }
+        float hy = sonEkYaw, hu = sonEkUzak;
+        // önce asıl yörünge, sonra az önce seçilen, sonra en küçük sapma
+        if (Uygun(0f, 0f)) { hy = 0f; hu = 0f; }
+        else if (!Uygun(sonEkYaw, sonEkUzak))
+        {
+            bool bulundu = false;
+            foreach (float dy in YorungeSapma)
+            {
+                foreach (float du in YorungeUzama)
+                    if (Uygun(dy, du)) { hy = dy; hu = du; bulundu = true; break; }
+                if (bulundu) break;
+            }
+        }
+        sonEkYaw = hy; sonEkUzak = hu;
+        float h = Mathf.Max(dt, 1e-4f);
+        // tam beden için yörünge ~3 m: açık yana kayış yayda en çok 3 m/sn (kare başı sıçrama olmasın)
+        float azamiAci = 3f / Mathf.Max(0.5f, uzak) * Mathf.Rad2Deg;
+        yorungeEkYaw = Mathf.SmoothDampAngle(yorungeEkYaw, hy, ref yorungeEkYawHiz, 0.35f, azamiAci, h);
+        yorungeEkUzak = Mathf.SmoothDamp(yorungeEkUzak, hu, ref yorungeEkUzakHiz, 0.35f, 2f, h);
+        Vector3 son = Yorunge(bakis, yaw + yorungeEkYaw * Mathf.Deg2Rad, uzak + yorungeEkUzak * boyOlcu, yuk);
+        if (Physics.Raycast(son + Vector3.up * 2f, Vector3.down, out RaycastHit zemin, 4f, engelMaskesi, QueryTriggerInteraction.Ignore))
+            son.y = Mathf.Max(son.y, zemin.point.y + 0.25f);
+        return son;
     }
 
     void HalkaBirak(Vector3 p, float olcek)
@@ -1242,7 +1656,7 @@ public class SonVurusKamerasi : MonoBehaviour
     // ölüm animasyonu çevreyle çarpışmıyor: kafa / göğüs / kalça / bacaklar bir engelin (siper, duvar, araba) içine girdiyse
     // gövde yatayda dışarı itilir; zemin ve eğimler (yukarı bakan yüzeyler) sayılmaz
     SphereCollider yoklayici;
-    readonly Collider[] carpTampon = new Collider[16];
+    readonly Collider[] carpTampon = new Collider[32];
     static readonly HumanBodyBones[] ItilenKemikler =
         { HumanBodyBones.Head, HumanBodyBones.Chest, HumanBodyBones.Hips, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
 
@@ -1291,6 +1705,29 @@ public class SonVurusKamerasi : MonoBehaviour
     public static float CesetItmesi => etkin != null ? etkin.itildi : 0f;
     float itildi;
 
+    // bedenin uç noktaları (baş tepesi, eller, ayaklar, kalça) sınırının merkezi ve onu saran küre
+    static readonly HumanBodyBones[] BedenUclari =
+        { HumanBodyBones.Hips, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg };
+
+    Vector3 bedenMerkez, bedenMerkezHiz, oncekiOlumKam;
+    bool olumKamVar;
+    float bedenR, bedenRHiz, bedenUzak = -1f, bedenUzakHiz;
+
+    bool BedenKuresi(out Vector3 merkez, out float yaricap)
+    {
+        merkez = gogus; yaricap = 0f;
+        if (animator == null || !animator.isHuman || kafaKemik == null) return false;
+        var b = new Bounds(KafaMerkezi() + Vector3.up * (0.12f * iskeletOlcek), Vector3.zero);
+        foreach (var k in BedenUclari)
+        {
+            var tr = animator.GetBoneTransform(k);
+            if (tr != null) b.Encapsulate(tr.position);
+        }
+        merkez = b.center;
+        yaricap = b.extents.magnitude + 0.1f * iskeletOlcek;
+        return true;
+    }
+
     // ---- ölüm: ağır çekim, zombinin etrafında dönen kamera
     void Olum(float dt)
     {
@@ -1325,13 +1762,28 @@ public class SonVurusKamerasi : MonoBehaviour
         // yere inince geri çekilip yükselir: bütün ceset ve üstünde ZAFER kadraja girer
         float uzak = Mathf.Lerp(Mathf.Lerp(yorungeMesafe0, Mathf.Max(yorungeMesafe0, 2.4f * boyOlcu), Yum(u / TOlum)), 2.9f * boyOlcu, yer);
         float yuk = Mathf.Lerp(Mathf.Lerp(yorungeYuk0, 0.45f * boyOlcu, Yum(u / TOlum)), 1.55f * boyOlcu, yer);
-        Vector3 istenen = bakis + new Vector3(Mathf.Sin(yaw) * uzak, yuk, Mathf.Cos(yaw) * uzak);
-        Vector3 fark = istenen - bakis;
-        if (Physics.SphereCast(bakis, 0.12f, fark.normalized, out RaycastHit h, fark.magnitude, engelMaskesi, QueryTriggerInteraction.Ignore))
-            istenen = bakis + fark.normalized * Mathf.Max(0.7f, h.distance - 0.15f);
-        if (Physics.Raycast(istenen + Vector3.up * 2f, Vector3.down, out RaycastHit zemin, 4f, engelMaskesi, QueryTriggerInteraction.Ignore))
-            istenen.y = Mathf.Max(istenen.y, zemin.point.y + 0.25f);
-        var hedefPoz = Poz.Bak(istenen, bakis, Mathf.Lerp(Mathf.Lerp(38f, 46f, Yum(u / TOlum)), 42f, yer));
+        float fovO = Mathf.Lerp(Mathf.Lerp(38f, 46f, Yum(u / TOlum)), 42f, yer);
+        // 14.12 (kullanıcı: "ölüm animasyonunu tam göremiyorum"): çarpmanın donuk anından sonra kadraj bütün bedeni (baş, eller, ayaklar) alır;
+        // bakış bedenin ortasına, uzaklık beden küresi dikey görüşe sığacak kadar
+        // çarpma anı yakından kalır, sonra 1 sn'de yumuşakça geri çekilir (kare başı kayma 0.15 m altında)
+        float cerceve = Ara(u, 0.25f, 1.25f);
+        if (BedenKuresi(out Vector3 bm, out float br))
+        {
+            // düşerken savrulan uzuvlar sınırı karede zıplatıyor: merkez ve gereken uzaklık yumuşak izlenir
+            float h = Mathf.Max(dt, 1e-4f);
+            if (bedenUzak < 0f) { bedenMerkez = bm; bedenR = br; }
+            bedenMerkez = Vector3.SmoothDamp(bedenMerkez, bm, ref bedenMerkezHiz, 0.25f, 2.5f, h);
+            bedenR = Mathf.SmoothDamp(bedenR, br, ref bedenRHiz, 0.3f, 2f, h);
+            bakis = Vector3.Lerp(bakis, bedenMerkez, cerceve);
+            float gerek = bedenR / Mathf.Sin(fovO * 0.5f * Mathf.Deg2Rad) * 1.06f;
+            float yatayGerek = Mathf.Sqrt(Mathf.Max(0f, gerek * gerek - yuk * yuk));
+            float hedefUzak = Mathf.Lerp(uzak, yatayGerek, cerceve);
+            bedenUzak = bedenUzak < 0f ? hedefUzak : Mathf.SmoothDamp(bedenUzak, hedefUzak, ref bedenUzakHiz, 0.35f, 2.5f, h);
+            uzak = Mathf.Max(uzak, bedenUzak);
+        }
+        // 14.12: eski küre taraması zombileri saymıyordu, düşen gövde kameranın içinden geçiyordu: istenen yer kapalıysa yörüngede açık yere kayar
+        Vector3 istenen = YorungeGuvenli(bakis, yaw, uzak, yuk, dt);
+        var hedefPoz = Poz.Bak(istenen, bakis, fovO);
         var kp = Poz.Karis(new Poz { pos = carpmaKamPos, rot = carpmaKamRot, fov = carpmaFov }, hedefPoz, Ara(u, 0f, 0.6f));
         // cesede yukarıdan yumuşak ay ışığı (siyah üniforma karanlık asfaltta kayboluyordu)
         if (cesetIsik != null)
@@ -1346,6 +1798,15 @@ public class SonVurusKamerasi : MonoBehaviour
         // çarpma sarsıntısı
         float sars = 0.03f * Mathf.Exp(-u / 0.18f);
         kp.pos += new Vector3(Mathf.PerlinNoise(u * 40f, 1.3f) - 0.5f, Mathf.PerlinNoise(2.1f, u * 40f) - 0.5f, Mathf.PerlinNoise(u * 37f, 5.7f) - 0.5f) * 2f * sars;
+        // tanıktan yörüngeye geçerken de gövdeye / engele girmesin
+        kp.pos = GuvenliYer(kp.pos, 0.15f, 0.3f * boyOlcu);
+        // son güvence: zemin / engel düzeltmesi tek karede sıçratmasın; ara yer temizse en çok 3.6 m/sn, kapalıysa güvenlik önce
+        if (olumKamVar)
+        {
+            Vector3 sinirli = Vector3.MoveTowards(oncekiOlumKam, kp.pos, 3.6f * Mathf.Max(dt, 1e-4f));
+            if (KameraBos(sinirli, 0.15f, 0.3f * boyOlcu)) kp.pos = sinirli;
+        }
+        oncekiOlumKam = kp.pos; olumKamVar = true;
         KameraKoy(kp);
 
         // çarpma flaşı, halka, ışık

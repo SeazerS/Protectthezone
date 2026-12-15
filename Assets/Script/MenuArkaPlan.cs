@@ -226,6 +226,8 @@ public class MenuArkaPlan : MonoBehaviour
 
     void Update()
     {
+        // 11.12: Play'e girerken önizleme kalıntısı ya da henüz kurulmamış kopya bir kare Update alıyordu (NullReference)
+        if (kok == null || lamba == null || gren == null) return;
         float t = Time.time, dt = Mathf.Min(Time.deltaTime, 0.05f);
         // kurulumda kökün boyu henüz sıfır: ilk ölçülü karede parçacıklar yerlerine dağılsın
         if (!tohumlandi && Boyut.x > 10f)

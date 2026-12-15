@@ -200,6 +200,8 @@ public class MenuDugmesi : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     void Uygula()
     {
+        // 11.12: Play'e girerken kurulmamış düğme (önizleme kalıntısı) bir kare Update alıyordu (NullReference)
+        if (govde == null || sekme == null || sekmeResim == null || kenar == null || levha == null) return;
         float t = Time.unscaledTime;
         float e = h * h * (3f - 2f * h);
         float g = Mathf.Clamp01((t - girisBas) / 0.32f);

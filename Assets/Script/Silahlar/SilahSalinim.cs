@@ -136,10 +136,20 @@ public class SilahSalinim : MonoBehaviour
         if (KameraTepmesi.Instance != null) KameraTepmesi.Instance.KosuFov = kosuFov * kw;
         // yorgunken nefes derin ve hızlı (19.11: koşu yorgunluğu)
         float yorgun = fps != null ? fps.Yorgunluk : 0f;
-        // faz birikir: hız yorgunlukla değişirken Time.time ile çarpınca geçiş boyunca silah titriyordu (HareketHissi'ndeki kamera nefesiyle aynı düzeltme)
-        nefesFaz += dt * Mathf.Lerp(1.3f, 2.6f, yorgun);
-        konum.y += Mathf.Sin(nefesFaz) * nefesKonum * Mathf.Lerp(1f - hareket, 3.5f, yorgun);
-        aci.x += Mathf.Sin(Time.time * 2.6f) * 0.35f * yorgun;
+        if (OyuncuNefesi.Etkin != null)
+        {
+            // 12.12 silah da duyulan nefesle oynar; ayrı sayaç yok, balta incelemesinde söner
+            float g = (OyuncuNefesi.Gogus * 2f - 1f) * OyuncuNefesi.GorselCarpan, d = OyuncuNefesi.Genlik;
+            konum.y += g * nefesKonum * Mathf.Lerp(1f - hareket, 3.5f, d);
+            aci.x -= g * 0.35f * d;
+        }
+        else
+        {
+            // faz birikir: hız yorgunlukla değişirken Time.time ile çarpınca geçiş boyunca silah titriyordu (HareketHissi'ndeki kamera nefesiyle aynı düzeltme)
+            nefesFaz += dt * Mathf.Lerp(1.3f, 2.6f, yorgun);
+            konum.y += Mathf.Sin(nefesFaz) * nefesKonum * Mathf.Lerp(1f - hareket, 3.5f, yorgun);
+            aci.x += Mathf.Sin(Time.time * 2.6f) * 0.35f * yorgun;
+        }
 
         // iniş: havada geçen süreye göre çöküş, yay ile toparlanır
         if (!yerde) havadaSure += dt;

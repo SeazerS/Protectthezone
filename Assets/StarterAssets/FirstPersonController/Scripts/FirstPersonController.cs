@@ -186,7 +186,7 @@ namespace StarterAssets
                 _cinemachineTargetPitch -= kalkis.x;
                 _rotationVelocity += kalkis.y;
                 // adım salınımı da görünen sarsmaya eklenir (HareketHissi, 21.11)
-                darbe = _tepme.Darbe + _tepme.EkDarbe;
+                darbe = _tepme.Darbe + _tepme.EkDarbe + _tepme.IncelemeBakis;
             }
 
             // clamp our pitch rotation

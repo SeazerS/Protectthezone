@@ -106,6 +106,10 @@ public class SesKutuphanesi : ScriptableObject
     public AudioClip baltaCek;
     [Tooltip("Inceleme (F): iki parmak agzin kenarinda, balta parmaklarin uzerinden cekilirken ince celik suzulmesi (24.11 aksam).")]
     public AudioClip baltaSuzme;
+    [Tooltip("Inceleme (F): eldiven sap sargisinda kisa hisirti (kavrama / gevseme / acilma) (12.12).")]
+    public AudioClip[] baltaEldiven;
+    [Tooltip("Inceleme (F): havadaki balta avuca oturunca kisa tok vurus (12.12).")]
+    public AudioClip[] baltaOturma;
     [Tooltip("Inceleme (F): magnum tetik korkulugu etrafinda 2 tur doner (iki hava savrulusu, sonda kabza avuca oturur) (26.11).")]
     public AudioClip magnumCevir;
 

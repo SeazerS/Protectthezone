@@ -39,6 +39,8 @@ public class BossKukremesi : MonoBehaviour
 
     // test / istatistik: (boss, susturuldu mu)
     public static event System.Action<BossKukremesi, bool> Kukredi;
+    // 12.12 kükreme açılırken (oyuncunun nefesi tutulur)
+    public static event System.Action<BossKukremesi> KukremeBasladi;
     public bool Kukruyor { get; private set; }
     public int Sayi { get; private set; }
     public int SusturmaSayisi { get; private set; }
@@ -170,6 +172,7 @@ public class BossKukremesi : MonoBehaviour
     IEnumerator Kukre(bool dis)
     {
         Kukruyor = true;
+        KukremeBasladi?.Invoke(this);
         Sayi++;
         float bas = Dusman.Saat;
         roarBas = bas;
