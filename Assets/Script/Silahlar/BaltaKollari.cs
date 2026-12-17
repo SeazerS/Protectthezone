@@ -34,9 +34,9 @@ public class BaltaKollari : MonoBehaviour
     [Tooltip("Sol el bosta kamera uzayinda burada (gorus disi).")]
     public Vector3 solDinlenme = new Vector3(-0.1f, -0.47f, 0.3f);
 
-    // sol yumruk sapı tutmuyorken: ekranın sol altında, hafif önde, avuç kameraya dönük (referans görüntüdeki gibi); sağ el
-    // savrulurken bu kadar payla onu izler
-    public static readonly Anahtar SolBosta = new Anahtar(0f, new Vector3(-0.158f, -0.125f, 0.42f), new Vector3(0.6f, 0.5f, 0.6f), new Vector3(-0.35f, -0.25f, 0.9f), new Vector3(-1f, -1f, 0f));
+    // sol yumruk gardda: sol alt levhalarla silah şeridinin arasında, elin sırtı yukarı-kameraya, boğumlar ileri-içe; bilek az görünsün diye biraz geride
+    // sağ el savrulurken bu kadar payla onu izler
+    public static Anahtar SolBosta = new Anahtar(0f, new Vector3(-0.128f, -0.098f, 0.520f), new Vector3(0.968f, -0.186f, -0.166f), new Vector3(0.237f, 0.477f, 0.846f), new Vector3(-0.6f, -1f, 0f));
     public const float SolIzlemePayi = 0.25f;
 
     // balta pozu: kavrama noktası, sap ve ağız yönleri SilahKoku uzayında
@@ -825,17 +825,104 @@ public class BaltaKollari : MonoBehaviour
         karisimSuresi = Mathf.Max(0.0001f, sure);
     }
 
-    // 14.12: üç savuruşun yolu da sol gard yumruğunun üstünden geçiyordu (sağdan savuruşta tutuş yumruğa 6 cm; sap / el 60 fps'te 0.9 cm içinde),
-    // gard sağ eli %25 izleyince hızlı darbede sol kol karede 20-35 derece savruluyordu. savuruşta izleme söner, yumruk yola dik 17 cm aşağı iner
-    // (savuruş yollarına en az 11 cm); bomba pim IK'sı kendi kolunda
-    public static readonly Vector3 SolKacis = new Vector3(0.028f, -0.165f, 0.05f);
-    // iniş 0.3 sn (0.1'de sol kol ~700 derece / sn dönüyordu; sap eski yere 0.17 sn'de gelince yumruk 10 cm inmiş olur)
+    // 14.12: üç savuruşun yolu da sol gard yumruğunun üstünden geçiyordu; savuruşta izleme söner (sağ eli %25 izleyince sol kol karede 20-35 derece savruluyordu).
+    // 17.12 (kullanıcı: "vururken sol elin işlevini arttır, gerçekte vuran birinin o eli o pozisyonda olmaz"): yumruk eskiden düz aşağı inip
+    // yarım saniye kayboluyordu. Şimdi sol kol vuruşa katılır: kurulmada öne / yukarı gelir (karşı ağırlık, hedefi gösterir), darbede göğsün
+    // yanına çekilir (gövdeyi döndüren çekiş, sap yolundan da çıkar), toparlanırken garda döner; ters savuruşta sola-geriye açılır.
+    // Anahtarlar kamera uzayında, savuruşla aynı t; sol = -1 olan anahtar gardın kendisi (SolBosta)
     public const float SolKacisInis = 0.2f, SolKacisDonus = 0.25f, SolKacisHizi = 3.3f;
     float solKacisHedef, solKacisW;
     Vector3 solIz, solIzHiz;
     public float SolKacisAgirligi => solKacisW;
 
+    static Anahtar SolGard(float t) => new Anahtar(t, Vector3.zero, Vector3.right, Vector3.forward, Vector3.down, -1f);
+    // çekişi omuz ve dirsek paylaşır: dirsek açılır, omuz kolu aşağı-geri indirir, yumruk sol kalçanın yanına gider. Göğse çekince alttan dönen
+    // baltanın yolundaydı (parmak 1 cm içinden geçiyordu), aşağı-geri hedefe çekince kol düzlemi 70 derece dönüp üst kol karede 15-19 derece
+    // burkuluyordu, yalnız dirsekle açınca dirsek karede 7 derece dönüyordu (60 fps). Pozlar gardın kolunun döndürülmüş hâli (kamera uzayı,
+    // ölçülen gard kolundan): önce dirsek ekseni etrafında, sonra omuzda aşağı-sola eğen eksen etrafında; dirsek yönü onunla döner
+    static readonly Vector3 GardDirsek = new Vector3(-0.6f, -1f, 0f), GardKonum = new Vector3(-0.128f, -0.098f, 0.520f);
+    static readonly Vector3 GardSap = new Vector3(0.968f, -0.186f, -0.166f), GardAgiz = new Vector3(0.237f, 0.477f, 0.846f);
+    static Anahtar SolDuz(float t, float dirsekAci, float omuzAci, bool dur = false)
+    {
+        // eksi dirsek açısı dirseği açar, artı omuz açısı kolu aşağı-geri indirir
+        Vector3 omuz = new Vector3(-0.058f, -0.058f, 0.196f), dirsek = new Vector3(-0.211f, -0.297f, 0.224f);
+        Quaternion q = Quaternion.AngleAxis(dirsekAci, new Vector3(-0.822f, 0.493f, -0.285f));
+        Quaternion o = Quaternion.AngleAxis(omuzAci, new Vector3(0.796f, -0.597f, 0.098f));
+        Vector3 k = dirsek + q * (GardKonum - dirsek);
+        return new Anahtar(t, omuz + o * (k - omuz), o * (q * GardSap), o * (q * GardAgiz), o * GardDirsek, 0f, dur);
+    }
+
+    // sağdan: kurulmada kol hedefe uzanır (yumruk öne-ortaya), darbeyle sol kalçaya çekilir, sağ el alttan dönerken o da garda kalkar
+    public static Anahtar[] SolSagdan =
+    {
+        SolGard(0f),
+        new Anahtar(0.055f, new Vector3(-0.100f, -0.080f, 0.560f), GardSap, GardAgiz, GardDirsek),
+        SolDuz(0.14f, -13f, 11f),
+        SolDuz(0.22f, -27f, 23f, true),
+        SolDuz(0.31f, -28f, 24f),
+        SolDuz(0.43f, -10f, 8f),
+        SolGard(0.60f),
+    };
+    // soldan (yalnız zincirde, sağdanın çekişinden): sağ kol sola sarılırken yumruk aşağıda kalır, darbede kol biraz daha geri açılır
+    public static Anahtar[] SolSoldan =
+    {
+        SolDuz(0f, -28f, 24f),
+        SolDuz(0.075f, -30f, 26f, true),
+        SolDuz(0.20f, -34f, 30f),
+        SolDuz(0.30f, -24f, 20f),
+        SolDuz(0.44f, -10f, 8f),
+        SolGard(0.58f),
+    };
+    // üstten: balta kalkarken sol kol öne kalkar ve bekler (karşı ağırlık), balta inerken sol alta savrulur, takip boyunca orada, sonra garda
+    static readonly Vector3 KalkSap = new Vector3(0.885f, -0.382f, -0.265f), KalkAgiz = new Vector3(0.464f, 0.688f, 0.557f);
+    public static Anahtar[] SolUstten =
+    {
+        SolGard(0f),
+        new Anahtar(0.12f, new Vector3(-0.124f, -0.062f, 0.528f), new Vector3(0.934f, -0.277f, -0.225f), new Vector3(0.350f, 0.595f, 0.723f), GardDirsek),
+        new Anahtar(0.28f, new Vector3(-0.126f, -0.032f, 0.515f), KalkSap, KalkAgiz, GardDirsek),
+        new Anahtar(0.345f, new Vector3(-0.122f, -0.027f, 0.530f), KalkSap, KalkAgiz, GardDirsek, dur: true),
+        SolDuz(0.45f, -13f, 11f),
+        SolDuz(0.56f, -27f, 23f, true),
+        SolDuz(0.66f, -28f, 24f, true),
+        SolDuz(0.82f, -10f, 8f),
+        SolGard(1.0f),
+    };
+    // zincirde / sekmede / bitişte sol kol bıraktığı pozdan bu sürede yeni hedefe geçer (0.12'de soldan -> sağdan zincirinde yumruk
+    // garda kalkıp yine iniyor, üst kol karede 19 derece dönüyordu)
+    public static float SolVurusGecis = 0.2f;
+    Anahtar[] solVurusIz, solOncekiIz;
+    float solVurusT, solOncekiT = -1f, solGecisU = 1f;
+    Poz solSon, solGecisBas;
+    bool solSonVar;
+
     static bool SolKacar(Anahtar[] iz) => iz == Sagdan || iz == Soldan || iz == Ustten;
+    static Anahtar[] SolIzi(Anahtar[] iz) => iz == Sagdan ? SolSagdan : iz == Soldan ? SolSoldan : iz == Ustten ? SolUstten : null;
+
+    static Poz SolIzPozu(Anahtar[] iz, float t)
+    {
+        for (int i = 0; i < iz.Length; i++)
+            if (iz[i].sol < 0f) iz[i] = new Anahtar(iz[i].t, SolBosta.konum, SolBosta.sap, SolBosta.agiz, SolBosta.dirsek, -1f, iz[i].dur);
+        return OrnekleIc(iz, t);
+    }
+
+    public static Vector3 SolYerAc = new Vector3(0f, -0.02f, -0.10f);
+
+    // koşu kolu (kamera uzayı): öndeyken yumruk sol altta tam görünür, arkadayken üstü ekranın kenarında kalır. Bir döngü iki adım (HareketHissi.Faz)
+    public static Anahtar SolKosuOn = new Anahtar(0f, new Vector3(-0.12f, -0.095f, 0.43f), new Vector3(0.176f, 0.835f, -0.522f), new Vector3(0.150f, 0.501f, 0.852f), new Vector3(-0.5f, -1f, -0.3f));
+    public static Anahtar SolKosuArka = new Anahtar(0f, new Vector3(-0.15f, -0.15f, 0.34f), new Vector3(-0.031f, 0.995f, -0.096f), new Vector3(0.099f, 0.099f, 0.990f), new Vector3(-0.4f, -1f, -0.6f));
+    public static float SolKosuFaz = 0f, SolKosuGecis = 3f;
+    float solKosW;
+    public float SolKosuAgirligi => solKosW;
+
+    static Poz SolKosuPozu()
+    {
+        float faz = HareketHissi.Etkin != null ? HareketHissi.Etkin.Faz : Time.time * Mathf.PI * 2f * 1.95f;
+        float s = 0.5f + 0.5f * Mathf.Sin(faz + SolKosuFaz);
+        return Poz.Karistir(PozAl(SolKosuArka), PozAl(SolKosuOn), s);
+    }
+    const float YerAcBas = 1.25f, YerAcTam = 1.50f, YerAcBit = 2.05f, YerAcSon = 2.35f, YerAcIptal = 0.45f;
+    float solYerW;
+    public float SolYerAcAgirligi => solYerW;
 
     public void Oynat(Anahtar[] iz, float t, Vector3 titreme)
     {
@@ -846,6 +933,8 @@ public class BaltaKollari : MonoBehaviour
             float giris = Mathf.Max(Mathf.SmoothStep(0f, 1f, t / SolKacisInis), t < SolKacisInis ? solKacisW : 0f);
             solKacisHedef = giris * (1f - Mathf.SmoothStep(0f, 1f, (t - (son - SolKacisDonus)) / SolKacisDonus));
         }
+        solVurusIz = SolIzi(iz);
+        solVurusT = t;
         Poz p = iz != null ? Ornekle(iz, t) : PozAl(Bosta);
         if (iz != null && t < karisimSuresi)
         {
@@ -863,6 +952,12 @@ public class BaltaKollari : MonoBehaviour
     // iptalGecen: iptalden beri geçen süre (avuçtaki dönüş ileri tamamlanır; iptal yoksa -1)
     public void Uygula(Poz kameraPozu, float incelemeZamani = -1f, float incelemeAgirlik = 1f, float iptalGecen = -1f)
     {
+        UygulaIc(kameraPozu, incelemeZamani, incelemeAgirlik, iptalGecen);
+        GardIsigi();
+    }
+
+    void UygulaIc(Poz kameraPozu, float incelemeZamani, float incelemeAgirlik, float iptalGecen)
+    {
         Hazirla();
         sonPoz = kameraPozu;
         transform.localPosition = kokKonum;
@@ -870,15 +965,41 @@ public class BaltaKollari : MonoBehaviour
 
         // sol gard pozu kamera uzayında hesaplanır, sonra ikisi de silah kökü uzayına
         Poz g = PozAl(SolBosta);
-        // savuruşta izleme söner, yumruk yoldan iner; hedef yalnız Oynat'ta kurulur (inceleme / boşta kendiliğinden söner)
+        // savuruş ağırlığı (ölçüm için); hedef yalnız Oynat'ta kurulur (inceleme / boşta kendiliğinden söner)
         solKacisW = Mathf.MoveTowards(solKacisW, solKacisHedef, Time.deltaTime * SolKacisHizi);
         solKacisHedef = 0f;
-        float kw = Mathf.SmoothStep(0f, 1f, solKacisW);
-        // izleme savuruşta 0.05 sn yumuşar: bomba savuruşu kesince sağ el tek karede boşta pozuna atlıyor, sol kol onunla sıçramasın
+        // izleme 0.05 sn yumuşar: bomba savuruşu kesince sağ el tek karede boşta pozuna atlıyor, sol kol onunla sıçramasın
         Vector3 izHedef = (kameraPozu.konum - Bosta.konum) * SolIzlemePayi;
         if (incelemeZamani >= 0f || Time.deltaTime <= 0f) { solIz = izHedef; solIzHiz = Vector3.zero; }
         else solIz = Vector3.SmoothDamp(solIz, izHedef, ref solIzHiz, 0.05f, Mathf.Infinity, Time.deltaTime);
-        g.konum += solIz * (1f - kw) + SolKacis * kw;
+        g.konum += solIz;
+        // fırlatıp yakalarken yumruk göğse çekilir, takla atan sapın dairesinin önünde kalır (sapın ucu eli sıyırıyordu); iptalde balta avuca düşene kadar böyle kalır
+        float yerHedef = Koreografi == 2 && incelemeZamani >= 0f ? Yumusak((incelemeZamani - YerAcBas) / (YerAcTam - YerAcBas)) * (1f - Yumusak((incelemeZamani - YerAcBit) / (YerAcSon - YerAcBit))) : 0f;
+        if (iptalGecen >= 0f && iptalGecen < YerAcIptal) yerHedef = Mathf.Max(yerHedef, solYerW);
+        solYerW = yerHedef >= solYerW || Time.deltaTime <= 0f ? yerHedef : Mathf.MoveTowards(solYerW, yerHedef, Time.deltaTime / 0.4f);
+        g.konum += SolYerAc * Yumusak(solYerW);
+        // koşarken sol kol adımla öne-yukarı gelip arkaya iner (baltanın koşu dönüşüne bağlanınca ekrandan çıkıp kayboluyordu)
+        float kosHedef = SilahSalinim.KosuAgirligi;
+        solKosW = Time.deltaTime <= 0f ? kosHedef : Mathf.MoveTowards(solKosW, kosHedef, Time.deltaTime * SolKosuGecis);
+        float kosW = Yumusak(solKosW);
+        if (kosW > 0.001f) g = Poz.Karistir(g, SolKosuPozu(), kosW);
+        // vuruşta sol kol kendi izinde; iz değişince (zincir, sekme, bitiş) bıraktığı pozdan geçer
+        Anahtar[] vIz = solVurusIz;
+        solVurusIz = null;
+        if (vIz != solOncekiIz || (vIz != null && solVurusT < solOncekiT - 1e-4f))
+        {
+            if (solSonVar) { solGecisBas = solSon; solGecisU = 0f; }
+        }
+        solOncekiIz = vIz;
+        solOncekiT = vIz != null ? solVurusT : -1f;
+        if (vIz != null) g = SolIzPozu(vIz, solVurusT);
+        if (solGecisU < 1f)
+        {
+            solGecisU = Mathf.Min(1f, solGecisU + Time.deltaTime / Mathf.Max(0.01f, SolVurusGecis));
+            g = Poz.Karistir(solGecisBas, g, Yumusak(solGecisU));
+        }
+        solSon = g;
+        solSonVar = true;
         // silah değiştirme / bomba / onarım silah kökünü indirir: poz kamera uzayında kurulduğu için balta ekranda asılı kalıyordu, kökün hareketi poza da uygulanır
         Transform koku = BombaAtici.Instance != null ? BombaAtici.Instance.SilahKoku : null;
         if (koku != null && koku == transform.parent)
@@ -886,13 +1007,10 @@ public class BaltaKollari : MonoBehaviour
             KokleTasi(koku, ref kameraPozu);
             KokleTasi(koku, ref g);
         }
-        // shift ile koşarken iki el de silahlar gibi koşu pozuna (18.11)
+        // shift ile koşarken balta silahlar gibi koşu pozuna; sol el kendi koşusunda
         var salinim = SilahSalinim.Etkin;
         if (salinim != null && SilahSalinim.KosuAgirligi > 0.001f)
-        {
             salinim.KosuDonusu(ref kameraPozu.konum, ref kameraPozu.donus, ref kameraPozu.dirsek);
-            salinim.KosuDonusu(ref g.konum, ref g.donus, ref g.dirsek);
-        }
         // 10.12: kıstırırken balta yerinde durur (sağ el tutar), sol el ağız boyunca kayar
         float wk = incelemeZamani >= 0f ? KistirAgirlik(incelemeZamani) * Mathf.Clamp01(incelemeAgirlik) : 0f;
         // iptalde (0.2 sn) ya da inceleme bitince sol el bir karede garda sıçramasın: ağırlık en çok KistirDonusSuresi'nde söner, kıstırma
@@ -909,6 +1027,7 @@ public class BaltaKollari : MonoBehaviour
         sonWk = wk;
         Poz kp = kameraPozu;
         Poz p = KameradanIce(kameraPozu);
+        gardKamera = g.konum;
         g = KameradanIce(g);
 
         // sağ: bilek baltayı kavrama noktasından tutacak yerde
@@ -1108,6 +1227,91 @@ public class BaltaKollari : MonoBehaviour
     }
 
     Vector3 solOlcek = Vector3.one;
+
+    // koyu eldiven gece kara kütle gibi duruyordu: gard yumruğuna sağ üst-arkadan kısa, gölgesiz, soluk bir spot (incelemedeki dolgu gibi)
+    public static float GardDolgu = 0.06f, GardDolguGunduz = 0.6f;
+    const float GardDolguMenzil = 0.5f, GardDolguAci = 40f, GardDolguIc = 18f, GardOrtamEsigi = 2f;
+    static readonly Vector3 GardDolguOfset = new Vector3(0.05f, 0.10f, -0.17f), GardBasMerkez = new Vector3(0f, 0.19f, 0f);
+    static readonly Color GardDolguRengi = new Color(1f, 0.88f, 0.74f);
+    Light gardIsik;
+    GeceGunduzSistemi gardGun;
+    Light[] gardIsiklar;
+    Vector3 gardKamera;
+    float gardGunArama = -9f, gardTarama = -9f, gardOrtam = -1f, gardCelik = 1f;
+    public Light GardIsik => gardIsik;
+    public float GardDolguSiddeti => gardIsik != null && gardIsik.enabled ? gardIsik.intensity : 0f;
+
+    void GardIsigi()
+    {
+        Transform k = Kamera();
+        if (!Application.isPlaying || k == null) return;
+        if (gardGun == null && Time.unscaledTime - gardGunArama > 1f) { gardGunArama = Time.unscaledTime; gardGun = FindObjectOfType<GeceGunduzSistemi>(); }
+        float gece = gardGun != null ? gardGun.GeceAgirligi : 1f;
+        if (YagmurluHava.Aktif != null) gece = 1f;
+        // yumruk sapı tutarken / kıstırırken ve vuruşta göğse çekilip ekrandan inerken söner
+        float birak = Mathf.Max(KistirAgirligi, sonSol);
+        float inis = Mathf.SmoothStep(0f, 1f, (SolBosta.konum.y - gardKamera.y - 0.05f) / 0.12f);
+        float s = GardDolgu * Mathf.Lerp(GardDolguGunduz, 1f, gece) * (1f - birak) * (1f - 0.7f * inis);
+        if (SonVurusKamerasi.Suruyor) s = 0f;
+        if (s > 0.0005f)
+        {
+            if (gardIsik == null)
+            {
+                gardIsik = new GameObject("BaltaGardDolgu").AddComponent<Light>();
+                gardIsik.type = LightType.Spot; gardIsik.spotAngle = GardDolguAci; gardIsik.innerSpotAngle = GardDolguIc; gardIsik.range = GardDolguMenzil;
+                gardIsik.shadows = LightShadows.None; gardIsik.color = GardDolguRengi; gardIsik.renderMode = LightRenderMode.ForcePixel;
+            }
+            if (gardIsik.transform.parent != k) gardIsik.transform.SetParent(k, false);
+            gardIsik.transform.localPosition = gardKamera + GardDolguOfset;
+            gardIsik.transform.localRotation = Quaternion.LookRotation(gardKamera - Vector3.up * 0.01f - gardIsik.transform.localPosition, Vector3.up);
+            // lamba altında zaten aydınlık: 0.3 sn yumuşak
+            float e = GardOrtam(gardIsik.transform.position);
+            gardOrtam = gardOrtam < 0f ? e : Mathf.Lerp(gardOrtam, e, 1f - Mathf.Exp(-Time.deltaTime / 0.3f));
+            s *= Mathf.Clamp01(1f - gardOrtam / GardOrtamEsigi);
+            // çelik baş koniye girerse parlamasın
+            float hedefK = 1f;
+            if (balta != null)
+            {
+                Vector3 bas = balta.TransformPoint(GardBasMerkez) - gardIsik.transform.position;
+                if (bas.magnitude < GardDolguMenzil + 0.15f) hedefK = Mathf.SmoothStep(0f, 1f, (Vector3.Angle(gardIsik.transform.forward, bas) - GardDolguAci * 0.5f) / 9f);
+            }
+            gardCelik = hedefK < gardCelik ? hedefK : Mathf.MoveTowards(gardCelik, hedefK, 6f * Time.deltaTime);
+            s *= gardCelik;
+        }
+        if (gardIsik == null) return;
+        gardIsik.intensity = s;
+        bool acik = s > 0.0005f;
+        if (gardIsik.enabled != acik) gardIsik.enabled = acik;
+    }
+
+    // ellerin yanında sahne ışıklarının (lamba, fener) kabaca toplamı
+    float GardOrtam(Vector3 p)
+    {
+        if (gardIsiklar == null || Time.unscaledTime - gardTarama > 1f || Time.unscaledTime < gardTarama) { gardTarama = Time.unscaledTime; gardIsiklar = FindObjectsOfType<Light>(); }
+        var inc = SilahInceleme.Instance;
+        float e = 0f;
+        foreach (var l in gardIsiklar)
+        {
+            if (l == null || l == gardIsik || !l.enabled || !l.gameObject.activeInHierarchy || l.intensity <= 0f || l.type == LightType.Directional) continue;
+            if (inc != null && (l == inc.DolguIsigi || l == inc.ParlitiIsigi)) continue;
+            Vector3 f = p - l.transform.position;
+            float d2 = f.sqrMagnitude, r2 = l.range * l.range;
+            if (d2 >= r2) continue;
+            float pen = 1f - (d2 / r2) * (d2 / r2);
+            float a = l.intensity / Mathf.Max(d2, 0.01f) * pen * pen;
+            if (l.type == LightType.Spot)
+            {
+                float aci = Vector3.Angle(l.transform.forward, f), yari = l.spotAngle * 0.5f;
+                if (aci > yari) continue;
+                a *= Mathf.Clamp01((yari - aci) / Mathf.Max(1f, yari * 0.4f));
+            }
+            e += a * (0.2126f * l.color.r + 0.7152f * l.color.g + 0.0722f * l.color.b);
+        }
+        return e;
+    }
+
+    void OnDisable() { if (gardIsik != null) gardIsik.enabled = false; }
+    void OnDestroy() { if (gardIsik != null) Destroy(gardIsik.gameObject); }
 
     // kökün (SilahKoku) yerel kayması / dönüşü kadar taşır; kök yerindeyken poz değişmez
     static void KokleTasi(Transform koku, ref Poz p)

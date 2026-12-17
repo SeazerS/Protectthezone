@@ -1440,7 +1440,8 @@ public class SilahInceleme : MonoBehaviour
 
     // karanlıkta eldiven lumasını 0.06-0.08'e getiren şiddet (10.12 taraması). Magnum (krom gövde) ve baltada (çelik ağız) eldiven 0.05'e
     // çıkmadan silahta 5x5'lik parlak lekeler 0.6'yı geçiyordu: ikisinde dolgu yok. 12.12: baltada dar spot eldivene, çelik başı konide kısılır
-    static float DolguTaban(SilahTemel s) => s is Sniper ? 0.04f : s is Pompalı ? 0.07f : s is Balta ? BaltaDolgu : s is Magnum ? 0f : 0.1f;
+    // 17.12: eldiven 15.12'de açıldı, sniperda 0.04 eldiveni 0.205'e, parlak noktayı 0.70'e çıkarıyordu; 0.02 ile 0.12 / 0.52 (taramadan)
+    static float DolguTaban(SilahTemel s) => s is Sniper ? 0.02f : s is Pompalı ? 0.07f : s is Balta ? BaltaDolgu : s is Magnum ? 0f : 0.1f;
 
     // ellerin olduğu yerde sahne ışıklarının (lamba, jeneratör lambası, fener) URP'ye benzer toplamı: aydınlık yerde dolgu kısılır
     Light[] ortamIsiklari;

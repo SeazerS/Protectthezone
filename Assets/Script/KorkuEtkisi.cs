@@ -52,7 +52,7 @@ public class KorkuEtkisi : MonoBehaviour
         cv.sortingOrder = 40;
         kok.layer = 5;
         karartma = Katman(kok.transform, "Karartma", null);
-        vinyet = Katman(kok.transform, "Vinyet", VinyetDokusu());
+        vinyet = Katman(kok.transform, "Vinyet", HazirVinyet());
         Ayarla(0f, 0f);
     }
 
@@ -74,6 +74,11 @@ public class KorkuEtkisi : MonoBehaviour
         im.raycastTarget = false;
         return im;
     }
+
+    // 17.12: doku ilk kükremede (savaşın ortasında) üretiliyordu, ~20 ms takılma; bölüm açılışında bir kez üretilir
+    static Sprite vinyetHazir;
+    public static void Isit() => HazirVinyet();
+    static Sprite HazirVinyet() => vinyetHazir != null ? vinyetHazir : (vinyetHazir = VinyetDokusu());
 
     // kenarlara doğru koyulaşan kızıl-siyah halka
     static Sprite VinyetDokusu()

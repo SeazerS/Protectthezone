@@ -54,11 +54,13 @@ public class YankiProtokolu : MonoBehaviour
     Image kayitNokta;
     TextMeshProUGUI baslikYazi, durumYazi;
     readonly List<Satir> satirlar = new List<Satir>();
-    class Satir { public RectTransform kok, dolgu; public TextMeshProUGUI ad, sure; public Image zemin, dolguResim; }
+    // m*: son kurulan yazıların girdileri (17.12: yazılar her karede yeniden kuruluyordu)
+    class Satir { public RectTransform kok, dolgu; public TextMeshProUGUI ad, sure; public Image zemin, dolguResim; public int mAd = int.MinValue, mSure = int.MinValue; public Dil.Kod mDil; }
     // ekrandaki yankı işareti: uzaktaysa / ekran dışındaysa nerede olduğu (rezonans için yanına gidilsin)
     RectTransform isaretAlani;
     readonly List<Isaret> isaretler = new List<Isaret>();
-    class Isaret { public RectTransform kok, elmas; public Image elmasResim; public TextMeshProUGUI yazi; }
+    class Isaret { public RectTransform kok, elmas; public Image elmasResim; public TextMeshProUGUI yazi; public int mMetre = int.MinValue; public Dil.Kod mDil; }
+    int durumAnahtar = -1;
 
     // ikmal / haberleşme hattı zayıfladıkça yankılar da zayıflıyor (14.11: ortak çubuk değil B jeneratörü)
     public static float Guc()
@@ -292,8 +294,13 @@ public class YankiProtokolu : MonoBehaviour
             return;
         }
 
-        string durum = (rezonans ? "<color=#BFF6FF>" + Dil.T("REZONANS") + "</color>   " : "") + (kayit ? "<color=#FF6A5A>" + Dil.T("KAYIT") + "</color>" : "");
-        if (durumYazi.text != durum) durumYazi.text = durum;
+        int da = (rezonans ? 1 : 0) | (kayit ? 2 : 0) | ((int)Dil.Aktif << 2);
+        if (da != durumAnahtar)
+        {
+            durumAnahtar = da;
+            string durum = (rezonans ? "<color=#BFF6FF>" + Dil.T("REZONANS") + "</color>   " : "") + (kayit ? "<color=#FF6A5A>" + Dil.T("KAYIT") + "</color>" : "");
+            if (durumYazi.text != durum) durumYazi.text = durum;
+        }
         kayitNokta.color = kayit ? new Color(1f, 0.25f, 0.22f, 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f))) : new Color(Mavi.r, Mavi.g, Mavi.b, 0.55f);
 
         if (kam == null) kam = gm != null && gm.benimCam != null ? gm.benimCam : Camera.main;
@@ -305,12 +312,22 @@ public class YankiProtokolu : MonoBehaviour
             var s = satirlar[n];
             s.kok.gameObject.SetActive(true);
             Color c = y.Renk;
-            string ad = (y.Kayip ? Dil.T("KAYIP") : Dil.F("DALGA {0}", y.Dalga + 1)) + (y.Oldurme > 0 ? "  <size=85%><color=#BFF6FF>" + (y.Oldurme == 1 ? Dil.T("1 ZOMBİ") : Dil.F("{0} ZOMBİ", y.Oldurme)) + "</color></size>" : "");
-            if (s.ad.text != ad) s.ad.text = ad;
+            int adA = (y.Kayip ? -1 : y.Dalga) * 4096 + y.Oldurme;
+            if (adA != s.mAd || Dil.Aktif != s.mDil)
+            {
+                s.mAd = adA; s.mDil = Dil.Aktif;
+                string ad = (y.Kayip ? Dil.T("KAYIP") : Dil.F("DALGA {0}", y.Dalga + 1)) + (y.Oldurme > 0 ? "  <size=85%><color=#BFF6FF>" + (y.Oldurme == 1 ? Dil.T("1 ZOMBİ") : Dil.F("{0} ZOMBİ", y.Oldurme)) + "</color></size>" : "");
+                if (s.ad.text != ad) s.ad.text = ad;
+            }
             s.ad.color = c;
             float kalan = y.KalanSure;
-            string sure = Mathf.FloorToInt(kalan / 60f) + ":" + Mathf.FloorToInt(kalan % 60f).ToString("00");
-            if (s.sure.text != sure) s.sure.text = sure;
+            int dk = Mathf.FloorToInt(kalan / 60f), sn = Mathf.FloorToInt(kalan % 60f);
+            if (dk * 100 + sn != s.mSure)
+            {
+                s.mSure = dk * 100 + sn;
+                string sure = dk + ":" + sn.ToString("00");
+                if (s.sure.text != sure) s.sure.text = sure;
+            }
             s.dolgu.sizeDelta = new Vector2(96f * y.KalanOran, s.dolgu.sizeDelta.y);
             s.dolguResim.color = y.Rezonans ? Color.Lerp(c, Color.white, 0.5f) : c;
             if (kam != null) IsaretGuncelle(n, y);
@@ -352,8 +369,13 @@ public class YankiProtokolu : MonoBehaviour
         // ekran dışındaysa elmas o yöne uzayan ok
         i.elmas.localRotation = disarida ? Quaternion.Euler(0f, 0f, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg - 90f) : Quaternion.Euler(0f, 0f, 45f);
         i.elmas.sizeDelta = disarida ? new Vector2(11f, 22f) : new Vector2(12f, 12f);
-        string metin = Dil.F(y.Kayip ? "KAYIP YANKI  {0} m" : "YANKI  {0} m", Mathf.RoundToInt(uzaklik));
-        if (i.yazi.text != metin) i.yazi.text = metin;
+        int metre = Mathf.RoundToInt(uzaklik) * 2 + (y.Kayip ? 1 : 0);
+        if (metre != i.mMetre || Dil.Aktif != i.mDil)
+        {
+            i.mMetre = metre; i.mDil = Dil.Aktif;
+            string metin = Dil.F(y.Kayip ? "KAYIP YANKI  {0} m" : "YANKI  {0} m", Mathf.RoundToInt(uzaklik));
+            if (i.yazi.text != metin) i.yazi.text = metin;
+        }
         i.yazi.color = new Color(0.92f, 0.94f, 0.96f, a);
         i.yazi.rectTransform.anchoredPosition = disarida ? -yon * 30f : new Vector2(0f, -22f);
     }
@@ -361,6 +383,7 @@ public class YankiProtokolu : MonoBehaviour
     bool PanelKur()
     {
         if (gm == null || gm.EnemyCounter == null) return false;
+        durumAnahtar = -1;
         var canvas = gm.EnemyCounter.canvas.rootCanvas;
         isaretAlani = new GameObject("YankiIsaretleri", typeof(RectTransform)).GetComponent<RectTransform>();
         isaretAlani.gameObject.layer = canvas.gameObject.layer;

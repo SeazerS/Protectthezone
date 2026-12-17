@@ -466,6 +466,11 @@ public class JeneratorDestegi : MonoBehaviour
         return rt;
     }
 
+    string cipMetin;
+    bool cipIcerde;
+    int cipAnahtar, cipYuzde;
+    Dil.Kod cipDil;
+
     void CipGuncelle()
     {
         if (grup == null) return;
@@ -478,9 +483,16 @@ public class JeneratorDestegi : MonoBehaviour
         if (!Mathf.Approximately(y, cip.anchoredPosition.y)) cip.anchoredPosition = new Vector2(0f, y);
         if (cipAlfa <= 0f) { cipGenislik = 330f; if (!string.IsNullOrEmpty(yazi.text)) yazi.text = ""; return; }
         int yuzde = Mathf.RoundToInt((Zorluk.Simdiki.jeneratorDestek - 1f) * 100f);
-        string m = icerde
-            ? Dil.F("JENERATÖR DESTEĞİ  <color={0}>+%{1} HASAR · ŞOK</color>", RenkKodu, yuzde) + (sarj < 0.999f ? "  <color=#8E9BA9>" + Dil.T("şarj") + "</color>" : "")
-            : Dil.F("JENERATÖR DESTEĞİ  <color={0}>+%{1} · ŞOK</color>  <color=#8E9BA9>{2:0.0} sn</color>", RenkKodu, yuzde, Kalan);
+        // 17.12: yazı her karede kuruluyordu; girdiler aynıysa kurulmaz (süre 0.05 sn dilimi: sınırları 0.1'e yuvarlamanın x.x5 sınırlarıyla çakışır)
+        int anahtar = icerde ? (sarj < 0.999f ? 1 : 0) : Mathf.FloorToInt(Kalan * 20f);
+        if (cipMetin == null || icerde != cipIcerde || anahtar != cipAnahtar || yuzde != cipYuzde || Dil.Aktif != cipDil)
+        {
+            cipIcerde = icerde; cipAnahtar = anahtar; cipYuzde = yuzde; cipDil = Dil.Aktif;
+            cipMetin = icerde
+                ? Dil.F("JENERATÖR DESTEĞİ  <color={0}>+%{1} HASAR · ŞOK</color>", RenkKodu, yuzde) + (sarj < 0.999f ? "  <color=#8E9BA9>" + Dil.T("şarj") + "</color>" : "")
+                : Dil.F("JENERATÖR DESTEĞİ  <color={0}>+%{1} · ŞOK</color>  <color=#8E9BA9>{2:0.0} sn</color>", RenkKodu, yuzde, Kalan);
+        }
+        string m = cipMetin;
         if (yazi.text != m)
         {
             yazi.text = m;

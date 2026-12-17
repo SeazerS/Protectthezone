@@ -91,7 +91,7 @@ public class SersemEtkisi : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = rt.offsetMax = Vector2.zero;
         vinyet = rt.gameObject.AddComponent<Image>();
-        vinyet.sprite = VinyetDokusu();
+        vinyet.sprite = HazirVinyet();
         vinyet.raycastTarget = false;
         vinyet.color = new Color(1f, 1f, 1f, 0f);
     }
@@ -102,6 +102,11 @@ public class SersemEtkisi : MonoBehaviour
         Salinim = Vector3.zero;
         if (suzgec != null && !SonVurusKamerasi.Suruyor) suzgec.cutoffFrequency = AcikKesim;
     }
+
+    // 17.12: doku ilk patlamada (savaşın ortasında) üretiliyordu, ~20 ms takılma; bölüm açılışında bir kez üretilir
+    static Sprite vinyetHazir;
+    public static void Isit() => HazirVinyet();
+    static Sprite HazirVinyet() => vinyetHazir != null ? vinyetHazir : (vinyetHazir = VinyetDokusu());
 
     // kenarlara doğru koyulaşan is rengi halka (korkunun kızılından ayrı)
     static Sprite VinyetDokusu()

@@ -189,6 +189,9 @@ public class GameManager : MonoBehaviour
         Cursor.visible = false;
 
         if (FindObjectOfType<ElFeneri>() == null) gameObject.AddComponent<ElFeneri>();
+        // korku / sersemlik halkaları savaş ortasında üretilip takılıyordu: dokular şimdi, açılışta
+        KorkuEtkisi.Isit();
+        SersemEtkisi.Isit();
         // balta 5. silah: sahnelere dokunmadan Resources'tan (BombaAtici silahları SilahKoku'na taşımadan önce)
         BaltaEkle();
         if (GetComponent<BombaAtici>() == null) gameObject.AddComponent<BombaAtici>();

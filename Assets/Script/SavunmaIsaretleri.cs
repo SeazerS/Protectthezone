@@ -18,6 +18,10 @@ public class SavunmaIsaretleri : MonoBehaviour
         public float genislik;
         public string adliMetin;
         public float adliGenislik;
+        // son kurulan yazı (0 kısa, 1 adlı) ve girdileri: saldıran, uzaklık, can, dil
+        public readonly string[] metin = new string[2];
+        public readonly int[] mN = new int[2], mUz = new int[2], mCan = new int[2];
+        public readonly Dil.Kod[] mDil = new Dil.Kod[2];
         public float sonSaldiri = -100f;
         // 0: ekranda, 1 sol, 2 sağ, 3 üst, 4 alt kenar
         public int kenar;
@@ -261,11 +265,17 @@ public class SavunmaIsaretleri : MonoBehaviour
     {
         // saldırı varken uzaklık yerine kaç zombi vurduğu; hasarlı noktada kendi canı (onarılacak olan belli olsun; HUD satırıyla aynı sayı)
         int n = i.nokta.SaldiranSayisi;
-        string sag = n > 0 ? Zombi(n) : i.uzaklik + " m";
         int can = Mathf.CeilToInt(i.nokta.KendiCan * 100f);
+        // 17.12: yazı karede altı kez yeniden kuruluyordu (kare başı ~1 KB çöp); girdiler aynıysa öncekini ver
+        int k = adli ? 1 : 0, uz = n > 0 ? -1 : i.uzaklik, cn = adli && can < 100 ? can : 100;
+        Dil.Kod dil = Dil.Aktif;
+        if (i.metin[k] != null && i.mN[k] == n && i.mUz[k] == uz && i.mCan[k] == cn && i.mDil[k] == dil) return i.metin[k];
+        string sag = n > 0 ? Zombi(n) : i.uzaklik + " m";
         if (can < 100 && adli) sag += "  ·  " + Dil.F("CAN %{0}", can);
         // hangi hat: A ışık, B ikmal
-        return (adli ? Dil.T(i.nokta.ad) + " · " + i.nokta.GorevKisa + "  " : "") + sag;
+        string m = (adli ? Dil.T(i.nokta.ad) + " · " + i.nokta.GorevKisa + "  " : "") + sag;
+        i.metin[k] = m; i.mN[k] = n; i.mUz[k] = uz; i.mCan[k] = cn; i.mDil[k] = dil;
+        return m;
     }
 
     // "3 ZOMBİ": İngilizcede tekil ayrı anahtar
@@ -343,6 +353,10 @@ public class SavunmaIsaretleri : MonoBehaviour
     }
 
     readonly List<SavunmaNoktasi> seritHedefleri = new List<SavunmaNoktasi>();
+    readonly List<SavunmaNoktasi> seritOnceki = new List<SavunmaNoktasi>();
+    string seritMetin, seritYonu;
+    int seritToplam;
+    Dil.Kod seritDil;
 
     void SeritGuncelle(bool gizle)
     {
@@ -366,18 +380,28 @@ public class SavunmaIsaretleri : MonoBehaviour
         if (seritAlfa <= 0f) return;
         if (goster)
         {
-            string ad;
-            if (hedefler.Count == 1) ad = "<b>" + Dil.T(hedefler[0].ad) + "</b>";
-            else
+            if (hedefler.Count > 1) hedefler.Sort((x, y) => string.CompareOrdinal(x.harf, y.harf));
+            string yon = hedefler.Count == 1 && kam != null ? Yon(hedefler[0]) : null;
+            // 17.12: şerit yazısı her karede yeniden kuruluyordu; hedefler, sayı, yön ve dil aynıysa kurulmaz
+            bool ayni = seritMetin != null && toplam == seritToplam && (object)yon == seritYonu && Dil.Aktif == seritDil && hedefler.Count == seritOnceki.Count;
+            for (int h = 0; ayni && h < hedefler.Count; h++) ayni = hedefler[h] == seritOnceki[h];
+            if (!ayni)
             {
-                hedefler.Sort((x, y) => string.CompareOrdinal(x.harf, y.harf));
-                var harfler = new List<string>();
-                foreach (var h in hedefler) harfler.Add(string.IsNullOrEmpty(h.harf) ? Dil.T(h.ad) : h.harf);
-                ad = Dil.F("<b>{0}</b> BÖLGESİ", string.Join(" " + Dil.T("VE") + " ", harfler));
+                string ad;
+                if (hedefler.Count == 1) ad = "<b>" + Dil.T(hedefler[0].ad) + "</b>";
+                else
+                {
+                    var harfler = new List<string>();
+                    foreach (var h in hedefler) harfler.Add(string.IsNullOrEmpty(h.harf) ? Dil.T(h.ad) : h.harf);
+                    ad = Dil.F("<b>{0}</b> BÖLGESİ", string.Join(" " + Dil.T("VE") + " ", harfler));
+                }
+                seritMetin = Dil.F("{0} SALDIRI ALTINDA", ad);
+                if (toplam > 0) seritMetin += "  ·  " + Zombi(toplam);
+                if (yon != null) seritMetin += "  ·  " + yon;
+                seritToplam = toplam; seritYonu = yon; seritDil = Dil.Aktif;
+                seritOnceki.Clear(); seritOnceki.AddRange(hedefler);
             }
-            string metin = Dil.F("{0} SALDIRI ALTINDA", ad);
-            if (toplam > 0) metin += "  ·  " + Zombi(toplam);
-            if (hedefler.Count == 1 && kam != null) metin += "  ·  " + Yon(hedefler[0]);
+            string metin = seritMetin;
             if (seritYazi.text != metin)
             {
                 seritYazi.text = metin;

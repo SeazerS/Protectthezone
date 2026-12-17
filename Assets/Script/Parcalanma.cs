@@ -113,9 +113,28 @@ public class Parcalanma : MonoBehaviour
     }
 
     // verilen kemiğe (ağırlıkla) bağlı deri köşelerinin kemik uzayındaki sınır kutusu -> kemiğin çocuğu BoxCollider (dünya ölçüsünde)
+    // 17.12: kutu her zombi doğuşunda deri iki kez pişirilerek ölçülüyordu (türün ilkinde 10-18 ms takılma); ölçü ağ + kemik başına bir kez,
+    // kemiğin kendi ölçeğine bölünmüş saklanır (boyu farklı zombide aynı oran)
+    static readonly Dictionary<string, Bounds?> kutuOnbellek = new Dictionary<string, Bounds?>();
+
+    string KutuAnahtari(Transform kemik, string ad)
+    {
+        var sb = new System.Text.StringBuilder(ad).Append('|').Append(kemik.name);
+        foreach (var r in deriler) if (r != null && r.sharedMesh != null) sb.Append('|').Append(r.sharedMesh.GetInstanceID()).Append(':').Append(r.bones != null ? r.bones.Length : 0);
+        return sb.ToString();
+    }
+
     void KemikKutusu(Transform kemik, System.Func<Transform, bool> ait, float enAzAgirlik, float pay, string ad)
     {
         if (kemik == null) return;
+        Vector3 olc = kemik.lossyScale;
+        olc = new Vector3(Mathf.Max(1e-5f, Mathf.Abs(olc.x)), Mathf.Max(1e-5f, Mathf.Abs(olc.y)), Mathf.Max(1e-5f, Mathf.Abs(olc.z)));
+        string anahtar = KutuAnahtari(kemik, ad);
+        if (kutuOnbellek.TryGetValue(anahtar, out Bounds? kayit))
+        {
+            if (kayit.HasValue) KutuKur(kemik, new Bounds(Vector3.Scale(kayit.Value.center, olc), Vector3.Scale(kayit.Value.size, olc)), pay, ad);
+            return;
+        }
         Bounds b = default;
         bool var = false;
         // her zombi doğarken iki kez çalışıyor: ağırlıklar ağ başına bir kez (Veri), pişirme ağı ve köşe listesi ortak
@@ -154,7 +173,17 @@ public class Parcalanma : MonoBehaviour
                 else b.Encapsulate(yerel);
             }
         }
+        // ölçülemeyen kutu saklanmaz: sonraki zombi eskisi gibi yeniden dener
         if (!var || b.size.magnitude < 0.05f) return;
+        Vector3 ters1 = new Vector3(1f / olc.x, 1f / olc.y, 1f / olc.z);
+        kutuOnbellek[anahtar] = new Bounds(Vector3.Scale(b.center, ters1), Vector3.Scale(b.size, ters1));
+        KutuKur(kemik, b, pay, ad);
+    }
+
+    // kemiğin çocuğu BoxCollider (dünya ölçüsünde), b kemik yönünde dünya biriminde
+    static void KutuKur(Transform kemik, Bounds b, float pay, string ad)
+    {
+        if (b.size.magnitude < 0.05f) return;
         var g = new GameObject(ad);
         g.layer = IsabetKatmani;
         g.transform.SetPositionAndRotation(kemik.position + kemik.rotation * b.center, kemik.rotation);

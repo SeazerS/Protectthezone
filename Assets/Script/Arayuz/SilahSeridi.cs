@@ -30,6 +30,9 @@ public class SilahSeridi : MonoBehaviour
         public float vurgu;
         public string sonMetin;
         public bool sonKirik;
+        // son yazının girdileri (şarjör / balta canı, yedek, dil)
+        public int mA, mB;
+        public Dil.Kod mDil;
     }
 
     GameManager gm;
@@ -207,22 +210,25 @@ public class SilahSeridi : MonoBehaviour
             Color siluet = kirik ? new Color(Kritik.r, Kritik.g, Kritik.b, 0.55f) : Color.Lerp(new Color(Metin.r, Metin.g, Metin.b, 0.75f), Amber, e);
             y.simge.color = siluet;
             // yazılar: şarjör / yedek; baltada can
-            string m;
-            if (y.silah == null) m = "";
-            else if (y.balta != null)
+            // 17.12: yazı yalnız sayı / can / dil değişince kurulur (şerit açıkken her karede 5 yuva yeniden kuruluyordu)
+            int a = int.MinValue, b = 0;
+            if (y.silah != null && y.balta != null)
             {
-                m = kirik ? "<color=#FF5A4D>" + Dil.T("KIRIK") + "</color>" : Dil.F("%{0}", y.balta.CanYuzdesi);
+                a = kirik ? -1 : y.balta.CanYuzdesi;
                 float o = y.balta.CanOrani;
                 y.canDolgu.rectTransform.sizeDelta = new Vector2(56f * o, 0f);
                 y.canDolgu.color = kirik ? Kritik : o > 0.5f ? Amber : Color.Lerp(Kritik, Amber, Mathf.InverseLerp(0.15f, 0.5f, o));
             }
-            else
+            else if (y.silah != null) { a = y.silah.SarjordakiMermi; b = y.silah.YedekMermi; }
+            if (y.sonMetin == null || a != y.mA || b != y.mB || Dil.Aktif != y.mDil)
             {
-                int sarjor = y.silah.SarjordakiMermi, yedek = y.silah.YedekMermi;
-                bool bos = sarjor + yedek <= 0;
-                m = bos ? "<color=#FF5A4D>" + Dil.T("BOŞ") + "</color>" : sarjor + "<size=70%><color=#8E9BA9> / " + yedek + "</color></size>";
+                string m;
+                if (y.silah == null) m = "";
+                else if (y.balta != null) m = kirik ? "<color=#FF5A4D>" + Dil.T("KIRIK") + "</color>" : Dil.F("%{0}", a);
+                else m = a + b <= 0 ? "<color=#FF5A4D>" + Dil.T("BOŞ") + "</color>" : a + "<size=70%><color=#8E9BA9> / " + b + "</color></size>";
+                y.mA = a; y.mB = b; y.mDil = Dil.Aktif;
+                if (m != y.sonMetin) { y.sonMetin = m; y.mermi.text = m; }
             }
-            if (m != y.sonMetin) { y.sonMetin = m; y.mermi.text = m; }
             if (kirik != y.sonKirik)
             {
                 y.sonKirik = kirik;

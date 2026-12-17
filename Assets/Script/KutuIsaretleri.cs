@@ -19,6 +19,11 @@ public class KutuIsaretleri : MonoBehaviour
         public Image rozet, cerceve, ikon, okResim, dalgaResim;
         public TextMeshProUGUI yazi;
         public float dogus, genislik;
+        // son yazı ve girdileri
+        public string metin;
+        public int mMetre;
+        public bool mAdli;
+        public Dil.Kod mDil;
     }
 
     static readonly string[] Ad = { "MERMİ", "ONARIM KİTİ", "BOMBA" };
@@ -165,8 +170,15 @@ public class KutuIsaretleri : MonoBehaviour
             i.ikon.color = c;
             i.rozet.color = new Color(KoyuZemin.r, KoyuZemin.g, KoyuZemin.b, KoyuZemin.a * alfa);
             i.yazi.color = new Color(0.92f, 0.94f, 0.96f, alfa);
-            string metin = yeni > 0f ? Dil.T(Ad[(int)i.tur]) + " · " + Mathf.RoundToInt(uzaklik) + " m" : Mathf.RoundToInt(uzaklik) + " m";
-            if (i.yazi.text != metin) { i.yazi.text = metin; i.genislik = i.yazi.GetPreferredValues(metin).x; }
+            // 17.12: yazı yalnız metre / ad / dil değişince kurulur (her karede her kutu için yeniden kuruluyordu)
+            int m = Mathf.RoundToInt(uzaklik);
+            bool adli = yeni > 0f;
+            if (i.metin == null || m != i.mMetre || adli != i.mAdli || Dil.Aktif != i.mDil)
+            {
+                string metin = adli ? Dil.T(Ad[(int)i.tur]) + " · " + m + " m" : m + " m";
+                i.metin = metin; i.mMetre = m; i.mAdli = adli; i.mDil = Dil.Aktif;
+                if (i.yazi.text != metin) { i.yazi.text = metin; i.genislik = i.yazi.GetPreferredValues(metin).x; }
+            }
         }
         Ayir(yari);
         // kenardaki kutunun yazısı ("ONARIM KİTİ · 47 m") ekranın dışına taşıp kesiliyordu: son konuma göre içeri kayar

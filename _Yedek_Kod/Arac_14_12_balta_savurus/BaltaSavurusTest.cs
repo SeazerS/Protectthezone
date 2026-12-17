@@ -208,7 +208,8 @@ public static class BaltaSavurusTest
     class Tur { public string ad; public float enGecme = 99f, enSic, enCekilme; public string gecmeAd = "-", sicAd = "-"; public int kareSay; }
     static readonly List<Tur> turlar = new List<Tur>();
     static Tur simdiki;
-    static Vector3 bostaEl;
+    static Vector3 bostaEl, bostaKam;
+    static Quaternion bostaKamKok = Quaternion.identity;
     static float bostaGecme = 99f;
 
     static void Olc()
@@ -256,7 +257,11 @@ public static class BaltaSavurusTest
         float fark = Vector3.Distance(elK, bostaEl) * 1000f;
         Kontrol(t.enGecme >= -0.3f, $"{t.ad} ({fps} fps): sol el derisi - balta en az {F(t.enGecme)} cm ({t.gecmeAd}; kapi >= -0.30)");
         Kontrol(t.enSic <= 12f * KS, $"{t.ad} ({fps} fps): sol kol eklem sicramasi en cok {F(t.enSic, "F1")} derece / kare ({t.sicAd}; kapi {F(12f * KS, "F1")})");
-        Kontrol(fark <= 2f, $"{t.ad} ({fps} fps): savurustan sonra sol el bostaki yerine {F(fark)} mm (kapi <= 2), cekilme en cok {F(t.enCekilme)}");
+        // 16.12: gard kamera uzayinda kurulur; kapi kamera uzayinda. Kok uzayi (eski kapi) kosudan kosuya 0.5-2.3 mm oynuyor (kamera uzayi 0.01-0.17), bilgi
+        float kamFark = Vector3.Distance(cam.transform.InverseTransformPoint(solEl.position), bostaKam) * 1000f;
+        float kokAci = Quaternion.Angle(Quaternion.Inverse(SilahTemel.Eldeki.transform.rotation) * cam.transform.rotation, bostaKamKok);
+        Kontrol(kamFark <= 2f, $"{t.ad} ({fps} fps): savurustan sonra sol el bostaki yerine kamera uzayinda {F(kamFark)} mm (kapi <= 2), cekilme en cok {F(t.enCekilme)}");
+        L($"BILGI {t.ad}: silah koku uzayinda bostaki yerine {F(fark)} mm, kamera-silah koku acisi bostadan {F(kokAci, "F3")} derece");
         simdiki = null;
     }
 
@@ -280,6 +285,8 @@ public static class BaltaSavurusTest
             BaltaHazirla();
             DeriHazirla();
             bostaEl = SilahTemel.Eldeki.transform.InverseTransformPoint(solEl.position);
+            bostaKam = cam.transform.InverseTransformPoint(solEl.position);
+            bostaKamKok = Quaternion.Inverse(SilahTemel.Eldeki.transform.rotation) * cam.transform.rotation;
             bostaGecme = SolGecme(out string bg);
             L($"bostada sol el silah koku uzayinda (salinimdan bagimsiz) {bostaEl.ToString("F4")}, sol el derisi - balta {F(bostaGecme)} cm ({bg})");
             olc = true;

@@ -5021,3 +5021,165 @@ Ne degisti:
      t27: sniper son mermi kamera / sonmermi_s, anim_oyunici temiz.
    AKTARIM: OyuncuNefesi.cs D6A66202AA1F, Sniper.cs 6D654709AAEF, Resources\Nefes (yakala 1-4 + tablo) + _Yedek_Kod araclari;
      editor kapali; gercek - snapshot fark 0. SES DINLENMEDI.
+168. 15.12 ELDIVEN YENIDEN: SOL EL PARMAKLARI + DUZ SIYAH -> TAKTIK ELDIVEN -> GERCEK PROJEDE
+   Kullanici: "sol eldeki parmaklar hic belli olmuyor, belirgin yap; eldiven duz siyah duruyor, belirgin cizgiler ve renkler kullan".
+   KOK NEDEN: Eldiven_Kol_Malzeme (URP Simple Lit) taban rengi 0.64 = dogrusalda 0.37 (doku 72 -> ekranda ~43), _SpecularHighlights 1
+     (NoSpecular: hic parlama yok), normal haritasi yok -> golgede parmaklar tek kara kutle.
+   EldivenKurulum.cs yeniden: kemik agirligindan el haritasi (bogum sirasi bilek -1 / avuc 0 / parmak 1-3, avuc-sirt yonu, bilekten uzaklik),
+     uc doku: Eldiven_Renk (kol derisi kopyasi, yalniz eller), Eldiven_Normal (yeni), Eldiven_Parlak (yeni; rgb parlama, a duzgunluk).
+     Bolgeler: sirt antrasit kumas (3 px ripstop), bogumda acik gri kabarik kaucuk koruma + kan kizili dikis, parmak sirtinda bogum bogum ped,
+     bogum aralarinda oluk, avuc sicak gri sentetik deri (kabarcikli), parmak uclari bir ton acik, avuc/sirt sinirinda oluk + dikis,
+     bilekte nervurlu manset + haki cirt bant. Renkler ekranda gorunecek degere gore (taban rengi dogrusalda telafi).
+     Malzeme: _BumpMap + _NORMALMAP, _SpecularHighlights 0, _SpecGlossMap + _SPECGLOSSMAP, _SpecColor beyaz, _Smoothness 1
+     (SimpleLitGUI ile ayni anahtarlar: denetciden acilinca degismez). Mesh tegetli. Prefablar degismedi (malzeme ayni).
+   DENEMELER: 1) kum rengi avuc + deri kirisik %30 -> keleste on kabzadaki sol el CIPLAK EL gibi (geri alindi; avuc gri, kirisik %8);
+     2) acik paneller (104 / 140) geceyi iyi gosterdi ama yakin isikta beyaza kaciyordu; 3) son: kumas 56, ped 88, koruma 114, avuc 80, uc 98.
+   DOGRULAMA: _Yedek_Kod\Arac_15_12_eldiven\EldivenTest2.cs (-etKur 1 kopyada uretir; her silah + iki elin 8 aci yakini; yakin isik
+     2.2 / 0.9 -> 0.45 / 0.55, eski deger eldiveni beyaza patlatiyordu). Gece: balta sol yumrugu eskiden kara leke, simdi bogum / parmak
+     seciliyor; pompali / sniper / keles sol eli gri eldiven olarak okunuyor. saglik 54 taban, a3_his 83/0, anim_oyunici 79/0, balta_cevir 107/0.
+   AKTARIM: EldivenKurulum.cs EB24C3A634B6, Model\Eldiven (mat, Renk, Normal + meta, Parlak + meta); editor kapali; gercek - snapshot fark 0.
+   ELLE BAKILMADI (yalniz test kareleri).
+169. 15.12 BALTA SOL YUMRUK: PARMAKLAR BIRLESIK -> AYRIK KAPALI YUMRUK -> GERCEK PROJEDE
+   Kullanici: "balta tutusunda yine sol elle ilgili sorun var; parmaklar hic belirgin degil, birlesik gibi duruyor".
+   KOK NEDEN (poz): sol yumruk sag elin pompali kavrayisindan kopya (BaltaKurulum.SolYumruk); icinde sap yokken parmaklar fazla kapali:
+     uclar avucun 36 mm icine giriyor (avuc yuzeyinde topuz gibi cikiyor), derinin 469 kosesi avucun icinde, komsu parmaklar 9-14 mm ic ice.
+   YENI Assets\Editor\SolYumrukKurulum.cs (Oyun > Balta > Sol yumruk): mevcut pozdan kucuk duzeltme. Parmak kalinligi deriden olculur
+     (kemige bagli koselerin alt %35'i; ortanca 12 mm sisik cikiyordu), avuc yuzeyi avuc koselerinin %92'si; parmak basina 3 bukme + 1 acma
+     (bukme +-40, acma +-8 derece), bas parmak 3 eklem; maliyet: orta / uc bogum avuca girmez, uc avuca deger (<= 4 mm), komsu parmak
+     araligi, bas parmak parmaklarin icinden gecmez. 1. deneme (sinirsiz, sisik kalinlik) yumrugu pence gibi acmisti; sinirlarla duzeldi.
+     SONUC: en derin avuca gomme 36 -> 6.5 mm, gomulen deri kosesi 469 -> 118, uc-avuc ortalama -9 -> +4 mm. Yalniz sol parmak donusleri
+     (prefabda 26 satir); balta / gard yeri ayni.
+   EldivenKurulum: parmak kolonlari (bagla pozunda isaret -> serce yanal konum): bogum korumasi dort bogum pedine bolundu, her parmak sirtinda
+     iki kenar olugu + kubbe golge (normal + kenara dogru koyulasma); oluklar 3-3.5 px (el adalari dokuda kucuk, parmak ~30 px).
+   TESTLER: balta_savurus 30 / 60 / 144 fps 12/0 (sol yumruk sapa carpmiyor), balta_kistir 16/0, balta_cevir 107/0, balta_fps60 107/0,
+     a3_his 83/0, anim_oyunici 79/0, saglik 54 taban. Karsilastirma: E:\ptz_out\p11_12\eldiven_karsilastirma\sol_yumruk_poz_once_sonra.png.
+   AKTARIM: Balta.prefab 12187EC5FFE4, SolYumrukKurulum.cs (+ meta) B86558287164, EldivenKurulum.cs 3F2F9EC0B766, Model\Eldiven dokulari;
+     editor kapali; gercek - snapshot fark 0. ELLE BAKILMADI (test kareleri).
+170. 16.12 BALTA SOL GARD: YENI YER + YON, GEVSEK YUMRUK, GECE DOLGUSU, TAKLADA GOGSE CEKILME -> GERCEK PROJEDE
+   Kullanici: "S2 Son Silah'ta baltayi tutarken sol el ona gore pozisyon aliyor; bu oyunda tutus guzel ama sol elin pozisyonu cok kotu,
+     duzgun hale getir ve parmaklari belirgin yap". (S2 referans resmindeki sol el baska oyuncunun tufegini tutuyor: sol el icin ornek degil.)
+   KOK NEDEN: SolBosta yumrugun merkezi ekranin alttan %9'unda (yarisi kadraj disi, kalani sol alt arayuz levhalarinin altinda); elin sirti
+     kameraya 93 derece (yandan), bogumlar ileri: kamera yumrugu bilek tarafindan goruyor, parmaklar arkada. Eldiven kumasi dogrusal 0.04:
+     gece / los havada kara kutle.
+   ARAC _Yedek_Kod\Arac_16_12_sol_gard\SolGardTest.cs: aday gard pozlari (ekran ndc + derinlik + agiz + sirt + dirsek + parmak acma + bilegi
+     onkola yaklastirma + isik denemesi) oyun karesi + 2x yakin kesit; olcum: yumruk ekran yeri, arayuz alti payi, sirt-kamera acisi, bilek,
+     luma. -sgKod 1 kodun kendi gardi (eylem: Hafif / Agir / incele / tara), -sgKurEl 1 gard eli kurulumu, -sgYerAc, -sgFps.
+     Turlar: A (0.42 m, cok buyuk), B (levhalarin altinda), C (C7 secildi), kod.
+   YENI SolBosta (BaltaKollari.cs, artik readonly degil): konum (-0.140, -0.097, 0.575), sap (0.968, -0.186, -0.167), agiz (0.237, 0.477,
+     0.846), dirsek (-0.6, -1, 0): yumruk ekranda (%31, %21) levhalarla silah seridinin arasinda, sirt kameraya 56 derece, bilek 28 (sag 23).
+   GARD ELI: SolYumrukKurulum.GardEli (Oyun > Balta > Sol gard eli; BIR KEZ calistir, mevcut yumruktan acar): bukme acma 12/22/18 derece
+     (isaretten serceye %10 azalan), yayilma 5; uc-avuc 27.6 -> 33.1 mm. Balta.prefab 12 satir (sol parmaklar) -> 3F17C2260AF9.
+   GECE DOLGUSU: BaltaKollari.GardIsigi: gard yumruguna sag ust-arkadan (0.05, 0.10, -0.17) dar spot (40 derece, 0.5 m, golgesiz, sicak);
+     siddet 0.06 x (gunduz 0.6 .. gece / yagmur 1) x lamba altinda kisma (incelemedeki OrtamIsigi gibi) x sap tutarken / kistirirken 0 x
+     savurusta %70 kisma x celik bas koniye girince kisma; son mermi kamerasinda kapali. Olcum: sol eldiven lumasi 0.03 -> 0.075 (Sehir).
+     Denemede 0.2 fazla parlak, kapsul golgesi / golgesiz kollar fark yok.
+   TAKLADA CEKILME (SolYerAc (0, -0.02, -0.10), inceleme t 1.25-1.50 gelir, 2.05-2.35 doner, iptalde 0.45 sn tutulur): taklada sapin ucu
+     kutle merkezi cevresinde 36 cm yaricapli, egik (sola gidince derinlesen) bir daire supuruyor; daire ekranin sol altini kapliyor, yeni
+     yumrukta kol bu duzlemi kesiyordu (t 1.78 temas, balta_fps60 -1.02 cm). Sola-asagi kacis (-0.75 cm) ve one uzanma (60 fps'te temas)
+     ise yaramadi; goguse 10 cm cekilme: 60 fps taramada en yakin 2.77 cm. Eski gard z 0.42'de dairenin onundeydi.
+   BaltaSavurusTest kapisi: savurustan sonra gard yerine donus artik KAMERA uzayinda (gard orada kurulur); kok uzayi kosudan kosuya
+     0.5-2.3 mm oynuyordu (kamera uzayi 0.01-0.17, kamera-kok acisi 0), BILGI satiri.
+   TESTLER (kuyruk_t54, BaltaKollari 63CFF9729B3D): balta_cevir 107/0, balta_fps60 107/0, savurus 30 / 60 / 144 12/0, a3_his 83/0,
+     anim_oyunici 79/0, saglik 54 taban. balta_kistir 13/3: KULLANILMAYAN kistirma koreografisi (Koreografi = 2 sabit, 1'i yalniz testler
+     kurar): yeni gard baslangicindan bilek 80 derece, parmak sicramasi 15; oyunda yok.
+   Karsilastirma: E:\ptz_out\p11_12\eldiven_karsilastirma\sol_gard_once_sonra.png. AKTARIM: BaltaKollari.cs, SolYumrukKurulum.cs, Balta.prefab
+     + 2 arac; gercek - snapshot fark 0. ELLE BAKILMADI (test kareleri).
+171. 16.12 BALTA SOL GARD 2: GERI / ALCAK DIK YUMRUK, PARMAK HIZASI, KOSUDA SOL KOL -> GERCEK PROJEDE
+   Kullanici: "el fazla onde; geri cek, ekranda uygun yer ama bilek fazla gozukmesin, uygun parmak hizalamasi, gercek insan eli nasil
+     durursa; kosarken sadece balta tutan el belli, diger el yok oluyor (yuruyus animasyonuna eklenmemis)".
+   GARD (SolBosta): konum (-0.122, -0.108, 0.450), sap (0.142, 0.891, -0.432), agiz (0.177, 0.406, 0.896), dirsek (-0.5, -1, -0.2):
+     gogsun onunde gevsek dik yumruk (bas parmak ustte, avuc ice), ekran (%30, %17), bilek / onkol ekranda %0 (eski %32), bilek 16 derece
+     (sag 23). Adaylar G1-G8 / H0-H5 (SolGardTest 10. alan: elin sirti dogrudan).
+   PARMAK HIZASI: SolYumrukKurulum.GardEliHizalaKur (Oyun > Balta > Sol gard eli hizala; BIR KEZ, gard elinin ustune): acma isaret 4/0/-2,
+     orta 0/-3/-3, yuzuk -4/-8/-5, serce -9/-16/-10 (mcp/pip/dip), yayilma -9 (parmaklar yaklasir): yuzuk ve serce avuca kivrik, uclar yay
+     cizer, isaret biraz onde (serce one firlamiyordu artik). GardEli artik parmak basina dizi alan GardEliParmak'i cagiriyor. Prefab 11 satir
+     -> 70E7C928427B.
+   KOSU: eskiden sol gard baltanin kosu donusune (SilahSalinim.KosuDonusu: 24 / 26 derece sag tutus cevresinde) baglaniyordu, ekrandan cikiyordu.
+     Simdi sol kol kendi kosusunda: SolKosuOn (-0.12, -0.095, 0.43) / SolKosuArka (-0.15, -0.15, 0.34) arasi HareketHissi.Faz ile sinus
+     (bir dongu iki adim), gecis 3 / sn (solKosW), savurusta kacis onde. Yumruk dongunun tamaminda gorunur (arkada %46-57), eklem en cok
+     6.7 derece / kare (60 fps, giriste); ilk deneme (genis pompa + Yumusak) 8-10 derece / kare ve dongunun yarisi ekran disiydi.
+     Test: SolGardTest "kossim" (yerinde kosu: TestKosu 4.5 / sn artar, Faz elle) + kosu ozeti (sol el - balta kose >= 2.78 cm).
+     Gercek kosu (girdi) testinde oyuncu arabaya carpip durdugu icin kullanilmadi.
+   TAKLA: SolYerAc (0, -0.01, -0.04) (gard z 0.45 dairenin onunde; 60 fps taramada en yakin 5.66 cm).
+   TESTLER (kuyruk_t58, BaltaKollari 2118322AB80E, SolYumrukKurulum BC5C41235ABD): balta_cevir 107/0, balta_fps60 107/0, savurus 30 / 60 / 144
+     12/0, a3_his 83/0, anim_oyunici 79/0, saglik 54 taban, balta_kistir 14/2 (kullanilmayan kistirma koreografisi).
+   Karsilastirma: E:\ptz_out\p11_12\eldiven_karsilastirma\sol_gard2_once_sonra.png. AKTARIM: BaltaKollari.cs, SolYumrukKurulum.cs, Balta.prefab
+     + SolGardTest; gercek - snapshot fark 0. ELLE BAKILMADI (test kareleri).
+172. 16.12 BALTA SOL GARD 3: ONCEKI (C7) YONE DONUS, BIRAZ GERIDE, BAS PARMAK ISARETIN YANINDA -> GERCEK PROJEDE
+   Kullanici: "elin bir onceki pozisyonu daha iyiydi; sadece biraz geri cek, bilegi fazla gorunmesin, parmaklari duzgun duzenle cunku
+     hangisi hangi parmak anlasilmiyor. Bu dedigimin disinda bir sey ekleme." (171'deki dik yumruk begenilmedi.)
+   SolBosta: C7 yonu ayni (sap 0.968, -0.186, -0.166 / agiz 0.237, 0.477, 0.846), konum (-0.128, -0.098, 0.520) (0.575'ten geri, ekranda
+     biraz asagi): bilek / onkol ekranda %32 -> %19. Taklada SolYerAc yine (0, -0.02, -0.10).
+   TANI (SolGardTest -sgIsaret 1: parmak eklemlerine renkli toplar): sirttan bakista dort parmak elin altinda; sag kenarda parmak sanilan
+     iri parcalar BAS PARMAKMIS (parmaklarin onune sarili). Parmak acilarini degistirmek (yarim yumruk Q1-Q5) bu acida fark etmedi.
+   YENI SolYumrukKurulum.BasParmakYan / GardBasParmakKur (Oyun > Balta > Sol gard bas parmak; BIR KEZ): bas parmak isaretin yanina yatar,
+     ucu isaretin orta bogumunun ortasinda (boy 0.5), eksenden bas parmak tarafina 1.7 cm, sirta 0.4 cm (olculer 8 cm avuca gore olcekli:
+     oyunda avuc 117 mm, prefabda 105); parmaklara en az 2.3 mm. Prefab 3 satir -> FEF10CC75730. Isaret parmagi ustte ayri gorunur.
+   Kosu kolu (171) ve parmak hizasi (171) duruyor; baska ekleme yok.
+   TESTLER (kuyruk_t64, BaltaKollari AC57DDAD671F, SolYumrukKurulum D10A5D15E6A9): balta_cevir 107/0, balta_fps60 107/0, savurus 30 / 60 / 144
+     12/0, a3_his 83/0, anim_oyunici 79/0, balta_kistir 16/0, saglik 54 taban; kosu en cok 5.9 derece / kare, sol el - balta >= 2.78 cm;
+     takla 60 fps taramada en yakin 6.03 cm.
+   Karsilastirma: E:\ptz_out\p11_12\eldiven_karsilastirma\sol_gard3_once_sonra.png. AKTARIM: BaltaKollari.cs, SolYumrukKurulum.cs,
+     Balta.prefab + SolGardTest; gercek - snapshot fark 0. ELLE BAKILMADI (test kareleri).
+
+173. 17.12 BALTA VURUSTA SOL KOL (kullanici: "sag tikla ya da sol tikla baltayla vururkenki sol elin islevini arttir. Gercekte vurusu atsa
+     biri o pozisyonda olmaz o el. Gercege yakin animasyonunu ayarla ellerin pozisyonunu da herseyini gercege uygun hale getir.")
+   ONCE (14.12 kacis): savurusta yumruk gard yonunde 17 cm asagi iniyordu, sag tikta 0.15-0.85 sn, sol tikta 0.2-0.65 sn hic gorunmuyordu.
+   SIMDI BaltaKollari.SolSagdan / SolSoldan / SolUstten: sol kolun kendi izi (kamera uzayi, savurusla ayni t; sol = -1 anahtar = SolBosta).
+     Sagdan: kurulmada yumruk 4 cm one-ortaya uzanir, darbeyle sol kalcaya cekilir, sag el alttan donerken garda kalkar.
+     Soldan (zincir): yumruk asagida kalir, darbede kol biraz daha geri acilir. Ustten (sag tik): balta kalkarken sol kol one, goz
+     hizasinin biraz altina kalkar ve bekler (karsi agirlik), balta inerken sol alta cekilir, takipte orada, sonra garda.
+     Iz degisince (zincir, sekme, bitis) sol kol biraktigi pozdan SolVurusGecis = 0.2 sn'de gecer. Kosu / izleme / takla eskisi gibi.
+     Gece dolgusu artik yumruk gardin 5 cm'den fazla altina inince soner (savurus agirligina bagli degil).
+   NEDEN BOYLE (deneme sirasi, SolVurusTest): goguse cekince alttan donen baltanin yolundaydi (parmak 1 cm icinden); asagi-geri cekince
+     kol duzlemi 70 derece donup ust kol karede 15-19 derece burkuldu; yalniz dirsekle acinca dirsek 7 derece / kare (60 fps).
+     Cekisi omuz + dirsek paylasir: SolDuz(t, dirsekAci, omuzAci) = gard kolu once dirsek ekseninde, sonra omuzda asagi-sola eksende doner.
+     Omuz kemigi bu rigde kameranin 20 cm onunde (-0.058, -0.058, 0.196), ust kol 28.6, on kol 29.4 cm.
+   TESTLER (kuyruk_t71, BaltaKollari 2E4D05C9B4DC): savurus 30 / 60 / 144 12/0 (eski kapilar; sol kol en cok 8.8 / 4.5 / 2.4 derece kare),
+     balta_cevir 107/0, balta_fps60 107/0, a3_his 83/0, anim_oyunici 79/0, balta_kistir 16/0, saglik 54 taban, kosu ve gard olcumu ayni.
+     Sol el / on kol - balta en az 2.5 cm; sag el alttan donerken sol on kola 0.5 cm (ekranin cok altinda; eskisi 0.2 cm).
+   YENI ARAC Arac_17_12_sol_vurus\SolVurusTest.cs: uc vurus kare kare serit (-svOut, -svFps, -svAralik, -svTam "agir:6", -svAday).
+     Bilgi: sag kol soldan t 0.2'de ust kol karede ~150 derece donuyor (eski, ekran disinda; dokunulmadi).
+   Karsilastirma: E:\ptz_out\p11_12\eldiven_karsilastirma\sol_vurus_once_sonra.png. AKTARIM: BaltaKollari.cs + SolVurusTest; gercek - snapshot
+     fark 0. ELLE BAKILMADI (test kareleri).
+174. 17.12 BALTA SOL EL PARMAKLARI SIFIRDAN (kullanici: "parmaklarin gorunumu yanlis. Parmaklarin duzenini ve rotasyonunu duzgun ayarla
+     hala sunu halledemedin ya").
+   NE YAPILDI: sol yumruk artik eski pozdan yamanmiyor; kemiklerin bind (dinlenme) pozundan gercek eklem acilariyla sifirdan kuruldu.
+     Yeni Assets\Editor\SolElPozu.cs (poz motoru: bind pozu, el cercevesi F / Lat / N, parmak basina MCP / PIP / DIP bukme + yan + burgu,
+     bas parmak koku + mentese) ve SolYumrukKurulum.AnatomikKur (menu Oyun > Balta > Sol yumruk anatomik, bir kez calistirildi;
+     acilar AnatomikPoz'da). Balta.prefab'da yalniz 15 sol parmak kemiginin m_LocalRotation'i degisti.
+   NEDEN: eski yumrukta isaret ile orta parmak birbirinin 7.8 mm icindeydi, isaretin uc bogumu orta bogumdan cok bukuktu, bas parmak
+     koku bind'den 140 derece donuktu; yandan kanca gibi acik, bas parmak yana tasiyordu.
+   YENI POZ (olculen gercek acilar MCP/PIP/DIP): isaret 81/97/48, orta 91/83/45, yuzuk 95/72/41, serce 101/69/30; yuzuk -2, serce -6
+     derece yanindakine yaslanir; uclar avuca deger (sirttan cikmaz, pay 23 mm); bas parmak isaretin orta bogumu ustunden sarilir
+     (MCP 32, IP 43). Parmaklar tam sikili degil: bu eldivende parmaklar avuca gore kisa, tam bukunce uc elin sirtindan cikiyordu.
+   TESTLER (kuyruk_t72, Balta.prefab 95E16A7249EE): savurus 30 / 60 / 144 12/0, balta_cevir 107/0, balta_fps60 107/0, a3_his 83/0,
+     anim_oyunici 79/0, saglik 54 taban, sol_vurus hata 0 (agirda sol el - balta 19.8 -> 21.3 cm), kosu 5.9 derece / kare ve
+     sol el - balta 2.78 -> 3.23 cm, gard kolu ayni (bilek 28, dirsek 63, bilek ekranda %19; uc-avuc 37 -> 15 mm).
+     balta_kistir 15/1: oyunda KULLANILMAYAN eski kistirma koreografisinde (Koreografi 1, test zorla aciyor) yuzuk kok bogumu baltaya
+     1.4 cm giriyor; oyun Koreografi 2 (cevirme), dokunulmadi.
+   YENI ARAC Arac_17_12_parmak\ParmakPozTest.cs + ParmakRenk.shader: aday basina 4x4 sayfa (oyun kesiti + el 7 acidan, eldivenli ve
+     parmaklar renkli), olcum (komsu aralik, bas parmak, uc-avuc, sirt payi); -ppAday, -ppKur 1. SolElPozu artik Assets\Editor'de:
+     kuyruk satirina ayrica EKLEME (iki kez derlenir).
+   Karsilastirma: E:\ptz_out\p11_12\eldiven_karsilastirma\sol_parmak_once_sonra.png. AKTARIM: Balta.prefab, SolElPozu.cs (+meta),
+     SolYumrukKurulum.cs + arac; gercek - snapshot fark 0. ELLE BAKILMADI (test kareleri).
+
+175. 17-18.12 SON TUR: OYUN ICI HATA + SON ROTUS + OPTIMIZASYON + TEST (kullanici: "oyun ici hatalar varsa onlari gider. Son rutuslari yap.
+     Optimizasyonu sagla. Testlerini yap bitir."; 17.12 sabah "dur, yarin devam", 17.12 aksam "kaldigin yerden devam et").
+   OLCUM ARACI Arac_17_12_perf\PerfProfil.cs: AkisSehirTest / AkisTest (bot oynar) Profiler acikken; betik basina kare suresi + GC,
+     en agir 12 kare ve 15 ms'yi asanlarda 1.5 ms'den uzun alt islemler, Mono.JIT toplami. RunSehir / RunKarantina, -akOut.
+     SilahGecisOlcum.cs: silah degisimi butun + parca kronometre (sonuc: ilk gecis 50 ms, sonrakiler 0.2-0.4 ms).
+   OPTIMIZASYON (gercekte): SavunmaIsaretleri / SilahSeridi / KutuIsaretleri / YankiProtokolu / JeneratorDestegi yazilari girdi
+     degisince kurulur (kare basi GC.Alloc cagrisi Sehir 72 -> 26, Karantina 86 -> 29; PlayerLoop ort 5.68 -> 5.48 / 4.72 -> 4.52 ms);
+     Parcalanma kafa / gogus isabet kutusu olcusu ag + kemik basina bir kez, kemik olcegine bolunmus saklanir (Dusman.Start ort 6 kat);
+     KorkuEtkisi / SersemEtkisi vinyet dokusu GameManager.Start'ta Isit() (ilk kukreme / patlamada 20-25 ms takilma yok).
+     DENENIP ATILAN: OnDerleme (RuntimeHelpers.PrepareMethod ile on JIT) Unity Mono'sunda derlemiyor, JIT 423 / 413 ms ayni; silindi.
+     IL2CPP'ye gecis JIT takilmasini kokten cozer ama yayin zincirini degistirir, yapilmadi.
+   HATA: dolgu2 D2 / D3 sniper incelemesinde gece eldiven luma 0.207 (kapi 0.05-0.15), parlak nokta 0.698 (<= 0.6); 15.12 eldiveniyle
+     baslamis (snap_11'de de ayni). -diTara ile SilahInceleme.DolguTaban sniper 0.04 -> 0.02: 0.118 / 0.51. D4 zombi gorunurlugu kararsiz (3 tekrarda 1).
+   TESTLER: editor 103 test (r3, E:\ptz_out\son_17_12), derleme / istisna 0, tabanda yeni hata yok; kenar_tr kutu yazisi tasmasi 1/2459
+     tek sefer (3 tekrarda 0), nefes N9 14.12'den beri taban. Oyuncu (TEST build) 10 kosu + perf_varsayilan temiz, GPU 10-12b ile ayni.
+     YAYIN build + kapi07 hata 0. PAKET ust klasorde ProtectTheZone_v1.0_Windows_17-12.zip (601.6 MB, sha1 birebir) + Derleme_v1.0_17-12
+     + KULLANICI_NOTU_17-12.txt; taster DEGISMEDI (10-12b).
+   AKTARIM: 10 betik (GameManager, KorkuEtkisi, KutuIsaretleri, Parcalanma, SavunmaIsaretleri, SersemEtkisi, SilahSeridi, JeneratorDestegi,
+     SilahInceleme, YankiProtokolu) + Arac_17_12_perf; gercek = snap_11 = snap_12, fark 0. SES DINLENMEDI, ELLE BAKILMADI.
