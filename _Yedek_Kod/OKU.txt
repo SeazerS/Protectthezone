@@ -5183,3 +5183,20 @@ Ne degisti:
      + KULLANICI_NOTU_17-12.txt; taster DEGISMEDI (10-12b).
    AKTARIM: 10 betik (GameManager, KorkuEtkisi, KutuIsaretleri, Parcalanma, SavunmaIsaretleri, SersemEtkisi, SilahSeridi, JeneratorDestegi,
      SilahInceleme, YankiProtokolu) + Arac_17_12_perf; gercek = snap_11 = snap_12, fark 0. SES DINLENMEDI, ELLE BAKILMADI.
+
+176. 17.12 aksam YAYIN DERLEME SURECI + OYUN SIMGESI + WinterAp KUNYESI (kullanici: "build alma islemini uygun bir sekilde tasarla ve al.
+     Oyunun simgesini kendine ozgu olarak tasarla. Marka olarak WinterAp kullan").
+   SUREC (gercekte): Assets\Editor\YayinDerleme.cs, menu Oyun > Derleme > Windows yayin derlemesi (ve Yalniz on denetim); komut satiri
+     -executeMethod YayinDerleme.Komut [-ydKok]. Adimlar: on denetim (sirket WinterAp / urun / surum 1.0, simge, 3 sahne, test kancasi yok,
+     URP kalite dokulari dolu, ses acik, gelistirme kapali; farkliysa duzeltir, sorun varsa derlemez) -> Win64 derleme -> exe kunyesi
+     (Unity Mono derlemesinde exe surum bilgisi bos / Unity telifi kaliyordu: kernel32 UpdateResource ile VS_VERSIONINFO yazilir: CompanyName
+     WinterAp, ProductName, FileVersion 1.0.<yil>.<ayGun>, LegalCopyright "(c) <yil> WinterAp") -> exe denetimi (kunye geri okunur, simge
+     grubu var) -> zip (DoNotShip haric, acilip sha1 karsilastirilir) + SHA1SUMS.txt + derleme_raporu.txt.
+     Cikti: proje klasorunun yaninda Derlemeler\ProtectTheZone_v<surum>_<tarih_saat>\. Kopyada: Arac_18_12_derleme\yayin_derle.ps1.
+   SIMGE: Assets\Images\Simge\oyun_simgesi.png ayni GUID (ProjectSettings degismedi), 1024 px, sikistirmasiz, alfa saydam, mipmap yok.
+     Tasarim: pahli koyu levha + amber ic cizgi (arayuz dili), kemik beyazi sablon "Z" (bolge), capraz amber jenerator simsegi, sag ust kosede
+     levhayi yirtan uc kan kizili pence izi; neon / parlama yok, 16 px'te okunur. Uretici Arac_18_12_derleme\simge_uret.py (eski: amber kalkan + simsek).
+   SONUC: Derlemeler\ProtectTheZone_v1.0_2026-12-17_1836 (zip 601.7 MB, 163 dosya, sha1 farki 0, rapor BITTI hata=0). 17-12 paketiyle 161/163
+     dosya bayt bayt ayni; fark yalniz exe (simge + kunye) ve boot.config build-guid. Smoke: urun adi degistirilmis kopya -batchmode 30 sn
+     acildi, hata 0 (gercek kayit anahtarina dokunulmadi). Unity build'de URP m_Prefiltering* ve TMP fallback atlasini kopyada yazar (aktarilmadi).
+   AKTARIM: YayinDerleme.cs (+meta), oyun_simgesi.png (+meta), Arac_18_12_derleme; gercek - snap fark 0. Taster DEGISMEDI.

@@ -218,7 +218,7 @@ public class Sniper : SilahTemel
         SallantiYaz();
         // dürbün görüntüsü açılırken biraz büyükten oturuyor
         if (cerceveGrubu != null) cerceveGrubu.alpha = Mathf.Clamp01(zoomU * 2f);
-        if (cerceve != null) cerceve.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, e);
+        if (cerceve != null) cerceve.localScale = Vector3.one * (Mathf.Lerp(1.12f, 1f, e) * cerceveTelafi);
     }
 
     // el sallantısı: ekranda normal görüşle aynı hız, dürbün oturunca azalır, yürürken ve nefes bitince artar
@@ -428,6 +428,7 @@ public class Sniper : SilahTemel
     // ---- dürbün görüntüsü
     float golgeZamani = -10f;
     Vector2 golgeKayma;
+    float cerceveTelafi = 1f;
     static Sprite golgeResmi, beyaz;
 
     void DurbunGorseliKur()
@@ -435,6 +436,8 @@ public class Sniper : SilahTemel
         if (Scope == null) return;
         cerceve = Scope.transform as RectTransform;
         if (cerceve == null) return;
+        // oyun içi tuval küçük çiziliyor; dürbün eski boyunda tam ekran kalsın
+        cerceveTelafi = TuvalOlcegi.Telafi(cerceve);
         cerceveGrubu = Scope.GetComponent<CanvasGroup>();
         if (cerceveGrubu == null) cerceveGrubu = Scope.AddComponent<CanvasGroup>();
         cerceveGrubu.blocksRaycasts = false;
@@ -550,8 +553,10 @@ public class Sniper : SilahTemel
         float k = t < 0f ? 0f : (1f + 16f * t) * Mathf.Exp(-16f * t);
         float kr = t < 0f ? 0f : (1f + 20f * t) * Mathf.Exp(-20f * t);
         Vector3 d = acik && KameraTepmesi.Instance != null ? KameraTepmesi.Instance.Darbe : Vector3.zero;
-        resim.anchoredPosition = resimTaban + (acik ? new Vector2(golgeKayma.x * 0.4f, 14f) * kr : Vector2.zero) + new Vector2(-d.y, d.x) * cerceveSarsmasi;
-        resim.localScale = Vector3.one * (acik ? 1f + 0.03f * kr : 1f);
+        // resim çoğu sahnede çerçevenin kendisi: küçük tuvalde kayma ve ölçek eski ekran boyunda kalsın
+        float tel = resim == cerceve ? cerceveTelafi : 1f;
+        resim.anchoredPosition = resimTaban + ((acik ? new Vector2(golgeKayma.x * 0.4f, 14f) * kr : Vector2.zero) + new Vector2(-d.y, d.x) * cerceveSarsmasi) * tel;
+        resim.localScale = Vector3.one * ((acik ? 1f + 0.03f * kr : 1f) * tel);
         if (golge != null)
         {
             golge.sizeDelta = Vector2.one * (1180f - 200f * k);
